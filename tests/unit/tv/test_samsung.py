@@ -122,7 +122,7 @@ async def test_pairs_on_secure_local_channel_and_retains_token_and_device_name(m
         assert (url.scheme, url.host, url.port, url.path) == (
             "wss", "192.0.2.41", 8002, "/api/v2/channels/samsung.remote.control",
         )
-        assert dict(url.query) == {"name": "Q3J5c3RhbCBNZWV0"}
+        assert dict(url.query) == {"name": "Q3Jvb20="}   # "Croom", base64
         assert options["ssl"] is False
         assert client.tv_info.hello_info == {"deviceName": "[TV] Samsung S90HD"}
         assert client.tv_info.system_info == {"modelName": "QN65S90H"}

@@ -126,7 +126,7 @@ def test_the_marketplace_test_plan_says_what_the_sign_shows_while_in_a_meeting_a
 
 def test_the_installers_stock_config_explains_the_company_line():
     text = (REPO / "installer" / "install.sh").read_text(encoding="utf-8")
-    assert '  # The practice\'s name beside the logo on the door sign; "" shows the logo alone.\n  company: ""' in text
+    assert '  # The organization\'s name beside the logo on the door sign; "" shows the logo alone.\n  company: ""' in text
 
 
 WORDS = {1: "one", 2: "two", 3: "three", 5: "five", 8: "eight", 10: "ten", 20: "twenty", 30: "thirty"}

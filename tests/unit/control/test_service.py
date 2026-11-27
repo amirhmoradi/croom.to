@@ -1755,7 +1755,7 @@ class TestPage:
             name = path.relative_to(STATIC_DIR).as_posix()
             text = path.read_text(encoding="utf-8")
             assert "http://" not in text and "https://" not in text and "//fonts." not in text, name
-            assert "Croom" not in text, name
+            assert "Crystal" not in text.replace("CrystalPanel", ""), name   # the pages say Croom; the one old name left is the door sign app's bridge
 
     def test_every_style_sheet_has_its_braces_balanced(self):
         """A brace too many ends a block early: the browser drops what follows up to the next rule, and nothing says so (a stray one once took

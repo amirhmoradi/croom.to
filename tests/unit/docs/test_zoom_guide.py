@@ -37,7 +37,7 @@ def test_zoom_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Croom" in html and "Croom " not in html
+    assert "Croom" in html and "Crystal" not in html   # the guides carry the product's own name
     for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 

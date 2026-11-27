@@ -384,8 +384,8 @@ def test_readme_describes_the_tv_remote_and_the_touchpad_on_the_room_page():
         f"and after a rest a nudge under {TAP_PX} pixels does nothing",
         f"the pad says **Reconnecting…** and the page tries again {reconnect_words()}",
         # the features table: this spec and this plan, and the check that came with them
-        "a full-screen touchpad and `croom --check-tv` | [spec](docs/superpowers/specs/2026-10-13-tv-remote-and-touchpad-design.md) "
-        "| [plan](docs/superpowers/plans/2026-10-13-tv-remote-and-touchpad.md) |",
+        "a full-screen touchpad and `croom --check-tv` | [spec](../docs/superpowers/specs/2026-10-13-tv-remote-and-touchpad-design.md) "
+        "| [plan](../docs/superpowers/plans/2026-10-13-tv-remote-and-touchpad.md) |",
     ):
         assert needle in text, needle
     assert "Options ›" not in text      # the README says "**Options**, then **TV**", not the arrow
@@ -497,7 +497,7 @@ def test_readme_describes_settings_the_pin_and_its_reset():
         "A device cannot be moved to a separate LAN through the page",
         "The TV Pi's Wi-Fi cannot change while its joined table Pi is offline",
         "`nmcli` is run with `LC_ALL=C` and its words are matched in English",
-        "[android/door-sign/README.md](android/door-sign/README.md)",
+        "[android/door-sign/README.md](../android/door-sign/README.md)",
     ):
         assert needle in text, needle
     table = re.search(r"self\.table[^=]*= \{(.*?)\}", (REPO / "src" / "croom" / "admin" / "jobs.py").read_text(encoding="utf-8"), re.S)
@@ -578,11 +578,11 @@ def test_readme_after_the_final_review_new_panels_the_upgrades_way_back_the_rele
     how to bring the room back when the installer stops, and where the panel's APK comes from; the undo puts back config.yaml.good."""
     text = " ".join(README.read_text(encoding="utf-8").split())
     for needle in (
-        "[android/door-sign/README.md](android/door-sign/README.md#room-settings-the-app-as-the-panels-device-owner)",
+        "[android/door-sign/README.md](../android/door-sign/README.md#room-settings-the-app-as-the-panels-device-owner)",
         "is out of date until it is redone",
         "If the installer stops with an error, `sudo systemctl start croom` brings the room back on its old version",
         "`app-release.apk` from the `door-sign-2` release on GitHub",
-        "(android/door-sign/README.md#build-a-release)",
+        "(../android/door-sign/README.md#build-a-release)",
         "`/etc/croom/config.yaml.good`, the config the room last started with",
         "keeps the room's config as `/etc/croom/config.yaml.good`",
     ):

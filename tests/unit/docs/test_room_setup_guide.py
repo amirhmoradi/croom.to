@@ -40,7 +40,7 @@ def test_guide_source_is_self_contained():
     # browser would load rather than any https:// at all.
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html and "http://fonts" not in html
-    assert "Croom" in html and "Croom " not in html
+    assert "Croom" in html and "Crystal" not in html   # the guides carry the product's own name
     for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
@@ -150,7 +150,7 @@ def test_guide_says_what_the_door_sign_shows_and_how_its_status_reads():
         "On a screen 560 pixels high or less the label before a booking leaves out the booking's title and says Starts in 8 minutes: Today shows the title beside it.",
         "The photograph itself is never tinted.",
         "A sign that cannot reach the device goes grey and says Sign not connected.",
-        "To show another, type sudo nano /etc/croom/config.yaml and look under room:. If there is a company: line, change the name inside its quotes; if not, "
+        "To show one, type sudo nano /etc/croom/config.yaml and look under room:. If there is a company: line, change the name inside its quotes; if not, "
         "add a line under name: that begins with two spaces, company: \"Lone Star Eye Care\", so that it lines up with the lines around it. "
         "Save, and type sudo systemctl restart croom. A company: \"\" line leaves the logo on its own.",
         # step 4 points at the section, and no longer says the whole screen turns a colour

@@ -449,7 +449,7 @@ def test_door_sign_warns_before_the_next_meeting(browser):
 
 
 def test_door_sign_hides_the_schedule_without_a_calendar(browser):
-    with PageServer(calendar_connected=False) as server:
+    with PageServer(calendar_connected=False, room_company="Lone Star Eye Care") as server:
         page = browser.new_page(viewport={"width": 1024, "height": 600})
         page.goto(f"http://127.0.0.1:{server.port}/sign", wait_until="networkidle")
         page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
@@ -520,7 +520,7 @@ def test_the_sign_shows_the_status_as_a_rail_and_a_chip_over_a_photograph_that_i
 
 
 def test_the_sign_without_a_calendar_keeps_its_brand_name_and_clock(browser):
-    with PageServer(calendar_connected=False) as server:
+    with PageServer(calendar_connected=False, room_company="Lone Star Eye Care") as server:
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         page.goto(f"http://127.0.0.1:{server.port}/sign", wait_until="networkidle")
         page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)

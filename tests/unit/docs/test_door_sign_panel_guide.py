@@ -91,7 +91,7 @@ def test_the_guide_gives_the_colours_the_app_shows():
                    "Off The sign cannot reach the room device"):
         assert needle in t, needle
     sign = (REPO / "src" / "croom" / "control" / "static" / "sign.js").read_text(encoding="utf-8")
-    assert "const SOON_MS = 10 * 60 * 1000;" in sign and "window.CroomPanel.setLight(state)" in sign
+    assert "const SOON_MS = 10 * 60 * 1000;" in sign and "window.CroomPanel || window.CrystalPanel" in sign and "panel.setLight(state)" in sign
 
 
 def test_the_guide_uses_the_broadcasts_the_app_sends():
