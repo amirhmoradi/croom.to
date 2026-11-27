@@ -57,14 +57,14 @@ For device testing:
 2. **Clone** your fork locally:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/croom.git
-cd croom
+git clone https://github.com/YOUR-USERNAME/croom.to.git
+cd croom.to
 ```
 
 3. **Add upstream** remote:
 
 ```bash
-git remote add upstream https://github.com/amirhmoradi/croom.git
+git remote add upstream https://github.com/amirhmoradi/croom.to.git
 ```
 
 4. **Keep your fork synced**:
@@ -84,12 +84,16 @@ git merge upstream/main
 python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Install in development mode
+# Install in development mode, with the browser the tests and the TV page use
 pip install -e ".[dev]"
+playwright install chromium
 
-# Verify installation
-croom --version
+# Run the agent on this machine (the room page is then at http://localhost:8080/)
+croom -v -c ~/.config/croom/config.yaml
 ```
+
+A config to start from is in `deploy/rooms/room-1.yaml`. On a machine without a screen, run it under
+`xvfb-run`: the agent opens the TV's browser page when it starts.
 
 ### Dashboard Backend (Node.js)
 
@@ -115,28 +119,23 @@ npm install
 npm run dev
 ```
 
-### Touch UI (Qt/QML)
+### The table screen, the door sign and the TV page
+
+These are plain web pages served by the agent, in `src/croom/control/static`. Run the agent as above and open
+`http://localhost:8080/`, `/sign` and `/tv` in a browser. There is nothing to build.
+
+### Door sign app (Android)
 
 ```bash
-# Install Qt dependencies (Debian/Ubuntu)
-sudo apt install python3-pyside6.qtcore python3-pyside6.qtgui \
-    python3-pyside6.qtwidgets python3-pyside6.qtqml python3-pyside6.qtquick
-
-# Run Touch UI
-python -m croom_ui.main --windowed --debug
+cd android/door-sign
+./gradlew testDebugUnitTest      # needs JDK 17 and the Android SDK
 ```
 
-### All-in-One Development
+`android/door-sign/README.md` has the rest.
 
-```bash
-# Start everything (requires tmux or multiple terminals)
-make dev
+### Website
 
-# Or individually:
-make dev-agent      # Start Croom agent
-make dev-dashboard  # Start dashboard backend + frontend
-make dev-ui         # Start Touch UI
-```
+The website is in `site/` (Next.js, static export). `site/README.md` has its commands.
 
 ## How to Contribute
 
@@ -396,15 +395,21 @@ pytest tests/unit/test_meeting.py
 pytest -v
 ```
 
-### Integration Tests
+### Which tests must pass
+
+The room software's tests must pass: `tests/unit/control`, `calendar`, `deploy`, `installer`, `settings`,
+`admin`, `kiosk_agent`, `tv`, `meeting`, `devices`, `laptop`, `scores` and `docs`. Some tests written for the
+project's first prototype (under `ai`, `audio`, `dashboard`, `monitoring` and a few others) still fail,
+because the code they describe never ran; do not add to them. A few page tests depend on the machine's
+clock and fonts.
 
 ```bash
-# Requires connected hardware
-pytest tests/integration/ --hardware
+# The command the project uses (one test stalls and is left out)
+pytest -q -p no:cacheprovider --deselect tests/unit/video/test_v4l2_camera.py::TestV4L2Camera::test_start
 
 # Dashboard tests
 cd src/croom-dashboard/backend
-npm test
+npm ci && npm test
 ```
 
 ## Documentation
@@ -420,11 +425,11 @@ Good documentation is crucial. Please update docs when:
 
 ```
 docs/
-├── guides/          # User-facing guides
-├── prd/             # Product requirements
-├── roadmap/         # Development roadmap
-├── api/             # API documentation
-└── README.md        # Documentation index
+├── reference.md     # Every screen, setting, route and file, held to the code by tests
+├── guides/          # Step-by-step guides and manuals (HTML sources and their PDFs)
+├── superpowers/     # One design spec and plan per feature
+├── prd/             # The first prototype's product requirements
+└── roadmap/         # The first prototype's roadmap
 ```
 
 ### Writing Style
@@ -437,23 +442,29 @@ docs/
 ## Project Structure
 
 ```
-croom/
+croom.to/
 ├── src/
-│   ├── croom/                 # Core Python package
-│   │   ├── core/               # Agent, config, services
-│   │   ├── platform/           # Platform detection
-│   │   ├── ai/                 # AI backends
-│   │   ├── meeting/            # Meeting providers
-│   │   ├── audio/              # Audio handling
-│   │   └── video/              # Video handling
-│   ├── croom-ui/              # Touch UI (Qt6/QML)
-│   └── croom-dashboard/       # Management dashboard
-│       ├── backend/            # Node.js API
+│   ├── croom/                  # The room device's agent (Python)
+│   │   ├── core/               # Agent, config, service framework
+│   │   ├── control/            # The room page, the door sign, the TV page and their API
+│   │   ├── meeting/            # Zoom (Meeting SDK) and Google Meet, the TV's browser page
+│   │   ├── calendar/           # Google Calendar and bookings made at the room
+│   │   ├── tv/                 # LG and Samsung TV control, the touchpad
+│   │   ├── devices/            # Camera, speaker, microphone
+│   │   ├── settings/           # Settings behind the PIN, check-in of the other devices
+│   │   ├── admin/              # The root helper: config, restarts, updates, Wi-Fi
+│   │   ├── laptop/             # Laptop mode
+│   │   └── ...                 # ai/, security/, provisioning/ and others: first-prototype code, not used yet
+│   └── croom-dashboard/        # The fleet dashboard
+│       ├── backend/            # Node.js API and WebSocket
 │       └── frontend/           # React app
-├── tests/                      # Test suite
-├── docs/                       # Documentation
-├── installer/                  # Installation scripts
-└── packaging/                  # Distribution packaging
+├── android/door-sign/          # The door sign app for wall panels
+├── tools/kiosk_agent/          # The table Pi's agent
+├── installer/                  # install.sh (room), install-kiosk.sh (table), install-dashboard.sh
+├── deploy/                     # Room configs, the dashboard's Docker setup, Zoom review paperwork
+├── docs/                       # Reference, guides, design specs
+├── site/                       # The croom.to website
+└── tests/                      # Test suite
 ```
 
 ## Community
