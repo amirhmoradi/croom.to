@@ -675,6 +675,16 @@ class DiagnosticsService:
 class DeviceControlService:
     """Service for device control operations."""
 
+    # Only these units and packages may be restarted or updated remotely.
+    # A name outside the lists is refused before any command is run.
+    ALLOWED_SERVICES = frozenset({
+        "croom",
+        "croom-admin",
+        "croom-ui",
+        "croom-kiosk-agent",
+    })
+    ALLOWED_PACKAGES = frozenset({"croom"})
+
     async def restart_device(self, delay: int = 5) -> bool:
         """
         Restart the device.
@@ -711,6 +721,11 @@ class DeviceControlService:
         Returns:
             True if restart successful
         """
+        name = service[:-len(".service")] if service.endswith(".service") else service
+        if name not in self.ALLOWED_SERVICES:
+            logger.error(f"Service restart refused: {service!r} is not an allowed unit")
+            return False
+
         try:
             proc = await asyncio.create_subprocess_exec(
                 'sudo', 'systemctl', 'restart', service,
@@ -771,6 +786,9 @@ class DeviceControlService:
         Returns:
             Tuple of (success, output)
         """
+        if package not in self.ALLOWED_PACKAGES:
+            return False, f"Package not allowed: {package}"
+
         try:
             # Update package lists
             proc = await asyncio.create_subprocess_exec(

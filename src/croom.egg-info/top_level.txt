@@ -1,3 +1,0 @@
-croom
-croom-dashboard
-croom-ui

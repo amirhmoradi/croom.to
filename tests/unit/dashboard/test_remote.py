@@ -175,7 +175,7 @@ class TestDiagnosticsService:
         """Test running network diagnostics."""
         service = DiagnosticsService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_process.communicate.return_value = (b"PING success", b"")
@@ -193,7 +193,7 @@ class TestDiagnosticsService:
         """Test running audio diagnostics."""
         service = DiagnosticsService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_process.communicate.return_value = (b"card 0: Audio", b"")
@@ -210,7 +210,7 @@ class TestDiagnosticsService:
         """Test running video diagnostics."""
         service = DiagnosticsService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_process.communicate.return_value = (b"/dev/video0", b"")
@@ -226,7 +226,7 @@ class TestDiagnosticsService:
         """Test collecting system logs."""
         service = DiagnosticsService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_process.communicate.return_value = (b"Log line 1\nLog line 2", b"")
@@ -251,7 +251,7 @@ class TestDeviceControlService:
         """Test device restart."""
         service = DeviceControlService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_exec.return_value = mock_process
@@ -264,7 +264,7 @@ class TestDeviceControlService:
         """Test service restart."""
         service = DeviceControlService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_exec.return_value = mock_process
@@ -295,7 +295,7 @@ class TestDeviceControlService:
         """Test software update."""
         service = DeviceControlService()
 
-        with patch("asyncio.create_subprocess_shell", new_callable=AsyncMock) as mock_exec:
+        with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
             mock_process = AsyncMock()
             mock_process.returncode = 0
             mock_process.communicate.return_value = (b"Updated", b"")
