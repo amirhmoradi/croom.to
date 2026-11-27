@@ -1,17 +1,17 @@
-# The Crystal Meet dashboard on a Raspberry Pi
+# The Croom dashboard on a Raspberry Pi
 
 Date: 2026-10-05. Status: approved by Ben in conversation; written for the implementation plan.
 
 ## 1. Goal
 
-One always-on Crystal Meet dashboard for the three rooms, hosted on a fourth Raspberry Pi
+One always-on Croom dashboard for the three rooms, hosted on a fourth Raspberry Pi
 (Pi 4 or Pi 5 with 4 GB or more, Raspberry Pi OS Lite 64-bit) on the office network. It is
 installed with one command, reachable at a fixed address the room configs point at, comes
 back on its own after a reboot or power cut, is backed up nightly, and is updated by running
 the same command again. A fourth guide lets someone else repeat the install.
 
 Success looks like: a fresh Pi becomes a working dashboard in about fifteen minutes; the
-admin signs in at `http://crystal-meet.local` (or the Pi's address) and creates one token per
+admin signs in at `http://croom.local` (or the Pi's address) and creates one token per
 room; the room devices show Online with their heartbeats; pulling the Pi's power and plugging
 it back brings the dashboard up without anyone touching it; a dated backup file appears every
 night; re-running the installer after a code update rebuilds the dashboard with every device,
@@ -53,12 +53,12 @@ user and token still there.
 - Packaging is Docker Compose with images built on the Pi from the repo. No registry, no CI
   workflow: three rooms do not justify them.
 - Everything is served on one port, 3001, which the room configs already use; port 80 is
-  published as well so people can type `http://crystal-meet.local` without a port.
+  published as well so people can type `http://croom.local` without a port.
 - Secrets are generated on the Pi by the installer and never live in the repo; the repo
   carries an example file with placeholders, like the room configs.
 - Backups are a nightly `pg_dump` kept for 14 days on the Pi. Copying them elsewhere is a
   documented manual step, not automated.
-- The Pi gets the hostname `crystal-meet` (so `crystal-meet.local` works on the same
+- The Pi gets the hostname `croom` (so `croom.local` works on the same
   network through mDNS) and a DHCP reservation in UniFi; room configs use the reserved
   address.
 - Plain HTTP on the LAN. No TLS in this round.
@@ -79,9 +79,9 @@ user and token still there.
   `services/logger.ts`, new `bootstrap.ts` (first admin), new `webapp.ts` (static site),
   new `security.ts` (helmet options), `jest.config.js`, tests under `src/__tests__/`.
 - Web app: a change-password form on the Settings page, calling the existing route.
-- `docs/guides/crystal-meet-dashboard/` (`index.html`, `build.py`, logo, fonts) and
-  `docs/guides/crystal-meet-dashboard.pdf`.
-- Edits: `README.md`, `deploy/rooms/README.md`, `docs/guides/crystal-meet-room-setup/index.html`
+- `docs/guides/croom-dashboard/` (`index.html`, `build.py`, logo, fonts) and
+  `docs/guides/croom-dashboard.pdf`.
+- Edits: `README.md`, `deploy/rooms/README.md`, `docs/guides/croom-room-setup/index.html`
   and its PDF, `.gitignore`.
 - Tests: `tests/unit/installer/test_install_dashboard_script.py`,
   `tests/unit/deploy/test_dashboard_compose.py`, `tests/unit/docs/test_dashboard_guide.py`,
@@ -162,11 +162,11 @@ Nothing changes in the WebSocket protocol, enrollment, or the device-facing API.
 
 ### 4.5 The installer
 
-`sudo bash installer/install-dashboard.sh --admin-email you@crystalpm.com [--address HOST]`.
+`sudo bash installer/install-dashboard.sh --admin-email you@example.com [--address HOST]`.
 Options: `--admin-email` (required on the first run, when no env file exists; ignored with a
 note afterwards), `--address` (the address written into `BASE_URL` and `WS_URL` and printed
 at the end; default: the Pi's first IPv4 address from `hostname -I`), `--help`. Environment
-overrides: `CROOM_REPO` (default `https://github.com/ben-abeo/croom.to.git`),
+overrides: `CROOM_REPO` (default `https://github.com/amirhmoradi/croom.to.git`),
 `CROOM_BRANCH` (`main`), `INSTALL_DIR` (`/opt/croom-dashboard`), `BACKUP_DIR`
 (`/var/backups/croom-dashboard`), `SYSTEMD_DIR` (for tests), `MEMORY_KB` (for tests;
 default read from `/proc/meminfo`).
@@ -212,17 +212,17 @@ Updating is the same command: `fetch_source` pulls, `write_env` keeps the file,
 
 ### 4.6 The guide
 
-`docs/guides/crystal-meet-dashboard/` renders "Set up the Crystal Meet dashboard" in the
+`docs/guides/croom-dashboard/` renders "Set up the Croom dashboard" in the
 same style as the other guides:
 
 1. Prepare the Pi: Raspberry Pi Imager, Raspberry Pi OS Lite 64-bit, hostname
-   `crystal-meet`, a username and password, SSH on, wired Ethernet; an SSD is nicer than an
+   `croom`, a username and password, SSH on, wired Ethernet; an SSD is nicer than an
    SD card for a database but not required.
 2. Reserve its address: find it with `hostname -I`, give it a fixed address in UniFi (Client
    Devices, the Pi, Fixed IP) or in whatever router the office uses.
 3. Install: SSH in, `sudo apt install -y git`, clone the fork, run the installer with the
    admin email; what it prints and how long it takes; what the password line means.
-4. Sign in at `http://crystal-meet.local` or the address, change the password on Settings.
+4. Sign in at `http://croom.local` or the address, change the password on Settings.
 5. Create one token per room on Provisioning.
 6. Point the rooms at it: `dashboard.url` in each `room-N.yaml` before installing a room; for
    an installed room, edit `/etc/croom/config.yaml` and `sudo systemctl restart croom`.
@@ -236,7 +236,7 @@ same style as the other guides:
 
 ### 4.7 README and existing docs
 
-- README's Crystal Meet section: "Follow the four guides in this order", the dashboard guide
+- README's Croom section: "Follow the four guides in this order", the dashboard guide
   first because rooms enroll into it; the dashboard paragraph describes production on the Pi
   (the install command, the deploy folder, the volume, the backups) and keeps the development
   commands; the implementation-notes table gets this spec and plan; known limitations add
@@ -289,14 +289,14 @@ New: `deploy/dashboard/docker-compose.yml`, `deploy/dashboard/Dockerfile`,
 `.dockerignore`, `installer/install-dashboard.sh`,
 `src/croom-dashboard/backend/src/bootstrap.ts`, `webapp.ts`, `security.ts`, `jest.config.js`,
 `src/croom-dashboard/backend/src/__tests__/*.test.ts`,
-`docs/guides/crystal-meet-dashboard/*`, `docs/guides/crystal-meet-dashboard.pdf`,
+`docs/guides/croom-dashboard/*`, `docs/guides/croom-dashboard.pdf`,
 `tests/unit/installer/test_install_dashboard_script.py`,
 `tests/unit/deploy/test_dashboard_compose.py`, `tests/unit/docs/test_dashboard_guide.py`.
 
 Changed: `src/croom-dashboard/backend/src/index.ts`, `models/index.ts`, `routes/auth.ts`,
 `services/logger.ts`, `src/croom-dashboard/frontend/src/pages/Settings.tsx` and
 `services/api.ts`, `README.md`, `deploy/rooms/README.md`,
-`docs/guides/crystal-meet-room-setup/index.html` and PDF, `.gitignore`,
+`docs/guides/croom-room-setup/index.html` and PDF, `.gitignore`,
 `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`.
 
 ## 7. Out of scope

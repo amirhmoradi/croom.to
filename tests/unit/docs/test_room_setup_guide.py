@@ -19,7 +19,7 @@ from tests.unit.docs.documented_numbers import (
 from tests.unit.docs.test_door_sign_docs import squash
 
 REPO = Path(__file__).resolve().parents[3]
-GUIDE = REPO / "docs" / "guides" / "crystal-meet-room-setup"
+GUIDE = REPO / "docs" / "guides" / "croom-room-setup"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -40,8 +40,8 @@ def test_guide_source_is_self_contained():
     # browser would load rather than any https:// at all.
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html and "http://fonts" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
@@ -53,13 +53,13 @@ def test_guide_covers_the_time_zone_and_the_browser_check():
 
 def test_guide_sends_the_reader_to_the_dashboard_guide_for_the_address():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
-    assert "Set up the Crystal Meet dashboard" in html
+    assert "Set up the Croom dashboard" in html
     assert "mirrored networking" not in html and "port 3000" not in html
 
 
 def test_guide_sends_the_reader_to_the_meet_guide_for_the_sign_in():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
-    assert "Let Crystal Meet rooms join Google Meet" in html
+    assert "Let Croom rooms join Google Meet" in html
     assert "joins as a guest" not in html
     assert "stop the service first" in html
 
@@ -73,7 +73,7 @@ def test_guide_describes_the_tv_screensaver():
 def test_guide_sets_up_the_table_pi_and_names_the_desktop_icons():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert "install-kiosk.sh --url" in html
-    assert "Room controls" in html and "Start Crystal Meet" in html
+    assert "Room controls" in html and "Start Croom" in html
     assert "on-screen keyboard" in html
     # Settings updates the table Pi through its agent (the new version's kiosk command, then a reboot); one set up before has no agent
     assert "an update runs the new version's install-kiosk command on it and reboots it" in html
@@ -143,7 +143,7 @@ def test_guide_says_what_the_door_sign_shows_and_how_its_status_reads():
     text = visible_text((GUIDE / "index.html").read_text(encoding="utf-8"))
     for needle in (
         "A photograph of Austin fills the screen under a navy overlay.",
-        "the practice's name beside the logo, the time and the date, the room's name and where it is, and today's next three bookings",
+        "the organization's name beside the logo, the time and the date, the room's name and where it is, and today's next three bookings",
         "a coloured bar down the left edge, a coloured label under the room's name that says it in words, and a ring round the booking in progress",
         "Green is free (Free until 1:00 PM). Amber is the ten minutes before a booking (Customer call starts in 8 minutes).",
         "Red is in use or booked (In use until 2:00 PM while the room is in a meeting, Booked until 2:00 PM while a booking is under way).",
@@ -210,7 +210,7 @@ def test_guide_says_how_the_football_scores_are_turned_on_and_where_they_come_fr
         "The device, not the door screen, asks ESPN's public schedule feed at site.api.espn.com for each chosen school every ten minutes, and asks for nothing while every school is off.",
         "There is nothing to set up: no account and no key.",
         "The device needs to reach site.api.espn.com over the internet on HTTPS (port 443); nothing else on the door sign needs the internet.",
-        "ESPN does not document this feed or promise to keep it: it can change or stop, and the strip then keeps showing the last result it read until Crystal PM updates the software.",
+        "ESPN does not document this feed or promise to keep it: it can change or stop, and the strip then keeps showing the last result it read until the software is updated.",
     ):
         assert needle in text, needle
 
@@ -435,12 +435,12 @@ def test_guide_describes_the_remote_on_the_table_and_the_touchpad_modes_and_how_
     for needle in (
         "Open the remote. Tap Options, then TV. During a meeting tap TV in the top bar. Beside it, Touchpad opens the full-screen touchpad on the room Pi's mouse in one tap",
         f"the remote returns by itself after {words(IDLE_RETURN_MIN)} minutes with no touch, or {words(TV_RETURN_MIN)} minutes during a meeting",
-        "The top line names the TV and says what it shows, for example Boardroom TV · On · HDMI 1 (Crystal Meet)",
+        "The top line names the TV and says what it shows, for example Boardroom TV · On · HDMI 1 (Croom)",
         "so it can differ from the name Find TVs listed for the same TV",
         "a round d-pad with OK and, below it, Back, Exit, Info and Guide",
         "Power asks for a second tap to turn the TV off, as Leave does",
         f"the top line shows Turn on in place of its state, and turning it on takes up to about {TURN_ON} seconds",
-        "Input opens a row of the TV's inputs, with the room device's marked Crystal Meet",
+        "Input opens a row of the TV's inputs, with the room device's marked Croom",
         "A key the TV refuses flashes amber once and the reason appears under the top line",
         "Forget TV, at the right end of the top line, asks for a second tap too",
         # the three modes; the Pi's pointer is not yet seen on a device, so the guide says what the desktop does and leaves it to the first use
@@ -573,8 +573,8 @@ def test_the_marketplace_checklist_updates_a_room_device_in_the_same_order():
     checklist = (REPO / "deploy" / "zoom-marketplace" / "review-response.md").read_text(encoding="utf-8")
     item = checklist.split("- [ ] **Room devices get the no-store fix**", 1)[1].split("\n- [ ] ", 1)[0]
     steps = ("  - `sudo apt-get install -y python3-dev gcc libc6-dev` first",
-             "  - `sudo /opt/croom/venv/bin/pip install -q --force-reinstall --no-deps git+https://github.com/ben-abeo/croom.to.git`",
-             "  - `sudo /opt/croom/venv/bin/pip install -q git+https://github.com/ben-abeo/croom.to.git`",
+             "  - `sudo /opt/croom/venv/bin/pip install -q --force-reinstall --no-deps git+https://github.com/amirhmoradi/croom.to.git`",
+             "  - `sudo /opt/croom/venv/bin/pip install -q git+https://github.com/amirhmoradi/croom.to.git`",
              "  - `cd ~/croom.to && git pull && sudo bash -c 'source installer/install.sh && install_virtual_mouse'`",
              "  - `sudo systemctl restart croom`")
     positions = [item.index(step) for step in steps]

@@ -11,9 +11,9 @@ from croom.calendar import bookings
 from croom.core.config import CalendarConfig
 
 REPO = Path(__file__).resolve().parents[3]
-ROOM_GUIDE = REPO / "docs" / "guides" / "crystal-meet-room-setup" / "index.html"
-CALENDAR_GUIDE = REPO / "docs" / "guides" / "crystal-meet-google-calendar" / "index.html"
-README = REPO / "README.md"
+ROOM_GUIDE = REPO / "docs" / "guides" / "croom-room-setup" / "index.html"
+CALENDAR_GUIDE = REPO / "docs" / "guides" / "croom-google-calendar" / "index.html"
+README = REPO / "docs" / "reference.md"
 
 
 def text(path):

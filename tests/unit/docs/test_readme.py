@@ -1,6 +1,7 @@
 """
-The README explains how to set up and develop Crystal Meet, points at both
-guides, and links every design spec and implementation plan.
+The reference (docs/reference.md) explains how to set up and develop Croom,
+points at the guides, and links every design spec and implementation plan.
+The README is the short version and points at it.
 """
 
 import dataclasses
@@ -13,15 +14,28 @@ from croom.meeting.providers.base import DialogPolicy, controls_from
 from tests.unit.docs.documented_numbers import IDLE_RETURN_MIN, TAP_PX, TOUCHPAD_IDLE_MIN, TURN_ON, TV_RETURN_MIN, reconnect_words, words
 
 REPO = Path(__file__).resolve().parents[3]
-README = REPO / "README.md"
+README = REPO / "docs" / "reference.md"   # the full text these tests hold to the code
+FRONT = REPO / "README.md"                 # the short version on the repository's front page
 SERVICE = REPO / "src" / "croom" / "control" / "service.py"
 SPRITE = REPO / "src" / "croom" / "control" / "static" / "icons.svg"
 
 
-def test_readme_starts_with_crystal_meet_and_keeps_upstream():
+def test_the_front_page_is_croom_and_points_at_the_reference():
+    front = FRONT.read_text(encoding="utf-8")
+    assert front.lstrip().startswith("# Croom\n")
+    assert "](docs/reference.md)" in front
+    assert README.read_text(encoding="utf-8").startswith("# Croom reference\n")
+    for stale in ("Crystal", "crystalpm", "ben-abeo/croom.to"):       # the name and the repository are Croom's
+        assert stale not in front and stale not in README.read_text(encoding="utf-8"), stale
+
+
+def test_every_relative_link_in_the_reference_leads_somewhere():
+    """The reference lives in docs/, so a link to a file in the repository starts one folder down."""
     text = README.read_text(encoding="utf-8")
-    assert text.lstrip().startswith("# Crystal Meet")
-    assert "# 🎥 Croom" in text  # the upstream project's README stays below
+    targets = [t for t in re.findall(r"\]\(([^)\s]+)\)", text) if not t.startswith(("#", "http://", "https://", "mailto:"))]
+    assert targets
+    for target in targets:
+        assert (README.parent / target.split("#")[0]).exists(), target
 
 
 def test_readme_names_the_setup_pieces():
@@ -32,16 +46,16 @@ def test_readme_names_the_setup_pieces():
         "deploy/rooms/",
         ":8080/sign",
         "croom --check-calendar",
-        "docs/guides/crystal-meet-room-setup.pdf",
-        "docs/guides/crystal-meet-google-calendar.pdf",
-        "docs/guides/crystal-meet-zoom.pdf",
+        "docs/guides/croom-room-setup.pdf",
+        "docs/guides/croom-google-calendar.pdf",
+        "docs/guides/croom-zoom.pdf",
         "--zoom-credentials",
         "croom --check-zoom",
         "SDK_VERSION",
         "Follow the five guides",
-        "docs/guides/crystal-meet-google-meet.pdf",
+        "docs/guides/croom-google-meet.pdf",
         "--sign-in-meet",
-        "docs/guides/crystal-meet-dashboard.pdf",
+        "docs/guides/croom-dashboard.pdf",
         "install-dashboard.sh --admin-email",
         "deploy/dashboard/",
         "not yet verified against a live outside-hosted meeting",
@@ -55,7 +69,7 @@ def test_readme_names_the_setup_pieces():
         "From then on **Settings** updates the table Pi with the TV Pi: its agent runs the install-kiosk setup of the new version and reboots it",
         "once, pull the repository on the table Pi too, run the install-kiosk command again and reboot it",
         "?keyboard=1",
-        "Start Crystal Meet",
+        "Start Croom",
         "audio.output_device",
         "ptz_travel_seconds",
         "camera_presets",
@@ -352,7 +366,7 @@ def test_readme_describes_the_tv_remote_and_the_touchpad_on_the_room_page():
         f"left alone it returns by itself after {words(IDLE_RETURN_MIN)} minutes ({words(TV_RETURN_MIN)} on the meeting screen)",
         # what is on it
         "**Power** (a second tap turns the TV off)",
-        "the room Pi's input marked Crystal Meet",
+        "the room Pi's input marked Croom",
         # what its place shows when there is no TV to control: three cards, and the touchpad stays under each of them
         "a room with no TV set up shows **Find TVs** and how to set one up",
         "a TV not yet paired shows **Pair** (and **Find TVs**)",
@@ -496,7 +510,7 @@ def test_readme_describes_settings_the_pin_and_its_reset():
 
 def test_readme_says_the_python_floor_the_package_asks_for():
     """requires-python is 3.11 (the TV service uses asyncio.timeout): the upstream badge said 3.10."""
-    text = README.read_text(encoding="utf-8")
+    text = FRONT.read_text(encoding="utf-8")
     for needle in ("python-3.11+-blue.svg", "[![Python 3.11+]"):
         assert needle in text, needle
     for stale in ("Python 3.10", "python-3.10"):
@@ -523,7 +537,7 @@ def test_the_rooms_readme_says_the_tv_block_is_there_and_off_and_names_all_three
 
 def test_readme_describes_the_redesigned_door_sign():
     """The door sign line says what the sign shows (status in a rail, a chip and a ring, over a photograph), the features row names what was built,
-    and the config table has the practice's name and the two room settings."""
+    and the config table has the organization's name and the two room settings."""
     text = README.read_text(encoding="utf-8")
     for needle in (
         "over a photograph of Austin under a navy overlay (nine backgrounds, chosen on the room page under **Options**, then **Door sign**)",
@@ -533,9 +547,9 @@ def test_readme_describes_the_redesigned_door_sign():
         "A strip of football scores for Texas, Michigan, Texas A&M and Missouri can run along the bottom (off by default; the device reads ESPN's public schedule feed for it).",
         # the features row
         "the status as a rail, a solid chip and a ring on the current booking, photographs of Austin under a navy overlay (nine backgrounds, eight photographs and plain, chosen on the room page), the company name, a week view, optional football scores for four schools (off by default)",
-        # the config table: the practice's name, and the two settings that are not in the config file
+        # the config table: the organization's name, and the two settings that are not in the config file
         "| `room` | `name`, `location`, `timezone`, `company` |",
-        "`company` is the practice's name beside the logo on the door sign: \"Crystal Practice Management\" unless you change it, and `company: \"\"` shows the logo alone.",
+        "`company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: \"\"`) shows the logo alone.",
         "| Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone).",
         "Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it.",
         "| Door sign settings (not in the config file) | `sign_scores` | The schools whose football scores run along the bottom of the sign, any of `texas`, `michigan`, `texas_am` and `missouri`; empty, the default, is off.",

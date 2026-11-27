@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; the product name in copy is Crystal Meet; no secrets in the repo (`REPLACE_WITH_...` placeholders).
+- Internal names stay `croom`; the product name in copy is Croom; no secrets in the repo (`REPLACE_WITH_...` placeholders).
 - No attribution lines in commit messages; messages explain the why in plain sentences.
 - Tests: `.venv/bin/pytest -q -p no:cacheprovider -W error <path>`; page tests drive real Chromium through Playwright; never run the whole suite from a task (the controller runs the gate).
 - The room page keeps its fixed, non-scrolling layout at 1280 by 800 (`fits()` in `tests/unit/control/test_page.py`), and scrolls on a phone.
@@ -44,7 +44,7 @@
 
 **Interfaces:**
 - Consumes: `bridge.readState()`, `bridge.video()`, `bridge.setVideo(on)`, `syncState()` from branch `meeting-state`.
-- Produces: `window.crystalMeet.readMeeting()` → `{me: {userId, muted, videoOn, isHost, isCoHost, raisedHand}, role: "participant"|"co-host"|"host", buttons: {camera: {on}, raise_hand: {on}, reactions: {}, captions: {on}, layout: {value}, hide_self: {on}}, participants: [{id, name, muted, video, hand, host, waiting, me}], count, recording: bool, keys: [...]}` (only the buttons the client shows appear under `buttons`); the `"state"` event's detail becomes this whole object. Stub behaviours `role`, `attendees`, `recording`, `window.ZoomMtg._attendees`, `_setAttendee(id, patch)`, `_setRecording(on)`, the client buttons `#stub-hand`, `#stub-reactions` (+ menu `#stub-reaction-menu` with `button[data-reaction]`), `#stub-captions`, `#stub-view` (+ menu `#stub-view-menu` with `button[data-view]`), `#stub-self`, `window.__presses` (a log of `[buttonId, label]`).
+- Produces: `window.croomMeet.readMeeting()` → `{me: {userId, muted, videoOn, isHost, isCoHost, raisedHand}, role: "participant"|"co-host"|"host", buttons: {camera: {on}, raise_hand: {on}, reactions: {}, captions: {on}, layout: {value}, hide_self: {on}}, participants: [{id, name, muted, video, hand, host, waiting, me}], count, recording: bool, keys: [...]}` (only the buttons the client shows appear under `buttons`); the `"state"` event's detail becomes this whole object. Stub behaviours `role`, `attendees`, `recording`, `window.ZoomMtg._attendees`, `_setAttendee(id, patch)`, `_setRecording(on)`, the client buttons `#stub-hand`, `#stub-reactions` (+ menu `#stub-reaction-menu` with `button[data-reaction]`), `#stub-captions`, `#stub-view` (+ menu `#stub-view-menu` with `button[data-view]`), `#stub-self`, `window.__presses` (a log of `[buttonId, label]`).
 
 - [ ] **Step 1: Extend the stub with attendees, roles, recording and the client's buttons**
 
@@ -179,7 +179,7 @@ Append to `tests/unit/meeting/test_zoom_sdk_page.py`:
 async def test_read_meeting_reports_me_the_room_and_the_clients_buttons():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host';") as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"] == {"userId": 16777216, "muted": False, "videoOn": True, "isHost": True, "isCoHost": False, "raisedHand": False}
         assert m["role"] == "host" and m["count"] == 3 and m["recording"] is False
         assert [p["name"] for p in m["participants"]] == ["Room 1", "Ann Lee", "Raj Patel"]
@@ -192,7 +192,7 @@ async def test_read_meeting_reports_me_the_room_and_the_clients_buttons():
 async def test_without_a_toolbar_no_buttons_are_reported_and_the_rest_still_reads():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"] == {} and m["count"] == 3 and m["me"]["videoOn"] is True   # video from the user's record
 
 
@@ -297,8 +297,8 @@ Replace `syncState` so it compares the whole model (minus `keys`) and sends it:
     if (key === lastSeen) return;
     const first = lastSeen === null;
     lastSeen = key;
-    if (!first && typeof window.crystalMeetEvent === "function") {
-      try { window.crystalMeetEvent("state", JSON.stringify(now)); } catch (e) { /* the device is not listening */ }
+    if (!first && typeof window.croomMeetEvent === "function") {
+      try { window.croomMeetEvent("state", JSON.stringify(now)); } catch (e) { /* the device is not listening */ }
     }
   }
 ```
@@ -334,7 +334,7 @@ git commit -m "feat(meeting): the TV page reads the whole meeting from Zoom: the
 - Test: `tests/unit/meeting/test_zoom_sdk_page.py`
 
 **Interfaces:**
-- Produces: `window.crystalMeet.control(name, value)` for `camera` (through `setVideo`), `raise_hand`, `reactions` (value: the table's emoji, or a name such as `thumbsup` or `Thumbs Up`; the bridge maps each emoji to Zoom's name and compares names in lower case with only letters and digits kept, against an item's `aria-label`, `data-tooltip` or text), `captions`, `layout` (value `speaker`/`gallery`, or "Speaker View"/"Gallery View") and `hide_self`. The structure it works against is Zoom 6.5.0's: the Reactions footer button toggles the picker `div#reactionPicker` (icon buttons named by `aria-label`/`data-tooltip`: Clap, Thumbs Up, Joy, Open Mouth, Heart, Tada; and a text row "Raise Hand"/"Lower Hand", through which the hand goes, or a footer hand button in the uncommon build that draws one); the View widget's button toggles a `div.dropdown-menu` of `a[role=button]` items "Speaker View"/"Gallery View" (the selected one has the class `full-screen-widget__pop-menu--checked`) and "Hide Self View"/"Show Self View"; `role="menu"` belongs to other parts of the client and is never used. A control snapshots what is clickable, presses the opener, uses only what appeared, picks, and closes the popover by pressing its opener again if Zoom has not; it never removes a node of the client. Controls run one at a time, and an identical control in flight is the same press. Resolves with the new `readMeeting()`, whose `buttons` hold `raise_hand: {on: me.raisedHand}` when the Reactions button (or a footer hand button) is on the screen, `reactions: {}` when the Reactions button is, `layout: {value}` and `hide_self: {on}` (the last pick, or what the View menu showed when it was open for a pick) when the View button is, and `captions: {on}`. Rejects with `Error("Zoom's <name> button is not on the screen yet; try again in a moment")`, `"… is not ready yet; try again in a moment"` (disabled), `"Zoom's <reactions|view> menu did not open; try again in a moment"`, `"Zoom offers no <item> here"`, `"Say which reaction"`/`"Say which view"` (no value, before anything is pressed), `"Zoom did not raise the hand"`/`"… switch captions"`/`"… hide self view"` (the press changed nothing) and `"not in a meeting"` (before the join).
+- Produces: `window.croomMeet.control(name, value)` for `camera` (through `setVideo`), `raise_hand`, `reactions` (value: the table's emoji, or a name such as `thumbsup` or `Thumbs Up`; the bridge maps each emoji to Zoom's name and compares names in lower case with only letters and digits kept, against an item's `aria-label`, `data-tooltip` or text), `captions`, `layout` (value `speaker`/`gallery`, or "Speaker View"/"Gallery View") and `hide_self`. The structure it works against is Zoom 6.5.0's: the Reactions footer button toggles the picker `div#reactionPicker` (icon buttons named by `aria-label`/`data-tooltip`: Clap, Thumbs Up, Joy, Open Mouth, Heart, Tada; and a text row "Raise Hand"/"Lower Hand", through which the hand goes, or a footer hand button in the uncommon build that draws one); the View widget's button toggles a `div.dropdown-menu` of `a[role=button]` items "Speaker View"/"Gallery View" (the selected one has the class `full-screen-widget__pop-menu--checked`) and "Hide Self View"/"Show Self View"; `role="menu"` belongs to other parts of the client and is never used. A control snapshots what is clickable, presses the opener, uses only what appeared, picks, and closes the popover by pressing its opener again if Zoom has not; it never removes a node of the client. Controls run one at a time, and an identical control in flight is the same press. Resolves with the new `readMeeting()`, whose `buttons` hold `raise_hand: {on: me.raisedHand}` when the Reactions button (or a footer hand button) is on the screen, `reactions: {}` when the Reactions button is, `layout: {value}` and `hide_self: {on}` (the last pick, or what the View menu showed when it was open for a pick) when the View button is, and `captions: {on}`. Rejects with `Error("Zoom's <name> button is not on the screen yet; try again in a moment")`, `"… is not ready yet; try again in a moment"` (disabled), `"Zoom's <reactions|view> menu did not open; try again in a moment"`, `"Zoom offers no <item> here"`, `"Say which reaction"`/`"Say which view"` (no value, before anything is pressed), `"Zoom did not raise the hand"`/`"… switch captions"`/`"… hide self view"` (the press changed nothing) and `"not in a meeting"` (before the join).
 
 *Fix round 1 reworked the code, the stub and the tests to this structure; the test and code blocks below are the first version, written against the stub's non-toggling menus.*
 
@@ -344,13 +344,13 @@ git commit -m "feat(meeting): the TV page reads the whole meeting from Zoom: the
 async def test_button_controls_press_the_clients_buttons_and_settle_on_the_new_state():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["buttons"]["raise_hand"] == {"on": True} and m["me"]["raisedHand"] is True    # the button and the room's record agree
-        m = await run.page.evaluate("window.crystalMeet.control('captions')")
+        m = await run.page.evaluate("window.croomMeet.control('captions')")
         assert m["buttons"]["captions"] == {"on": True}
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True}
-        m = await run.page.evaluate("window.crystalMeet.control('camera')")
+        m = await run.page.evaluate("window.croomMeet.control('camera')")
         assert m["buttons"]["camera"] == {"on": False} and m["me"]["videoOn"] is False
         assert [p[0] for p in await run.page.evaluate("window.__presses")] == ["stub-hand", "stub-captions", "stub-self"]
 
@@ -358,14 +358,14 @@ async def test_button_controls_press_the_clients_buttons_and_settle_on_the_new_s
 async def test_menus_open_pick_and_close_within_one_call():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"}
         assert await run.page.evaluate("document.getElementById('stub-view-menu')") is None
-        await run.page.evaluate("window.crystalMeet.control('reactions', '👏')")
+        await run.page.evaluate("window.croomMeet.control('reactions', '👏')")
         assert ["reaction", "clap"] in await run.page.evaluate("window.__zoomCalls")
         assert await run.page.evaluate("document.getElementById('stub-reaction-menu')") is None
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('reactions', '🦄')")
+            await run.page.evaluate("window.croomMeet.control('reactions', '🦄')")
         assert "offers no" in str(failure.value)
         assert await run.page.evaluate("document.getElementById('stub-reaction-menu')") is None   # closed again after the miss
 
@@ -374,7 +374,7 @@ async def test_a_missing_button_says_so():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+            await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert "not on the screen yet" in str(failure.value)
 ```
 
@@ -450,7 +450,7 @@ git commit -m "feat(meeting): the TV page presses the client's own buttons for t
 - Test: `tests/unit/meeting/test_zoom_sdk_page.py`
 
 **Interfaces:**
-- Produces: `window.crystalMeet.control("host.mute_all")`, `"host.ask_unmute"`, `"host.record"`, `"host.lock"`, `"host.admit"` (value: participant id), `"host.hold"` (id), `"host.remove"` (id), `"host.mute_one"` (id), `"host.end"`, `"rename"` (value: new name). Each resolves with `readMeeting()` or rejects with `Error(Zoom's words)`. `init` sets `isSupportChat: true`, `isSupportCC: true`, `disableRecord: false`.
+- Produces: `window.croomMeet.control("host.mute_all")`, `"host.ask_unmute"`, `"host.record"`, `"host.lock"`, `"host.admit"` (value: participant id), `"host.hold"` (id), `"host.remove"` (id), `"host.mute_one"` (id), `"host.end"`, `"rename"` (value: new name). Each resolves with `readMeeting()` or rejects with `Error(Zoom's words)`. `init` sets `isSupportChat: true`, `isSupportCC: true`, `disableRecord: false`.
 
 *Committed code (the reviews' rulings; the test and code blocks below are the first version). The `default:` edit is in the inner dispatch behind `alone`, so host calls and `rename` get the "not in a meeting" guard, the one-at-a-time chain and double-tap coalescing (a control on a participant is keyed on the id as a number, so `16777218` and `"16777218"` are one call). `sdk()` ends a call after 12 s ("Zoom did not answer <call> in time": longer than the SDK's own 10 s wait for its store, whose error says why); settles a refusal a microtask later, so that an answer in the same call wins (6.5.0's `rename`, for a participant renaming themselves, calls `error` with "Current user is neither host nor cohost", code 1, and then `success`: it is a success); says at once "Zoom ignored <call> (it takes one a few seconds after the last); try again in a moment" when the SDK's API answers `false` (it drops, with no callback, a call with a key its method does not take, its gate looking only at the keys given, so a key left out goes ahead as `undefined` and `lockMeeting({})` unlocks, and a call made again inside the window it keeps for its method: `mute` 1 s; `muteAll`, `rename`, `expel`, `record`, `lockMeeting` 5 s; the room's own `bridge.mute` says "Zoom ignored mute (...)" at once in the same way, so two Mute taps inside a second are not a ten-second stall: the join's mic-off default is the first mute there is, a reconnect does not ask again, and the provider's own mute at join, which is a second mute when Zoom's record lags the page's, treats "Zoom ignored mute" as fine, a debug line and not a warning); `putOnHold`'s 0.1 s window is the exception: with callbacks given the API returns `undefined` for a call it drops, as it does for one it takes, so there is neither a `false` nor a callback, and the page remembers the time of its last `putOnHold` and waits out the rest of the window before it asks again; says "Zoom did not confirm <call> in time" for the SDK's own ten-second wait for its store (an error whose message is the JSON of `{type: "OPERATION_TIMEOUT", errorCode: 1}`); and names a refusal that has no message ("Zoom refused <call> (code N)": `endMeeting` is the host's alone and refuses a co-host with `{errorCode: 3003, errorMessage: null}`). `HOST` is a table with no prototype, so no name an object has is a control. A participant id must be a positive whole number (digits in text are taken) and a rename needs a name, refused before anything is sent ("Say which participant", "Say which name to use"); `rename` waits for the room's id ("Zoom has not listed the room in the meeting yet; try again in a moment"). `host.record` waits up to 3 s for `onRecordingChange` (the SDK answers `record` at once and tells of the recording when its server confirms) and says "Zoom did not start recording" / "Zoom did not stop recording". `readMeeting()` reports `locked`, kept as the lock call last went (the SDK does not say). The stub models the SDK's `methodParams` (a key it does not take is dropped, a key left out goes ahead), its windows (on a clock only `_later(ms)` moves; `putOnHold`'s drop answers `undefined`), its host-check words, the order of `rename`'s callbacks, the late confirmation of `record`, and that a call it takes is answered after the call has returned (so what a call returns, `false` for a drop, is not what its callbacks say), except `rename`, `record` and `endMeeting`, which the SDK answers inside the call.*
 
@@ -460,28 +460,28 @@ git commit -m "feat(meeting): the TV page presses the client's own buttons for t
 async def test_host_calls_go_to_the_sdk_and_a_participant_gets_zooms_refusal():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host';") as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('host.mute_all')")
+        m = await run.page.evaluate("window.croomMeet.control('host.mute_all')")
         assert all(p["muted"] for p in m["participants"] if not p["me"])
-        m = await run.page.evaluate("window.crystalMeet.control('host.record')")
+        m = await run.page.evaluate("window.croomMeet.control('host.record')")
         assert m["recording"] is True
-        m = await run.page.evaluate("window.crystalMeet.control('host.remove', 16777218)")
+        m = await run.page.evaluate("window.croomMeet.control('host.remove', 16777218)")
         assert [p["name"] for p in m["participants"]] == ["Room 1", "Ann Lee"]
-        await run.page.evaluate("window.crystalMeet.control('host.hold', 16777217)")
-        m = await run.page.evaluate("window.crystalMeet.control('host.admit', 16777217)")
+        await run.page.evaluate("window.croomMeet.control('host.hold', 16777217)")
+        m = await run.page.evaluate("window.croomMeet.control('host.admit', 16777217)")
         assert m["participants"][1]["waiting"] is False
         calls = [c[0] for c in await run.page.evaluate("window.__zoomCalls")]
         assert calls[-5:] == ["muteAll", "record", "expel", "putOnHold", "putOnHold"]
     async with PageRun() as run:                                                  # a participant
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('host.lock')")
+            await run.page.evaluate("window.croomMeet.control('host.lock')")
         assert "Not the host" in str(failure.value)
 
 
 async def test_end_for_everyone_ends_the_meeting():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host';") as run:
         await run.wait_for("connected")
-        await run.page.evaluate("window.crystalMeet.control('host.end')")
+        await run.page.evaluate("window.croomMeet.control('host.end')")
         await run.wait_for("left")
 
 
@@ -538,7 +538,7 @@ git commit -m "feat(meeting): host controls through the SDK from the TV page, an
 - Test: `tests/unit/meeting/test_zoom_sdk_page.py`
 
 **Interfaces:**
-- Produces: events `("dialog", JSON{id, title, text, buttons})`, `("dialog-closed", JSON{id})`, `("chat", JSON{from, text, at})`; `window.crystalMeet.answerDialog(id, label)` → resolves `true` when pressed, rejects when the dialog or the button is gone; `window.crystalMeet.dialogs()` → the open dialogs (for diagnostics).
+- Produces: events `("dialog", JSON{id, title, text, buttons})`, `("dialog-closed", JSON{id})`, `("chat", JSON{from, text, at})`; `window.croomMeet.answerDialog(id, label)` → resolves `true` when pressed, rejects when the dialog or the button is gone; `window.croomMeet.dialogs()` → the open dialogs (for diagnostics).
 
 - [ ] **Step 1: Stub additions**
 
@@ -572,7 +572,7 @@ async def test_a_dialog_is_reported_with_its_words_and_buttons_and_answered_by_l
         d = json.loads(next(x for s, x in run.events if s == "dialog"))
         assert d["title"] == "Recording consent" and d["buttons"] == ["Got it", "Leave meeting"] and "being recorded" in d["text"]
         assert not any(c[0] == "dialog" for c in await run.page.evaluate("window.__zoomCalls"))   # the page presses nothing on its own
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'got it')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'got it')") is True
         assert ["dialog", "Recording consent", "Got it"] in await run.page.evaluate("window.__zoomCalls")
         await run.wait_for("dialog-closed")
 
@@ -587,7 +587,7 @@ async def test_a_dialog_that_goes_away_on_its_own_is_reported_closed_and_cannot_
         await run.page.evaluate(f"window.ZoomMtg._closeDialog('{sid}')")
         await run.wait_for("dialog-closed")
         with pytest.raises(Exception):
-            await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'Unmute')")
+            await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'Unmute')")
 
 
 async def test_chat_messages_reach_the_device():
@@ -633,8 +633,8 @@ async def test_chat_messages_reach_the_device():
     }
   }
   function reportJson(state, data) {
-    if (typeof window.crystalMeetEvent === "function") {
-      try { window.crystalMeetEvent(state, JSON.stringify(data)); } catch (e) { /* the device is not listening */ }
+    if (typeof window.croomMeetEvent === "function") {
+      try { window.croomMeetEvent(state, JSON.stringify(data)); } catch (e) { /* the device is not listening */ }
     }
   }
   bridge.dialogs = () => Array.from(dialogs.entries()).map(([el, id]) => dialogInfo(el, id));
@@ -1033,7 +1033,7 @@ Constructor: `self.dialog_policy = DialogPolicy(DEFAULT_ACKNOWLEDGE)`, `self.rea
                 info.locked = bool(self._reading.get("locked"))
 ```
 
-`_read_state_from_zoom()` evaluates `window.crystalMeet.readMeeting()` (falls back to `readState()` when `readMeeting` is undefined, for the Task 1 transition: `"() => (window.crystalMeet.readMeeting || window.crystalMeet.readState)()"`).
+`_read_state_from_zoom()` evaluates `window.croomMeet.readMeeting()` (falls back to `readState()` when `readMeeting` is undefined, for the Task 1 transition: `"() => (window.croomMeet.readMeeting || window.croomMeet.readState)()"`).
 
 `_watch_meeting()` handles the new events:
 
@@ -1083,7 +1083,7 @@ with
 
     async def _answer_dialog(self, dialog_id: int, label: str, acknowledged: bool = False) -> None:
         try:
-            await self._page.evaluate("([id, label]) => window.crystalMeet.answerDialog(id, label)", [dialog_id, label])
+            await self._page.evaluate("([id, label]) => window.croomMeet.answerDialog(id, label)", [dialog_id, label])
             logger.info(f"{'Acknowledged' if acknowledged else 'Answered'} Zoom's dialog with {label!r}")
         except Exception as e:  # noqa: BLE001 - it may have gone on its own
             logger.info(f"Could not press {label!r} on Zoom's dialog: {str(e).splitlines()[0]}")
@@ -1121,7 +1121,7 @@ Acknowledged dialogs are pressed once because the page reports each dialog eleme
             return {}
         else:
             try:
-                reading = await self._page.evaluate("([name, value]) => window.crystalMeet.control(name, value)", [name, value])
+                reading = await self._page.evaluate("([name, value]) => window.croomMeet.control(name, value)", [name, value])
             except Exception as e:  # noqa: BLE001
                 text = str(e).splitlines()[0] if str(e) else type(e).__name__
                 raise MeetingControlError(text.replace("Error: ", "", 1)) from e
@@ -1866,12 +1866,12 @@ git commit -m "feat(meeting): Google Meet reports its buttons as controls and pr
 
 **Files:**
 - Modify: `src/croom/meeting/providers/zoom_sdk_page/meeting.js` (`diagnostics()` adds `dialogs`, `attendee_keys`, `sdk`), `src/croom/meeting/providers/zoom_sdk.py` (no change unless `diagnostics()` needs the SDK version: add `"sdk_version": self.SDK_VERSION`)
-- Modify: `README.md` (the room page row, the features table rows for this spec and plan, the config table row for `dialogs`/`controls`), `docs/guides/crystal-meet-zoom/index.html` (+ rebuilt PDF: a new section "In the meeting" after the join section: the controls, the dialog policy with the config, the inventory run, the diagnostics route), `docs/guides/crystal-meet-google-meet/index.html` (+ PDF: one paragraph on the controls Meet offers), `docs/guides/crystal-meet-room-setup/index.html` (+ PDF: the meeting screen's rows and sub-screens, with the icons)
+- Modify: `README.md` (the room page row, the features table rows for this spec and plan, the config table row for `dialogs`/`controls`), `docs/guides/croom-zoom/index.html` (+ rebuilt PDF: a new section "In the meeting" after the join section: the controls, the dialog policy with the config, the inventory run, the diagnostics route), `docs/guides/croom-google-meet/index.html` (+ PDF: one paragraph on the controls Meet offers), `docs/guides/croom-room-setup/index.html` (+ PDF: the meeting screen's rows and sub-screens, with the icons)
 - Test: `tests/unit/docs/*` (the README test must see the spec and plan linked; the guide tests build the PDFs)
 
 - [ ] **Step 1: Failing docs tests** — add to `tests/unit/docs/test_readme.py`'s needle list: `"docs/superpowers/specs/2026-10-13-meeting-controls-and-dialogs-design.md"`, `"ask_everything"`, `"/api/meeting/diagnostics"`; to the Zoom guide test: the guide names "In the meeting", "ask_everything", "Participants", "Host". Run them: FAIL.
 
-- [ ] **Step 2: Write the docs**, rebuild the PDFs (`.venv/bin/python docs/guides/crystal-meet-zoom/build.py` etc.), extend `diagnostics()`:
+- [ ] **Step 2: Write the docs**, rebuild the PDFs (`.venv/bin/python docs/guides/croom-zoom/build.py` etc.), extend `diagnostics()`:
 
 ```js
   bridge.diagnostics = async function () {
@@ -1903,5 +1903,5 @@ git commit -m "docs: the meeting's controls, dialogs and the inventory run in th
 
 - **Spec coverage:** section 3 model → Tasks 5, 6, 8; section 4.1–4.4 → Tasks 1–3, 5; 4.5 Meet → Task 11 (scoped to what Meet's shortcuts allow; `pin`, `layout`, `hide_self`, `reactions` report unavailable, which the spec permits with "where its page allows"); section 5 → Tasks 4, 5, 9; section 6.1 → Tasks 8, 10; 6.2 icons → Task 7; section 7 → Task 12; section 8 config → Tasks 5, 6; section 9 → the tests in each task. `pin` is unavailable in this version (noted in Task 5).
 - **Placeholders:** none; every step carries its code or the exact file edit.
-- **Type consistency:** `control(name, value)` everywhere; `MeetingInfo.people` (not `participants`, which exists as a list of names) on the model and `participants` on the wire; `controls_from(reading, reactions)`; `DialogPolicy.decide/disclosure`; `window.crystalMeet.readMeeting/control/answerDialog/dialogs/diagnostics`.
+- **Type consistency:** `control(name, value)` everywhere; `MeetingInfo.people` (not `participants`, which exists as a list of names) on the model and `participants` on the wire; `controls_from(reading, reactions)`; `DialogPolicy.decide/disclosure`; `window.croomMeet.readMeeting/control/answerDialog/dialogs/diagnostics`.
 - **Review Focus:** each of the five lines names its test and task.

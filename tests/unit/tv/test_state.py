@@ -255,7 +255,7 @@ def test_the_status_says_which_tv_the_room_is_set_up_for_whether_or_not_it_is_pa
 
 
 def test_the_status_says_which_input_the_room_pi_is_on_so_the_table_can_mark_it(tmp_path):
-    """The row of inputs marks the room Pi's input "Crystal Meet", and the status line says "HDMI 1 (Crystal Meet)": by tv.pi_input."""
+    """The row of inputs marks the room Pi's input "Croom", and the status line says "HDMI 1 (Croom)": by tv.pi_input."""
     assert build_service(tmp_path).status()["pi_input"] == "HDMI_1"            # the config's default
     assert build_service(tmp_path, pi_input="HDMI_3").status()["pi_input"] == "HDMI_3"
     service = build_service(tmp_path, key=None, pi_input="HDMI_2")

@@ -204,9 +204,9 @@ def test_zoom_credentials_are_saved_mode_600(machine, paths):
 
 def test_zoom_credentials_with_a_room_user_say_so(machine):
     jobs, *_ = machine
-    full = dict(ZOOM, account_id="acc", s2s_client_id="id", s2s_client_secret="secret", room_user="room-a@crystalpm.com")
+    full = dict(ZOOM, account_id="acc", s2s_client_id="id", s2s_client_secret="secret", room_user="room-a@example.com")
     answer = jobs.table["save_credential"]({"kind": "zoom", "content": json.dumps(full)})
-    assert answer["summary"] == "Zoom Meeting SDK keys, joining as room-a@crystalpm.com"
+    assert answer["summary"] == "Zoom Meeting SDK keys, joining as room-a@example.com"
 
 
 def test_a_zoom_file_uploaded_as_the_google_key_is_refused_naming_what_it_is(machine, paths):
@@ -836,13 +836,13 @@ def test_journal_reads_the_newest_lines_of_the_room_software_with_journalctl_and
     from datetime import datetime
     runner = JournalRunner([
         journal_line("2026-10-30 10:42:13,512 - croom.tv.service - WARNING - The TV is not answering", 4, cursor="s=ab;i=3"),
-        journal_line("Started croom.service - Crystal Meet room agent.", 6, at_us=1_799_999_999_000_000, cursor="s=ab;i=2"),
+        journal_line("Started croom.service - Croom room agent.", 6, at_us=1_799_999_999_000_000, cursor="s=ab;i=2"),
     ])
     answer = journal_jobs(paths, runner).journal({})
     assert runner.calls == [["journalctl", "--unit=croom", "--output=json", "--reverse", "--lines=200", "--no-pager", "--quiet"]]
     when = datetime.fromtimestamp(1_800_000_000).astimezone().isoformat(timespec="seconds")
     assert answer["entries"][0] == {"time": when, "level": "warning", "text": "croom.tv.service - The TV is not answering"}
-    assert answer["entries"][1]["text"] == "Started croom.service - Crystal Meet room agent." and answer["entries"][1]["level"] == "info"
+    assert answer["entries"][1]["text"] == "Started croom.service - Croom room agent." and answer["entries"][1]["level"] == "info"
     assert answer["cursor"] == "s=ab;i=2"                      # the oldest shown: Load more begins after it
     assert answer["more"] is False                             # fewer than asked: the log has no more
 

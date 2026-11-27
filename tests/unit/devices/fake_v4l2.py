@@ -1,4 +1,4 @@
-"""A V4L2 stand-in: nodes with the controls PiMeet-3's cameras report, and a clock tests can move."""
+"""A V4L2 stand-in: nodes with the controls croom-room-3's cameras report, and a clock tests can move."""
 
 import asyncio
 import threading

@@ -27,7 +27,7 @@ from croom.meeting.zoom_auth import ZoomAuthError, ZoomCredentials  # noqa: E402
 from tests.unit.meeting.zoom_stub import STUB_JS  # noqa: E402
 
 LINK = "https://zoom.us/j/99612060433?pwd=abc123"
-FULL = ZoomCredentials("sdkClient123", "sdkSecret456", "acct789", "s2sClient", "s2sSecret", "room1@crystalpm.com")
+FULL = ZoomCredentials("sdkClient123", "sdkSecret456", "acct789", "s2sClient", "s2sSecret", "room1@example.com")
 SDK_ONLY = ZoomCredentials("sdkClient123", "sdkSecret456")
 
 
@@ -93,7 +93,7 @@ class TestJoin:
             assert join["meetingNumber"] == "99612060433" and join["passWord"] == "abc123"
             assert join["userName"] == "Room 1" and join["zak"] == "ZAK-1"
             assert join["signature"].count(".") == 2
-            assert api.calls == ["room1@crystalpm.com"]
+            assert api.calls == ["room1@example.com"]
         finally:
             await shutdown(provider)
 
@@ -351,7 +351,7 @@ class TestUrlsAndConfig:
     def test_from_config_builds_the_api_for_a_room_user(self, tmp_path):
         path = tmp_path / "zoom-credentials.json"
         path.write_text(json.dumps({"sdk_client_id": "a", "sdk_client_secret": "b", "account_id": "c",
-                                    "s2s_client_id": "d", "s2s_client_secret": "e", "room_user": "room2@crystalpm.com"}))
+                                    "s2s_client_id": "d", "s2s_client_secret": "e", "room_user": "room2@example.com"}))
         config = Config()
         config.meeting.zoom_credentials_path = str(path)
         assert ZoomSdkProvider.from_config(config)._api is not None
@@ -883,7 +883,7 @@ class WordsPage:
         self.words, self.toolbar = words, toolbar
 
     async def evaluate(self, script, *args):
-        if "crystalMeet.video" in script:                               # the bridge's reading of the client's video button
+        if "croomMeet.video" in script:                               # the bridge's reading of the client's video button
             if self.toolbar is None:
                 return {"on": None, "usable": False, "label": None, "disabled": False}
             named = self.toolbar.lower() in ("start video", "stop video")
@@ -951,7 +951,7 @@ class BridgePage:
         if ".mute(" in script:
             self.calls.append(("mute", arg))
             if self.mute_failure:
-                raise RuntimeError(f"Page.evaluate: Error: {self.mute_failure}\n    at window.crystalMeet.mute (http://127.0.0.1/static/meeting.js:50:15)")
+                raise RuntimeError(f"Page.evaluate: Error: {self.mute_failure}\n    at window.croomMeet.mute (http://127.0.0.1/static/meeting.js:50:15)")
             self.state["muted"] = bool(arg)
             return bool(arg)
         if "setVideo" in script:
@@ -1316,7 +1316,7 @@ class FakePage:
             if self.press_failure:
                 raise RuntimeError(f"Page.evaluate: Error: {self.press_failure}\n    at answerNow (http://127.0.0.1/static/meeting.js:1:1)")
             return True
-        if "crystalMeet.control" in script:
+        if "croomMeet.control" in script:
             self.asked.append(arg)
             return self.control_reading
         if "readMeeting" in script:
@@ -1329,7 +1329,7 @@ class SilentPage(FakePage):
     puts on the call."""
 
     async def evaluate(self, script, arg=None):
-        if "answerDialog" in script or "crystalMeet.control" in script:
+        if "answerDialog" in script or "croomMeet.control" in script:
             await asyncio.sleep(3600)
         return await super().evaluate(script, arg)
 
@@ -1983,7 +1983,7 @@ class HostEndPage:
         self.provider, self.how = provider, how
 
     async def evaluate(self, script, arg=None):
-        assert "crystalMeet.control" in script and arg == ["host.end", None], (script, arg)
+        assert "croomMeet.control" in script and arg == ["host.end", None], (script, arg)
         if self.how == "refused":
             raise playwright.Error("Page.evaluate: Error: Zoom refused endMeeting (code 3003)\n    at sdk (http://127.0.0.1/static/meeting.js:1:1)")
         if self.how != "answered, no event":
@@ -2407,7 +2407,7 @@ class TestTheModelAndTheDialogsWithoutABrowser:
 
         class Refusing(FakePage):
             async def evaluate(self, script, arg=None):
-                if "crystalMeet.control" in script:
+                if "croomMeet.control" in script:
                     self.asked.append(arg)
                     raise RuntimeError("Page.evaluate: Error: Zoom's layout button is not ready yet; try again in a moment")
                 return await super().evaluate(script, arg)

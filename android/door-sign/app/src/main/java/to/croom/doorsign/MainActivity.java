@@ -31,7 +31,7 @@ import java.util.concurrent.Executors;
 
 /**
  * The door sign, full screen: the room's /sign page, and the light bar round the panel in the colour of the state the page shows
- * (window.CrystalPanel.setLight). Holding the top-left corner for five seconds opens setup, behind the PIN. When the app is the
+ * (window.CroomPanel.setLight). Holding the top-left corner for five seconds opens setup, behind the PIN. When the app is the
  * panel's device owner the sign runs in Android's lock-task kiosk; the check-in with the room (DoorSignApp) runs whatever the sign shows.
  */
 public class MainActivity extends Activity {
@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
     /** The page did not load: say so, put the light bar out (the sign is not there to say the room is free) and try again shortly. */
     private void showError(String why) {
         failed = true;
-        error.setText("Can't reach Crystal Meet at " + signUrl + "\n\n" + why + "\n\nTrying again every 10 seconds.");
+        error.setText("Can't reach Croom at " + signUrl + "\n\n" + why + "\n\nTrying again every 10 seconds.");
         error.setVisibility(View.VISIBLE);
         web.setVisibility(View.INVISIBLE);
         showLight("offline");
@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
         main.postDelayed(retry, RETRY_MS);
     }
 
-    /** What the page calls, as window.CrystalPanel. Only the sign's own server is listened to. */
+    /** What the page calls, as window.CroomPanel. Only the sign's own server is listened to. */
     private final class Panel {
         @JavascriptInterface public void setLight(String state) {
             if (signUrl != null && SignAddress.sameServer(signUrl, pageUrl)) showLight(state);
@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
         ws.setDomStorageEnabled(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
         web.setBackgroundColor(Color.rgb(0, 22, 54));
-        web.addJavascriptInterface(new Panel(), "CrystalPanel");
+        web.addJavascriptInterface(new Panel(), "CroomPanel");
         web.setWebViewClient(new SignClient());
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 

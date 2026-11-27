@@ -51,7 +51,7 @@ def test_first_install_without_admin_email_is_refused(tmp_path):
 
 
 def test_write_env_generates_distinct_hex_secrets_with_mode_600(tmp_path):
-    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=ben@crystalpm.com; ADDRESS=10.0.0.50; write_env")
+    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=ben@example.com; ADDRESS=10.0.0.50; write_env")
     assert result.returncode == 0, result.stderr
     env_file = tmp_path / "deploy" / "dashboard" / ".env"
     assert oct(env_file.stat().st_mode & 0o777) == "0o600"
@@ -61,7 +61,7 @@ def test_write_env_generates_distinct_hex_secrets_with_mode_600(tmp_path):
     assert re.fullmatch(r"[0-9a-f]{64}", values["JWT_SECRET"])
     assert re.fullmatch(r"[0-9a-f]{16}", values["ADMIN_PASSWORD"])
     assert len({values["DB_PASSWORD"], values["JWT_SECRET"], values["ADMIN_PASSWORD"]}) == 3
-    assert values["ADMIN_EMAIL"] == "ben@crystalpm.com"
+    assert values["ADMIN_EMAIL"] == "ben@example.com"
     assert values["BASE_URL"] == "http://10.0.0.50:3001" and values["WS_URL"] == "ws://10.0.0.50:3001"
     assert values["LOG_LEVEL"] == "info"
 
@@ -69,10 +69,10 @@ def test_write_env_generates_distinct_hex_secrets_with_mode_600(tmp_path):
 def test_second_run_keeps_the_env_file(tmp_path):
     env_file = tmp_path / "deploy" / "dashboard" / ".env"
     env_file.parent.mkdir(parents=True)
-    env_file.write_text("DB_PASSWORD=keep-me\nADMIN_EMAIL=old@crystalpm.com\n")
-    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=new@crystalpm.com; write_env")
+    env_file.write_text("DB_PASSWORD=keep-me\nADMIN_EMAIL=old@example.com\n")
+    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=new@example.com; write_env")
     assert result.returncode == 0, result.stderr
-    assert env_file.read_text() == "DB_PASSWORD=keep-me\nADMIN_EMAIL=old@crystalpm.com\n"
+    assert env_file.read_text() == "DB_PASSWORD=keep-me\nADMIN_EMAIL=old@example.com\n"
     assert "Keeping" in result.stdout and "ignored" in result.stdout
 
 
@@ -119,16 +119,16 @@ def test_backup_units_are_written_with_the_real_paths(tmp_path):
 def test_completion_shows_the_password_only_on_the_first_run(tmp_path):
     env_file = tmp_path / "deploy" / "dashboard" / ".env"
     env_file.parent.mkdir(parents=True)
-    env_file.write_text("ADMIN_EMAIL=ben@crystalpm.com\nADMIN_PASSWORD=abc123\nBASE_URL=http://10.0.0.50:3001\n")
+    env_file.write_text("ADMIN_EMAIL=ben@example.com\nADMIN_PASSWORD=abc123\nBASE_URL=http://10.0.0.50:3001\n")
     first = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; FIRST_RUN=yes; print_completion")
     assert first.returncode == 0, first.stderr
     assert "http://10.0.0.50:3001" in first.stdout and "http://10.0.0.50" in first.stdout
-    assert "ben@crystalpm.com" in first.stdout and "abc123" in first.stdout
+    assert "ben@example.com" in first.stdout and "abc123" in first.stdout
     assert "install-dashboard.sh" in first.stdout and "/var/backups/croom-dashboard" in first.stdout
     assert "Fixed IP" in first.stdout and "Provisioning" in first.stdout
     assert "sudo docker compose logs -f" in first.stdout  # the settings file is root's, so compose needs sudo
     later = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; print_completion")
-    assert "abc123" not in later.stdout and "ben@crystalpm.com" in later.stdout
+    assert "abc123" not in later.stdout and "ben@example.com" in later.stdout
 
 
 def test_main_runs_the_steps_in_order():
@@ -141,6 +141,6 @@ def test_main_runs_the_steps_in_order():
 def test_docker_comes_from_dockers_repository_and_the_fork_is_the_default_source():
     text = SCRIPT.read_text()
     assert "download.docker.com/linux/" in text and "docker-compose-plugin" in text
-    assert 'CROOM_REPO="${CROOM_REPO:-https://github.com/ben-abeo/croom.to.git}"' in text
+    assert 'CROOM_REPO="${CROOM_REPO:-https://github.com/amirhmoradi/croom.to.git}"' in text
     assert "pull --quiet --ff-only origin" in text  # updates never merge, only fast-forward
     assert "/health" in text and "--build" in text

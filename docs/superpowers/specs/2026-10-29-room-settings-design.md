@@ -27,7 +27,7 @@ itself back.
   everyday controls (camera framing, screensaver, door sign look, TV remote, key click) stay outside the PIN, as today.
 - **The door sign app becomes the panel's device owner** (one `adb` command per panel, once, after a factory reset): silent self-
   updates, reboot and Wi-Fi from Settings, and Android's lock-task kiosk.
-- **Updates on demand**, from `main` on GitHub (`ben-abeo/croom.to`): each device shows its version, the newest, and the commit
+- **Updates on demand**, from `main` on GitHub (`amirhmoradi/croom.to`): each device shows its version, the newest, and the commit
   titles between; **Update** per device and **Update all**; each device keeps its previous version and rolls back by itself if it
   does not come back healthy (the door sign excepted: Android cannot install an older version over a newer one).
 - **Approach:** Settings is part of the room page served by the TV Pi; privileged work goes to a root helper on the TV Pi with a fixed
@@ -66,7 +66,7 @@ now**. Restart, reboot, update and sign-in are refused during a meeting: "Leave 
 
 **Sign in to Google** (Meetings page): the TV's meeting browser closes and Google's sign-in page fills the TV; the touch Pi shows the
 touchpad (Room Pi mouse) with a **Type on the TV** keyboard and **Done** / **Cancel**. Done checks that Google kept the session
-("Signed in as conference-a@crystalpm.com"), closes the sign-in browser and brings the room back; Cancel, or 15 minutes without a
+("Signed in as conference-a@example.com"), closes the sign-in browser and brings the room back; Cancel, or 15 minutes without a
 touch, closes it and changes nothing.
 
 ## 4. Storage and applying

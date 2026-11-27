@@ -10,7 +10,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 APP = REPO / "android" / "door-sign" / "app" / "src" / "main" / "java" / "to" / "croom" / "doorsign"
 MANUAL_MD = REPO / "docs" / "guides" / "confluence" / "93-door-sign-manual.md"
-MANUAL_HTML = REPO / "docs" / "guides" / "crystal-meet-door-sign-manual" / "index.html"
+MANUAL_HTML = REPO / "docs" / "guides" / "croom-door-sign-manual" / "index.html"
 
 
 def java_string(file, name):

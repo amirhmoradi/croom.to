@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; Crystal Meet in copy; no attribution lines in commits.
+- Internal names stay `croom`; Croom in copy; no attribution lines in commits.
 - Tests: `.venv/bin/pytest -q -p no:cacheprovider -W error <path>`; the page tests drive real Chromium through Playwright; never the whole suite from a task.
 - The kiosk page (`?keyboard=1`, 1280 by 800) keeps `fits()` with the keyboard closed, and with it open the link box stays above the keys as today (`body.keyboard-open .screen { padding-bottom }`).
 - Every existing keyboard test in `tests/unit/control/test_page.py` keeps passing or is changed deliberately with its reason in the commit message (the helpers `open_kiosk_page` and `tap` stay; `tap` presses keys the way a finger does, through `pointerdown`/`pointerup` dispatch or Playwright's `tap`).
@@ -553,10 +553,10 @@ git commit -m "feat(control): a key click on the on-screen keyboard, off under O
 ### Task 4: Docs
 
 **Files:**
-- Modify: `README.md` (the room page row mentions the keyboard; the features table gets the spec and plan row), `docs/guides/crystal-meet-room-setup/index.html` (+ rebuilt PDF: the keyboard paragraph: layers, Shift lock, the key click and its switch)
+- Modify: `README.md` (the room page row mentions the keyboard; the features table gets the spec and plan row), `docs/guides/croom-room-setup/index.html` (+ rebuilt PDF: the keyboard paragraph: layers, Shift lock, the key click and its switch)
 - Test: `tests/unit/docs`
 
-- [ ] **Step 1:** add needles to `tests/unit/docs/test_readme.py`: `"docs/superpowers/specs/2026-10-13-on-screen-keyboard-design.md"`, `"Key click"`; run: FAIL. **Step 2:** write the docs, rebuild the PDF (`.venv/bin/python docs/guides/crystal-meet-room-setup/build.py`), run `tests/unit/docs`: PASS. **Step 3:** commit `docs: the on-screen keyboard's layers, Shift lock and key click in the room guide and README`.
+- [ ] **Step 1:** add needles to `tests/unit/docs/test_readme.py`: `"docs/superpowers/specs/2026-10-13-on-screen-keyboard-design.md"`, `"Key click"`; run: FAIL. **Step 2:** write the docs, rebuild the PDF (`.venv/bin/python docs/guides/croom-room-setup/build.py`), run `tests/unit/docs`: PASS. **Step 3:** commit `docs: the on-screen keyboard's layers, Shift lock and key click in the room guide and README`.
 
 ---
 

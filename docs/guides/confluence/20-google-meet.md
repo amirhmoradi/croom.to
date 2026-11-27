@@ -12,4 +12,4 @@
 >
 > **Meeting in person, no call?** Remove the Google Meet link from the event. Otherwise the room shows a Join now button for a call nobody needs.
 >
-> **Outside guests in a Google Meet call?** If someone outside Crystal PM hosts the call, the room asks to join under its own name (for example "Room 1"). The host needs to let it in within 5 minutes.
+> **Outside guests in a Google Meet call?** If someone outside your organization hosts the call, the room asks to join under its own name (for example "Room 1"). The host needs to let it in within 5 minutes.

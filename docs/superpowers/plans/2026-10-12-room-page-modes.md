@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; what people see says Crystal Meet.
+- Internal names stay `croom`; what people see says Croom.
 - Branch `room-page-modes`, cut from `main` after PR #3 merged (`git log` shows `d324529 Merge pull request #3`).
 - Every screen fits a 1280 by 800 viewport with no page scrolling: `document.documentElement.scrollHeight <= document.documentElement.clientHeight`. Only `.events` (the bookings box) and `#upcoming-list` scroll, inside their own boxes. Below 1024 px wide the page may scroll.
 - Meeting mode is exactly the four states `joining`, `in_lobby`, `connected`, `leaving` (`IN_MEETING` in `app.js`, `IN_PROGRESS_STATES` in the service); idle mode is every other state.
@@ -477,7 +477,7 @@ Replace the whole `<body>` of `src/croom/control/static/index.html` (keep the `<
 <body data-state="loading" data-view="idle">
 <header class="top">
   <div class="brand">
-    <img class="logo" src="/static/crystalpm-logo-white.svg" alt="Crystal PM">
+    <img class="logo" src="/static/croom-logo-white.svg" alt="Croom">
     <div>
       <h1 id="room-name">Room</h1>
       <p id="room-location" class="location" hidden></p>
@@ -814,7 +814,7 @@ In `src/croom/control/static/devices.js`:
 
 - [ ] **Step 7: The kiosk scale**
 
-In `installer/install-kiosk.sh`, in the `exec` command written to `crystal-meet-kiosk` (~line 76), add the flag after `--kiosk`:
+In `installer/install-kiosk.sh`, in the `exec` command written to `croom-kiosk` (~line 76), add the flag after `--kiosk`:
 
 ```bash
 exec "\$BROWSER" --kiosk --force-device-scale-factor=1.5 --noerrdialogs --disable-infobars --disable-session-crashed-bubble \\
@@ -1243,7 +1243,7 @@ git commit -m "feat(control): idle screens return on their own, the keyboard kee
 ### Task 6: Docs, the gate and the acceptance
 
 **Files:**
-- Modify: `README.md` (the room page row, line 16; the decisions list), `docs/guides/crystal-meet-room-setup/index.html` (steps at lines ~131 and ~136; rebuilt `docs/guides/crystal-meet-room-setup.pdf`), `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
+- Modify: `README.md` (the room page row, line 16; the decisions list), `docs/guides/croom-room-setup/index.html` (steps at lines ~131 and ~136; rebuilt `docs/guides/croom-room-setup.pdf`), `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
 
 - [ ] **Step 1: Write the failing docs tests**
 
@@ -1280,7 +1280,7 @@ README line 16 (the room page row): replace the row's description with: "An idle
 
 Add to the README's decisions list: "- The room page is two modes, not one column: the idle screen shows how to join and what is booked, the meeting screen shows the call's controls; everything else is a screen behind Options or a button, with Back, so the table screen never scrolls. A room config that still has `location: \"REPLACE_WITH_LOCATION\"` shows the room's name alone."
 
-Room setup guide: in the "Pick the TV's idle look" step replace "Under <span class=\"ui\">TV when idle</span> on the room page" with "Tap <span class=\"ui\">Options</span>, then <span class=\"ui\">Screensaver</span> on the room page"; in the "Set up the camera and sound" step replace "Open <span class=\"ui\">Camera framing</span>" with "Tap <span class=\"ui\">Options</span>, then <span class=\"ui\">Camera framing</span>", and the sentence about the panel closing itself with "a screen left alone returns to the idle screen after ten minutes, and <span class=\"ui\">Back</span> returns at once". Add one sentence to that step: "During a call the page shows the meeting screen on its own: Mute, Turn camera off, Leave, the volume, <span class=\"ui\">Camera</span> for a preset or a nudge, and <span class=\"ui\">Upcoming meetings</span> to see what is booked next." Then rebuild: `.venv/bin/python docs/guides/crystal-meet-room-setup/build.py`.
+Room setup guide: in the "Pick the TV's idle look" step replace "Under <span class=\"ui\">TV when idle</span> on the room page" with "Tap <span class=\"ui\">Options</span>, then <span class=\"ui\">Screensaver</span> on the room page"; in the "Set up the camera and sound" step replace "Open <span class=\"ui\">Camera framing</span>" with "Tap <span class=\"ui\">Options</span>, then <span class=\"ui\">Camera framing</span>", and the sentence about the panel closing itself with "a screen left alone returns to the idle screen after ten minutes, and <span class=\"ui\">Back</span> returns at once". Add one sentence to that step: "During a call the page shows the meeting screen on its own: Mute, Turn camera off, Leave, the volume, <span class=\"ui\">Camera</span> for a preset or a nudge, and <span class=\"ui\">Upcoming meetings</span> to see what is booked next." Then rebuild: `.venv/bin/python docs/guides/croom-room-setup/build.py`.
 
 - [ ] **Step 4: Run the docs tests and the full gate**
 
@@ -1293,10 +1293,10 @@ Expected: `GATE: PASSED`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add README.md docs/guides/crystal-meet-room-setup/index.html docs/guides/crystal-meet-room-setup.pdf tests/unit/docs
+git add README.md docs/guides/croom-room-setup/index.html docs/guides/croom-room-setup.pdf tests/unit/docs
 git commit -m "docs: the room page in two modes, Options and Screensaver, the location line"
 ```
 
 - [ ] **Step 6: Acceptance on the Pis (after merge, Ben's step)**
 
-On PiMeet-2 re-run `sudo bash installer/install-kiosk.sh --url http://pimeet-3.local:8080/` (the scale flag) and log out and in; on PiMeet-3 update the service. Then: the idle screen shows buttons about a finger tall and nothing to scroll; Options, Camera framing (the TV shows the camera), Back, Screensaver, Back; join a meeting: the meeting screen appears on its own, Mute and Turn camera off work, Camera recalls Table during the call, Upcoming shows the next booking, Leave asks once and returns to idle; leave the room on Camera framing: ten minutes later the idle screen is back and the TV is on the screensaver; a room whose config has no location shows its name alone.
+On croom-room-2 re-run `sudo bash installer/install-kiosk.sh --url http://croom-room-3.local:8080/` (the scale flag) and log out and in; on croom-room-3 update the service. Then: the idle screen shows buttons about a finger tall and nothing to scroll; Options, Camera framing (the TV shows the camera), Back, Screensaver, Back; join a meeting: the meeting screen appears on its own, Mute and Turn camera off work, Camera recalls Table during the call, Upcoming shows the next booking, Leave asks once and returns to idle; leave the room on Camera framing: ten minutes later the idle screen is back and the TV is on the screensaver; a room whose config has no location shows its name alone.

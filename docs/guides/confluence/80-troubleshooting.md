@@ -23,4 +23,4 @@
 
 > **STILL STUCK?**
 >
-> Contact your Crystal Meet administrator. Say which room, what the table screen or door sign says (a photo helps), and what you were trying to do.
+> Contact your Croom administrator. Say which room, what the table screen or door sign says (a photo helps), and what you were trying to do.

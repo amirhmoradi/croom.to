@@ -15,8 +15,8 @@ from croom.scores.service import BACKOFF, CHECK_S, INTERVAL_S, RETRY_S
 REPO = Path(__file__).resolve().parents[3]
 SPEC = REPO / "docs" / "superpowers" / "specs" / "2026-10-13-door-sign-design.md"
 MARKETPLACE = REPO / "deploy" / "zoom-marketplace"
-GUIDE = REPO / "docs" / "guides" / "crystal-meet-room-setup" / "index.html"
-README = REPO / "README.md"
+GUIDE = REPO / "docs" / "guides" / "croom-room-setup" / "index.html"
+README = REPO / "docs" / "reference.md"
 SIGN = REPO / "src" / "croom" / "control" / "static"
 
 
@@ -104,7 +104,7 @@ def test_the_marketplace_page_describes_the_sign_as_it_is_now():
         "The sign by the door shows the room's name and its status, in words and in colour: a bar down the left edge, a label under the room's name and a ring round the booking in progress.",
         "They are green with Free until and the time of the next booking, amber in the ten minutes before a booking (for example Customer call starts in 8 minutes), "
         "and red while a booking is in progress (Booked until 2:00 PM) or while the room is in a meeting (In use until 2:00 PM).",
-        "shows the time, the date and the practice's name over a photograph of Austin, and a This week button opens the next seven days of bookings.",
+        "shows the time, the date and the organization's name over a photograph of Austin, and a This week button opens the next seven days of bookings.",
         "The sign only displays: it never joins or leaves a meeting.",
     ):
         assert needle in text, needle
@@ -126,7 +126,7 @@ def test_the_marketplace_test_plan_says_what_the_sign_shows_while_in_a_meeting_a
 
 def test_the_installers_stock_config_explains_the_company_line():
     text = (REPO / "installer" / "install.sh").read_text(encoding="utf-8")
-    assert '  # The practice\'s name beside the logo on the door sign; "" shows the logo alone.\n  company: "Crystal Practice Management"' in text
+    assert '  # The practice\'s name beside the logo on the door sign; "" shows the logo alone.\n  company: ""' in text
 
 
 WORDS = {1: "one", 2: "two", 3: "three", 5: "five", 8: "eight", 10: "ten", 20: "twenty", 30: "thirty"}

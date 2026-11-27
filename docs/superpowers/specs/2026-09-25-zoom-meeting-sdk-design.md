@@ -1,16 +1,16 @@
-# Zoom Meeting SDK joins for Crystal Meet rooms
+# Zoom Meeting SDK joins for Croom rooms
 
 Date: 2026-09-25. Status: approved by Ben in conversation; written for the implementation plan.
 
 ## 1. Goal
 
-A Crystal Meet room joins Zoom meetings reliably from the room page's "Join now" and
+A Croom room joins Zoom meetings reliably from the room page's "Join now" and
 "Join with a link", including meetings hosted by customers and vendors, without a person
 signing in on the device and without Zoom's automated-guest wall. The meeting shows on
 the TV in Zoom's standard full-screen layout; mute, camera and leave keep working from
 the table page.
 
-Success looks like: pressing Join now on a booking hosted by Crystal PM joins within
+Success looks like: pressing Join now on a booking hosted by your organization joins within
 about fifteen seconds; the same for a meeting hosted by an outside account, where the
 room appears as its own Zoom user ("Room 1"); a waiting room shows as "waiting" until
 the host admits the room; a wrong passcode or a bad link gives the room page Zoom's
@@ -57,10 +57,10 @@ reason in plain words.
 2. A Server-to-Server OAuth app (Build App › Server-to-Server OAuth) with the scope
    that reads user tokens (`user:read:token:admin`, or the classic `user:read:admin`).
    Copy its Account ID, Client ID and Client Secret, and activate the app.
-3. One Zoom user per room, for example `room1@crystalpm.com`, on a Basic (free) seat,
+3. One Zoom user per room, for example `room1@example.com`, on a Basic (free) seat,
    with its display name set to the room's name. External hosts see that name.
 
-The rooms' meetings hosted on Crystal PM's own account need only the SDK app; the
+The rooms' meetings hosted on your organization's own account need only the SDK app; the
 Server-to-Server credential and room users are what make outside-hosted meetings work.
 
 ### 4.2 Credentials and configuration on each device
@@ -74,7 +74,7 @@ Server-to-Server credential and room users are what make outside-hosted meetings
     "account_id": "REPLACE",
     "s2s_client_id": "REPLACE",
     "s2s_client_secret": "REPLACE",
-    "room_user": "room1@crystalpm.com"
+    "room_user": "room1@example.com"
   }
   ```
 
@@ -137,15 +137,15 @@ room page's links, bare meeting ids and `?pwd=` keep working.
   passcode; mints the signature; when the credentials have a room user, fetches its ZAK
   (a `ZoomAuthError` becomes `MeetingState.ERROR` with its words, nothing is opened);
   registers one-time join parameters `{meetingNumber, passWord, userName, signature,
-  zak (optional), micOn, cameraOn, sdkVersion}`; exposes `crystalMeetEvent(state,
+  zak (optional), micOn, cameraOn, sdkVersion}`; exposes `croomMeetEvent(state,
   detail)` to the page; navigates to `http://127.0.0.1:<port>/meeting#<token>` (the token
   travels in the fragment, so it reaches no server log). States: `joining` on
   navigation; `waiting` → `IN_LOBBY`; `connected` → `CONNECTED`; `error` → `ERROR`
   with the detail; no `connected` within 90 seconds (300 while waiting) → `ERROR`
   "Zoom did not connect; the page says: <visible text>".
-- `leave_meeting()`: calls the page's `crystalMeet.leave()`; when the page reaches
+- `leave_meeting()`: calls the page's `croomMeet.leave()`; when the page reaches
   `/left` or five seconds pass, navigates to `about:blank` and sets `IDLE`.
-- `toggle_mute()`: `crystalMeet.mute(!muted)`, which calls `ZoomMtg.mute({userId,
+- `toggle_mute()`: `croomMeet.mute(!muted)`, which calls `ZoomMtg.mute({userId,
   mute})` for the current user (`ZoomMtg.getCurrentUser`); returns the new muted state.
 - `toggle_camera()`: presses the Client View toolbar button whose accessible name
   contains "Start Video" or "Stop Video" (the SDK has no own-video call) and flips the
@@ -158,7 +158,7 @@ room page's links, bare meeting ids and `?pwd=` keep working.
   .send-video-container__btn`), else only a button inside `#wc-footer` whose aria-label is
   exactly "start/stop (my) video". Its aria-label is "start my video" / "stop my video" while
   Zoom can use a camera and just "Video" when it cannot, and it is `aria-disabled="true"`
-  while the video encoder starts or a switch is in progress. `crystalMeet.setVideo(on)`
+  while the video encoder starts or a switch is in progress. `croomMeet.setVideo(on)`
   presses only when Zoom's state differs: it waits up to 8 s for the button to be enabled,
   presses once, and waits up to 10 s for the switch (and, first, up to 1.5 s for the button to be
   there naming a usable camera, 6 s at join, when the footer and Zoom's camera list arrive a
@@ -190,8 +190,8 @@ room page's links, bare meeting ids and `?pwd=` keep working.
   `connected`, 3 disconnected → `left`, 4 reconnecting → `reconnecting`) and
   `onUserIsInWaitingRoom` → `waiting`; after `connected` it mutes when `micOn` is false.
   Join errors report `error` with Zoom's `errorMessage` or `reason` and the code.
-- `window.crystalMeet = {state, detail, mute(muted) -> Promise<boolean>, leave()}`; every
-  state change calls `window.crystalMeetEvent(state, detail)` when the provider exposed
+- `window.croomMeet = {state, detail, mute(muted) -> Promise<boolean>, leave()}`; every
+  state change calls `window.croomMeetEvent(state, detail)` when the provider exposed
   it.
 
   *Amended 2026-10-13 (branch `meeting-state`):* the bridge also has `readState()` (mute from
@@ -211,7 +211,7 @@ api_factory=None) -> int`), exit 0 when every configured piece works, 1 otherwis
 ```
 Zoom Meeting SDK: app abc123XYZ, signature minted
 Zoom account: server-to-server token obtained
-Zoom room user: room1@crystalpm.com, ZAK obtained (valid 2 hours)
+Zoom room user: room1@example.com, ZAK obtained (valid 2 hours)
 Ready: this room can join meetings hosted by any Zoom account.
 ```
 
@@ -233,7 +233,7 @@ Failures print the not-configured reason or the `ZoomAuthError` words, one line 
 
 ### 4.8 The guide
 
-`docs/guides/crystal-meet-zoom/index.html` → `docs/guides/crystal-meet-zoom.pdf` through
+`docs/guides/croom-zoom/index.html` → `docs/guides/croom-zoom.pdf` through
 `render_guide.py`, in the brand. Sections: at a glance; before you begin (who does what,
 the three secrets); step 1 the Meeting SDK app; step 2 the Server-to-Server app and its
 scope; step 3 a Zoom user per room; step 4 the credentials file on the device, the
@@ -264,7 +264,7 @@ for an outside host, wrong passcode, waiting room, SDK failed to load).
 - Check command words and exit codes with a fake API; the command-line flag.
 - Installer, room configs, README and guide tests in the established pattern.
 - Suite gate as before (81 pre-existing upstream failures, none new).
-- Acceptance with Ben: a meeting hosted on Crystal PM's account; a meeting hosted by an
+- Acceptance with Ben: a meeting hosted on your organization's account; a meeting hosted by an
   outside account (this settles whether a ZAK from the Server-to-Server app satisfies
   Zoom's rule; if not, the fallback is fetching the ZAK through the SDK app's own OAuth
   authorization, a follow-up); a waiting room; mute, camera and leave from the page.
@@ -281,7 +281,7 @@ for an outside host, wrong passcode, waiting room, SDK failed to load).
 | `src/croom/meeting/zoom_check.py`, `src/croom/core/agent.py` | `croom --check-zoom`. |
 | `pyproject.toml` | Package data for the page files. |
 | `installer/install.sh`, `deploy/rooms/*`, `README.md` | Flag, config key, docs. |
-| `docs/guides/crystal-meet-zoom/*`, `docs/guides/crystal-meet-zoom.pdf` | The guide. |
+| `docs/guides/croom-zoom/*`, `docs/guides/croom-zoom.pdf` | The guide. |
 | `tests/unit/meeting/test_zoom_auth.py`, `test_zoom_sdk_page.py`, `test_zoom_sdk_provider.py`, `test_zoom_check.py`, `test_zoom_selection.py`; installer, deploy, docs tests | Tests above. |
 
 ## 7. Out of scope

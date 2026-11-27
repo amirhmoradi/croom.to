@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Nightly dump of the Crystal Meet dashboard database.
+# Nightly dump of the Croom dashboard database.
 # Usage: backup.sh DEPLOY_DIR BACKUP_DIR [KEEP_DAYS]
 #   DEPLOY_DIR holds docker-compose.yml and .env; BACKUP_DIR receives
 #   croom-dashboard-YYYY-MM-DD.sql.gz (mode 600); older files are deleted.

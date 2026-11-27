@@ -151,7 +151,7 @@ final class Onvif {
                         + t.getDayOfMonth() + "</tt:Day></tt:Date></tt:UTCDateTime></tds:SystemDateAndTime></tds:GetSystemDateAndTimeResponse>";
             }
             case "GetDeviceInformation":
-                return "<tds:GetDeviceInformationResponse><tds:Manufacturer>Crystal Meet</tds:Manufacturer><tds:Model>" + esc(name(info))
+                return "<tds:GetDeviceInformationResponse><tds:Manufacturer>Croom</tds:Manufacturer><tds:Model>" + esc(name(info))
                         + "</tds:Model><tds:FirmwareVersion>" + esc(info.firmware) + "</tds:FirmwareVersion><tds:SerialNumber>" + esc(info.serial)
                         + "</tds:SerialNumber><tds:HardwareId>" + esc(info.model) + "</tds:HardwareId></tds:GetDeviceInformationResponse>";
             case "GetCapabilities":

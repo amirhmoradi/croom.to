@@ -30,7 +30,7 @@ FULL = {
     "account_id": "acct789",
     "s2s_client_id": "s2sClient",
     "s2s_client_secret": "s2sSecret",
-    "room_user": "room1@crystalpm.com",
+    "room_user": "room1@example.com",
 }
 SDK_ONLY = {"sdk_client_id": "sdkClient123", "sdk_client_secret": "sdkSecret456"}
 
@@ -156,14 +156,14 @@ class TestZoomApi:
         fake = FakeZoom()
         server, api = await api_for(fake)
         try:
-            assert await api.user_zak("room1@crystalpm.com") == "ZAK-abc"
+            assert await api.user_zak("room1@example.com") == "ZAK-abc"
         finally:
             await server.close()
         [token_call] = fake.token_calls
         assert token_call["query"] == {"grant_type": "account_credentials", "account_id": "acct789"}
         assert token_call["auth"] == "Basic " + base64.b64encode(b"s2sClient:s2sSecret").decode()
         [zak_call] = fake.zak_calls
-        assert zak_call["user"] == "room1@crystalpm.com"
+        assert zak_call["user"] == "room1@example.com"
         assert zak_call["query"] == {"type": "zak", "ttl": "7200"}
         assert zak_call["auth"] == "Bearer ACCESS-1"
 
@@ -171,8 +171,8 @@ class TestZoomApi:
         fake = FakeZoom()
         server, api = await api_for(fake)
         try:
-            await api.user_zak("room1@crystalpm.com")
-            await api.user_zak("room1@crystalpm.com")
+            await api.user_zak("room1@example.com")
+            await api.user_zak("room1@example.com")
         finally:
             await server.close()
         assert len(fake.token_calls) == 1 and len(fake.zak_calls) == 2
@@ -190,19 +190,19 @@ class TestZoomApiErrors:
         assert "activated" in str(failure.value)
 
     async def test_unknown_user(self):
-        server, api = await api_for(FakeZoom(zak_status=404, zak_body={"code": 1001, "message": "User does not exist: nobody@crystalpm.com"}))
+        server, api = await api_for(FakeZoom(zak_status=404, zak_body={"code": 1001, "message": "User does not exist: nobody@example.com"}))
         try:
             with pytest.raises(ZoomAuthError) as failure:
-                await api.user_zak("nobody@crystalpm.com")
+                await api.user_zak("nobody@example.com")
         finally:
             await server.close()
-        assert str(failure.value) == "Zoom has no user nobody@crystalpm.com on this account"
+        assert str(failure.value) == "Zoom has no user nobody@example.com on this account"
 
     async def test_missing_scope(self):
         server, api = await api_for(FakeZoom(zak_status=400, zak_body={"code": 4711, "message": "Invalid access token, does not contain scopes:[user:read:token:admin]"}))
         try:
             with pytest.raises(ZoomAuthError) as failure:
-                await api.user_zak("room1@crystalpm.com")
+                await api.user_zak("room1@example.com")
         finally:
             await server.close()
         assert "lacks a scope" in str(failure.value)
@@ -213,7 +213,7 @@ class TestZoomApiErrors:
         server, api = await api_for(FakeZoom(zak_status=429, zak_body={"message": "Too many requests"}))
         try:
             with pytest.raises(ZoomAuthError) as failure:
-                await api.user_zak("room1@crystalpm.com")
+                await api.user_zak("room1@example.com")
         finally:
             await server.close()
         assert "429" in str(failure.value) and "Too many requests" in str(failure.value)

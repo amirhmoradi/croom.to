@@ -30,7 +30,7 @@
   const TV_PAIR_MS = 70000;       // the agent gives the person at the TV a minute, and the TV five seconds more to finish
   const TV_INPUTS_MS = 10000;     // the row of inputs puts itself away when nobody picks
   const TV_FLASH_MS = 900;        // a key the TV refused is amber this long
-  const TV_PI = "Crystal Meet";   // what the table calls the input the room Pi is on
+  const TV_PI = "Croom";   // what the table calls the input the room Pi is on
   const CONFIRM_GUARD_MS = 500;   // a button that has just asked for a second tap (Power, Forget TV) ignores a tap this long: a touch that a screen reports twice, a moment apart (about 150 ms), would otherwise be both the question and the answer, and a person's own second tap comes after more than half a second
   // The apps the status line names in words; any other is "an app": the TV's id for it is not a word for a person.
   const TV_APPS = { "com.webos.app.livetv": "Live TV", "com.webos.app.home": "Home screen", "com.webos.app.settings": "Settings",
@@ -442,7 +442,7 @@
     return where;
   }
 
-  // The status line: "Boardroom TV \u00B7 On \u00B7 HDMI 1 (Crystal Meet)". A TV that is not on has Turn on in place of its state, unless it is
+  // The status line: "Boardroom TV \u00B7 On \u00B7 HDMI 1 (Croom)". A TV that is not on has Turn on in place of its state, unless it is
   // asking this table to pair again: it has forgotten the table, and the line says what to do about it (Forget TV is on the head row).
   function renderTvStatus(t, card) {
     const parts = [["name", t.name || (card === "pairing" && t.host ? "TV at " + t.host : "TV")]];

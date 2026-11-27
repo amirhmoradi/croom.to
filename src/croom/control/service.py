@@ -257,7 +257,7 @@ class ControlService(Service):
     Room control service ("control" under the ServiceManager).
 
     Args:
-        config: dict with host, port, room_name, room_location, room_company (the practice's name on the
+        config: dict with host, port, room_name, room_location, room_company (the organization's name on the
             door sign), static_dir, screensaver (the default idle style) and settings_file (where the chosen
             style is kept).
         meeting: the MeetingService instance, or None.

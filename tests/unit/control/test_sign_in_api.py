@@ -75,9 +75,9 @@ async def test_the_state_says_whether_the_room_is_signed_in_and_offers_the_rooms
     body = await (await client.get(STATE, headers=unlocked)).json()
     assert body == {"configured": True, "profile_dir": "/var/lib/croom/meet-profile", "active": False, "last": None, "signed_in": False,
                     "address": None, "default_profile_dir": "/var/lib/croom/meet-profile"}
-    meeting.google = {"signed_in": True, "address": "conference-a@crystalpm.com"}
+    meeting.google = {"signed_in": True, "address": "conference-a@example.com"}
     body = await (await client.get(STATE, headers=unlocked)).json()
-    assert body["signed_in"] is True and body["address"] == "conference-a@crystalpm.com"
+    assert body["signed_in"] is True and body["address"] == "conference-a@example.com"
 
 
 async def test_sign_in_opens_on_the_tv_makes_the_keyboard_and_done_says_who_the_room_is_signed_in_as(client, unlocked, meeting, keyboard):
@@ -89,11 +89,11 @@ async def test_sign_in_opens_on_the_tv_makes_the_keyboard_and_done_says_who_the_
     assert (await (await client.get(STATE, headers=unlocked)).json())["active"] is True
     response = await client.post(DONE, json={}, headers=unlocked)
     assert response.status == 200
-    assert await response.json() == {"signed_in": True, "address": "conference-a@crystalpm.com",
-                                     "words": "Signed in as conference-a@crystalpm.com"}
+    assert await response.json() == {"signed_in": True, "address": "conference-a@example.com",
+                                     "words": "Signed in as conference-a@example.com"}
     assert meeting._sign_ins() == ["begin", "done"]
     body = await (await client.get(STATE, headers=unlocked)).json()
-    assert body["active"] is False and body["signed_in"] is True and body["last"]["words"] == "Signed in as conference-a@crystalpm.com"
+    assert body["active"] is False and body["signed_in"] is True and body["last"]["words"] == "Signed in as conference-a@example.com"
 
 
 async def test_done_when_google_kept_no_session_says_so(client, unlocked, meeting):
@@ -161,20 +161,20 @@ async def test_typing_on_the_touch_pi_reaches_the_room_pis_keyboard_and_keeps_th
     meeting.signing_in = True
     token = unlocked["X-Croom-Unlock"]
     async with client.ws_connect("/ws/pointer") as ws:
-        await ws.send_json({"target": "pi", "type": "keys", "text": "Room@crystalpm.com", "token": token})
+        await ws.send_json({"target": "pi", "type": "keys", "text": "Room@example.com", "token": token})
         await ws.send_json({"target": "pi", "type": "keys", "key": "Enter", "token": token})
-        await wait_until(lambda: keyboard.typed() == "Room@crystalpm.com<Enter>")
+        await wait_until(lambda: keyboard.typed() == "Room@example.com<Enter>")
         await wait_until(lambda: meeting.pointer_uses == 2)          # each message the room Pi took: the sign-in's 15 minutes start again
         await ws.send_json({"target": "pi", "type": "keys", "text": "ü", "token": token})
         assert (await asyncio.wait_for(ws.receive_json(), 2))["error"].startswith("The TV keyboard types the letters")
-    assert keyboard.strokes == keystrokes({"text": "Room@crystalpm.com"}) + keystrokes({"key": "Enter"})
+    assert keyboard.strokes == keystrokes({"text": "Room@example.com"}) + keystrokes({"key": "Enter"})
 
 
 async def test_the_whole_way_with_the_real_meeting_service_on_a_fake_tv(client_factory, pins, unlocked, tmp_path):  # noqa: F811
     """The real MeetingService and SignInSession, on a fake display and browser: Sign in, a finger and keys on the touch Pi (the 15
     minutes start again), Done; the TV's browser comes back. A join meanwhile is refused."""
     rig = Rig(tmp_path)
-    rig.google_signs_in = lambda: (write_cookies(rig.profile, ["SID"]), write_preferences(rig.profile, [{"email": "room@crystalpm.com"}]))
+    rig.google_signs_in = lambda: (write_cookies(rig.profile, ["SID"]), write_preferences(rig.profile, [{"email": "room@example.com"}]))
     config = Config()
     config.meeting.google_profile_dir = str(rig.profile)
     service = MeetingService(config, display=rig.display, sign_in=rig.session)
@@ -191,10 +191,10 @@ async def test_the_whole_way_with_the_real_meeting_service_on_a_fake_tv(client_f
     with pytest.raises(RuntimeError, match="Signing in to Google: finish or cancel it first"):
         await service.join_meeting("https://meet.google.com/abc-defg-hij")
     body = await (await client.post(DONE, json={}, headers=unlocked)).json()
-    assert body["words"] == "Signed in as room@crystalpm.com"
+    assert body["words"] == "Signed in as room@example.com"
     assert rig.events == ["display stopped", "browser opened", "browser closed", "display started"]
     state = await (await client.get(STATE, headers=unlocked)).json()
-    assert state["signed_in"] is True and state["address"] == "room@crystalpm.com" and state["active"] is False
+    assert state["signed_in"] is True and state["address"] == "room@example.com" and state["active"] is False
 
 
 async def test_typing_is_refused_in_words_unless_a_sign_in_is_open(client, unlocked, meeting, keyboard):

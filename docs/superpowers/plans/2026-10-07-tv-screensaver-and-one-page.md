@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; what people see says Crystal Meet.
+- Internal names stay `croom`; what people see says Croom.
 - The branch `tv-screensaver` is cut from `meet-account` and merges after it.
 - Teams and Webex providers are not touched.
 - Browser flags: `--use-fake-ui-for-media-stream`, `--autoplay-policy=no-user-gesture-required`, `--disable-infobars`, `--no-sandbox`, `--disable-setuid-sandbox`, `--disable-dev-shm-usage`, `--window-size=1920,1080`, plus `--kiosk` when `meeting.kiosk` is on. No `--disable-gpu`, no user-agent override.
@@ -73,7 +73,7 @@ class IdleSite:
 
     async def start(self, port=0):
         app = web.Application()
-        app.router.add_get("/tv", lambda request: web.Response(text="<title>Crystal Meet TV</title><h1>Screensaver</h1>", content_type="text/html"))
+        app.router.add_get("/tv", lambda request: web.Response(text="<title>Croom TV</title><h1>Screensaver</h1>", content_type="text/html"))
         self.runner = web.AppRunner(app)
         await self.runner.setup()
         site = web.TCPSite(self.runner, "127.0.0.1", port)
@@ -95,7 +95,7 @@ async def test_start_parks_the_page_on_the_screensaver(tmp_path):
     try:
         await display.start()
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert page.url == site.url
     finally:
         await display.stop()
@@ -111,7 +111,7 @@ async def test_a_closed_page_is_replaced_and_parked_on_idle(tmp_path):
         await first.close()
         second = await display.page()
         assert second is not first and not second.is_closed()
-        await second.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await second.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -128,7 +128,7 @@ async def test_show_idle_keeps_trying_until_the_page_is_served(tmp_path, caplog)
         await site.start()
         display._idle_url = site.url                              # the test moves the site under the display
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=8000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=8000)
     finally:
         await display.stop()
         if site.runner:
@@ -144,7 +144,7 @@ async def test_profile_launch_makes_a_private_folder(tmp_path):
         assert oct(profile.stat().st_mode & 0o777) == "0o700"
         assert display.profile_dir == profile
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -464,7 +464,7 @@ from tests.unit.meeting.fake_display import FakeDisplay  # noqa: E402
 
 async def test_leaving_hands_the_page_back_to_the_screensaver(tmp_path):
     idle = tmp_path / "idle.html"
-    idle.write_text("<title>Crystal Meet TV</title>")
+    idle.write_text("<title>Croom TV</title>")
     meeting = tmp_path / "meeting.html"
     meeting.write_text("<title>Meet</title><button aria-label='Leave call'>Leave</button>")
     async with playwright.async_playwright() as p:
@@ -531,7 +531,7 @@ In `src/croom/meeting/providers/zoom_sdk.py`:
         self._block_sdk_cdn = block_sdk_cdn
         self._site = site or ZoomSdkSite()
         self._page = None
-        self._exposed_on = None   # the page object crystalMeetEvent was exposed on
+        self._exposed_on = None   # the page object croomMeetEvent was exposed on
         self._events: Optional[asyncio.Queue] = None
         self._join_task: Optional[asyncio.Task] = None
         self._watcher: Optional[asyncio.Task] = None
@@ -562,7 +562,7 @@ In `src/croom/meeting/providers/zoom_sdk.py`:
         """Borrow the display's page and make sure the bridge can reach us from it."""
         self._page = await self._display.page()
         if self._exposed_on is not self._page:
-            await self._page.expose_function("crystalMeetEvent", self._on_page_event)
+            await self._page.expose_function("croomMeetEvent", self._on_page_event)
             self._exposed_on = self._page
 ```
 
@@ -1048,14 +1048,14 @@ Create `src/croom/control/static/tv.html`:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crystal Meet</title>
-<link rel="icon" href="/static/crystalpm-logo-white.svg" type="image/svg+xml">
+<title>Croom</title>
+<link rel="icon" href="/static/croom-logo-white.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/tv.css">
 </head>
 <body data-state="loading" data-style="info">
 <main class="tv">
   <header class="top">
-    <img id="top-logo" class="logo" src="/static/crystalpm-logo-white.svg" alt="Crystal PM">
+    <img id="top-logo" class="logo" src="/static/croom-logo-white.svg" alt="Croom">
     <p id="clock" class="clock"></p>
   </header>
   <section class="status" aria-live="polite">
@@ -1065,9 +1065,9 @@ Create `src/croom/control/static/tv.html`:
     <p id="detail" class="detail"></p>
   </section>
   <p id="hint" class="hint">Press Join on the controller</p>
-  <img id="brand-logo" class="brand-logo" src="/static/crystalpm-logo-white.svg" alt="Crystal PM" hidden>
+  <img id="brand-logo" class="brand-logo" src="/static/croom-logo-white.svg" alt="Croom" hidden>
   <div id="bounce-logo" class="bounce-logo" hidden>
-    <svg viewBox="0 0 2000 541.43" aria-hidden="true"><use href="/static/crystalpm-logo-white.svg#Layer_1"></use></svg>
+    <svg viewBox="0 0 2000 541.43" aria-hidden="true"><use href="/static/croom-logo-white.svg#Layer_1"></use></svg>
   </div>
 </main>
 <script src="/static/tv.js"></script>
@@ -1075,12 +1075,12 @@ Create `src/croom/control/static/tv.html`:
 </html>
 ```
 
-The bouncing logo must take its colour from CSS, and the white SVG hard-codes `#ffffff`. Do not rely on `<use>` recolouring: instead, in `tv.js`, fetch `/static/crystalpm-logo-white.svg` once, replace every `#ffffff`/`#fff` fill with `currentColor`, and inject the result into `#bounce-logo` (replace the `<svg>` placeholder). Keep the placeholder so the layout exists before the fetch completes.
+The bouncing logo must take its colour from CSS, and the white SVG hard-codes `#ffffff`. Do not rely on `<use>` recolouring: instead, in `tv.js`, fetch `/static/croom-logo-white.svg` once, replace every `#ffffff`/`#fff` fill with `currentColor`, and inject the result into `#bounce-logo` (replace the `<svg>` placeholder). Keep the placeholder so the layout exists before the fetch completes.
 
 Create `src/croom/control/static/tv.css`:
 
 ```css
-/* Crystal Meet TV: what the room's TV shows between meetings. */
+/* Croom TV: what the room's TV shows between meetings. */
 @font-face { font-family: "Lexend"; src: url("/static/fonts/lexend-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Lexend"; src: url("/static/fonts/lexend-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
@@ -1255,7 +1255,7 @@ Create `src/croom/control/static/tv.js`:
 
   async function inlineLogo() {
     try {
-      const svg = await (await fetch("/static/crystalpm-logo-white.svg")).text();
+      const svg = await (await fetch("/static/croom-logo-white.svg")).text();
       el("bounce-logo").innerHTML = svg.replace(/#ffffff/gi, "currentColor").replace(/#fff\b/gi, "currentColor");
     } catch (e) {
       // the placeholder stays
@@ -1385,7 +1385,7 @@ git commit -m "feat(control): choose the TV screensaver from the room page"
 ### Task 6: README and the room setup guide
 
 **Files:**
-- Modify: `README.md`, `docs/guides/crystal-meet-room-setup/index.html` and its PDF
+- Modify: `README.md`, `docs/guides/croom-room-setup/index.html` and its PDF
 - Modify: `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
 
 - [ ] **Step 1: Update the tests**
@@ -1412,7 +1412,7 @@ Run both files: FAIL on the new needles.
 
 - [ ] **Step 3: Edit the room setup guide**
 
-In the first-run step (the one that says what appears on the TV after `systemctl start croom`), add a sentence: "The TV shows the room's screensaver: pick its style under **TV when idle** on the room page (Information, Quiet, Brand or Bounce). Pressing Join replaces it with the meeting, and Leave brings it back." Rebuild the PDF: `.venv/bin/python docs/guides/crystal-meet-room-setup/build.py`.
+In the first-run step (the one that says what appears on the TV after `systemctl start croom`), add a sentence: "The TV shows the room's screensaver: pick its style under **TV when idle** on the room page (Information, Quiet, Brand or Bounce). Pressing Join replaces it with the meeting, and Leave brings it back." Rebuild the PDF: `.venv/bin/python docs/guides/croom-room-setup/build.py`.
 
 - [ ] **Step 4: Run the docs tests and commit**
 
@@ -1420,7 +1420,7 @@ Run: `.venv/bin/pytest -q -p no:cacheprovider tests/unit/docs`
 Expected: PASS.
 
 ```bash
-git add README.md docs/guides/crystal-meet-room-setup/index.html docs/guides/crystal-meet-room-setup.pdf tests/unit/docs/test_readme.py tests/unit/docs/test_room_setup_guide.py
+git add README.md docs/guides/croom-room-setup/index.html docs/guides/croom-room-setup.pdf tests/unit/docs/test_readme.py tests/unit/docs/test_room_setup_guide.py
 git commit -m "docs: the TV screensaver and the one page on the TV"
 ```
 
@@ -1437,6 +1437,6 @@ Expected: `GATE: PASSED`.
 
 Run `.venv/bin/croom -v -c ~/.config/croom/config.yaml` for a minute (WSLg shows the kiosk window): the window must open on the TV page's screensaver, and `curl -s localhost:8080/api/status | grep screensaver` must answer. Stop it with Ctrl-C. Note any warning from the display.
 
-- [ ] **Step 3: Acceptance on PiMeet-3**
+- [ ] **Step 3: Acceptance on croom-room-3**
 
 After merge: update the Pi (`pip install --force-reinstall --no-deps git+...`), `sudo systemctl restart croom`; the TV shows the screensaver; change the style on the room page; Join a meeting; Leave; the screensaver returns; a Meet join with GPU acceleration on. Record what was proven.

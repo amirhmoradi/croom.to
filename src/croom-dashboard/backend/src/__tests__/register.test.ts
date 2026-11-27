@@ -10,7 +10,7 @@ function app() {
   return a;
 }
 
-const body = JSON.stringify({ email: 'new@crystalpm.com', password: 'pw', name: 'New', role: 'admin' });
+const body = JSON.stringify({ email: 'new@example.com', password: 'pw', name: 'New', role: 'admin' });
 
 describe('POST /api/auth/register', () => {
   it('refuses without a token', async () => {
@@ -21,7 +21,7 @@ describe('POST /api/auth/register', () => {
   });
 
   it('refuses a signed-in viewer', async () => {
-    const token = generateToken({ id: 'u1', email: 'viewer@crystalpm.com', role: 'viewer' });
+    const token = generateToken({ id: 'u1', email: 'viewer@example.com', role: 'viewer' });
     await withServer(app(), async (base) => {
       const res = await request(`${base}/api/auth/register`, {
         method: 'POST',

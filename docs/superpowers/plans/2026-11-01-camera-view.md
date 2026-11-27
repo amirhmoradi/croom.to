@@ -74,7 +74,7 @@ services: follow where `TvDisplay` is created) to create one `CameraView`; tests
   `.stop()` / `.still(w, h)`. `start` calls `navigator.mediaDevices.getUserMedia({video: {deviceId: <the room camera>}})` (the room
   camera found with `enumerateDevices` by the label `RoomCamera` reports, else the first video input), draws frames to an
   `OffscreenCanvas` of 640×360 about every 100 ms, `convertToBlob({type: "image/jpeg", quality: 0.7})`, and passes each (base64) to the
-  binding `crystalMeetCameraFrame`. `stop` stops its own track only (never Meet's or Zoom's). A track that ends on its own reports
+  binding `croomMeetCameraFrame`. `stop` stops its own track only (never Meet's or Zoom's). A track that ends on its own reports
   "failed". Mirroring: none.
 - `CameraView` starts the tap on the TV's current page when (viewers > 0 or a still is pending) and not in Laptop mode and not (in a
   call and the meeting's `is_camera_on` is false); stops it at once when any of these ends (a meeting state callback, the meeting's

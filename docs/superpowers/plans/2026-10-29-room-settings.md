@@ -213,7 +213,7 @@ github.py` (newest commit and commit titles, cached 10 minutes, injected HTTP), 
 and `/opt/croom/VERSION`), static Software page; tests.
 
 **Produces:** releases in `/opt/croom/releases/<commit>/venv`, `/opt/croom/venv` a symlink, `VERSION` per release; `update` builds
-(`python -m venv`, `pip install git+https://github.com/ben-abeo/croom.to.git@<commit>`, progress lines kept in admin-state), switches
+(`python -m venv`, `pip install git+https://github.com/amirhmoradi/croom.to.git@<commit>`, progress lines kept in admin-state), switches
 the link atomically (`os.replace` of a temp symlink), restarts, watches 3 minutes, rolls back on failure; two releases kept; a startup
 sweep removes unfinished release folders. Software page: the TV Pi card (version, newest, changes, Update, progress, rolled-back notice),
 **Restart room software**, **Reboot**; refused in a meeting.

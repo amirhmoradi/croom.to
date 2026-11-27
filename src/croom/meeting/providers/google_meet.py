@@ -375,7 +375,7 @@ class GoogleMeetProvider(MeetingProvider):
             try:
                 await self._show_idle()
             except Exception as idle_error:
-                logger.warning(f"Could not return the TV to Crystal Meet: {idle_error}")
+                logger.warning(f"Could not return the TV to Croom: {idle_error}")
             self._set_state(MeetingState.ERROR)
             raise
 

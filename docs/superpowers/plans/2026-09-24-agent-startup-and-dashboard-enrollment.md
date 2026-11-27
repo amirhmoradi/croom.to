@@ -18,7 +18,7 @@
 - `initialize()` on audio, video, calendar and display stays public and becomes idempotent through an `_initialized` flag that is set only when it succeeds.
 - Raspberry Pi path unchanged: `/var/lib/croom` is preferred as data dir when writable; the `/etc/croom/config.yaml` search order is untouched.
 - Dashboard protocol: every WebSocket message is `{"type": <string>, "payload": {...}}`; enrollment is `POST {url}/api/provisioning/enroll` with `{"token", "deviceInfo"}`; heartbeat interval is clamped to 55 seconds; reconnect backoff starts at 5 seconds, doubles, caps at 60 seconds.
-- Work on branch `dev` (remote `origin` is the ben-abeo fork). Commit after each task with a `type(scope): summary` message and no attribution trailers.
+- Work on branch `dev` (remote `origin` is the working fork). Commit after each task with a `type(scope): summary` message and no attribution trailers.
 - Run tests with `.venv/bin/pytest` from the repo root. Baseline on `main`: 340 passed, 87 failed (stale upstream tests; do not fix them). After every task, `.venv/bin/pytest -q --tb=no 2>&1 | tail -1` must report at most 87 failed, and every test added by the task must pass.
 
 ## Review Focus

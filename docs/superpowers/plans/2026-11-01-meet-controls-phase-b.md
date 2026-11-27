@@ -214,7 +214,7 @@ that person's row.
 spec section 5); tests `tests/unit/meeting/test_meet_api.py`.
 
 **Requirements:**
-- Off unless `meeting.meet_api_domain` is set (e.g. `crystalpm.com`) and the call's organizer (`MeetingInfo.organizer`, from the
+- Off unless `meeting.meet_api_domain` is set (e.g. `example.com`) and the call's organizer (`MeetingInfo.organizer`, from the
   calendar) has an address in that domain and the meeting code is known from the URL (`abc-mnop-xyz`).
 - Credentials: the calendar's service account file (`calendar.google_credentials_path`), scope
   `https://www.googleapis.com/auth/meetings.space.readonly`, subject = the organizer (domain-wide delegation; google-auth's

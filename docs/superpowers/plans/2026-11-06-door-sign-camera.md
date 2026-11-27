@@ -156,7 +156,7 @@ Expected: compile errors (`CameraLogin` missing).
 Rules the tests pin:
 - Actions are matched by the local name of the first element inside `Body`.
 - Without auth: `GetSystemDateAndTime` only. Every other action needs a WS-UsernameToken for user `camera`. Accept PasswordDigest = Base64(SHA-1(nonce bytes + Created + password)) and PasswordText. Refuse when `Created` is more than 15 minutes from `now`. A refusal answers HTTP 401 with a SOAP Fault `ter:NotAuthorized`.
-- Answered actions: `GetSystemDateAndTime`, `GetDeviceInformation` (Manufacturer `Crystal Meet`, Model `<login.name>`, FirmwareVersion, SerialNumber, HardwareId `<model>`), `GetCapabilities`, `GetServices`, `GetNetworkInterfaces` (the MAC), `GetScopes`, `GetHostname`, `GetProfiles`/`GetProfile` (one profile `main`, with `VideoSourceConfiguration` token `vsc`/source `vs`/bounds 1280×720 and `VideoEncoderConfiguration` token `vec`, H264, 1280×720, `RateControl` FrameRateLimit 15/EncodingInterval 1/BitrateLimit 1500, GovLength 30, profile Main), `GetVideoSources`, `GetVideoSourceConfigurations`, `GetVideoEncoderConfigurations`, `GetStreamUri` (`rtsp://<host>:8554<streamPath(password)>`). Anything else gets a SOAP Fault `ter:ActionNotSupported` (HTTP 400), and the action name is logged so Protect's calls can be seen during verification.
+- Answered actions: `GetSystemDateAndTime`, `GetDeviceInformation` (Manufacturer `Croom`, Model `<login.name>`, FirmwareVersion, SerialNumber, HardwareId `<model>`), `GetCapabilities`, `GetServices`, `GetNetworkInterfaces` (the MAC), `GetScopes`, `GetHostname`, `GetProfiles`/`GetProfile` (one profile `main`, with `VideoSourceConfiguration` token `vsc`/source `vs`/bounds 1280×720 and `VideoEncoderConfiguration` token `vec`, H264, 1280×720, `RateControl` FrameRateLimit 15/EncodingInterval 1/BitrateLimit 1500, GovLength 30, profile Main), `GetVideoSources`, `GetVideoSourceConfigurations`, `GetVideoEncoderConfigurations`, `GetStreamUri` (`rtsp://<host>:8554<streamPath(password)>`). Anything else gets a SOAP Fault `ter:ActionNotSupported` (HTTP 400), and the action name is logged so Protect's calls can be seen during verification.
 - Every value written into XML is escaped.
 
 - [ ] **Step 1: Write the failing tests**
@@ -242,7 +242,7 @@ Behaviour (no new JVM tests: the logic it calls is tested in Tasks 2–4; verifi
 - `DoorSignApp.start` and `MainActivity.onResume` call `CameraControl.ensure`. The Android 14 foreground-service rules for camera are met because the app is the device owner and the sign is the foreground activity. If `startForegroundService` throws, `trouble` says so.
 
 - [ ] **Step 1:** Implement the files above.
-- [ ] **Step 2: Build and run all tests**: `cd android/door-sign && JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew testDebugUnitTest assembleRelease`. Expected: tests pass, and `app/build/outputs/apk/release/app-release.apk` is release-signed (`~/android-sdk/build-tools/34.0.0/apksigner verify --print-certs` shows `CN=Ben Walton`).
+- [ ] **Step 2: Build and run all tests**: `cd android/door-sign && JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew testDebugUnitTest assembleRelease`. Expected: tests pass, and `app/build/outputs/apk/release/app-release.apk` is release-signed (`~/android-sdk/build-tools/34.0.0/apksigner verify --print-certs` shows `CN=<the release key's owner>`).
 - [ ] **Step 3: Commit**: `feat(door-sign): the camera service — Protect records the door sign's camera`.
 
 ---
@@ -250,7 +250,7 @@ Behaviour (no new JVM tests: the logic it calls is tested in Tasks 2–4; verifi
 ### Task 6: Docs
 
 **Files:**
-- Modify: `docs/guides/confluence/93-door-sign-manual.md` (new section "The camera in UniFi Protect", after "Managing it from the room"), `docs/guides/crystal-meet-door-sign-manual/index.html` (the same section), `docs/guides/confluence/91-touch-pi-manual.md` (Devices row: "the door sign camera password"), `android/door-sign/README.md` (the camera, its ports, the green dot)
+- Modify: `docs/guides/confluence/93-door-sign-manual.md` (new section "The camera in UniFi Protect", after "Managing it from the room"), `docs/guides/croom-door-sign-manual/index.html` (the same section), `docs/guides/confluence/91-touch-pi-manual.md` (Devices row: "the door sign camera password"), `android/door-sign/README.md` (the camera, its ports, the green dot)
 - Modify: the spec, adding an "As built" section with what Task 7 found
 - Test: `tests/unit/docs/` (existing docs tests)
 

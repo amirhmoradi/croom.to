@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Crystal Meet dashboard installer
+# Croom dashboard installer
 #
 # Runs the dashboard on a Raspberry Pi (or any 64-bit Debian-family machine)
 # under Docker Compose. Run it once to install and again to update:
@@ -15,7 +15,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-CROOM_REPO="${CROOM_REPO:-https://github.com/ben-abeo/croom.to.git}"
+CROOM_REPO="${CROOM_REPO:-https://github.com/amirhmoradi/croom.to.git}"
 CROOM_BRANCH="${CROOM_BRANCH:-main}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/croom-dashboard}"
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/croom-dashboard}"
@@ -125,7 +125,7 @@ write_env() {
     (
         umask 077
         cat > "$file" <<ENVEOF
-# Crystal Meet dashboard settings, written by install-dashboard.sh. Keep private.
+# Croom dashboard settings, written by install-dashboard.sh. Keep private.
 DB_NAME=croom
 DB_USER=croom
 DB_PASSWORD=$(random_hex 16)
@@ -179,12 +179,12 @@ enable_backup_timer() {
 print_completion() {
     local file host admin_email admin_password address
     file="$(env_file)"
-    host="$(hostname 2>/dev/null || echo crystal-meet)"
+    host="$(hostname 2>/dev/null || echo croom)"
     admin_email="$(grep '^ADMIN_EMAIL=' "$file" | cut -d= -f2-)"
     admin_password="$(grep '^ADMIN_PASSWORD=' "$file" | cut -d= -f2-)"
     address="$(grep '^BASE_URL=' "$file" | sed -e 's|^BASE_URL=http://||' -e 's|:3001$||')"
     echo ""
-    echo -e "${GREEN}The Crystal Meet dashboard is running.${NC}"
+    echo -e "${GREEN}The Croom dashboard is running.${NC}"
     echo ""
     echo "Open it:     http://$address  or  http://$address:3001  or  http://$host.local"
     echo "Rooms use:   http://$address:3001   (dashboard.url in each room config)"
@@ -207,7 +207,7 @@ print_completion() {
 main() {
     echo ""
     echo -e "${BLUE}========================================${NC}"
-    echo -e "${BLUE}  Crystal Meet dashboard installer${NC}"
+    echo -e "${BLUE}  Croom dashboard installer${NC}"
     echo -e "${BLUE}========================================${NC}"
     echo ""
 
@@ -249,7 +249,7 @@ run_installer() {
                 echo "  --help               Show this help"
                 echo ""
                 echo "Environment:"
-                echo "  CROOM_REPO    git source to install (default: this fork on GitHub)"
+                echo "  CROOM_REPO    git source to install (default: the Croom repository on GitHub)"
                 echo "  CROOM_BRANCH  branch to install (default: main)"
                 echo "  INSTALL_DIR   where the clone lives (default: /opt/croom-dashboard)"
                 echo "  BACKUP_DIR    where nightly dumps go (default: /var/backups/croom-dashboard)"

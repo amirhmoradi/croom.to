@@ -1,4 +1,4 @@
-# Crystal Meet dashboard under Docker Compose
+# Croom dashboard under Docker Compose
 
 What runs on the dashboard host (a fourth Raspberry Pi, or any 64-bit Docker
 host): `docker-compose.yml` starts Postgres 16 and the dashboard image built
@@ -8,7 +8,7 @@ people can open it without a port number.
 
 `installer/install-dashboard.sh` does the install and every later update:
 
-    sudo bash installer/install-dashboard.sh --admin-email you@crystalpm.com
+    sudo bash installer/install-dashboard.sh --admin-email you@example.com
 
 It writes `.env` next to the compose file on the first run (mode 600; the keys
 are listed in `.env.example`), never changes it afterwards, builds and starts
@@ -41,7 +41,7 @@ at the first error):
 Forgotten admin password: delete the user, and the next start recreates it from
 `.env`:
 
-    sudo docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@crystalpm.com';"
+    sudo docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@example.com';"
     sudo docker compose restart dashboard
 
 There are no database migrations: the backend creates missing tables at start

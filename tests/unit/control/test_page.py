@@ -348,11 +348,11 @@ def test_door_sign_follows_the_room_state(browser):
         page.close()
 
 
-LIGHT_RECORDER = "window.CrystalPanel = { setLight: (state) => (window.lights = window.lights || []).push(state) };"
+LIGHT_RECORDER = "window.CroomPanel = { setLight: (state) => (window.lights = window.lights || []).push(state) };"
 
 
 def test_door_sign_tells_the_panel_app_its_state_for_the_light_bar(browser):
-    """The door sign app on the SMT1019 panel puts window.CrystalPanel on the page and colours the light bar from the state it is given:
+    """The door sign app on the SMT1019 panel puts window.CroomPanel on the page and colours the light bar from the state it is given:
     each state the sign shows, offline included, is passed on, and only when it changes."""
     with PageServer(room_name="Room 1") as server:
         page = sign_on_a_stopped_clock(browser, server, 1024, 600, init_script=LIGHT_RECORDER)
@@ -413,7 +413,7 @@ def test_door_sign_without_the_panel_app_has_no_light_bar_to_tell(browser):
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
         poll(page)
-        assert page.evaluate("typeof window.CrystalPanel") == "undefined" and errors == []
+        assert page.evaluate("typeof window.CroomPanel") == "undefined" and errors == []
         page.close()
 
 
@@ -514,7 +514,7 @@ def test_the_sign_shows_the_status_as_a_rail_and_a_chip_over_a_photograph_that_i
         picture = page.evaluate("(q) => { const s = getComputedStyle(document.querySelector('.sign'), q); return [s.backgroundSize, s.backgroundPosition, s.backgroundRepeat]; }", "::before")
         assert picture == ["cover", "50% 40%", "repeat"], picture                       # it fills the sign, whatever its shape, and is cropped about 40 % of the way down
         assert page.locator("#scene").count() == 0 and page.locator(".backdrop svg").count() == 0   # the drawn scenery is gone
-        assert page.locator("#company").inner_text() == "Crystal Practice Management"
+        assert page.locator("#company").inner_text() == ""
         assert fits(page)
         page.close()
 
@@ -1111,7 +1111,7 @@ def test_the_sign_header_wraps_instead_of_breaking_the_company_name(browser):
     """The clock and date used to squeeze the brand row until "Management" broke mid-word. At every width from a small phone to a
     desktop, in steps of four pixels (the clock and date share the row from about 584 px; a brand row allowed down to 14 rem still
     broke the word at 552 to 560), every word of the company name stays whole on one line and nothing runs off the sign."""
-    with PageServer(room_company="Crystal Practice Management") as server:
+    with PageServer(room_company="Example Practice Management") as server:
         page = open_sign(browser, server)
         for width in [*range(320, 700, 4), 768, 1024, 1280]:
             page.set_viewport_size({"width": width, "height": 800})
@@ -8125,7 +8125,7 @@ def test_the_status_line_names_the_tv_its_state_and_its_input_and_marks_the_pi(b
     tv = RemoteTv()
     with PageServer(tv=tv) as server:
         page = tv_page(browser, server)
-        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet)"
+        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Croom)"
         assert page.locator("#tv-status").evaluate("s => getComputedStyle(s).whiteSpace") != "pre"
         tv.shown.update(input="HDMI_2", app="com.webos.app.hdmi2")               # another input: not the Pi's, and not marked
         refresh_now(page)
@@ -8138,7 +8138,7 @@ def test_the_status_line_names_the_tv_its_state_and_its_input_and_marks_the_pi(b
         tv.shown.update(input="HDMI_3", pi_input="HDMI_3", inputs=[{"id": "HDMI_3", "label": "HDMI 3"}], channel=None)   # the Pi's input is the config's
         refresh_now(page)
         page.wait_for_function("document.getElementById('tv-status').textContent.includes('HDMI 3')", timeout=5000)
-        assert status_line(page) == "Boardroom TV · On · HDMI 3 (Crystal Meet)"
+        assert status_line(page) == "Boardroom TV · On · HDMI 3 (Croom)"
         assert page.locator("#tv-status .tv-dot").is_visible()                   # the dot beside On: drawn, no text
         page.close()
 
@@ -8270,7 +8270,7 @@ def test_a_tv_that_is_off_shows_turn_on_and_one_tap_on_power_turns_it_on(browser
         page.click("#tv-power")                                                  # on at once: no second tap to turn a TV on
         assert tv_calls(page, server, 1) == [("control", "power", "on")]
         page.wait_for_function("document.getElementById('tv-status').textContent.includes('HDMI 1')", timeout=5000)
-        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet)" and page.locator("#tv-turn-on").is_hidden()
+        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Croom)" and page.locator("#tv-turn-on").is_hidden()
         assert all(k.is_enabled() for k in page.locator("#tv-remote [data-tv]").all())
         page.mouse.move(0, 0)                                                    # (off the key: a hovered one is tinted)
         assert page.locator("#tv-power").evaluate("b => getComputedStyle(b).backgroundColor") == "rgba(0, 0, 0, 0)"   # outlined again
@@ -8304,7 +8304,7 @@ def test_a_tv_that_is_on_says_what_it_shows_even_when_the_status_says_it_is_aski
     """Asking is for a TV that is not connected: one that is on and answering says where it is, as it always did."""
     with PageServer(tv=RemoteTv(prompting=True)) as server:
         page = tv_page(browser, server)
-        assert status_line(page) == "Boardroom TV \u00b7 On \u00b7 HDMI 1 (Crystal Meet)"
+        assert status_line(page) == "Boardroom TV \u00b7 On \u00b7 HDMI 1 (Croom)"
         page.close()
 
 
@@ -8350,7 +8350,7 @@ def test_turn_on_holds_the_remote_and_says_turning_on_until_the_tv_answers(brows
         assert status_line(page) == "Boardroom TV · Turning on…"
         server.release(tv.gate)
         page.wait_for_function("document.getElementById('tv-status').textContent.includes('HDMI 1')", timeout=5000)
-        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet)"
+        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Croom)"
         assert all(k.is_enabled() for k in page.locator("#tv-remote [data-tv]").all())
         page.close()
 
@@ -8377,7 +8377,7 @@ def test_the_input_row_marks_the_pi(browser):
         assert page.locator("#tv-inputs").is_visible() and page.locator("#tv-keys").is_hidden()      # the row takes the top keys' place
         assert tv.calls == []                                                    # opening it asks nothing of the TV
         inputs = page.locator("#tv-input-list button")
-        assert inputs.all_inner_texts() == ["HDMI 1 Crystal Meet", "HDMI 2"]     # the Pi's input says whose it is
+        assert inputs.all_inner_texts() == ["HDMI 1 Croom", "HDMI 2"]     # the Pi's input says whose it is
         assert inputs.nth(0).locator("svg use").get_attribute("href") == "#icon-check"    # and the one showing now carries a check
         assert inputs.nth(1).locator("svg").count() == 0
         assert [b.get_attribute("aria-pressed") for b in inputs.all()] == ["true", "false"]
@@ -8385,7 +8385,7 @@ def test_the_input_row_marks_the_pi(browser):
         refresh_now(page)
         page.wait_for_function("document.querySelectorAll('#tv-input-list button')[1].querySelector('svg')", timeout=5000)
         assert inputs.nth(0).locator("svg").count() == 0 and inputs.nth(1).locator("svg use").get_attribute("href") == "#icon-check"
-        assert inputs.all_inner_texts() == ["HDMI 1 Crystal Meet", "HDMI 2"]
+        assert inputs.all_inner_texts() == ["HDMI 1 Croom", "HDMI 2"]
         page.close()
 
 
@@ -8491,7 +8491,7 @@ def test_a_tv_that_says_odd_things_never_stops_the_page_drawing(browser):
         page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
         open_tv_screen(page)
         page.click("#tv-input")
-        assert page.locator("#tv-input-list button").all_inner_texts() == ["HDMI_1 Crystal Meet"]    # the one input that can be drawn (and it is the Pi's)
+        assert page.locator("#tv-input-list button").all_inner_texts() == ["HDMI_1 Croom"]    # the one input that can be drawn (and it is the Pi's)
         server.devices.volume.level = 55                                                # the panels beside it go on drawing
         refresh_now(page)
         page.wait_for_function("document.getElementById('volume-level').textContent === '55'", timeout=5000)
@@ -8555,7 +8555,7 @@ def test_an_unpaired_room_shows_the_pairing_card_not_a_dead_remote(browser):
         page.click("#tv-pair")
         assert tv_calls(page, server, 1) == [("pair",)]
         page.wait_for_selector("#tv-remote", state="visible", timeout=5000)      # paired: the remote
-        assert page.locator("#tv-pairing").is_hidden() and status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet)"
+        assert page.locator("#tv-pairing").is_hidden() and status_line(page) == "Boardroom TV · On · HDMI 1 (Croom)"
         assert seen == [("POST", "tv/pair", "application/json", "{}")]
         page.close()
 
@@ -9138,7 +9138,7 @@ def test_a_pairing_from_the_refused_card_that_is_accepted_shows_the_remote(brows
         page.wait_for_selector("#tv-refused-cancel", state="visible", timeout=5000)
         server.release(tv.pair_gate)                                                 # the person accepted it on the TV
         page.wait_for_selector("#tv-remote", state="visible", timeout=5000)
-        assert page.locator("#tv-refused").is_hidden() and status_line(page) == "Boardroom TV \u00b7 On \u00b7 HDMI 1 (Crystal Meet)"
+        assert page.locator("#tv-refused").is_hidden() and status_line(page) == "Boardroom TV \u00b7 On \u00b7 HDMI 1 (Croom)"
         page.close()
 
 
@@ -9270,7 +9270,7 @@ def test_the_row_of_inputs_is_drawn_again_when_the_tv_lists_another_input(browse
         tv.shown.update(inputs=[{"id": "HDMI_1", "label": "HDMI 1"}, {"id": "HDMI_2", "label": "HDMI 2"}, {"id": "HDMI_3", "label": "HDMI 3"}])
         refresh_now(page)
         page.wait_for_function("document.querySelectorAll('#tv-input-list button').length === 3", timeout=5000)
-        assert page.locator("#tv-input-list button").all_inner_texts() == ["HDMI 1 Crystal Meet", "HDMI 2", "HDMI 3"]
+        assert page.locator("#tv-input-list button").all_inner_texts() == ["HDMI 1 Croom", "HDMI 2", "HDMI 3"]
         page.close()
 
 
@@ -9398,7 +9398,7 @@ def test_the_remote_works_through_the_real_tv_service_and_the_library_gets_its_c
         with RealTvServer(service) as server:
             page = tv_page(browser, server)
             page.wait_for_function("document.getElementById('tv-level').textContent.trim() === '24'", timeout=8000)
-            assert status_line(page) == "Boardroom TV \u00b7 On \u00b7 HDMI 1 (Crystal Meet) \u00b7 Channel 7"      # the real service's own status
+            assert status_line(page) == "Boardroom TV \u00b7 On \u00b7 HDMI 1 (Croom) \u00b7 Channel 7"      # the real service's own status
             client = FakeTvClient.instances[-1]
             commands = lambda: [c for c in client.calls if c[0] in ("button", "volume_up", "volume_down", "set_mute")]
             for selector, wanted in (('[data-tv="digit:5"]', ("button", "5")), ('[data-tv="key:HOME"]', ("button", "HOME")),
@@ -9544,21 +9544,21 @@ def test_the_modes_row_turns_the_disc_into_a_trackpad_for_each_target_and_back(b
         assert filled("#tv-pointer") == "rgb(27, 82, 229)" and filled("#tv-pi-mouse") == "rgba(0, 0, 0, 0)"    # blue when on
         assert page.locator("#tv-trackpad-lead").inner_text() == "Move one finger to move the TV's cursor"
         assert page.locator("#tv-trackpad-how").inner_text() == "Tap to click · Two fingers to scroll · Press and hold, then move, to drag"
-        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet) · Pointer on"
+        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Croom) · Pointer on"
 
         page.click("#tv-pi-mouse")                                                               # a tap on the other moves the trackpad to its target
         assert disc.get_attribute("data-mode") == "pointer" and page.locator("#tv-trackpad").get_attribute("data-target") == "pi"
         assert [page.locator(s).get_attribute("aria-pressed") for s in ("#tv-pointer", "#tv-pi-mouse")] == ["false", "true"]
         assert page.locator("#tv-trackpad-lead").inner_text() == "Move one finger to move the mouse on the room's screen"
         assert "Two-finger tap to right-click" in page.locator("#tv-trackpad-how").inner_text()
-        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet)"         # nothing for the room Pi: the trackpad's own words say which it moves
+        assert status_line(page) == "Boardroom TV · On · HDMI 1 (Croom)"         # nothing for the room Pi: the trackpad's own words say which it moves
 
         page.click("#tv-pi-mouse")                                                               # a second tap on the one that is on brings the d-pad back
         assert disc.get_attribute("data-mode") == "keys" and page.locator("#tv-middle").is_visible() and page.locator("#tv-trackpad").is_hidden()
         assert [page.locator(s).get_attribute("aria-pressed") for s in ("#tv-pointer", "#tv-pi-mouse")] == ["false", "false"]
         page.click("#tv-pointer")
         page.click("#tv-pointer")
-        assert disc.get_attribute("data-mode") == "keys" and status_line(page) == "Boardroom TV · On · HDMI 1 (Crystal Meet)"
+        assert disc.get_attribute("data-mode") == "keys" and status_line(page) == "Boardroom TV · On · HDMI 1 (Croom)"
         assert errors == []
         page.close()
 

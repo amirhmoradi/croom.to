@@ -1,6 +1,6 @@
 # TV Pi technical manual
 
-*Part of [Conference room technical manuals]. The printable version is attached as crystal-meet-tv-pi-manual.pdf.*
+*Part of [Conference room technical manuals]. The printable version is attached as croom-tv-pi-manual.pdf.*
 
 ## Overview
 
@@ -36,7 +36,7 @@ systemd
 └── croom-ui.service     (written, normally not enabled: upstream Qt touch UI, untested in this fork)
 ```
 
-| Service inside croom | What it does in a Crystal Meet room |
+| Service inside croom | What it does in a Croom room |
 | --- | --- |
 | tv | Pairs with and controls the TV over the network; wakes it and switches its input before every join. Always registered. |
 | meeting | Owns the TV's Chromium (screensaver page `/tv` between calls) and the Google Meet and Zoom providers. |
@@ -44,7 +44,7 @@ systemd
 | devices | Camera pan, tilt, zoom and presets; speaker volume; microphone level. |
 | laptop | Laptop mode, only when `laptop.enabled` is true. |
 | control | The web server on 8080: room page, door sign, TV page, API, Settings, device check-in. |
-| dashboard | Enrolment and heartbeat to the Crystal Meet dashboard, when enabled. |
+| dashboard | Enrolment and heartbeat to the Croom dashboard, when enabled. |
 | scores | Door sign football scores from ESPN, idle until a school is switched on. |
 | video, audio, display, ai | Upstream services. Video only lists cameras and leaves the camera free for Meet and Zoom; display probes HDMI-CEC once and then does nothing; audio does nothing useful; ai is off in room configs. |
 
@@ -123,11 +123,11 @@ Prepare the card, get a dashboard token, run `installer/install.sh` with the roo
 >
 > **The keys:** `google-service-account.json` and `zoom-credentials.json` (template `deploy/rooms/zoom-credentials.example.json`).
 >
-> **The room's Google user** (for example `room1@crystalpm.com`) and its password, for the sign-in afterwards.
+> **The room's Google user** (for example `room1@example.com`) and its password, for the sign-in afterwards.
 
 ### 1 · Prepare the Pi
 
-1. In Raspberry Pi Imager choose **Raspberry Pi OS (64-bit)** with desktop. Set the hostname (for example `crystal-meet-room-1`), user `pi`, Wi-Fi, time zone, and turn SSH on. Write the card.
+1. In Raspberry Pi Imager choose **Raspberry Pi OS (64-bit)** with desktop. Set the hostname (for example `croom-room-1`), user `pi`, Wi-Fi, time zone, and turn SSH on. Write the card.
 2. Put the card in the Pi and power it. The desktop appears on the TV.
 3. Open **Preferences › Raspberry Pi Configuration › System** and turn **Auto Login** on. The room then comes back by itself after a power cut.
 4. Reserve the Pi's IP address on the router.
@@ -143,7 +143,7 @@ As the desktop user, over SSH or in a terminal on the Pi:
 
 ```
 sudo apt update && sudo apt install -y git
-git clone https://github.com/ben-abeo/croom.to.git && cd croom.to
+git clone https://github.com/amirhmoradi/croom.to.git && cd croom.to
 cp deploy/rooms/room-1.yaml ~/room.yaml       # room-2.yaml or room-3.yaml for the other rooms
 nano ~/room.yaml
 # set room.name, room.location (optional), dashboard.url (http://<dashboard>:3001),
@@ -162,9 +162,9 @@ rm ~/google-service-account.json ~/zoom-credentials.json
 | **--config FILE** | Copied to `/etc/croom/config.yaml` (room user, mode 640). Without it an existing config is kept, or a stock one written. |
 | **--credentials FILE** | Google key to `/etc/croom/google-service-account.json`, mode 600. |
 | **--zoom-credentials FILE** | Zoom keys to `/etc/croom/zoom-credentials.json`, mode 600. |
-| **--enable-ui** | Enables the upstream Qt touch UI. Not used in Crystal Meet rooms. |
+| **--enable-ui** | Enables the upstream Qt touch UI. Not used in Croom rooms. |
 | **--no-service** | Parsed but **not honoured**. |
-| **CROOM_REPO=…** | Environment variable overriding the pip source (default `git+https://github.com/ben-abeo/croom.to.git`, branch main). Builds a release named `local-<epoch>`. |
+| **CROOM_REPO=…** | Environment variable overriding the pip source (default `git+https://github.com/amirhmoradi/croom.to.git`, branch main). Builds a release named `local-<epoch>`. |
 
 > **GOOD TO KNOW**
 >
@@ -183,14 +183,14 @@ rm ~/google-service-account.json ~/zoom-credentials.json
 | **The software** | Builds `/opt/croom/releases/<commit>/venv` from main, points the `/opt/croom/venv` link at it, keeps two releases, then installs Playwright's Chromium into `/opt/croom/browsers`. |
 | **Config and keys** | Copies the config, saves `config.yaml.good`, installs the keys (mode 600). |
 | **Services** | Writes `croom.service`, `croom-admin.service`, `croom-ui.service`; enables croom; enables and starts croom-admin. |
-| **Desktop icon and sudoers** | **Start Crystal Meet** on the desktop, and `/etc/sudoers.d/croom` letting the user run `systemctl start|restart croom` without a password. |
+| **Desktop icon and sudoers** | **Start Croom** on the desktop, and `/etc/sudoers.d/croom` letting the user run `systemctl start|restart croom` without a password. |
 
 ### The unit files it writes
 
 ```
 # /etc/systemd/system/croom.service
 [Unit]
-Description=Crystal Meet room agent (croom)
+Description=Croom room agent (croom)
 After=display-manager.service network-online.target pulseaudio.service
 Wants=network-online.target
 [Service]
@@ -244,7 +244,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 
 `/etc/croom/config.yaml` is the single source of truth (room user, mode 640). Settings on the table writes it through the root helper, keeps the five previous versions as `config.yaml.1` to `.5`, and keeps `config.yaml.good`, the config the room last started healthy with. Comments in the file are lost at the first Settings save.
 
-### The keys a Crystal Meet room uses
+### The keys a Croom room uses
 
 "Live" keys apply at once; every other change applies after **Restart now**. Full defaults are in `src/croom/core/config.py`.
 
@@ -253,13 +253,13 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | room.name | Conference Room | Room | Shown on every screen and the dashboard; the Meet and Zoom name falls back to it. |
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
 | room.timezone | UTC (room files America/Chicago) | Room | Also set the OS time zone (Localisation): it drives event times. |
-| room.company | Crystal Practice Management | Room | Door sign; blank shows the logo alone. |
+| room.company | (blank) | Room | Door sign; blank shows the logo alone. |
 | meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
 | meeting.google_profile_dir | room files /var/lib/croom/meet-profile | Meetings | Without it the TV browser is a guest and Meet refuses it. |
-| meeting.meet_api_domain | "" | Meetings | For example `crystalpm.com`; blank means off. |
+| meeting.meet_api_domain | "" | Meetings | For example `example.com`; blank means off. |
 | meeting.dialogs.acknowledge | 9 phrases | Meetings | One-button notices the room presses at once. |
 | meeting.dialogs.ask_everything | false | Meetings | Every dialog waits for a tap on the table. |
 | meeting.controls.reactions | Thumbs Up, Clap, Heart, Joy, Open Mouth, Tada | Meetings | `[]` hides Reactions. |
@@ -342,21 +342,21 @@ A Google service account reads the room's resource calendar and writes bookings 
 
 ### Setting it up
 
-1. In the Google Cloud project "Crystal Meet", enable the Calendar API and create a service account (for example `crystal-meet-rooms@….iam.gserviceaccount.com`) with no roles. Download a JSON key.
+1. In the Google Cloud project "Croom", enable the Calendar API and create a service account (for example `croom-rooms@….iam.gserviceaccount.com`) with no roles. Download a JSON key.
 2. In Google Calendar, share the room's resource calendar with the service account's address with **Make changes to events**. The Workspace setting for secondary calendars must be "Share all information, and outsiders can change calendars".
 3. On the touch Pi, **Settings › Calendar**: enter the **Room calendar address** and upload the key. Tap **Restart now**.
 4. Run **Settings › Check › Calendar**, or the command below. The last line reads "Bookings: the door sign and the room page can book this calendar."
 
 ```
 sudo -u pi /opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml
-# Google Calendar: connected as crystal-meet-rooms@….iam.gserviceaccount.com
+# Google Calendar: connected as croom-rooms@….iam.gserviceaccount.com
 # Calendar: Room 1 (c_…@resource.calendar.google.com)
 # Bookings in the next 7 days:   (the first 10)
 # Bookings: the door sign and the room page can book this calendar.
 # exit 0 when everything works, 1 otherwise; run it as the service user, who can read the key
 ```
 
-The check also writes and deletes a test event, "Crystal Meet booking check", dated 2000-01-01, to prove it can write. It reports bookings still waiting to be sent and any that are double-booked.
+The check also writes and deletes a test event, "Croom booking check", dated 2000-01-01, to prove it can write. It reports bookings still waiting to be sent and any that are double-booked.
 
 ### How the room reads the calendar
 
@@ -385,7 +385,7 @@ The check also writes and deletes a test event, "Crystal Meet booking check", da
 
 > **GOOD TO KNOW**
 >
-> With the placeholder calendar address or a missing key, the screens still accept bookings, but they stay "Not in Google Calendar yet" forever. A calendar shared read-only does the same, with "The room's calendar does not take bookings from Crystal Meet: share it with the service account with Make changes to events."
+> With the placeholder calendar address or a missing key, the screens still accept bookings, but they stay "Not in Google Calendar yet" forever. A calendar shared read-only does the same, with "The room's calendar does not take bookings from Croom: share it with the service account with Make changes to events."
 
 ## Google Meet
 
@@ -395,7 +395,7 @@ Meet refuses a browser driven by automation when it joins as a guest ("You can't
 
 ### The room's Google account
 
-- **One Workspace user per room:** `room1@crystalpm.com`, `room2@`, `room3@`. Its name is the name people see in calls.
+- **One Workspace user per room:** `room1@example.com`, `room2@`, `room3@`. Its name is the name people see in calls.
 - **An organisational unit "Meeting rooms"** with Google session control set to **never expire**. Without it, rooms are signed out on Workspace's schedule.
 - **2-Step Verification** allowed but not enforced for that unit.
 
@@ -419,7 +419,7 @@ Use this over VNC when the table can't be used. The service must be stopped, and
 sudo raspi-config nonint do_vnc 0          # once, to see the TV's screen from a laptop
 sudo systemctl stop croom
 sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --sign-in-meet -c /etc/croom/config.yaml
-# sign in as room1@crystalpm.com in the VNC window, close the browser → "Profile saved. Test it with: …"
+# sign in as room1@example.com in the VNC window, close the browser → "Profile saved. Test it with: …"
 sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet https://meet.google.com/abc-defg-hij -c /etc/croom/config.yaml
 sudo systemctl start croom
 sudo raspi-config nonint do_vnc 1          # optional: VNC off again
@@ -451,7 +451,7 @@ Every Chromium on the room's profile runs with `--profile-directory=Default --al
 
 1. In the Admin console, grant domain-wide delegation of `https://www.googleapis.com/auth/meetings.space.readonly` to the calendar service account's client ID.
 2. Enable the Google Meet API in the service account's Cloud project.
-3. Set **Meet participants domain** (`meeting.meet_api_domain`) to `crystalpm.com` and restart.
+3. Set **Meet participants domain** (`meeting.meet_api_domain`) to `example.com` and restart.
 
 The list is read every 15 seconds for meetings organised in that domain. If Google refuses, the room waits 5 minutes before asking again and reads the list from Meet's page meanwhile.
 
@@ -469,7 +469,7 @@ The TV Pi serves a page on the Pi's own loopback address that loads Zoom's Meeti
 
 | Piece | Setup | Used for |
 | --- | --- | --- |
-| Meeting SDK app | Zoom Marketplace "General App", admin-managed, Meeting SDK on. The development pair joins Crystal PM's own meetings; other companies' meetings need Zoom's review (submitted "External Zoom users", then set Unlisted) and the production pair. | `sdk_client_id`, `sdk_client_secret`: an HS256 signature per join, valid 2 hours. |
+| Meeting SDK app | Zoom Marketplace "General App", admin-managed, Meeting SDK on. The development pair joins your organization's own meetings; other companies' meetings need Zoom's review (submitted "External Zoom users", then set Unlisted) and the production pair. | `sdk_client_id`, `sdk_client_secret`: an HS256 signature per join, valid 2 hours. |
 | Server-to-Server OAuth app | Scopes `user:read:zak:admin` and `user:read:token:admin`; activated. | `account_id`, `s2s_client_id`, `s2s_client_secret`: an account token, then the room's ZAK at every join. |
 | Room's Zoom user | One per room, Basic (free), display name = the room's name. | `room_user`: whose ZAK the room joins with. |
 
@@ -481,7 +481,7 @@ The TV Pi serves a page on the Pi's own loopback address that loads Zoom's Meeti
   "account_id": "…",             # these four go together, or not at all
   "s2s_client_id": "…",
   "s2s_client_secret": "…",
-  "room_user": "room1@crystalpm.com"
+  "room_user": "room1@example.com"
 }
 ```
 
@@ -493,7 +493,7 @@ The TV Pi serves a page on the Pi's own loopback address that loads Zoom's Meeti
 sudo -u pi /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml
 # Zoom Meeting SDK: app …, signature minted (Zoom checks it only when a meeting is joined)
 # Zoom account: server-to-server token obtained for account …
-# Zoom room user: room1@crystalpm.com, ZAK obtained (valid 2 hours)
+# Zoom room user: room1@example.com, ZAK obtained (valid 2 hours)
 # Ready: this room can join meetings on your own Zoom account now; …
 # with no room_user it says so and still exits 0: own-account meetings only
 ```
@@ -523,7 +523,7 @@ sudo -u pi /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml
 
 1. Turn the TV on and have its remote ready. Check the settings in Section 02.
 2. On the touch Pi open **Options › TV** and tap **Find TVs**. LG and Samsung TVs on the network are listed after a few seconds.
-3. Select the room's TV (within 5 minutes of the search). Pairing starts and the TV shows a "Crystal Meet" prompt.
+3. Select the room's TV (within 5 minutes of the search). Pairing starts and the TV shows a "Croom" prompt.
 4. Accept the prompt with the TV's remote within 60 seconds. The table shows the TV as paired; no restart is needed.
 5. Open the TV's connection settings and check the **MAC address**, the Pi's HDMI input and, if fitted, the **Laptop input**.
 
@@ -539,7 +539,7 @@ The choice is saved in `/var/lib/croom/tv-settings.json`, which overrides the `t
 
 ### The touchpad
 
-The table's touchpad uses the WebSocket `/ws/pointer`. On LG it drives the TV's own cursor; otherwise it drives the Pi's virtual mouse "Crystal Meet touchpad" on `/dev/uinput`, which needs the udev rule, the `input` group and the `uinput` module set up by the installer. The pointer is hidden on the TV and shown for 5 seconds after it moves. The same mouse parks the pointer in the screen's bottom-right corner as the desktop starts (`python -m croom.tv.park_pointer` in `~/.config/labwc/autostart`), as the TV's browser starts and each time the screensaver loads, so no pointer shows before the browser is up or after a call.
+The table's touchpad uses the WebSocket `/ws/pointer`. On LG it drives the TV's own cursor; otherwise it drives the Pi's virtual mouse "Croom touchpad" on `/dev/uinput`, which needs the udev rule, the `input` group and the `uinput` module set up by the installer. The pointer is hidden on the TV and shown for 5 seconds after it moves. The same mouse parks the pointer in the screen's bottom-right corner as the desktop starts (`python -m croom.tv.park_pointer` in `~/.config/labwc/autostart`), as the TV's browser starts and each time the screensaver loads, so no pointer shows before the browser is up or after a call.
 
 ### Checking the TV from a terminal
 
@@ -657,7 +657,7 @@ With no change waiting it leaves the room as it is ("down"). After a reboot or p
 
 | Step | What the helper does |
 | --- | --- |
-| **Build** | New venv in `/opt/croom/releases/<commit>`, `pip install git+https://github.com/ben-abeo/croom.to.git@<commit>` (40-minute limit), Playwright's Chromium, an import check, `python -m croom.admin --check`. |
+| **Build** | New venv in `/opt/croom/releases/<commit>`, `pip install git+https://github.com/amirhmoradi/croom.to.git@<commit>` (40-minute limit), Playwright's Chromium, an import check, `python -m croom.admin --check`. |
 | **Switch** | Moves the `/opt/croom/venv` link in one step, restarts croom, restarts the helper on the new release. |
 | **Watch** | 3 minutes. No answer: link back, restart on the old release. |
 | **Keep** | Two releases: the running one and the previous one. |
@@ -765,7 +765,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Room page doesn't load at :8080 | croom not running, or port 8080 taken (log "Room control page cannot listen on 0.0.0.0:8080: …"; the agent runs on without a web server). | Check status and the journal; free the port. Over VNC, the desktop icon **Start Crystal Meet** restarts it. |
+| Room page doesn't load at :8080 | croom not running, or port 8080 taken (log "Room control page cannot listen on 0.0.0.0:8080: …"; the agent runs on without a web server). | Check status and the journal; free the port. Over VNC, the desktop icon **Start Croom** restarts it. |
 | A tablet or the door sign can't open the page | `.local` name not resolved, or another network. | Use the IP address. Open `/api/status` from a laptop on the same network. |
 | No browser on the TV after boot | The service waits for the desktop (up to 120 s each try); Auto Login off; Playwright's Chromium missing. | Wait a minute. Look for "Failed to initialize" in the journal. Turn Auto Login on. If `/opt/croom/browsers` is missing, re-run the installer. |
 | The TV shows a tab strip and address bar | `meeting.kiosk: false`, or an old version. | Set kiosk on in Settings › Meetings; update. |
@@ -979,13 +979,13 @@ Every POST must be `Content-Type: application/json` (else 415), except key uploa
 ### Repo material not to follow for the TV Pi
 
 - **scripts/ and services/** (`startup.sh`, `tv-on.sh`, `tv-standby.sh`, `tv-lifecycle.service`, `firstboot.service`…): from the earlier "minimeet" setup; not installed.
-- **Upstream guides:** `docs/guides/administrator-guide.md`, `deployment-guide.md`, `user-guide.md` are generic croom.to, not Crystal Meet. `packaging/debian` is unused.
+- **Upstream guides:** `docs/guides/administrator-guide.md`, `deployment-guide.md`, `user-guide.md` are generic croom.to, not Croom. `packaging/debian` is unused.
 - **Unused code:** `croom.ai`, `croom.display` controls, `meeting/controls.py`, `quality.py`, the Teams and Webex providers, the Microsoft 365 calendar, `croom-ui`.
 - **Older text:** the setup guide's Brio and Jabra example; "Meet offers four controls"; `--check-tv` help saying "LG".
 
 ### Source map
 
-| Path in ben-abeo/croom.to | Holds |
+| Path in amirhmoradi/croom.to | Holds |
 | --- | --- |
 | installer/install.sh, deploy/rooms/ | The installer and unit files; room configs and the Zoom template |
 | src/croom/core/agent.py, config.py | Start-up, CLI options, every config key |

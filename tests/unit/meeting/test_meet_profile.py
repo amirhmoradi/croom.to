@@ -14,7 +14,7 @@ from tests.unit.meeting.fake_display import FakeDisplay  # noqa: E402
 
 async def test_leaving_hands_the_page_back_to_the_screensaver(tmp_path):
     idle = tmp_path / "idle.html"
-    idle.write_text("<title>Crystal Meet TV</title>")
+    idle.write_text("<title>Croom TV</title>")
     meeting = tmp_path / "meeting.html"
     meeting.write_text("<title>Meet</title><button aria-label='Leave call'>Leave</button>")
     async with playwright.async_playwright() as p:
@@ -56,7 +56,7 @@ async def test_joining_claims_the_page_for_the_meeting(tmp_path):
 
 
 @pytest.mark.parametrize("redirected", [False, True])
-async def test_refused_join_returns_to_crystal_meet_and_keeps_the_reason(tmp_path, redirected):
+async def test_refused_join_returns_to_croom_and_keeps_the_reason(tmp_path, redirected):
     from tests.unit.meeting.test_meet_prejoin import REFUSAL_PAGE
 
     async with playwright.async_playwright() as p:
@@ -70,7 +70,7 @@ async def test_refused_join_returns_to_crystal_meet_and_keeps_the_reason(tmp_pat
         else:
             await page.route("https://meet.google.com/**", lambda route: route.fulfill(body=REFUSAL_PAGE))
         idle = tmp_path / "idle.html"
-        idle.write_text("<title>Crystal Meet</title>")
+        idle.write_text("<title>Croom</title>")
         provider = GoogleMeetProvider(FakeDisplay(page, idle_url=idle.as_uri()))
         provider.failure_screenshot = tmp_path / "failure.png"
         provider.PAGE_SETTLE_S = 0

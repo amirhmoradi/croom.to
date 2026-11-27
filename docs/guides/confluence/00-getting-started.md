@@ -1,6 +1,6 @@
 # Conference rooms: getting started
 
-Our conference rooms run on **Crystal Meet**. A touch screen on the table runs the call, the TV shows it, and a sign by the door shows who has the room. **You don't need any technical experience, a login or a password.** If you can create a Google Calendar event, you can book a room and run a meeting in it.
+Our conference rooms run on **Croom**. A touch screen on the table runs the call, the TV shows it, and a sign by the door shows who has the room. **You don't need any technical experience, a login or a password.** If you can create a Google Calendar event, you can book a room and run a meeting in it.
 
 This page is where to begin. Read it once (about five minutes), then use the pages below whenever you need a specific task.
 
@@ -54,9 +54,9 @@ This page is where to begin. Read it once (about five minutes), then use the pag
 
 The same information as printable PDFs (attached to this page):
 
-- **Book and use the conference room** (employee guide, 7 pages): `crystal-meet-employee-guide.pdf`
+- **Book and use the conference room** (employee guide, 7 pages): `croom-employee-guide.pdf`
 - **Technical manuals** for administrators: the touch Pi, the TV Pi and the door sign
 
 ## 6. Getting help
 
-Contact your Crystal Meet administrator. Say which room, what the table screen or door sign says (a photo helps), and what you were trying to do.
+Contact your Croom administrator. Say which room, what the table screen or door sign says (a photo helps), and what you were trying to do.

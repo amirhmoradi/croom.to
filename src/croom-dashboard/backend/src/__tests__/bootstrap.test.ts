@@ -27,26 +27,26 @@ describe('ensureAdmin', () => {
 
   it('creates the admin from the environment when no such user exists', async () => {
     const users = fakeUsers();
-    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@crystalpm.com', ADMIN_PASSWORD: 'first-secret' }, quiet);
+    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@example.com', ADMIN_PASSWORD: 'first-secret' }, quiet);
     expect(outcome).toBe('created');
     expect(users.created).toHaveLength(1);
     const [admin] = users.created;
-    expect(admin).toMatchObject({ email: 'ben@crystalpm.com', name: 'Administrator', role: 'admin' });
+    expect(admin).toMatchObject({ email: 'ben@example.com', name: 'Administrator', role: 'admin' });
     expect(await bcrypt.compare('first-secret', admin.passwordHash)).toBe(true);
-    expect(quiet.info).toHaveBeenCalledWith('Created admin user ben@crystalpm.com');
+    expect(quiet.info).toHaveBeenCalledWith('Created admin user ben@example.com');
   });
 
   it('leaves an existing user alone so a changed password survives restarts', async () => {
-    const users = fakeUsers(['ben@crystalpm.com']);
-    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@crystalpm.com', ADMIN_PASSWORD: 'anything' }, quiet);
+    const users = fakeUsers(['ben@example.com']);
+    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@example.com', ADMIN_PASSWORD: 'anything' }, quiet);
     expect(outcome).toBe('exists');
     expect(users.created).toHaveLength(0);
   });
 
   it('trims the email', async () => {
     const users = fakeUsers();
-    await ensureAdmin(users, { ADMIN_EMAIL: '  ben@crystalpm.com \n', ADMIN_PASSWORD: 'first-secret' }, quiet);
-    expect(users.created[0].email).toBe('ben@crystalpm.com');
+    await ensureAdmin(users, { ADMIN_EMAIL: '  ben@example.com \n', ADMIN_PASSWORD: 'first-secret' }, quiet);
+    expect(users.created[0].email).toBe('ben@example.com');
   });
 
   it('warns when nothing is configured and nobody could sign in', async () => {
@@ -56,7 +56,7 @@ describe('ensureAdmin', () => {
   });
 
   it('stays quiet when nothing is configured but users exist', async () => {
-    const outcome = await ensureAdmin(fakeUsers(['someone@crystalpm.com']), { ADMIN_EMAIL: 'x@y', ADMIN_PASSWORD: '' }, quiet);
+    const outcome = await ensureAdmin(fakeUsers(['someone@example.com']), { ADMIN_EMAIL: 'x@y', ADMIN_PASSWORD: '' }, quiet);
     expect(outcome).toBe('skipped');
     expect(quiet.warn).not.toHaveBeenCalled();
   });

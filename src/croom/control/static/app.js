@@ -1211,7 +1211,7 @@
       el("offline-note").hidden = !model.offline;   // in the top bar, so every screen says it (not while still loading)
       el("kicker").textContent = "Not connected";
       el("headline").textContent = "Can't reach the room";
-      el("detail").textContent = "Check that Crystal Meet is running on the room's device, then this page will reconnect on its own.";
+      el("detail").textContent = "Check that Croom is running on the room's device, then this page will reconnect on its own.";
       setActions([], "actions", idleActionsKey);
       setActions([], "meeting-actions", meetingActionsKey);
       renderMeetingScreen(null);

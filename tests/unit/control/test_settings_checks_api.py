@@ -95,14 +95,14 @@ async def test_the_rooms_own_checks_read_the_config_file_and_need_no_helper(clie
     admin.config.write_text(CONFIG + "laptop:\n  enabled: false\n")
     meeting = StubMeeting()
     meeting._sign_ins()                                                     # (the stub's sign-in state, made)
-    meeting.google = {"signed_in": True, "address": "conference-a@crystalpm.com"}
+    meeting.google = {"signed_in": True, "address": "conference-a@example.com"}
     client = await client_factory(make_service(pin_store=pins, admin=admin, config_file=str(admin.config), meeting=meeting))
     answer = await (await client.post("/api/settings/checks/zoom", json={}, headers=unlocked)).json()
     assert answer["ok"] is False and answer["text"].startswith("Zoom Meeting SDK not configured: ")
     answer = await (await client.post("/api/settings/checks/laptop", json={}, headers=unlocked)).json()
     assert answer == {"ok": False, "text": "Laptop mode is off (the Laptop switch page): the room page has no Laptop button."}
     answer = await (await client.post("/api/settings/checks/google", json={}, headers=unlocked)).json()
-    assert answer == {"ok": True, "text": "Google profile: /var/lib/croom/meet-profile\nSigned in as conference-a@crystalpm.com"}
+    assert answer == {"ok": True, "text": "Google profile: /var/lib/croom/meet-profile\nSigned in as conference-a@example.com"}
     assert admin.calls == []
 
 

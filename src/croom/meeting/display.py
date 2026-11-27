@@ -34,8 +34,8 @@ try:
 except ImportError:  # pragma: no cover
     PLAYWRIGHT_AVAILABLE = False
 
-# What the TV shows until the screensaver answers: Crystal PM navy, nothing else.
-DARK_PAGE = "data:text/html,<title>Crystal Meet</title><body style='margin:0;background:%23001636'></body>"
+# What the TV shows until the screensaver answers: Croom navy, nothing else.
+DARK_PAGE = "data:text/html,<title>Croom</title><body style='margin:0;background:%23001636'></body>"
 WILDCARD_HOSTS = ("", "0.0.0.0", "::")
 THROWAWAY_PREFIX = "croom-tv-"   # a guest's profile folder: croom-tv-<pid of the agent>-<random>, in the temp folder
 

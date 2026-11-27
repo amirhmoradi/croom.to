@@ -528,7 +528,7 @@ def test_the_real_device_is_evdevs_uinput_with_the_capabilities_of_a_mouse(monke
     assert made == []
     mouse.move(2, 3)
     capabilities, name, device = made[0]
-    assert capabilities == {EV_REL: [REL_X, REL_Y, REL_WHEEL], EV_KEY: [BTN_LEFT, BTN_RIGHT]} and name == "Crystal Meet touchpad"
+    assert capabilities == {EV_REL: [REL_X, REL_Y, REL_WHEEL], EV_KEY: [BTN_LEFT, BTN_RIGHT]} and name == "Croom touchpad"
     assert device.writes == [(EV_REL, REL_X, 2), (EV_REL, REL_Y, 3), "syn"]
 
 
@@ -1365,10 +1365,10 @@ async def test_text_and_keys_are_typed_on_the_room_pis_keyboard_in_order():
     keyboard, device = a_keyboard()
     mouse, mouse_device = a_mouse()
     relay = quick(PointerRelay(None, mouse, keyboard=keyboard, may_type=SIGNING_IN))
-    await relay.handle({"target": "pi", "type": "keys", "text": "Conf-A@crystalpm.com"})
+    await relay.handle({"target": "pi", "type": "keys", "text": "Conf-A@example.com"})
     await relay.handle({"target": "pi", "type": "keys", "key": "Enter"})
     await relay.handle({"target": "pi", "type": "keys", "key": "Backspace"})
-    assert typed(device.writes) == keystrokes({"text": "Conf-A@crystalpm.com"}) + [(KEY_CODES["KEY_ENTER"], False),
+    assert typed(device.writes) == keystrokes({"text": "Conf-A@example.com"}) + [(KEY_CODES["KEY_ENTER"], False),
                                                                                   (KEY_CODES["KEY_BACKSPACE"], False)]
     assert typed(device.writes)[0] == (KEY_CODES["KEY_C"], True) and typed(device.writes)[5] == (KEY_CODES["KEY_A"], True)
     assert mouse_device.writes == []                                                    # (the mouse is not the keyboard)
@@ -1473,7 +1473,7 @@ def test_the_real_keyboard_is_evdevs_uinput_with_the_keys_it_types(monkeypatch):
     assert made == []
     keyboard.type("Hi!")
     capabilities, name, device = made[0]
-    assert name == "Crystal Meet keyboard" and list(capabilities) == [EV_KEY]
+    assert name == "Croom keyboard" and list(capabilities) == [EV_KEY]
     assert {code for code, _ in CHARACTERS.values()} | set(NAMED_KEYS.values()) | {SHIFT} <= set(capabilities[EV_KEY])
     assert typed(device.writes) == [(KEY_CODES["KEY_H"], True), (KEY_CODES["KEY_I"], False), (KEY_CODES["KEY_1"], True)]
 

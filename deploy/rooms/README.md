@@ -1,4 +1,4 @@
-# Crystal Meet room devices
+# Croom room devices
 
 One device per conference room, one config per device, one shared dashboard,
 one Google service account shared with all three room calendars.
@@ -13,16 +13,16 @@ location, and optional `tv:` defaults. Select an LG or Samsung TV on the table t
   show the room's name alone.
 - `dashboard.url`: the dashboard's address on port 3001, which is the dashboard
   Pi's reserved address, for example `http://10.0.0.50:3001`. The guide "Set up
-  the Crystal Meet dashboard" installs it and reserves the address.
+  the Croom dashboard" installs it and reserves the address.
 - `dashboard.enrollment_token`: create it on the dashboard's Provisioning page
   for that room and paste it in. A token works once; if you reinstall, create a
   new one.
 - `calendar.google_calendar_id`: the room's Google Calendar address, which looks
   like `c_1885...@resource.calendar.google.com` (the resource email in the
-  Admin console). The guide "Connect Crystal Meet rooms to Google Calendar"
+  Admin console). The guide "Connect Croom rooms to Google Calendar"
   covers creating the rooms, the service account key and sharing.
 - `meeting.google_profile_dir`: where the room keeps its signed-in Google Meet
-  session, `/var/lib/croom/meet-profile`. Leave it; the guide "Let Crystal Meet
+  session, `/var/lib/croom/meet-profile`. Leave it; the guide "Let Croom
   rooms join Google Meet" covers the room's Workspace user and the one-time
   `croom --sign-in-meet` on the device.
 - `tv`: optional defaults for the room's LG or Samsung TV. To set one up, open
@@ -39,8 +39,8 @@ Zoom needs one more file per room, `zoom-credentials.json`, made from
 `zoom-credentials.example.json`: the Meeting SDK app's client id and secret
 (the same for every room), and, to join meetings hosted by other Zoom accounts,
 the Server-to-Server app's account id, client id and secret plus that room's own
-Zoom user (`room_user`, for example `room1@crystalpm.com`). The guide "Connect
-Crystal Meet rooms to Zoom" covers creating all of it. Joining meetings hosted by
+Zoom user (`room_user`, for example `room1@example.com`). The guide "Connect
+Croom rooms to Zoom" covers creating all of it. Joining meetings hosted by
 other Zoom accounts is not yet verified against a live meeting; see the guide's step 5.
 
 Install on the device with the room config and both credential files:

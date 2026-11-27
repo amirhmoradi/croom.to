@@ -1,5 +1,5 @@
 """
-Render a Crystal Meet guide folder (index.html plus its assets) to PDF with the
+Render a Croom guide folder (index.html plus its assets) to PDF with the
 venv's Chromium. Each guide's build.py calls render() with its own footer title.
 """
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-ASSETS = ("index.html", "crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2")
+ASSETS = ("index.html", "croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2")
 
 
 def footer(title: str) -> str:

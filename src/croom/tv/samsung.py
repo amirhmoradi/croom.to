@@ -85,7 +85,7 @@ class SamsungClient:
         await self.disconnect()
         self._refused = False
         self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=5))
-        query = {"name": base64.b64encode(b"Crystal Meet").decode("ascii")}
+        query = {"name": base64.b64encode(b"Croom").decode("ascii")}
         if self.client_key:
             query["token"] = self.client_key
         try:

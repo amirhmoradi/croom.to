@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly backup of the Crystal Meet dashboard database
+Description=Nightly backup of the Croom dashboard database
 
 [Timer]
 OnCalendar=*-*-* 02:30:00

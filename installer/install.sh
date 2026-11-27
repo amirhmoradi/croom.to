@@ -27,8 +27,8 @@ SYSTEMD_DIR="${SYSTEMD_DIR:-/etc/systemd/system}"
 # The agent runs as the desktop user that invoked sudo, so Chromium can use the
 # screen and audio of the signed-in session. Override the source with CROOM_REPO.
 CROOM_USER="${SUDO_USER:-}"
-CROOM_REPO="${CROOM_REPO:-git+https://github.com/ben-abeo/croom.to.git}"
-DEFAULT_REPO="git+https://github.com/ben-abeo/croom.to.git"
+CROOM_REPO="${CROOM_REPO:-git+https://github.com/amirhmoradi/croom.to.git}"
+DEFAULT_REPO="git+https://github.com/amirhmoradi/croom.to.git"
 # The TV Pi's releases (room settings spec 2026-10-29, section 6): $INSTALL_DIR/releases/<commit>/venv, with $INSTALL_DIR/venv a link to
 # the running one. They are root's (the root helper runs from them, and updates them), readable by all; the tests name their own user.
 RELEASE_OWNER="${RELEASE_OWNER:-root:root}"
@@ -44,7 +44,7 @@ KEYBOARD_FILE="${KEYBOARD_FILE:-/etc/default/keyboard}"
 
 # Log function
 log() {
-    echo -e "${GREEN}[Crystal Meet]${NC} $1"
+    echo -e "${GREEN}[Croom]${NC} $1"
 }
 
 warn() {
@@ -71,7 +71,7 @@ check_desktop_user() {
     if ! id "$CROOM_USER" &>/dev/null; then
         error "User '$CROOM_USER' does not exist"
     fi
-    log "Crystal Meet will run as user $CROOM_USER"
+    log "Croom will run as user $CROOM_USER"
 }
 
 # Check platform compatibility
@@ -176,7 +176,7 @@ create_user() {
 write_uinput_rules() {
     mkdir -p "$UDEV_RULES_DIR" "$MODULES_LOAD_DIR"
     cat > "$UDEV_RULES_DIR/99-croom-uinput.rules" << 'EOF'
-# Crystal Meet: the touchpad's virtual mouse on the room Pi is made on /dev/uinput, which the input group may use
+# Croom: the touchpad's virtual mouse on the room Pi is made on /dev/uinput, which the input group may use
 KERNEL=="uinput", GROUP="input", MODE="0660"
 EOF
     echo "uinput" > "$MODULES_LOAD_DIR/croom-uinput.conf"
@@ -201,7 +201,7 @@ install_virtual_mouse() {
 write_journal_settings() {
     mkdir -p "$JOURNALD_DIR"
     cat > "$JOURNALD_DIR/90-croom.conf" << 'EOF'
-# Crystal Meet: the room's log kept across restarts (Raspberry Pi OS keeps it in memory only), in at most 200 MB of the SD card
+# Croom: the room's log kept across restarts (Raspberry Pi OS keeps it in memory only), in at most 200 MB of the SD card
 [Journal]
 Storage=persistent
 SystemMaxUse=200M
@@ -498,15 +498,15 @@ create_config() {
     fi
 
     cat > "$CONFIG_DIR/config.yaml" << 'EOF'
-# Crystal Meet room configuration (croom)
+# Croom room configuration (croom)
 version: 2
 
 room:
   name: "Conference Room"
   location: ""
   timezone: "UTC"
-  # The practice's name beside the logo on the door sign; "" shows the logo alone.
-  company: "Crystal Practice Management"
+  # The organization's name beside the logo on the door sign; "" shows the logo alone.
+  company: ""
 
 meeting:
   platforms:
@@ -656,7 +656,7 @@ write_units() {
     # display (up to two minutes, then systemd restarts the unit and it waits again).
     cat > "$SYSTEMD_DIR/croom.service" << EOF
 [Unit]
-Description=Crystal Meet room agent (croom)
+Description=Croom room agent (croom)
 After=display-manager.service network-online.target pulseaudio.service
 Wants=network-online.target
 
@@ -680,7 +680,7 @@ EOF
     # Touch UI service (optional)
     cat > "$SYSTEMD_DIR/croom-ui.service" << EOF
 [Unit]
-Description=Crystal Meet touch UI (croom-ui)
+Description=Croom touch UI (croom-ui)
 After=croom.service
 Wants=croom.service
 
@@ -706,7 +706,7 @@ EOF
     # group is its socket's (/run/croom-admin.sock, mode 660), so that the room software, and only it and root, can ask.
     cat > "$SYSTEMD_DIR/croom-admin.service" << EOF
 [Unit]
-Description=Crystal Meet root helper (croom-admin)
+Description=Croom root helper (croom-admin)
 After=network.target
 
 [Service]
@@ -747,7 +747,7 @@ enable_services() {
 print_completion() {
     echo ""
     echo -e "${GREEN}========================================${NC}"
-    echo -e "${GREEN}  Crystal Meet installation complete${NC}"
+    echo -e "${GREEN}  Croom installation complete${NC}"
     echo -e "${GREEN}========================================${NC}"
     echo ""
     echo "Version: $CROOM_VERSION"
@@ -755,7 +755,7 @@ print_completion() {
     echo "Configuration: $CONFIG_DIR/config.yaml"
     echo "Room page: http://$(hostname).local:8080/  (or use this device's IP address)"
     echo ""
-    echo "If the service ever stops, the Start Crystal Meet icon on this device's desktop (over VNC) starts it again."
+    echo "If the service ever stops, the Start Croom icon on this device's desktop (over VNC) starts it again."
     echo "The keyboard layout is now US (Sign in to Google on the TV types with it): reboot once for the desktop to use it."
     echo "The TV's picture is now 1920x1080 at 60 Hz (kanshi), which also needs that reboot."
     echo ""
@@ -802,7 +802,7 @@ sudoers_rule_valid() {
     fi
 }
 
-# Desktop launcher: a "Start Crystal Meet" icon on the desktop (reachable over VNC) restarts
+# Desktop launcher: a "Start Croom" icon on the desktop (reachable over VNC) restarts
 # the service when it has stopped; the desktop user gets sudo for exactly that command.
 install_desktop_launcher() {
     local home desktop_dir sudoers_dir share_dir icon_source rule_tmp
@@ -812,27 +812,27 @@ install_desktop_launcher() {
     share_dir="$INSTALL_DIR/share"
     icon_source="${ICON_SOURCE:-}"
     if [[ -z "$icon_source" && -x "$INSTALL_DIR/venv/bin/python" ]]; then
-        icon_source=$("$INSTALL_DIR/venv/bin/python" -c "import pathlib, croom.control; print(pathlib.Path(croom.control.__file__).parent / 'static' / 'crystal-meet.svg')" 2>/dev/null || true)
+        icon_source=$("$INSTALL_DIR/venv/bin/python" -c "import pathlib, croom.control; print(pathlib.Path(croom.control.__file__).parent / 'static' / 'croom.svg')" 2>/dev/null || true)
     fi
     mkdir -p "$share_dir" "$desktop_dir" "$sudoers_dir"
     if [[ -n "$icon_source" && -f "$icon_source" ]]; then
-        cp "$icon_source" "$share_dir/crystal-meet.svg"
-        chown "$CROOM_USER:$CROOM_USER" "$share_dir/crystal-meet.svg" 2>/dev/null || true
+        cp "$icon_source" "$share_dir/croom.svg"
+        chown "$CROOM_USER:$CROOM_USER" "$share_dir/croom.svg" 2>/dev/null || true
     else
         warn "Launcher icon not found; the desktop launcher shows a generic icon"
     fi
-    cat > "$desktop_dir/crystal-meet.desktop" << DESKTOP_ENTRY
+    cat > "$desktop_dir/croom.desktop" << DESKTOP_ENTRY
 [Desktop Entry]
 Type=Application
-Name=Start Crystal Meet
-Comment=Start the room's Crystal Meet service if it has stopped
+Name=Start Croom
+Comment=Start the room's Croom service if it has stopped
 Exec=/usr/bin/sudo -n /usr/bin/systemctl restart croom
-Icon=$share_dir/crystal-meet.svg
+Icon=$share_dir/croom.svg
 Terminal=false
 Categories=Utility;
 DESKTOP_ENTRY
-    chmod 755 "$desktop_dir/crystal-meet.desktop"
-    chown "$CROOM_USER:$CROOM_USER" "$desktop_dir/crystal-meet.desktop" 2>/dev/null || true
+    chmod 755 "$desktop_dir/croom.desktop"
+    chown "$CROOM_USER:$CROOM_USER" "$desktop_dir/croom.desktop" 2>/dev/null || true
     # sudo reads every file in sudoers.d, so the rule is written beside it under a name with a dot (which
     # sudo skips), checked there, and moved into place only once it has passed, already at mode 440.
     rule_tmp=$(mktemp "$sudoers_dir/.croom.XXXXXX")
@@ -840,18 +840,18 @@ DESKTOP_ENTRY
     chmod 440 "$rule_tmp"
     if ! sudoers_rule_valid "$rule_tmp"; then
         rm -f "$rule_tmp"
-        warn "The sudoers rule for the desktop launcher did not validate and was not installed: the Start Crystal Meet icon cannot start the service"
+        warn "The sudoers rule for the desktop launcher did not validate and was not installed: the Start Croom icon cannot start the service"
         return 0
     fi
     mv -f "$rule_tmp" "$sudoers_dir/croom"
-    log "Desktop launcher installed: Start Crystal Meet"
+    log "Desktop launcher installed: Start Croom"
 }
 
 # Main installation flow
 main() {
     echo ""
     echo -e "${BLUE}========================================${NC}"
-    echo -e "${BLUE}  Crystal Meet installer v$CROOM_VERSION${NC}"
+    echo -e "${BLUE}  Croom installer v$CROOM_VERSION${NC}"
     echo -e "${BLUE}========================================${NC}"
     echo ""
 
@@ -922,7 +922,7 @@ run_installer() {
                 echo "  --help          Show this help"
                 echo ""
                 echo "Environment:"
-                echo "  CROOM_REPO      pip source to install (default: this fork on GitHub)"
+                echo "  CROOM_REPO      pip source to install (default: the Croom repository on GitHub)"
                 echo ""
                 echo "Every install also sets up the room Pi's virtual mouse for the table's touchpad (it needs python3-dev, gcc and libc6-dev, which the install adds):"
                 echo "  a udev rule that gives /dev/uinput to the input group, the uinput module at boot, and the desktop user in the input group."

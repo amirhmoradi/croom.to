@@ -42,12 +42,12 @@ def test_refuses_to_run_without_a_url():
 
 def test_kiosk_command_opens_the_room_page_full_screen_with_the_keyboard_flag(tmp_path):
     bin_dir = tmp_path / "bin"
-    result = run_bash(f"source {SCRIPT}; BIN_DIR={bin_dir}; KIOSK_URL=http://pimeet-3.local:8080/; write_kiosk_command")
+    result = run_bash(f"source {SCRIPT}; BIN_DIR={bin_dir}; KIOSK_URL=http://croom-room-3.local:8080/; write_kiosk_command")
     assert result.returncode == 0, result.stderr
-    command = bin_dir / "crystal-meet-kiosk"
+    command = bin_dir / "croom-kiosk"
     text = command.read_text()
     assert os.access(command, os.X_OK)
-    assert "--kiosk" in text and "http://pimeet-3.local:8080/?keyboard=1" in text
+    assert "--kiosk" in text and "http://croom-room-3.local:8080/?keyboard=1" in text
     assert "--force-device-scale-factor=1.5" in text   # the 1920x1200 touch panel lays the page out at 1280x800
     assert "--disable-session-crashed-bubble" in text and "--hide-crash-restore-bubble" in text
     assert "pgrep" in text  # already open: do nothing
@@ -56,13 +56,13 @@ def test_kiosk_command_opens_the_room_page_full_screen_with_the_keyboard_flag(tm
     result = run_bash(f"source {SCRIPT}; BIN_DIR={bin_dir}; KIOSK_URL=http://10.0.0.7:8080/; write_kiosk_command")
     assert result.returncode == 0, result.stderr
     text = command.read_text()
-    assert "http://10.0.0.7:8080/?keyboard=1" in text and "pimeet-3" not in text
+    assert "http://10.0.0.7:8080/?keyboard=1" in text and "croom-room-3" not in text
 
 
 def test_keyboard_flag_is_appended_to_an_address_that_already_has_a_query(tmp_path):
     bin_dir = tmp_path / "bin"
     run_bash(f"source {SCRIPT}; BIN_DIR={bin_dir}; KIOSK_URL='http://10.0.0.7:8080/?lang=en'; write_kiosk_command")
-    assert "http://10.0.0.7:8080/?lang=en&keyboard=1" in (bin_dir / "crystal-meet-kiosk").read_text()
+    assert "http://10.0.0.7:8080/?lang=en&keyboard=1" in (bin_dir / "croom-kiosk").read_text()
 
 
 def test_autostart_line_is_added_once(tmp_path):
@@ -71,7 +71,7 @@ def test_autostart_line_is_added_once(tmp_path):
         result = run_bash(f"source {SCRIPT}; KIOSK_HOME={home}; KIOSK_USER={me()}; BIN_DIR=/usr/local/bin; write_autostart")
         assert result.returncode == 0, result.stderr
     lines = (home / ".config" / "labwc" / "autostart").read_text().splitlines()
-    assert lines.count("/usr/local/bin/crystal-meet-kiosk &") == 1
+    assert lines.count("/usr/local/bin/croom-kiosk &") == 1
 
 
 def test_desktop_icon_reopens_the_room_page(tmp_path):
@@ -81,9 +81,9 @@ def test_desktop_icon_reopens_the_room_page(tmp_path):
     entry = home / "Desktop" / "room-controls.desktop"
     text = entry.read_text()
     assert "[Desktop Entry]" in text and "Name=Room controls" in text and "Type=Application" in text
-    assert "Exec=/usr/local/bin/crystal-meet-kiosk" in text and "Terminal=false" in text
+    assert "Exec=/usr/local/bin/croom-kiosk" in text and "Terminal=false" in text
     assert os.access(entry, os.X_OK)
-    icon = home / ".local" / "share" / "icons" / "crystal-meet.svg"
+    icon = home / ".local" / "share" / "icons" / "croom.svg"
     assert icon.read_text().lstrip().startswith("<svg")
     assert f"Icon={icon}" in text
 
@@ -116,8 +116,8 @@ def test_a_pi_with_no_touch_settings_is_left_alone(tmp_path):
 
 
 def test_embedded_icon_is_the_packaged_one():
-    """The kiosk Pi has no Crystal Meet package, so the script carries the icon; keep it in sync."""
-    packaged = (REPO / "src" / "croom" / "control" / "static" / "crystal-meet.svg").read_text().strip()
+    """The kiosk Pi has no Croom package, so the script carries the icon; keep it in sync."""
+    packaged = (REPO / "src" / "croom" / "control" / "static" / "croom.svg").read_text().strip()
     assert packaged in SCRIPT.read_text()
 
 
@@ -158,7 +158,7 @@ class KioskPi:
 
     def run(self, snippet="install_agent", **env):
         settings = {"KIOSK_SOURCE": str(self.source), "AGENT_DIR": str(self.opt), "AGENT_STATE": str(self.state),
-                    "UNIT_DIR": str(self.units), "RELEASE_OWNER": f"{me()}:{group()}", "KIOSK_URL": "http://pimeet-3.local:8080/",
+                    "UNIT_DIR": str(self.units), "RELEASE_OWNER": f"{me()}:{group()}", "KIOSK_URL": "http://croom-room-3.local:8080/",
                     "KIOSK_USER": me(), "SKIP_PACKAGES": "1", "CALLS": str(self.calls),
                     "PATH": f"{self.bin}:{os.environ['PATH']}"}
         settings.update(env)
@@ -181,11 +181,11 @@ def test_the_agent_is_installed_from_a_root_owned_copy_of_this_checkout(tmp_path
     assert not list((pi.opt / "releases").glob(".partial-*")) and not list(pi.opt.glob(".*.tar"))
     # Its own clone, for updates from GitHub
     origin = subprocess.check_output(["git", "-C", str(pi.opt / "repo.git"), "remote", "get-url", "origin"], text=True).strip()
-    assert origin == "https://github.com/ben-abeo/croom.to.git"
+    assert origin == "https://github.com/amirhmoradi/croom.to.git"
     assert subprocess.check_output(["git", "-C", str(pi.opt / "repo.git"), "rev-parse", "--is-bare-repository"], text=True).strip() == "true"
     # What it needs to know, for root alone
     config = pi.state / "config.json"
-    assert json.loads(config.read_text()) == {"url": "http://pimeet-3.local:8080/", "user": me()}
+    assert json.loads(config.read_text()) == {"url": "http://croom-room-3.local:8080/", "user": me()}
     assert stat.S_IMODE(os.stat(config).st_mode) == 0o600 and stat.S_IMODE(os.stat(pi.state).st_mode) == 0o700
     # The service, from the good release
     unit = (pi.units / "croom-kiosk-agent.service").read_text()

@@ -55,7 +55,7 @@ public class SetupActivity extends Activity {
         LinearLayout page = page();
         page.addView(heading("Door sign setup"));
 
-        page.addView(text("Crystal Meet server (the room's device and port, for example 10.0.0.5:8080)"));
+        page.addView(text("Croom server (the room's device and port, for example 10.0.0.5:8080)"));
         EditText address = field("10.0.0.5:8080", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         if (settings.url() != null) address.setText(settings.url());
         page.addView(address);

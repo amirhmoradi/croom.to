@@ -209,13 +209,15 @@
 
   // The state (free, soon, occupied, offline, loading) colours the rail, the chip and the ring through the CSS;
   // the chip says it in words and the detail line adds what the room is for.
-  // On the SMT1019 panel the door sign app (android/door-sign) puts window.CrystalPanel on the page and colours the light bar
-  // round the panel from the state; a browser has no CrystalPanel, and the sign is the same without it.
+  // On the SMT1019 panel the door sign app (android/door-sign) puts window.CroomPanel on the page and colours the light bar
+  // round the panel from the state; a browser has no CroomPanel, and the sign is the same without it.
+  // A panel whose door sign app predates the Croom name offers the same object as CrystalPanel (app versions up to 5).
   let lightState = null;
   function setLight(state) {
-    if (state === lightState || !window.CrystalPanel) return;
+    const panel = window.CroomPanel || window.CrystalPanel;
+    if (state === lightState || !panel) return;
     lightState = state;
-    window.CrystalPanel.setLight(state);
+    panel.setLight(state);
   }
 
   function setStatus(state, chipText, detail) {
@@ -238,7 +240,7 @@
   function render() {
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
     if (model.offline) {
-      setStatus("offline", "Sign not connected", "Check that Crystal Meet is running on the room's device.");
+      setStatus("offline", "Sign not connected", "Check that Croom is running on the room's device.");
       el("sign-actions").hidden = true;   // nothing to book with: the room cannot be reached
       fitRoomName();   // its two lines of detail are a taller status than the one before
       return;

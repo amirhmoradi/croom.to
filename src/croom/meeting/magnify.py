@@ -24,7 +24,7 @@ REFUSAL = "Send the zoom (1 to 4) and where to look (x and y, each from 0 to 1)"
 # the screen, as near as the picture's edges allow (the screen never shows past them). It answers what it did, {zoom, x, y}.
 MAGNIFY = """([zoom, x, y]) => {
   const root = document.documentElement;
-  const kept = window.__crystalMeetMagnify || (window.__crystalMeetMagnify = { styles: null });
+  const kept = window.__croomMeetMagnify || (window.__croomMeetMagnify = { styles: null });
   const NAMES = ["transform", "transformOrigin", "transition", "overflow", "width", "height"];
   if (!(zoom > 1)) {
     if (kept.styles) for (const name of NAMES) root.style[name] = kept.styles[name];

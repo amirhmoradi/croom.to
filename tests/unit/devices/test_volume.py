@@ -1,6 +1,6 @@
 """
 The room's sound level through PipeWire, against a fake pw-dump and wpctl in the
-shape PiMeet-3 produces (spec 2026-10-08 sound and camera, section 4.2).
+shape croom-room-3 produces (spec 2026-10-08 sound and camera, section 4.2).
 """
 
 import asyncio
@@ -163,7 +163,7 @@ async def test_run_command_reports_a_timeout_and_a_missing_command(monkeypatch):
     monkeypatch.setattr(volume_module, "COMMAND_TIMEOUT_S", 0.2)
     code, text = await run_command(["sleep", "5"])
     assert code == 124 and "timed out" in text
-    code, text = await run_command(["no-such-command-crystal-meet"])
+    code, text = await run_command(["no-such-command-croom"])
     assert code == 127
     code, text = await run_command(["echo", "hello"])
     assert (code, text.strip()) == (0, "hello")

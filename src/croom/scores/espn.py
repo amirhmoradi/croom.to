@@ -1,7 +1,7 @@
 """
 ESPN's public college football schedule feed (spec 2026-10-13 door sign, section 2.5): one function that asks for a team's schedule
 and one that reduces it to the last game played and the next one to play. The feed needs no key or account, and nothing else in
-Crystal Meet talks to ESPN: a different source is a different file with the same two functions.
+Croom talks to ESPN: a different source is a different file with the same two functions.
 """
 
 import asyncio

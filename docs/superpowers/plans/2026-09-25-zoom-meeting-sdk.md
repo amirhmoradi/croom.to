@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Crystal Meet rooms join Zoom meetings, including ones hosted by outside accounts, through Zoom's Meeting SDK instead of the public web client that blocks automated guests.
+**Goal:** Croom rooms join Zoom meetings, including ones hosted by outside accounts, through Zoom's Meeting SDK instead of the public web client that blocks automated guests.
 
 **Architecture:** A new `zoom` provider serves one page on the device's loopback address, opens it in the room's headed Chromium, and lets Zoom's web SDK (Client View 6.5.0) render the meeting on the TV. The device mints the SDK signature and, when a room Zoom user is configured, fetches that user's ZAK through a Server-to-Server OAuth credential; both travel to the page through a one-time join token that never appears in a URL. A JavaScript bridge reports the SDK's status events back to Python and exposes mute and leave; the camera toggle presses the SDK's toolbar button. Credentials live in one file installed by the installer; a check command explains the setup in plain words; a third brand guide splits the Zoom admin's part from the device part.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Internal names stay: the `croom` package and command, systemd units, `/etc/croom`. Only what a person reads says Crystal Meet.
+- Internal names stay: the `croom` package and command, systemd units, `/etc/croom`. Only what a person reads says Croom.
 - No secrets in the repo: `deploy/rooms/` and `docs/` carry placeholders only. On a device the credentials file is `/etc/croom/zoom-credentials.json`, owned by the service user, mode 600. Values still starting with `REPLACE` count as placeholders.
 - Credentials file keys exactly: `sdk_client_id`, `sdk_client_secret` (required); `account_id`, `s2s_client_id`, `s2s_client_secret`, `room_user` (all four or none).
 - The SDK signature: header `{"alg": "HS256", "typ": "JWT"}`; payload `appKey`, `sdkKey` (both the client id), `mn` (digits as a string), `role`, `iat`, `exp`, `tokenExp` (`exp` and `tokenExp` equal `iat + ttl`, default 7200 s, Zoom's allowed range 1800 to 172800 s); HMAC-SHA256 with the client secret; base64url without padding.
@@ -43,13 +43,13 @@
 | `src/croom/core/config.py` | `MeetingConfig.zoom_credentials_path`. |
 | `src/croom/meeting/zoom_auth.py` | Credentials file, not-configured rule, `meeting_sdk_signature`, `ZoomApi`, `ZoomAuthError`. |
 | `src/croom/meeting/providers/zoom_sdk_site.py` | The loopback site: page, script, one-time join parameters, headers, loopback check. |
-| `src/croom/meeting/providers/zoom_sdk_page/meeting.html`, `meeting.js` | The SDK page and the `crystalMeet` bridge. |
+| `src/croom/meeting/providers/zoom_sdk_page/meeting.html`, `meeting.js` | The SDK page and the `croomMeet` bridge. |
 | `src/croom/meeting/providers/zoom_sdk.py` | `ZoomSdkProvider`: browser lifecycle, join flow, controls. |
 | `src/croom/meeting/providers/__init__.py`, `src/croom/meeting/service.py` | `build_provider(platform, config)` and the one warning. |
 | `src/croom/meeting/zoom_check.py`, `src/croom/core/agent.py` | `croom --check-zoom`. |
 | `pyproject.toml` | Package data for the page files. |
 | `installer/install.sh`, `deploy/rooms/*.yaml`, `deploy/rooms/README.md` | `--zoom-credentials`, config key, docs. |
-| `docs/guides/crystal-meet-zoom/*`, `docs/guides/crystal-meet-zoom.pdf`, `README.md` | The guide and README updates. |
+| `docs/guides/croom-zoom/*`, `docs/guides/croom-zoom.pdf`, `README.md` | The guide and README updates. |
 | `tests/unit/meeting/zoom_stub.py` | The stub `ZoomMtg` and CDN block shared by page and provider tests. |
 | `tests/unit/meeting/test_zoom_auth.py`, `test_zoom_sdk_site.py`, `test_zoom_sdk_page.py`, `test_zoom_sdk_provider.py`, `test_zoom_selection.py`, `test_zoom_check.py` | Tests. |
 | `tests/unit/installer/test_install_script.py`, `tests/unit/deploy/test_room_configs.py`, `tests/unit/docs/test_zoom_guide.py`, `tests/unit/docs/test_readme.py` | Installer, configs, guide and README tests. |
@@ -104,7 +104,7 @@ FULL = {
     "account_id": "acct789",
     "s2s_client_id": "s2sClient",
     "s2s_client_secret": "s2sSecret",
-    "room_user": "room1@crystalpm.com",
+    "room_user": "room1@example.com",
 }
 SDK_ONLY = {"sdk_client_id": "sdkClient123", "sdk_client_secret": "sdkSecret456"}
 
@@ -230,14 +230,14 @@ class TestZoomApi:
         fake = FakeZoom()
         server, api = await api_for(fake)
         try:
-            assert await api.user_zak("room1@crystalpm.com") == "ZAK-abc"
+            assert await api.user_zak("room1@example.com") == "ZAK-abc"
         finally:
             await server.close()
         [token_call] = fake.token_calls
         assert token_call["query"] == {"grant_type": "account_credentials", "account_id": "acct789"}
         assert token_call["auth"] == "Basic " + base64.b64encode(b"s2sClient:s2sSecret").decode()
         [zak_call] = fake.zak_calls
-        assert zak_call["user"] == "room1@crystalpm.com"
+        assert zak_call["user"] == "room1@example.com"
         assert zak_call["query"] == {"type": "zak", "ttl": "7200"}
         assert zak_call["auth"] == "Bearer ACCESS-1"
 
@@ -245,8 +245,8 @@ class TestZoomApi:
         fake = FakeZoom()
         server, api = await api_for(fake)
         try:
-            await api.user_zak("room1@crystalpm.com")
-            await api.user_zak("room1@crystalpm.com")
+            await api.user_zak("room1@example.com")
+            await api.user_zak("room1@example.com")
         finally:
             await server.close()
         assert len(fake.token_calls) == 1 and len(fake.zak_calls) == 2
@@ -264,19 +264,19 @@ class TestZoomApiErrors:
         assert "activated" in str(failure.value)
 
     async def test_unknown_user(self):
-        server, api = await api_for(FakeZoom(zak_status=404, zak_body={"code": 1001, "message": "User does not exist: nobody@crystalpm.com"}))
+        server, api = await api_for(FakeZoom(zak_status=404, zak_body={"code": 1001, "message": "User does not exist: nobody@example.com"}))
         try:
             with pytest.raises(ZoomAuthError) as failure:
-                await api.user_zak("nobody@crystalpm.com")
+                await api.user_zak("nobody@example.com")
         finally:
             await server.close()
-        assert str(failure.value) == "Zoom has no user nobody@crystalpm.com on this account"
+        assert str(failure.value) == "Zoom has no user nobody@example.com on this account"
 
     async def test_missing_scope(self):
         server, api = await api_for(FakeZoom(zak_status=400, zak_body={"code": 4711, "message": "Invalid access token, does not contain scopes:[user:read:token:admin]"}))
         try:
             with pytest.raises(ZoomAuthError) as failure:
-                await api.user_zak("room1@crystalpm.com")
+                await api.user_zak("room1@example.com")
         finally:
             await server.close()
         assert "lacks the user token scope (user:read:token:admin)" in str(failure.value)
@@ -285,7 +285,7 @@ class TestZoomApiErrors:
         server, api = await api_for(FakeZoom(zak_status=429, zak_body={"message": "Too many requests"}))
         try:
             with pytest.raises(ZoomAuthError) as failure:
-                await api.user_zak("room1@crystalpm.com")
+                await api.user_zak("room1@example.com")
         finally:
             await server.close()
         assert "429" in str(failure.value) and "Too many requests" in str(failure.value)
@@ -514,7 +514,7 @@ git commit -m "feat(meeting): Zoom credentials file, Meeting SDK signature and s
 
 **Interfaces:**
 - Consumes: nothing from Task 1 (the site is token-agnostic).
-- Produces: `croom.meeting.providers.zoom_sdk_site.ZoomSdkSite(host="127.0.0.1", port=0)` with `register_join(params: dict) -> str`, `create_app() -> aiohttp.web.Application`, `async start() -> int` (the bound port, also in `.port`), `async stop()`, `url(path="/meeting") -> str`; page bridge `window.crystalMeet` with `state` (`loading`, `joining`, `waiting`, `connected`, `reconnecting`, `left`, `error`), `detail`, `userId`, `muted`, `mute(muted) -> Promise<boolean>`, `leave() -> Promise<boolean>`, and the page calling `window.crystalMeetEvent(state, detail)` on every change; `tests.unit.meeting.zoom_stub.STUB_JS` and `block_sdk_cdn(context)`. Task 3 relies on all of it.
+- Produces: `croom.meeting.providers.zoom_sdk_site.ZoomSdkSite(host="127.0.0.1", port=0)` with `register_join(params: dict) -> str`, `create_app() -> aiohttp.web.Application`, `async start() -> int` (the bound port, also in `.port`), `async stop()`, `url(path="/meeting") -> str`; page bridge `window.croomMeet` with `state` (`loading`, `joining`, `waiting`, `connected`, `reconnecting`, `left`, `error`), `detail`, `userId`, `muted`, `mute(muted) -> Promise<boolean>`, `leave() -> Promise<boolean>`, and the page calling `window.croomMeetEvent(state, detail)` on every change; `tests.unit.meeting.zoom_stub.STUB_JS` and `block_sdk_cdn(context)`. Task 3 relies on all of it.
 
 - [ ] **Step 1: Write the shared stub and the failing tests**
 
@@ -612,7 +612,7 @@ async def test_serves_the_page_and_script_with_cross_origin_headers():
         for name, value in CROSS_ORIGIN_HEADERS.items():
             assert page.headers[name] == value
         script = await client.get("/static/meeting.js")
-        assert script.status == 200 and "crystalMeet" in await script.text()
+        assert script.status == 200 and "croomMeet" in await script.text()
         left = await client.get("/left")
         assert left.status == 200 and "Left the meeting" in await left.text()
     finally:
@@ -669,7 +669,7 @@ Create `tests/unit/meeting/test_zoom_sdk_page.py`:
 
 ```python
 """
-The SDK page and its crystalMeet bridge, driven in the venv's Chromium against
+The SDK page and its croomMeet bridge, driven in the venv's Chromium against
 the stub ZoomMtg with Zoom's CDN blocked (spec 2026-09-25 Zoom, section 4.5).
 """
 
@@ -704,7 +704,7 @@ class PageRun:
         if self.stub:
             await self.context.add_init_script(self.stub)
         self.page = await self.context.new_page()
-        await self.page.expose_function("crystalMeetEvent", lambda state, detail: self.events.append((state, detail)))
+        await self.page.expose_function("croomMeetEvent", lambda state, detail: self.events.append((state, detail)))
         token = self.site.register_join(self.params)
         await self.page.goto(self.site.url() + "#" + token, wait_until="load")
         return self
@@ -734,8 +734,8 @@ async def test_joins_with_the_one_time_parameters_and_reports_connected():
         assert join[1] == {"signature": "sig.nature.x", "meetingNumber": "99612060433", "passWord": "abc123",
                            "userName": "Room 1", "userEmail": "", "zak": "ZAK-1"}
         assert run.events[0][0] == "joining" and run.events[-1][0] == "connected"
-        assert await run.page.evaluate("window.crystalMeet.state") == "connected"
-        assert await run.page.evaluate("window.crystalMeet.userId") == 16777216
+        assert await run.page.evaluate("window.croomMeet.state") == "connected"
+        assert await run.page.evaluate("window.croomMeet.userId") == 16777216
         [lib] = await run.calls("setZoomJSLib")
         assert lib[1:] == ["https://source.zoom.us/6.5.0/lib", "/av"]
 
@@ -764,10 +764,10 @@ async def test_waiting_room_is_reported_before_connected():
 async def test_mute_and_leave_go_through_the_sdk():
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.mute(true)") is True
-        assert await run.page.evaluate("window.crystalMeet.mute(false)") is False
+        assert await run.page.evaluate("window.croomMeet.mute(true)") is True
+        assert await run.page.evaluate("window.croomMeet.mute(false)") is False
         assert [c[1] for c in await run.calls("mute")] == [{"userId": 16777216, "mute": True}, {"userId": 16777216, "mute": False}]
-        assert await run.page.evaluate("window.crystalMeet.leave()") is True
+        assert await run.page.evaluate("window.croomMeet.leave()") is True
         assert [c[1] for c in await run.calls("leaveMeeting")] == [{"confirm": False}]
         await run.wait_for("left")
 
@@ -831,7 +831,7 @@ CROSS_ORIGIN_HEADERS = {
 }
 LOOPBACK_PEERS = ("127.0.0.1", "::1")
 LEFT_PAGE = (
-    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Crystal Meet</title></head>"
+    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Croom</title></head>"
     "<body style=\"margin:0;background:#111827;color:#fff;font-family:Lexend,'Segoe UI',Arial,sans-serif;"
     "display:flex;align-items:center;justify-content:center;height:100vh\"><p>Left the meeting.</p></body></html>"
 )
@@ -916,14 +916,14 @@ Create `src/croom/meeting/providers/zoom_sdk_page/meeting.html`:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crystal Meet</title>
+<title>Croom</title>
 <style>
 html, body { margin: 0; height: 100%; background: #111827; color: #fff; font-family: Lexend, "Segoe UI", Arial, sans-serif; }
-#crystal-meet-status { position: fixed; top: 12px; left: 12px; margin: 0; font-size: 14px; opacity: 0.8; z-index: 1; }
+#croom-status { position: fixed; top: 12px; left: 12px; margin: 0; font-size: 14px; opacity: 0.8; z-index: 1; }
 </style>
 </head>
 <body>
-<p id="crystal-meet-status">Connecting to Zoom</p>
+<p id="croom-status">Connecting to Zoom</p>
 <script src="https://source.zoom.us/6.5.0/lib/vendor/react.min.js"></script>
 <script src="https://source.zoom.us/6.5.0/lib/vendor/react-dom.min.js"></script>
 <script src="https://source.zoom.us/6.5.0/lib/vendor/react-redux.min.js"></script>
@@ -941,22 +941,22 @@ Create `src/croom/meeting/providers/zoom_sdk_page/meeting.js`:
 ```javascript
 // The bridge between the room device and Zoom's Meeting SDK (Client View).
 // Reads one-time join parameters, joins, and reports every status change to the
-// device through window.crystalMeetEvent (exposed by the provider).
+// device through window.croomMeetEvent (exposed by the provider).
 (function () {
   "use strict";
 
   const SDK_VERSION = "6.5.0";
   const STATUS = { 1: "joining", 2: "connected", 3: "left", 4: "reconnecting" };
   const bridge = { state: "loading", detail: "", userId: null, muted: false };
-  window.crystalMeet = bridge;
+  window.croomMeet = bridge;
 
   function report(state, detail) {
     bridge.state = state;
     bridge.detail = detail || "";
-    const label = document.getElementById("crystal-meet-status");
+    const label = document.getElementById("croom-status");
     if (label) label.textContent = state === "connected" ? "" : (bridge.detail || state);
-    if (typeof window.crystalMeetEvent === "function") {
-      try { window.crystalMeetEvent(state, bridge.detail); } catch (e) { /* the device is not listening */ }
+    if (typeof window.croomMeetEvent === "function") {
+      try { window.croomMeetEvent(state, bridge.detail); } catch (e) { /* the device is not listening */ }
     }
   }
 
@@ -1116,7 +1116,7 @@ from croom.meeting.zoom_auth import ZoomAuthError, ZoomCredentials  # noqa: E402
 from tests.unit.meeting.zoom_stub import STUB_JS  # noqa: E402
 
 LINK = "https://zoom.us/j/99612060433?pwd=abc123"
-FULL = ZoomCredentials("sdkClient123", "sdkSecret456", "acct789", "s2sClient", "s2sSecret", "room1@crystalpm.com")
+FULL = ZoomCredentials("sdkClient123", "sdkSecret456", "acct789", "s2sClient", "s2sSecret", "room1@example.com")
 SDK_ONLY = ZoomCredentials("sdkClient123", "sdkSecret456")
 
 
@@ -1156,7 +1156,7 @@ class TestJoin:
             assert join["meetingNumber"] == "99612060433" and join["passWord"] == "abc123"
             assert join["userName"] == "Room 1" and join["zak"] == "ZAK-1"
             assert join["signature"].count(".") == 2
-            assert api.calls == ["room1@crystalpm.com"]
+            assert api.calls == ["room1@example.com"]
         finally:
             await provider.shutdown()
 
@@ -1284,7 +1284,7 @@ class TestUrlsAndConfig:
     def test_from_config_builds_the_api_for_a_room_user(self, tmp_path):
         path = tmp_path / "zoom-credentials.json"
         path.write_text(json.dumps({"sdk_client_id": "a", "sdk_client_secret": "b", "account_id": "c",
-                                    "s2s_client_id": "d", "s2s_client_secret": "e", "room_user": "room2@crystalpm.com"}))
+                                    "s2s_client_id": "d", "s2s_client_secret": "e", "room_user": "room2@example.com"}))
         config = Config()
         config.meeting.zoom_credentials_path = str(path)
         assert ZoomSdkProvider.from_config(config)._api is not None
@@ -1421,7 +1421,7 @@ class ZoomSdkProvider(MeetingProvider):
         if self._extra_init_script:
             await self._context.add_init_script(self._extra_init_script)
         self._page = await self._context.new_page()
-        await self._page.expose_function("crystalMeetEvent", self._on_page_event)
+        await self._page.expose_function("croomMeetEvent", self._on_page_event)
         logger.info(f"Zoom Meeting SDK provider ready (page on http://127.0.0.1:{self._site.port}/meeting)")
 
     async def shutdown(self) -> None:
@@ -1537,7 +1537,7 @@ class ZoomSdkProvider(MeetingProvider):
         self._set_state(MeetingState.LEAVING)
         try:
             await asyncio.wait_for(
-                self._page.evaluate("() => (window.crystalMeet && window.crystalMeet.leave) ? window.crystalMeet.leave() : true"),
+                self._page.evaluate("() => (window.croomMeet && window.croomMeet.leave) ? window.croomMeet.leave() : true"),
                 timeout=self.LEAVE_TIMEOUT_S,
             )
         except Exception as e:  # noqa: BLE001 - the page may already be gone
@@ -1556,7 +1556,7 @@ class ZoomSdkProvider(MeetingProvider):
 
     async def toggle_mute(self) -> bool:
         self._require_meeting()
-        muted = await self._page.evaluate("(muted) => window.crystalMeet.mute(muted)", not self._muted)
+        muted = await self._page.evaluate("(muted) => window.croomMeet.mute(muted)", not self._muted)
         self._muted = bool(muted)
         if self._current_meeting:
             self._current_meeting.is_muted = self._muted
@@ -1815,7 +1815,7 @@ from croom.meeting.zoom_auth import ZoomAuthError
 from croom.meeting.zoom_check import check_zoom
 
 FULL = {"sdk_client_id": "sdkClient123", "sdk_client_secret": "sdkSecret456", "account_id": "acct789",
-        "s2s_client_id": "s2sClient", "s2s_client_secret": "s2sSecret", "room_user": "room1@crystalpm.com"}
+        "s2s_client_id": "s2sClient", "s2s_client_secret": "s2sSecret", "room_user": "room1@example.com"}
 SDK_ONLY = {"sdk_client_id": "sdkClient123", "sdk_client_secret": "sdkSecret456"}
 
 
@@ -1865,10 +1865,10 @@ class TestSuccess:
         assert code == 0, text
         assert "Zoom Meeting SDK: app sdkClient123, signature minted" in text
         assert "Zoom account: server-to-server token obtained for account acct789" in text
-        assert "Zoom room user: room1@crystalpm.com, ZAK obtained (valid 2 hours)" in text
+        assert "Zoom room user: room1@example.com, ZAK obtained (valid 2 hours)" in text
         assert text.rstrip().endswith("Ready: this room can join meetings hosted by any Zoom account.")
         [api] = made
-        assert api.args == ("acct789", "s2sClient", "s2sSecret") and api.zak_calls == [("room1@crystalpm.com", 7200)]
+        assert api.args == ("acct789", "s2sClient", "s2sSecret") and api.zak_calls == [("room1@example.com", 7200)]
 
     async def test_sdk_only(self, tmp_path):
         code, text, made = await run(config_for(tmp_path, SDK_ONLY))
@@ -1892,8 +1892,8 @@ class TestFailures:
         assert code == 1 and f"Zoom: {words}" in text and "ZAK obtained" not in text
 
     async def test_zak_refused(self, tmp_path):
-        code, text, _ = await run(config_for(tmp_path, FULL), zak_error="Zoom has no user room1@crystalpm.com on this account")
-        assert code == 1 and "Zoom: Zoom has no user room1@crystalpm.com on this account" in text
+        code, text, _ = await run(config_for(tmp_path, FULL), zak_error="Zoom has no user room1@example.com on this account")
+        assert code == 1 and "Zoom: Zoom has no user room1@example.com on this account" in text
         assert "server-to-server token obtained" in text
 
 
@@ -2295,8 +2295,8 @@ Zoom needs one more file per room, `zoom-credentials.json`, made from
 `zoom-credentials.example.json`: the Meeting SDK app's client id and secret
 (the same for every room), and, to join meetings hosted by other Zoom accounts,
 the Server-to-Server app's account id, client id and secret plus that room's own
-Zoom user (`room_user`, for example `room1@crystalpm.com`). The guide "Connect
-Crystal Meet rooms to Zoom" covers creating all of it.
+Zoom user (`room_user`, for example `room1@example.com`). The guide "Connect
+Croom rooms to Zoom" covers creating all of it.
 
 Install on the device with the room config and both credential files:
 
@@ -2348,8 +2348,8 @@ git commit -m "feat(deploy): installer --zoom-credentials, the Zoom credentials 
 ### Task 7: The Zoom guide and the README
 
 **Files:**
-- Create: `docs/guides/crystal-meet-zoom/index.html`, `docs/guides/crystal-meet-zoom/build.py`, `docs/guides/crystal-meet-zoom/crystalpm-logo-white.svg`, `docs/guides/crystal-meet-zoom/fonts/{lexend-400.woff2,lexend-600.woff2,OFL.txt}`, `docs/guides/crystal-meet-zoom.pdf`, `tests/unit/docs/test_zoom_guide.py`
-- Modify: `docs/guides/crystal-meet-room-setup/index.html`, `docs/guides/crystal-meet-room-setup.pdf`, `README.md`, `tests/unit/docs/test_readme.py`
+- Create: `docs/guides/croom-zoom/index.html`, `docs/guides/croom-zoom/build.py`, `docs/guides/croom-zoom/croom-logo-white.svg`, `docs/guides/croom-zoom/fonts/{lexend-400.woff2,lexend-600.woff2,OFL.txt}`, `docs/guides/croom-zoom.pdf`, `tests/unit/docs/test_zoom_guide.py`
+- Modify: `docs/guides/croom-room-setup/index.html`, `docs/guides/croom-room-setup.pdf`, `README.md`, `tests/unit/docs/test_readme.py`
 
 **Interfaces:**
 - Consumes: the installer option, template, config key and check command from Tasks 5 and 6 (quoted exactly: `--zoom-credentials`, `zoom-credentials.json`, `/opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml`, `user:read:token:admin`, `deploy/rooms/zoom-credentials.example.json`); `docs/guides/render_guide.py` (existing).
@@ -2374,7 +2374,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-zoom"
+GUIDE = GUIDES / "croom-zoom"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -2393,8 +2393,8 @@ def test_zoom_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
@@ -2407,8 +2407,8 @@ def test_zoom_guide_quotes_the_real_commands_and_names():
 
 
 def test_setup_guide_points_to_the_zoom_guide():
-    html = (GUIDES / "crystal-meet-room-setup" / "index.html").read_text(encoding="utf-8")
-    assert "Connect Crystal Meet rooms to Zoom" in html
+    html = (GUIDES / "croom-room-setup" / "index.html").read_text(encoding="utf-8")
+    assert "Connect Croom rooms to Zoom" in html
 
 
 def test_zoom_guide_uses_the_shared_renderer():
@@ -2418,14 +2418,14 @@ def test_zoom_guide_uses_the_shared_renderer():
 In `tests/unit/docs/test_readme.py` replace
 
 ```python
-        "docs/guides/crystal-meet-google-calendar.pdf",
+        "docs/guides/croom-google-calendar.pdf",
 ```
 
 with
 
 ```python
-        "docs/guides/crystal-meet-google-calendar.pdf",
-        "docs/guides/crystal-meet-zoom.pdf",
+        "docs/guides/croom-google-calendar.pdf",
+        "docs/guides/croom-zoom.pdf",
         "--zoom-credentials",
         "croom --check-zoom",
 ```
@@ -2438,19 +2438,19 @@ Expected: the five Zoom guide tests and `test_readme_names_the_setup_pieces` and
 - [ ] **Step 3: Create the guide**
 
 ```bash
-G=docs/guides/crystal-meet-zoom
+G=docs/guides/croom-zoom
 mkdir -p "$G/fonts"
-cp docs/guides/crystal-meet-google-calendar/crystalpm-logo-white.svg "$G/"
-cp docs/guides/crystal-meet-google-calendar/fonts/lexend-400.woff2 docs/guides/crystal-meet-google-calendar/fonts/lexend-600.woff2 docs/guides/crystal-meet-google-calendar/fonts/OFL.txt "$G/fonts/"
+cp docs/guides/croom-google-calendar/croom-logo-white.svg "$G/"
+cp docs/guides/croom-google-calendar/fonts/lexend-400.woff2 docs/guides/croom-google-calendar/fonts/lexend-600.woff2 docs/guides/croom-google-calendar/fonts/OFL.txt "$G/fonts/"
 ```
 
-Create `docs/guides/crystal-meet-zoom/build.py`:
+Create `docs/guides/croom-zoom/build.py`:
 
 ```python
 """
 Render the Zoom guide to PDF.
 
-Usage: python build.py [output.pdf]   (default: ../crystal-meet-zoom.pdf)
+Usage: python build.py [output.pdf]   (default: ../croom-zoom.pdf)
 """
 
 import sys
@@ -2461,18 +2461,18 @@ sys.path.insert(0, str(HERE.parent))
 from render_guide import render  # noqa: E402
 
 if __name__ == "__main__":
-    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "crystal-meet-zoom.pdf",
-           "How-to guide · Connect Crystal Meet rooms to Zoom")
+    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "croom-zoom.pdf",
+           "How-to guide · Connect Croom rooms to Zoom")
 ```
 
-Create `docs/guides/crystal-meet-zoom/index.html` with the calendar guide's `<style>` block copied verbatim from `docs/guides/crystal-meet-google-calendar/index.html` (everything between `<style>` and `</style>`, including the five-column `.glance`), and this body:
+Create `docs/guides/croom-zoom/index.html` with the calendar guide's `<style>` block copied verbatim from `docs/guides/croom-google-calendar/index.html` (everything between `<style>` and `</style>`, including the five-column `.glance`), and this body:
 
 ```html
 <section class="banner">
-  <img src="crystalpm-logo-white.svg" alt="Crystal PM">
-  <p class="kicker top">Crystal PM</p>
+  <img src="croom-logo-white.svg" alt="Croom">
+  <p class="kicker top">Croom</p>
   <p class="kicker">How-to guide</p>
-  <h1>Connect Crystal Meet rooms to Zoom</h1>
+  <h1>Connect Croom rooms to Zoom</h1>
   <p>Let each room join Zoom meetings through Zoom's Meeting SDK, including meetings hosted by customers and vendors, with no one signing in on the device.</p>
 </section>
 
@@ -2496,7 +2496,7 @@ Create `docs/guides/crystal-meet-zoom/index.html` with the calendar guide's `<st
 <section class="block">
 <div class="step"><span class="badge">1</span><h2>Create the Meeting SDK app</h2></div>
 <ul>
-  <li><strong>Open the App Marketplace</strong> at <span class="chip">marketplace.zoom.us</span> signed in as the admin, then <span class="ui">Develop › Build App</span>, choose <span class="ui">General App</span> and create it. Name it <span class="chip">Crystal Meet rooms</span>.</li>
+  <li><strong>Open the App Marketplace</strong> at <span class="chip">marketplace.zoom.us</span> signed in as the admin, then <span class="ui">Develop › Build App</span>, choose <span class="ui">General App</span> and create it. Name it <span class="chip">Croom rooms</span>.</li>
   <li><strong>Turn on the Meeting SDK.</strong> In the app's <span class="ui">Features</span> (or <span class="ui">Embed</span>) section, enable <span class="ui">Meeting SDK</span>.</li>
   <li><strong>Copy the credentials.</strong> On <span class="ui">Basic Information › App Credentials</span>, copy the <span class="ui">Client ID</span> and <span class="ui">Client Secret</span>. The development credentials are fine: the app is used only inside your account and is never published.</li>
 </ul>
@@ -2506,7 +2506,7 @@ Create `docs/guides/crystal-meet-zoom/index.html` with the calendar guide's `<st
 <section class="block">
 <div class="step"><span class="badge">2</span><h2>Create the Server-to-Server app for tokens</h2></div>
 <ul>
-  <li><strong>Build it.</strong> <span class="ui">Develop › Build App</span>, choose <span class="ui">Server-to-Server OAuth</span>, name it <span class="chip">Crystal Meet room tokens</span>.</li>
+  <li><strong>Build it.</strong> <span class="ui">Develop › Build App</span>, choose <span class="ui">Server-to-Server OAuth</span>, name it <span class="chip">Croom room tokens</span>.</li>
   <li><strong>Copy the credentials</strong> from <span class="ui">App Credentials</span>: <span class="ui">Account ID</span>, <span class="ui">Client ID</span> and <span class="ui">Client Secret</span>.</li>
   <li><strong>Add the one scope.</strong> Under <span class="ui">Scopes › Add Scopes</span>, search for <span class="chip">token</span> and add <span class="chip">user:read:token:admin</span> (View users' tokens). Nothing else is needed.</li>
   <li><strong>Activate the app</strong> on the <span class="ui">Activation</span> page. Tokens only work while it is active.</li>
@@ -2517,7 +2517,7 @@ Create `docs/guides/crystal-meet-zoom/index.html` with the calendar guide's `<st
 <section class="block">
 <div class="step"><span class="badge">3</span><h2>Create a Zoom user for each room</h2></div>
 <ul>
-  <li><strong>Add the user.</strong> In <span class="chip">admin.zoom.us</span> go to <span class="ui">User Management › Users › Add Users</span>. Use a mailbox you can read, for example <span class="chip">room1@crystalpm.com</span>, and the <span class="ui">Basic</span> user type, which is free on a paid account.</li>
+  <li><strong>Add the user.</strong> In <span class="chip">admin.zoom.us</span> go to <span class="ui">User Management › Users › Add Users</span>. Use a mailbox you can read, for example <span class="chip">room1@example.com</span>, and the <span class="ui">Basic</span> user type, which is free on a paid account.</li>
   <li><strong>Activate it.</strong> Open the invitation email in that mailbox and finish the sign-up.</li>
   <li><strong>Name it after the room.</strong> In the user's profile set the display name to the room's name, for example <span class="chip">Room 1</span>. That is the name hosts see when the room joins.</li>
   <li><strong>Repeat</strong> for Room 2 and Room 3.</li>
@@ -2533,14 +2533,14 @@ Create `docs/guides/crystal-meet-zoom/index.html` with the calendar guide's `<st
 <div class="step"><span class="badge">4</span><h2>Put the credentials on each device</h2></div>
 <ul>
   <li><strong>Make the file.</strong> Copy <span class="chip">deploy/rooms/zoom-credentials.example.json</span> to <span class="chip">zoom-credentials.json</span> and fill in the six values: the step 1 client id and secret, the step 2 account id, client id and secret, and that room's user as <span class="ui">room_user</span>. Each room gets its own file because <span class="ui">room_user</span> differs.</li>
-  <li><strong>Copy it to the device</strong>, for example <span class="chip wrap">scp zoom-credentials.json pi@crystal-meet-room-1.local:~/</span>.</li>
+  <li><strong>Copy it to the device</strong>, for example <span class="chip wrap">scp zoom-credentials.json pi@croom-room-1.local:~/</span>.</li>
   <li><strong>A device you are installing now.</strong> Add <span class="chip">--zoom-credentials ~/zoom-credentials.json</span> to the installer command from the setup guide.</li>
   <li><strong>A device that is already installed.</strong> Type <span class="chip wrap">sudo install -o pi -g pi -m 600 ~/zoom-credentials.json /etc/croom/zoom-credentials.json</span> (your username instead of pi), then <span class="chip">sudo systemctl restart croom</span>.</li>
   <li><strong>Check it.</strong> Type <span class="chip wrap">/opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml</span>. It reads:</li>
 </ul>
 <pre>Zoom Meeting SDK: app AbC123xYz, signature minted
 Zoom account: server-to-server token obtained for account 9XyZ12ab
-Zoom room user: room1@crystalpm.com, ZAK obtained (valid 2 hours)
+Zoom room user: room1@example.com, ZAK obtained (valid 2 hours)
 Ready: this room can join meetings hosted by any Zoom account.</pre>
 <ul>
   <li><strong>Delete the copy in your home folder.</strong> Type <span class="chip">rm ~/zoom-credentials.json</span>.</li>
@@ -2577,12 +2577,12 @@ Ready: this room can join meetings hosted by any Zoom account.</pre>
 </div>
 ```
 
-Wrap the body in the same `<!DOCTYPE html>`, `<html lang="en">`, `<head>` (charset, `<title>Connect Crystal Meet rooms to Zoom</title>`, the copied style) and `<body>` structure as the calendar guide.
+Wrap the body in the same `<!DOCTYPE html>`, `<html lang="en">`, `<head>` (charset, `<title>Connect Croom rooms to Zoom</title>`, the copied style) and `<body>` structure as the calendar guide.
 
-In `docs/guides/crystal-meet-room-setup/index.html`, directly after the bullet that starts with `<li><strong>Connect the calendar.</strong>` add:
+In `docs/guides/croom-room-setup/index.html`, directly after the bullet that starts with `<li><strong>Connect the calendar.</strong>` add:
 
 ```html
-  <li><strong>Connect Zoom.</strong> To join Zoom meetings, including ones hosted by other companies, follow the guide <span class="ui">Connect Crystal Meet rooms to Zoom</span>. Without it, Zoom turns the room away as an automated guest.</li>
+  <li><strong>Connect Zoom.</strong> To join Zoom meetings, including ones hosted by other companies, follow the guide <span class="ui">Connect Croom rooms to Zoom</span>. Without it, Zoom turns the room away as an automated guest.</li>
 ```
 
 - [ ] **Step 4: Update the README**
@@ -2592,7 +2592,7 @@ In `README.md`:
 Replace
 
 ```markdown
-2. [Connect Crystal Meet rooms to Google Calendar](docs/guides/crystal-meet-google-calendar.pdf):
+2. [Connect Croom rooms to Google Calendar](docs/guides/croom-google-calendar.pdf):
    room resources in Google Workspace, one service account and key, share each
    room calendar with it, put the key and the calendar address on the device.
 ```
@@ -2600,10 +2600,10 @@ Replace
 with
 
 ```markdown
-2. [Connect Crystal Meet rooms to Google Calendar](docs/guides/crystal-meet-google-calendar.pdf):
+2. [Connect Croom rooms to Google Calendar](docs/guides/croom-google-calendar.pdf):
    room resources in Google Workspace, one service account and key, share each
    room calendar with it, put the key and the calendar address on the device.
-3. [Connect Crystal Meet rooms to Zoom](docs/guides/crystal-meet-zoom.pdf): a
+3. [Connect Croom rooms to Zoom](docs/guides/croom-zoom.pdf): a
    Meeting SDK app, a Server-to-Server app for tokens, one Zoom user per room,
    and the credentials file on the device, so rooms join any Zoom meeting.
 ```
@@ -2669,7 +2669,7 @@ In "Decisions worth knowing" add a bullet after the calendar bullet:
 
 - [ ] **Step 5: Build the PDFs and run the tests**
 
-Run: `.venv/bin/python docs/guides/crystal-meet-zoom/build.py && .venv/bin/python docs/guides/crystal-meet-room-setup/build.py && .venv/bin/pytest tests/unit/docs -q -p no:cacheprovider`
+Run: `.venv/bin/python docs/guides/croom-zoom/build.py && .venv/bin/python docs/guides/croom-room-setup/build.py && .venv/bin/pytest tests/unit/docs -q -p no:cacheprovider`
 Expected: two `wrote ...` lines and all docs tests pass.
 
 - [ ] **Step 6: Look at the Zoom guide**
@@ -2681,8 +2681,8 @@ Render each page to an image (pymupdf, 96 dpi) and check: kicker labels present,
 - [ ] **Step 8: Commit**
 
 ```bash
-git add docs/guides/crystal-meet-zoom docs/guides/crystal-meet-zoom.pdf docs/guides/crystal-meet-room-setup docs/guides/crystal-meet-room-setup.pdf README.md tests/unit/docs/test_zoom_guide.py tests/unit/docs/test_readme.py
-git commit -m "docs: Zoom guide for Crystal Meet rooms and README updates"
+git add docs/guides/croom-zoom docs/guides/croom-zoom.pdf docs/guides/croom-room-setup docs/guides/croom-room-setup.pdf README.md tests/unit/docs/test_zoom_guide.py tests/unit/docs/test_readme.py
+git commit -m "docs: Zoom guide for Croom rooms and README updates"
 ```
 
 ---
@@ -2693,7 +2693,7 @@ git commit -m "docs: Zoom guide for Crystal Meet rooms and README updates"
 
 - [ ] **Step 1: Confirm nothing user-facing says Croom and no secret slipped in**
 
-Run: `grep -rn "Croom" deploy docs/guides/crystal-meet-zoom/index.html src/croom/meeting/zoom_check.py src/croom/meeting/providers/zoom_sdk_page; git grep -l "BEGIN PRIVATE KEY\|client_secret\": \"[A-Za-z0-9]" -- . ':!*node_modules*' ':!docs/superpowers*'`
+Run: `grep -rn "Croom" deploy docs/guides/croom-zoom/index.html src/croom/meeting/zoom_check.py src/croom/meeting/providers/zoom_sdk_page; git grep -l "BEGIN PRIVATE KEY\|client_secret\": \"[A-Za-z0-9]" -- . ':!*node_modules*' ':!docs/superpowers*'`
 Expected: no output from either.
 
 - [ ] **Step 2: Run the whole suite** (Global Constraints). Expected: `GATE: PASSED`.
@@ -2706,4 +2706,4 @@ git push -u origin zoom-sdk
 
 - [ ] **Step 4: Acceptance with real credentials (when Ben has them; spec section 5)**
 
-With the Zoom admin's Meeting SDK app, the Server-to-Server app and one room user: run `.venv/bin/croom --check-zoom -c <a config naming the real credentials file>` on this PC; run the agent with that config and join a meeting hosted on Crystal PM's account from the room page, then one hosted by an outside account (this settles whether a ZAK from the Server-to-Server app satisfies Zoom's rule; if Zoom refuses, the fallback is the SDK app's own OAuth authorization, a follow-up); then a waiting room; then mute, camera and leave from the page. Record the outcome in the ledger. Until the credentials exist this step stays open and does not block the branch review.
+With the Zoom admin's Meeting SDK app, the Server-to-Server app and one room user: run `.venv/bin/croom --check-zoom -c <a config naming the real credentials file>` on this PC; run the agent with that config and join a meeting hosted on your organization's account from the room page, then one hosted by an outside account (this settles whether a ZAK from the Server-to-Server app satisfies Zoom's rule; if Zoom refuses, the fallback is the SDK app's own OAuth authorization, a follow-up); then a waiting room; then mute, camera and leave from the page. Record the outcome in the ledger. Until the credentials exist this step stays open and does not block the branch review.

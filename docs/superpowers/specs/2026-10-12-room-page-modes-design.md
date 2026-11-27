@@ -6,7 +6,7 @@
 
 ## 1. Why
 
-The table screen on PiMeet-2 is the only thing anyone touches. Today the room page is one long column (status, bookings, the link box, Sound, Camera, the screensaver picker), so on the 10.1-inch touch display it scrolls, and a meeting shows the same column as an empty room. The page should show exactly what the moment needs and never scroll: when the room is free, how to join and what is booked; during a meeting, the call's controls. Two smaller faults ride along: the kiosk starts Chromium at normal scale on a 1920 by 1200 panel, so everything is small; and a room without a location shows the installer's `REPLACE_WITH_LOCATION` placeholder under its name.
+The table screen on croom-room-2 is the only thing anyone touches. Today the room page is one long column (status, bookings, the link box, Sound, Camera, the screensaver picker), so on the 10.1-inch touch display it scrolls, and a meeting shows the same column as an empty room. The page should show exactly what the moment needs and never scroll: when the room is free, how to join and what is booked; during a meeting, the call's controls. Two smaller faults ride along: the kiosk starts Chromium at normal scale on a 1920 by 1200 panel, so everything is small; and a room without a location shows the installer's `REPLACE_WITH_LOCATION` placeholder under its name.
 
 ## 2. Scope
 
@@ -90,7 +90,7 @@ Each screen is a `<section class="view" data-view="NAME">`; `body[data-view="NAM
 - `src/croom/control/static/keyboard.js`: today's keyboard IIFE, moved; it refuses to open unless the view is `idle`.
 - `src/croom/control/static/style.css`: the view rules, the per-screen grids for 1280 by 800, the two-column camera layout, the large navigation buttons (at least 64 px tall), `.keyboard-open .schedule { display: none }`.
 - `src/croom/core/config.py`: the location normalisation. `installer/install-kiosk.sh`: the scale flag. `deploy/rooms/room-{1,2,3}.yaml`: the comment.
-- README (pieces row, decisions) and `docs/guides/crystal-meet-room-setup/` (the two modes, Options, Screensaver, the location line; rebuilt PDF).
+- README (pieces row, decisions) and `docs/guides/croom-room-setup/` (the two modes, Options, Screensaver, the location line; rebuilt PDF).
 
 ## 5. Testing
 
@@ -106,7 +106,7 @@ Page tests in real Chromium at 1280 by 800 through `PageServer` and the existing
 - Kiosk: `tests/unit/installer/test_install_kiosk_script.py` pins the scale flag.
 - The existing hold, zoom, preset, refusal and auto-close tests are kept and re-pointed at the screens; the TV page tests are untouched.
 
-## 6. Acceptance on PiMeet-2 and PiMeet-3
+## 6. Acceptance on croom-room-2 and croom-room-3
 
 - The kiosk shows the idle screen with buttons about a finger tall and nothing to scroll; Options, Camera framing (the TV shows the camera), Back, Screensaver, Back.
 - Join a meeting: the meeting screen appears on its own; Mute and Turn camera off work; Camera recalls Table during the call; Upcoming shows the next booking; Leave asks once and returns to idle.

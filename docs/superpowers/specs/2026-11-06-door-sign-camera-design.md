@@ -28,7 +28,7 @@ the sign goes on exactly as it is.
 
 **Goals**
 
-- Each door sign panel is an ONVIF camera that UniFi Protect 7.3 (the office runs 7.3.70 on the UDM Pro `crystal_gateway`,
+- Each door sign panel is an ONVIF camera that UniFi Protect 7.3 (the office runs 7.3.70 on the UDM Pro `office_gateway`,
   192.168.0.1) discovers and adopts as a third-party camera, and records.
 - The stream needs a login. Nobody on the network watches it without the password set in the room's Settings.
 - It reaches every panel through the existing update (Settings › Software › **Update**), and a panel set up from now on has it with no

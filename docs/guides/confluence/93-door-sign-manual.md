@@ -1,10 +1,10 @@
 # Door sign technical manual
 
-*Part of [Conference room technical manuals]. The printable version is attached as crystal-meet-door-sign-manual.pdf.*
+*Part of [Conference room technical manuals]. The printable version is attached as croom-door-sign-manual.pdf.*
 
 > **WHICH SETUP PROCEDURE IS CURRENT**
 >
-> The older guide "Set up a Crystal Meet door sign panel" predates remote management. This manual and `android/door-sign/README.md` are the current procedure.
+> The older guide "Set up a Croom door sign panel" predates remote management. This manual and `android/door-sign/README.md` are the current procedure.
 
 ## Overview
 
@@ -52,7 +52,7 @@ The door sign tells people in the hall whether the room is free, who has it and 
 | Ports | USB-C, used as the data cable for adb during setup. |
 | Light bar | RGB LEDs round the panel's edge, controlled through the kernel device `/dev/ledjni`. |
 | Other tablets | The app runs on any Android 8.0+ tablet, without the light bar. Remote updates need Android 12+, Wi-Fi changes Android 11+. |
-| Mounting | Not specified by Crystal Meet: follow the panel maker's bracket instructions. Mount it where the hall can see it, at a comfortable touch height. |
+| Mounting | Not specified by Croom: follow the panel maker's bracket instructions. Mount it where the hall can see it, at a comfortable touch height. |
 
 ### Light bar colours
 
@@ -79,7 +79,7 @@ The page decides the room's state and tells the app; the app sets the bar. The c
 
 *Anyone in the hall can see the room's state, book it or claim it now*
 
-A navy page over a photo background, with a coloured rail down the left edge. The header carries the Crystal PM logo, the company name, the time and the date. The main area shows the room's name, a status chip, the **Use now** and **Book** buttons and the **Today** list.
+A navy page over a photo background, with a coloured rail down the left edge. The header carries the Croom logo, the company name, the time and the date. The main area shows the room's name, a status chip, the **Use now** and **Book** buttons and the **Today** list.
 
 ### The status chip, rule by rule
 
@@ -88,7 +88,7 @@ The page checks these in order and stops at the first that applies. "In use" cou
 | When | Chip | Line under it | Bar |
 | --- | --- | --- | --- |
 | Before the first status | Connecting | none | unchanged |
-| TV Pi not answering | Sign not connected | Check that Crystal Meet is running on the room's device. | Off |
+| TV Pi not answering | Sign not connected | Check that Croom is running on the room's device. | Off |
 | A call is in progress | In use (until 2:00 PM) | Meeting title, booking title, or the platform | Red |
 | A booking is current | Booked until 2:00 PM | Booking title | Red |
 | Next booking within 10 min | Weekly sync starts in 8 minutes / is starting | 1:00 PM to 2:00 PM | Yellow |
@@ -185,7 +185,7 @@ adb shell am start -n to.croom.doorsign/.MainActivity
 
 ### 4 · First setup on the panel
 
-1. The **Door sign setup** screen opens by itself. In **Crystal Meet server** type the TV Pi's address and port, for example `10.0.0.21:8080`. Use the IP address, not a `.local` name.
+1. The **Door sign setup** screen opens by itself. In **Croom server** type the TV Pi's address and port, for example `10.0.0.21:8080`. Use the IP address, not a `.local` name.
 2. In **Choose a PIN for this screen** enter 4 to 8 digits. Record it in the office password manager.
 3. Press **Green**, **Yellow**, **Red** and **Off** under **Test the light bar** to check the LEDs.
 4. Check that **Room settings** says "This app is the panel's device owner…".
@@ -204,13 +204,13 @@ adb shell am start -n to.croom.doorsign/.MainActivity
 
 ### Opening setup on a running sign
 
-1. Hold the **top-left corner** (over the Crystal logo, a 96 × 96 dp area) for **5 seconds**.
+1. Hold the **top-left corner** (over the Croom logo, a 96 × 96 dp area) for **5 seconds**.
 2. Enter the PIN on **Enter the PIN** and tap **Unlock**. A wrong PIN says "Wrong PIN"; there is no lockout.
 3. Change the server, set a **New PIN** (leave blank to keep the current one), test the light bar, and **Save**. Back returns to the sign without saving.
 
 | Setup screen part | What it does |
 | --- | --- |
-| Crystal Meet server | `10.0.0.5:8080` becomes `http://10.0.0.5:8080/sign`. A full http(s) address is kept as typed. Anything else: "Enter the server's address, for example 10.0.0.5:8080". |
+| Croom server | `10.0.0.5:8080` becomes `http://10.0.0.5:8080/sign`. A full http(s) address is kept as typed. Anything else: "Enter the server's address, for example 10.0.0.5:8080". |
 | PIN | 4 to 8 digits, else "The PIN must be 4 to 8 digits". Stored only as a salted SHA-256 hash. |
 | Test the light bar | Green, Yellow, Red, Off drive the bar directly. |
 | Room settings | Whether the app is device owner, the check-in state line, the camera line, and "Version 3 (3.0)". |
@@ -224,7 +224,7 @@ adb shell am start -n to.croom.doorsign/.MainActivity
 | Waiting to join: tap Allow under Devices waiting to join on the touch Pi… | Allow it in Settings › Software. |
 | Can't reach the TV Pi at http://…:8080: <reason> | Network or address problem, or croom is down. |
 | The TV Pi answered 403: This device was refused | It was refused; see Section 06. |
-| Not checked in: the sign has no Crystal Meet server yet | Enter the server and Save. |
+| Not checked in: the sign has no Croom server yet | Enter the server and Save. |
 
 ### Forgotten PIN
 
@@ -244,7 +244,7 @@ adb uninstall to.croom.doorsign
 
 ### After a power cut
 
-The panel boots straight into the sign. Until the TV Pi answers it shows "Can't reach Crystal Meet at …" with the bar off and retries every 10 seconds. A Wi-Fi change or job that was cut off is finished or undone at start and reported to the room.
+The panel boots straight into the sign. Until the TV Pi answers it shows "Can't reach Croom at …" with the bar off and retries every 10 seconds. A Wi-Fi change or job that was cut off is finished or undone at start and reported to the room.
 
 ## Managing it from the room
 
@@ -436,7 +436,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties     # once
 
 1. Raise `versionCode` (and `versionName`) in `app/build.gradle` and commit.
 2. Build the release as above, then run `sha256sum app/build/outputs/apk/release/app-release.apk`.
-3. On GitHub `ben-abeo/croom.to`, create a release tagged `door-sign-<versionCode>` (for example `door-sign-3`), titled with what changed.
+3. On GitHub `amirhmoradi/croom.to`, create a release tagged `door-sign-<versionCode>` (for example `door-sign-3`), titled with what changed.
 4. Attach the APK named exactly `app-release.apk`, and put `SHA-256: <hex>` in the notes.
 5. Publish it. Drafts and pre-releases are ignored. The TV Pi lists the newest 50 releases and needs HTTPS to github.com.
 
@@ -449,9 +449,9 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties     # once
 ### The app
 
 - **A WebView kiosk.** `MainActivity` is both the launcher and the HOME app, and holds one full-screen WebView loading the sign URL. JavaScript and DOM storage on, screen kept on, system bars hidden (plus the panel's `elc.view.hide` broadcast at resume, 2 s later, on focus and on each page load). Back does nothing.
-- **Locked to its server.** Navigation off the sign's server (scheme, host, port) is blocked, and the page's `window.CrystalPanel.setLight(state)` bridge is obeyed only from that server.
+- **Locked to its server.** Navigation off the sign's server (scheme, host, port) is blocked, and the page's `window.CroomPanel.setLight(state)` bridge is obeyed only from that server.
 - **Lock-task kiosk.** As device owner the app calls `setLockTaskPackages` and `startLockTask()` on every resume: no status bar, Home or Recents.
-- **Load errors.** A failed load shows "Can't reach Crystal Meet at <url> … Trying again every 10 seconds." with the bar off. A crashed renderer is recreated.
+- **Load errors.** A failed load shows "Can't reach Croom at <url> … Trying again every 10 seconds." with the bar off. A crashed renderer is recreated.
 - **Background threads.** `door-sign-check-in` posts every 5 s whatever the screen shows; jobs run on `door-sign-job`.
 - **Logs.** Tag `DoorSign`: `adb logcat -s DoorSign`. Each light change logs "Light bar: free".
 
@@ -506,8 +506,8 @@ Start with two checks from a computer on the panel's network: open `http://<TV P
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| "Can't reach Crystal Meet at http://…/sign", bar off | TV Pi off, croom stopped, wrong address or port, or the panel is on a network that can't reach the TV Pi (guest Wi-Fi, another VLAN). | Run the two checks above. Fix the address in setup (corner hold, PIN) using the IP address. Start croom. |
-| "The server answered 500 … Door sign assets are missing." | `sign.html` missing on the TV Pi. | Reinstall or update Crystal Meet on the TV Pi. |
+| "Can't reach Croom at http://…/sign", bar off | TV Pi off, croom stopped, wrong address or port, or the panel is on a network that can't reach the TV Pi (guest Wi-Fi, another VLAN). | Run the two checks above. Fix the address in setup (corner hold, PIN) using the IP address. Start croom. |
+| "The server answered 500 … Door sign assets are missing." | `sign.html` missing on the TV Pi. | Reinstall or update Croom on the TV Pi. |
 | Grey "Sign not connected" | The page loaded but /api/status fails or takes over 4 s (croom restarting, network blip). | Recovers within 5 s of the TV Pi answering. If it persists, check croom. |
 | Sign shows colours, bar stays off | Not an SMT1019, or `/dev/ledjni` or the native library unavailable. | Use the setup test buttons. `adb logcat -s DoorSign`: look for "No light bar: /dev/ledjni does not open on this tablet" or "The light bar refused channel N". |
 | Bar doesn't follow the sign | The page came from a different scheme, host or port than the configured address (a redirect). | Set the address to exactly the server the page is served from. |
@@ -548,7 +548,7 @@ Start with two checks from a computer on the panel's network: open `http://<TV P
 | Panel broadcasts | elc.view.hide, elc.view.show |
 | Start-up property | persist.sys.bootapp |
 | Panel's own launcher | com.android.launcher3/.uioverrides.QuickstepLauncher |
-| Releases | Tag door-sign-<versionCode>, asset app-release.apk, repo ben-abeo/croom.to |
+| Releases | Tag door-sign-<versionCode>, asset app-release.apk, repo amirhmoradi/croom.to |
 | On the TV Pi | /var/lib/croom/devices.json, /var/lib/croom/door-sign/, /var/lib/croom/control-settings.json, /etc/croom/config.yaml |
 | Timings | Online if seen within 20 s · job resent after 15 s · update watch 5 min · Wi-Fi safety net 90 s |
 | Booking limits | 15-minute steps, 4 h maximum, 7 days ahead, 08:00 to 18:00 by default, 60-character names |

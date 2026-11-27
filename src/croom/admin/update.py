@@ -44,7 +44,7 @@ from croom.settings.github import CANT_CHECK, GitHubError, is_commit, short
 
 logger = logging.getLogger(__name__)
 
-REPO_URL = "https://github.com/ben-abeo/croom.to.git"
+REPO_URL = "https://github.com/amirhmoradi/croom.to.git"
 UPDATE_TIMEOUT_S = 3 * 60         # how long a room on a new release has to answer GET /api/status
 MEETING_WAIT_S = 30 * 60          # how long an update waits for a meeting on the room to end before it restarts the room all the same
 MEETING_POLL_S = 30               # how often it asks the room whether the meeting is still on

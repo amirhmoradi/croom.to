@@ -27,7 +27,7 @@ async def test_serves_the_page_and_script_with_cross_origin_headers():
         for name, value in CROSS_ORIGIN_HEADERS.items():
             assert page.headers[name] == value
         script = await client.get("/static/meeting.js")
-        assert script.status == 200 and "crystalMeet" in await script.text()
+        assert script.status == 200 and "croomMeet" in await script.text()
         left = await client.get("/left")
         assert left.status == 200 and "Left the meeting" in await left.text()
     finally:

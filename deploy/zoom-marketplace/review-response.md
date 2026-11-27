@@ -1,4 +1,4 @@
-# Reply to Zoom's review of Crystal Meet Rooms
+# Reply to Zoom's review of Croom Rooms
 
 Paste each answer under the matching note in the reply to Zoom's reviewers. Fill in every [TO CONFIRM] first, and work through the checklist below before resubmitting.
 
@@ -17,7 +17,7 @@ During a meeting the TV shows Zoom's own Meeting SDK view, as the demo video in 
 
 ### 2. Account Credentials
 
-Crystal Meet Rooms has no end-user login, no OAuth user flow and no user roles, so we have no account to share, with or without dummy data. It is an admin-managed General App used only by conference-room devices. The device signs each Meeting SDK join with the app's Client ID and Client Secret, and it gets a ZAK for the room's own Zoom user through our account's Server-to-Server OAuth app. Nobody signs in on the device.
+Croom Rooms has no end-user login, no OAuth user flow and no user roles, so we have no account to share, with or without dummy data. It is an admin-managed General App used only by conference-room devices. The device signs each Meeting SDK join with the app's Client ID and Client Secret, and it gets a ZAK for the room's own Zoom user through our account's Server-to-Server OAuth app. Nobody signs in on the device.
 
 The device uses the app's **Production** Client ID. No authorization step chooses a Client ID at run time. The device's check command, shown in the demo video, prints the Client ID in use, so you can compare it with the app's Production credentials.
 
@@ -44,7 +44,7 @@ The complete test plan, in English, is attached: [TO CONFIRM: file name or link]
 
 ### 4. Documentation URL
 
-The end-user documentation is now on our own domain: https://www.crystalpm.com/crystal-meet/zoom/ [TO CONFIRM once hosted]. It has the three sections you asked for:
+The end-user documentation is now on our own domain: https://www.example.com/croom/zoom/ [TO CONFIRM once hosted]. It has the three sections you asked for:
 
 - **Adding the app**: setup and authorization, step by step.
 - **Using the app**: prerequisites, joining, the in-meeting controls, what the TV and door sign show, and troubleshooting.
@@ -56,8 +56,8 @@ It carries a pre-release notice until the app is approved.
 
 Both now point to pages on our own domain, written for this integration:
 
-- Privacy policy: https://www.crystalpm.com/crystal-meet/zoom/privacy.html [TO CONFIRM once hosted]
-- Terms of use: https://www.crystalpm.com/crystal-meet/zoom/terms.html [TO CONFIRM once hosted]
+- Privacy policy: https://www.example.com/croom/zoom/privacy.html [TO CONFIRM once hosted]
+- Terms of use: https://www.example.com/croom/zoom/terms.html [TO CONFIRM once hosted]
 
 ### 6. Test Plan (demo)
 
@@ -71,25 +71,25 @@ Here is the demo video: [TO CONFIRM: link]. It shows our room device (the touch 
 
 The room joined at [TO CONFIRM: date, time and time zone].
 
-## Checklist for Crystal PM
+## Checklist for Example Company
 
-- [ ] **Legal review** of `docs/privacy.html` and `docs/terms.html`. Fill in their [TO CONFIRM] items: legal entity, postal address, effective dates, liability cap, governing law and courts. Then remove the draft comment at the top of each. Section 1 of the terms says the integration is used only in rooms Crystal PM sets up and manages, matching the listing's EU non-trader answer. If customers' rooms are meant, change both together.
+- [ ] **Legal review** of `docs/privacy.html` and `docs/terms.html`. Fill in their [TO CONFIRM] items: legal entity, postal address, effective dates, liability cap, governing law and courts. Then remove the draft comment at the top of each. Section 1 of the terms says the integration is used only in rooms Example Company sets up and manages, matching the listing's EU non-trader answer. If customers' rooms are meant, change both together.
 - [ ] **Host the three pages**:
 
   | File | Address |
   |---|---|
-  | `docs/index.html` | https://www.crystalpm.com/crystal-meet/zoom/ |
-  | `docs/privacy.html` | https://www.crystalpm.com/crystal-meet/zoom/privacy.html |
-  | `docs/terms.html` | https://www.crystalpm.com/crystal-meet/zoom/terms.html |
+  | `docs/index.html` | https://www.example.com/croom/zoom/ |
+  | `docs/privacy.html` | https://www.example.com/croom/zoom/privacy.html |
+  | `docs/terms.html` | https://www.example.com/croom/zoom/terms.html |
 
   Check that each page opens without a login. If you pick other addresses, update the links inside the three pages, in `listing.md`, in `test-plan.md` and in this reply.
-- [ ] **Verify crystalpm.com** on the Publish page, by DNS record, file or meta tag.
-- [ ] **Links & Support** (Production › App Listing): enter the three addresses above and the Support URL https://www.crystalpm.com/support/. The old /contact address redirects there.
+- [ ] **Verify example.com** on the Publish page, by DNS record, file or meta tag.
+- [ ] **Links & Support** (Production › App Listing): enter the three addresses above and the Support URL https://www.example.com/support/. The old /contact address redirects there.
 - [ ] **App gallery** (App Information): upload `gallery-2-room-page.png`, `gallery-3-in-meeting.png`, `gallery-4-tv.png` and `gallery-5-door-sign.png` after `gallery.png`, with the captions in `listing.md`.
 - [ ] **Room devices get the no-store fix**: once this branch is merged into main, update each room device in the order below. The device's join page then sends the signature, passcode and ZAK with `Cache-Control: no-store`, which keeps Security answer 3 true.
   - `sudo apt-get install -y python3-dev gcc libc6-dev` first: the touchpad's mouse library (`evdev`) is compiled when pip installs it, and the update stops without them (`gcc` only recommends `libc6-dev`, which has the C headers the build reads).
-  - `sudo /opt/croom/venv/bin/pip install -q --force-reinstall --no-deps git+https://github.com/ben-abeo/croom.to.git`: replaces the software even though its version number has not changed (a plain `--upgrade` keeps the old code).
-  - `sudo /opt/croom/venv/bin/pip install -q git+https://github.com/ben-abeo/croom.to.git`: adds any library the new version needs.
+  - `sudo /opt/croom/venv/bin/pip install -q --force-reinstall --no-deps git+https://github.com/amirhmoradi/croom.to.git`: replaces the software even though its version number has not changed (a plain `--upgrade` keeps the old code).
+  - `sudo /opt/croom/venv/bin/pip install -q git+https://github.com/amirhmoradi/croom.to.git`: adds any library the new version needs.
   - `cd ~/croom.to && git pull && sudo bash -c 'source installer/install.sh && install_virtual_mouse'`: the installer's virtual-mouse step on its own (the udev rule for `/dev/uinput`, the `uinput` module at boot, the desktop user in the `input` group).
   - `sudo systemctl restart croom`: a new group only reaches a service that starts afresh.
 - [ ] **Recording room**: put the General App's Production Client ID and Client Secret in `/etc/croom/zoom-credentials.json`, run `sudo systemctl restart croom`, and confirm that the check ends with "Ready" and shows the Production Client ID.

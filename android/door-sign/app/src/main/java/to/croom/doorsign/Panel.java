@@ -228,7 +228,7 @@ final class Panel implements Agent.Device, JobRunner.Abilities {
             throw new Refused("The door sign has version " + installed + " already: Android installs only a newer one");
         }
         String base = server.get();
-        if (base == null) throw new Refused("The sign has no Crystal Meet server");
+        if (base == null) throw new Refused("The sign has no Croom server");
         File folder = new File(context.getCacheDir(), "updates");
         File apk = new File(folder, "door-sign-" + versionCode + ".apk");
         try {

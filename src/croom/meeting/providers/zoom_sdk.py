@@ -71,10 +71,10 @@ CONTEXT_DESTROYED = "Execution context was destroyed"
 # The calls into the page's bridge (meeting.js): the whole reading of the meeting (the first version of the bridge only had readState), the
 # room's own mute set to a state (Zoom's call takes the state, so a call that finds it so changes nothing), a control by name, and a button
 # of a dialog by its label.
-READ_MEETING = "() => (window.crystalMeet.readMeeting || window.crystalMeet.readState)()"
-MUTE_CALL = "(muted) => window.crystalMeet.mute(muted)"
-CONTROL = "([name, value]) => window.crystalMeet.control(name, value)"
-ANSWER_DIALOG = "([id, label]) => window.crystalMeet.answerDialog(id, label)"
+READ_MEETING = "() => (window.croomMeet.readMeeting || window.croomMeet.readState)()"
+MUTE_CALL = "(muted) => window.croomMeet.mute(muted)"
+CONTROL = "([name, value]) => window.croomMeet.control(name, value)"
+ANSWER_DIALOG = "([id, label]) => window.croomMeet.answerDialog(id, label)"
 # The control that has the page open the View menu, read it and close it, picking nothing (meeting.js, readViewMenu()).
 READ_VIEW = "layout.read"
 PEOPLE_LISTED = 50   # the model lists this many people at most (the count is whole)
@@ -128,7 +128,7 @@ class ZoomSdkProvider(MeetingProvider):
         self._block_sdk_cdn = block_sdk_cdn
         self._site = site or ZoomSdkSite()
         self._page = None
-        self._exposed_on = None   # the page object crystalMeetEvent was exposed on
+        self._exposed_on = None   # the page object croomMeetEvent was exposed on
         self._page_lines: Set[str] = set()   # the lines of Zoom's page logged in this call
         self._events: Optional[asyncio.Queue] = None
         self._join_task: Optional[asyncio.Task] = None
@@ -201,7 +201,7 @@ class ZoomSdkProvider(MeetingProvider):
         """Borrow the display's page (claim it for a meeting) and make sure the bridge can reach us from it."""
         self._page = await (self._display.claim() if for_meeting else self._display.page())
         if self._exposed_on is not self._page:
-            await self._page.expose_function("crystalMeetEvent", self._on_page_event)
+            await self._page.expose_function("croomMeetEvent", self._on_page_event)
             self._page.on("console", lambda message: message.type in ("error", "warning") and self._page_said(message.type, message.text))
             self._page.on("pageerror", lambda error: self._page_said("uncaught", getattr(error, "message", None) or str(error)))
             self._exposed_on = self._page
@@ -438,7 +438,7 @@ class ZoomSdkProvider(MeetingProvider):
         """Whether the client's own video button is on the screen, whatever it says (just "Video" when Zoom has no usable
         camera): the surest sign of a meeting in progress."""
         try:
-            video = await self._page.evaluate("() => window.crystalMeet.video()")
+            video = await self._page.evaluate("() => window.croomMeet.video()")
         except Exception:  # noqa: BLE001
             return False
         return isinstance(video, dict) and video.get("label") is not None
@@ -561,14 +561,14 @@ class ZoomSdkProvider(MeetingProvider):
         present_ms = self.VIDEO_PRESENT_AT_JOIN_MS if at_join else self.VIDEO_PRESENT_MS
         waits = {"readyMs": self.VIDEO_READY_MS, "switchMs": self.VIDEO_SWITCH_MS, "presentMs": present_ms}
         timeout = (present_ms + self.VIDEO_READY_MS + self.VIDEO_SWITCH_MS) / 1000 + 2   # the page's own waits, and a margin
-        result = await self._page_call("([on, waits]) => window.crystalMeet.setVideo(on, waits)", [on, waits],
+        result = await self._page_call("([on, waits]) => window.croomMeet.setVideo(on, waits)", [on, waits],
                                        "Could not switch the camera", timeout=timeout)
         return bool(result)
 
     async def diagnostics(self) -> Dict[str, Any]:
         """What the page sees: Zoom's field names and the client's buttons, for pinning the real wording."""
         self._require_meeting()
-        return await self._page_call("() => window.crystalMeet.diagnostics()", None, "Could not read the meeting page")
+        return await self._page_call("() => window.croomMeet.diagnostics()", None, "Could not read the meeting page")
 
     # ------------------------------------------------------------------
     # Controls
@@ -581,7 +581,7 @@ class ZoomSdkProvider(MeetingProvider):
         self._set_state(MeetingState.LEAVING)
         try:
             await asyncio.wait_for(
-                self._page.evaluate("() => (window.crystalMeet && window.crystalMeet.leave) ? window.crystalMeet.leave() : true"),
+                self._page.evaluate("() => (window.croomMeet && window.croomMeet.leave) ? window.croomMeet.leave() : true"),
                 timeout=self.LEAVE_TIMEOUT_S,
             )
         except Exception as e:  # noqa: BLE001 - the page may already be gone

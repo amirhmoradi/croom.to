@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Croom door sign manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<section class="cover">
+  <img src="croom-logo-white.svg" alt="Croom">
+  <p class="kicker">Croom · Technical manual</p>
+  <h1>The door sign, from wall to code</h1>
+  <p class="promise">Everything the person who installs, changes and troubleshoots the room's door sign needs: the panel, the app, the page it shows, how it talks to the room, and what to do when it misbehaves.</p>
+  <div class="meta">
+    <div><p class="kicker">Device</p><p>SMT1019 10.1" PoE wall panel</p></div>
+    <div><p class="kicker">App</p><p>Croom Door Sign, version 3 (3.0)</p></div>
+    <div><p class="kicker">Talks to</p><p>The room's TV Pi on port 8080</p></div>
+    <div><p class="kicker">Edition</p><p>November 2026</p></div>
+  </div>
+</section>
+
+<section class="toc">
+  <p class="kicker">Contents</p>
+  <h2>What this manual covers</h2>
+  <ol>
+    <li><span class="n">01</span><strong>Overview</strong><span class="d">What the sign is and where it fits in the room</span></li>
+    <li><span class="n">02</span><strong>Hardware and the light bar</strong><span class="d">The panel, power, network and LED colours</span></li>
+    <li><span class="n">03</span><strong>Using the sign</strong><span class="d">Every screen, label and button people see</span></li>
+    <li><span class="n">04</span><strong>Setting up a new panel</strong><span class="d">Factory reset to a joined, managed sign</span></li>
+    <li><span class="n">05</span><strong>On-panel setup and the PIN</strong><span class="d">The hidden corner, Exit to Android, recovery</span></li>
+    <li><span class="n">06</span><strong>Managing it from the room</strong><span class="d">Check-in, Allow, updates, reboot and Wi-Fi</span></li>
+    <li><span class="n">07</span><strong>Building and releasing the app</strong><span class="d">JDK, signing key, GitHub releases</span></li>
+    <li><span class="n">08</span><strong>How it works</strong><span class="d">The WebView, the page's APIs, timings and storage</span></li>
+    <li><span class="n">09</span><strong>Troubleshooting</strong><span class="d">Symptom, cause and fix for every known problem</span></li>
+    <li><span class="n">10</span><strong>Reference</strong><span class="d">Names, numbers, files and tests on one page</span></li>
+  </ol>
+  <div class="callout warn" style="margin-top:22px">
+    <p class="kicker">Which setup procedure is current</p>
+    <p>The older guide <strong>Set up a Croom door sign panel</strong> (PDF) predates remote management: it installs a debug build without making the app the panel's device owner. <strong>This manual and <span class="chip">android/door-sign/README.md</span> are the current procedure.</strong> A sign set up the old way still works but cannot be rebooted, updated or moved to new Wi-Fi from the touch Pi.</p>
+  </div>
+  <div class="callout" style="margin-top:10px">
+    <p class="kicker">Words used in this manual</p>
+    <p><strong>TV Pi</strong>: the Raspberry Pi behind the room's TV. It runs the <span class="chip">croom</span> service, which serves the sign's page and holds the room's bookings. <strong>Touch Pi</strong>: the touch screen on the table, where room Settings live. <strong>Panel</strong>: the SMT1019 tablet by the door. <strong>Sign</strong>: what the panel shows.</p>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="section new-page">
+  <div class="section-head"><p class="kicker">Section 01 · Overview</p><h2>The panel shows the TV Pi's page and lights the colour it asks for</h2></div>
+  <p class="lede">The door sign tells people in the hall whether the room is free, who has it and until when, and lets them claim it on the spot. The panel itself knows almost nothing: it shows a web page that the room's TV Pi serves, and it lights its LED bar in the colour the page asks for.</p>
+
+  <div class="diagram">
+    <div class="node"><p class="kicker">By the door</p><h3>SMT1019 panel</h3><p>App <span class="ui">to.croom.doorsign</span> shows <span class="ui">/sign</span> full screen and drives the light bar.</p></div>
+    <div class="link">HTTP :8080<br>page, status, bookings, check-in</div>
+    <div class="node main"><p class="kicker">Behind the TV</p><h3>TV Pi · croom</h3><p>Serves the page, keeps bookings, answers check-ins, hands out jobs.</p></div>
+    <div class="link">HTTPS<br>events, releases</div>
+    <div class="node"><p class="kicker">Outside</p><h3>Google and GitHub</h3><p>The room calendar; door sign releases for updates.</p></div>
+  </div>
+
+  <div class="grid c4">
+    <div class="card tint"><div class="stat">5 s</div><div class="stat-label">Status refresh and check-in interval</div></div>
+    <div class="card tint"><div class="stat">10 min</div><div class="stat-label">"Starts soon" window, the bar turns yellow</div></div>
+    <div class="card tint"><div class="stat">15 min</div><div class="stat-label">Booking steps, up to 4 hours</div></div>
+    <div class="card tint"><div class="stat">10 s</div><div class="stat-label">Retry when the room can't be reached</div></div>
+  </div>
+
+  <h3 class="sub">What the sign can and cannot do</h3>
+  <div class="grid c2">
+    <div class="card"><p class="kicker">Can</p><ul>
+      <li><strong>Show the room's state</strong>: Free, starting soon, Booked or In use, in colour and on the light bar.</li>
+      <li><strong>Book</strong> any open quarter hour in the next 7 days, during booking hours.</li>
+      <li><strong>Use now</strong>: claim the free room from this minute.</li>
+      <li><strong>Cancel</strong> a booking made at the room's screens that has not started.</li>
+      <li><strong>Show today and this week</strong>.</li>
+    </ul></div>
+    <div class="card"><p class="kicker">Cannot</p><ul>
+      <li><strong>End a meeting early.</strong> End now is only on the table's touch screen; the server refuses it from the sign.</li>
+      <li><strong>Cancel bookings made in Google Calendar.</strong> Those are changed in Google.</li>
+      <li><strong>Work without the TV Pi.</strong> It shows "Sign not connected" with the bar off.</li>
+      <li><strong>Start or join a call.</strong> Calls are run from the table.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 02 · Hardware and the light bar</p><h2>A PoE wall panel whose light bar mirrors the room's state</h2></div>
+  <table>
+    <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Panel</td><td>SMT1019 10.1-inch wall panel by Apolosign / Hopestar. Rockchip RK3576, Android 14.</td></tr>
+      <tr><td>Power</td><td>PoE from a switch or injector, or the panel's own power supply.</td></tr>
+      <tr><td>Network</td><td>Ethernet (<span class="chip">eth0</span>) or Wi-Fi. It must reach the TV Pi on TCP <strong>8080</strong>, plain HTTP. The panel itself needs no internet access.</td></tr>
+      <tr><td>Ports</td><td>USB-C, used as the data cable for adb during setup.</td></tr>
+      <tr><td>Light bar</td><td>RGB LEDs round the panel's edge, controlled through the kernel device <span class="chip">/dev/ledjni</span>.</td></tr>
+      <tr><td>Other tablets</td><td>The app runs on any Android 8.0+ tablet, without the light bar. Remote updates need Android 12+, Wi-Fi changes Android 11+.</td></tr>
+      <tr><td>Mounting</td><td>Not specified by Croom: follow the panel maker's bracket instructions. Mount it where the hall can see it, at a comfortable touch height.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Light bar colours</h3>
+  <p>The page decides the room's state and tells the app; the app sets the bar. The colours live only in the app.</p>
+  <table>
+    <thead><tr><th>State</th><th>Meaning</th><th>Bar</th><th>Sign colour</th></tr></thead>
+    <tbody>
+      <tr><td>free</td><td>Nothing on now, nothing within 10 minutes</td><td>Green (R0 G15 B0)</td><td>Green #1FA971</td></tr>
+      <tr><td>soon</td><td>A booking starts within 10 minutes</td><td>Yellow (R15 G15 B0)</td><td>Amber #E8A013</td></tr>
+      <tr><td>occupied</td><td>A meeting or booking is in progress</td><td>Red (R15 G0 B0)</td><td>Red #E5484D</td></tr>
+      <tr><td>offline</td><td>The room can't be reached, the page is loading, or any unknown state</td><td>Off</td><td>Slate grey #647087</td></tr>
+    </tbody>
+  </table>
+  <h4>How the bar is driven</h4>
+  <ul>
+    <li><strong>Native library.</strong> <span class="chip">libledbar</span> (from <span class="chip">app/src/main/cpp/ledbar.c</span>) opens <span class="chip">/dev/ledjni</span> and sends one <span class="chip">ioctl(fd, channel, level)</span> per colour: channel <strong>161</strong> red, <strong>162</strong> green, <strong>163</strong> blue, level <strong>0 to 15</strong>. This copies the panel's own LED test app.</li>
+    <li><strong>One change at a time.</strong> Each change opens the device, sets red, green and blue, and closes it, on a single background thread.</li>
+    <li><strong>The bar goes off</strong> when the page can't load, when the WebView crashes, and on Exit to Android. Returning to the sign restores the last colour.</li>
+  </ul>
+  <div class="callout tip"><p class="kicker">Quick check</p><p>Book the room a few minutes ahead from the sign. The bar should turn yellow, then red when the booking starts, then green when it ends, and never disagree with the sign's own colour.</p></div>
+</section>
+
+<!-- 03 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 03 · Using the sign</p><h2>Anyone in the hall can see the room's state, book it or claim it now</h2></div>
+  <p class="lede">A navy page over a photo background, with a coloured rail down the left edge. The header carries the Croom logo, the company name, the time and the date. The main area shows the room's name, a status chip, the <span class="ui">Use now</span> and <span class="ui">Book</span> buttons and the <span class="ui">Today</span> list.</p>
+
+  <h3 class="sub">The status chip, rule by rule</h3>
+  <p>The page checks these in order and stops at the first that applies. "In use" counts the meeting states joining, in lobby, connected and leaving.</p>
+  <table>
+    <thead><tr><th>When</th><th>Chip</th><th>Line under it</th><th>Bar</th></tr></thead>
+    <tbody>
+      <tr><td>Before the first status</td><td>Connecting</td><td>none</td><td>unchanged</td></tr>
+      <tr><td>TV Pi not answering</td><td>Sign not connected</td><td>Check that Croom is running on the room's device.</td><td>Off</td></tr>
+      <tr><td>A call is in progress</td><td>In use (until 2:00 PM)</td><td>Meeting title, booking title, or the platform</td><td>Red</td></tr>
+      <tr><td>A booking is current</td><td>Booked until 2:00 PM</td><td>Booking title</td><td>Red</td></tr>
+      <tr><td>Next booking within 10 min</td><td>Weekly sync starts in 8 minutes / is starting</td><td>1:00 PM to 2:00 PM</td><td>Yellow</td></tr>
+      <tr><td>A booking later today</td><td>Free until 1:00 PM</td><td>Next: title</td><td>Green</td></tr>
+      <tr><td>Nothing more today</td><td>Free for the rest of the day</td><td>Nothing else is booked in here today.</td><td>Green</td></tr>
+      <tr><td>No calendar set up</td><td>Free</td><td>none</td><td>Green</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:9pt">On a short screen (560 px high or less) the soon chip shortens to "Starts in 8 minutes" or "Starting now".</p>
+
+  <h3 class="sub">Today and This week</h3>
+  <ul>
+    <li><strong>Today</strong> shows up to three bookings that have not ended: time, title, and the platform, "Double-booked with …" or "Not in Google Calendar yet". The booking in progress is ringed in the status colour.</li>
+    <li><strong>Notes under the list:</strong> "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync."</li>
+    <li><strong>This week</strong> opens seven days, today first, with "Nothing booked" or "+N more" where needed. <span class="ui">Back</span>, or 30 seconds without a tap, returns to Today.</li>
+  </ul>
+
+  <h3 class="sub">Use now</h3>
+  <p>Shown only when the room has a booking calendar, nothing is booked or running now, and there is time free.</p>
+  <ol class="steps">
+    <li>Tap <span class="ui">Use now</span>. The panel shows "Use the room now" and "Free until 2:00 PM" or "From now".</li>
+    <li>Pick a length; each shows its end, for example <span class="chip">30 min · until 12:30 PM</span>.</li>
+    <li>Type your name or the meeting's name (up to 60 characters) and tap <span class="ui">Start</span>.</li>
+    <li>The sign says "The room is yours until 12:30 PM." and turns red.</li>
+  </ol>
+  <div class="callout"><p class="kicker">Good to know</p><p>Use now starts this minute and ends on the quarter hour nearest to now plus the length (halfway rounds up): at 12:03, 30 min runs to 12:30. It stops at the next booking and is <strong>not</strong> limited to booking hours.</p></div>
+
+  <h3 class="sub">Book</h3>
+  <ol class="steps">
+    <li>Tap <span class="ui">Book</span>. "Book the room" offers <span class="ui">Today</span>, <span class="ui">Tomorrow</span> and the next five days.</li>
+    <li>Pick an open start time. Times are every 15 minutes inside booking hours (08:00 to 18:00 unless changed).</li>
+    <li>Fill in <span class="ui">Your name or the meeting's name</span> and choose <span class="ui">How long</span>: 15 minutes to 4 hours, limited by the next booking and the end of booking hours. The default is 30 minutes.</li>
+    <li>Tap <span class="ui">Book</span>. The sign confirms "Booked: title, 1:00 PM to 1:30 PM." <span class="ui">Change time</span> goes back a step.</li>
+  </ol>
+  <ul>
+    <li><strong>Google Calendar.</strong> The booking is written to the room's Google calendar with the description "Booked on the &lt;room&gt; door sign" (or "Started on…" for Use now). If Google can't be reached, the sign says so and the room sends it later.</li>
+    <li><strong>Timeouts.</strong> The confirmation closes after 4 seconds (8 with a warning). Steps left alone for 60 seconds close by themselves.</li>
+    <li><strong>Cancel.</strong> A booking made at the room's screens that has not started shows <span class="ui">Cancel</span> in Today. Tap it, then tap again within 4 seconds ("Tap again to cancel").</li>
+  </ul>
+
+  <h3 class="sub">Background photo and football scores</h3>
+  <p>Chosen on the touch Pi under <span class="ui">Options › Door sign</span> (no PIN needed) and stored in <span class="chip">/var/lib/croom/control-settings.json</span>.</p>
+  <ul>
+    <li><strong>Backgrounds:</strong> Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. A photo that hasn't loaded in 20 seconds falls back to plain navy.</li>
+    <li><strong>Scores:</strong> Texas, Michigan, Texas A&amp;M, Missouri, all off by default. The TV Pi fetches them from ESPN every 10 minutes; with several on, the strip rotates every 8 seconds.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 04 · Setting up a new panel</p><h2>A factory reset, five adb commands and one Allow on the touch Pi</h2></div>
+  <p class="lede">About 30 minutes per panel. The app becomes the panel's <strong>device owner</strong>, which locks the panel to the sign and lets the room reboot it, update it and change its Wi-Fi. Android only allows a device owner on a freshly reset panel.</p>
+
+  <div class="callout warn">
+    <p class="kicker">Before you begin</p>
+    <p><strong>A computer with adb.</strong> Windows: <span class="chip">winget install Google.PlatformTools</span>. Linux: <span class="chip">sudo apt install adb</span>. WSL can't see USB devices, so use Windows adb or a Linux machine.</p>
+    <p><strong>The release APK</strong> <span class="chip">app-release.apk</span>, signed with the room key (Section 07). A debug build can never be updated to a release later.</p>
+    <p><strong>The TV Pi's address</strong>, for example <span class="chip">10.0.0.21</span>, and a <strong>PIN</strong> for the panel (4 to 8 digits).</p>
+    <p><strong>Replacing an existing panel?</strong> The reset erases it: note its Wi-Fi password first.</p>
+  </div>
+
+  <h3 class="sub">1 · Factory reset and enable USB debugging</h3>
+  <ol class="steps">
+    <li>On the panel: <span class="ui">Settings › System › Reset options › Erase all data</span>.</li>
+    <li>Go through Android's first-start screens <strong>without adding a Google account</strong>. Turn on Wi-Fi or plug in Ethernet.</li>
+    <li><span class="ui">Settings › About tablet</span>: tap <span class="ui">Build number</span> seven times. Then <span class="ui">Settings › System › Developer options › USB debugging</span> on.</li>
+    <li>Connect the USB-C cable. On the panel accept <span class="ui">Allow USB debugging?</span> and tick <span class="ui">Always allow from this computer</span>.</li>
+  </ol>
+<pre>adb devices
+<span class="c"># the panel's line must end in "device"; "unauthorized" means the prompt is still waiting on the panel</span></pre>
+
+  <h3 class="sub">2 · Install the app and make it device owner</h3>
+<pre>adb install -r app-release.apk
+adb shell dpm set-device-owner to.croom.doorsign/.AdminReceiver
+<span class="c"># expect: Success: Device owner set to package to.croom.doorsign</span></pre>
+  <p>If Android says the device already has accounts or users, the reset was incomplete or a Google account was added: go back to step 1.</p>
+
+  <h3 class="sub">3 · Make it the home and start-up app</h3>
+<pre>adb shell cmd package set-home-activity to.croom.doorsign/.MainActivity
+adb shell setprop persist.sys.bootapp to.croom.doorsign/to.croom.doorsign.MainActivity
+adb shell am start -n to.croom.doorsign/.MainActivity</pre>
+  <p><span class="chip">persist.sys.bootapp</span> is the SMT1019's own start-up app setting; some panels arrive with it set to Chrome.</p>
+
+  <h3 class="sub">4 · First setup on the panel</h3>
+  <ol class="steps">
+    <li>The <span class="ui">Door sign setup</span> screen opens by itself. In <span class="ui">Croom server</span> type the TV Pi's address and port, for example <span class="chip">10.0.0.21:8080</span>. Use the IP address, not a <span class="chip">.local</span> name.</li>
+    <li>In <span class="ui">Choose a PIN for this screen</span> enter 4 to 8 digits. Record it in the office password manager.</li>
+    <li>Press <span class="ui">Green</span>, <span class="ui">Yellow</span>, <span class="ui">Red</span> and <span class="ui">Off</span> under <span class="ui">Test the light bar</span> to check the LEDs.</li>
+    <li>Check that <span class="ui">Room settings</span> says "This app is the panel's device owner…".</li>
+    <li>Press <span class="ui">Save</span>. The sign loads full screen.</li>
+  </ol>
+
+  <h3 class="sub">5 · Allow it on the touch Pi</h3>
+  <ol class="steps">
+    <li>On the table: <span class="ui">Options › Settings</span>, enter the room PIN, open <span class="ui">Software</span>.</li>
+    <li>Under <span class="ui">Devices waiting to join</span>, tap <span class="ui">Allow</span> beside the door sign. Allow only a device you know.</li>
+  </ol>
+  <p class="see">You should now see a <strong>Door sign</strong> card with "Checked in just now", its version, the newest release, <span class="ui">Update</span> and <span class="ui">Reboot</span>; its Wi-Fi appears under <span class="ui">Settings › Network</span>. Unplug the USB cable.</p>
+</section>
+
+<!-- 05 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 05 · On-panel setup and the PIN</p><h2>A 5-second corner hold opens setup, behind the panel's PIN</h2></div>
+
+  <h3 class="sub">Opening setup on a running sign</h3>
+  <ol class="steps">
+    <li>Hold the <strong>top-left corner</strong> (over the Croom logo, a 96 × 96 dp area) for <strong>5 seconds</strong>.</li>
+    <li>Enter the PIN on <span class="ui">Enter the PIN</span> and tap <span class="ui">Unlock</span>. A wrong PIN says "Wrong PIN"; there is no lockout.</li>
+    <li>Change the server, set a <span class="ui">New PIN</span> (leave blank to keep the current one), test the light bar, and <span class="ui">Save</span>. Back returns to the sign without saving.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Setup screen part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Croom server</td><td><span class="chip">10.0.0.5:8080</span> becomes <span class="chip">http://10.0.0.5:8080/sign</span>. A full http(s) address is kept as typed. Anything else: "Enter the server's address, for example 10.0.0.5:8080".</td></tr>
+      <tr><td>PIN</td><td>4 to 8 digits, else "The PIN must be 4 to 8 digits". Stored only as a salted SHA-256 hash.</td></tr>
+      <tr><td>Test the light bar</td><td>Green, Yellow, Red, Off drive the bar directly.</td></tr>
+      <tr><td>Room settings</td><td>Whether the app is device owner, the check-in state line, the camera line, and "Version 3 (3.0)".</td></tr>
+      <tr><td>Leave the sign</td><td><span class="ui">Exit to Android</span>: bar off, kiosk lock released, status bar shown, the panel's own launcher opens. <span class="ui">Home</span> brings the sign back.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Check-in state line</h3>
+  <table class="plain">
+    <thead><tr><th>Text</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Joined the room at http://…:8080</td><td>All good.</td></tr>
+      <tr><td>Waiting to join: tap Allow under Devices waiting to join on the touch Pi…</td><td>Allow it in Settings › Software.</td></tr>
+      <tr><td>Can't reach the TV Pi at http://…:8080: &lt;reason&gt;</td><td>Network or address problem, or croom is down.</td></tr>
+      <tr><td>The TV Pi answered 403: This device was refused</td><td>It was refused; see Section 06.</td></tr>
+      <tr><td>Not checked in: the sign has no Croom server yet</td><td>Enter the server and Save.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Forgotten PIN</h3>
+  <ul>
+    <li><strong>Panel set up the old way (not device owner):</strong> run <span class="chip">adb shell pm clear to.croom.doorsign</span>. This wipes the address, the PIN and the panel's check-in identity; first setup opens again and the panel must be Allowed again on the touch Pi.</li>
+    <li><strong>Device-owner panel:</strong> Android normally refuses to clear a device owner's data. Factory reset the panel and repeat Section 04. Keep the PIN in the password manager to avoid this.</li>
+  </ul>
+
+  <h3 class="sub">Returning a panel to a normal tablet</h3>
+  <p><strong>Device-owner panel:</strong> factory reset. It is the only way to remove a device owner. <strong>Old-style panel:</strong></p>
+<pre>adb shell cmd package set-home-activity com.android.launcher3/.uioverrides.QuickstepLauncher
+adb shell setprop persist.sys.bootapp ""
+adb shell am broadcast -a elc.view.show
+adb uninstall to.croom.doorsign</pre>
+
+  <h3 class="sub">After a power cut</h3>
+  <p>The panel boots straight into the sign. Until the TV Pi answers it shows "Can't reach Croom at …" with the bar off and retries every 10 seconds. A Wi-Fi change or job that was cut off is finished or undone at start and reported to the room.</p>
+</section>
+
+<!-- 06 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 06 · Managing it from the room</p><h2>Once allowed, the room can reboot, update and re-network the panel</h2></div>
+  <p class="lede">Once allowed, the panel checks in with the TV Pi every 5 seconds. Each answer can carry one job. Everything here is done on the touch Pi under <span class="ui">Options › Settings</span> (room PIN) and needs the app to be device owner.</p>
+
+  <h3 class="sub">The device card</h3>
+  <ul>
+    <li><strong>Title:</strong> "Door sign" plus the panel's model name.</li>
+    <li><strong>Seen:</strong> "Checked in just now" or "N seconds ago" while online (checked in within 20 seconds); otherwise "Not seen since 10:42 AM".</li>
+    <li><strong>Version:</strong> "Version 3 (3.0)"; <strong>Newest:</strong> "Newest: version N, date" or "Up to date".</li>
+    <li><strong>Buttons:</strong> <span class="ui">Update</span>, <span class="ui">Reboot</span>, and <span class="ui">Forget</span> (second tap) for a replaced panel. Network changes are on <span class="ui">Settings › Network</span>.</li>
+  </ul>
+
+  <h3 class="sub">Allow, Refuse, Forget</h3>
+  <table class="plain">
+    <thead><tr><th>Action</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Allow</strong></td><td>The waiting device joins and gets its jobs. At most 10 can wait; a waiting entry unseen for 10 minutes is dropped.</td></tr>
+      <tr><td><strong>Refuse</strong> (tap twice)</td><td>Remembers the device's id and turns it away from then on.</td></tr>
+      <tr><td><strong>Forget</strong> (tap twice)</td><td>Removes a joined device and remembers nothing.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Undo a Refuse:</strong> on the TV Pi, stop the service, empty the <span class="chip">"refused"</span> list, start it again. Or clear the panel app's data so it gets a new id.</p>
+<pre>sudo systemctl stop croom
+sudo nano /var/lib/croom/devices.json     <span class="c"># set "refused": []</span>
+sudo systemctl start croom</pre>
+
+  <h3 class="sub">Jobs</h3>
+  <table>
+    <thead><tr><th>Job</th><th>What the panel does</th><th>What the card reports</th></tr></thead>
+    <tbody>
+      <tr><td>Reboot</td><td>Asks Android to reboot</td><td>Rebooting, then Rebooted</td></tr>
+      <tr><td>Update</td><td>Downloads, checks and silently installs a newer release</td><td>Downloading, Checking, Installing, Updated to version N</td></tr>
+      <tr><td>Wi-Fi scan</td><td>Lists up to 30 networks, strongest first</td><td>Looking for networks, Found N networks</td></tr>
+      <tr><td>Wi-Fi connect</td><td>Joins with a 90-second safety net</td><td>Joined X. The door sign reaches the TV Pi</td></tr>
+      <tr><td>Wi-Fi forget</td><td>Removes a saved network</td><td>Forgot X</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Never during a meeting.</strong> Reboot, update and Wi-Fi changes are refused while a call runs: "Leave the meeting first".</li>
+    <li><strong>One at a time.</strong> "The door sign is busy: wait for it to finish". A job is never run twice.</li>
+  </ul>
+
+  <h3 class="sub">How an update runs</h3>
+  <ol class="steps">
+    <li><span class="ui">Update</span> (or <span class="ui">Update all</span>, which does touch Pis and door signs first and the TV Pi last) asks the TV Pi for release N.</li>
+    <li>The TV Pi downloads <span class="chip">app-release.apk</span> from the GitHub release <span class="chip">door-sign-N</span>, checks its size, SHA-256 and that it is an APK, and keeps it in <span class="chip">/var/lib/croom/door-sign/</span> (two newest kept).</li>
+    <li>The panel fetches it from <span class="chip">GET /api/devices/apk/N</span>, checks size and SHA-256, that it is the door sign app, newer, and signed with the same key.</li>
+    <li>It installs without asking anyone (up to 3 minutes), restarts, and reports "Updated to version N".</li>
+  </ol>
+  <div class="callout warn"><p class="kicker">No rollback</p><p>If the panel hasn't checked in 5 minutes after installing, the card says "Door sign didn't check in after updating". Go to the panel. If it comes back later its own report replaces the message.</p></div>
+
+  <h3 class="sub">Changing Wi-Fi safely</h3>
+  <ol class="steps">
+    <li>The change is recorded first; the old network stays saved.</li>
+    <li>The panel joins the new network and, every 5 seconds for up to 90 seconds, checks it is on it <strong>and</strong> can reach the TV Pi.</li>
+    <li>Success: "Joined X. The door sign reaches the TV Pi". Failure: it goes back to the old network and says why, for example "Could not join X within 90 seconds" (often a wrong password).</li>
+  </ol>
+  <p>Refused on purpose: enterprise (user-name) networks, WEP, a new password for the network it is on ("join another network first"), and a new password for another saved network ("Forget X first"). The room can't move the panel to a network that can't reach the TV Pi.</p>
+
+  <h3 class="sub">The camera in UniFi Protect</h3>
+  <p>From version 3, every door sign's front camera can be recorded by UniFi Protect as a third-party (ONVIF) camera. The panel serves the camera itself, so recording carries on while the TV Pi restarts or updates. It needs the app to be device owner and the room's <span class="ui">Door sign camera password</span>. Until the room sends that password, nothing listens on the panel. From version 4 it can send the panel's microphone too, room by room: see <strong>Sound</strong> below. From version 5 it can tell Protect when someone is in its picture: see <strong>People detection</strong> below.</p>
+  <ol class="steps">
+    <li>On each room's touch screen: <span class="ui">Options › Settings › Devices</span>, set <span class="ui">Door sign camera password</span> (8 to 64 characters, no spaces). It applies at once. Using the same password in every room is simplest. Keep it in the office password manager.</li>
+    <li><span class="ui">Update</span> the door sign on <span class="ui">Settings › Software</span> to version 3 or later.</li>
+    <li>In Protect: <span class="ui">Settings › System › Discover Third-Party Cameras</span> on.</li>
+    <li>On the UniFi Devices page, adopt the door sign with user <span class="chip">camera</span> and the password. If it isn't listed, use <span class="ui">Advanced Adoption</span> with the panel's IP address and port <strong>8000</strong>.</li>
+    <li>Set its recording to <strong>Always</strong>. The panel sends no motion events unless the room's people detection is on (below).</li>
+  </ol>
+  <table class="plain">
+    <tbody>
+      <tr><td>Picture</td><td>H.264, 1280 × 720, 15 frames a second, about 1.5 Mbit/s (about 16 GB a day per panel when recorded Always)</td></tr>
+      <tr><td>Sound</td><td>Only while the room's <span class="ui">Door sign camera sound</span> is on: AAC, 16 kHz mono, 32 kbit/s (about 350 MB a day per panel)</td></tr>
+      <tr><td>Ports on the panel</td><td>ONVIF TCP 8000, RTSP TCP 8554, WS-Discovery UDP 3702</td></tr>
+      <tr><td>Login</td><td>User <span class="chip">camera</span>, the room's password. The stream's address is handed out only to a client that logged in, and changes with the password</td></tr>
+      <tr><td>On the sign</td><td>Android's small green dot in a top corner, always: the camera, and the microphone too while the sound is on. It is normal</td></tr>
+      <tr><td>Setup screen</td><td>"Camera on: 192.168.0.194, ONVIF port 8000, user camera" (ending ", with sound" while it sends the microphone), or why it is off</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>The card says</th><th>Meaning</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Camera off: set the door sign camera password in Settings › Devices</td><td>The room has no password, or the panel hasn't checked in since it was set.</td><td>Set it; the panel picks it up within 5 seconds.</td></tr>
+      <tr><td>Camera off: this panel is not the device owner</td><td>Set up the old way.</td><td>Factory reset and follow Section 04.</td></tr>
+      <tr><td>Camera off: the camera did not start: …</td><td>The camera, encoder or a port failed. It tries again every 10 seconds.</td><td>Reboot the panel from the card. If it stays, read <span class="chip">adb logcat -s DoorSign</span>.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><p class="kicker">A new password</p><p>Changing the password locks out the old login: Protect stops recording until the camera is adopted again with the new one.</p></div>
+
+  <h4>Sound</h4>
+  <p>Off in every room until someone turns it on. With it on, each door sign sends its microphone with its picture, and Protect records the hallway's sound.</p>
+  <div class="callout warn"><p class="kicker">Check before you turn it on</p><p>A door sign hears the conversations in the hallway. In many US states, recording a conversation needs the consent of everyone in it, which recording video does not. Check the law where the room is, and put up a notice by the door that sound is recorded.</p></div>
+  <ol class="steps">
+    <li>On the room's touch screen: <span class="ui">Options › Settings › Devices</span>, turn on <span class="ui">Door sign camera sound</span>. It applies at once: each door sign turns its microphone on at its next check-in (within 5 seconds), and its camera starts again, so Protect reconnects.</li>
+    <li><span class="ui">Update</span> the door sign on <span class="ui">Settings › Software</span> to version 4 or later.</li>
+    <li>In Protect, <strong>remove the door sign's camera and adopt it again</strong> (user <span class="chip">camera</span>, the password): Protect reads whether a camera has sound only when it adopts it.</li>
+    <li>Play back a recording to check the sound. In Protect's default stream mode the camera has no Enable Audio switch, and Protect records the sound as it comes. If a recording has none, set the camera's stream compatibility mode to <strong>Improved</strong> and turn on <strong>Enable Audio</strong>: Protect then converts the sound on the console, which uses some of its processing. Going back to the default mode means adopting the camera again.</li>
+  </ol>
+  <p>Turning it off stops the microphone at the next check-in, and the app takes its own microphone permission away again.</p>
+  <table>
+    <thead><tr><th>The card says</th><th>Meaning</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Sound off: Android has not granted the app the microphone</td><td>The panel hasn't taken the permission yet.</td><td>Wait for the next check-in; if it stays, reboot the panel from the card.</td></tr>
+      <tr><td>Sound off: Android would not let the app use the microphone: …</td><td>Android refused the camera service the microphone. The picture carries on.</td><td>Reboot the panel from the card.</td></tr>
+      <tr><td>Sound off: the microphone did not start: …</td><td>The microphone or its encoder failed. The picture carries on; the sound is tried again when the camera next starts.</td><td>Reboot the panel from the card. If it stays, read <span class="chip">adb logcat -s DoorSign</span>.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>People detection</h4>
+  <p>Off in every room until someone turns it on. With it on, each door sign watches its own picture for people and tells Protect when someone is there. Protect takes that as <strong>motion</strong> on the door sign's camera, so it can mark it on the timeline, record on it and alert on it.</p>
+  <div class="callout"><p class="kicker">What Protect calls it</p><p>Protect gives its own Person label (and vehicles, faces and the rest) only to Ubiquiti's cameras, and to other cameras behind a UniFi AI Port. From any other camera it takes motion and nothing more. So the door sign tells people apart itself, and what Protect shows as motion on a door sign is a person. For Protect's own Person label on a door sign, put its camera on an AI Port in Protect; that needs nothing from this switch.</p></div>
+  <ol class="steps">
+    <li><span class="ui">Update</span> the door sign on <span class="ui">Settings › Software</span> to version 5 or later.</li>
+    <li>On the room's touch screen: <span class="ui">Options › Settings › Devices</span>, turn on <span class="ui">Door sign camera people detection</span>. It applies at once: each door sign starts watching at its next check-in (within 5 seconds), and its camera starts again, so Protect reconnects.</li>
+    <li>In Protect, <strong>remove the door sign's camera and adopt it again</strong> (user <span class="chip">camera</span>, the password): Protect reads whether a camera reports motion only when it adopts it.</li>
+    <li>Walk past the door sign and look for the motion on its camera in Protect. Then choose in Protect what it is for: keep recording <strong>Always</strong> and have each visit marked, or record on motion only, which keeps most of the 16 GB a day off the console's disk.</li>
+  </ol>
+  <table class="plain">
+    <tbody>
+      <tr><td>How it tells</td><td>A model on the panel (EfficientDet-Lite0) looks at the picture up to 4 times a second, and only while something moves in it or someone is there. The picture it looks at never leaves the panel</td></tr>
+      <tr><td>Someone is there</td><td>From the first sight of them until 10 seconds after the last</td></tr>
+      <tr><td>How far</td><td>A person about a sixth of the picture's height or taller. Farther away than that is missed</td></tr>
+      <tr><td>Not a person</td><td>A poster or a screen showing one, once nothing has moved for 60 seconds</td></tr>
+      <tr><td>Told to Protect as</td><td>ONVIF motion events, which Protect asks the panel for on ONVIF TCP 8000</td></tr>
+      <tr><td>Setup screen</td><td>The camera line ends ", with people detection"</td></tr>
+    </tbody>
+  </table>
+  <p>A door sign that can't tell people tells Protect more, never less, so a fault here never stops a recording that waits for motion:</p>
+  <table>
+    <thead><tr><th>The card says</th><th>Meaning</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>People detection off: …. Protect is told of any movement instead</td><td>The people model did not load, or failed, on this panel. Any movement in the picture is told to Protect as if it were a person. The picture carries on.</td><td>Reboot the panel from the card. If it stays, read <span class="chip">adb logcat -s DoorSign</span>.</td></tr>
+      <tr><td>People detection off: …. Protect is told there is movement all the time, so it keeps recording</td><td>The camera gave no second picture for the door sign to look at, it stopped coming, or the camera failed twice while it drew one and is no longer asked. The picture Protect records carries on.</td><td>Reboot the panel from the card. If it stays, this panel's camera can't do both: turn the switch off.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><p class="kicker">Before you turn it off</p><p>With the switch off the door sign reports no motion at all. If Protect records the door sign on motion only, set its recording back to <strong>Always</strong> first, or it records nothing.</p></div>
+</section>
+
+<!-- 07 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 07 · Building and releasing the app</p><h2>One signing key for every panel, and a GitHub release per version</h2></div>
+  <table>
+    <thead><tr><th>Need</th><th>Version</th></tr></thead>
+    <tbody>
+      <tr><td>Java</td><td>JDK 17</td></tr>
+      <tr><td>Android SDK</td><td>Platform 34, build-tools 34.0.0, NDK 26.3.11579264, CMake 3.22.1</td></tr>
+      <tr><td>Gradle</td><td>Wrapper 8.7, Android Gradle Plugin 8.5.2 (use <span class="chip">./gradlew</span>)</td></tr>
+      <tr><td>Targets</td><td>compileSdk/targetSdk 34, minSdk 26, ABIs arm64-v8a and armeabi-v7a</td></tr>
+      <tr><td>Source</td><td><span class="chip">android/door-sign</span>, package <span class="chip">to.croom.doorsign</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">The release signing key (once, for every panel)</h3>
+<pre>keytool -genkeypair -v -keystore door-sign-release.jks -alias door-sign \
+    -keyalg RSA -keysize 4096 -validity 36500</pre>
+  <div class="callout dark"><p class="kicker">Guard this key</p><p>Keep <span style="font-weight:600">door-sign-release.jks</span> and its passwords out of git (it is ignored) and in the office password manager, with a second copy offline. Android only installs an update signed with the same key. If the key is lost, every panel must be factory reset and set up again.</p></div>
+
+  <h3 class="sub">Build</h3>
+  <p>Give Gradle the key in <span class="chip">android/door-sign/keystore.properties</span> (never committed), or in the environment variables <span class="chip">DOOR_SIGN_KEYSTORE</span>, <span class="chip">DOOR_SIGN_KEYSTORE_PASSWORD</span>, <span class="chip">DOOR_SIGN_KEY_ALIAS</span>, <span class="chip">DOOR_SIGN_KEY_PASSWORD</span>. The file wins.</p>
+<pre>storeFile=/path/to/door-sign-release.jks
+storePassword=…
+keyAlias=door-sign
+keyPassword=…</pre>
+<pre>cd android/door-sign
+echo "sdk.dir=$ANDROID_HOME" > local.properties     <span class="c"># once</span>
+./gradlew testDebugUnitTest assembleRelease
+<span class="c"># → app/build/outputs/apk/release/app-release.apk</span></pre>
+  <ul>
+    <li><strong>No key, no install.</strong> Without a key Gradle leaves <span class="chip">app-release-unsigned.apk</span>, which no panel installs.</li>
+    <li><strong>Debug for development only.</strong> <span class="chip">./gradlew testDebugUnitTest assembleDebug</span> gives <span class="chip">app-debug.apk</span>. Debug and release builds can't update each other (<span class="chip">INSTALL_FAILED_UPDATE_INCOMPATIBLE</span>).</li>
+  </ul>
+
+  <h3 class="sub">Publish a release the room can install</h3>
+  <ol class="steps">
+    <li>Raise <span class="chip">versionCode</span> (and <span class="chip">versionName</span>) in <span class="chip">app/build.gradle</span> and commit.</li>
+    <li>Build the release as above, then run <span class="chip">sha256sum app/build/outputs/apk/release/app-release.apk</span>.</li>
+    <li>On GitHub <span class="chip">amirhmoradi/croom.to</span>, create a release tagged <span class="chip">door-sign-&lt;versionCode&gt;</span> (for example <span class="chip">door-sign-3</span>), titled with what changed.</li>
+    <li>Attach the APK named exactly <span class="chip">app-release.apk</span>, and put <span class="chip">SHA-256: &lt;hex&gt;</span> in the notes.</li>
+    <li>Publish it. Drafts and pre-releases are ignored. The TV Pi lists the newest 50 releases and needs HTTPS to github.com.</li>
+  </ol>
+  <p class="see">You should now see "Newest: version N" on the door sign's card on the touch Pi, and Update installs it.</p>
+</section>
+
+<!-- 08 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 08 · How it works</p><h2>A locked WebView kiosk polling the TV Pi every 5 seconds</h2></div>
+
+  <h3 class="sub">The app</h3>
+  <ul>
+    <li><strong>A WebView kiosk.</strong> <span class="chip">MainActivity</span> is both the launcher and the HOME app, and holds one full-screen WebView loading the sign URL. JavaScript and DOM storage on, screen kept on, system bars hidden (plus the panel's <span class="chip">elc.view.hide</span> broadcast at resume, 2 s later, on focus and on each page load). Back does nothing.</li>
+    <li><strong>Locked to its server.</strong> Navigation off the sign's server (scheme, host, port) is blocked, and the page's <span class="chip">window.CroomPanel.setLight(state)</span> bridge is obeyed only from that server.</li>
+    <li><strong>Lock-task kiosk.</strong> As device owner the app calls <span class="chip">setLockTaskPackages</span> and <span class="chip">startLockTask()</span> on every resume: no status bar, Home or Recents.</li>
+    <li><strong>Load errors.</strong> A failed load shows "Can't reach Croom at &lt;url&gt; … Trying again every 10 seconds." with the bar off. A crashed renderer is recreated.</li>
+    <li><strong>Background threads.</strong> <span class="chip">door-sign-check-in</span> posts every 5 s whatever the screen shows; jobs run on <span class="chip">door-sign-job</span>.</li>
+    <li><strong>Logs.</strong> Tag <span class="chip">DoorSign</span>: <span class="chip">adb logcat -s DoorSign</span>. Each light change logs "Light bar: free".</li>
+  </ul>
+
+  <h3 class="sub">Stored on the panel</h3>
+  <table class="plain">
+    <thead><tr><th>Preferences file</th><th>Keys</th></tr></thead>
+    <tbody>
+      <tr><td><strong>door_sign</strong></td><td><span class="chip">url</span>, <span class="chip">pin_salt</span>, <span class="chip">pin_hash</span> (SHA-256 of salt + ":" + PIN; the PIN is never stored)</td></tr>
+      <tr><td><strong>check_in</strong></td><td><span class="chip">checkin_id</span> (32 hex), <span class="chip">checkin_token</span> (256-bit), last <span class="chip">job</span> and <span class="chip">wifi</span> change, never with passwords</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">The page and its calls to the TV Pi</h3>
+  <p><span class="chip">GET http://&lt;TV Pi&gt;:8080/sign</span> is served by croom's control service with no login: it is meant for the office LAN only. Any browser can open it to check what the sign shows.</p>
+  <table>
+    <thead><tr><th>Call</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>GET /api/status</td><td>Every 5 s, 4 s timeout. Any failure shows "Sign not connected".</td></tr>
+      <tr><td>GET /api/calendar/events</td><td>Every 60 s, and at once when bookings change. On failure the last list stays.</td></tr>
+      <tr><td>GET /api/calendar/week</td><td>When This week is opened</td></tr>
+      <tr><td>GET /api/bookings/slots</td><td>During Book (<span class="chip">?date=YYYY-MM-DD</span>)</td></tr>
+      <tr><td>POST /api/bookings</td><td>Book: start, minutes, title, source "door sign"</td></tr>
+      <tr><td>POST /api/bookings/now</td><td>Use now: minutes, title, source "door sign"</td></tr>
+      <tr><td>POST /api/bookings/{id}/cancel</td><td>Cancel, after the second tap</td></tr>
+    </tbody>
+  </table>
+  <p>POSTs must be JSON (else 415). End is refused from the sign: 403 "End now is on the room's touch screen".</p>
+
+  <h3 class="sub">Check-in protocol</h3>
+<pre>POST http://&lt;TV Pi&gt;:8080/api/devices/checkin        every 5 s (connect 5 s, read 10 s)
+X-Croom-Device-Token: &lt;token&gt;
+{"id": "&lt;32 hex&gt;", "kind": "sign", "version": "2", "version_name": "2.0",
+ "name": "&lt;model&gt;", "network": {…}, "job": &lt;last report or null&gt;, "cannot": {…}}
+
+→ {"state": "pending", "interval": 5}
+→ {"state": "allowed", "job": {"id", "type", "args"} | null, "interval": 5}</pre>
+  <p>The interval is clamped to 2 to 60 seconds. On the TV Pi, devices live in <span class="chip">/var/lib/croom/devices.json</span> (mode 600, token stored hashed). An unreadable file is moved aside to <span class="chip">devices.json.bad-&lt;time&gt;</span> and devices must be Allowed again.</p>
+
+  <h3 class="sub">Booking rules on the TV Pi</h3>
+  <ul>
+    <li><strong>Limits.</strong> 15-minute steps, 4 hours maximum, 7 days ahead, names up to 60 characters.</li>
+    <li><strong>Booking hours.</strong> <span class="chip">calendar.booking_start</span> and <span class="chip">calendar.booking_end</span> in <span class="chip">/etc/croom/config.yaml</span>, default 08:00 to 18:00, on the quarter hour. Changed through Settings they apply at once; after editing the file by hand, restart croom.</li>
+    <li><strong>Offline.</strong> Bookings are queued in <span class="chip">bookings.json</span> and the last calendar is kept in <span class="chip">calendar-cache.json</span>, both in <span class="chip">/var/lib/croom</span>. They sync when Google is back.</li>
+  </ul>
+</section>
+
+<!-- 09 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 09 · Troubleshooting</p><h2>Two checks from a computer tell you whether it's the panel or the room</h2></div>
+  <p class="lede">Start with two checks from a computer on the panel's network: open <span class="chip">http://&lt;TV Pi&gt;:8080/sign</span> and <span class="chip">http://&lt;TV Pi&gt;:8080/api/status</span>. If both load, the problem is on the panel; if not, it is the TV Pi or the network. On the TV Pi: <span class="chip">sudo systemctl status croom</span> and <span class="chip">sudo journalctl -u croom -n 50</span>.</p>
+  <table class="trouble">
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>"Can't reach Croom at http://…/sign", bar off</td><td>TV Pi off, croom stopped, wrong address or port, or the panel is on a network that can't reach the TV Pi (guest Wi-Fi, another VLAN).</td><td>Run the two checks above. Fix the address in setup (corner hold, PIN) using the IP address. Start croom.</td></tr>
+      <tr><td>"The server answered 500 … Door sign assets are missing."</td><td><span class="chip">sign.html</span> missing on the TV Pi.</td><td>Reinstall or update Croom on the TV Pi.</td></tr>
+      <tr><td>Grey "Sign not connected"</td><td>The page loaded but /api/status fails or takes over 4 s (croom restarting, network blip).</td><td>Recovers within 5 s of the TV Pi answering. If it persists, check croom.</td></tr>
+      <tr><td>Sign shows colours, bar stays off</td><td>Not an SMT1019, or <span class="chip">/dev/ledjni</span> or the native library unavailable.</td><td>Use the setup test buttons. <span class="chip">adb logcat -s DoorSign</span>: look for "No light bar: /dev/ledjni does not open on this tablet" or "The light bar refused channel N".</td></tr>
+      <tr><td>Bar doesn't follow the sign</td><td>The page came from a different scheme, host or port than the configured address (a redirect).</td><td>Set the address to exactly the server the page is served from.</td></tr>
+      <tr><td>No network over the PoE cable</td><td>No Ethernet link: cable, injector or switch port.</td><td><span class="chip">adb shell ip link show eth0</span>: NO-CARRIER means no link. Check the injector's data-in port, the switch port and PoE, try another 8-wire cable. Wi-Fi works meanwhile.</td></tr>
+      <tr><td>Android status bar shows at the top</td><td>The panel's SystemUI kept it after a restart.</td><td>Press Home, or <span class="chip">adb shell am broadcast -a elc.view.hide</span>.</td></tr>
+      <tr><td>Panel never appears under Devices waiting to join</td><td>No server set, TV Pi unreachable, refused, or 10 already waiting.</td><td>Read the check-in line in setup. Undo a Refuse (Section 06).</td></tr>
+      <tr><td>Card says "not the panel's device owner"; no Update, Reboot or Wi-Fi</td><td>Set up the old way, without <span class="chip">dpm set-device-owner</span>.</td><td>Factory reset and follow Section 04.</td></tr>
+      <tr><td>"Door sign didn't check in after updating"</td><td>No check-in within 5 minutes of installing.</td><td>Go to the panel; check it shows the sign and is on the network. No automatic rollback.</td></tr>
+      <tr><td>Update refused: "signed with another key"</td><td>APK signed with another keystore, or the panel runs a debug build.</td><td>Sign with the room key. A debug-installed panel needs a factory reset and a release install.</td></tr>
+      <tr><td>"The door sign has version N already"</td><td>versionCode not raised.</td><td>Raise versionCode and publish a new <span class="chip">door-sign-N</span> release.</td></tr>
+      <tr><td>"There is no door sign release N on GitHub" / "has no app-release.apk" / "Can't check for updates right now"</td><td>Release missing, misnamed, draft or pre-release; or the TV Pi has no internet.</td><td>Check the tag, the asset name and that it is published. Check the TV Pi reaches github.com.</td></tr>
+      <tr><td>"Could not join X within 90 seconds"</td><td>Wrong Wi-Fi password, or out of range.</td><td>Retype the password; Android doesn't tell apps a password is wrong.</td></tr>
+      <tr><td>"Joined X, but the door sign could not reach the TV Pi on it…"</td><td>That network doesn't route to the TV Pi.</td><td>Use a network that reaches the TV Pi.</td></tr>
+      <tr><td><span class="chip">INSTALL_FAILED_UPDATE_INCOMPATIBLE</span> from adb</td><td>Installed app signed with a different key (other computer's debug key, or debug vs release).</td><td>Old-style panel: <span class="chip">adb uninstall to.croom.doorsign</span>, install, redo home app and setup. Device owner: factory reset.</td></tr>
+      <tr><td><span class="chip">adb devices</span> shows unauthorized</td><td>The USB debugging prompt hasn't been accepted.</td><td>Accept it on the panel and tick Always allow.</td></tr>
+      <tr><td><span class="chip">dpm set-device-owner</span> fails: accounts or users exist</td><td>Not freshly reset, or a Google account was added.</td><td>Factory reset; skip adding an account.</td></tr>
+      <tr><td>Book and Use now missing</td><td>No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free.</td><td>Share the room calendar with the service account with <span class="ui">Make changes to events</span>; check with <span class="chip">croom --check-calendar -c /etc/croom/config.yaml</span>.</td></tr>
+      <tr><td>"Calendar offline since…", "Not in Google Calendar yet", "Double-booked with…"</td><td>Google unreachable; bookings are queued.</td><td>They sync by themselves. Resolve double bookings in Google Calendar.</td></tr>
+      <tr><td>Plain navy background</td><td>Plain chosen, or the photo failed to load within 20 s.</td><td>Pick another under Options › Door sign.</td></tr>
+      <tr><td>Forgotten PIN</td><td>—</td><td>See Section 05.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 -->
+<section class="section">
+  <div class="section-head"><p class="kicker">Section 10 · Reference</p><h2>Names, numbers, files and tests on two pages</h2></div>
+  <table>
+    <thead><tr><th>What</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Package</td><td>to.croom.doorsign</td></tr>
+      <tr><td>Activities</td><td>.MainActivity (launcher and home), .SetupActivity</td></tr>
+      <tr><td>Device admin</td><td>to.croom.doorsign/.AdminReceiver</td></tr>
+      <tr><td>Sign URL</td><td>http://&lt;TV Pi&gt;:8080/sign</td></tr>
+      <tr><td>Check-in</td><td>POST /api/devices/checkin every 5 s, header X-Croom-Device-Token</td></tr>
+      <tr><td>APK download</td><td>GET /api/devices/apk/&lt;versionCode&gt;, headers X-Croom-Device-Id and X-Croom-Device-Token</td></tr>
+      <tr><td>Setup gesture</td><td>Hold top-left corner 5 s</td></tr>
+      <tr><td>PIN</td><td>4 to 8 digits, no lockout</td></tr>
+      <tr><td>Retry after a load error</td><td>10 s</td></tr>
+      <tr><td>LED device</td><td>/dev/ledjni, ioctl 161/162/163 (R/G/B), levels 0 to 15</td></tr>
+      <tr><td>Panel broadcasts</td><td>elc.view.hide, elc.view.show</td></tr>
+      <tr><td>Start-up property</td><td>persist.sys.bootapp</td></tr>
+      <tr><td>Panel's own launcher</td><td>com.android.launcher3/.uioverrides.QuickstepLauncher</td></tr>
+      <tr><td>Releases</td><td>Tag door-sign-&lt;versionCode&gt;, asset app-release.apk, repo amirhmoradi/croom.to</td></tr>
+      <tr><td>On the TV Pi</td><td>/var/lib/croom/devices.json, /var/lib/croom/door-sign/, /var/lib/croom/control-settings.json, /etc/croom/config.yaml</td></tr>
+      <tr><td>Timings</td><td>Online if seen within 20 s · job resent after 15 s · update watch 5 min · Wi-Fi safety net 90 s</td></tr>
+      <tr><td>Booking limits</td><td>15-minute steps, 4 h maximum, 7 days ahead, 08:00 to 18:00 by default, 60-character names</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Tests</h3>
+  <p>63 plain JVM unit tests in <span class="chip">android/door-sign/app/src/test/java/to/croom/doorsign/</span>: Wi-Fi change (21), job runner (14), light bar (5), sign address (5), agent (4), PIN (4), identity (3), job (3), APK check (2), check-in (2). Every build command runs them first.</p>
+<pre>cd android/door-sign
+./gradlew testDebugUnitTest
+./gradlew testDebugUnitTest --tests to.croom.doorsign.LightBarTest   <span class="c"># one class</span>
+<span class="c"># report: app/build/reports/tests/testDebugUnitTest/index.html</span></pre>
+  <p>On the server side, run the Python tests with pytest: <span class="chip">tests/unit/control/test_door_sign_api.py</span>, <span class="chip">test_settings_door_sign_page.py</span>, <span class="chip">test_booking_pages.py</span>, <span class="chip">test_bookings_api.py</span>, <span class="chip">tests/unit/calendar/test_bookings.py</span>, <span class="chip">tests/unit/settings/test_checkin.py</span>, <span class="chip">test_apk.py</span>.</p>
+
+  <h3 class="sub">Source map</h3>
+  <table class="plain">
+    <thead><tr><th>Path</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td>android/door-sign/app/src/main/java/to/croom/doorsign/</td><td>MainActivity, SetupActivity, Kiosk, LightBar, Agent, CheckIn, JobRunner, Panel, WifiChange, ApkCheck</td></tr>
+      <tr><td>android/door-sign/app/src/main/cpp/ledbar.c</td><td>The light bar driver</td></tr>
+      <tr><td>src/croom/control/static/sign.html, sign.js, sign.css, booking.js</td><td>The /sign page</td></tr>
+      <tr><td>src/croom/control/service.py</td><td>The routes</td></tr>
+      <tr><td>src/croom/calendar/bookings.py</td><td>Booking rules</td></tr>
+      <tr><td>src/croom/settings/checkin.py, apk.py</td><td>Check-in registry, door sign releases</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

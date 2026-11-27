@@ -16,7 +16,7 @@ from croom.calendar.providers.base import CalendarEvent, MeetingPlatform
 from croom.core.config import Config
 
 ROOM = "c_1885abc@resource.calendar.google.com"
-ACCOUNT = "rooms@crystal-meet.iam.gserviceaccount.com"
+ACCOUNT = "rooms@croom.iam.gserviceaccount.com"
 
 
 class FakeProvider:

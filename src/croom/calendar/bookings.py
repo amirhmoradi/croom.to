@@ -39,7 +39,7 @@ TITLE_MAX = 60
 SOURCES = ("door sign", "room page")
 KEEP_ENDED = timedelta(days=1)       # a booking that ended this long ago, with nothing to send, is let go
 INTERACTIVE_WAIT_S = 10.0            # how long a booking at the screen waits for Google before it is kept to send later
-REFUSED = ("The room's calendar does not take bookings from Crystal Meet: share it with the service account "
+REFUSED = ("The room's calendar does not take bookings from Croom: share it with the service account "
            "with Make changes to events. Bookings made here are kept and sent when it does.")
 
 Span = Tuple[datetime, datetime, str]

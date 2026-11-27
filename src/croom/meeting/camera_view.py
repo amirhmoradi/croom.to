@@ -24,7 +24,7 @@ from croom.meeting.providers.base import MeetingState
 
 logger = logging.getLogger(__name__)
 
-BINDING = "crystalMeetCameraFrame"
+BINDING = "croomMeetCameraFrame"
 VIEW = {"width": 640, "height": 360, "interval": 100, "quality": 0.7}
 # What the TV's idle preview asks for (tv.js PREVIEW_SIZE; keep the two the same). Chromium opens the camera once, at the size its first
 # caller asks for, and every later caller shares it: a tap that opens the camera before the preview asks the preview's size, so whoever

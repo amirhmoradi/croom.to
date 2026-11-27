@@ -235,15 +235,15 @@ async def test_a_display_that_was_not_running_is_not_started_by_the_sign_in(tmp_
 async def test_done_closes_the_browser_reads_the_address_and_brings_the_tvs_browser_back(tmp_path):
     rig = Rig(tmp_path)
     rig.google_signs_in = lambda: (write_cookies(rig.profile, ["NID", "SID", "__Secure-1PSID"]),
-                                   write_preferences(rig.profile, [{"email": "conference-a@crystalpm.com", "gaia": "1"}]))
+                                   write_preferences(rig.profile, [{"email": "conference-a@example.com", "gaia": "1"}]))
     await rig.session.begin()
     address = await rig.session.end("done")
-    assert address == "conference-a@crystalpm.com"
+    assert address == "conference-a@example.com"
     assert rig.events == ["display stopped", "browser opened", "browser closed", "display started"]   # closed first, then the TV's back
     assert rig.process.terminated == 1 and rig.process.killed == 0
     assert not rig.session.active
-    assert rig.session.last["outcome"] == "done" and rig.session.last["words"] == "Signed in as conference-a@crystalpm.com"
-    assert google_account(rig.profile) == {"signed_in": True, "address": "conference-a@crystalpm.com"}   # kept
+    assert rig.session.last["outcome"] == "done" and rig.session.last["words"] == "Signed in as conference-a@example.com"
+    assert google_account(rig.profile) == {"signed_in": True, "address": "conference-a@example.com"}   # kept
     assert not (rig.profile / SignInSession.SNAPSHOT).exists()
 
 
@@ -467,8 +467,8 @@ def test_the_address_is_the_first_account_in_the_profiles_preferences(tmp_path):
     assert signed_in_address(tmp_path) is None
     write_preferences(tmp_path, [])
     assert signed_in_address(tmp_path) is None
-    write_preferences(tmp_path, [{"gaia": "1"}, {"email": "conference-a@crystalpm.com"}, {"email": "b@crystalpm.com"}])
-    assert signed_in_address(tmp_path) == "conference-a@crystalpm.com"
+    write_preferences(tmp_path, [{"gaia": "1"}, {"email": "conference-a@example.com"}, {"email": "b@example.com"}])
+    assert signed_in_address(tmp_path) == "conference-a@example.com"
     (tmp_path / "Default" / "Preferences").write_text("{not json")
     assert signed_in_address(tmp_path) is None
     (tmp_path / "Default" / "Preferences").write_text(json.dumps({"account_info": "nope"}))
@@ -558,13 +558,13 @@ async def test_the_pointer_and_the_keys_keep_the_sign_in_open(tmp_path):
 
 async def test_done_through_the_service_answers_the_address_and_the_state_says_signed_in(tmp_path):
     service, rig = meeting_service(tmp_path)
-    rig.google_signs_in = lambda: (write_cookies(rig.profile, ["SID"]), write_preferences(rig.profile, [{"email": "room@crystalpm.com"}]))
+    rig.google_signs_in = lambda: (write_cookies(rig.profile, ["SID"]), write_preferences(rig.profile, [{"email": "room@example.com"}]))
     await service.begin_sign_in()
     assert service.sign_in_state()["active"] is True
-    assert await service.end_sign_in(True) == "room@crystalpm.com"
+    assert await service.end_sign_in(True) == "room@example.com"
     state = service.sign_in_state()
-    assert state["active"] is False and state["signed_in"] is True and state["address"] == "room@crystalpm.com"
-    assert state["last"]["words"] == "Signed in as room@crystalpm.com" and state["profile_dir"] == str(rig.profile)
+    assert state["active"] is False and state["signed_in"] is True and state["address"] == "room@example.com"
+    assert state["last"]["words"] == "Signed in as room@example.com" and state["profile_dir"] == str(rig.profile)
 
 
 async def test_ending_through_the_service_with_no_sign_in_is_refused(tmp_path):

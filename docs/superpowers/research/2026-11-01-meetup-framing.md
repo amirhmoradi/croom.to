@@ -26,7 +26,7 @@ speed controls like a joystick (the MeetUp has no absolute pan or tilt), and pin
 ## 1. What the repo has today
 
 - `src/croom/devices/camera.py` (`RoomCamera`) opens the camera node for **control only**,
-  "next to Chromium's stream". On PiMeet-3 the MeetUp is `/dev/video0` with
+  "next to Chromium's stream". On croom-room-3 the MeetUp is `/dev/video0` with
   `zoom_absolute` 100..500, `pan_speed` -1..1 and `tilt_speed` -1..1. It has no
   `pan_absolute` or `tilt_absolute`. Presets are therefore timed estimates: seconds of
   travel from the end stops, found by homing ("find the stops"). Pan and tilt speeds are
@@ -48,7 +48,7 @@ speed controls like a joystick (the MeetUp has no absolute pan or tilt), and pin
 - `TvDisplay` (`src/croom/meeting/display.py`) runs one persistent Chromium context and
   one page. The page is lent to Meet or Zoom and handed back to `/tv` when idle. The
   context already gets `add_init_script` (the hidden pointer). `zoom_sdk.py` already uses
-  `page.expose_function("crystalMeetEvent", ...)`, so a page-to-Python binding has a
+  `page.expose_function("croomMeetEvent", ...)`, so a page-to-Python binding has a
   precedent.
 - Laptop mode (`DevicesService.release()` and `reclaim()`) closes the camera and ends the
   preview while the ATEN switch gives the MeetUp to a laptop.
@@ -155,7 +155,7 @@ take no privilege. Any open handle may set controls, while another handle stream
 request travels on the USB control endpoint, separate from the video endpoint. So
 `pan_speed`, `tilt_speed` and `zoom_absolute` (and an XU through `UVCIOC_CTRL_QUERY`)
 can be set during a call. `RoomCamera` is built on this, and its acceptance line (a preset
-recall during Meet) depends on it. Ben has used it on PiMeet-3. Source:
+recall during Meet) depends on it. Ben has used it on croom-room-3. Source:
 <https://github.com/raspberrypi/linux/blob/rpi-6.6.y/drivers/media/usb/uvc/uvc_v4l2.c>.
 
 **One Chromium shares one camera.** `content/browser/renderer_host/media/video_capture_manager.cc`,
@@ -283,7 +283,7 @@ checked by T7.
 
 ## 5. Open questions only the real MeetUp can answer
 
-Run these on the TV Pi. `/dev/video0` is the MeetUp on PiMeet-3; check with T2 first.
+Run these on the TV Pi. `/dev/video0` is the MeetUp on croom-room-3; check with T2 first.
 
 - **T1, the XUs the MeetUp exposes:**
   `lsusb -d 046d:` (expect `046d:0866`), then

@@ -9,7 +9,7 @@ from croom.settings.github import API, CACHE_S, CANT_CHECK, FAILURE_CACHE_S, MAX
 
 A = "a" * 40
 B = "b" * 40
-REPO = f"{API}/repos/ben-abeo/croom.to"
+REPO = f"{API}/repos/amirhmoradi/croom.to"
 
 
 def commit(sha, message, date="2026-10-30T14:02:11Z"):

@@ -1,6 +1,6 @@
 """
 Render the App Gallery screenshots for the Zoom Marketplace listing from the real
-Crystal Meet pages, 1200 by 780 each, next to this file:
+Croom pages, 1200 by 780 each, next to this file:
 
   gallery-2-room-page.png   the room page: today's bookings, a Zoom meeting about to start
   gallery-3-in-meeting.png  the room page during a Zoom meeting: Mute, Turn camera off, Leave

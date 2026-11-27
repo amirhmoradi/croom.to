@@ -7,7 +7,7 @@ import { request, withServer } from './http';
 
 function site(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'webapp-'));
-  writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>Crystal Meet</title><div id="root"></div>');
+  writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>Croom</title><div id="root"></div>');
   mkdirSync(path.join(dir, 'assets'));
   writeFileSync(path.join(dir, 'assets', 'app.js'), 'console.log("app")');
   return dir;
@@ -31,7 +31,7 @@ describe('serveWebApp', () => {
       const res = await request(base + '/', { headers: html });
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toContain('text/html');
-      expect(res.text).toContain('Crystal Meet');
+      expect(res.text).toContain('Croom');
     });
   });
 

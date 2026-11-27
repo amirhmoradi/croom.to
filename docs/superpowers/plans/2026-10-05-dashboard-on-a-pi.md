@@ -1,8 +1,8 @@
-# Crystal Meet dashboard on a Raspberry Pi: Implementation Plan
+# Croom dashboard on a Raspberry Pi: Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Package the Crystal Meet dashboard so one command installs it on a fourth Raspberry Pi under Docker Compose, with a first admin, a fixed address, nightly backups, a fourth guide, and the backend changes production needs.
+**Goal:** Package the Croom dashboard so one command installs it on a fourth Raspberry Pi under Docker Compose, with a first admin, a fixed address, nightly backups, a fourth guide, and the backend changes production needs.
 
 **Architecture:** `deploy/dashboard/` holds a compose file (Postgres plus a dashboard image built from the repo), the env example, the backup script and its systemd units; `installer/install-dashboard.sh` installs Docker, clones the fork under `/opt/croom-dashboard`, writes the secrets once, builds and starts the stack and installs the backup timer. The backend gains a production mode: tables created on start, the first admin from the environment, a locked register route, the built web app served from the same origin with a content security policy that works over plain HTTP, and logs on standard output.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; only what a person sees says Crystal Meet. Container project name `croom-dashboard`, install dir `/opt/croom-dashboard`, backups in `/var/backups/croom-dashboard`.
+- Internal names stay `croom`; only what a person sees says Croom. Container project name `croom-dashboard`, install dir `/opt/croom-dashboard`, backups in `/var/backups/croom-dashboard`.
 - No secret ever enters the repo: `deploy/dashboard/.env.example` carries `REPLACE_WITH_...` placeholders only; the real `.env` is written on the Pi with mode 600 and is gitignored.
 - The dashboard serves the API, the WebSocket and the web app on one port, 3001; port 80 is published as a second mapping to the same port. Plain HTTP, no TLS.
 - 64-bit only (`aarch64` or `x86_64`), Debian-family with apt; refuse below 2 GB of memory, warn below 4 GB.
@@ -101,26 +101,26 @@ describe('ensureAdmin', () => {
 
   it('creates the admin from the environment when no such user exists', async () => {
     const users = fakeUsers();
-    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@crystalpm.com', ADMIN_PASSWORD: 'first-secret' }, quiet);
+    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@example.com', ADMIN_PASSWORD: 'first-secret' }, quiet);
     expect(outcome).toBe('created');
     expect(users.created).toHaveLength(1);
     const [admin] = users.created;
-    expect(admin).toMatchObject({ email: 'ben@crystalpm.com', name: 'Administrator', role: 'admin' });
+    expect(admin).toMatchObject({ email: 'ben@example.com', name: 'Administrator', role: 'admin' });
     expect(await bcrypt.compare('first-secret', admin.passwordHash)).toBe(true);
-    expect(quiet.info).toHaveBeenCalledWith('Created admin user ben@crystalpm.com');
+    expect(quiet.info).toHaveBeenCalledWith('Created admin user ben@example.com');
   });
 
   it('leaves an existing user alone so a changed password survives restarts', async () => {
-    const users = fakeUsers(['ben@crystalpm.com']);
-    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@crystalpm.com', ADMIN_PASSWORD: 'anything' }, quiet);
+    const users = fakeUsers(['ben@example.com']);
+    const outcome = await ensureAdmin(users, { ADMIN_EMAIL: 'ben@example.com', ADMIN_PASSWORD: 'anything' }, quiet);
     expect(outcome).toBe('exists');
     expect(users.created).toHaveLength(0);
   });
 
   it('trims the email', async () => {
     const users = fakeUsers();
-    await ensureAdmin(users, { ADMIN_EMAIL: '  ben@crystalpm.com \n', ADMIN_PASSWORD: 'first-secret' }, quiet);
-    expect(users.created[0].email).toBe('ben@crystalpm.com');
+    await ensureAdmin(users, { ADMIN_EMAIL: '  ben@example.com \n', ADMIN_PASSWORD: 'first-secret' }, quiet);
+    expect(users.created[0].email).toBe('ben@example.com');
   });
 
   it('warns when nothing is configured and nobody could sign in', async () => {
@@ -130,7 +130,7 @@ describe('ensureAdmin', () => {
   });
 
   it('stays quiet when nothing is configured but users exist', async () => {
-    const outcome = await ensureAdmin(fakeUsers(['someone@crystalpm.com']), { ADMIN_EMAIL: 'x@y', ADMIN_PASSWORD: '' }, quiet);
+    const outcome = await ensureAdmin(fakeUsers(['someone@example.com']), { ADMIN_EMAIL: 'x@y', ADMIN_PASSWORD: '' }, quiet);
     expect(outcome).toBe('skipped');
     expect(quiet.warn).not.toHaveBeenCalled();
   });
@@ -338,7 +338,7 @@ function app() {
   return a;
 }
 
-const body = JSON.stringify({ email: 'new@crystalpm.com', password: 'pw', name: 'New', role: 'admin' });
+const body = JSON.stringify({ email: 'new@example.com', password: 'pw', name: 'New', role: 'admin' });
 
 describe('POST /api/auth/register', () => {
   it('refuses without a token', async () => {
@@ -349,7 +349,7 @@ describe('POST /api/auth/register', () => {
   });
 
   it('refuses a signed-in viewer', async () => {
-    const token = generateToken({ id: 'u1', email: 'viewer@crystalpm.com', role: 'viewer' });
+    const token = generateToken({ id: 'u1', email: 'viewer@example.com', role: 'viewer' });
     await withServer(app(), async (base) => {
       const res = await request(`${base}/api/auth/register`, {
         method: 'POST',
@@ -423,7 +423,7 @@ import { request, withServer } from './http';
 
 function site(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'webapp-'));
-  writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>Crystal Meet</title><div id="root"></div>');
+  writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>Croom</title><div id="root"></div>');
   mkdirSync(path.join(dir, 'assets'));
   writeFileSync(path.join(dir, 'assets', 'app.js'), 'console.log("app")');
   return dir;
@@ -447,7 +447,7 @@ describe('serveWebApp', () => {
       const res = await request(base + '/', { headers: html });
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toContain('text/html');
-      expect(res.text).toContain('Crystal Meet');
+      expect(res.text).toContain('Croom');
     });
   });
 
@@ -816,7 +816,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b = p.chromium.launch(); page = b.new_page()
     page.goto("http://localhost:3000/login"); page.fill("input[type=email]", "admin@croom.local")
-    page.fill("input[type=password]", open("/home/cpm_ssh/.config/croom/dashboard-admin-password.txt").read().strip())
+    page.fill("input[type=password]", open("/home/dev/.config/croom/dashboard-admin-password.txt").read().strip())
     page.click("button[type=submit]"); page.wait_for_url("**/")
     page.goto("http://localhost:3000/settings"); page.wait_for_selector("form[aria-label='Change password']")
     page.fill("input[autocomplete=current-password]", "wrong"); page.fill("input[autocomplete=new-password] >> nth=0", "longenough1"); page.fill("input[autocomplete=new-password] >> nth=1", "longenough1")
@@ -962,7 +962,7 @@ Expected: FAIL, missing `deploy/dashboard/docker-compose.yml`.
 Create `deploy/dashboard/docker-compose.yml`:
 
 ```yaml
-# Crystal Meet dashboard: Postgres plus the dashboard image built from this repo.
+# Croom dashboard: Postgres plus the dashboard image built from this repo.
 # Secrets come from .env next to this file (written by installer/install-dashboard.sh).
 name: croom-dashboard
 
@@ -1024,7 +1024,7 @@ Create `deploy/dashboard/Dockerfile`:
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-# Crystal Meet dashboard image: the web app and the backend, built from the repo root.
+# Croom dashboard image: the web app and the backend, built from the repo root.
 
 FROM node:20-bookworm-slim AS frontend-build
 WORKDIR /src/frontend
@@ -1072,7 +1072,7 @@ src/croom-dashboard/frontend/dist
 Create `deploy/dashboard/.env.example`:
 
 ```
-# Crystal Meet dashboard settings. installer/install-dashboard.sh writes the real
+# Croom dashboard settings. installer/install-dashboard.sh writes the real
 # .env next to docker-compose.yml with generated secrets; never commit that file.
 DB_NAME=croom
 DB_USER=croom
@@ -1091,7 +1091,7 @@ LOG_LEVEL=info
 Create `deploy/dashboard/README.md`:
 
 ```markdown
-# Crystal Meet dashboard under Docker Compose
+# Croom dashboard under Docker Compose
 
 What runs on the dashboard host (a fourth Raspberry Pi, or any 64-bit Docker
 host): `docker-compose.yml` starts Postgres 16 and the dashboard image built
@@ -1101,7 +1101,7 @@ people can open it without a port number.
 
 `installer/install-dashboard.sh` does the install and every later update:
 
-    sudo bash installer/install-dashboard.sh --admin-email you@crystalpm.com
+    sudo bash installer/install-dashboard.sh --admin-email you@example.com
 
 It writes `.env` next to the compose file on the first run (mode 600; the keys
 are listed in `.env.example`), never changes it afterwards, builds and starts
@@ -1127,7 +1127,7 @@ onto a running stack (it drops and recreates the tables):
 Forgotten admin password: delete the user, and the next start recreates it from
 `.env`:
 
-    docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@crystalpm.com';"
+    docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@example.com';"
     docker compose restart dashboard
 
 There are no database migrations: the backend creates missing tables at start
@@ -1149,7 +1149,7 @@ Expected: the three stages complete and the image exists (`docker image ls croom
 
 ```bash
 git add deploy/dashboard/docker-compose.yml deploy/dashboard/Dockerfile deploy/dashboard/.env.example deploy/dashboard/README.md .dockerignore tests/unit/deploy/test_dashboard_compose.py
-git commit -m "feat(deploy): Docker Compose packaging for the Crystal Meet dashboard"
+git commit -m "feat(deploy): Docker Compose packaging for the Croom dashboard"
 ```
 
 ---
@@ -1255,7 +1255,7 @@ Create `deploy/dashboard/backup.sh`:
 ```bash
 #!/bin/bash
 #
-# Nightly dump of the Crystal Meet dashboard database.
+# Nightly dump of the Croom dashboard database.
 # Usage: backup.sh DEPLOY_DIR BACKUP_DIR [KEEP_DAYS]
 #   DEPLOY_DIR holds docker-compose.yml and .env; BACKUP_DIR receives
 #   croom-dashboard-YYYY-MM-DD.sql.gz (mode 600); older files are deleted.
@@ -1291,7 +1291,7 @@ Create `deploy/dashboard/croom-dashboard-backup.service`:
 
 ```ini
 [Unit]
-Description=Nightly backup of the Crystal Meet dashboard database
+Description=Nightly backup of the Croom dashboard database
 After=docker.service
 Requires=docker.service
 
@@ -1304,7 +1304,7 @@ Create `deploy/dashboard/croom-dashboard-backup.timer`:
 
 ```ini
 [Unit]
-Description=Nightly backup of the Crystal Meet dashboard database
+Description=Nightly backup of the Croom dashboard database
 
 [Timer]
 OnCalendar=*-*-* 02:30:00
@@ -1396,7 +1396,7 @@ def test_first_install_without_admin_email_is_refused(tmp_path):
 
 
 def test_write_env_generates_distinct_hex_secrets_with_mode_600(tmp_path):
-    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=ben@crystalpm.com; ADDRESS=10.0.0.50; write_env")
+    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=ben@example.com; ADDRESS=10.0.0.50; write_env")
     assert result.returncode == 0, result.stderr
     env_file = tmp_path / "deploy" / "dashboard" / ".env"
     assert oct(env_file.stat().st_mode & 0o777) == "0o600"
@@ -1406,7 +1406,7 @@ def test_write_env_generates_distinct_hex_secrets_with_mode_600(tmp_path):
     assert re.fullmatch(r"[0-9a-f]{64}", values["JWT_SECRET"])
     assert re.fullmatch(r"[0-9a-f]{16}", values["ADMIN_PASSWORD"])
     assert len({values["DB_PASSWORD"], values["JWT_SECRET"], values["ADMIN_PASSWORD"]}) == 3
-    assert values["ADMIN_EMAIL"] == "ben@crystalpm.com"
+    assert values["ADMIN_EMAIL"] == "ben@example.com"
     assert values["BASE_URL"] == "http://10.0.0.50:3001" and values["WS_URL"] == "ws://10.0.0.50:3001"
     assert values["LOG_LEVEL"] == "info"
 
@@ -1414,10 +1414,10 @@ def test_write_env_generates_distinct_hex_secrets_with_mode_600(tmp_path):
 def test_second_run_keeps_the_env_file(tmp_path):
     env_file = tmp_path / "deploy" / "dashboard" / ".env"
     env_file.parent.mkdir(parents=True)
-    env_file.write_text("DB_PASSWORD=keep-me\nADMIN_EMAIL=old@crystalpm.com\n")
-    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=new@crystalpm.com; write_env")
+    env_file.write_text("DB_PASSWORD=keep-me\nADMIN_EMAIL=old@example.com\n")
+    result = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; ADMIN_EMAIL=new@example.com; write_env")
     assert result.returncode == 0, result.stderr
-    assert env_file.read_text() == "DB_PASSWORD=keep-me\nADMIN_EMAIL=old@crystalpm.com\n"
+    assert env_file.read_text() == "DB_PASSWORD=keep-me\nADMIN_EMAIL=old@example.com\n"
     assert "Keeping" in result.stdout and "ignored" in result.stdout
 
 
@@ -1455,15 +1455,15 @@ def test_backup_units_are_written_with_the_real_paths(tmp_path):
 def test_completion_shows_the_password_only_on_the_first_run(tmp_path):
     env_file = tmp_path / "deploy" / "dashboard" / ".env"
     env_file.parent.mkdir(parents=True)
-    env_file.write_text("ADMIN_EMAIL=ben@crystalpm.com\nADMIN_PASSWORD=abc123\nBASE_URL=http://10.0.0.50:3001\n")
+    env_file.write_text("ADMIN_EMAIL=ben@example.com\nADMIN_PASSWORD=abc123\nBASE_URL=http://10.0.0.50:3001\n")
     first = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; FIRST_RUN=yes; print_completion")
     assert first.returncode == 0, first.stderr
     assert "http://10.0.0.50:3001" in first.stdout and "http://10.0.0.50" in first.stdout
-    assert "ben@crystalpm.com" in first.stdout and "abc123" in first.stdout
+    assert "ben@example.com" in first.stdout and "abc123" in first.stdout
     assert "install-dashboard.sh" in first.stdout and "/var/backups/croom-dashboard" in first.stdout
     assert "Fixed IP" in first.stdout and "Provisioning" in first.stdout
     later = run_bash(f"source {SCRIPT}; INSTALL_DIR={tmp_path}; print_completion")
-    assert "abc123" not in later.stdout and "ben@crystalpm.com" in later.stdout
+    assert "abc123" not in later.stdout and "ben@example.com" in later.stdout
 
 
 def test_main_runs_the_steps_in_order():
@@ -1476,7 +1476,7 @@ def test_main_runs_the_steps_in_order():
 def test_docker_comes_from_dockers_repository_and_the_fork_is_the_default_source():
     text = SCRIPT.read_text()
     assert "download.docker.com/linux/" in text and "docker-compose-plugin" in text
-    assert 'CROOM_REPO="${CROOM_REPO:-https://github.com/ben-abeo/croom.to.git}"' in text
+    assert 'CROOM_REPO="${CROOM_REPO:-https://github.com/amirhmoradi/croom.to.git}"' in text
     assert "git pull --quiet --ff-only" in text
     assert "/health" in text and "--build" in text
 ```
@@ -1493,7 +1493,7 @@ Create `installer/install-dashboard.sh`:
 ```bash
 #!/bin/bash
 #
-# Crystal Meet dashboard installer
+# Croom dashboard installer
 #
 # Runs the dashboard on a Raspberry Pi (or any 64-bit Debian-family machine)
 # under Docker Compose. Run it once to install and again to update:
@@ -1508,7 +1508,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-CROOM_REPO="${CROOM_REPO:-https://github.com/ben-abeo/croom.to.git}"
+CROOM_REPO="${CROOM_REPO:-https://github.com/amirhmoradi/croom.to.git}"
 CROOM_BRANCH="${CROOM_BRANCH:-main}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/croom-dashboard}"
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/croom-dashboard}"
@@ -1617,7 +1617,7 @@ write_env() {
     (
         umask 077
         cat > "$file" <<ENVEOF
-# Crystal Meet dashboard settings, written by install-dashboard.sh. Keep private.
+# Croom dashboard settings, written by install-dashboard.sh. Keep private.
 DB_NAME=croom
 DB_USER=croom
 DB_PASSWORD=$(random_hex 16)
@@ -1669,12 +1669,12 @@ enable_backup_timer() {
 print_completion() {
     local file host admin_email admin_password address
     file="$(env_file)"
-    host="$(hostname 2>/dev/null || echo crystal-meet)"
+    host="$(hostname 2>/dev/null || echo croom)"
     admin_email="$(grep '^ADMIN_EMAIL=' "$file" | cut -d= -f2-)"
     admin_password="$(grep '^ADMIN_PASSWORD=' "$file" | cut -d= -f2-)"
     address="$(grep '^BASE_URL=' "$file" | sed -e 's|^BASE_URL=http://||' -e 's|:3001$||')"
     echo ""
-    echo -e "${GREEN}The Crystal Meet dashboard is running.${NC}"
+    echo -e "${GREEN}The Croom dashboard is running.${NC}"
     echo ""
     echo "Open it:     http://$address  or  http://$address:3001  or  http://$host.local"
     echo "Rooms use:   http://$address:3001   (dashboard.url in each room config)"
@@ -1697,7 +1697,7 @@ print_completion() {
 main() {
     echo ""
     echo -e "${BLUE}========================================${NC}"
-    echo -e "${BLUE}  Crystal Meet dashboard installer${NC}"
+    echo -e "${BLUE}  Croom dashboard installer${NC}"
     echo -e "${BLUE}========================================${NC}"
     echo ""
 
@@ -1739,7 +1739,7 @@ run_installer() {
                 echo "  --help               Show this help"
                 echo ""
                 echo "Environment:"
-                echo "  CROOM_REPO    git source to install (default: this fork on GitHub)"
+                echo "  CROOM_REPO    git source to install (default: the Croom repository on GitHub)"
                 echo "  CROOM_BRANCH  branch to install (default: main)"
                 echo "  INSTALL_DIR   where the clone lives (default: /opt/croom-dashboard)"
                 echo "  BACKUP_DIR    where nightly dumps go (default: /var/backups/croom-dashboard)"
@@ -1775,10 +1775,10 @@ git commit -m "feat(installer): one-command Docker install and update for the da
 ### Task 8: The dashboard guide
 
 **Files:**
-- Create: `docs/guides/crystal-meet-dashboard/index.html`
-- Create: `docs/guides/crystal-meet-dashboard/build.py`
-- Copy: `docs/guides/crystal-meet-dashboard/crystalpm-logo-white.svg`, `docs/guides/crystal-meet-dashboard/fonts/` from the Zoom guide folder
-- Create: `docs/guides/crystal-meet-dashboard.pdf` (rendered)
+- Create: `docs/guides/croom-dashboard/index.html`
+- Create: `docs/guides/croom-dashboard/build.py`
+- Copy: `docs/guides/croom-dashboard/croom-logo-white.svg`, `docs/guides/croom-dashboard/fonts/` from the Zoom guide folder
+- Create: `docs/guides/croom-dashboard.pdf` (rendered)
 - Test: `tests/unit/docs/test_dashboard_guide.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -1800,7 +1800,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-dashboard"
+GUIDE = GUIDES / "croom-dashboard"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -1819,14 +1819,14 @@ def test_dashboard_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
 def test_dashboard_guide_quotes_the_real_commands_and_names():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
-    for needle in ("Raspberry Pi OS Lite (64-bit)", "crystal-meet", "Fixed IP", "hostname -I",
+    for needle in ("Raspberry Pi OS Lite (64-bit)", "croom", "Fixed IP", "hostname -I",
                    "install-dashboard.sh --admin-email", "/opt/croom-dashboard", "Settings",
                    "Provisioning", "dashboard.url", ":3001", "/var/backups/croom-dashboard",
                    "docker compose logs", "psql", "gunzip -c", "systemctl restart croom"):
@@ -1845,18 +1845,18 @@ Expected: FAIL, the guide folder does not exist.
 - [ ] **Step 3: Create the folder, assets and build script**
 
 ```bash
-mkdir -p docs/guides/crystal-meet-dashboard
-cp docs/guides/crystal-meet-zoom/crystalpm-logo-white.svg docs/guides/crystal-meet-dashboard/
-cp -r docs/guides/crystal-meet-zoom/fonts docs/guides/crystal-meet-dashboard/
+mkdir -p docs/guides/croom-dashboard
+cp docs/guides/croom-zoom/croom-logo-white.svg docs/guides/croom-dashboard/
+cp -r docs/guides/croom-zoom/fonts docs/guides/croom-dashboard/
 ```
 
-Create `docs/guides/crystal-meet-dashboard/build.py`:
+Create `docs/guides/croom-dashboard/build.py`:
 
 ```python
 """
 Render the dashboard guide to PDF.
 
-Usage: python build.py [output.pdf]   (default: ../crystal-meet-dashboard.pdf)
+Usage: python build.py [output.pdf]   (default: ../croom-dashboard.pdf)
 """
 
 import sys
@@ -1867,29 +1867,29 @@ sys.path.insert(0, str(HERE.parent))
 from render_guide import render  # noqa: E402
 
 if __name__ == "__main__":
-    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "crystal-meet-dashboard.pdf",
-           "How-to guide · Set up the Crystal Meet dashboard")
+    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "croom-dashboard.pdf",
+           "How-to guide · Set up the Croom dashboard")
 ```
 
 - [ ] **Step 4: Write the guide**
 
-Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<head>` and stylesheet copied verbatim (lines 1-60 of `docs/guides/crystal-meet-zoom/index.html`, with the `<title>` changed to `Set up the Crystal Meet dashboard` and `.glance { grid-template-columns: repeat(6, 1fr) }` kept), then this body:
+Create `docs/guides/croom-dashboard/index.html` with the Zoom guide's `<head>` and stylesheet copied verbatim (lines 1-60 of `docs/guides/croom-zoom/index.html`, with the `<title>` changed to `Set up the Croom dashboard` and `.glance { grid-template-columns: repeat(6, 1fr) }` kept), then this body:
 
 ```html
 <body>
 
 <section class="banner">
-  <img src="crystalpm-logo-white.svg" alt="Crystal PM">
-  <p class="kicker top">Crystal PM</p>
+  <img src="croom-logo-white.svg" alt="Croom">
+  <p class="kicker top">Croom</p>
   <p class="kicker">How-to guide</p>
-  <h1>Set up the Crystal Meet dashboard</h1>
+  <h1>Set up the Croom dashboard</h1>
   <p>One small always-on Raspberry Pi on the office network runs the dashboard that every room reports to. One command installs it; the same command updates it.</p>
 </section>
 
 <p class="intro">Do this once, before the first room. Plan about 30 minutes, most of it waiting for the Pi to download and build. The dashboard is where you create a token for each room, see which rooms are online, and watch their meetings. Rooms keep joining calls even when the dashboard is off; they only show Offline until it is back.</p>
 
 <div class="glance">
-  <div class="card"><p class="kicker">Step 1</p><h3>Prepare the Pi</h3><p>Pi OS Lite 64-bit, hostname crystal-meet, wired.</p></div>
+  <div class="card"><p class="kicker">Step 1</p><h3>Prepare the Pi</h3><p>Pi OS Lite 64-bit, hostname croom, wired.</p></div>
   <div class="card"><p class="kicker">Step 2</p><h3>Fix its address</h3><p>A DHCP reservation so the address never changes.</p></div>
   <div class="card"><p class="kicker">Step 3</p><h3>Install</h3><p>One command: Docker, the dashboard, backups.</p></div>
   <div class="card"><p class="kicker">Step 4</p><h3>Sign in</h3><p>The printed password, then a new one.</p></div>
@@ -1908,9 +1908,9 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
 <div class="step"><span class="badge">1</span><h2>Prepare the Pi</h2></div>
 <ul>
   <li><strong>Flash the card.</strong> In <span class="ui">Raspberry Pi Imager</span> choose your Pi model, then <span class="ui">Raspberry Pi OS (other) › Raspberry Pi OS Lite (64-bit)</span>, and the card or SSD. Lite has no desktop; the dashboard needs none.</li>
-  <li><strong>Pre-fill the settings.</strong> When Imager offers customisation, set the hostname to <span class="chip">crystal-meet</span>, a username (for example <span class="chip">pi</span>) with a password you keep, your time zone, and turn on SSH with password authentication. Skip Wi-Fi: use the cable. Write the card.</li>
+  <li><strong>Pre-fill the settings.</strong> When Imager offers customisation, set the hostname to <span class="chip">croom</span>, a username (for example <span class="chip">pi</span>) with a password you keep, your time zone, and turn on SSH with password authentication. Skip Wi-Fi: use the cable. Write the card.</li>
   <li><strong>Boot it.</strong> Put the card in, connect Ethernet and power, wait two minutes.</li>
-  <li><strong>Sign in from your computer.</strong> Open a terminal and type <span class="chip">ssh pi@crystal-meet.local</span> (your username instead of pi). If the name does not resolve, find the Pi's address in your router's client list and use that.</li>
+  <li><strong>Sign in from your computer.</strong> Open a terminal and type <span class="chip">ssh pi@croom.local</span> (your username instead of pi). If the name does not resolve, find the Pi's address in your router's client list and use that.</li>
 </ul>
 <p class="see">You should now see a shell prompt on the Pi.</p>
 </section>
@@ -1919,7 +1919,7 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
 <div class="step"><span class="badge">2</span><h2>Give it a fixed address</h2></div>
 <ul>
   <li><strong>Find the address.</strong> On the Pi type <span class="chip">hostname -I</span>; the first number, for example <span class="chip">10.0.0.50</span>, is its address.</li>
-  <li><strong>Reserve it.</strong> In the UniFi Network app open <span class="ui">Client Devices</span>, pick <span class="chip">crystal-meet</span>, open its settings and turn on <span class="ui">Fixed IP Address</span> with that address. Any other router has the same thing under DHCP reservations.</li>
+  <li><strong>Reserve it.</strong> In the UniFi Network app open <span class="ui">Client Devices</span>, pick <span class="chip">croom</span>, open its settings and turn on <span class="ui">Fixed IP Address</span> with that address. Any other router has the same thing under DHCP reservations.</li>
   <li><strong>Write it down.</strong> This address goes into every room's config in step 5.</li>
 </ul>
 <p class="see">You should now see the Pi listed in the router with a fixed address.</p>
@@ -1928,11 +1928,11 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
 <section class="block">
 <div class="step"><span class="badge">3</span><h2>Install the dashboard</h2></div>
 <ul>
-  <li><strong>Get the code.</strong> On the Pi type <span class="chip">sudo apt install -y git</span>, then <span class="chip wrap">git clone https://github.com/ben-abeo/croom.to.git &amp;&amp; cd croom.to</span>.</li>
-  <li><strong>Run the installer</strong> with the email address of the first admin, which is you: <span class="chip wrap">sudo bash installer/install-dashboard.sh --admin-email you@crystalpm.com</span>. It installs Docker, copies the code to <span class="chip">/opt/croom-dashboard</span>, writes the secrets to a private file, builds the dashboard image, starts it, and sets up nightly backups. The build takes about ten minutes on a Pi; the screen stays busy.</li>
+  <li><strong>Get the code.</strong> On the Pi type <span class="chip">sudo apt install -y git</span>, then <span class="chip wrap">git clone https://github.com/amirhmoradi/croom.to.git &amp;&amp; cd croom.to</span>.</li>
+  <li><strong>Run the installer</strong> with the email address of the first admin, which is you: <span class="chip wrap">sudo bash installer/install-dashboard.sh --admin-email you@example.com</span>. It installs Docker, copies the code to <span class="chip">/opt/croom-dashboard</span>, writes the secrets to a private file, builds the dashboard image, starts it, and sets up nightly backups. The build takes about ten minutes on a Pi; the screen stays busy.</li>
   <li><strong>Read the last lines.</strong> They show the dashboard's address, the admin email, and a password shown this once. Copy the password into your password manager now.</li>
 </ul>
-<p class="see">You should now see "The Crystal Meet dashboard is running" and the address lines.</p>
+<p class="see">You should now see "The Croom dashboard is running" and the address lines.</p>
 <div class="callout">
   <p class="kicker">Good to know</p>
   <p>The secrets live only in <span class="chip">/opt/croom-dashboard/deploy/dashboard/.env</span> on the Pi, readable by root. The installer never rewrites that file, so running it again later is safe: it only updates the code and rebuilds.</p>
@@ -1942,7 +1942,7 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
 <section class="block">
 <div class="step"><span class="badge">4</span><h2>Sign in and change the password</h2></div>
 <ul>
-  <li><strong>Open the dashboard</strong> from any computer on the office network at <span class="chip">http://crystal-meet.local</span> or <span class="chip">http://10.0.0.50</span> (your address). Sign in with the admin email and the printed password.</li>
+  <li><strong>Open the dashboard</strong> from any computer on the office network at <span class="chip">http://croom.local</span> or <span class="chip">http://10.0.0.50</span> (your address). Sign in with the admin email and the printed password.</li>
   <li><strong>Change the password.</strong> Open <span class="ui">Settings</span>, fill in <span class="ui">Change password</span> with the printed password and a new one of at least 8 characters, press <span class="ui">Change password</span>.</li>
 </ul>
 <p class="see">You should now see the Devices page, empty for now, and "Password changed" on Settings.</p>
@@ -1961,7 +1961,7 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
 <section class="block">
 <div class="step"><span class="badge">6</span><h2>Keep it running</h2></div>
 <ul>
-  <li><strong>Backups happen by themselves</strong> every night at 02:30 into <span class="chip">/var/backups/croom-dashboard</span>, 14 days kept. Copy one off the Pi now and then: from your computer, <span class="chip wrap">scp pi@crystal-meet.local:/var/backups/croom-dashboard/croom-dashboard-2026-10-05.sql.gz .</span> (the Pi's user may need sudo rights to read it; <span class="chip">sudo chmod 644</span> the file first if so).</li>
+  <li><strong>Backups happen by themselves</strong> every night at 02:30 into <span class="chip">/var/backups/croom-dashboard</span>, 14 days kept. Copy one off the Pi now and then: from your computer, <span class="chip wrap">scp pi@croom.local:/var/backups/croom-dashboard/croom-dashboard-2026-10-05.sql.gz .</span> (the Pi's user may need sudo rights to read it; <span class="chip">sudo chmod 644</span> the file first if so).</li>
   <li><strong>Restore one</strong> onto a running dashboard, for example after swapping the card and reinstalling: on the Pi, <span class="chip">cd /opt/croom-dashboard/deploy/dashboard</span>, then <span class="chip">docker compose stop dashboard</span>, then <span class="chip wrap">gunzip -c /var/backups/croom-dashboard/croom-dashboard-2026-10-05.sql.gz | sudo docker compose exec -T db psql -U croom -d croom</span>, then <span class="chip">docker compose start dashboard</span>.</li>
   <li><strong>Update</strong> whenever the code changes: <span class="chip wrap">sudo bash /opt/croom-dashboard/installer/install-dashboard.sh</span>. It pulls, rebuilds and restarts; devices, users and tokens stay.</li>
   <li><strong>Logs.</strong> <span class="chip">cd /opt/croom-dashboard/deploy/dashboard</span> then <span class="chip">docker compose logs -f dashboard</span>. <span class="chip">docker compose ps</span> shows both parts as Up (healthy).</li>
@@ -1979,8 +1979,8 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
   <div class="card"><h3>The build fails or the Pi freezes</h3><p>Not enough memory: the installer refuses below 2 GB and warns below 4 GB. Use a 4 GB Pi, or add swap with <span class="chip">sudo dphys-swapfile swapoff</span>, set <span class="chip">CONF_SWAPSIZE=2048</span> in <span class="chip">/etc/dphys-swapfile</span>, <span class="chip">sudo dphys-swapfile setup &amp;&amp; sudo dphys-swapfile swapon</span>, and run the installer again.</p></div>
   <div class="card"><h3>The page is blank or does not load</h3><p>On the Pi, <span class="chip">cd /opt/croom-dashboard/deploy/dashboard</span> then <span class="chip">docker compose ps</span> and <span class="chip">docker compose logs dashboard</span>. "Database initialization failed" means Postgres is still starting; wait a minute. Anything else: run the installer again.</p></div>
   <div class="card"><h3>Rooms show Offline</h3><p>From a room's Pi type <span class="chip">curl http://10.0.0.50:3001/health</span> (your address). No answer means the address in that room's config is wrong or the dashboard Pi is off. An answer with the room still offline means the room's token was already used: make a new one on Provisioning.</p></div>
-  <div class="card"><h3>Forgotten admin password</h3><p>Delete the admin and let the next start recreate it from the private file: <span class="chip wrap">docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@crystalpm.com';"</span> then <span class="chip">docker compose restart dashboard</span>; the first password is on the <span class="chip">ADMIN_PASSWORD</span> line of <span class="chip">/opt/croom-dashboard/deploy/dashboard/.env</span> (<span class="chip">sudo cat</span>).</p></div>
-  <div class="card"><h3>crystal-meet.local does not resolve</h3><p>Some networks and tablets do not resolve <span class="chip">.local</span> names. Use the fixed address instead; that is also why the room configs use the address, not the name.</p></div>
+  <div class="card"><h3>Forgotten admin password</h3><p>Delete the admin and let the next start recreate it from the private file: <span class="chip wrap">docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@example.com';"</span> then <span class="chip">docker compose restart dashboard</span>; the first password is on the <span class="chip">ADMIN_PASSWORD</span> line of <span class="chip">/opt/croom-dashboard/deploy/dashboard/.env</span> (<span class="chip">sudo cat</span>).</p></div>
+  <div class="card"><h3>croom.local does not resolve</h3><p>Some networks and tablets do not resolve <span class="chip">.local</span> names. Use the fixed address instead; that is also why the room configs use the address, not the name.</p></div>
 </div>
 </section>
 <div class="callout">
@@ -1994,8 +1994,8 @@ Create `docs/guides/crystal-meet-dashboard/index.html` with the Zoom guide's `<h
 
 - [ ] **Step 5: Build the PDF and look at it**
 
-Run: `.venv/bin/python docs/guides/crystal-meet-dashboard/build.py`
-Expected: `wrote .../docs/guides/crystal-meet-dashboard.pdf`. Render page 1 and the last page to PNG with `pymupdf` as in earlier guides and check the six cards fit on one row and no card text overflows.
+Run: `.venv/bin/python docs/guides/croom-dashboard/build.py`
+Expected: `wrote .../docs/guides/croom-dashboard.pdf`. Render page 1 and the last page to PNG with `pymupdf` as in earlier guides and check the six cards fit on one row and no card text overflows.
 
 - [ ] **Step 6: Run the test to verify it passes**
 
@@ -2005,7 +2005,7 @@ Expected: PASS, 4 tests.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add docs/guides/crystal-meet-dashboard docs/guides/crystal-meet-dashboard.pdf tests/unit/docs/test_dashboard_guide.py
+git add docs/guides/croom-dashboard docs/guides/croom-dashboard.pdf tests/unit/docs/test_dashboard_guide.py
 git commit -m "docs: dashboard guide for the fourth Raspberry Pi"
 ```
 
@@ -2016,7 +2016,7 @@ git commit -m "docs: dashboard guide for the fourth Raspberry Pi"
 **Files:**
 - Modify: `README.md` (pieces table, guides list, dashboard section, notes table, limitations)
 - Modify: `deploy/rooms/README.md:10-12`
-- Modify: `docs/guides/crystal-meet-room-setup/index.html:81,99,148` and rebuild `docs/guides/crystal-meet-room-setup.pdf`
+- Modify: `docs/guides/croom-room-setup/index.html:81,99,148` and rebuild `docs/guides/croom-room-setup.pdf`
 - Modify: `.gitignore`
 - Modify: `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
 
@@ -2026,7 +2026,7 @@ In `tests/unit/docs/test_readme.py` replace `"Follow the three guides",` with th
 
 ```python
         "Follow the four guides",
-        "docs/guides/crystal-meet-dashboard.pdf",
+        "docs/guides/croom-dashboard.pdf",
         "install-dashboard.sh --admin-email",
         "deploy/dashboard/",
 ```
@@ -2036,7 +2036,7 @@ In `tests/unit/docs/test_room_setup_guide.py` add:
 ```python
 def test_guide_sends_the_reader_to_the_dashboard_guide_for_the_address():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
-    assert "Set up the Crystal Meet dashboard" in html
+    assert "Set up the Croom dashboard" in html
     assert "mirrored networking" not in html and "port 3000" not in html
 ```
 
@@ -2059,15 +2059,15 @@ sub("| Dashboard, `src/croom-dashboard` | One server; this fork runs it on a Win
 
 sub("""Follow the three guides in this order:
 
-1. [Set up a Crystal Meet room](docs/guides/crystal-meet-room-setup.pdf): prepare""",
+1. [Set up a Croom room](docs/guides/croom-room-setup.pdf): prepare""",
     """Follow the four guides in this order:
 
-1. [Set up the Crystal Meet dashboard](docs/guides/crystal-meet-dashboard.pdf): a
+1. [Set up the Croom dashboard](docs/guides/croom-dashboard.pdf): a
    fourth Raspberry Pi on the office network runs the dashboard under Docker;
    one install command, a fixed address, nightly backups.
-2. [Set up a Crystal Meet room](docs/guides/crystal-meet-room-setup.pdf): prepare""")
-sub("2. [Connect Crystal Meet rooms to Google Calendar]", "3. [Connect Crystal Meet rooms to Google Calendar]")
-sub("3. [Connect Crystal Meet rooms to Zoom]", "4. [Connect Crystal Meet rooms to Zoom]")
+2. [Set up a Croom room](docs/guides/croom-room-setup.pdf): prepare""")
+sub("2. [Connect Croom rooms to Google Calendar]", "3. [Connect Croom rooms to Google Calendar]")
+sub("3. [Connect Croom rooms to Zoom]", "4. [Connect Croom rooms to Zoom]")
 
 sub("""## Run the dashboard
 
@@ -2080,7 +2080,7 @@ host, from `deploy/dashboard/`: Postgres and the dashboard image built from
 this repo, under Docker Compose. One command installs it and later updates it:
 
 ```bash
-sudo bash installer/install-dashboard.sh --admin-email you@crystalpm.com
+sudo bash installer/install-dashboard.sh --admin-email you@example.com
 ```
 
 It installs Docker, clones this fork into `/opt/croom-dashboard`, writes the
@@ -2118,21 +2118,21 @@ In `deploy/rooms/README.md` replace the `dashboard.url` bullet with:
 ```markdown
 - `dashboard.url`: the dashboard's address on port 3001, which is the dashboard
   Pi's reserved address, for example `http://10.0.0.50:3001`. The guide "Set up
-  the Crystal Meet dashboard" installs it and reserves the address.
+  the Croom dashboard" installs it and reserves the address.
 ```
 
-In `docs/guides/crystal-meet-room-setup/index.html`:
+In `docs/guides/croom-room-setup/index.html`:
 
 - replace the whole `<p><strong>The dashboard address.</strong> ...</p>` paragraph (line 81) with:
 
 ```html
-  <p><strong>The dashboard.</strong> The Crystal Meet dashboard must already be running on the office network; the guide "Set up the Crystal Meet dashboard" installs it on its own Raspberry Pi with a fixed address, for example <span class="chip">http://10.0.0.50</span>. Rooms talk to it on port <span class="chip">3001</span>.</p>
+  <p><strong>The dashboard.</strong> The Croom dashboard must already be running on the office network; the guide "Set up the Croom dashboard" installs it on its own Raspberry Pi with a fixed address, for example <span class="chip">http://10.0.0.50</span>. Rooms talk to it on port <span class="chip">3001</span>.</p>
 ```
 
-- change `<li><strong>Open the dashboard</strong> at its address on port 3000 and sign in.</li>` to `<li><strong>Open the dashboard</strong> at its address, for example <span class="chip">http://10.0.0.50</span> or <span class="chip">http://crystal-meet.local</span>, and sign in.</li>`
+- change `<li><strong>Open the dashboard</strong> at its address on port 3000 and sign in.</li>` to `<li><strong>Open the dashboard</strong> at its address, for example <span class="chip">http://10.0.0.50</span> or <span class="chip">http://croom.local</span>, and sign in.</li>`
 - in the "The device shows offline" card change `check the address in <span class="chip">~/room.yaml</span> and the dashboard PC's networking.` to `check the address in <span class="chip">~/room.yaml</span> and that the dashboard Pi is up (its guide has the checks).`
 
-Rebuild its PDF: `.venv/bin/python docs/guides/crystal-meet-room-setup/build.py`.
+Rebuild its PDF: `.venv/bin/python docs/guides/croom-room-setup/build.py`.
 
 Append to `.gitignore` under the credential files comment:
 
@@ -2149,7 +2149,7 @@ Expected: PASS (README, all four guides, compose, backup, room configs).
 - [ ] **Step 5: Commit**
 
 ```bash
-git add README.md deploy/rooms/README.md docs/guides/crystal-meet-room-setup/index.html docs/guides/crystal-meet-room-setup.pdf .gitignore tests/unit/docs/test_readme.py tests/unit/docs/test_room_setup_guide.py
+git add README.md deploy/rooms/README.md docs/guides/croom-room-setup/index.html docs/guides/croom-room-setup.pdf .gitignore tests/unit/docs/test_readme.py tests/unit/docs/test_room_setup_guide.py
 git commit -m "docs: README and guides point rooms at the dashboard Pi"
 ```
 
@@ -2188,7 +2188,7 @@ pytestmark = pytest.mark.skipif(not (URL and EMAIL and PASSWORD), reason="no run
 def test_health_and_web_app_come_from_the_same_origin():
     assert requests.get(f"{URL}/health", timeout=5).json()["status"] == "healthy"
     page = requests.get(f"{URL}/", headers={"Accept": "text/html"}, timeout=5)
-    assert page.status_code == 200 and "<title>Crystal Meet</title>" in page.text
+    assert page.status_code == 200 and "<title>Croom</title>" in page.text
     assert "upgrade-insecure-requests" not in page.headers.get("content-security-policy", "")
     route = requests.get(f"{URL}/settings", headers={"Accept": "text/html"}, timeout=5)
     assert route.status_code == 200 and 'id="root"' in route.text
@@ -2227,7 +2227,7 @@ DB_NAME=croom
 DB_USER=croom
 DB_PASSWORD=acceptance-db-secret
 JWT_SECRET=acceptance-jwt-secret-0123456789abcdef
-ADMIN_EMAIL=ben@crystalpm.com
+ADMIN_EMAIL=ben@example.com
 ADMIN_PASSWORD=acceptance-admin-pw
 BASE_URL=http://127.0.0.1:3101
 WS_URL=ws://127.0.0.1:3101
@@ -2240,12 +2240,12 @@ for i in $(seq 1 60); do curl -fs http://127.0.0.1:3101/health && break; sleep 2
 docker compose -f deploy/dashboard/docker-compose.yml logs dashboard | tail -20
 ```
 
-Expected: the health JSON, and the log shows "Database tables created where missing", "Created admin user ben@crystalpm.com" and "Serving the web app from /app/public".
+Expected: the health JSON, and the log shows "Database tables created where missing", "Created admin user ben@example.com" and "Serving the web app from /app/public".
 
 - [ ] **Step 3: Run the stack test and look at the page**
 
 ```bash
-CROOM_DASHBOARD_URL=http://127.0.0.1:3101 CROOM_DASHBOARD_EMAIL=ben@crystalpm.com CROOM_DASHBOARD_PASSWORD=acceptance-admin-pw \
+CROOM_DASHBOARD_URL=http://127.0.0.1:3101 CROOM_DASHBOARD_EMAIL=ben@example.com CROOM_DASHBOARD_PASSWORD=acceptance-admin-pw \
   .venv/bin/pytest -q -p no:cacheprovider tests/unit/deploy/test_dashboard_stack.py
 ```
 

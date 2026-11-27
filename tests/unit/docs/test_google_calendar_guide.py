@@ -13,7 +13,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-google-calendar"
+GUIDE = GUIDES / "croom-google-calendar"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -32,8 +32,8 @@ def test_calendar_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
@@ -46,12 +46,12 @@ def test_calendar_guide_quotes_the_real_commands_and_names():
 
 
 def test_setup_guide_points_to_the_calendar_guide():
-    html = (GUIDES / "crystal-meet-room-setup" / "index.html").read_text(encoding="utf-8")
-    assert "Connect Crystal Meet rooms to Google Calendar" in html
+    html = (GUIDES / "croom-room-setup" / "index.html").read_text(encoding="utf-8")
+    assert "Connect Croom rooms to Google Calendar" in html
 
 
 def test_both_guides_share_one_renderer():
-    for guide in ("crystal-meet-room-setup", "crystal-meet-google-calendar"):
+    for guide in ("croom-room-setup", "croom-google-calendar"):
         assert "from render_guide import render" in (GUIDES / guide / "build.py").read_text(encoding="utf-8")
 
 

@@ -30,7 +30,7 @@ agent = load_agent()
 A = "a" * 40
 B = "b" * 40
 C = "c" * 40
-URL = "http://pimeet-3.local:8080/"
+URL = "http://croom-room-3.local:8080/"
 USER = "pi"
 
 

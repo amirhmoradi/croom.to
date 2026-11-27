@@ -59,7 +59,7 @@ q w e r t y u i o p
 
 - A Playwright test with two overlapping touch points (CDP `Input.dispatchTouchEvent`) typing twenty characters with the second landing before the first lifts: all twenty arrive in order and the keyboard stays open. This test fails on the current keyboard (the bug Ben saw).
 - Shift once, Shift double (lock), 123 and #+= layers, backspace repeat timing on the page's stopped clock, Join submits, hide hides, a tap outside hides, a view change hides, the per-field layer and target, the key click setting round-trips through `/api/settings` and the Options card, the keyboard's `fits()` at 1280 by 800.
-- Pi acceptance (Ben): type a long link with two thumbs quickly on PiMeet-2; the click heard through the table Pi's output; the setting off.
+- Pi acceptance (Ben): type a long link with two thumbs quickly on croom-room-2; the click heard through the table Pi's output; the setting off.
 
 ## 6. Decisions made here
 

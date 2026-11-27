@@ -1,4 +1,4 @@
-# Crystal Meet dashboard: Postgres plus the dashboard image built from this repo.
+# Croom dashboard: Postgres plus the dashboard image built from this repo.
 # Secrets come from .env next to this file (written by installer/install-dashboard.sh).
 name: croom-dashboard
 

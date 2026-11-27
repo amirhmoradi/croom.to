@@ -12,7 +12,7 @@ What stays out: sharing the TV's screen, whiteboards, apps, dialing phones out, 
 
 ## 2. Where the controls come from
 
-The TV runs Zoom's Meeting SDK for web in Client View (`ZoomMtg`, SDK 6.5.0) in a page the agent serves (`zoom_sdk_page/meeting.html` + `meeting.js`). The page and the agent talk through a bridge: the page calls `window.crystalMeetEvent(state, detail)`; the agent calls `window.crystalMeet.*`. Google Meet is driven through Meet's own web page by the Meet provider. The room page polls `/api/status` and posts to `/api/meeting/*`.
+The TV runs Zoom's Meeting SDK for web in Client View (`ZoomMtg`, SDK 6.5.0) in a page the agent serves (`zoom_sdk_page/meeting.html` + `meeting.js`). The page and the agent talk through a bridge: the page calls `window.croomMeetEvent(state, detail)`; the agent calls `window.croomMeet.*`. Google Meet is driven through Meet's own web page by the Meet provider. The room page polls `/api/status` and posts to `/api/meeting/*`.
 
 Zoom's reference ([ZoomMtg](https://marketplacefront.zoom.us/sdk/meeting/web/ZoomMtg.html), [in-meeting events](https://marketplacefront.zoom.us/sdk/meeting/web/types/InMeetingEvent.html), [participant events guide](https://developers.zoom.us/docs/meeting-sdk/web/client-view/participant-events/)) gives three kinds of control:
 
@@ -89,7 +89,7 @@ The bridge's `readState()` (branch `meeting-state`) grows into `readMeeting()`: 
 
 ### 4.2 Calls
 
-`window.crystalMeet.control(name, value)` dispatches: SDK calls for `mute`, `host.*`, `rename`; button presses for `camera`, `raise_hand`, `reactions`, `captions`, `layout`, `hide_self`; dialog answers for `dialog`. Each returns a promise that resolves with the new state (re-read after the action settles, at most 2 seconds of polling as `setVideo` does today) or rejects with words. The provider's `control()` is a thin call into it that maps rejections to `MeetingControlError`.
+`window.croomMeet.control(name, value)` dispatches: SDK calls for `mute`, `host.*`, `rename`; button presses for `camera`, `raise_hand`, `reactions`, `captions`, `layout`, `hide_self`; dialog answers for `dialog`. Each returns a promise that resolves with the new state (re-read after the action settles, at most 2 seconds of polling as `setVideo` does today) or rejects with words. The provider's `control()` is a thin call into it that maps rejections to `MeetingControlError`.
 
 For the SDK init, `isSupportChat` becomes true (chat events arrive only then; the chat panel stays closed unless the bridge opens it to send a message, which this version does not), `isSupportCC` becomes true (captions), `disableRecord` becomes false (the host's recording control), and `disableInvite` stays true.
 
@@ -121,7 +121,7 @@ The Meet provider implements `control()` for `mute`, `camera`, `raise_hand` and 
 
 The client draws modal dialogs over the meeting: transcription and AI Companion notices, recording consent ("Got it" / "Leave meeting"), "the host would like you to unmute", "you have been muted by the host", breakout room invitations, host-ended meetings. The TV has no mouse, so nothing on it may wait for a click.
 
-**The page reports every dialog.** A `MutationObserver` on the client's dialog container (confirmed from the inventory; Zoom's Client View uses `[role="dialog"]`-style modals) sends `crystalMeetEvent("dialog", JSON)` with an id, the title, the body text (first 400 characters) and the button labels when a dialog appears, and `("dialog-closed", id)` when it goes. `window.crystalMeet.answerDialog(id, label)` presses the named button.
+**The page reports every dialog.** A `MutationObserver` on the client's dialog container (confirmed from the inventory; Zoom's Client View uses `[role="dialog"]`-style modals) sends `croomMeetEvent("dialog", JSON)` with an id, the title, the body text (first 400 characters) and the button labels when a dialog appears, and `("dialog-closed", id)` when it goes. `window.croomMeet.answerDialog(id, label)` presses the named button.
 
 **The agent answers by policy**, in this order:
 
@@ -151,7 +151,7 @@ Every button on the meeting screen, and the existing Join, Options, Camera frami
 
 ## 7. Diagnostics and the inventory step
 
-`GET /api/meeting/diagnostics` (branch `meeting-state`) grows to return: the current user's raw field names, the attendee list's field names, every button's label and text (the footer's, and the View widget's, which is outside it), what the reaction picker and the View dropdown hold under `popovers` (the route presses each opener, lists the items by text, label, tooltip, class and whether they are disabled, and presses the opener again to close it; a button that is missing or disabled is reported, not pressed), every dialog seen in this meeting (title, text, buttons), and the SDK version. Before the pattern tables in sections 4.3 and 5 are pinned, Ben runs one inventory meeting on PiMeet-3: start recording, turn on AI Companion, ask the room to unmute, raise a hand from another participant, open a breakout room, and read `http://pimeet-3.local:8080/api/meeting/diagnostics` and the journal. The labels and dialog texts from that run become the tests' fixtures. The same route is the support tool afterwards.
+`GET /api/meeting/diagnostics` (branch `meeting-state`) grows to return: the current user's raw field names, the attendee list's field names, every button's label and text (the footer's, and the View widget's, which is outside it), what the reaction picker and the View dropdown hold under `popovers` (the route presses each opener, lists the items by text, label, tooltip, class and whether they are disabled, and presses the opener again to close it; a button that is missing or disabled is reported, not pressed), every dialog seen in this meeting (title, text, buttons), and the SDK version. Before the pattern tables in sections 4.3 and 5 are pinned, Ben runs one inventory meeting on croom-room-3: start recording, turn on AI Companion, ask the room to unmute, raise a hand from another participant, open a breakout room, and read `http://croom-room-3.local:8080/api/meeting/diagnostics` and the journal. The labels and dialog texts from that run become the tests' fixtures. The same route is the support tool afterwards.
 
 ## 8. Configuration
 

@@ -1,10 +1,10 @@
-# Google Calendar credentials for Crystal Meet rooms
+# Google Calendar credentials for Croom rooms
 
 Date: 2026-09-25. Status: approved by Ben in conversation; written for the implementation plan.
 
 ## 1. Goal
 
-Each Crystal Meet room device reads its own room's Google Workspace calendar without any
+Each Croom room device reads its own room's Google Workspace calendar without any
 browser sign-in, so the room page and the door sign show real bookings and the existing
 "Join now" button joins the booking's Zoom or Google Meet link. Nothing joins or leaves by
 itself: Ben chose "only when someone presses Join".
@@ -101,7 +101,7 @@ loads the config, applies the not-configured rule, authenticates, reads the conf
 calendar and prints plain words, then exits 0 on success or 1 on any failure:
 
 ```
-Google Calendar: connected as crystal-meet@my-project.iam.gserviceaccount.com
+Google Calendar: connected as croom@my-project.iam.gserviceaccount.com
 Calendar: Room 1 (c_1885…@resource.calendar.google.com)
 Bookings in the next 7 days:
   Thu Sep 25  9:00 AM to 9:30 AM   Design review          Zoom link
@@ -132,8 +132,8 @@ runs it instead of the agent. The service account email is read from the key fil
 
 ### 4.6 Guide
 
-- New how-to in the Crystal PM brand: `docs/guides/crystal-meet-google-calendar/index.html`
-  rendered to `docs/guides/crystal-meet-google-calendar.pdf`. Sections: at a glance; before
+- New how-to in the Croom brand: `docs/guides/croom-google-calendar/index.html`
+  rendered to `docs/guides/croom-google-calendar.pdf`. Sections: at a glance; before
   you begin; step 1 create the rooms (Admin console); step 2 create the service account and
   key (Cloud console); step 3 share each room calendar with it; step 4 put the key and the
   calendar address on the device (installer `--credentials`, the config value, restart, the
@@ -184,8 +184,8 @@ runs it instead of the agent. The service account email is read from the key fil
 | `pyproject.toml` | Google client dependencies. |
 | `installer/install.sh` | `--credentials`, `install_credentials`, completion line. |
 | `deploy/rooms/room-{1,2,3}.yaml`, `deploy/rooms/README.md` | Calendar section with placeholders. |
-| `docs/guides/render_guide.py`, `docs/guides/crystal-meet-google-calendar/*`, `docs/guides/crystal-meet-google-calendar.pdf` | The calendar guide and the shared renderer. |
-| `docs/guides/crystal-meet-room-setup/{build.py,index.html}`, `docs/guides/crystal-meet-room-setup.pdf` | Uses the shared renderer; pointer to the calendar guide. |
+| `docs/guides/render_guide.py`, `docs/guides/croom-google-calendar/*`, `docs/guides/croom-google-calendar.pdf` | The calendar guide and the shared renderer. |
+| `docs/guides/croom-room-setup/{build.py,index.html}`, `docs/guides/croom-room-setup.pdf` | Uses the shared renderer; pointer to the calendar guide. |
 | `tests/unit/calendar/…`, `tests/unit/installer/test_install_script.py`, `tests/unit/deploy/test_room_configs.py`, `tests/unit/docs/…` | Tests above. |
 
 ## 7. Out of scope

@@ -74,7 +74,7 @@ def test_a_network_the_room_cannot_be_reached_on_is_left_within_90_seconds(devic
     started = device.clock.now
     give(device, me, "wifi_connect", ssid="New Net", password="correct horse")
     assert last(device, me)["state"] == "failed"
-    assert last(device, me)["words"] == ("Joined New Net, but the touch Pi could not reach the room at http://pimeet-3.local:8080/ "
+    assert last(device, me)["words"] == ("Joined New Net, but the touch Pi could not reach the room at http://croom-room-3.local:8080/ "
                                          "within 90 seconds. The touch Pi is back on Office")
     assert device.nm.ssid_on() == "Office" and all(p["ssid"] != "New Net" for p in device.nm.profiles.values())
     assert 90 <= device.clock.now - started <= 100

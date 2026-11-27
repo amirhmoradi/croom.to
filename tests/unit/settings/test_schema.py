@@ -249,7 +249,7 @@ def admin(config_file):
 
 def test_values_come_from_the_file_with_the_defaults_for_what_it_leaves_out(config_file, admin):
     editor = ConfigEditor(config_file, admin)
-    assert editor.values("room") == {"room.name": "Conference A", "room.location": "", "room.company": "Crystal Practice Management",
+    assert editor.values("room") == {"room.name": "Conference A", "room.location": "", "room.company": "",
                                      "room.timezone": "America/Chicago"}
     calendar = editor.values("calendar")
     assert calendar["calendar.booking_start"] == "08:00" and calendar["calendar.booking_end"] == "17:00"   # 17:00 unquoted is 1020 to YAML

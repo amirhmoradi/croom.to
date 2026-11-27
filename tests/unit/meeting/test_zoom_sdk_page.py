@@ -1,5 +1,5 @@
 """
-The SDK page and its crystalMeet bridge, driven in the venv's Chromium against
+The SDK page and its croomMeet bridge, driven in the venv's Chromium against
 the stub ZoomMtg with Zoom's CDN blocked (spec 2026-09-25 Zoom, section 4.5).
 """
 
@@ -39,7 +39,7 @@ class PageRun:
             await self.context.add_init_script(self.stub)
         self.page = await self.context.new_page()
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
-        await self.page.expose_function("crystalMeetEvent", lambda state, detail: self.events.append((state, detail)))
+        await self.page.expose_function("croomMeetEvent", lambda state, detail: self.events.append((state, detail)))
         token = self.site.register_join(self.params)
         await self.page.goto(self.site.url() + "#" + token, wait_until="load")
         return self
@@ -69,8 +69,8 @@ async def test_joins_with_the_one_time_parameters_and_reports_connected():
         assert join[1] == {"signature": "sig.nature.x", "meetingNumber": "99612060433", "passWord": "abc123",
                            "userName": "Room 1", "userEmail": "", "zak": "ZAK-1"}
         assert run.events[0][0] == "joining" and run.events[-1][0] == "connected"
-        assert await run.page.evaluate("window.crystalMeet.state") == "connected"
-        assert await run.page.evaluate("window.crystalMeet.userId") == 16777216
+        assert await run.page.evaluate("window.croomMeet.state") == "connected"
+        assert await run.page.evaluate("window.croomMeet.userId") == 16777216
         [lib] = await run.calls("setZoomJSLib")
         assert lib[1:] == ["https://source.zoom.us/6.5.0/lib", "/av"]
 
@@ -99,11 +99,11 @@ async def test_waiting_room_is_reported_before_connected():
 async def test_mute_and_leave_go_through_the_sdk():
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.mute(true)") is True
+        assert await run.page.evaluate("window.croomMeet.mute(true)") is True
         await later(run, 1000)                                                       # Zoom drops a mute made again within a second
-        assert await run.page.evaluate("window.crystalMeet.mute(false)") is False
+        assert await run.page.evaluate("window.croomMeet.mute(false)") is False
         assert [c[1] for c in await run.calls("mute")] == [{"userId": 16777216, "mute": True}, {"userId": 16777216, "mute": False}]
-        assert await run.page.evaluate("window.crystalMeet.leave()") is True
+        assert await run.page.evaluate("window.croomMeet.leave()") is True
         assert [c[1] for c in await run.calls("leaveMeeting")] == [{"confirm": False}]
         await run.wait_for("left")
 
@@ -129,7 +129,7 @@ async def test_missing_sdk_is_reported_with_the_failing_urls():
 async def test_connected_is_reported_once_the_current_user_is_known():
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.userId") == 16777216
+        assert await run.page.evaluate("window.croomMeet.userId") == 16777216
         assert [s for s, _ in run.events].count("connected") == 1
 
 
@@ -175,7 +175,7 @@ def client(**flags):
 async def test_the_bridge_reads_mute_and_video_from_zoom():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.mutedOnEntry = true; window.ZoomMtg._behaviour.videoOffOnEntry = true;") as run:
         await run.wait_for("connected")
-        state = await run.page.evaluate("window.crystalMeet.readState()")
+        state = await run.page.evaluate("window.croomMeet.readState()")
         assert state["muted"] is True and state["videoOn"] is False
         assert state["isHost"] is False and state["isCoHost"] is False and state["raisedHand"] is False
         assert "video" in state["keys"]                         # the SDK's own field names, for the diagnostics
@@ -187,21 +187,21 @@ async def test_the_video_button_is_found_by_what_it_is_not_by_one_label():
     the test meeting)."""
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
-        assert await run.page.evaluate("window.crystalMeet.setVideo(false)") is False
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": False}
-        assert await run.page.evaluate("window.crystalMeet.setVideo(false)") is False   # already off: no press
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.setVideo(false)") is False
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.setVideo(false)") is False   # already off: no press
         assert await run.page.evaluate("window.__videoClicks") == 1
-        assert await run.page.evaluate("window.crystalMeet.setVideo(true)") is True
+        assert await run.page.evaluate("window.croomMeet.setVideo(true)") is True
         assert await run.page.evaluate("window.__videoClicks") == 2
 
 
 async def test_without_a_toolbar_the_video_is_unknown_and_a_press_says_so():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": None, "usable": False, "label": None, "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": None, "usable": False, "label": None, "disabled": False}
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.setVideo(true)")
+            await run.page.evaluate("window.croomMeet.setVideo(true)")
         assert "Zoom's camera button is not on the screen yet; try again in a moment" in str(failure.value)
 
 
@@ -211,10 +211,10 @@ async def test_a_camera_press_waits_while_zooms_button_is_disabled():
     the button, presses it once, and settles on what Zoom has when the switch is done."""
     async with PageRun(stub=client(videoOffOnEntry=True, videoStartsAfterMs=800)) as run:
         await run.wait_for("connected")
-        assert (await run.page.evaluate("window.crystalMeet.video()"))["disabled"] is True
-        assert await run.page.evaluate("window.crystalMeet.setVideo(true)") is True
+        assert (await run.page.evaluate("window.croomMeet.video()"))["disabled"] is True
+        assert await run.page.evaluate("window.croomMeet.setVideo(true)") is True
         assert await run.page.evaluate("window.__videoClicks") == 1             # one press, made once the button took it
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
 
 
 async def test_a_camera_press_zoom_never_takes_is_not_reported_as_done():
@@ -223,13 +223,13 @@ async def test_a_camera_press_zoom_never_takes_is_not_reported_as_done():
     async with PageRun(stub=client(videoOffOnEntry=True, videoStartsAfterMs=60000)) as run:
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.setVideo(true, {readyMs: 300, switchMs: 300})")
+            await run.page.evaluate("window.croomMeet.setVideo(true, {readyMs: 300, switchMs: 300})")
         assert "Zoom's camera button is still starting; try again in a moment" in str(failure.value)
         assert await run.page.evaluate("window.__videoClicks") == 0             # never pressed while disabled
     async with PageRun(stub=client(videoOffOnEntry=True, videoStuckOff=True)) as run:
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.setVideo(true, {readyMs: 300, switchMs: 300})")
+            await run.page.evaluate("window.croomMeet.setVideo(true, {readyMs: 300, switchMs: 300})")
         assert "Zoom did not switch the camera" in str(failure.value)
         assert await run.page.evaluate("window.__videoClicks") == 1
 
@@ -239,10 +239,10 @@ async def test_without_a_usable_camera_the_video_is_off_and_a_press_says_why():
     text). The room's video is off, as Zoom's record says, and a press is not made but answered in words."""
     async with PageRun(stub=client(videoUnusable=True)) as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": None, "usable": False, "label": "Video", "disabled": False}
-        assert (await run.page.evaluate("window.crystalMeet.readState()"))["videoOn"] is False
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": None, "usable": False, "label": "Video", "disabled": False}
+        assert (await run.page.evaluate("window.croomMeet.readState()"))["videoOn"] is False
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.setVideo(true)")
+            await run.page.evaluate("window.croomMeet.setVideo(true)")
         assert "Zoom cannot use the camera right now" in str(failure.value)
         assert await run.page.evaluate("window.__videoClicks") == 0
 
@@ -274,17 +274,17 @@ async def test_the_video_button_is_the_footers_own_and_no_other_that_speaks_of_v
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
         await run.page.evaluate(DECOYS)
-        assert (await run.page.evaluate("window.crystalMeet.video()"))["label"] == "stop my video"
-        assert await run.page.evaluate("window.crystalMeet.setVideo(false)") is False
+        assert (await run.page.evaluate("window.croomMeet.video()"))["label"] == "stop my video"
+        assert await run.page.evaluate("window.croomMeet.setVideo(false)") is False
         assert await run.page.evaluate("window.__videoClicks") == 1
         assert await run.page.evaluate("window.__decoyClicks") == []
         # A build whose button lost Zoom's class is still found in the footer by its exact name, and nowhere else.
         await run.page.evaluate("document.getElementById('stub-video').className = ''")
-        assert (await run.page.evaluate("window.crystalMeet.video()"))["label"] == "start my video"
+        assert (await run.page.evaluate("window.croomMeet.video()"))["label"] == "start my video"
         await run.page.evaluate("document.getElementById('wc-footer').remove()")
-        assert (await run.page.evaluate("window.crystalMeet.video()"))["label"] is None
+        assert (await run.page.evaluate("window.croomMeet.video()"))["label"] is None
         with pytest.raises(Exception):
-            await run.page.evaluate("window.crystalMeet.setVideo(true)")
+            await run.page.evaluate("window.croomMeet.setVideo(true)")
         assert await run.page.evaluate("window.__decoyClicks") == []
 
 
@@ -295,7 +295,7 @@ async def test_diagnostics_list_the_footers_buttons_and_the_view_widgets_but_no_
         await run.page.evaluate("""() => { const bar = document.getElementById('foot-bar');
             for (let i = 0; i < 50; i++) { const b = document.createElement('button');
                 b.setAttribute('aria-label', 'More ' + i); b.textContent = 'More ' + i; bar.appendChild(b); } }""")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["buttons"][0] == {"label": "stop my video", "text": "Video"}
         assert data["buttons"][1] == {"label": "Reactions"}              # the text is left out when it says the same
         assert {"label": "More 0"} in data["buttons"] and len(data["buttons"]) == 40
@@ -350,23 +350,23 @@ async def test_the_room_is_known_from_zooms_record_once_zoom_lists_it():
     cannot be done yet, and the next read takes the room's id and name."""
     async with PageRun(stub=NO_USER_YET) as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.userId") is None
-        state = await run.page.evaluate("window.crystalMeet.readState()")
+        assert await run.page.evaluate("window.croomMeet.userId") is None
+        state = await run.page.evaluate("window.croomMeet.readState()")
         assert state["muted"] is None and state["videoOn"] is True      # the button still says what the camera does
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.mute(true)")
+            await run.page.evaluate("window.croomMeet.mute(true)")
         assert "Zoom has not listed the room in the meeting yet; try again in a moment" in str(failure.value)
         assert await run.calls("mute") == []
         await run.page.evaluate("window.__listed = true")
-        assert (await run.page.evaluate("window.crystalMeet.readState()"))["muted"] is False
-        assert await run.page.evaluate("[window.crystalMeet.userId, window.crystalMeet.userName]") == [16777216, "Room 1"]
-        assert await run.page.evaluate("window.crystalMeet.mute(true)") is True
+        assert (await run.page.evaluate("window.croomMeet.readState()"))["muted"] is False
+        assert await run.page.evaluate("[window.croomMeet.userId, window.croomMeet.userName]") == [16777216, "Room 1"]
+        assert await run.page.evaluate("window.croomMeet.mute(true)") is True
 
 
 async def test_read_meeting_reports_me_the_room_and_the_clients_buttons():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host';") as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"] == {"userId": 16777216, "muted": False, "videoOn": True, "isHost": True, "isCoHost": False, "raisedHand": False}
         assert m["role"] == "host" and m["count"] == 3 and m["recording"] is False
         assert [p["name"] for p in m["participants"]] == ["Room 1", "Ann Lee", "Raj Patel"]
@@ -379,7 +379,7 @@ async def test_read_meeting_reports_me_the_room_and_the_clients_buttons():
 async def test_without_a_toolbar_no_buttons_are_reported_and_the_rest_still_reads():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"] == {} and m["count"] == 3 and m["me"]["videoOn"] is True   # video from the user's record
 
 
@@ -513,13 +513,13 @@ async def test_a_co_host_and_the_waiting_room_are_read_by_zooms_field_names():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'co-host';") as run:
         await run.wait_for("connected")
         await run.page.evaluate("window.ZoomMtg._setAttendee(16777218, {waiting: true})")        # said as isHold
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"]["isCoHost"] is True and m["me"]["isHost"] is False and m["role"] == "co-host"
         assert m["participants"][1]["video"] is True and m["participants"][2]["hand"] is True
         assert m["participants"][2]["waiting"] is True and m["participants"][1]["waiting"] is False
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"]["isCoHost"] is False and m["role"] == "participant"
 
 
@@ -533,7 +533,7 @@ async def test_an_older_builds_field_names_are_still_read():
             window.ZoomMtg.getAttendeeslist = (o) => o.success({ result: { attendeesList:
                 [{ userId: 5, userName: "Old", bVideoOn: true, bRaiseHand: true, bHold: true }] } });
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"] == {"userId": 16777216, "muted": True, "videoOn": False, "isHost": True, "isCoHost": False, "raisedHand": True}
         assert m["participants"] == [{"id": 5, "name": "Old", "muted": False, "video": True, "hand": True, "host": False, "waiting": True, "me": False, "pinned": False}]
 
@@ -547,18 +547,18 @@ async def test_an_attendee_whose_camera_zoom_does_not_speak_of_is_unknown_and_no
                 { userId: 5, userName: "Says on", video: true }, { userId: 6, userName: "Says off", video: false }, { userId: 7, userName: "Says nothing" },
                 { userId: 8, userName: "Older name", bVideoOn: false }, { userId: 9, userName: "Blank", video: "" }] } });
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert [p["video"] for p in m["participants"]] == [True, False, None, False, None]
 
 
 async def test_a_record_without_mute_or_video_keeps_the_last_known_mute_and_leaves_the_camera_unknown():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.mute(true)") is True
+        assert await run.page.evaluate("window.croomMeet.mute(true)") is True
         await run.page.evaluate("() => { window.ZoomMtg.getCurrentUser = (o) => o.success({ result: { currentUser: { userId: 16777216 } } }); }")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"]["muted"] is True and m["me"]["videoOn"] is None     # not read as unmuted and off
-        state = await run.page.evaluate("window.crystalMeet.readState()")
+        state = await run.page.evaluate("window.croomMeet.readState()")
         assert state["muted"] is True and state["videoOn"] is None and state["keys"] == ["userId"]
 
 
@@ -569,26 +569,26 @@ async def test_a_video_button_that_says_only_video_or_is_disabled_is_there_but_n
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
         assert await run.page.evaluate("document.querySelector('#wc-footer #foot-bar button.send-video-container__btn').id") == "stub-video"
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
         await run.page.evaluate("document.getElementById('stub-video').setAttribute('aria-label', 'Video')")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": None, "usable": False, "label": "Video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": None, "usable": False, "label": "Video", "disabled": False}
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.setVideo(true)")
+            await run.page.evaluate("window.croomMeet.setVideo(true)")
         assert "Zoom cannot use the camera right now" in str(failure.value)
         assert await run.page.evaluate("window.__videoClicks") == 0                           # nothing was pressed
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"]["camera"] == {"on": True, "usable": False} and m["me"]["videoOn"] is True   # offered as unavailable
         await run.page.evaluate("""() => {
             const b = document.getElementById('stub-video');
             b.setAttribute('aria-label', 'start my video'); b.setAttribute('aria-disabled', 'true');
         }""")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": True}
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": True}
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"]["camera"] == {"on": False, "usable": False}
         with pytest.raises(Exception) as busy:                                                    # a press the client would ignore
-            await run.page.evaluate("window.crystalMeet.setVideo(true, {readyMs: 300, switchMs: 300})")
+            await run.page.evaluate("window.croomMeet.setVideo(true, {readyMs: 300, switchMs: 300})")
         assert "camera button" in str(busy.value) and await run.page.evaluate("window.__videoClicks") == 0
-        assert await run.page.evaluate("window.crystalMeet.setVideo(false)") is False            # already what was asked: no press
+        assert await run.page.evaluate("window.croomMeet.setVideo(false)") is False            # already what was asked: no press
 
 
 async def test_the_real_buttons_class_comes_first_and_the_fallback_reads_the_name_not_the_text():
@@ -600,26 +600,26 @@ async def test_the_real_buttons_class_comes_first_and_the_fallback_reads_the_nam
         await run.page.evaluate("""() => {
             const outside = document.createElement("button"); outside.setAttribute("aria-label", "Stop Video"); document.body.append(outside);
         }""")
-        assert await run.page.evaluate("window.crystalMeet.video()") == nothing                         # not in the footer: not the one
+        assert await run.page.evaluate("window.croomMeet.video()") == nothing                         # not in the footer: not the one
         await run.page.evaluate("""() => {
             const footer = document.createElement("div"); footer.id = "wc-footer";
             const inside = document.createElement("button"); inside.id = "named"; inside.setAttribute("aria-label", "start my video");
             footer.append(inside); document.body.append(footer);
         }""")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": False}   # by its name ...
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": False}   # by its name ...
         await run.page.evaluate("""() => {
             const named = document.getElementById("named");
             named.removeAttribute("aria-label"); named.textContent = "Stop Video";
         }""")
-        assert await run.page.evaluate("window.crystalMeet.video()") == nothing                         # ... not by its text
+        assert await run.page.evaluate("window.croomMeet.video()") == nothing                         # ... not by its text
         await run.page.evaluate("document.getElementById('named').setAttribute('aria-label', 'Stop Video')")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": True, "usable": True, "label": "Stop Video", "disabled": False}       # another build's name
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": True, "usable": True, "label": "Stop Video", "disabled": False}       # another build's name
         await run.page.evaluate("""() => {
             const bar = document.createElement("div"); bar.id = "foot-bar";
             const real = document.createElement("button"); real.className = "send-video-container__btn"; real.setAttribute("aria-label", "start my video");
             bar.append(real); document.getElementById("wc-footer").append(bar);
         }""")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": False}   # the class comes first
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": False, "usable": True, "label": "start my video", "disabled": False}   # the class comes first
 
 
 async def test_a_hand_button_outside_the_footer_is_not_the_one():
@@ -632,9 +632,9 @@ async def test_a_hand_button_outside_the_footer_is_not_the_one():
             const before = document.createElement("button"); before.setAttribute("aria-label", "Lower Hand");
             before.addEventListener("click", () => window.__decoyClicks.push("Lower Hand")); document.body.prepend(before);
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"]["raise_hand"] == {"on": False}          # the room's record, not the words of a button that is not the footer's
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["me"]["raisedHand"] is True and await run.page.evaluate("window.__decoyClicks") == []
 
 
@@ -648,7 +648,7 @@ async def test_without_the_footer_the_whole_page_is_searched_but_never_a_menu():
             const hand = document.createElement("button"); hand.setAttribute("aria-label", "Lower Hand");
             document.body.append(menu, captions, hand);
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"] == {"captions": {"on": False}}          # a menu's item is no button of the client's, and the hand is the footer's
 
 
@@ -660,15 +660,15 @@ async def test_recording_is_read_from_the_words_zoom_sends_not_from_their_being_
     meeting UI mounts, with "stop": a meeting nobody records must not read as recording from that first event."""
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["recording"] is False      # after the mount event
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["recording"] is False      # after the mount event
         seen = []
         for words in ["stop", "recording", "pause", "stop"]:
             await run.page.evaluate("(words) => window.ZoomMtg._fire('onRecordingChange', { recording: words, hasLocalRecord: false })", words)
-            seen.append((await run.page.evaluate("window.crystalMeet.readMeeting()"))["recording"])
+            seen.append((await run.page.evaluate("window.croomMeet.readMeeting()"))["recording"])
         assert seen == [False, True, False, False]
         for flag in (True, False):                                                       # a boolean, as an older build may send
             await run.page.evaluate("(flag) => window.ZoomMtg._fire('onRecordingChange', { recording: flag })", flag)
-            assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["recording"] is flag
+            assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["recording"] is flag
 
 
 async def test_a_roster_that_never_answers_does_not_hang_the_read():
@@ -677,18 +677,18 @@ async def test_a_roster_that_never_answers_does_not_hang_the_read():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.silentAttendees = true;") as run:
         await run.wait_for("connected")
         started = time.monotonic()
-        state = await asyncio.wait_for(run.page.evaluate("window.crystalMeet.readState()"), timeout=2.5)
+        state = await asyncio.wait_for(run.page.evaluate("window.croomMeet.readState()"), timeout=2.5)
         assert time.monotonic() - started < 2.5 and state["muted"] is False and state["userId"] == 16777216
-        m = await asyncio.wait_for(run.page.evaluate("window.crystalMeet.readMeeting()"), timeout=2.5)
+        m = await asyncio.wait_for(run.page.evaluate("window.croomMeet.readMeeting()"), timeout=2.5)
         assert m["participants"] == [] and m["count"] == 0 and m["me"]["userId"] == 16777216
 
 
 async def test_a_roster_that_goes_quiet_keeps_the_last_list():
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["count"] == 3
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["count"] == 3
         await run.page.evaluate("window.ZoomMtg._behaviour.silentAttendees = true")
-        m = await asyncio.wait_for(run.page.evaluate("window.crystalMeet.readMeeting()"), timeout=2.5)
+        m = await asyncio.wait_for(run.page.evaluate("window.croomMeet.readMeeting()"), timeout=2.5)
         assert m["count"] == 3 and [p["name"] for p in m["participants"]] == ["Room 1", "Ann Lee", "Raj Patel"]
 
 
@@ -696,7 +696,7 @@ async def test_a_current_user_that_never_answers_does_not_hang_the_read_either()
     async with PageRun() as run:
         await run.wait_for("connected")
         await run.page.evaluate("() => { window.ZoomMtg.getCurrentUser = () => {}; }")              # neither callback
-        state = await asyncio.wait_for(run.page.evaluate("window.crystalMeet.readState()"), timeout=2.5)
+        state = await asyncio.wait_for(run.page.evaluate("window.croomMeet.readState()"), timeout=2.5)
         assert state["muted"] is False and state["userId"] == 16777216 and "video" in state["keys"]     # as last known
 
 
@@ -706,7 +706,7 @@ async def test_a_roster_that_arrives_within_the_wait_ends_the_wait_with_the_rost
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.rosterAfterMs = 600;") as run:
         await run.wait_for("connected")
         started = time.monotonic()
-        m = await asyncio.wait_for(run.page.evaluate("window.crystalMeet.readMeeting()"), timeout=3.0)
+        m = await asyncio.wait_for(run.page.evaluate("window.croomMeet.readMeeting()"), timeout=3.0)
         assert time.monotonic() - started < 1.5
         assert m["count"] == 3 and m["me"]["userId"] == 16777216          # the roster, and the user's record built from it
 
@@ -716,8 +716,8 @@ async def test_reads_run_one_at_a_time_and_a_request_during_a_read_is_answered_b
         await settled(run)
         await run.page.evaluate("""() => {
             window.__active = 0; window.__maxActive = 0; window.__reads = 0;
-            const real = window.crystalMeet.readMeeting;
-            window.crystalMeet.readMeeting = async function () {              // a slow read, whose answer is as of its start
+            const real = window.croomMeet.readMeeting;
+            window.croomMeet.readMeeting = async function () {              // a slow read, whose answer is as of its start
                 window.__active += 1; window.__maxActive = Math.max(window.__maxActive, window.__active); window.__reads += 1;
                 try { const seen = await real.call(this); await new Promise((r) => setTimeout(r, 400)); return seen; }
                 finally { window.__active -= 1; }
@@ -745,13 +745,13 @@ async def test_the_current_user_is_filled_in_from_a_later_record_when_the_first_
     """
     async with PageRun({"micOn": False}, stub=emptyAtFirst) as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("[window.crystalMeet.userId === null, window.crystalMeet.userName === null]") == [True, True]
+        assert await run.page.evaluate("[window.croomMeet.userId === null, window.croomMeet.userName === null]") == [True, True]
         assert await run.calls("mute") == []                           # no mute is sent for a user nobody knows the id of ...
         await run.page.evaluate("window.__emptyUser = false")
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["me"]["userId"] == 16777216
-        assert await run.page.evaluate("[window.crystalMeet.userId, window.crystalMeet.userName]") == [16777216, "Room 1"]
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["me"]["userId"] == 16777216
+        assert await run.page.evaluate("[window.croomMeet.userId, window.croomMeet.userName]") == [16777216, "Room 1"]
         assert [c[1] for c in await run.calls("mute")] == [{"userId": 16777216, "mute": True}]      # ... until there is one: then it goes out
-        await run.page.evaluate("window.crystalMeet.readMeeting()")
+        await run.page.evaluate("window.croomMeet.readMeeting()")
         assert len(await run.calls("mute")) == 1                                                    # and only once
 
 
@@ -774,13 +774,13 @@ async def test_a_record_whose_id_is_empty_names_nobody():
         await run.wait_for("connected")
         for blank in ("", None):
             await run.page.evaluate("(id) => { window.__blankId = id; }", blank)
-            await run.page.evaluate("window.crystalMeet.readMeeting()")
-            assert await run.page.evaluate("[window.crystalMeet.userId, window.crystalMeet.userName]") == [None, None]
+            await run.page.evaluate("window.croomMeet.readMeeting()")
+            assert await run.page.evaluate("[window.croomMeet.userId, window.croomMeet.userName]") == [None, None]
             with pytest.raises(Exception, match="Zoom has not listed the room in the meeting yet"):
-                await run.page.evaluate("window.crystalMeet.mute(true)")
+                await run.page.evaluate("window.croomMeet.mute(true)")
         assert await run.calls("mute") == []
         await run.page.evaluate("() => { window.__blankId = undefined; }")
-        await run.page.evaluate("window.crystalMeet.readMeeting()")
+        await run.page.evaluate("window.croomMeet.readMeeting()")
         assert [c[1] for c in await run.calls("mute")] == [{"userId": 16777216, "mute": True}]   # a real id: the default goes out
 
 
@@ -792,9 +792,9 @@ async def test_a_roster_record_with_no_id_is_not_the_room():
         await run.page.evaluate("""() => {
             window.ZoomMtg.getCurrentUser = (o) => o.success({result: {currentUser: {userId: null, userName: "You are a assistant", muted: null, audio: null, isHost: null, isGuest: null, isHold: false}}});
             window.ZoomMtg.getAttendeeslist = (o) => o.success({result: {attendeesList: [{userId: null, userName: "A"}, {userId: "", userName: "B"}, {userId: 7, userName: "C"}]}});
-            window.crystalMeet.userId = null;
+            window.croomMeet.userId = null;
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert [p["me"] for p in m["participants"]] == [False, False, False]
 
 
@@ -804,7 +804,7 @@ async def test_a_reconnect_does_not_mute_the_room_again():
         await settled(run)
         assert [c[1]["mute"] for c in await run.calls("mute")] == [True]                          # the join's default
         await later(run, 1000)                                                                    # Zoom drops a mute made again within a second
-        assert await run.page.evaluate("window.crystalMeet.mute(false)") is False                 # the table unmutes
+        assert await run.page.evaluate("window.croomMeet.mute(false)") is False                 # the table unmutes
         await run.page.evaluate("window.ZoomMtg._status(4)")                                      # Zoom reconnecting ...
         await run.page.evaluate("window.ZoomMtg._status(2)")                                      # ... and connected again
         await asyncio.sleep(0.3)
@@ -859,14 +859,14 @@ async def test_a_change_to_the_clients_buttons_alone_reaches_the_device():
 async def test_the_view_button_gives_the_view_and_self_view_and_a_self_view_button_is_not_the_view_button():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"]["layout"] == {"value": "speaker"} and m["buttons"]["hide_self"] == {"on": False}     # both from the one View button
         await run.page.evaluate("""() => {
             document.getElementById('stub-view').remove();
             const bar = document.getElementById("foot-bar"), button = document.createElement("button");
             button.setAttribute("aria-label", "Hide Self View"); bar.append(button);                                // "Hide Self View" is no view switcher
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert "layout" not in m["buttons"] and "hide_self" not in m["buttons"]
 
 
@@ -880,7 +880,7 @@ async def test_a_video_button_outside_the_footer_bar_is_not_the_one():
             const decoy = document.createElement("button"); decoy.className = "send-video-container__btn"; decoy.setAttribute("aria-label", "start my video");
             mini.append(decoy); document.body.prepend(mini);
         }""")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": True, "usable": True, "label": "stop my video", "disabled": False}
 
 
 async def test_zooms_own_field_names_win_over_the_older_ones_in_the_same_record():
@@ -893,7 +893,7 @@ async def test_zooms_own_field_names_win_over_the_older_ones_in_the_same_record(
                 { userId: 5, userName: "A", video: true, bVideoOn: false, raiseHand: true, bRaiseHand: false, isHold: false, waiting: true },
                 { userId: 6, userName: "B", video: false, bVideoOn: true, raiseHand: false, bRaiseHand: true, isHold: true, waiting: false }] } });
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["me"]["videoOn"] is True and m["me"]["raisedHand"] is True
         a, b = m["participants"]
         assert (a["video"], a["hand"], a["waiting"]) == (True, True, False)
@@ -903,9 +903,9 @@ async def test_zooms_own_field_names_win_over_the_older_ones_in_the_same_record(
 async def test_a_build_that_names_the_video_button_start_video_is_read_too():
     async with PageRun(stub=SDK_LABELS) as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": True, "usable": True, "label": "Stop Video", "disabled": False}
-        assert await run.page.evaluate("window.crystalMeet.setVideo(false)") is False
-        assert await run.page.evaluate("window.crystalMeet.video()") == {"on": False, "usable": True, "label": "Start Video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": True, "usable": True, "label": "Stop Video", "disabled": False}
+        assert await run.page.evaluate("window.croomMeet.setVideo(false)") is False
+        assert await run.page.evaluate("window.croomMeet.video()") == {"on": False, "usable": True, "label": "Start Video", "disabled": False}
 
 
 async def test_another_persons_waiting_room_event_does_not_make_the_room_wait():
@@ -916,9 +916,9 @@ async def test_another_persons_waiting_room_event_does_not_make_the_room_wait():
         await run.page.evaluate("window.ZoomMtg._fire('onUserIsInWaitingRoom', { userId: 99, self: false, isInWaitingRoom: true })")
         await run.page.evaluate("window.ZoomMtg._fire('onUserIsInWaitingRoom', { userId: 99, self: false, isInWaitingRoom: false })")
         await run.page.evaluate("window.ZoomMtg._fire('onUserIsInWaitingRoom', { userId: 16777216, self: true, isInWaitingRoom: false })")
-        assert await run.page.evaluate("window.crystalMeet.state") == "joining"
+        assert await run.page.evaluate("window.croomMeet.state") == "joining"
         await run.page.evaluate("window.ZoomMtg._fire('onUserIsInWaitingRoom', { userId: 16777216, self: true, isInWaitingRoom: true })")
-        assert await run.page.evaluate("window.crystalMeet.state") == "waiting"
+        assert await run.page.evaluate("window.croomMeet.state") == "waiting"
 
 
 # ---- fix round 2: the order of a read, the id that comes late, and the edges of one-at-a-time ----
@@ -930,7 +930,7 @@ async def test_the_mic_off_default_is_applied_when_the_room_is_first_listed():
     async with PageRun({"micOn": False}, stub=STUB_JS + "window.ZoomMtg._behaviour.rosterAfterMs = 2500;") as run:
         await run.wait_for("connected")
         with pytest.raises(Exception, match="Zoom has not listed the room in the meeting yet; try again in a moment"):
-            await run.page.evaluate("window.crystalMeet.mute(true)")
+            await run.page.evaluate("window.croomMeet.mute(true)")
         assert await run.calls("mute") == []
         for _ in range(100):                                  # the roster is there 2.5 s after the join: the next read finds the id
             if await run.calls("mute"):
@@ -948,7 +948,7 @@ async def test_mute_says_it_is_not_in_a_meeting_before_the_meeting_is_joined():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.neverConnect = true;") as run:
         await run.wait_for("joining")
         with pytest.raises(Exception, match="not in a meeting"):
-            await run.page.evaluate("window.crystalMeet.mute(true)")
+            await run.page.evaluate("window.croomMeet.mute(true)")
 
 
 async def test_a_read_takes_the_current_user_after_the_roster_wait_not_before_it():
@@ -956,7 +956,7 @@ async def test_a_read_takes_the_current_user_after_the_roster_wait_not_before_it
     be reported as it was, the table showing unmuted for a room Zoom has muted."""
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.silentAttendees = true;") as run:
         await run.wait_for("connected")
-        read = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.readMeeting()"))
+        read = asyncio.ensure_future(run.page.evaluate("window.croomMeet.readMeeting()"))
         await asyncio.sleep(0.5)
         await run.page.evaluate("window.ZoomMtg._muted = true")               # during the wait
         m = await asyncio.wait_for(read, timeout=3.5)
@@ -993,7 +993,7 @@ async def test_no_state_event_follows_left():
         await settled(run)
         await run.page.evaluate("() => { window.ZoomMtg._behaviour.silentAttendees = true; window.ZoomMtg._setMuted(true); }")   # a read starts and waits
         await asyncio.sleep(0.4)
-        await run.page.evaluate("window.crystalMeet.leave()")
+        await run.page.evaluate("window.croomMeet.leave()")
         await asyncio.sleep(2.1)                                              # past the end of that read
         order = [s for s, _ in run.events]
         assert "left" in order and "state" not in order[order.index("left"):]
@@ -1005,7 +1005,7 @@ async def test_the_rooms_own_waiting_room_event_arriving_after_it_connected_is_i
     async with PageRun() as run:
         await run.wait_for("connected")
         await run.page.evaluate("window.ZoomMtg._fire('onUserIsInWaitingRoom', { userId: 16777216, self: true, isInWaitingRoom: true })")
-        assert await run.page.evaluate("window.crystalMeet.state") == "connected"
+        assert await run.page.evaluate("window.croomMeet.state") == "connected"
         await run.page.evaluate("window.ZoomMtg._setMuted(true)")
         [detail] = await states(run, 1)
         assert detail["muted"] is True
@@ -1015,28 +1015,28 @@ async def test_an_older_waiting_room_event_without_self_means_this_room():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.neverConnect = true;") as run:
         await run.wait_for("joining")
         await run.page.evaluate("window.ZoomMtg._fire('onUserIsInWaitingRoom', { isInWaitingRoom: true })")
-        assert await run.page.evaluate("window.crystalMeet.state") == "waiting"
+        assert await run.page.evaluate("window.croomMeet.state") == "waiting"
 
 
 async def test_a_roster_error_keeps_the_last_list():
     """A transient error must not be reported as every participant having gone."""
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["count"] == 3
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["count"] == 3
         await run.page.evaluate("() => { window.ZoomMtg.getAttendeeslist = (o) => o.error({ errorCode: 1, errorMessage: 'not now' }); }")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["count"] == 3
 
 
 async def test_a_roster_answer_that_is_not_a_list_is_read_as_the_last_list_was():
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["count"] == 3
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["count"] == 3
         await run.page.evaluate("() => { window.ZoomMtg.getAttendeeslist = (o) => o.success({ result: { attendeesList: { notAList: true } } }); }")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["count"] == 3
         await run.page.evaluate("() => { window.ZoomMtg.getAttendeeslist = (o) => o.success({ result: {} }); }")
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["count"] == 3          # nor does an answer with no list
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["count"] == 3          # nor does an answer with no list
 
 
 async def test_a_read_that_fails_is_passed_on_to_whoever_waits_for_it():
@@ -1044,9 +1044,9 @@ async def test_a_read_that_fails_is_passed_on_to_whoever_waits_for_it():
         await settled(run)
         await run.page.evaluate("() => { window.__real = window.ZoomMtg.getCurrentUser; window.ZoomMtg.getCurrentUser = () => { throw new Error('the roster broke'); }; }")
         with pytest.raises(Exception, match="the roster broke"):
-            await run.page.evaluate("window.crystalMeet._sync()")
+            await run.page.evaluate("window.croomMeet._sync()")
         await run.page.evaluate("() => { window.ZoomMtg.getCurrentUser = window.__real; }")
-        await run.page.evaluate("window.crystalMeet._sync()")                 # and when it works, it just finishes
+        await run.page.evaluate("window.croomMeet._sync()")                 # and when it works, it just finishes
 
 
 async def test_a_failed_read_followed_by_a_good_one_is_not_passed_on():
@@ -1055,9 +1055,9 @@ async def test_a_failed_read_followed_by_a_good_one_is_not_passed_on():
     async with PageRun(stub=FAILS_ONCE) as run:
         await settled(run)
         await run.page.evaluate("() => { window.ZoomMtg._behaviour.silentAttendees = true; }")
-        first = asyncio.ensure_future(run.page.evaluate("window.crystalMeet._sync()"))         # a read, waiting for the roster
+        first = asyncio.ensure_future(run.page.evaluate("window.croomMeet._sync()"))         # a read, waiting for the roster
         await asyncio.sleep(0.3)
-        second = asyncio.ensure_future(run.page.evaluate("window.crystalMeet._sync()"))        # a request while it runs
+        second = asyncio.ensure_future(run.page.evaluate("window.croomMeet._sync()"))        # a request while it runs
         await asyncio.sleep(0.1)
         await run.page.evaluate("() => { window.ZoomMtg._behaviour.silentAttendees = false; window.__break = true; }")   # the first read fails ...
         await asyncio.wait_for(first, timeout=3)                                               # ... the one after it works
@@ -1084,13 +1084,13 @@ async def presses(run):
 async def test_button_controls_press_the_clients_buttons_and_settle_on_the_new_state():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["buttons"]["raise_hand"] == {"on": True} and m["me"]["raisedHand"] is True    # the table's button and the room's record agree
-        m = await run.page.evaluate("window.crystalMeet.control('captions')")
+        m = await run.page.evaluate("window.croomMeet.control('captions')")
         assert m["buttons"]["captions"] == {"on": True}
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True}
-        m = await run.page.evaluate("window.crystalMeet.control('camera')")
+        m = await run.page.evaluate("window.croomMeet.control('camera')")
         assert m["buttons"]["camera"] == {"on": False} and m["me"]["videoOn"] is False
         assert await presses(run) == ["stub-reactions", "stub-hand", "stub-captions", "stub-view", "stub-self"]   # the hand and self view in their popovers
         await tidy(run)
@@ -1099,14 +1099,14 @@ async def test_button_controls_press_the_clients_buttons_and_settle_on_the_new_s
 async def test_menus_open_pick_and_close_within_one_call():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and await run.page.evaluate("window.ZoomMtg._layout") == "gallery"
         assert await run.page.evaluate("document.querySelector('.full-screen-viev-dropdown .dropdown-menu')") is None
-        await run.page.evaluate("window.crystalMeet.control('reactions', '👏')")
+        await run.page.evaluate("window.croomMeet.control('reactions', '👏')")
         assert ["reaction", "clap"] in await run.page.evaluate("window.__zoomCalls")
         assert await run.page.evaluate("document.getElementById('reactionPicker')") is None
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('reactions', '🦄')")
+            await run.page.evaluate("window.croomMeet.control('reactions', '🦄')")
         assert "Zoom offers no 🦄 here" in str(failure.value)
         assert await run.page.evaluate("document.getElementById('reactionPicker')") is None   # closed again after the miss
         assert await presses(run) == ["stub-view", "stub-view-item", "stub-reactions", "stub-reaction", "stub-reactions", "stub-reactions"]   # a miss closes it by its opener
@@ -1117,7 +1117,7 @@ async def test_a_missing_button_says_so():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+            await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert "not on the screen yet" in str(failure.value)
 
 
@@ -1129,7 +1129,7 @@ async def test_every_control_names_the_button_that_is_not_on_the_screen():
         for name, button in [("raise_hand", "raise hand"), ("captions", "captions"), ("hide_self", "self view"), ("reactions", "reactions"),
                              ("layout", "layout"), ("camera", "camera")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate(f"window.crystalMeet.control('{name}', 'gallery')")
+                await run.page.evaluate(f"window.croomMeet.control('{name}', 'gallery')")
             assert f"Zoom's {button} button is not on the screen yet; try again in a moment" in str(failure.value)
         assert await run.page.evaluate("window.__presses") == []
 
@@ -1138,7 +1138,7 @@ async def test_an_unknown_control_is_refused_in_words():
     async with PageRun() as run:
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('dance')")
+            await run.page.evaluate("window.croomMeet.control('dance')")
         assert "Unknown control dance" in str(failure.value)
         assert await run.page.evaluate("window.__presses") == []
 
@@ -1148,9 +1148,9 @@ async def test_a_control_before_the_meeting_is_joined_says_so_and_presses_nothin
     provider checks."""
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.silentConnect = true;", params={"connectGraceMs": 4000}) as run:
         await asyncio.sleep(0.4)
-        assert await run.page.evaluate("window.crystalMeet.state") == "joining" and await run.page.evaluate("!!document.getElementById('stub-captions')") is True
+        assert await run.page.evaluate("window.croomMeet.state") == "joining" and await run.page.evaluate("!!document.getElementById('stub-captions')") is True
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('captions')")
+            await run.page.evaluate("window.croomMeet.control('captions')")
         assert "not in a meeting" in str(failure.value)
         assert await run.page.evaluate("window.__presses") == []
 
@@ -1168,7 +1168,7 @@ async def test_a_button_that_shows_its_change_late_is_waited_for():
                 setTimeout(() => captions.setAttribute("aria-label", says), 400);
             });
         }""")
-        m = await run.page.evaluate("window.crystalMeet.control('captions')")
+        m = await run.page.evaluate("window.croomMeet.control('captions')")
         assert m["buttons"]["captions"] == {"on": True}
 
 
@@ -1179,7 +1179,7 @@ async def test_a_button_that_takes_no_press_is_a_failure_in_words():
         await settled(run)
         await run.page.evaluate("() => { const captions = document.getElementById('stub-captions'); captions.replaceWith(captions.cloneNode(true)); }")   # no listener
         with pytest.raises(Exception) as failure:
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.control('captions')"), timeout=8)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.control('captions')"), timeout=8)
         assert "Zoom did not switch captions" in str(failure.value)
 
 
@@ -1187,36 +1187,36 @@ async def test_a_hand_zoom_does_not_raise_or_lower_is_a_failure_in_words_and_the
     async with PageRun(stub=client(handIgnored=True)) as run:
         await settled(run)
         with pytest.raises(Exception) as failure:
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.control('raise_hand')"), timeout=8)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.control('raise_hand')"), timeout=8)
         assert "Zoom did not raise the hand" in str(failure.value)
         await tidy(run)                                                                      # the picker it closed was not left open either
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["me"]["raisedHand"] is False
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["me"]["raisedHand"] is False
         await run.page.evaluate("window.ZoomMtg._behaviour.handIgnored = false")
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["me"]["raisedHand"] is True
         await run.page.evaluate("window.ZoomMtg._behaviour.handIgnored = true")             # and now it will not come down
         with pytest.raises(Exception) as failure:
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.control('raise_hand')"), timeout=8)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.control('raise_hand')"), timeout=8)
         assert "Zoom did not lower the hand" in str(failure.value)
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["buttons"]["raise_hand"] == {"on": True}
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["buttons"]["raise_hand"] == {"on": True}
 
 
 async def test_a_self_view_item_that_does_nothing_is_a_failure_in_words_and_is_not_kept_as_done():
     async with PageRun(stub=client(selfViewIgnored=True)) as run:
         await settled(run)
         with pytest.raises(Exception) as failure:
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.control('hide_self')"), timeout=8)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.control('hide_self')"), timeout=8)
         assert "Zoom did not hide self view" in str(failure.value)
         await tidy(run)                                                                      # the dropdown it left open was closed by its opener
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["buttons"]["hide_self"] == {"on": False}
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["buttons"]["hide_self"] == {"on": False}
         await run.page.evaluate("window.ZoomMtg._behaviour.selfViewIgnored = false")
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True}
         await run.page.evaluate("window.ZoomMtg._behaviour.selfViewIgnored = true")
         with pytest.raises(Exception) as failure:
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.control('hide_self')"), timeout=8)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.control('hide_self')"), timeout=8)
         assert "Zoom did not show self view" in str(failure.value)
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["buttons"]["hide_self"] == {"on": True}
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["buttons"]["hide_self"] == {"on": True}
         await tidy(run)
 
 
@@ -1230,7 +1230,7 @@ async def test_a_disabled_button_is_not_pressed_and_says_it_is_not_ready():
         for call, button in [("control('reactions', 'clap')", "reactions"), ("control('raise_hand')", "raise hand"), ("control('captions')", "captions"),
                              ("control('layout', 'gallery')", "layout"), ("control('hide_self')", "self view")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate("window.crystalMeet." + call)
+                await run.page.evaluate("window.croomMeet." + call)
             assert f"Zoom's {button} button is not ready yet; try again in a moment" in str(failure.value)
         assert await run.page.evaluate("window.__presses") == []
 
@@ -1248,7 +1248,7 @@ async def test_a_disabled_item_of_a_popover_is_not_pressed_either():
         for call, button in [("control('reactions', 'clap')", "reactions"), ("control('raise_hand')", "raise hand"),
                              ("control('layout', 'gallery')", "layout"), ("control('hide_self')", "self view")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate("window.crystalMeet." + call)
+                await run.page.evaluate("window.croomMeet." + call)
             assert f"Zoom's {button} button is not ready yet; try again in a moment" in str(failure.value)
         assert not {"stub-reaction", "stub-hand", "stub-view-item", "stub-self"} & set(await presses(run))
         await tidy(run)
@@ -1259,7 +1259,7 @@ async def test_the_camera_control_waits_for_zooms_button_as_a_camera_press_does(
     right after connecting waits for the button, presses it once, and answers when the camera has switched."""
     async with PageRun(stub=client(videoOffOnEntry=True, videoStartsAfterMs=800)) as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('camera')")
+        m = await run.page.evaluate("window.croomMeet.control('camera')")
         assert m["buttons"]["camera"] == {"on": True} and m["me"]["videoOn"] is True
         assert await run.page.evaluate("window.__videoClicks") == 1
 
@@ -1269,7 +1269,7 @@ async def test_the_answer_and_the_state_event_carry_the_same_meeting():
     next five-second read to hear of it."""
     async with PageRun() as run:
         await settled(run)
-        m = await run.page.evaluate("window.crystalMeet.control('captions')")
+        m = await run.page.evaluate("window.croomMeet.control('captions')")
         found = await states(run, 1, timeout=1.0)
         assert m["buttons"]["captions"] == {"on": True}
         assert found[0]["buttons"] == m["buttons"] and found[0]["me"] == m["me"] and found[0]["participants"] == m["participants"]
@@ -1284,7 +1284,7 @@ async def test_a_normal_press_returns_well_under_a_second():
         took = await run.page.evaluate("""async () => {
             const times = [];
             for (const [name, value] of [["captions"], ["layout", "gallery"], ["reactions", "clap"], ["raise_hand"], ["hide_self"], ["captions"], ["raise_hand"]]) {
-                const t = performance.now(); await window.crystalMeet.control(name, value); times.push(Math.round(performance.now() - t));
+                const t = performance.now(); await window.croomMeet.control(name, value); times.push(Math.round(performance.now() - t));
             }
             return times;
         }""")
@@ -1294,9 +1294,9 @@ async def test_a_normal_press_returns_well_under_a_second():
 async def test_a_popover_that_opens_a_moment_after_the_press_is_waited_for():
     async with PageRun(stub=client(popoverOpensAfterMs=300)) as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and await run.page.evaluate("window.ZoomMtg._layout") == "gallery"
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
         assert ["reaction", "clap"] in await run.page.evaluate("window.__zoomCalls")
         await tidy(run)
 
@@ -1307,17 +1307,17 @@ async def test_a_popover_that_is_already_open_is_used_as_it_is():
     async with PageRun() as run:
         await run.wait_for("connected")
         await run.page.evaluate("document.getElementById('stub-reactions').click()")          # open, by somebody else
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
         assert ["reaction", "clap"] in await run.page.evaluate("window.__zoomCalls")
         assert await presses(run) == ["stub-reactions", "stub-reaction"]                       # the one press of the opener is the test's own
         await run.page.evaluate("document.getElementById('stub-view').click()")
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True} and (await presses(run))[2:] == ["stub-view", "stub-self"]
         await tidy(run)
     async with PageRun(stub=client(popoverStays=True)) as run:                                 # and one Zoom leaves open after the pick is closed as ever
         await run.wait_for("connected")
         await run.page.evaluate("document.getElementById('stub-reactions').click()")
-        await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert await presses(run) == ["stub-reactions", "stub-hand", "stub-reactions"]
         await tidy(run)
 
@@ -1327,7 +1327,7 @@ async def test_a_popover_that_never_opens_says_so_and_is_not_taken_for_a_missing
         await run.wait_for("connected")
         for call, button in [("control('reactions', 'clap')", "reactions"), ("control('layout', 'gallery')", "view")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate("window.crystalMeet." + call)
+                await run.page.evaluate("window.croomMeet." + call)
             assert f"Zoom's {button} menu did not open; try again in a moment" in str(failure.value) and "offers no" not in str(failure.value)
 
 
@@ -1336,12 +1336,12 @@ async def test_a_popover_zoom_leaves_open_after_the_pick_is_closed_by_its_opener
     and the page takes nothing out of the client's page."""
     async with PageRun(stub=client(popoverStays=True)) as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and await run.page.evaluate("window.ZoomMtg._layout") == "gallery"
         assert await presses(run) == ["stub-view", "stub-view-item", "stub-view"]
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'heart')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'heart')")
         assert (await presses(run))[3:] == ["stub-reactions", "stub-reaction", "stub-reactions"]
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")                # the item says "Show Self View" in place: taken
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")                # the item says "Show Self View" in place: taken
         assert m["buttons"]["hide_self"] == {"on": True} and (await presses(run))[6:] == ["stub-view", "stub-self", "stub-view"]
         await tidy(run)
 
@@ -1352,15 +1352,15 @@ async def test_an_opener_the_client_draws_again_is_not_an_item_and_is_the_one_pr
     the popover Zoom left open is closed with the new button, not with the one that is gone."""
     async with PageRun(stub=client(openersRedrawn=True)) as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and await presses(run) == ["stub-view", "stub-view-item"]
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
         assert (await presses(run))[2:] == ["stub-reactions", "stub-reaction"]
         await tidy(run)
     async with PageRun(stub=client(openersRedrawn=True, popoverStays=True)) as run:
         await run.wait_for("connected")
-        await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
+        await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
         assert await presses(run) == ["stub-view", "stub-view-item", "stub-view", "stub-reactions", "stub-reaction", "stub-reactions"]
         await tidy(run)
 
@@ -1374,7 +1374,7 @@ async def test_a_popover_whose_opener_has_gone_is_left_and_the_call_still_answer
             const Z = window.ZoomMtg, picked = Z._picked;
             Z._picked = function (key) { picked.call(this, key); this._pop[key].opener.remove(); };       // the button is gone after the pick
         }""")
-        m = await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
+        m = await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
         assert ["reaction", "clap"] in await run.page.evaluate("window.__zoomCalls") and "reactions" not in m["buttons"]
         assert await presses(run) == ["stub-reactions", "stub-reaction"] and await run.page.evaluate("window.ZoomMtg._open.picker") is True
 
@@ -1384,7 +1384,7 @@ async def test_a_popover_zoom_closes_a_moment_after_the_pick_is_left_to_close_it
     already going (which, as a toggle, would open it again)."""
     async with PageRun(stub=client(popoverClosesAfterMs=300)) as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and await run.page.evaluate("window.__closedByZoom") is True
         assert await presses(run) == ["stub-view", "stub-view-item"]
         await tidy(run)
@@ -1398,11 +1398,11 @@ async def test_an_item_is_found_by_the_name_zoom_gives_it_whatever_the_case_and_
                  ("❤️", "heart"), ("❤", "heart"), ("😂", "joy"), ("😮", "open_mouth"), ("🎉", "tada"), ("open_mouth", "open_mouth"),
                  ("ClAp", "clap"), (" heart ", "heart")]
         for asked, _ in picks:
-            await run.page.evaluate("([name, value]) => window.crystalMeet.control(name, value)", ["reactions", asked])
+            await run.page.evaluate("([name, value]) => window.croomMeet.control(name, value)", ["reactions", asked])
         assert [c[1] for c in await run.calls("reaction")] == [key for _, key in picks]
         assert (await presses(run)).count("stub-reactions") == len(picks)                    # the opener once a call
         for asked, shown in [("gallery", "gallery"), ("Speaker View", "speaker"), ("GALLERY", "gallery"), ("speaker", "speaker"), ("Gallery View", "gallery")]:
-            m = await run.page.evaluate("([name, value]) => window.crystalMeet.control(name, value)", ["layout", asked])
+            m = await run.page.evaluate("([name, value]) => window.croomMeet.control(name, value)", ["layout", asked])
             assert m["buttons"]["layout"] == {"value": shown} and await run.page.evaluate("window.ZoomMtg._layout") == shown
         await tidy(run)
 
@@ -1414,13 +1414,13 @@ async def test_whitespace_around_and_inside_an_items_name_does_not_matter():
         said = await run.page.evaluate("document.querySelector('#reactionPicker button').getAttribute('aria-label')")
         await run.page.evaluate("document.getElementById('stub-reactions').click()")
         assert said != said.strip() and said.strip() == "Clap"                                # the premise: the client does pad its labels
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'thumbs up')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'thumbs up')")
         assert [c[1] for c in await run.calls("reaction")] == ["thumbs_up"]
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"}
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["me"]["raisedHand"] is True
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True}
         await tidy(run)
 
@@ -1428,12 +1428,12 @@ async def test_whitespace_around_and_inside_an_items_name_does_not_matter():
 async def test_a_reaction_changes_nothing_about_the_view_and_a_view_pick_sends_no_reaction():
     async with PageRun() as run:
         await run.wait_for("connected")
-        await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
-        m = await run.page.evaluate("window.crystalMeet.control('reactions', 'tada')")
+        await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('reactions', 'tada')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and m["buttons"]["hide_self"] == {"on": False} and m["buttons"]["reactions"] == {}
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'speaker')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'speaker')")
         assert m["buttons"]["layout"] == {"value": "speaker"}
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["buttons"]["layout"] == {"value": "speaker"} and m["me"]["raisedHand"] is True
         assert [c[1] for c in await run.calls("reaction")] == ["tada"]                       # only the reaction pick sent one: not the views, not the hand
 
@@ -1445,7 +1445,7 @@ async def test_a_menu_control_without_a_value_is_refused_before_anything_is_pres
                             ("control('reactions', '')", "Say which reaction"), ("control('reactions', '   ')", "Say which reaction"),
                             ("control('layout')", "Say which view"), ("control('layout', '')", "Say which view")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate("window.crystalMeet." + call)
+                await run.page.evaluate("window.croomMeet." + call)
             assert words in str(failure.value)
         assert await run.page.evaluate("window.__presses") == []                              # no popover was opened to be shut again
         await tidy(run)
@@ -1454,9 +1454,9 @@ async def test_a_menu_control_without_a_value_is_refused_before_anything_is_pres
 async def test_the_hand_goes_through_the_reactions_picker_and_comes_down_the_same_way():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["me"]["raisedHand"] is True and m["buttons"]["raise_hand"] == {"on": True}
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["me"]["raisedHand"] is False and m["buttons"]["raise_hand"] == {"on": False}
         assert await presses(run) == ["stub-reactions", "stub-hand", "stub-reactions", "stub-hand"]
         assert await run.calls("reaction") == []                                              # a hand is no reaction
@@ -1466,18 +1466,18 @@ async def test_the_hand_goes_through_the_reactions_picker_and_comes_down_the_sam
 async def test_self_view_goes_through_the_view_dropdown_which_is_read_while_it_is_open():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True} and await run.page.evaluate("window.ZoomMtg._selfHidden") is True
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": False} and await run.page.evaluate("window.ZoomMtg._selfHidden") is False
         assert await presses(run) == ["stub-view", "stub-self", "stub-view", "stub-self"]
         # What the open menu shows wins over what was last picked: the view and self view are changed behind the bridge's back.
         await run.page.evaluate("() => { window.ZoomMtg._layout = 'gallery'; window.ZoomMtg._selfHidden = true; }")
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["layout"] == {"value": "gallery"}                                 # the checked item, read while the menu was open
         assert m["buttons"]["hide_self"] == {"on": False} and await run.page.evaluate("window.ZoomMtg._selfHidden") is False   # "Show Self View", pressed
         await run.page.evaluate("window.ZoomMtg._selfHidden = true")                         # and a view pick opens the same menu, which says so too
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'speaker')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'speaker')")
         assert m["buttons"]["hide_self"] == {"on": True} and m["buttons"]["layout"] == {"value": "speaker"}
         await tidy(run)
 
@@ -1491,19 +1491,19 @@ async def test_a_hand_button_in_the_footer_is_pressed_when_zoom_draws_one():
             const before = document.createElement("button"); before.setAttribute("aria-label", "Lower Hand");
             before.addEventListener("click", () => window.__decoyClicks.push("Lower Hand")); document.body.prepend(before);
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"]["raise_hand"] == {"on": False} and "reactions" not in m["buttons"]
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["buttons"]["raise_hand"] == {"on": True} and m["me"]["raisedHand"] is True
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["buttons"]["raise_hand"] == {"on": False} and m["me"]["raisedHand"] is False
         assert await presses(run) == ["stub-hand", "stub-hand"] and await run.page.evaluate("window.__decoyClicks") == []
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
+            await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
         assert "Zoom's reactions button is not on the screen yet" in str(failure.value)
         await run.page.evaluate("document.getElementById('stub-hand').setAttribute('aria-disabled', 'true')")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+            await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert "Zoom's raise hand button is not ready yet; try again in a moment" in str(failure.value)
         assert await presses(run) == ["stub-hand", "stub-hand"]                                 # and a disabled one is not pressed
 
@@ -1511,10 +1511,10 @@ async def test_a_hand_button_in_the_footer_is_pressed_when_zoom_draws_one():
 async def test_the_buttons_offered_follow_what_the_client_draws():
     async with PageRun() as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert set(m["buttons"]) == {"camera", "raise_hand", "reactions", "captions", "layout", "hide_self"}
         await run.page.evaluate("window.ZoomMtg._toggleHand()")                              # no button says whether the hand is up: the record does
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["buttons"]["raise_hand"] == {"on": True} and m["me"]["raisedHand"] is True
         # With the picker open for a person, one of its rows is no button of the footer's: without the Reactions button
         # there is no hand to offer, however the client's other panels word theirs.
@@ -1523,10 +1523,10 @@ async def test_the_buttons_offered_follow_what_the_client_draws():
             document.getElementById('stub-reactions').remove();
             const stray = document.createElement('button'); stray.setAttribute('aria-label', 'Lower Hand'); document.body.prepend(stray);
         }""")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert "raise_hand" not in m["buttons"] and "reactions" not in m["buttons"] and "layout" in m["buttons"]
         await run.page.evaluate("document.getElementById('stub-view').remove()")             # and without the View button, neither view nor self view
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert "layout" not in m["buttons"] and "hide_self" not in m["buttons"] and "captions" in m["buttons"] and "camera" in m["buttons"]
 
 
@@ -1540,7 +1540,7 @@ async def test_a_popover_without_the_hand_or_the_self_view_item_says_so():
         }""")
         for call, words in [("control('raise_hand')", "Zoom offers no raise hand here"), ("control('hide_self')", "Zoom offers no self view here")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate("window.crystalMeet." + call)
+                await run.page.evaluate("window.croomMeet." + call)
             assert words in str(failure.value)
         await tidy(run)
 
@@ -1548,25 +1548,25 @@ async def test_a_popover_without_the_hand_or_the_self_view_item_says_so():
 async def test_a_double_tap_is_one_press():
     async with PageRun() as run:
         await settled(run)
-        results = await run.page.evaluate("""Promise.allSettled([window.crystalMeet.control('captions'), window.crystalMeet.control('captions')])
+        results = await run.page.evaluate("""Promise.allSettled([window.croomMeet.control('captions'), window.croomMeet.control('captions')])
                                              .then((r) => r.map((x) => x.status))""")
         assert results == ["fulfilled", "fulfilled"] and await presses(run) == ["stub-captions"]
         assert await run.page.evaluate("window.ZoomMtg._captions") is True
-        assert await run.page.evaluate("(() => { const a = window.crystalMeet.control('raise_hand'), b = window.crystalMeet.control('raise_hand'); return a === b; })()") is True
+        assert await run.page.evaluate("(() => { const a = window.croomMeet.control('raise_hand'), b = window.croomMeet.control('raise_hand'); return a === b; })()") is True
 
 
 async def test_different_controls_run_one_after_the_other_and_a_failure_blocks_none_of_them():
     async with PageRun() as run:
         await settled(run)
         results = await run.page.evaluate("""Promise.allSettled([
-            window.crystalMeet.control('layout', 'gallery'), window.crystalMeet.control('reactions', 'clap'),
-            window.crystalMeet.control('reactions', 'heart'), window.crystalMeet.control('raise_hand')]).then((r) => r.map((x) => x.status))""")
+            window.croomMeet.control('layout', 'gallery'), window.croomMeet.control('reactions', 'clap'),
+            window.croomMeet.control('reactions', 'heart'), window.croomMeet.control('raise_hand')]).then((r) => r.map((x) => x.status))""")
         assert results == ["fulfilled"] * 4
         assert await run.page.evaluate("window.ZoomMtg._layout") == "gallery" and [c[1] for c in await run.calls("reaction")] == ["clap", "heart"]
         assert await run.page.evaluate("window.ZoomMtg._hand") is True and await run.page.evaluate("window.__maxOpen") == 1     # never two popovers at once
         assert await presses(run) == ["stub-view", "stub-view-item", "stub-reactions", "stub-reaction", "stub-reactions", "stub-reaction",
                                       "stub-reactions", "stub-hand"]                          # in the order they were asked
-        results = await run.page.evaluate("""Promise.allSettled([window.crystalMeet.control('layout', 'nonsense'), window.crystalMeet.control('captions')])
+        results = await run.page.evaluate("""Promise.allSettled([window.croomMeet.control('layout', 'nonsense'), window.croomMeet.control('captions')])
                                               .then((r) => r.map((x) => x.status))""")
         assert results == ["rejected", "fulfilled"] and await run.page.evaluate("window.ZoomMtg._captions") is True
         await tidy(run)
@@ -1586,13 +1586,13 @@ async def test_a_menu_the_client_owns_is_left_alone_and_nothing_is_found_by_sear
             for (const text of ["Clap", "Gallery View", "Hide Self View", "Raise Hand", "Show Captions"]) decoy(document.querySelector("[role=menu]"), "button", text);
             for (const text of ["Clap", "Gallery View", "Hide Self View", "Raise Hand"]) { decoy(document.body, "a", text); document.body.prepend(document.body.lastChild); }
         }""")
-        await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
-        await run.page.evaluate("window.crystalMeet.control('reactions', 'clap')")
-        await run.page.evaluate("window.crystalMeet.control('raise_hand')")
-        await run.page.evaluate("window.crystalMeet.control('hide_self')")
-        await run.page.evaluate("window.crystalMeet.control('captions')")
+        await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
+        await run.page.evaluate("window.croomMeet.control('reactions', 'clap')")
+        await run.page.evaluate("window.croomMeet.control('raise_hand')")
+        await run.page.evaluate("window.croomMeet.control('hide_self')")
+        await run.page.evaluate("window.croomMeet.control('captions')")
         with pytest.raises(Exception, match="Zoom offers no nothing here"):
-            await run.page.evaluate("window.crystalMeet.control('reactions', 'nothing')")
+            await run.page.evaluate("window.croomMeet.control('reactions', 'nothing')")
         assert await run.page.evaluate("window.__decoyClicks") == []
         assert await run.page.evaluate("document.querySelectorAll('[role=menu]').length") == 1
         await tidy(run)
@@ -1608,7 +1608,7 @@ async def test_a_read_that_fails_after_the_press_does_not_fail_a_control_that_wo
             window.ZoomMtg.getCurrentUser = function (o) { if (window.__failNext) { window.__failNext = false; throw new Error("Minified Redux error #3"); } return real.call(this, o); };
             window.__failNext = true;
         }""")
-        m = await run.page.evaluate("window.crystalMeet.control('captions')")
+        m = await run.page.evaluate("window.croomMeet.control('captions')")
         assert m["buttons"]["captions"] == {"on": True} and await run.page.evaluate("window.__failNext") is False      # the read did fail, and the press stands
 
 
@@ -1621,7 +1621,7 @@ async def test_a_read_that_fails_while_the_hand_is_waited_for_is_tried_again():
             Z.getCurrentUser = function (o) { if (Date.now() < (window.__failUntil || 0)) throw new Error("Minified Redux error #3"); return real.call(this, o); };
             Z._toggleHand = function () { window.__failUntil = Date.now() + 400; return toggle.call(this); };
         }""")
-        m = await run.page.evaluate("window.crystalMeet.control('raise_hand')")
+        m = await run.page.evaluate("window.croomMeet.control('raise_hand')")
         assert m["me"]["raisedHand"] is True and m["buttons"]["raise_hand"] == {"on": True}
 
 
@@ -1633,13 +1633,13 @@ async def test_only_a_reaction_is_picked_as_a_reaction_and_only_a_view_as_a_view
                             ("control('reactions', 'more')", "Zoom offers no more here"),
                             ("control('layout', 'Hide Self View')", "Zoom offers no Hide Self View here")]:
             with pytest.raises(Exception) as failure:
-                await run.page.evaluate("window.crystalMeet." + call)
+                await run.page.evaluate("window.croomMeet." + call)
             assert words in str(failure.value)
         assert await run.calls("reaction") == [] and await run.page.evaluate("window.ZoomMtg._hand") is False
         assert await run.page.evaluate("window.ZoomMtg._selfHidden") is False
         await run.page.evaluate("window.ZoomMtg._hand = true")                               # the hand row now says "Lower Hand"
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('reactions', 'Lower Hand')")
+            await run.page.evaluate("window.croomMeet.control('reactions', 'Lower Hand')")
         assert "Zoom offers no Lower Hand here" in str(failure.value)
         assert not {"stub-hand", "stub-brb", "stub-more", "stub-self"} & set(await presses(run))      # none of Zoom's other items was pressed
         await tidy(run)
@@ -1663,7 +1663,7 @@ async def test_an_item_is_found_by_whichever_of_its_label_tooltip_or_text_names_
         }""")
         for only in ["aria-label", "data-tooltip", "text"]:
             await run.page.evaluate("(only) => { window.__only = only; }", only)
-            await run.page.evaluate("window.crystalMeet.control('reactions', 'joy')")
+            await run.page.evaluate("window.croomMeet.control('reactions', 'joy')")
         assert [c[1] for c in await run.calls("reaction")] == ["joy", "joy", "joy"]
         await tidy(run)
 
@@ -1688,7 +1688,7 @@ async def test_a_self_view_pick_that_leaves_with_its_menu_is_taken_though_the_it
         await settled(run)
         await run.page.evaluate("document.addEventListener('click', (e) => { window.__picked = e.target.closest('a'); }, true)")
         for hides, said in [(True, "Hide Self View"), (False, "Show Self View")]:
-            m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+            m = await run.page.evaluate("window.croomMeet.control('hide_self')")
             assert m["buttons"]["hide_self"] == {"on": hides} and await run.page.evaluate("window.ZoomMtg._selfHidden") is hides
             assert await run.page.evaluate("[window.__picked.isConnected, window.__picked.getAttribute('aria-label')]") == [False, said]
         await tidy(run)
@@ -1701,9 +1701,9 @@ async def test_another_dropdown_that_is_open_elsewhere_on_the_page_is_not_the_vi
     async with PageRun(stub=client(strayDropdown=True)) as run:
         await settled(run)
         assert await run.page.evaluate("document.querySelectorAll('.dropdown-menu.show').length") == 1      # the premise: open, and not the View menu
-        m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+        m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert m["buttons"]["layout"] == {"value": "gallery"} and await run.page.evaluate("window.ZoomMtg._layout") == "gallery"
-        m = await run.page.evaluate("window.crystalMeet.control('hide_self')")
+        m = await run.page.evaluate("window.croomMeet.control('hide_self')")
         assert m["buttons"]["hide_self"] == {"on": True} and await run.page.evaluate("window.ZoomMtg._selfHidden") is True
         assert await presses(run) == ["stub-view", "stub-view-item", "stub-view", "stub-self"]              # the View's own items, none of the stray one's
         assert await run.page.evaluate("document.querySelectorAll('.audio-options-dropdown .dropdown-menu.show a').length") == 3   # and it is open still
@@ -1718,7 +1718,7 @@ async def test_a_hosts_view_menu_has_an_attendee_view_section_that_is_not_the_ho
     for first in (False, True):
         async with PageRun(stub=client(role="host", attendeeViewFirst=first)) as run:
             await settled(run)
-            items = (await run.page.evaluate("window.crystalMeet.diagnostics()"))["popovers"]["view"]["items"]      # the premise: what the menu holds
+            items = (await run.page.evaluate("window.croomMeet.diagnostics()"))["popovers"]["view"]["items"]      # the premise: what the menu holds
             labels = [i["label"] for i in items]
             assert sorted(labels) == ["<Attendee View>.Speaker View", "Follow Host's View", "Gallery View", "Hide Self View", "Speaker View"]
             assert (labels.index("<Attendee View>.Speaker View") < labels.index("Gallery View")) is first
@@ -1726,12 +1726,12 @@ async def test_a_hosts_view_menu_has_an_attendee_view_section_that_is_not_the_ho
             assert sorted(i["label"] for i in items if "full-screen-widget__pop-menu--checked" in i["class"]) == ["<Attendee View>.Speaker View", "Speaker View"]
             await run.page.evaluate("window.__presses.length = 0")
             await run.page.evaluate("window.ZoomMtg._layout = 'gallery'")           # the host's own view; the attendees' is Speaker, checked in its section
-            m = await run.page.evaluate("window.crystalMeet.control('hide_self')")  # the menu is read while it is open
+            m = await run.page.evaluate("window.croomMeet.control('hide_self')")  # the menu is read while it is open
             assert m["buttons"]["layout"] == {"value": "gallery"}
             await run.page.evaluate("window.ZoomMtg._attendeeView = 'follow'")
-            m = await run.page.evaluate("window.crystalMeet.control('layout', 'speaker')")
+            m = await run.page.evaluate("window.croomMeet.control('layout', 'speaker')")
             assert m["buttons"]["layout"] == {"value": "speaker"} and await run.page.evaluate("window.ZoomMtg._layout") == "speaker"
-            m = await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+            m = await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
             assert m["buttons"]["layout"] == {"value": "gallery"} and await run.page.evaluate("window.ZoomMtg._layout") == "gallery"
             assert await run.page.evaluate("window.ZoomMtg._attendeeView") == "follow"                                # the attendees' view was not touched
             assert await presses(run) == ["stub-view", "stub-self", "stub-view", "stub-view-item", "stub-view", "stub-view-item"]
@@ -1745,12 +1745,12 @@ async def test_the_view_menu_can_be_read_without_picking_from_it():
     async with PageRun(stub=client(role="host")) as run:
         await settled(run)
         await run.page.evaluate("() => { window.ZoomMtg._layout = 'gallery'; window.ZoomMtg._selfHidden = true; }")      # as an earlier meeting left them
-        before = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        before = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert before["buttons"]["layout"] == {"value": "speaker"} and before["buttons"]["hide_self"] == {"on": False}
-        m, ms = await run.page.evaluate("async () => { const t = performance.now(); const m = await window.crystalMeet.control('layout.read'); return [m, performance.now() - t]; }")
+        m, ms = await run.page.evaluate("async () => { const t = performance.now(); const m = await window.croomMeet.control('layout.read'); return [m, performance.now() - t]; }")
         assert m["buttons"]["layout"] == {"value": "gallery"} and m["buttons"]["hide_self"] == {"on": True}
         assert ms < 500, ms                                                            # nothing was picked, so Zoom has no pick to close the menu after: its opener does
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["buttons"]["layout"] == {"value": "gallery"}      # kept, not only answered
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["buttons"]["layout"] == {"value": "gallery"}      # kept, not only answered
         assert await presses(run) == ["stub-view", "stub-view"]                       # the opener, and the opener again to close it: no item
         assert await run.page.evaluate("[window.ZoomMtg._layout, window.ZoomMtg._selfHidden, window.ZoomMtg._attendeeView]") == ["gallery", True, "speaker"]
         await tidy(run)
@@ -1760,7 +1760,7 @@ async def test_looking_at_the_view_menu_without_the_view_button_says_so_and_pres
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.noToolbar = true;") as run:
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('layout.read')")
+            await run.page.evaluate("window.croomMeet.control('layout.read')")
         assert "Zoom's layout button is not on the screen yet; try again in a moment" in str(failure.value)
         assert await run.page.evaluate("window.__presses") == []
 
@@ -1771,7 +1771,7 @@ async def test_looking_at_the_view_menu_without_the_view_button_says_so_and_pres
 async def test_diagnostics_list_the_view_widgets_button_beside_the_footers():
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["buttons"] == [{"label": "stop my video", "text": "Video"}, {"label": "Reactions"}, {"label": "Show Captions"},
                                    {"label": "View", "where": "view widget"}]         # not the Leave box's button, which is in neither place
 
@@ -1780,7 +1780,7 @@ async def test_diagnostics_list_what_the_two_popovers_hold_and_close_them_again(
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
         data, took = await run.page.evaluate("""async () => {
-            const t = performance.now(), data = await window.crystalMeet.diagnostics();
+            const t = performance.now(), data = await window.croomMeet.diagnostics();
             return [data, performance.now() - t];
         }""")
         reactions, view = data["popovers"]["reactions"], data["popovers"]["view"]
@@ -1807,14 +1807,14 @@ async def test_diagnostics_find_the_view_widgets_button_by_where_it_is_and_by_wh
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
         await run.page.evaluate("document.getElementById('stub-view').setAttribute('aria-label', 'Layout options')")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["buttons"][-1] == {"label": "Layout options", "where": "view widget"}
         await run.page.evaluate("""() => {
             const view = document.getElementById('stub-view');
             view.setAttribute('aria-label', 'View'); document.body.append(view);
             document.querySelector('.full-screen-icon').remove();
         }""")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["buttons"][-1] == {"label": "View", "where": "view widget"} and len(data["buttons"]) == 4
 
 
@@ -1822,7 +1822,7 @@ async def test_diagnostics_use_a_popover_that_is_already_open_and_do_not_list_it
     async with PageRun(stub=CLIENT_LABELS) as run:
         await run.wait_for("connected")
         await run.page.evaluate("document.getElementById('stub-reactions').click()")          # open, by somebody else
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert [b["label"] for b in data["buttons"]] == ["stop my video", "Reactions", "Show Captions", "View"]
         assert data["popovers"]["reactions"]["pressed"] is False and len(data["popovers"]["reactions"]["items"]) == 9
         assert await presses(run) == ["stub-reactions", "stub-reactions", "stub-view", "stub-view"]     # the test's own opening, then the close; the view's own pair
@@ -1830,7 +1830,7 @@ async def test_diagnostics_use_a_popover_that_is_already_open_and_do_not_list_it
         # One the inventory cannot close (its opener is gone) is still open while the footer is listed: none of its items is a button of the footer's.
         await run.page.evaluate("document.getElementById('stub-reactions').click()")
         await run.page.evaluate("document.getElementById('stub-reactions').remove()")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert [b["label"] for b in data["buttons"]] == ["stop my video", "Show Captions", "View"]
         assert data["popovers"]["reactions"]["found"] is False and data["popovers"]["reactions"]["pressed"] is False
 
@@ -1846,7 +1846,7 @@ async def test_diagnostics_say_which_items_are_disabled():
                 return node;
             };
         }""")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert [i["disabled"] for i in data["popovers"]["reactions"]["items"]] == [True, False, True, False, False, False, False, False, False]
 
 
@@ -1857,7 +1857,7 @@ async def test_diagnostics_report_an_opener_that_is_missing_or_disabled_and_pres
             document.getElementById("stub-view").remove();
             document.getElementById("stub-reactions").setAttribute("aria-disabled", "true");
         }""")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["popovers"]["view"] == {"opener": None, "found": False, "pressed": False, "items": [], "note": "the button is not on the screen"}
         assert data["popovers"]["reactions"] == {"opener": {"label": "Reactions"}, "found": True, "pressed": False, "items": [],
                                                  "note": "the button is disabled"}
@@ -1867,7 +1867,7 @@ async def test_diagnostics_report_an_opener_that_is_missing_or_disabled_and_pres
 async def test_diagnostics_press_nothing_before_the_meeting_is_joined():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.silentConnect = true;", params={"connectGraceMs": 4000}) as run:
         await asyncio.sleep(0.4)
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         for name in ["reactions", "view"]:
             assert data["popovers"][name]["found"] is True and data["popovers"][name]["pressed"] is False
             assert data["popovers"][name]["items"] == [] and data["popovers"][name]["note"] == "not in a meeting"
@@ -1877,7 +1877,7 @@ async def test_diagnostics_press_nothing_before_the_meeting_is_joined():
 async def test_diagnostics_say_when_a_popover_did_not_open():
     async with PageRun(stub=client(openerIgnored=True)) as run:
         await run.wait_for("connected")
-        data = await asyncio.wait_for(run.page.evaluate("window.crystalMeet.diagnostics()"), timeout=12)
+        data = await asyncio.wait_for(run.page.evaluate("window.croomMeet.diagnostics()"), timeout=12)
         assert data["popovers"]["reactions"]["pressed"] is True and data["popovers"]["reactions"]["items"] == []
         assert data["popovers"]["reactions"]["note"] == "Zoom's reactions menu did not open; try again in a moment"
         assert data["popovers"]["view"]["note"] == "Zoom's view menu did not open; try again in a moment"
@@ -1886,8 +1886,8 @@ async def test_diagnostics_say_when_a_popover_did_not_open():
 async def test_diagnostics_run_among_the_controls_and_never_between_their_presses():
     async with PageRun(stub=client(popoverOpensAfterMs=300)) as run:
         await settled(run)
-        results = await run.page.evaluate("""Promise.allSettled([window.crystalMeet.control('layout', 'gallery'), window.crystalMeet.diagnostics(),
-                                              window.crystalMeet.control('reactions', 'clap')]).then((r) => r.map((x) => x.status))""")
+        results = await run.page.evaluate("""Promise.allSettled([window.croomMeet.control('layout', 'gallery'), window.croomMeet.diagnostics(),
+                                              window.croomMeet.control('reactions', 'clap')]).then((r) => r.map((x) => x.status))""")
         assert results == ["fulfilled"] * 3 and await run.page.evaluate("window.__maxOpen") == 1
         assert await presses(run) == ["stub-view", "stub-view-item", "stub-reactions", "stub-reactions", "stub-view", "stub-view",
                                       "stub-reactions", "stub-reaction"]                  # in the order they were asked
@@ -1900,29 +1900,29 @@ async def test_diagnostics_run_among_the_controls_and_never_between_their_presse
 async def test_host_calls_go_to_the_sdk_and_a_participant_gets_zooms_refusal():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host';") as run:
         await run.wait_for("connected")
-        m = await run.page.evaluate("window.crystalMeet.control('host.mute_all')")
+        m = await run.page.evaluate("window.croomMeet.control('host.mute_all')")
         assert all(p["muted"] for p in m["participants"] if not p["me"])
-        m = await run.page.evaluate("window.crystalMeet.control('host.record')")
+        m = await run.page.evaluate("window.croomMeet.control('host.record')")
         assert m["recording"] is True
-        m = await run.page.evaluate("window.crystalMeet.control('host.remove', 16777218)")
+        m = await run.page.evaluate("window.croomMeet.control('host.remove', 16777218)")
         assert [p["name"] for p in m["participants"]] == ["Room 1", "Ann Lee"]
-        await run.page.evaluate("window.crystalMeet.control('host.hold', 16777217)")
+        await run.page.evaluate("window.croomMeet.control('host.hold', 16777217)")
         await later(run)                                                          # Zoom drops a putOnHold made again within a tenth of a second
-        m = await run.page.evaluate("window.crystalMeet.control('host.admit', 16777217)")
+        m = await run.page.evaluate("window.croomMeet.control('host.admit', 16777217)")
         assert m["participants"][1]["waiting"] is False
         calls = [c[0] for c in await run.page.evaluate("window.__zoomCalls")]
         assert calls[-5:] == ["muteAll", "record", "expel", "putOnHold", "putOnHold"]
     async with PageRun() as run:                                                  # a participant
         await run.wait_for("connected")
         with pytest.raises(Exception) as failure:
-            await run.page.evaluate("window.crystalMeet.control('host.lock')")
+            await run.page.evaluate("window.croomMeet.control('host.lock')")
         assert "Current user is neither host nor cohost" in str(failure.value)
 
 
 async def test_end_for_everyone_ends_the_meeting():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host';") as run:
         await run.wait_for("connected")
-        await run.page.evaluate("window.crystalMeet.control('host.end')")
+        await run.page.evaluate("window.croomMeet.control('host.end')")
         await run.wait_for("left")
 
 
@@ -1949,7 +1949,7 @@ def asked(calls):
 
 
 async def control(run, name, value=None):
-    return await run.page.evaluate("([name, value]) => window.crystalMeet.control(name, value)", [name, value])
+    return await run.page.evaluate("([name, value]) => window.croomMeet.control(name, value)", [name, value])
 
 
 async def later(run, ms=6000):
@@ -1980,7 +1980,7 @@ async def test_the_meeting_says_whether_it_is_locked_and_recording_follows_what_
     it as a "state" event; whether it is recording is what Zoom says (its event), also when somebody else starts it."""
     async with PageRun(stub=client(role="host")) as run:
         await settled(run)
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["locked"] is False and m["recording"] is False
         m = await control(run, "host.lock")
         assert m["locked"] is True and await run.page.evaluate("window.ZoomMtg._locked") is True
@@ -1988,7 +1988,7 @@ async def test_the_meeting_says_whether_it_is_locked_and_recording_follows_what_
         await later(run)
         m = await control(run, "host.lock")
         assert m["locked"] is False and await run.page.evaluate("window.ZoomMtg._locked") is False
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["locked"] is False
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["locked"] is False
         m = await control(run, "host.record")
         assert m["recording"] is True and m["locked"] is False
         await run.page.evaluate("window.ZoomMtg._setRecording(false)")             # stopped by somebody else: the next press starts it
@@ -2013,12 +2013,12 @@ async def test_a_refused_host_call_changes_nothing_and_says_zooms_words():
             # the SDK's words and code 1; endMeeting is the host's alone, and refuses with a code and no words, which the call names
             assert ("Zoom refused endMeeting (code 3003)" if name == "host.end" else "Current user is neither host nor cohost (code 1)") in str(failure.value)
             await later(run)
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert m["locked"] is False and m["recording"] is False and m["count"] == 3                        # not kept as done
         assert [p["muted"] for p in m["participants"]] == [False, False, True] and not any(p["waiting"] for p in m["participants"])
-        assert await run.page.evaluate("window.crystalMeet.state") == "connected"
+        assert await run.page.evaluate("window.croomMeet.state") == "connected"
         # a refusal does not hold the controls behind it
-        results = await run.page.evaluate("""Promise.allSettled([window.crystalMeet.control('host.lock'), window.crystalMeet.control('captions')])
+        results = await run.page.evaluate("""Promise.allSettled([window.croomMeet.control('host.lock'), window.croomMeet.control('captions')])
                                               .then((r) => r.map((x) => x.status))""")
         assert results == ["rejected", "fulfilled"] and await run.page.evaluate("window.ZoomMtg._captions") is True
 
@@ -2044,7 +2044,7 @@ async def test_the_room_cannot_be_renamed_before_zoom_lists_it():
         assert "Zoom has not listed the room in the meeting yet; try again in a moment" in str(failure.value)
         assert await run.calls("rename") == []
         await run.page.evaluate("window.__listed = true")
-        await run.page.evaluate("window.crystalMeet.readState()")                  # the read that finds the room's id and name
+        await run.page.evaluate("window.croomMeet.readState()")                  # the read that finds the room's id and name
         await control(run, "rename", "Boardroom")
         assert [c[1] for c in await run.calls("rename")] == [{"userId": 16777216, "oldName": "Room 1", "newName": "Boardroom"}]
 
@@ -2060,7 +2060,7 @@ async def test_a_host_call_without_a_participant_and_a_rename_without_a_name_are
             with pytest.raises(Exception, match="Say which name to use"):
                 await control(run, "rename", value)
         assert asked(await run.page.evaluate("window.__zoomCalls")) == []
-        said = await run.page.evaluate("window.crystalMeet.control('host.remove', 'everyone').then(() => 'done', (e) => e.message)")
+        said = await run.page.evaluate("window.croomMeet.control('host.remove', 'everyone').then(() => 'done', (e) => e.message)")
         assert said == "Say which participant"                                                              # a rejected promise, as every control gives, not a throw
         await control(run, "host.remove", "16777218")                                                       # an id that came as text is the number
         assert asked(await run.page.evaluate("window.__zoomCalls")) == [["expel", {"userId": 16777218}]]
@@ -2078,7 +2078,7 @@ async def test_a_pin_without_a_participant_is_refused_before_anything_is_asked_o
         assert await run.calls("operatePin") == []
         await control(run, "pin", "16777218")                                        # an id that came as text is the number
         assert [c[1] for c in await run.calls("operatePin")] == [{"operate": "add", "userId": 16777218}]
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert {p["id"]: p["pinned"] for p in m["participants"] if p["id"] != 16777216} == {16777217: False, 16777218: True}
 
 
@@ -2087,7 +2087,7 @@ async def test_the_names_every_object_has_are_not_controls():
         await run.wait_for("connected")
         for name in ["constructor", "toString", "hasOwnProperty", "valueOf", "__proto__"]:
             with pytest.raises(Exception, match=f"Unknown control {name}"):
-                await run.page.evaluate("(name) => window.crystalMeet.control(name)", name)
+                await run.page.evaluate("(name) => window.croomMeet.control(name)", name)
         assert asked(await run.page.evaluate("window.__zoomCalls")) == [] and await run.page.evaluate("window.__presses") == []
 
 
@@ -2095,7 +2095,7 @@ async def test_host_calls_and_rename_say_they_are_not_in_a_meeting_before_the_me
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.role = 'host'; window.ZoomMtg._behaviour.silentConnect = true;",
                        params={"connectGraceMs": 4000}) as run:
         await asyncio.sleep(0.4)
-        assert await run.page.evaluate("window.crystalMeet.state") == "joining"
+        assert await run.page.evaluate("window.croomMeet.state") == "joining"
         for name, value in [("host.mute_all", None), ("host.remove", 16777218), ("host.end", None), ("rename", "Boardroom")]:
             with pytest.raises(Exception) as failure:
                 await control(run, name, value)
@@ -2113,12 +2113,12 @@ async def test_host_calls_wait_their_turn_among_the_controls_and_a_double_tap_is
                 Z[call] = function (o) { window.__presses.push([call + " asked", ""]); setTimeout(() => { window.__presses.push([call + " answered", ""]); real.call(this, o); }, 300); };
             }
         }""")
-        results = await run.page.evaluate("""Promise.allSettled([window.crystalMeet.control('host.mute_all'), window.crystalMeet.control('captions'),
-                                              window.crystalMeet.control('host.lock')]).then((r) => r.map((x) => x.status))""")
+        results = await run.page.evaluate("""Promise.allSettled([window.croomMeet.control('host.mute_all'), window.croomMeet.control('captions'),
+                                              window.croomMeet.control('host.lock')]).then((r) => r.map((x) => x.status))""")
         assert results == ["fulfilled"] * 3
         assert await presses(run) == ["muteAll asked", "muteAll answered", "stub-captions", "lockMeeting asked", "lockMeeting answered"]
         assert await run.page.evaluate("""async () => {
-            const a = window.crystalMeet.control('host.record'), b = window.crystalMeet.control('host.record');
+            const a = window.croomMeet.control('host.record'), b = window.croomMeet.control('host.record');
             await Promise.all([a, b]);
             return a === b;
         }""") is True
@@ -2158,9 +2158,9 @@ async def test_a_call_zoom_never_answers_ends_in_words_and_does_not_hold_the_con
             assert await run.page.evaluate("[...window.__bounds.values()].map((b) => b.ms)") == [12000]       # one call waiting, for twelve seconds
             await run.page.evaluate("[...window.__bounds].forEach(([id, b]) => { window.__bounds.delete(id); b.fn(); })")      # it goes off, once
 
-        stuck = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.control('host.mute_all')"))
-        behind = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.control('captions')"))
-        inventory = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.diagnostics()"))
+        stuck = asyncio.ensure_future(run.page.evaluate("window.croomMeet.control('host.mute_all')"))
+        behind = asyncio.ensure_future(run.page.evaluate("window.croomMeet.control('captions')"))
+        inventory = asyncio.ensure_future(run.page.evaluate("window.croomMeet.diagnostics()"))
         await asked_of_zoom(1)
         await asyncio.sleep(0.3)
         assert not stuck.done() and not behind.done() and not inventory.done()                              # they wait for it
@@ -2171,7 +2171,7 @@ async def test_a_call_zoom_never_answers_ends_in_words_and_does_not_hold_the_con
         m = await asyncio.wait_for(behind, timeout=5)
         assert m["buttons"]["captions"] == {"on": True}
         assert (await asyncio.wait_for(inventory, timeout=5))["popovers"]["reactions"]["found"] is True
-        again = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.control('host.mute_all')"))    # no longer in flight: a new call, which ends the same way
+        again = asyncio.ensure_future(run.page.evaluate("window.croomMeet.control('host.mute_all')"))    # no longer in flight: a new call, which ends the same way
         await asked_of_zoom(2)
         await twelve_seconds_go_by()
         with pytest.raises(Exception, match="Zoom did not answer muteAll in time"):
@@ -2227,7 +2227,7 @@ async def test_a_participants_own_rename_is_done_though_zoom_refuses_it_first():
         await run.page.evaluate("() => { window.ZoomMtg.rename = (o) => o.error({ errorCode: 1, errorMessage: 'Current user is neither host nor cohost' }); }")
         said, took = await run.page.evaluate("""async () => {
             const t = performance.now();
-            const said = await window.crystalMeet.control('rename', 'Another').then(() => "done", (e) => e.message);
+            const said = await window.croomMeet.control('rename', 'Another').then(() => "done", (e) => e.message);
             return [said, performance.now() - t];
         }""")
         assert said == "Current user is neither host nor cohost (code 1)" and took < 1000, (said, took)
@@ -2242,7 +2242,7 @@ async def test_a_call_zoom_drops_is_refused_at_once_in_words_and_does_not_hold_t
         await control(run, "host.mute_all")
         results, took = await run.page.evaluate("""(async () => {
             const t = performance.now();
-            const r = await Promise.allSettled([window.crystalMeet.control('host.ask_unmute'), window.crystalMeet.control('captions')]);
+            const r = await Promise.allSettled([window.croomMeet.control('host.ask_unmute'), window.croomMeet.control('captions')]);
             return [r.map((x) => x.status === "fulfilled" ? "fulfilled" : x.reason.message), performance.now() - t];
         })()""")
         assert results == ["Zoom ignored muteAll (it takes one a few seconds after the last); try again in a moment", "fulfilled"], results
@@ -2253,7 +2253,7 @@ async def test_a_call_zoom_drops_is_refused_at_once_in_words_and_does_not_hold_t
         await control(run, "host.ask_unmute")                                              # after the window the same call is taken
         assert len(await run.calls("muteAll")) == 3 and len(await run.page.evaluate("window.__dropped")) == 1
         # two Mute taps inside a second, for two people: the SDK keeps one window for mute, not one for each person
-        results = await run.page.evaluate("""Promise.allSettled([window.crystalMeet.control('host.mute_one', 16777217), window.crystalMeet.control('host.mute_one', 16777218)])
+        results = await run.page.evaluate("""Promise.allSettled([window.croomMeet.control('host.mute_one', 16777217), window.croomMeet.control('host.mute_one', 16777218)])
                                               .then((r) => r.map((x) => x.status === "fulfilled" ? "fulfilled" : x.reason.message))""")
         assert results == ["fulfilled", "Zoom ignored mute (it takes one a few seconds after the last); try again in a moment"], results
         await later(run, 1000)
@@ -2270,14 +2270,14 @@ async def test_a_second_hold_waits_out_the_tenth_of_a_second_zoom_drops_it_insid
         await run.page.evaluate("() => { window.ZoomMtg._now = () => performance.now(); }")
         results, took = await asyncio.wait_for(run.page.evaluate("""(async () => {
             const t = performance.now();
-            const r = await Promise.allSettled([window.crystalMeet.control('host.hold', 16777217), window.crystalMeet.control('host.admit', 16777217)]);
+            const r = await Promise.allSettled([window.croomMeet.control('host.hold', 16777217), window.croomMeet.control('host.admit', 16777217)]);
             return [r.map((x) => x.status === "fulfilled" ? "fulfilled" : x.reason.message), performance.now() - t];
         })()"""), timeout=8)
         assert results == ["fulfilled", "fulfilled"], results
         assert took < 3000, took                                                          # not the twelve seconds of a call nobody answers
         assert await run.page.evaluate("window.__dropped") == []
         assert [c[1] for c in await run.calls("putOnHold")] == [{"userId": 16777217, "hold": True}, {"userId": 16777217, "hold": False}]
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert [p["waiting"] for p in m["participants"] if p["id"] == 16777217] == [False]        # the second took effect: Ann was admitted again
 
 
@@ -2365,7 +2365,7 @@ async def test_zooms_own_timeout_is_said_in_words_and_not_as_the_json_it_sends()
             with pytest.raises(Exception) as failure:
                 await control(run, "host.lock")
             assert "Zoom did not confirm lockMeeting in time" in str(failure.value) and "OPERATION_TIMEOUT" not in str(failure.value), what
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["locked"] is False                # a call Zoom did not confirm is not kept as done
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["locked"] is False                # a call Zoom did not confirm is not kept as done
 
 
 async def test_recording_is_answered_once_zoom_has_confirmed_it_and_says_so_when_it_does_not():
@@ -2374,7 +2374,7 @@ async def test_recording_is_answered_once_zoom_has_confirmed_it_and_says_so_when
     async with PageRun(stub=client(role="host", recordConfirmsAfterMs=800)) as run:
         await settled(run)
         recording, took = await run.page.evaluate("""async () => {
-            const t = performance.now(), m = await window.crystalMeet.control('host.record');
+            const t = performance.now(), m = await window.croomMeet.control('host.record');
             return [m.recording, performance.now() - t];
         }""")
         assert recording is True and 700 <= took < 2500, (recording, took)               # not the answer as it was at the call
@@ -2382,12 +2382,12 @@ async def test_recording_is_answered_once_zoom_has_confirmed_it_and_says_so_when
         await settled(run)
         with pytest.raises(Exception, match="Zoom did not start recording"):
             await asyncio.wait_for(control(run, "host.record"), timeout=10)
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["recording"] is False
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["recording"] is False
         await run.page.evaluate("window.ZoomMtg._setRecording(true)")                      # it is recording, though (somebody else started it)
         await later(run)
         with pytest.raises(Exception, match="Zoom did not stop recording"):
             await asyncio.wait_for(control(run, "host.record"), timeout=10)
-        assert (await run.page.evaluate("window.crystalMeet.readMeeting()"))["recording"] is True
+        assert (await run.page.evaluate("window.croomMeet.readMeeting()"))["recording"] is True
 
 
 async def test_the_same_participant_spelled_two_ways_is_one_call():
@@ -2395,7 +2395,7 @@ async def test_the_same_participant_spelled_two_ways_is_one_call():
     async with PageRun(stub=client(role="host")) as run:
         await settled(run)
         same, results = await run.page.evaluate("""(async () => {
-            const a = window.crystalMeet.control('host.remove', 16777218), b = window.crystalMeet.control('host.remove', '16777218');
+            const a = window.croomMeet.control('host.remove', 16777218), b = window.croomMeet.control('host.remove', '16777218');
             const r = await Promise.allSettled([a, b]);
             return [a === b, r.map((x) => x.status)];
         })()""")
@@ -2408,19 +2408,19 @@ async def test_a_second_mute_inside_the_second_zoom_keeps_for_it_is_refused_at_o
     an answer that never came. It is refused at once, in words, and what the first did stands."""
     async with PageRun() as run:
         await run.wait_for("connected")
-        assert await run.page.evaluate("window.crystalMeet.mute(true)") is True
+        assert await run.page.evaluate("window.croomMeet.mute(true)") is True
         said, took = await asyncio.wait_for(run.page.evaluate("""async () => {
             const t = performance.now();
-            const said = await window.crystalMeet.mute(false).then(() => "done", (e) => e.message);
+            const said = await window.croomMeet.mute(false).then(() => "done", (e) => e.message);
             return [said, performance.now() - t];
         }"""), timeout=5)
         assert said == "Zoom ignored mute (it takes one a few seconds after the last); try again in a moment" and took < 1000, (said, took)
         assert await run.page.evaluate("window.ZoomMtg._muted") is True                                    # the first stands ...
-        assert (await run.page.evaluate("window.crystalMeet.readState()"))["muted"] is True               # ... and so does what the page says of it
+        assert (await run.page.evaluate("window.croomMeet.readState()"))["muted"] is True               # ... and so does what the page says of it
         assert [c[1] for c in await run.calls("mute")] == [{"userId": 16777216, "mute": True}, {"userId": 16777216, "mute": False}]   # both were asked
         assert [d[1] for d in await run.page.evaluate("window.__dropped")] == [{"userId": 16777216, "mute": False}]
         await later(run, 1000)
-        assert await run.page.evaluate("window.crystalMeet.mute(false)") is False                         # a second later the tap is taken
+        assert await run.page.evaluate("window.croomMeet.mute(false)") is False                         # a second later the tap is taken
 
 
 async def test_the_mute_at_join_is_taken_and_a_tap_right_after_it_is_the_one_zoom_ignores():
@@ -2430,27 +2430,27 @@ async def test_the_mute_at_join_is_taken_and_a_tap_right_after_it_is_the_one_zoo
         await settled(run)
         assert [c[1]["mute"] for c in await run.calls("mute")] == [True] and await run.page.evaluate("window.__dropped") == []   # the default, taken
         with pytest.raises(Exception, match="Zoom ignored mute"):
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.mute(false)"), timeout=5)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.mute(false)"), timeout=5)
         await run.page.evaluate("window.ZoomMtg._status(4)")                                              # Zoom reconnecting ...
         await run.page.evaluate("window.ZoomMtg._status(2)")                                              # ... and connected again
         await asyncio.sleep(0.3)
         assert [c[1]["mute"] for c in await run.calls("mute")] == [True, False]                           # the reconnect asked for nothing: only the tap
         assert await run.page.evaluate("window.ZoomMtg._muted") is True                                   # and the default stands
         await later(run, 1000)
-        assert await run.page.evaluate("window.crystalMeet.mute(false)") is False                         # a second later the tap is taken
+        assert await run.page.evaluate("window.croomMeet.mute(false)") is False                         # a second later the tap is taken
 
 
 async def test_the_rooms_mute_and_a_hosts_mute_of_somebody_share_the_one_window():
     """Zoom keeps one window for mute, whoever is muted: a Mute tapped for a person right after the room's own is the one ignored."""
     async with PageRun(stub=client(role="host")) as run:
         await settled(run)
-        assert await run.page.evaluate("window.crystalMeet.mute(true)") is True
+        assert await run.page.evaluate("window.croomMeet.mute(true)") is True
         with pytest.raises(Exception, match="Zoom ignored mute"):
             await asyncio.wait_for(control(run, "host.mute_one", 16777217), timeout=5)
         await later(run, 1000)
         await control(run, "host.mute_one", 16777217)
         with pytest.raises(Exception, match="Zoom ignored mute"):
-            await asyncio.wait_for(run.page.evaluate("window.crystalMeet.mute(false)"), timeout=5)
+            await asyncio.wait_for(run.page.evaluate("window.croomMeet.mute(false)"), timeout=5)
 
 
 # ---- Dialogs and chat (spec 2026-10-13, sections 4.2 and 5): everything the client draws over the meeting is reported, and a dialog is
@@ -2473,7 +2473,7 @@ async def show(run, title, text, buttons):
 
 
 async def open_dialogs(run):
-    return await run.page.evaluate("window.crystalMeet.dialogs()")
+    return await run.page.evaluate("window.croomMeet.dialogs()")
 
 
 async def test_a_dialog_is_reported_with_its_words_and_buttons_and_answered_by_label():
@@ -2484,7 +2484,7 @@ async def test_a_dialog_is_reported_with_its_words_and_buttons_and_answered_by_l
         d = json.loads(next(x for s, x in run.events if s == "dialog"))
         assert d["title"] == "Recording consent" and d["buttons"] == ["Got it", "Leave meeting"] and "being recorded" in d["text"]
         assert not any(c[0] == "dialog" for c in await run.page.evaluate("window.__zoomCalls"))   # the page presses nothing on its own
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'got it')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'got it')") is True
         assert ["dialog", "Recording consent", "Got it"] in await run.page.evaluate("window.__zoomCalls")
         await run.wait_for("dialog-closed")
         assert await run.page.evaluate("window.__reactErrors") == []                                 # the client's node left as its owner took it
@@ -2500,7 +2500,7 @@ async def test_a_dialog_that_goes_away_on_its_own_is_reported_closed_and_cannot_
         await run.wait_for("dialog-closed")
         assert json.loads(next(x for s, x in run.events if s == "dialog-closed")) == {"id": d["id"]}
         with pytest.raises(Exception, match="no longer on the screen"):
-            await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'Unmute')")
+            await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'Unmute')")
         assert await run.calls("dialog") == [] and await run.page.evaluate("window.__reactErrors") == []
 
 
@@ -2633,7 +2633,7 @@ async def test_the_consent_banner_the_client_draws_in_the_meeting_is_a_dialog_to
         assert d == {"id": d["id"], "title": "Recording has started", "text": "This meeting is being recorded.", "buttons": ["OK"]}
         await asyncio.sleep(0.3)
         assert len(await reported(run, "dialog")) == 1 and await presses(run) == []
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'ok')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'ok')") is True
         assert await run.calls("dialog") == [["dialog", "Recording has started", "OK"]] and await presses(run) == [sid]
         assert (await reported(run, "dialog-closed"))[0] == {"id": d["id"]} and await open_dialogs(run) == []
         bare = await run.page.evaluate("window.ZoomMtg._showBanner('Captions are on', '')")           # no description: no icon, and nothing to say but the title
@@ -2658,11 +2658,11 @@ async def test_a_disabled_button_of_a_dialog_is_not_pressed_however_the_client_m
             }""", [sid, how])
         said, took = await run.page.evaluate("""async (id) => {
             const t = performance.now();
-            return [await window.crystalMeet.answerDialog(id, "Unmute myself").then(() => "answered", (e) => e.message), performance.now() - t];
+            return [await window.croomMeet.answerDialog(id, "Unmute myself").then(() => "answered", (e) => e.message), performance.now() - t];
         }""", d["id"])
         assert "button is not ready yet" in said and took < 1000, (said, took)
         assert await presses(run) == [] and await run.calls("dialog") == []                              # not even tried
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'Stay muted')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'Stay muted')") is True
 
 
 async def test_a_dialogs_words_are_cut_at_four_hundred_characters():
@@ -2762,7 +2762,7 @@ async def test_the_parts_of_one_modal_are_one_dialog():
         await asyncio.sleep(0.4)
         assert len(await reported(run, "dialog")) == 1 and [x["id"] for x in await open_dialogs(run)] == [d["id"]]
         assert d["buttons"] == ["Leave Meeting", "Got it"]
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'Got it')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'Got it')") is True
         assert (await reported(run, "dialog-closed"))[0] == {"id": d["id"]} and await open_dialogs(run) == []
         await asyncio.sleep(0.3)
         assert len(await reported(run, "dialog-closed")) == 1                                           # said once
@@ -2788,7 +2788,7 @@ async def test_a_dialogs_buttons_are_found_by_what_they_say_whatever_the_case_an
         }""")
         [d] = await reported(run, "dialog")
         assert d["buttons"] == ["Close", "Got it"]
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, ' GOT-it ')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, ' GOT-it ')") is True
         assert await run.page.evaluate("window.__presses") == [["built", "text"]]
     async with PageRun() as run:                                                                        # by its label alone
         await run.wait_for("connected")
@@ -2799,7 +2799,7 @@ async def test_a_dialogs_buttons_are_found_by_what_they_say_whatever_the_case_an
             d.appendChild(b); document.body.appendChild(d);
         }""")
         [d] = await reported(run, "dialog")
-        assert d["buttons"] == ["Close"] and await run.page.evaluate(f"window.crystalMeet.answerDialog('{d['id']}', 'close')") is True      # the id as text is the same id
+        assert d["buttons"] == ["Close"] and await run.page.evaluate(f"window.croomMeet.answerDialog('{d['id']}', 'close')") is True      # the id as text is the same id
         assert await run.page.evaluate("window.__presses") == [["built", "icon"]]
 
 
@@ -2813,10 +2813,10 @@ async def test_an_answer_that_cannot_be_given_says_why_and_presses_nothing():
                             (f"answerDialog({d['id']}, '  ')", "Say which button"), (f"answerDialog({d['id']}, 'Unmute')", "not ready yet"),
                             ("answerDialog(99, 'Unmute')", "no longer on the screen"), ("answerDialog()", "Say which button")]:
             with pytest.raises(Exception, match=words):
-                await run.page.evaluate(f"window.crystalMeet.{call}")
+                await run.page.evaluate(f"window.croomMeet.{call}")
         assert await run.calls("dialog") == [] and await presses(run) == []
         assert [x["id"] for x in await open_dialogs(run)] == [d["id"]]                                  # still there, and still to be answered
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'Stay muted')") is True
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'Stay muted')") is True
         assert await run.calls("dialog") == [["dialog", "Unmute?", "Stay muted"]]
 
 
@@ -2828,7 +2828,7 @@ async def test_a_dialog_taken_out_of_the_page_cannot_be_answered_even_before_the
         with pytest.raises(Exception, match="no longer on the screen"):
             await run.page.evaluate("""([id, answer]) => {
                 window.ZoomMtg._closeDialog(id);                       // gone, and the page has not looked yet
-                return window.crystalMeet.answerDialog(answer, "Unmute");
+                return window.croomMeet.answerDialog(answer, "Unmute");
             }""", [sid, d["id"]])
         assert await run.calls("dialog") == []
 
@@ -2841,9 +2841,9 @@ async def test_a_press_that_does_not_close_the_dialog_is_a_failure_in_words_and_
         [d] = await reported(run, "dialog")
         answer = asyncio.ensure_future(run.page.evaluate("""async (id) => {
             const t = performance.now();
-            return [await window.crystalMeet.answerDialog(id, "Unmute").then(() => "answered", (e) => e.message), performance.now() - t];
+            return [await window.croomMeet.answerDialog(id, "Unmute").then(() => "answered", (e) => e.message), performance.now() - t];
         }""", d["id"]))
-        behind = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.control('captions')"))
+        behind = asyncio.ensure_future(run.page.evaluate("window.croomMeet.control('captions')"))
         said, took = await asyncio.wait_for(answer, timeout=8)
         assert "did not close" in said and 1900 <= took < 2800, (said, took)                            # two seconds, the bound
         m = await asyncio.wait_for(behind, timeout=8)
@@ -2859,7 +2859,7 @@ async def test_a_dialog_that_closes_a_moment_after_the_press_is_waited_for():
         await show(run, "Recording consent", "This meeting is being recorded.", ["Got it"])
         [d] = await reported(run, "dialog")
         answered, took = await run.page.evaluate("""async (id) => {
-            const t = performance.now(), r = await window.crystalMeet.answerDialog(id, "Got it");
+            const t = performance.now(), r = await window.croomMeet.answerDialog(id, "Got it");
             return [r, performance.now() - t];
         }""", d["id"])
         assert answered is True and 500 <= took < 2000, (answered, took)
@@ -2871,12 +2871,12 @@ async def test_the_answer_comes_back_after_the_dialog_has_been_said_closed():
     nothing more to say of it."""
     async with PageRun() as run:
         await run.wait_for("connected")
-        await run.page.evaluate("""() => { window.__sent = []; const real = window.crystalMeetEvent;
-                                          window.crystalMeetEvent = (state, detail) => { window.__sent.push(state); return real(state, detail); }; }""")
+        await run.page.evaluate("""() => { window.__sent = []; const real = window.croomMeetEvent;
+                                          window.croomMeetEvent = (state, detail) => { window.__sent.push(state); return real(state, detail); }; }""")
         await show(run, "Recording consent", "This meeting is being recorded.", ["Got it", "Leave meeting"])
         [d] = await reported(run, "dialog")
         sent = await run.page.evaluate("""async (id) => {
-            await window.crystalMeet.answerDialog(id, "Got it");
+            await window.croomMeet.answerDialog(id, "Got it");
             return window.__sent.filter((s) => s.startsWith("dialog"));
         }""", d["id"])
         assert sent == ["dialog", "dialog-closed"]
@@ -2894,8 +2894,8 @@ async def test_answering_a_dialog_waits_its_turn_among_the_controls():
             const real = window.ZoomMtg.muteAll;
             window.ZoomMtg.muteAll = function (o) { window.__presses.push(["muteAll asked", ""]); setTimeout(() => { window.__presses.push(["muteAll answered", ""]); real.call(this, o); }, 300); };
         }""")
-        results = await run.page.evaluate(f"""Promise.allSettled([window.crystalMeet.control('host.mute_all'), window.crystalMeet.answerDialog({d['id']}, 'Got it'),
-                                              window.crystalMeet.control('captions')]).then((r) => r.map((x) => x.status))""")
+        results = await run.page.evaluate(f"""Promise.allSettled([window.croomMeet.control('host.mute_all'), window.croomMeet.answerDialog({d['id']}, 'Got it'),
+                                              window.croomMeet.control('captions')]).then((r) => r.map((x) => x.status))""")
         assert results == ["fulfilled"] * 3
         assert await presses(run) == ["muteAll asked", "muteAll answered", sid, "stub-captions"]
 
@@ -2905,7 +2905,7 @@ async def test_answering_a_dialog_waits_for_the_inventory_too():
         await settled(run)
         sid = await show(run, "Recording consent", "This meeting is being recorded.", ["Got it", "Leave meeting"])
         [d] = await reported(run, "dialog")
-        results = await run.page.evaluate(f"""Promise.allSettled([window.crystalMeet.diagnostics(), window.crystalMeet.answerDialog({d['id']}, 'Got it')])
+        results = await run.page.evaluate(f"""Promise.allSettled([window.croomMeet.diagnostics(), window.croomMeet.answerDialog({d['id']}, 'Got it')])
                                               .then((r) => r.map((x) => x.status))""")
         assert results == ["fulfilled"] * 2
         assert await presses(run) == ["stub-reactions", "stub-reactions", "stub-view", "stub-view", sid]      # the openers and their closing, then the dialog
@@ -2918,7 +2918,7 @@ async def test_a_dialog_drawn_while_a_popover_opens_is_not_taken_for_the_popover
     sent, the picker is closed, and the dialog is left as it was, for the table."""
     async with PageRun(stub=client(popoverOpensAfterMs=400)) as run:
         await settled(run)
-        sent = asyncio.ensure_future(run.page.evaluate("window.crystalMeet.control('reactions', 'clap')"))
+        sent = asyncio.ensure_future(run.page.evaluate("window.croomMeet.control('reactions', 'clap')"))
         await asyncio.sleep(0.15)                                                                       # the picker is not there yet
         await show(run, "Recording consent", "This meeting is being recorded.", ["Leave Meeting", "Got it"])
         await asyncio.wait_for(sent, timeout=8)
@@ -2938,19 +2938,19 @@ async def test_a_button_of_a_dialog_is_never_taken_for_the_clients_own_view_butt
         await run.page.evaluate("""() => { const widget = document.querySelector('.full-screen-icon-widget'); widget.parentNode.removeChild(widget); }""")      # the stub's own node
         await show(run, "A screen is being shared", "Ann is sharing a screen.", ["Dismiss", "View screen"])
         await reported(run, "dialog")
-        m = await run.page.evaluate("window.crystalMeet.readMeeting()")
+        m = await run.page.evaluate("window.croomMeet.readMeeting()")
         assert "layout" not in m["buttons"] and "hide_self" not in m["buttons"]
         with pytest.raises(Exception, match="layout button is not on the screen yet"):
-            await run.page.evaluate("window.crystalMeet.control('layout', 'gallery')")
+            await run.page.evaluate("window.croomMeet.control('layout', 'gallery')")
         assert await run.calls("dialog") == [] and await presses(run) == []
-        inventory = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        inventory = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert not [b for b in inventory["buttons"] if b.get("where") == "view widget"] and inventory["popovers"]["view"]["found"] is False
         await run.page.evaluate("""() => {            // drawn inside the widget's own container, which the inventory finds by its class
             const widget = document.createElement("div"); widget.className = "full-screen-icon";
             widget.innerHTML = '<div role="dialog"><h3>Screen shared</h3><button>View</button></div>'; document.body.appendChild(widget);
         }""")
         await reported(run, "dialog", 2)
-        inventory = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        inventory = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert not [b for b in inventory["buttons"] if b.get("where") == "view widget"]
         assert await run.calls("dialog") == [] and set(await presses(run)) == {"stub-reactions"}          # the inventory opened and closed the picker, and that is all
 
@@ -2960,17 +2960,17 @@ async def test_a_dialog_drawn_before_the_room_is_in_the_meeting_is_reported_once
     comes in is said then, and what came and went before is not said at all."""
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.delayMs = 1500; window.ZoomMtg._behaviour.noToolbar = true;") as run:
         for _ in range(100):
-            if await run.page.evaluate("window.crystalMeet.state") == "joining":
+            if await run.page.evaluate("window.croomMeet.state") == "joining":
                 break
             await asyncio.sleep(0.02)
         # Nothing of the client changes as the room comes in (no footer is drawn, and the page's status label is gone), which the
         # observer would see: only the look the page makes itself at that moment can say what is open.
-        await run.page.evaluate("document.getElementById('crystal-meet-status').remove()")
+        await run.page.evaluate("document.getElementById('croom-status').remove()")
         await show(run, "Recording consent", "This meeting is being recorded.", ["Got it", "Leave meeting"])
         passing = await show(run, "Passing", "Gone before the room is in.", ["OK"])
         await run.page.evaluate(f"window.ZoomMtg._closeDialog('{passing}')")
         await asyncio.sleep(0.4)
-        assert await run.page.evaluate("window.crystalMeet.state") == "joining" and not [s for s, _ in run.events if s.startswith("dialog")]
+        assert await run.page.evaluate("window.croomMeet.state") == "joining" and not [s for s, _ in run.events if s.startswith("dialog")]
         await run.wait_for("connected")
         [d] = await reported(run, "dialog")
         assert [s for s, _ in run.events].index("connected") < [s for s, _ in run.events].index("dialog") and d["title"] == "Recording consent"
@@ -3074,7 +3074,7 @@ async def test_diagnostics_name_the_attendees_fields_every_record_s_once_in_the_
         await settled(run)
         await run.page.evaluate("""() => { const Z = window.ZoomMtg, record = Z._record;
             Z._record = function (a) { const r = record.call(this, a); if (a.userName === "Raj Patel") r.inWaitingRoom = true; return r; }; }""")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         keys = data["attendee_keys"]
         assert {"userId", "userName", "muted", "video", "raiseHand", "isHold", "isHost"} <= set(keys)
         assert keys[:3] == ["userId", "self", "userName"] and keys[-1] == "inWaitingRoom"         # the room's record first, a field only another record has last
@@ -3087,18 +3087,18 @@ async def test_diagnostics_name_the_attendees_fields_every_record_s_once_in_the_
 async def test_diagnostics_have_no_attendee_fields_while_zoom_lists_nobody():
     async with PageRun(stub=STUB_JS + "window.ZoomMtg._behaviour.silentAttendees = true;") as run:
         await settled(run)
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["attendee_keys"] == []
 
 
 async def test_diagnostics_say_which_sdk_version_the_page_loaded():
     async with PageRun({"sdkVersion": "6.9.9"}) as run:                                           # what the device asked for
         await settled(run)
-        assert (await run.page.evaluate("window.crystalMeet.diagnostics()"))["sdk_version"] == "6.9.9"
+        assert (await run.page.evaluate("window.croomMeet.diagnostics()"))["sdk_version"] == "6.9.9"
         assert ["setZoomJSLib", "https://source.zoom.us/6.9.9/lib", "/av"] in await run.page.evaluate("window.__zoomCalls")      # the library path was built from it
     async with PageRun({"sdkVersion": None}) as run:                                              # nothing asked for: the page's own, from the site's meta tag
         await settled(run)
-        assert (await run.page.evaluate("window.crystalMeet.diagnostics()"))["sdk_version"] == SDK_VERSION
+        assert (await run.page.evaluate("window.croomMeet.diagnostics()"))["sdk_version"] == SDK_VERSION
 
 
 async def test_diagnostics_list_the_dialogs_open_and_every_dialog_met_and_how_each_went():
@@ -3106,16 +3106,16 @@ async def test_diagnostics_list_the_dialogs_open_and_every_dialog_met_and_how_ea
     it was first seen, the button the page pressed on it (whoever asked: the device's acknowledgement or a tap on the table) and whether it has gone."""
     async with PageRun() as run:
         await settled(run)
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["dialogs"] == [] and data["dialogs_seen"] == []                                # nothing yet
         await show(run, "Recording consent", "This meeting is being recorded.", ["Leave Meeting", "Got it"])
         passing = await show(run, "Transcription", "This meeting is being transcribed.", ["OK"])
         await show(run, "Unmute?", "The host would like you to unmute.", ["Stay muted", "Unmute"])
         first, second, third = await reported(run, "dialog", 3)
-        assert await run.page.evaluate(f"window.crystalMeet.answerDialog({third['id']}, ' UN-mute ')") is True     # the last of the three is the one pressed, and the client took it
+        assert await run.page.evaluate(f"window.croomMeet.answerDialog({third['id']}, ' UN-mute ')") is True     # the last of the three is the one pressed, and the client took it
         await run.page.evaluate(f"window.ZoomMtg._closeDialog('{passing}')")                                       # the middle one went by itself
         await reported(run, "dialog-closed", 2)
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert data["dialogs"] == [first]                                                           # the first is still waiting, as it was reported
         seen = data["dialogs_seen"]
         assert [{k: d[k] for k in ("id", "title", "text", "buttons")} for d in seen] == [first, second, third]
@@ -3138,7 +3138,7 @@ async def test_diagnostics_give_the_label_of_a_modal_that_has_no_body_for_its_wo
         }""")
         [d] = await reported(run, "dialog")
         assert (d["title"], d["text"], d["buttons"]) == ("", "", ["Mute", "Cancel"])
-        [seen] = (await run.page.evaluate("window.crystalMeet.diagnostics()"))["dialogs_seen"]
+        [seen] = (await run.page.evaluate("window.croomMeet.diagnostics()"))["dialogs_seen"]
         assert seen["label"] == "Mute Video Modal" and seen["text"] == ""
 
 
@@ -3148,8 +3148,8 @@ async def test_diagnostics_show_a_press_the_client_did_not_take_as_pressed_and_n
         await show(run, "Unmute?", "The host would like you to unmute.", ["Stay muted", "Unmute"])
         [d] = await reported(run, "dialog")
         with pytest.raises(Exception, match="did not close"):
-            await run.page.evaluate(f"window.crystalMeet.answerDialog({d['id']}, 'Unmute')")
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+            await run.page.evaluate(f"window.croomMeet.answerDialog({d['id']}, 'Unmute')")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         assert [(x["id"], x["pressed"], x["closed"]) for x in data["dialogs_seen"]] == [(d["id"], "Unmute", False)] and [x["id"] for x in data["dialogs"]] == [d["id"]]
 
 
@@ -3158,7 +3158,7 @@ async def test_diagnostics_keep_the_last_fifty_dialogs_met():
         await settled(run)
         await run.page.evaluate("""() => { for (let i = 1; i <= 60; i++) window.ZoomMtg._showDialog("Dialog " + i, "Words " + i, ["OK"]); }""")
         await reported(run, "dialog", 60, timeout=10)
-        data = await run.page.evaluate("window.crystalMeet.diagnostics()")
+        data = await run.page.evaluate("window.croomMeet.diagnostics()")
         seen = data["dialogs_seen"]
         assert len(seen) == 50 and seen[0]["title"] == "Dialog 11" and seen[-1]["title"] == "Dialog 60"      # the newest are kept
         assert len(data["dialogs"]) == 60                                                                     # what is on the screen is not the record's to cap

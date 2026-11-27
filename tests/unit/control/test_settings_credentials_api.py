@@ -189,7 +189,7 @@ async def test_a_key_on_a_usb_stick_is_listed_and_saved_by_its_path(client, admi
     response = await client.post("/api/settings/credentials/zoom/usb", json={"path": path}, headers=unlocked)
     assert response.status == 200
     body = await response.json()
-    assert body["summary"] == "Zoom Meeting SDK keys, joining as room@crystalpm.com"
+    assert body["summary"] == "Zoom Meeting SDK keys, joining as room@example.com"
     saved = admin.paths.config_dir / "zoom-credentials.json"
     assert json.loads(saved.read_text()) == ZOOM_S2S and config_of(admin)["meeting"]["zoom_credentials_path"] == str(saved)
     assert admin.jobs_asked() == ["usb_files", "read_usb_file", "save_credential", "write_config"]
@@ -209,7 +209,7 @@ async def test_zoom_keys_typed_at_the_page_are_saved_and_keep_the_rooms_zoom_use
     path = (await (await client.get("/api/settings/usb-files", headers=unlocked)).json())["files"][0]["path"]
     await client.post("/api/settings/credentials/zoom/usb", json={"path": path}, headers=unlocked)
     response = await client.post("/api/settings/credentials/zoom/typed", json={"key": "newid", "secret": "newsecret"}, headers=unlocked)
-    assert response.status == 200 and (await response.json())["summary"] == "Zoom Meeting SDK keys, joining as room@crystalpm.com"
+    assert response.status == 200 and (await response.json())["summary"] == "Zoom Meeting SDK keys, joining as room@example.com"
     saved = json.loads((admin.paths.config_dir / "zoom-credentials.json").read_text())
     assert saved == dict(ZOOM_S2S, sdk_client_id="newid", sdk_client_secret="newsecret")
 

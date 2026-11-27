@@ -133,7 +133,7 @@ def graph_event(body="", location="", join_url=None, online_url=None):
         "start": {"dateTime": "2026-09-25T14:00:00", "timeZone": "UTC"},
         "end": {"dateTime": "2026-09-25T14:30:00", "timeZone": "UTC"},
         "bodyPreview": body, "location": {"displayName": location},
-        "organizer": {"emailAddress": {"address": "ben@crystalpm.com"}},
+        "organizer": {"emailAddress": {"address": "ben@example.com"}},
     }
     if join_url:
         data["onlineMeeting"] = {"joinUrl": join_url}
@@ -151,8 +151,8 @@ class TestCalendarEvent:
     def test_the_passcode_comes_last_so_positional_construction_keeps_its_meaning(self):
         start = datetime(2026, 9, 25, 9, tzinfo=timezone.utc)
         event = CalendarEvent("e1", "x", start, start + timedelta(minutes=30), None, MeetingPlatform.UNKNOWN, None,
-                              "ben@crystalpm.com")
-        assert event.organizer == "ben@crystalpm.com" and event.meeting_passcode is None
+                              "ben@example.com")
+        assert event.organizer == "ben@example.com" and event.meeting_passcode is None
 
     def test_the_passcode_stays_out_of_the_serialised_event(self):
         start = datetime(2026, 9, 25, 9, tzinfo=timezone.utc)

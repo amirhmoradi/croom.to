@@ -51,7 +51,7 @@ class ApkError(Exception):
 
 def download_url(url: str, path: Path, max_bytes: int) -> None:
     """GET `url` (following GitHub's redirect to its file store) into `path`; OSError when there is no whole answer."""
-    request = urllib.request.Request(url, headers={"User-Agent": "crystal-meet-room", "Accept": "application/octet-stream"})
+    request = urllib.request.Request(url, headers={"User-Agent": "croom-room", "Accept": "application/octet-stream"})
     with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT_S) as response, open(path, "wb") as out:
         if response.status != 200:
             raise OSError(f"GitHub answered {response.status}")

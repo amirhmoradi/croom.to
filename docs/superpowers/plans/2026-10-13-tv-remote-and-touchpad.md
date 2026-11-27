@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; Crystal Meet in copy; no attribution lines in commits; no secrets (the client key is a runtime file, never in the repo or the config).
+- Internal names stay `croom`; Croom in copy; no attribution lines in commits; no secrets (the client key is a runtime file, never in the repo or the config).
 - Tests: `.venv/bin/pytest -q -p no:cacheprovider -W error <path>`; never the whole suite from a task. The TV library, Wake-on-LAN and `evdev` are never touched by tests: every task injects a fake.
 - `aiowebostv`, `wakeonlan` and `evdev` are imported lazily inside the modules that use them, so the agent runs where they are missing (a room without a TV) and the tests need no `/dev/uinput`.
 - A control the TV cannot carry out raises `TvError` with words; routes answer 409 with those words, never 500.
@@ -427,7 +427,7 @@ async def test_an_unexpected_off_is_woken_when_keep_on(tmp_path):
 - Test: `tests/unit/tv/test_pointer.py`, `tests/unit/control/test_service.py` (the WebSocket through `aiohttp`'s test client), `tests/unit/installer` (the rule text)
 
 **Interfaces:**
-- Produces: `PiMouse(uinput_factory=None)` with `move(dx, dy)`, `press(button)`, `release(button)`, `click(button="left")`, `scroll(dy)`, `close()`; the factory makes an object with `write(type, code, value)` and `syn()` (the real one: `evdev.UInput({EV_REL: [REL_X, REL_Y, REL_WHEEL], EV_KEY: [BTN_LEFT, BTN_RIGHT]}, name="Crystal Meet touchpad")`, lazily imported; `PiMouse.unavailable` reason when `/dev/uinput` cannot be opened). `PointerRelay(tv_service, pi_mouse)` with `async handle(message: dict)`: `{"target": "tv"|"pi", "type": "move"|"tap"|"right"|"scroll"|"down"|"up", "dx", "dy"}`; TV moves are coalesced: at most one `move` in flight, later deltas summed into the next; Pi moves apply at once; `"keys"` is refused with `TvError("Typing into the room Pi comes in a later version")`; `release_all()` on socket close releases a held button. The WebSocket handler reads JSON text frames, answers errors as `{"error": words}` frames, and never closes the socket for a bad frame.
+- Produces: `PiMouse(uinput_factory=None)` with `move(dx, dy)`, `press(button)`, `release(button)`, `click(button="left")`, `scroll(dy)`, `close()`; the factory makes an object with `write(type, code, value)` and `syn()` (the real one: `evdev.UInput({EV_REL: [REL_X, REL_Y, REL_WHEEL], EV_KEY: [BTN_LEFT, BTN_RIGHT]}, name="Croom touchpad")`, lazily imported; `PiMouse.unavailable` reason when `/dev/uinput` cannot be opened). `PointerRelay(tv_service, pi_mouse)` with `async handle(message: dict)`: `{"target": "tv"|"pi", "type": "move"|"tap"|"right"|"scroll"|"down"|"up", "dx", "dy"}`; TV moves are coalesced: at most one `move` in flight, later deltas summed into the next; Pi moves apply at once; `"keys"` is refused with `TvError("Typing into the room Pi comes in a later version")`; `release_all()` on socket close releases a held button. The WebSocket handler reads JSON text frames, answers errors as `{"error": words}` frames, and never closes the socket for a bad frame.
 
 - [ ] **Step 1: Failing tests**
 
@@ -489,7 +489,7 @@ Before Task 6: `git merge meeting-controls` into `tv-remote` (resolve conflicts,
 - Test: `tests/unit/control/test_page.py`
 
 **Interfaces:**
-- Produces: view `tv` (`VIEW_MODES` by opener: `tvMode` like `cameraMode`), `#open-tv-options` (Options), `#open-tv-meeting` (the secondary row), `#back-from-tv`; `#tv-status` line; the remote's controls with `data-tv="<name>:<value>"` attributes (`power:toggle`, `input:menu`, `key:HOME`, `key:MENU`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `key:UP|DOWN|LEFT|RIGHT|ENTER|BACK|EXIT|INFO|GUIDE|PLAY|PAUSE|STOP|REWIND|FASTFORWARD|RED|GREEN|YELLOW|BLUE`, `digit:0`–`9`, `key:DASH`); `#tv-inputs` row (hidden until Input is tapped) with one button per input and the Pi's one labelled "Crystal Meet"; the pairing card `#tv-pairing` with Find TVs (`GET /api/tv/discover` → a list to tap, which posts `/api/tv/control {"name": "configure", "value": host}`? — no: configuration is a file; the pairing card lists found TVs with their addresses for the config and a **Pair** button that posts `/api/tv/pair`); Power's second tap for Off.
+- Produces: view `tv` (`VIEW_MODES` by opener: `tvMode` like `cameraMode`), `#open-tv-options` (Options), `#open-tv-meeting` (the secondary row), `#back-from-tv`; `#tv-status` line; the remote's controls with `data-tv="<name>:<value>"` attributes (`power:toggle`, `input:menu`, `key:HOME`, `key:MENU`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `key:UP|DOWN|LEFT|RIGHT|ENTER|BACK|EXIT|INFO|GUIDE|PLAY|PAUSE|STOP|REWIND|FASTFORWARD|RED|GREEN|YELLOW|BLUE`, `digit:0`–`9`, `key:DASH`); `#tv-inputs` row (hidden until Input is tapped) with one button per input and the Pi's one labelled "Croom"; the pairing card `#tv-pairing` with Find TVs (`GET /api/tv/discover` → a list to tap, which posts `/api/tv/control {"name": "configure", "value": host}`? — no: configuration is a file; the pairing card lists found TVs with their addresses for the config and a **Pair** button that posts `/api/tv/pair`); Power's second tap for Off.
 
 - [ ] **Step 1: Failing tests** — `test_the_remote_sends_the_right_controls` (every button posts the control named by its data attribute; the StubTv records), `test_an_unpaired_room_shows_the_pairing_card_not_a_dead_remote`, `test_the_tv_view_opens_from_options_and_from_a_meeting_and_returns_to_each`, `test_power_off_needs_a_second_tap`, `test_the_input_row_marks_the_pi` and `fits()` on the view at 1280 by 800.
 - [ ] **Step 2: fail. Step 3: implement per spec section 5.2 and 5.4. Step 4: run `tests/unit/control/test_page.py`. Step 5: commit** — `feat(control): the TV remote on the table, from Options and from a meeting`.
@@ -512,7 +512,7 @@ Before Task 6: `git merge meeting-controls` into `tv-remote` (resolve conflicts,
 
 ### Task 8: Docs
 
-**Files:** `README.md` (the features table row, the config table row for `tv`, the room page row), `docs/guides/crystal-meet-room-setup/index.html` (+ PDF: a "The TV" section: the TV's settings to enable (Mobile TV On, LG Connect Apps), the `tv:` config, Find TVs and Pair from the table, the remote, the touchpad modes, `croom --check-tv`, troubleshooting cards for an unreachable TV and a TV that will not wake), `installer/install.sh` help text.
+**Files:** `README.md` (the features table row, the config table row for `tv`, the room page row), `docs/guides/croom-room-setup/index.html` (+ PDF: a "The TV" section: the TV's settings to enable (Mobile TV On, LG Connect Apps), the `tv:` config, Find TVs and Pair from the table, the remote, the touchpad modes, `croom --check-tv`, troubleshooting cards for an unreachable TV and a TV that will not wake), `installer/install.sh` help text.
 **Test:** `tests/unit/docs` (needles: the spec and plan paths, `croom --check-tv`, `Mobile TV On`, `/ws/pointer`).
 
 - [ ] Steps as in the other docs tasks; commit — `docs: the TV remote and the touchpad in the room guide and README`.

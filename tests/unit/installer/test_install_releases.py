@@ -99,7 +99,7 @@ class Device:
         if commit:
             info = venv / "lib" / "python3.11" / "site-packages" / "croom-2.0.0.dev0.dist-info"
             info.mkdir(parents=True)
-            (info / "direct_url.json").write_text(json.dumps({"url": "https://github.com/ben-abeo/croom.to.git",
+            (info / "direct_url.json").write_text(json.dumps({"url": "https://github.com/amirhmoradi/croom.to.git",
                                                                "vcs_info": {"vcs": "git", "commit_id": commit}}))
         return venv
 
@@ -120,9 +120,9 @@ def test_a_first_install_builds_mains_newest_commit_as_a_release_and_links_the_v
     assert (device.opt / "VERSION").read_text() == B + "\n"
     logged = device.logged()
     assert f"python3 -m venv {venv}" in logged
-    assert f"pip install git+https://github.com/ben-abeo/croom.to.git@{B}" in logged
+    assert f"pip install git+https://github.com/amirhmoradi/croom.to.git@{B}" in logged
     assert "playwright install chromium" in logged
-    assert logged[0] == "git ls-remote https://github.com/ben-abeo/croom.to.git refs/heads/main"
+    assert logged[0] == "git ls-remote https://github.com/amirhmoradi/croom.to.git refs/heads/main"
     assert not (device.admin / "admin-state.json").exists()                         # nothing kept before it
     mode = (device.opt / "releases" / B).stat().st_mode & 0o777
     assert mode == 0o755                                                            # readable by all, writable by its owner (root) only

@@ -159,7 +159,7 @@ public class OnvifTest {
 
     @Test public void theDeviceAndItsServices() throws Exception {
         Onvif.Reply info = ask("tds:GetDeviceInformation");
-        assertTrue(info.xml.contains("<tds:Manufacturer>Crystal Meet</tds:Manufacturer>"));
+        assertTrue(info.xml.contains("<tds:Manufacturer>Croom</tds:Manufacturer>"));
         assertTrue(info.xml.contains("<tds:Model>Conference Room B door sign</tds:Model>"));
         assertTrue(info.xml.contains("<tds:HardwareId>WF2489T</tds:HardwareId>"));
         for (String action : new String[] {"tds:GetCapabilities", "tds:GetServices"}) {

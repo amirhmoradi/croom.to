@@ -73,7 +73,7 @@ async def test_a_page_answers_its_values_and_fields(client, unlocked):
     response = await client.get("/api/settings/config/room", headers=unlocked)
     assert response.status == 200
     body = await response.json()
-    assert body["values"] == {"room.name": "Conference A", "room.location": "", "room.company": "Crystal Practice Management",
+    assert body["values"] == {"room.name": "Conference A", "room.location": "", "room.company": "",
                               "room.timezone": "America/Chicago"}
     assert [f["path"] for f in body["fields"]] == list(body["values"])
     zone = body["fields"][3]

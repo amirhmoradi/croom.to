@@ -18,7 +18,7 @@ from croom.meeting.zoom_auth import ZoomCredentials
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-zoom"
+GUIDE = GUIDES / "croom-zoom"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -37,8 +37,8 @@ def test_zoom_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
@@ -56,8 +56,8 @@ def test_zoom_guide_quotes_the_real_commands_and_names():
 
 
 def test_setup_guide_points_to_the_zoom_guide():
-    html = (GUIDES / "crystal-meet-room-setup" / "index.html").read_text(encoding="utf-8")
-    assert "Connect Crystal Meet rooms to Zoom" in html
+    html = (GUIDES / "croom-room-setup" / "index.html").read_text(encoding="utf-8")
+    assert "Connect Croom rooms to Zoom" in html
 
 
 def test_zoom_guide_uses_the_shared_renderer():

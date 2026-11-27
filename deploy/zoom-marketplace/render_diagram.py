@@ -1,6 +1,6 @@
 """
 Render the architecture diagram for the Zoom Marketplace Technical Design page:
-deploy/zoom-marketplace/architecture.png (and .pdf), in the Crystal PM style.
+deploy/zoom-marketplace/architecture.png (and .pdf), in the Croom style.
 
 Usage: python deploy/zoom-marketplace/render_diagram.py
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-ZOOM_GUIDE = HERE.parent.parent / "docs" / "guides" / "crystal-meet-zoom"
+ZOOM_GUIDE = HERE.parent.parent / "docs" / "guides" / "croom-zoom"
 
 
 def font(name: str) -> str:
@@ -39,10 +39,10 @@ svg {{ position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; point
 .arrow.grey {{ stroke: #8EABF8; }}
 .lbl {{ font-size: 12px; fill: #1C2024; font-family: Lexend, "Segoe UI", Arial, sans-serif; }}
 </style></head><body><div class="page">
-<h1>Crystal Meet Rooms: architecture</h1>
-<p class="sub">An internal, device-specific Zoom Meeting SDK app. Every component is on Crystal PM's office network except Zoom itself.</p>
+<h1>Croom Rooms: architecture</h1>
+<p class="sub">An internal, device-specific Zoom Meeting SDK app. Every component is on your organization's office network except Zoom itself.</p>
 
-<div class="zone" style="left:56px; top:120px; width:1060px; height:800px;"><div class="label">Crystal PM office network (LAN only, no inbound internet access)</div></div>
+<div class="zone" style="left:56px; top:120px; width:1060px; height:800px;"><div class="label">Office network (LAN only, no inbound internet access)</div></div>
 <div class="zone" style="left:1170px; top:120px; width:374px; height:800px;"><div class="label">Zoom</div></div>
 
 <div class="box" style="left:90px; top:170px; width:300px;"><b>Table touch screen</b>Kiosk browser showing the room page served by the room device.<br><span>Join now, Mute, Camera, Leave, paste a link. A person presses Join; nothing joins by itself.</span></div>
@@ -57,7 +57,7 @@ svg {{ position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; point
 </div>
 <div class="note" style="left:470px; top:858px; max-width:600px;">Camera and speakerphone are USB devices on the room device; media goes straight from Chromium to Zoom's meeting servers over TLS/DTLS-SRTP, as in any Zoom web client.</div>
 
-<div class="box" style="left:1200px; top:170px; width:314px;"><b>App Marketplace</b>General App "Crystal Meet Rooms" (Meeting SDK) and a Server-to-Server OAuth app with scope user:read:zak:admin. Unlisted.</div>
+<div class="box" style="left:1200px; top:170px; width:314px;"><b>App Marketplace</b>General App "Croom Rooms" (Meeting SDK) and a Server-to-Server OAuth app with scope user:read:zak:admin. Unlisted.</div>
 <div class="box" style="left:1200px; top:330px; width:314px;"><b>zoom.us/oauth/token</b>account_credentials grant (HTTPS). Token cached in memory until expiry.</div>
 <div class="box" style="left:1200px; top:450px; width:314px;"><b>api.zoom.us/v2/users/&#123;user&#125;/token</b>type=zak for the room's own Zoom user (HTTPS).</div>
 <div class="box" style="left:1200px; top:570px; width:314px;"><b>source.zoom.us</b>Zoom's Web Meeting SDK scripts and styles (HTTPS).</div>

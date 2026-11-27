@@ -22,7 +22,7 @@ from croom.admin.server import AdminServer
 
 
 def main(argv=None) -> None:
-    parser = argparse.ArgumentParser(prog="python -m croom.admin", description="Crystal Meet root helper (croom-admin)")
+    parser = argparse.ArgumentParser(prog="python -m croom.admin", description="Croom root helper (croom-admin)")
     parser.add_argument("--socket", default=SOCKET_PATH, help=f"the socket to listen on (default {SOCKET_PATH})")
     parser.add_argument("--owner", default="croom", help="the user the room software runs as (default croom)")
     parser.add_argument("--group", default=None, help="the room software's group: the socket's and its files' (default the owner's name)")

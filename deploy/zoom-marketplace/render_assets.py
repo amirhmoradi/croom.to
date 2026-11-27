@@ -1,7 +1,7 @@
 """
-Render the Zoom Marketplace listing assets for the Crystal Meet rooms app, at the
+Render the Zoom Marketplace listing assets for the Croom rooms app, at the
 sizes the App Listing page demands: a 160 by 160 icon, a 1200 by 780 gallery
-image and a 1824 by 176 cover strip, in the Crystal PM style.
+image and a 1824 by 176 cover strip, in the Croom style.
 
 Usage: python deploy/zoom-marketplace/render_assets.py   (writes the PNGs next to this file)
 """
@@ -12,8 +12,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-ZOOM_GUIDE = HERE.parent.parent / "docs" / "guides" / "crystal-meet-zoom"
-LOGO = (ZOOM_GUIDE / "crystalpm-logo-white.svg").read_text(encoding="utf-8")
+ZOOM_GUIDE = HERE.parent.parent / "docs" / "guides" / "croom-zoom"
+LOGO = (ZOOM_GUIDE / "croom-logo-white.svg").read_text(encoding="utf-8")
 
 
 def font(name: str) -> str:
@@ -44,9 +44,9 @@ p.lead {{ font-size: 25px; line-height: 1.42; color: #BDCEFF; margin: 0 0 58px; 
 .chip b {{ display: block; color: #fff; font-weight: 600; margin-bottom: 4px; }} .chip span {{ color: #BDCEFF; font-size: 17px; }}
 .ring {{ right: -200px; top: -200px; width: 640px; height: 640px; }}
 </style></head><body><div class="card"><div class="ring"></div>{LOGO}
-<p class="kicker">Crystal Meet rooms</p>
+<p class="kicker">Croom rooms</p>
 <h1>Conference rooms that join the call themselves</h1>
-<p class="lead">A Raspberry Pi behind each TV joins Zoom meetings through Zoom's Meeting SDK when someone presses Join on the room's touch screen. Used only inside Crystal PM.</p>
+<p class="lead">A Raspberry Pi behind each TV joins Zoom meetings through Zoom's Meeting SDK when someone presses Join on the room's touch screen. Used only inside your organization.</p>
 <div class="chips">
   <div class="chip"><b>Join now</b><span>from the table screen</span></div>
   <div class="chip"><b>Mute, camera, leave</b><span>without touching the Pi</span></div>

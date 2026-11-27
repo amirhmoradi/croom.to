@@ -293,7 +293,7 @@ class GoogleCalendarProvider(CalendarProvider):
         """Prove the room can book in its calendar (croom --check-calendar): a quarter hour on January 1, 2000, written and
         deleted at once, out of sight of any week anyone looks at. CalendarWriteRefused when the calendar is shared for reading."""
         start = datetime(2000, 1, 1, tzinfo=timezone.utc)
-        google_id = await self.create_booking(calendar_id, "check", "Crystal Meet booking check", start,
+        google_id = await self.create_booking(calendar_id, "check", "Croom booking check", start,
                                               start.replace(minute=15), "Written and deleted by croom --check-calendar")
         await self.delete_booking(calendar_id, google_id)
 

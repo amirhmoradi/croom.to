@@ -244,7 +244,7 @@ class StubMeeting:
     google_profile = "/var/lib/croom/meet-profile"
     signing_in = False
     sign_in_refusal = None
-    signs_in_as = "conference-a@crystalpm.com"
+    signs_in_as = "conference-a@example.com"
 
     def _sign_ins(self):
         if "sign_ins" not in self.__dict__:
@@ -908,7 +908,7 @@ class TestStatus:
         resp = await client.get("/api/status")
         assert resp.status == 200
         data = await resp.json()
-        assert data["room"] == {"name": "Lab", "location": "2nd floor", "company": "Crystal Practice Management"}
+        assert data["room"] == {"name": "Lab", "location": "2nd floor", "company": ""}
         assert data["platforms"] == []
         assert data["meeting"] == {
             "state": "idle", "platform": None, "meeting_id": None, "title": "", "url": None,
@@ -920,16 +920,16 @@ class TestStatus:
         datetime.fromisoformat(data["server_time"])
 
     async def test_the_status_names_the_company(self, client_factory):
-        """The sign beside the logo says whose room it is: the stock name when the config says nothing, else the config's."""
+        """The sign beside the logo says whose room it is: blank when the config says nothing, else the config's."""
         client = await client_factory(make_service())
-        assert (await (await client.get("/api/status")).json())["room"]["company"] == "Crystal Practice Management"
+        assert (await (await client.get("/api/status")).json())["room"]["company"] == ""
         client = await client_factory(make_service(room_company="Lone Star Eye Care"))
         assert (await (await client.get("/api/status")).json())["room"]["company"] == "Lone Star Eye Care"
         client = await client_factory(make_service(room_company=""))   # a blank name is the config's choice, not a missing one
         assert (await (await client.get("/api/status")).json())["room"]["company"] == ""
 
     def test_the_company_travels_from_the_config_to_the_service(self):
-        assert ControlService.from_config(Config()).config["room_company"] == "Crystal Practice Management"
+        assert ControlService.from_config(Config()).config["room_company"] == ""
         config = Config.from_dict({"room": {"name": "Room 1", "company": "Lone Star Eye Care"}})
         assert ControlService.from_config(config).config["room_company"] == "Lone Star Eye Care"
 
@@ -1656,7 +1656,7 @@ class TestPage:
         assert resp.headers["Content-Type"].startswith("text/html")
         assert resp.headers["Cache-Control"] == "no-cache"
         body = await resp.text()
-        assert "<title>Crystal Meet</title>" in body
+        assert "<title>Croom</title>" in body
         assert 'src="/static/app.js"' in body
         assert 'href="/static/style.css"' in body
 
@@ -1736,7 +1736,7 @@ class TestPage:
     async def test_brand_assets_are_served(self, client_factory):
         client = await client_factory(make_service())
         for path, content_type in (
-            ("/static/crystalpm-logo-white.svg", "image/svg+xml"),
+            ("/static/croom-logo-white.svg", "image/svg+xml"),
             ("/static/icons.svg", "image/svg+xml"),
             ("/static/fonts/lexend-400.woff2", "font/woff2"),
             ("/static/fonts/lexend-600.woff2", "font/woff2"),
@@ -1777,7 +1777,7 @@ class TestPage:
         assert resp.headers["Content-Type"].startswith("text/html")
         assert resp.headers["Cache-Control"] == "no-cache"
         body = await resp.text()
-        assert "<title>Crystal Meet</title>" in body
+        assert "<title>Croom</title>" in body
         assert 'src="/static/sign.js"' in body and 'href="/static/sign.css"' in body
         assert (await client.get("/static/sign.js")).status == 200
         assert (await client.get("/static/sign.css")).status == 200

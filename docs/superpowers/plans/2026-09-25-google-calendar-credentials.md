@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Each Crystal Meet room device reads its own Google Workspace room calendar through a shared service account, so real bookings appear on the room page and door sign and the existing "Join now" button joins them; nothing joins by itself.
+**Goal:** Each Croom room device reads its own Google Workspace room calendar through a shared service account, so real bookings appear on the room page and door sign and the existing "Join now" button joins them; nothing joins by itself.
 
 **Architecture:** The agent's existing `CalendarService` and `GoogleCalendarProvider` are made to work for real: a configured calendar id replaces the primary-calendar fallback, a "not configured" rule turns placeholders and missing key files into one clear log line, bookings the room declined are dropped, the Google client runs off the event loop, and links are detected from the conference entry itself. A `croom --check-calendar` command prints the setup's state in plain words. The installer gains `--credentials FILE`, the room configs gain the calendar section, and a second brand guide walks a Google admin through room resources, the service account, calendar sharing and the device steps.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Internal names stay: the `croom` package and command, systemd units, `/etc/croom`. Only what a person reads says Crystal Meet.
+- Internal names stay: the `croom` package and command, systemd units, `/etc/croom`. Only what a person reads says Croom.
 - No secrets in the repo: `deploy/rooms/` and `docs/` carry placeholders only. The key file on a device is `/etc/croom/google-service-account.json`, owned by the service user, mode 600.
 - The calendar id placeholder is exactly `REPLACE_WITH_ROOM_CALENDAR_ID`; any id starting with `REPLACE_` counts as a placeholder.
 - The "not configured" rule (spec 4.2): provider `google` with no key path, a missing or unreadable key file, an empty calendar id, or a placeholder id means no polling, `connected == False`, and exactly one WARNING line `Google Calendar not configured: <reason>`.
@@ -23,7 +23,7 @@
 - Run tests with `.venv/bin/pytest` from the repo root. After every task run `bash /tmp/claude-1000/-home-cpm-ssh/f78b4b20-e6f0-4204-894b-193a8d8a2549/scratchpad/suite-gate.sh <label>` (runs the whole suite minus the stalling upstream v4l2 test and compares with the 87-entry baseline) and confirm `GATE: PASSED` and every test this plan adds passing. Note: the upstream tests in `tests/unit/calendar/test_service.py` classes `TestCalendarEvent`, `TestCalendarService` and `TestCalendarServiceAutoJoin` are among the 87 baseline failures; leave them alone.
 - Google client libraries become declared dependencies (`google-api-python-client`, `google-auth`, `google-auth-httplib2`) and are installed into `.venv` in Task 1; tests that need them use `pytest.importorskip("googleapiclient")`.
 - The check command is `croom --check-calendar [-c CONFIG]`, exit 0 when the calendar was read, 1 otherwise, output on stdout.
-- `README.md` starts with the Crystal Meet section (Task 6) and links every file under `docs/superpowers/specs` and `docs/superpowers/plans`; the upstream README text stays below it unchanged.
+- `README.md` starts with the Croom section (Task 6) and links every file under `docs/superpowers/specs` and `docs/superpowers/plans`; the upstream README text stays below it unchanged.
 
 ## Review Focus
 
@@ -48,14 +48,14 @@
 | `installer/install.sh` | `--credentials FILE`, `install_credentials`, completion line. |
 | `deploy/rooms/room-{1,2,3}.yaml`, `deploy/rooms/README.md` | Calendar section with placeholders; the fourth value to replace. |
 | `docs/guides/render_guide.py` | Shared HTML-to-PDF renderer for both guides. |
-| `docs/guides/crystal-meet-google-calendar/{index.html,build.py,crystalpm-logo-white.svg,fonts/*}`, `docs/guides/crystal-meet-google-calendar.pdf` | The calendar guide. |
-| `docs/guides/crystal-meet-room-setup/{build.py,index.html}`, `docs/guides/crystal-meet-room-setup.pdf` | Uses the shared renderer; points at the calendar guide. |
+| `docs/guides/croom-google-calendar/{index.html,build.py,croom-logo-white.svg,fonts/*}`, `docs/guides/croom-google-calendar.pdf` | The calendar guide. |
+| `docs/guides/croom-room-setup/{build.py,index.html}`, `docs/guides/croom-room-setup.pdf` | Uses the shared renderer; points at the calendar guide. |
 | `tests/unit/calendar/test_google_setup.py` | Config field, not-configured rule, from_config wiring, one warning, declined filter. |
 | `tests/unit/calendar/test_google_provider.py` | Recorded event shapes, worker thread, calendar lookup errors. |
 | `tests/unit/calendar/test_check.py` | Check command words, exit codes, CLI flag. |
 | `tests/unit/calendar/test_service.py` | One existing assertion updated to the new `from_config` dict. |
 | `tests/unit/installer/test_install_script.py`, `tests/unit/deploy/test_room_configs.py`, `tests/unit/docs/test_google_calendar_guide.py` | Installer option, room configs, guides. |
-| `README.md`, `tests/unit/docs/test_readme.py` | Crystal Meet section first: pieces, room setup, configs, dashboard, development, implementation notes linking every spec and plan; the upstream README kept below. |
+| `README.md`, `tests/unit/docs/test_readme.py` | Croom section first: pieces, room setup, configs, dashboard, development, implementation notes linking every spec and plan; the upstream README kept below. |
 
 ---
 
@@ -466,9 +466,9 @@ def item(event_id, summary, conference=None, description="", location="", all_da
     data = {
         "kind": "calendar#event", "id": event_id, "status": status, "summary": summary,
         "start": start, "end": end, "description": description, "location": location,
-        "organizer": {"email": "ben@crystalpm.com"},
+        "organizer": {"email": "ben@example.com"},
         "attendees": [
-            {"email": "ben@crystalpm.com", "organizer": True, "responseStatus": "accepted"},
+            {"email": "ben@example.com", "organizer": True, "responseStatus": "accepted"},
             {"email": ROOM, "self": True, "resource": True, "responseStatus": response},
         ],
     }
@@ -852,7 +852,7 @@ from croom.calendar.providers.base import CalendarEvent, MeetingPlatform
 from croom.core.config import Config
 
 ROOM = "c_1885abc@resource.calendar.google.com"
-ACCOUNT = "rooms@crystal-meet.iam.gserviceaccount.com"
+ACCOUNT = "rooms@croom.iam.gserviceaccount.com"
 
 
 class FakeProvider:
@@ -1325,7 +1325,7 @@ calendar:
 Replace the whole `deploy/rooms/README.md` with:
 
 ```markdown
-# Crystal Meet room devices
+# Croom room devices
 
 One device per conference room, one config per device, one shared dashboard,
 one Google service account shared with all three room calendars.
@@ -1342,7 +1342,7 @@ before installing it on that room's device:
   new one.
 - `calendar.google_calendar_id`: the room's Google Calendar address, which looks
   like `c_1885...@resource.calendar.google.com` (the resource email in the
-  Admin console). The guide "Connect Crystal Meet rooms to Google Calendar"
+  Admin console). The guide "Connect Croom rooms to Google Calendar"
   covers creating the rooms, the service account key and sharing.
 
 Install on the device with the room config and the service account key:
@@ -1383,8 +1383,8 @@ git commit -m "feat(deploy): installer --credentials and the Google Calendar sec
 ### Task 5: The Google Calendar guide and the shared renderer
 
 **Files:**
-- Create: `docs/guides/render_guide.py`, `docs/guides/crystal-meet-google-calendar/index.html`, `docs/guides/crystal-meet-google-calendar/build.py`, `docs/guides/crystal-meet-google-calendar/crystalpm-logo-white.svg`, `docs/guides/crystal-meet-google-calendar/fonts/{lexend-400.woff2,lexend-600.woff2,OFL.txt}`, `docs/guides/crystal-meet-google-calendar.pdf`, `tests/unit/docs/test_google_calendar_guide.py`
-- Modify: `docs/guides/crystal-meet-room-setup/build.py`, `docs/guides/crystal-meet-room-setup/index.html`, `docs/guides/crystal-meet-room-setup.pdf`
+- Create: `docs/guides/render_guide.py`, `docs/guides/croom-google-calendar/index.html`, `docs/guides/croom-google-calendar/build.py`, `docs/guides/croom-google-calendar/croom-logo-white.svg`, `docs/guides/croom-google-calendar/fonts/{lexend-400.woff2,lexend-600.woff2,OFL.txt}`, `docs/guides/croom-google-calendar.pdf`, `tests/unit/docs/test_google_calendar_guide.py`
+- Modify: `docs/guides/croom-room-setup/build.py`, `docs/guides/croom-room-setup/index.html`, `docs/guides/croom-room-setup.pdf`
 
 **Interfaces:**
 - Consumes: the installer option, config values and check command from Tasks 3 and 4 (the guide quotes them exactly: `--credentials`, `google_calendar_id`, `/etc/croom/google-service-account.json`, `/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml`).
@@ -1409,7 +1409,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-google-calendar"
+GUIDE = GUIDES / "croom-google-calendar"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -1428,8 +1428,8 @@ def test_calendar_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
@@ -1441,12 +1441,12 @@ def test_calendar_guide_quotes_the_real_commands_and_names():
 
 
 def test_setup_guide_points_to_the_calendar_guide():
-    html = (GUIDES / "crystal-meet-room-setup" / "index.html").read_text(encoding="utf-8")
-    assert "Connect Crystal Meet rooms to Google Calendar" in html
+    html = (GUIDES / "croom-room-setup" / "index.html").read_text(encoding="utf-8")
+    assert "Connect Croom rooms to Google Calendar" in html
 
 
 def test_both_guides_share_one_renderer():
-    for guide in ("crystal-meet-room-setup", "crystal-meet-google-calendar"):
+    for guide in ("croom-room-setup", "croom-google-calendar"):
         assert "from render_guide import render" in (GUIDES / guide / "build.py").read_text(encoding="utf-8")
 ```
 
@@ -1461,7 +1461,7 @@ Create `docs/guides/render_guide.py`:
 
 ```python
 """
-Render a Crystal Meet guide folder (index.html plus its assets) to PDF with the
+Render a Croom guide folder (index.html plus its assets) to PDF with the
 venv's Chromium. Each guide's build.py calls render() with its own footer title.
 """
 
@@ -1469,7 +1469,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-ASSETS = ("index.html", "crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2")
+ASSETS = ("index.html", "croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2")
 
 
 def footer(title: str) -> str:
@@ -1504,13 +1504,13 @@ def render(folder: Path, out: Path, footer_title: str) -> None:
     print(f"wrote {out} ({out.stat().st_size} bytes)")
 ```
 
-Replace the whole `docs/guides/crystal-meet-room-setup/build.py` with:
+Replace the whole `docs/guides/croom-room-setup/build.py` with:
 
 ```python
 """
-Render the Crystal Meet room setup guide to PDF.
+Render the Croom room setup guide to PDF.
 
-Usage: python build.py [output.pdf]   (default: ../crystal-meet-room-setup.pdf)
+Usage: python build.py [output.pdf]   (default: ../croom-room-setup.pdf)
 """
 
 import sys
@@ -1521,32 +1521,32 @@ sys.path.insert(0, str(HERE.parent))
 from render_guide import render  # noqa: E402
 
 if __name__ == "__main__":
-    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "crystal-meet-room-setup.pdf",
-           "How-to guide · Set up a Crystal Meet room")
+    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "croom-room-setup.pdf",
+           "How-to guide · Set up a Croom room")
 ```
 
-In `docs/guides/crystal-meet-room-setup/index.html`, in step 4's list, directly after the bullet that starts with `<li><strong>Leave.</strong>` add:
+In `docs/guides/croom-room-setup/index.html`, in step 4's list, directly after the bullet that starts with `<li><strong>Leave.</strong>` add:
 
 ```html
-  <li><strong>Connect the calendar.</strong> To show real bookings and let people join them, follow the guide <span class="ui">Connect Crystal Meet rooms to Google Calendar</span> next. Until then the room page works with pasted links only.</li>
+  <li><strong>Connect the calendar.</strong> To show real bookings and let people join them, follow the guide <span class="ui">Connect Croom rooms to Google Calendar</span> next. Until then the room page works with pasted links only.</li>
 ```
 
 - [ ] **Step 4: Create the calendar guide**
 
 ```bash
-G=docs/guides/crystal-meet-google-calendar
+G=docs/guides/croom-google-calendar
 mkdir -p "$G/fonts"
-cp docs/guides/crystal-meet-room-setup/crystalpm-logo-white.svg "$G/"
-cp docs/guides/crystal-meet-room-setup/fonts/lexend-400.woff2 docs/guides/crystal-meet-room-setup/fonts/lexend-600.woff2 docs/guides/crystal-meet-room-setup/fonts/OFL.txt "$G/fonts/"
+cp docs/guides/croom-room-setup/croom-logo-white.svg "$G/"
+cp docs/guides/croom-room-setup/fonts/lexend-400.woff2 docs/guides/croom-room-setup/fonts/lexend-600.woff2 docs/guides/croom-room-setup/fonts/OFL.txt "$G/fonts/"
 ```
 
-Create `docs/guides/crystal-meet-google-calendar/build.py`:
+Create `docs/guides/croom-google-calendar/build.py`:
 
 ```python
 """
 Render the Google Calendar guide to PDF.
 
-Usage: python build.py [output.pdf]   (default: ../crystal-meet-google-calendar.pdf)
+Usage: python build.py [output.pdf]   (default: ../croom-google-calendar.pdf)
 """
 
 import sys
@@ -1557,18 +1557,18 @@ sys.path.insert(0, str(HERE.parent))
 from render_guide import render  # noqa: E402
 
 if __name__ == "__main__":
-    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "crystal-meet-google-calendar.pdf",
-           "How-to guide · Connect Crystal Meet rooms to Google Calendar")
+    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "croom-google-calendar.pdf",
+           "How-to guide · Connect Croom rooms to Google Calendar")
 ```
 
-Create `docs/guides/crystal-meet-google-calendar/index.html`:
+Create `docs/guides/croom-google-calendar/index.html`:
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Connect Crystal Meet rooms to Google Calendar</title>
+<title>Connect Croom rooms to Google Calendar</title>
 <style>
 @font-face { font-family: "Lexend"; src: url("fonts/lexend-400.woff2") format("woff2"); font-weight: 400; }
 @font-face { font-family: "Lexend"; src: url("fonts/lexend-600.woff2") format("woff2"); font-weight: 600; }
@@ -1627,10 +1627,10 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <body>
 
 <section class="banner">
-  <img src="crystalpm-logo-white.svg" alt="Crystal PM">
-  <p class="kicker top">Crystal PM</p>
+  <img src="croom-logo-white.svg" alt="Croom">
+  <p class="kicker top">Croom</p>
   <p class="kicker">How-to guide</p>
-  <h1>Connect Crystal Meet rooms to Google Calendar</h1>
+  <h1>Connect Croom rooms to Google Calendar</h1>
   <p>Give each room device read access to its own Google Workspace room calendar, so bookings show on the room page and the door sign and Join now joins them.</p>
 </section>
 
@@ -1647,7 +1647,7 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <div class="callout warn">
   <p class="kicker">Before you begin</p>
   <p><strong>Access.</strong> A Google Workspace super admin, or someone who can manage Buildings and resources and create a Google Cloud project.</p>
-  <p><strong>Devices.</strong> The room devices installed as in <span class="ui">Set up a Crystal Meet room</span>, and their room names.</p>
+  <p><strong>Devices.</strong> The room devices installed as in <span class="ui">Set up a Croom room</span>, and their room names.</p>
   <p><strong>A way to copy one file to each device</strong>, such as <span class="chip">scp</span> from your computer or a USB stick.</p>
   <p><strong>The key is a password for the room calendars.</strong> Keep it out of email and chat, copy it straight to the devices, and delete the downloaded copy afterwards.</p>
 </div>
@@ -1670,9 +1670,9 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <section class="block">
 <div class="step"><span class="badge">2</span><h2>Create the service account and its key</h2></div>
 <ul>
-  <li><strong>Open the Cloud console</strong> at <span class="chip">console.cloud.google.com</span>, open the project picker at the top, press <span class="ui">New project</span>, name it <span class="chip">Crystal Meet</span> and create it. Make sure it is selected.</li>
+  <li><strong>Open the Cloud console</strong> at <span class="chip">console.cloud.google.com</span>, open the project picker at the top, press <span class="ui">New project</span>, name it <span class="chip">Croom</span> and create it. Make sure it is selected.</li>
   <li><strong>Turn on the Calendar API.</strong> Go to <span class="ui">APIs &amp; Services › Library</span>, search for <span class="ui">Google Calendar API</span>, open it and press <span class="ui">Enable</span>.</li>
-  <li><strong>Create the account.</strong> Go to <span class="ui">IAM &amp; Admin › Service accounts</span>, press <span class="ui">Create service account</span>, name it <span class="chip">crystal-meet-rooms</span>, press <span class="ui">Create and continue</span>, skip the roles, and press <span class="ui">Done</span>.</li>
+  <li><strong>Create the account.</strong> Go to <span class="ui">IAM &amp; Admin › Service accounts</span>, press <span class="ui">Create service account</span>, name it <span class="chip">croom-rooms</span>, press <span class="ui">Create and continue</span>, skip the roles, and press <span class="ui">Done</span>.</li>
   <li><strong>Create the key.</strong> Open the account, go to <span class="ui">Keys</span>, press <span class="ui">Add key › Create new key</span>, choose <span class="ui">JSON</span> and create it. A file downloads; rename it <span class="chip">google-service-account.json</span>.</li>
   <li><strong>Copy the account's email.</strong> It ends in <span class="chip">.iam.gserviceaccount.com</span>. Step 3 needs it.</li>
 </ul>
@@ -1692,12 +1692,12 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <section class="block">
 <div class="step"><span class="badge">4</span><h2>Put the key and the calendar address on each device</h2></div>
 <ul>
-  <li><strong>Copy the key to the device.</strong> From your computer, type <span class="chip wrap">scp google-service-account.json pi@crystal-meet-room-1.local:~/</span> (use the device's name or IP address and your username), or carry it over on a USB stick.</li>
+  <li><strong>Copy the key to the device.</strong> From your computer, type <span class="chip wrap">scp google-service-account.json pi@croom-room-1.local:~/</span> (use the device's name or IP address and your username), or carry it over on a USB stick.</li>
   <li><strong>A device you are installing now.</strong> Before running the installer, open <span class="chip">~/room.yaml</span> and put the room's calendar address in <span class="ui">google_calendar_id</span>, keeping the quotes. Then run <span class="chip wrap">sudo bash installer/install.sh --config ~/room.yaml --credentials ~/google-service-account.json</span> and start the service as the setup guide says.</li>
   <li><strong>A device that is already installed.</strong> Type <span class="chip wrap">sudo install -o pi -g pi -m 600 ~/google-service-account.json /etc/croom/google-service-account.json</span> (your username instead of pi), then <span class="chip">sudo nano /etc/croom/config.yaml</span>, set <span class="ui">google_calendar_id</span> to the room's address, save, and type <span class="chip">sudo systemctl restart croom</span>.</li>
   <li><strong>Check it.</strong> Type <span class="chip wrap">/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml</span>. It prints who it connected as, the room's calendar, and the next bookings:</li>
 </ul>
-<pre>Google Calendar: connected as crystal-meet-rooms@crystal-meet.iam.gserviceaccount.com
+<pre>Google Calendar: connected as croom-rooms@croom.iam.gserviceaccount.com
 Calendar: Room 1 (c_1885a3b9c2d4e6f7g8h9i0j1k2l3m4n5@resource.calendar.google.com)
 Bookings in the next 7 days:
   Thu Sep 25  9:00 AM to 9:30 AM   Design review                Zoom link
@@ -1746,7 +1746,7 @@ Bookings in the next 7 days:
 
 - [ ] **Step 5: Build both PDFs and run the tests**
 
-Run: `.venv/bin/python docs/guides/crystal-meet-google-calendar/build.py && .venv/bin/python docs/guides/crystal-meet-room-setup/build.py && .venv/bin/pytest tests/unit/docs -q -p no:cacheprovider`
+Run: `.venv/bin/python docs/guides/croom-google-calendar/build.py && .venv/bin/python docs/guides/croom-room-setup/build.py && .venv/bin/pytest tests/unit/docs -q -p no:cacheprovider`
 Expected: two `wrote ...` lines and all docs tests pass.
 
 - [ ] **Step 6: Look at the calendar guide**
@@ -1758,8 +1758,8 @@ Render each page to an image (pymupdf, 96 dpi) and check: kicker labels present,
 - [ ] **Step 8: Commit**
 
 ```bash
-git add docs/guides/render_guide.py docs/guides/crystal-meet-google-calendar docs/guides/crystal-meet-google-calendar.pdf docs/guides/crystal-meet-room-setup docs/guides/crystal-meet-room-setup.pdf tests/unit/docs/test_google_calendar_guide.py
-git commit -m "docs: Google Calendar guide for Crystal Meet rooms, with one shared renderer"
+git add docs/guides/render_guide.py docs/guides/croom-google-calendar docs/guides/croom-google-calendar.pdf docs/guides/croom-room-setup docs/guides/croom-room-setup.pdf tests/unit/docs/test_google_calendar_guide.py
+git commit -m "docs: Google Calendar guide for Croom rooms, with one shared renderer"
 ```
 
 ---
@@ -1780,7 +1780,7 @@ Create `tests/unit/docs/test_readme.py`:
 
 ```python
 """
-The README explains how to set up and develop Crystal Meet, points at both
+The README explains how to set up and develop Croom, points at both
 guides, and links every design spec and implementation plan.
 """
 
@@ -1790,9 +1790,9 @@ REPO = Path(__file__).resolve().parents[3]
 README = REPO / "README.md"
 
 
-def test_readme_starts_with_crystal_meet_and_keeps_upstream():
+def test_readme_starts_with_croom_and_keeps_upstream():
     text = README.read_text(encoding="utf-8")
-    assert text.lstrip().startswith("# Crystal Meet")
+    assert text.lstrip().startswith("# Croom")
     assert "# 🎥 Croom" in text  # the upstream project's README stays below
 
 
@@ -1804,8 +1804,8 @@ def test_readme_names_the_setup_pieces():
         "deploy/rooms/",
         ":8080/sign",
         "croom --check-calendar",
-        "docs/guides/crystal-meet-room-setup.pdf",
-        "docs/guides/crystal-meet-google-calendar.pdf",
+        "docs/guides/croom-room-setup.pdf",
+        "docs/guides/croom-google-calendar.pdf",
         "npm run dev",
         ".venv/bin/pytest",
     ):
@@ -1824,16 +1824,16 @@ def test_readme_links_every_spec_and_plan():
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `.venv/bin/pytest tests/unit/docs/test_readme.py -q -p no:cacheprovider`
-Expected: FAIL: the README starts with the upstream banner, not `# Crystal Meet`.
+Expected: FAIL: the README starts with the upstream banner, not `# Croom`.
 
-- [ ] **Step 3: Prepend the Crystal Meet section**
+- [ ] **Step 3: Prepend the Croom section**
 
-Create the section text in a scratch file, then prepend it. Save the following as `/tmp/claude-1000/-home-cpm-ssh/f78b4b20-e6f0-4204-894b-193a8d8a2549/scratchpad/readme-crystal-meet.md`:
+Create the section text in a scratch file, then prepend it. Save the following as `/tmp/claude-1000/-home-cpm-ssh/f78b4b20-e6f0-4204-894b-193a8d8a2549/scratchpad/readme-croom.md`:
 
 ```markdown
-# Crystal Meet
+# Croom
 
-Crystal PM's conference rooms: a Raspberry Pi behind each TV joins Zoom and
+your organization's conference rooms: a Raspberry Pi behind each TV joins Zoom and
 Google Meet calls, a touchscreen on the table opens the room page to join and
 control the call, a small screen by the door shows whether the room is free,
 and one dashboard watches every room. It is a fork of
@@ -1857,17 +1857,17 @@ network. The device joins nothing by itself; someone presses Join now.
 
 Follow the two guides in this order:
 
-1. [Set up a Crystal Meet room](docs/guides/crystal-meet-room-setup.pdf): prepare
+1. [Set up a Croom room](docs/guides/croom-room-setup.pdf): prepare
    the Pi, create the room on the dashboard, install with the room's config,
    first run, point the table screen and the door sign at the device.
-2. [Connect Crystal Meet rooms to Google Calendar](docs/guides/crystal-meet-google-calendar.pdf):
+2. [Connect Croom rooms to Google Calendar](docs/guides/croom-google-calendar.pdf):
    room resources in Google Workspace, one service account and key, share each
    room calendar with it, put the key and the calendar address on the device.
 
 The commands the guides walk through, for reference:
 
 ```bash
-git clone https://github.com/ben-abeo/croom.to.git && cd croom.to
+git clone https://github.com/amirhmoradi/croom.to.git && cd croom.to
 cp deploy/rooms/room-1.yaml ~/room.yaml            # then edit the four REPLACE values
 sudo bash installer/install.sh --config ~/room.yaml --credentials ~/google-service-account.json
 sudo systemctl start croom
@@ -1879,7 +1879,7 @@ Installer options: `--config FILE` installs a prepared room config as
 account key as `/etc/croom/google-service-account.json`, readable only by the
 service user; `--enable-ui` and `--no-service` are upstream options; the
 `CROOM_REPO` environment variable overrides the pip source, which defaults to
-this fork's `main` branch. Run the installer with `sudo` from the desktop user
+the Croom repository's `main` branch. Run the installer with `sudo` from the desktop user
 account: the service runs as that user so Chromium can use the TV and the
 room's audio. It installs the agent into `/opt/croom/venv`, Playwright's
 Chromium into `/opt/croom/browsers`, and a `croom.service` unit that waits for
@@ -1922,7 +1922,7 @@ Restart the Vite dev server after changing `tailwind.config.js`.
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwright install chromium
 .venv/bin/pytest -q -p no:cacheprovider --deselect tests/unit/video/test_v4l2_camera.py::TestV4L2Camera::test_start
 .venv/bin/croom -v -c ~/.config/croom/config.yaml                 # run the agent on this machine (WSL2 with WSLg works)
-.venv/bin/python docs/guides/crystal-meet-room-setup/build.py     # rebuild a guide's PDF after editing its index.html
+.venv/bin/python docs/guides/croom-room-setup/build.py     # rebuild a guide's PDF after editing its index.html
 ```
 
 The upstream suite carries 87 tests that fail because they were written for
@@ -1942,14 +1942,14 @@ the plan holds the how, step by step with the code.
 |---|---|---|
 | Agent startup fix and dashboard enrollment: the services join the `Service` framework; REST enroll plus a WebSocket for heartbeats | [spec](docs/superpowers/specs/2026-09-24-agent-startup-and-dashboard-enrollment-design.md) | [plan](docs/superpowers/plans/2026-09-24-agent-startup-and-dashboard-enrollment.md) |
 | Room control page and API: `croom.control` with `/api/status`, `/api/calendar/events` and `/api/meeting/{join,leave,mute,camera}` | [spec](docs/superpowers/specs/2026-09-24-room-control-page-design.md) | [plan](docs/superpowers/plans/2026-09-24-room-control-page.md) |
-| Crystal Meet brand, three room configs and the installer, the door sign, the setup guide | [spec](docs/superpowers/specs/2026-09-24-crystal-meet-brand-and-rooms-design.md) | [plan](docs/superpowers/plans/2026-09-24-crystal-meet-brand-and-rooms.md) |
+| Croom brand, three room configs and the installer, the door sign, the setup guide | [spec](docs/superpowers/specs/2026-09-24-croom-brand-and-rooms-design.md) | [plan](docs/superpowers/plans/2026-09-24-croom-brand-and-rooms.md) |
 | Google Calendar credentials, the check command, the calendar guide | [spec](docs/superpowers/specs/2026-09-25-google-calendar-credentials-design.md) | [plan](docs/superpowers/plans/2026-09-25-google-calendar-credentials.md) |
 
 Decisions worth knowing before changing things:
 
-- Internal names stay `croom`; only what a person sees says Crystal Meet.
+- Internal names stay `croom`; only what a person sees says Croom.
 - The room page and sign are open on the LAN by design; joins are restricted to the configured platforms' hostnames and every POST must be JSON.
-- The dark theme is Tailwind's stock charcoal (`#111827` page, `#1F2937` cards) with the Crystal PM blue accent and Lexend; navy was rejected for dark mode.
+- The dark theme is Tailwind's stock charcoal (`#111827` page, `#1F2937` cards) with the Croom blue accent and Lexend; navy was rejected for dark mode.
 - Brand assets (logo, Lexend, its OFL licence) are bundled under `src/croom/control/static` and in each guide folder, so nothing loads from the internet.
 - Nothing joins or leaves by itself; Join now opens ten minutes before a booking.
 - With a calendar address configured, only that calendar is read; the room resource's declined (double-booked) and cancelled bookings are dropped; a link typed into an event wins over an automatically added Meet.
@@ -1972,11 +1972,11 @@ Then prepend it:
 
 ```bash
 SCRATCH=/tmp/claude-1000/-home-cpm-ssh/f78b4b20-e6f0-4204-894b-193a8d8a2549/scratchpad
-{ cat "$SCRATCH/readme-crystal-meet.md"; echo; cat README.md; } > "$SCRATCH/README.new" && mv "$SCRATCH/README.new" README.md
+{ cat "$SCRATCH/readme-croom.md"; echo; cat README.md; } > "$SCRATCH/README.new" && mv "$SCRATCH/README.new" README.md
 head -3 README.md
 ```
 
-Expected: the first line printed is `# Crystal Meet`.
+Expected: the first line printed is `# Croom`.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
@@ -1993,7 +1993,7 @@ Open `README.md` and check that every command in it exists in this branch (`--cr
 
 ```bash
 git add README.md tests/unit/docs/test_readme.py
-git commit -m "docs: README explains Crystal Meet's pieces, setup, configs, development and design record"
+git commit -m "docs: README explains Croom's pieces, setup, configs, development and design record"
 ```
 
 ---
@@ -2004,7 +2004,7 @@ git commit -m "docs: README explains Crystal Meet's pieces, setup, configs, deve
 
 - [ ] **Step 1: Confirm nothing user-facing says Croom and no secret slipped in**
 
-Run: `grep -rn "Croom" deploy docs/guides/crystal-meet-google-calendar/index.html docs/guides/crystal-meet-room-setup/index.html src/croom/calendar/check.py; grep -rln "private_key" deploy docs src`
+Run: `grep -rn "Croom" deploy docs/guides/croom-google-calendar/index.html docs/guides/croom-room-setup/index.html src/croom/calendar/check.py; grep -rln "private_key" deploy docs src`
 Expected: no output from either grep.
 
 - [ ] **Step 2: Run the whole suite** (Global Constraints). Expected: `GATE: PASSED`.

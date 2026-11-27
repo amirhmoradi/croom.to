@@ -45,7 +45,7 @@ and the dashboard behave exactly as before.
 
 - The screensaver styles are Information (name, status in the door-sign colours, next
   booking and time, a clock, "Press Join on the controller"), Quiet (name and status),
-  Brand (the Crystal PM mark on the brand background), and Bounce (the Crystal PM logo
+  Brand (the Croom mark on the brand background), and Bounce (the Croom logo
   drifting DVD-style and changing to another brand colour at each edge). The style is picked
   on the room controller per room; Information is the default.
 - One browser window, one page, navigated by the agent: screensaver when idle, the meeting
@@ -69,7 +69,7 @@ the status payload (`screensaver`). It renders one of:
   in use red, booked), the next booking's title and time or "Free for the rest of the day",
   a clock updated every 10 seconds, and the line "Press Join on the controller".
 - `quiet`: the room's name and the status word and colour.
-- `brand`: the Crystal PM logo, large, centred, on the brand gradient; nothing live.
+- `brand`: the Croom logo, large, centred, on the brand gradient; nothing live.
 - `bounce`: the logo (inlined SVG with `fill="currentColor"`) about 320 px wide moving at a
   constant speed on a `requestAnimationFrame` loop, reflecting off each edge and taking the
   next colour from the brand palette (`#1B52E5`, `#BDCEFF`, `#FFFFFF`, `#6C92F5`, `#1FA971`,
@@ -145,7 +145,7 @@ kiosk: bool = True)` with `from_config(config)`: `idle_url` is
   browser; the Zoom SDK provider still stops its loopback site.
 - Where a provider navigated to `about:blank` (leave, the meeting-end watcher, a failed
   join's clean-up) it now awaits `self._display.show_idle()`.
-- The Zoom SDK provider exposes `crystalMeetEvent` on the page it is handed; because the
+- The Zoom SDK provider exposes `croomMeetEvent` on the page it is handed; because the
   display may hand it a recreated page, it tracks which page object it exposed on and
   exposes again when the page changed. Its test hooks `extra_init_script` and
   `block_sdk_cdn` apply to `display.context`.
@@ -195,7 +195,7 @@ kiosk: bool = True)` with `from_config(config)`: `idle_url` is
   the assertions they make today stay; leaving a meeting lands on the display's idle URL.
 - `tests/unit/core/test_config.py` or `test_meet_selection.py`: `kiosk` and `screensaver`
   round-trip and default.
-- The full-suite gate; acceptance on PiMeet-3 (section 1's success list, including a Meet
+- The full-suite gate; acceptance on croom-room-3 (section 1's success list, including a Meet
   join with GPU acceleration on).
 
 ## 6. Files
@@ -207,7 +207,7 @@ Changed: `src/croom/core/config.py`, `src/croom/control/service.py`,
 `src/croom/control/static/index.html`, `app.js`, `style.css`,
 `src/croom/meeting/service.py`, `src/croom/meeting/providers/__init__.py`,
 `providers/zoom_sdk.py`, `providers/zoom.py`, `providers/google_meet.py`, `README.md`,
-`docs/guides/crystal-meet-room-setup/index.html` and PDF, the tests named in section 5.
+`docs/guides/croom-room-setup/index.html` and PDF, the tests named in section 5.
 
 ## 7. Out of scope
 

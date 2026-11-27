@@ -14,7 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-door-sign-panel"
+GUIDE = GUIDES / "croom-door-sign-panel"
 APP = REPO / "android" / "door-sign" / "app" / "src" / "main"
 JAVA = APP / "java" / "to" / "croom" / "doorsign"
 
@@ -46,9 +46,9 @@ def test_the_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
-    assert (GUIDES / "crystal-meet-door-sign-panel.pdf").is_file()
+    assert (GUIDES / "croom-door-sign-panel.pdf").is_file()
 
 
 def test_the_guide_names_the_app_the_manifest_declares():
@@ -91,7 +91,7 @@ def test_the_guide_gives_the_colours_the_app_shows():
                    "Off The sign cannot reach the room device"):
         assert needle in t, needle
     sign = (REPO / "src" / "croom" / "control" / "static" / "sign.js").read_text(encoding="utf-8")
-    assert "const SOON_MS = 10 * 60 * 1000;" in sign and "window.CrystalPanel.setLight(state)" in sign
+    assert "const SOON_MS = 10 * 60 * 1000;" in sign and "window.CroomPanel.setLight(state)" in sign
 
 
 def test_the_guide_uses_the_broadcasts_the_app_sends():
@@ -104,6 +104,6 @@ def test_the_guide_uses_the_broadcasts_the_app_sends():
 
 def test_the_readme_and_the_room_guide_point_at_the_panel_guide():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
-    assert "docs/guides/crystal-meet-door-sign-panel.pdf" in readme and "android/door-sign" in readme
-    room = (GUIDES / "crystal-meet-room-setup" / "index.html").read_text(encoding="utf-8")
-    assert 'the guide "Set up a Crystal Meet door sign panel"' in room
+    assert "docs/guides/croom-door-sign-panel.pdf" in readme and "android/door-sign" in readme
+    room = (GUIDES / "croom-room-setup" / "index.html").read_text(encoding="utf-8")
+    assert 'the guide "Set up a Croom door sign panel"' in room

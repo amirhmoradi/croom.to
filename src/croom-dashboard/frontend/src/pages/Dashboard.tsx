@@ -25,7 +25,7 @@ export default function Dashboard() {
       <div>
         <p className="kicker">Fleet overview</p>
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-gray-400 mt-1">Every Crystal Meet room at a glance</p>
+        <p className="text-gray-400 mt-1">Every Croom room at a glance</p>
       </div>
 
       {/* Stats cards */}

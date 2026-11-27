@@ -112,7 +112,7 @@ async def check_meet(url: str, out: TextIO = sys.stdout, screenshot: Optional[Pa
                 print(f"Name field: found (aria-label {field['ariaLabel']!r}, placeholder {field['placeholder']!r}); "
                       f"the room's selectors match it: {'yes' if await _count(page, GoogleMeetProvider.NAME_SELECTORS) else 'NO'}", file=out)
                 try:
-                    await page.locator('input[type="text"], input:not([type])').first.fill("Crystal Meet check")
+                    await page.locator('input[type="text"], input:not([type])').first.fill("Croom check")
                     await page.wait_for_timeout(500)
                     seen = await page.evaluate(DESCRIBE_JS)
                 except Exception as e:

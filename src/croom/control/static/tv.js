@@ -163,7 +163,7 @@
     bounce.setActive(model.style === "bounce" && !previewing);   // no animation frames under the preview, which hides the logo
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
     if (model.offline) {
-      setStatus("offline", "Not connected", "Not connected", "Crystal Meet is not answering on this device.");
+      setStatus("offline", "Not connected", "Not connected", "Croom is not answering on this device.");
       return;
     }
     const s = model.status;
@@ -231,7 +231,7 @@
   // The logo file is white; inlined with currentColor it can take the bounce colours.
   async function inlineLogo() {
     try {
-      const response = await fetch("/static/crystalpm-logo-white.svg");
+      const response = await fetch("/static/croom-logo-white.svg");
       if (!response.ok) return;
       const svg = (await response.text()).replace(/<\?xml[^>]*\?>/, "").replace(/#ffffff\b|#fff\b/gi, "currentColor");
       el("bounce-logo").innerHTML = svg;

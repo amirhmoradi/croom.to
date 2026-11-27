@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Branch `laptop-switch`; every task ends with its own commit; no attribution lines in commit messages.
-- Run tests with `.venv/bin/python -m pytest <path> -q` from the repo root (`/home/cpm_ssh/croom.to`).
+- Run tests with `.venv/bin/python -m pytest <path> -q` from the repo root (`/home/dev/croom.to`).
 - Config defaults, verbatim: `laptop.enabled: false`, `gpio_pin: 17`, `active_low: false`, `press_ms: 200`, `usb_id: "046d:0866"`, `switch_wait_s: 10`; `tv.laptop_input: ""`. A room with `laptop.enabled: false` behaves exactly as today (no `laptop` service is registered).
 - The header's GPIO chip is found by label: `pinctrl-rp1` (Pi 5) or `pinctrl-bcm2711` (Pi 4). Never `RPi.GPIO`.
 - Words the person sees, verbatim: "The switch did not answer: press the button on the switch box"; "The camera is on the laptop: press Back to room first"; "Choose HDMI 2 on the TV with its Input button" (the input's id with `_` as a space); "Choose Logitech MeetUp as the camera, microphone and speaker in your meeting app"; "The camera, microphones and speaker are on the laptop until 10:30" (or without " until …"); the booking's title "Laptop"; the duration list's title "Use a laptop for".
@@ -2207,7 +2207,7 @@ Expected: no failure that `main` does not also have. To know `main`'s, run its s
 
 ```bash
 git worktree add "$SCRATCH/main-check" main
-(cd "$SCRATCH/main-check" && PYTHONPATH=src /home/cpm_ssh/croom.to/.venv/bin/python -m pytest -q -p no:cacheprovider | tail -3)   # PYTHONPATH: main's code, not this branch's
+(cd "$SCRATCH/main-check" && PYTHONPATH=src /home/dev/croom.to/.venv/bin/python -m pytest -q -p no:cacheprovider | tail -3)   # PYTHONPATH: main's code, not this branch's
 git worktree remove "$SCRATCH/main-check"
 ```
 

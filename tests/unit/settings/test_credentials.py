@@ -13,7 +13,7 @@ GOOGLE_KEY = {"type": "service_account", "project_id": "croom", "private_key_id"
               "client_email": "room@croom.iam.gserviceaccount.com", "client_id": "1234567890",
               "private_key": "-----BEGIN PRIVATE KEY-----\nMIIsecret\n-----END PRIVATE KEY-----\n"}
 ZOOM = {"sdk_client_id": "sdkid", "sdk_client_secret": "sdksecret"}
-ZOOM_S2S = dict(ZOOM, account_id="acc", s2s_client_id="s2sid", s2s_client_secret="s2ssecret", room_user="room@crystalpm.com")
+ZOOM_S2S = dict(ZOOM, account_id="acc", s2s_client_id="s2sid", s2s_client_secret="s2ssecret", room_user="room@example.com")
 
 
 def test_a_google_keys_summary_names_its_client_email_and_nothing_else():
@@ -22,7 +22,7 @@ def test_a_google_keys_summary_names_its_client_email_and_nothing_else():
 
 def test_zoom_summaries():
     assert summary("zoom", ZOOM) == "Zoom Meeting SDK keys"
-    assert summary("zoom", ZOOM_S2S) == "Zoom Meeting SDK keys, joining as room@crystalpm.com"
+    assert summary("zoom", ZOOM_S2S) == "Zoom Meeting SDK keys, joining as room@example.com"
 
 
 @pytest.mark.parametrize("kind, data, words", [

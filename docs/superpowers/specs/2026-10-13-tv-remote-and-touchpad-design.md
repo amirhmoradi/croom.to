@@ -4,7 +4,7 @@
 
 ## 1. What this is for
 
-The conference rooms have LG C6 OLED TVs behind the room Pi (PiMeet-3), and the table has the Crystal Meet touchscreen (PiMeet-2). Ben's asks: "all controller functionality, plus a trackpad for controlling the cursor on the TV. I should be able to control power, channels, volume, inputs, number inputs, menu options, exit/back buttons, a d-pad like button system"; "accessed not only outside meetings, but also during meetings"; "a button which could turn the whole touchscreen into a mouse touch pad that could control the meeting room tv Pi (PiMeet-3)… moving a finger around would control the mouse and tapping the screen would select something"; "make it look professional and clean", in the Crystal PM house style. Earlier decisions: the TVs are on the same network and pairing is fine; the TV is on by default and can be turned on and off from the table.
+The conference rooms have LG C6 OLED TVs behind the room Pi (croom-room-3), and the table has the Croom touchscreen (croom-room-2). Ben's asks: "all controller functionality, plus a trackpad for controlling the cursor on the TV. I should be able to control power, channels, volume, inputs, number inputs, menu options, exit/back buttons, a d-pad like button system"; "accessed not only outside meetings, but also during meetings"; "a button which could turn the whole touchscreen into a mouse touch pad that could control the meeting room tv Pi (croom-room-3)… moving a finger around would control the mouse and tapping the screen would select something"; "make it look professional and clean", in the Croom house style. Earlier decisions: the TVs are on the same network and pairing is fine; the TV is on by default and can be turned on and off from the table.
 
 The outcome: the table replaces the TV's remote and a mouse on the room Pi, so nobody needs either in the room. The remote is one screen away from both the idle and the meeting screens; the touchpad modes let a person point at anything on the TV, whether it is the TV's own menu or something the room Pi shows, such as a Zoom dialog the agent could not answer.
 
@@ -49,7 +49,7 @@ One screen, no scrolling at 1280 by 800, laid out like a remote a person already
 
 ```
 +---------------------------------------------------------------+
-| Back        LG C6 · Boardroom TV · On · HDMI 1 (Crystal Meet)  |
+| Back        LG C6 · Boardroom TV · On · HDMI 1 (Croom)  |
 |                                                                |
 |  [Power]  [Input ▾]  [Home]  [Menu]      Vol  [-] [ 24 ] [+]   |
 |                                           [Mute]   Ch [▲] [▼]  |
@@ -66,7 +66,7 @@ One screen, no scrolling at 1280 by 800, laid out like a remote a person already
 ```
 
 - The top line names the TV and its state; a TV that is off shows **Turn on** in place of the state; an unpaired room shows the pairing card instead of the remote.
-- **Power** asks for a second tap when turning off (the way Leave does). **Input** opens a row of the TV's inputs with the room Pi's one marked (**Crystal Meet**). **Numbers** type into the TV as the remote's digits; **Go** sends ENTER.
+- **Power** asks for a second tap when turning off (the way Leave does). **Input** opens a row of the TV's inputs with the room Pi's one marked (**Croom**). **Numbers** type into the TV as the remote's digits; **Go** sends ENTER.
 - The d-pad is one round control: four directions and OK, with a press that lights the pressed sector. Back, Exit, Info and Guide sit under it, where a thumb finds them.
 - The playback row and the four colour keys are there because the remote has them; they take little room.
 - **Pointer** turns the d-pad's disc into a trackpad for the TV's cursor (the disc grows to the whole middle of the screen while the pointer is on; a tap on it clicks; two fingers scroll; a second tap on **Pointer** brings the d-pad back). **Room Pi mouse** does the same with the room Pi as the target. **Full-screen touchpad** (section 5.3) is the mode Ben described.
@@ -78,9 +78,9 @@ A tap on **Full-screen touchpad** (or **Room Pi mouse** then **Full screen**) ha
 
 ### 5.4 Design direction
 
-Brief and audience: a touch remote on a 10-inch table screen in a Crystal PM conference room, used by whoever is in the room, often under time pressure in a meeting. Its job is to be found and used without thought, and to look like it belongs to the room page beside it.
+Brief and audience: a touch remote on a 10-inch table screen in a conference room, used by whoever is in the room, often under time pressure in a meeting. Its job is to be found and used without thought, and to look like it belongs to the room page beside it.
 
-- **Tokens** (the room page's own, from the Crystal brand): surface `#111827` and `#0B1220` for the tray, navy `#001636`/`#16244F` for pressed and raised states, blue `#1B52E5` for the one accent, periwinkle `#BDCEFF` for secondary text, white for labels; the warn amber `#E8A013` only for the second-tap Off. Lexend throughout; the type scale: 1.4 rem for the d-pad's OK, 1.05 rem for keys, 0.95 rem for the status line, numbers in tabular figures.
+- **Tokens** (the room page's own, from the Croom brand): surface `#111827` and `#0B1220` for the tray, navy `#001636`/`#16244F` for pressed and raised states, blue `#1B52E5` for the one accent, periwinkle `#BDCEFF` for secondary text, white for labels; the warn amber `#E8A013` only for the second-tap Off. Lexend throughout; the type scale: 1.4 rem for the d-pad's OK, 1.05 rem for keys, 0.95 rem for the status line, numbers in tabular figures.
 - **The one memorable element** is the d-pad disc: a single round control with a soft inner ring, whose sectors light when pressed and which becomes the trackpad in place, so the screen never rearranges when the person switches between keys and pointer. Everything else is quiet, flat and aligned on a 12-column grid with 12 px gaps; buttons are the room page's buttons (rounded 12 px, outlined on the dark surface, filled blue only for Power when the TV is off and for the active mode).
 - **Not** a skeuomorphic remote, not a card grid, no gradients, no shadows, no labels in capitals, no decoration that is not a control. Pressed state answers the finger within a frame (a darker fill and a 1 px inset), and the key the TV refused flashes amber once with its reason in the status line.
 - Fits 1280 by 800 without scrolling; on a phone the rows stack and scroll.
@@ -112,5 +112,5 @@ tv:
 - Network control through webOS with Wake-on-LAN for power on, HDMI-CEC held as the fallback (Ben: same network, pairing fine).
 - The TV stays on by default; a manual Off holds until a manual On or the next meeting join (Ben: always on by default, manual on/off from the table).
 - The remote is reachable from both modes (Ben: outside and during meetings).
-- The room Pi is the second pointer target through a virtual mouse, with typing to follow later (Ben: the whole touchscreen as a touchpad for PiMeet-3).
-- The design keeps the room page's language and spends its one bold element on the d-pad disc that becomes the trackpad (Ben: professional and clean, the Crystal style).
+- The room Pi is the second pointer target through a virtual mouse, with typing to follow later (Ben: the whole touchscreen as a touchpad for croom-room-3).
+- The design keeps the room page's language and spends its one bold element on the d-pad disc that becomes the trackpad (Ben: professional and clean, the Croom style).

@@ -159,7 +159,7 @@ def test_only_usb_devices_with_the_keys_or_the_light_are_kept(monkeypatch):
         "/dev/input/event6": FakeDevice("Logitech Logi Rally Audio Consumer Control", keys=(KEY_VOLUMEDOWN, KEY_VOLUMEUP)),
         "/dev/input/event7": FakeDevice("Logitech Logi Rally Audio", keys=(KEY_MICMUTE,), led=True),
         "/dev/input/event8": FakeDevice("Logitech Logi Rally Audio"),                                  # only ABS_MISC
-        "/dev/input/event3": FakeDevice("Crystal Meet keyboard", keys=(KEY_VOLUMEUP,), phys="py-evdev-uinput"),   # the room's own
+        "/dev/input/event3": FakeDevice("Croom keyboard", keys=(KEY_VOLUMEUP,), phys="py-evdev-uinput"),   # the room's own
         "/dev/input/event1": FakeDevice("vc4-hdmi-0", keys=(KEY_VOLUMEUP,), phys="vc4-hdmi-0/input0"),  # the TV's remote over HDMI
     }
     fake = types.SimpleNamespace(list_devices=lambda: list(made), InputDevice=lambda path: made[path])

@@ -88,7 +88,7 @@ def test_default_config_names_the_company_for_the_door_sign(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     room = (tmp_path / "config.yaml").read_text().split("room:")[1].split("\n\n")[0]
-    assert 'company: "Crystal Practice Management"' in room
+    assert 'company: ""' in room
 
 
 def test_prepared_config_is_installed_verbatim(tmp_path):
@@ -103,7 +103,7 @@ def test_prepared_config_is_installed_verbatim(tmp_path):
 
 def test_installs_from_the_fork_by_default():
     text = SCRIPT.read_text()
-    assert 'CROOM_REPO="${CROOM_REPO:-git+https://github.com/ben-abeo/croom.to.git}"' in text
+    assert 'CROOM_REPO="${CROOM_REPO:-git+https://github.com/amirhmoradi/croom.to.git}"' in text
     assert "pip\" install croom" not in text
 
 
@@ -125,7 +125,7 @@ def test_units_run_as_the_desktop_user_with_the_bundled_browser(tmp_path):
     me = subprocess.check_output(["id", "-un"], text=True).strip()
     unit = (tmp_path / "croom.service").read_text()
     assert f"User={me}" in unit
-    assert "Description=Crystal Meet room agent (croom)" in unit
+    assert "Description=Croom room agent (croom)" in unit
     assert "Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers" in unit
     assert f"Environment=XDG_RUNTIME_DIR=/run/user/{os.getuid()}" in unit
     # The agent opens a headed browser: start after the display manager and wait for the display.
@@ -142,7 +142,7 @@ def test_the_root_helper_runs_as_root_for_the_service_users_files_and_socket(tmp
     me = subprocess.check_output(["id", "-un"], text=True).strip()
     group = subprocess.check_output(["id", "-gn"], text=True).strip()   # the user's primary group, which need not share its name
     unit = (tmp_path / "croom-admin.service").read_text()
-    assert "Description=Crystal Meet root helper (croom-admin)" in unit
+    assert "Description=Croom root helper (croom-admin)" in unit
     assert "After=network.target" in unit
     assert "User=" not in unit and "Group=" not in unit
     assert f"ExecStart=/opt/croom/venv/bin/python -m croom.admin --owner {me} --group {group}" in unit
@@ -313,20 +313,20 @@ def test_completion_names_the_meet_sign_in_when_the_room_config_has_a_profile(tm
 
 
 def test_desktop_launcher_starts_the_service_through_a_limited_sudoers_rule(tmp_path):
-    """A 'Start Crystal Meet' icon on the TV Pi's desktop (over VNC) restarts the service; the
+    """A 'Start Croom' icon on the TV Pi's desktop (over VNC) restarts the service; the
     desktop user gets sudo for exactly that and nothing else."""
     desktop, sudoers, install = tmp_path / "Desktop", tmp_path / "sudoers.d", tmp_path / "opt"
-    icon = REPO / "src" / "croom" / "control" / "static" / "crystal-meet.svg"
+    icon = REPO / "src" / "croom" / "control" / "static" / "croom.svg"
     result = run_bash(f"source {SCRIPT}; CROOM_USER=$(id -un); DESKTOP_DIR={desktop}; SUDOERS_DIR={sudoers}; "
                       f"INSTALL_DIR={install}; ICON_SOURCE={icon}; install_desktop_launcher")
     assert result.returncode == 0, result.stderr
     me = subprocess.check_output(["id", "-un"], text=True).strip()
-    entry = (desktop / "crystal-meet.desktop").read_text()
-    assert "[Desktop Entry]" in entry and "Name=Start Crystal Meet" in entry and "Type=Application" in entry
+    entry = (desktop / "croom.desktop").read_text()
+    assert "[Desktop Entry]" in entry and "Name=Start Croom" in entry and "Type=Application" in entry
     assert "Exec=/usr/bin/sudo -n /usr/bin/systemctl restart croom" in entry
-    assert "Terminal=false" in entry and f"Icon={install}/share/crystal-meet.svg" in entry
-    assert os.access(desktop / "crystal-meet.desktop", os.X_OK)
-    assert (install / "share" / "crystal-meet.svg").read_text().lstrip().startswith("<svg")
+    assert "Terminal=false" in entry and f"Icon={install}/share/croom.svg" in entry
+    assert os.access(desktop / "croom.desktop", os.X_OK)
+    assert (install / "share" / "croom.svg").read_text().lstrip().startswith("<svg")
     rule = (sudoers / "croom").read_text()
     assert rule.strip() == f"{me} ALL=(root) NOPASSWD: /usr/bin/systemctl start croom, /usr/bin/systemctl restart croom"
     assert oct((sudoers / "croom").stat().st_mode & 0o777) == "0o440"
@@ -334,7 +334,7 @@ def test_desktop_launcher_starts_the_service_through_a_limited_sudoers_rule(tmp_
 
 def test_completion_message_names_the_desktop_icon():
     result = run_bash(f"source {SCRIPT}; ROOM_CONFIG=room.yaml; print_completion")
-    assert "Start Crystal Meet" in result.stdout
+    assert "Start Croom" in result.stdout
 
 
 def test_installer_adds_the_pulse_client_library_for_the_browsers_audio():
@@ -370,7 +370,7 @@ def test_a_sudoers_rule_that_does_not_validate_is_removed_with_a_warning(tmp_pat
     assert result.returncode == 0, result.stderr                       # a warning, not the end of the installation
     assert [line for line in result.stdout.splitlines() if "[Warning]" in line and "did not validate" in line]
     assert list(sudoers.iterdir()) == []                               # nothing left where sudo would read it
-    assert (desktop / "crystal-meet.desktop").exists()
+    assert (desktop / "croom.desktop").exists()
 
 
 def test_a_sudoers_rule_that_validates_leaves_only_the_rule_behind(tmp_path):

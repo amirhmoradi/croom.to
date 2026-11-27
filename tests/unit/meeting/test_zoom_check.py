@@ -15,7 +15,7 @@ from croom.meeting.zoom_auth import ZoomAuthError
 from croom.meeting.zoom_check import check_zoom
 
 FULL = {"sdk_client_id": "sdkClient123", "sdk_client_secret": "sdkSecret456", "account_id": "acct789",
-        "s2s_client_id": "s2sClient", "s2s_client_secret": "s2sSecret", "room_user": "room1@crystalpm.com"}
+        "s2s_client_id": "s2sClient", "s2s_client_secret": "s2sSecret", "room_user": "room1@example.com"}
 SDK_ONLY = {"sdk_client_id": "sdkClient123", "sdk_client_secret": "sdkSecret456"}
 
 
@@ -65,10 +65,10 @@ class TestSuccess:
         assert code == 0, text
         assert "Zoom Meeting SDK: app sdkClient123, signature minted (Zoom checks it only when a meeting is joined)" in text
         assert "Zoom account: server-to-server token obtained for account acct789" in text
-        assert "Zoom room user: room1@crystalpm.com, ZAK obtained (valid 2 hours)" in text
+        assert "Zoom room user: room1@example.com, ZAK obtained (valid 2 hours)" in text
         assert text.rstrip().endswith("Ready: this room can join meetings on your own Zoom account now; meetings hosted by other accounts also need Zoom's approval of the SDK app, and the first outside-hosted meeting proves it.")
         [api] = made
-        assert api.args == ("acct789", "s2sClient", "s2sSecret") and api.zak_calls == [("room1@crystalpm.com", 7200)]
+        assert api.args == ("acct789", "s2sClient", "s2sSecret") and api.zak_calls == [("room1@example.com", 7200)]
 
     async def test_sdk_only(self, tmp_path):
         code, text, made = await run(config_for(tmp_path, SDK_ONLY))
@@ -92,8 +92,8 @@ class TestFailures:
         assert code == 1 and f"Zoom: {words}" in text and "ZAK obtained" not in text
 
     async def test_zak_refused(self, tmp_path):
-        code, text, _ = await run(config_for(tmp_path, FULL), zak_error="Zoom has no user room1@crystalpm.com on this account")
-        assert code == 1 and "Zoom: Zoom has no user room1@crystalpm.com on this account" in text
+        code, text, _ = await run(config_for(tmp_path, FULL), zak_error="Zoom has no user room1@example.com on this account")
+        assert code == 1 and "Zoom: Zoom has no user room1@example.com on this account" in text
         assert "server-to-server token obtained" in text
 
 

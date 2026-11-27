@@ -1,28 +1,28 @@
 // The bridge between the room device and Zoom's Meeting SDK (Client View).
 // Reads one-time join parameters, joins, and reports every status change to the
-// device through window.crystalMeetEvent (exposed by the provider).
+// device through window.croomMeetEvent (exposed by the provider).
 (function () {
   "use strict";
 
   const STATUS = { 1: "joining", 2: "connected", 3: "left", 4: "reconnecting" };
   // muted is null until Zoom has said (the room's record, or Zoom's answer to a mute): never a guess.
   const bridge = { state: "loading", detail: "", userId: null, userName: null, muted: null, mutedAtJoin: false, _pendingMute: false };
-  window.crystalMeet = bridge;
+  window.croomMeet = bridge;
 
   function report(state, detail) {
     bridge.state = state;
     bridge.detail = detail || "";
-    const label = document.getElementById("crystal-meet-status");
+    const label = document.getElementById("croom-status");
     if (label) label.textContent = state === "connected" ? "" : (bridge.detail || state);
-    if (typeof window.crystalMeetEvent === "function") {
-      try { window.crystalMeetEvent(state, bridge.detail); } catch (e) { /* the device is not listening */ }
+    if (typeof window.croomMeetEvent === "function") {
+      try { window.croomMeetEvent(state, bridge.detail); } catch (e) { /* the device is not listening */ }
     }
   }
 
   // An event whose detail is JSON (the "state", "dialog", "dialog-closed" and "chat" events), sent to the device if it is listening.
   function reportJson(state, data) {
-    if (typeof window.crystalMeetEvent === "function") {
-      try { window.crystalMeetEvent(state, JSON.stringify(data)); } catch (e) { /* the device is not listening */ }
+    if (typeof window.croomMeetEvent === "function") {
+      try { window.croomMeetEvent(state, JSON.stringify(data)); } catch (e) { /* the device is not listening */ }
     }
   }
 

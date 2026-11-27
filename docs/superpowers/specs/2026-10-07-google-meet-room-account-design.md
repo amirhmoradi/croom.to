@@ -4,13 +4,13 @@ Date: 2026-10-07. Status: approved by Ben in conversation; written for the imple
 
 ## 1. Goal
 
-A Crystal Meet room joins Google Meet meetings reliably from the room page's "Join now" and
+A Croom room joins Google Meet meetings reliably from the room page's "Join now" and
 "Join with a link", as a Google Workspace user of its own, so Meet treats it as a member of
 the organization: no guest wall, no knocking for internal meetings, and an "Ask to join" that
 the host admits for meetings hosted by other organizations. The camera and microphone start
 in the state the room config asks for.
 
-Success looks like: pressing Join now on a booking made by a Crystal PM user puts the room in
+Success looks like: pressing Join now on a booking made by a user of your organization puts the room in
 the call within about fifteen seconds with the camera on and the microphone on; a meeting
 hosted by a customer shows "waiting" on the room page until the host admits "Room 1"; a lapsed
 Google sign-in gives the room page a message naming the command that fixes it; the one-time
@@ -18,7 +18,7 @@ sign-in per room takes a person five minutes with a keyboard on the Pi.
 
 ## 2. Where things stand
 
-- Facts established on PiMeet-3 on 2026-10-07: Google Meet accepts the Pi's plain Chromium as
+- Facts established on croom-room-3 on 2026-10-07: Google Meet accepts the Pi's plain Chromium as
   a guest, refuses the same Chromium when Playwright drives it ("You can't join this video
   call"), because a driven browser announces automation, and accepts the driven browser once
   it is signed in through a persistent profile (the pre-join page "Ready to join?" with an
@@ -42,7 +42,7 @@ sign-in per room takes a person five minutes with a keyboard on the Pi.
 - The room joins as a signed-in Workspace user. The alternative, hiding the automation flag so
   Meet sees a plain Chrome, was declined for the same reason as for Zoom: it is a disguise,
   and Google can tighten detection at any time.
-- One Workspace user per room (`room1@`, `room2@`, `room3@crystalpm.com`), each named after
+- One Workspace user per room (`room1@`, `room2@`, `room3@example.com`), each named after
   its room so hosts see "Room 1" in the call. A single shared rooms account is documented as
   the cheaper variant, with its cost: every room appears under one name.
 - The Google session lives in a persistent browser profile at `/var/lib/croom/meet-profile`,
@@ -57,7 +57,7 @@ sign-in per room takes a person five minutes with a keyboard on the Pi.
 ### 4.1 Google side (done once by the Workspace admin; documented in the guide)
 
 1. Admin console › Directory › Users › Add new user, three times: first name "Room", last
-   name "1" (then 2, 3), email `room1@crystalpm.com`, a strong password set by the admin and
+   name "1" (then 2, 3), email `room1@example.com`, a strong password set by the admin and
    kept with the room's other secrets. Any Workspace edition seat works; no Gmail or Drive is
    needed.
 2. Directory › Organizational units: a unit "Meeting rooms"; move the three users into it.
@@ -144,7 +144,7 @@ the variable is unset and that folder exists, so hand-run commands need only `DI
 
 ### 4.7 The guide
 
-`docs/guides/crystal-meet-google-meet/` renders "Let Crystal Meet rooms join Google Meet" in
+`docs/guides/croom-google-meet/` renders "Let Croom rooms join Google Meet" in
 the house style: an intro saying why (Meet refuses automated guests; a room with its own
 account is treated like a colleague); steps 1 and 2 for the users and the organizational unit
 with session control and 2-step verification (section 4.1); step 3 the sign-in on the device
@@ -185,20 +185,20 @@ camera or microphone off); a note on the shared-account variant.
   `--sign-in-meet` when the room config has a profile dir and not otherwise.
 - Docs tests: the new guide builds, is self-contained and quotes the commands; the README
   lists five guides and links this spec and plan; the room setup guide's sentence changed.
-- The full-suite gate; acceptance on PiMeet-3 with a real room account: sign in, an internal
+- The full-suite gate; acceptance on croom-room-3 with a real room account: sign in, an internal
   meeting with "Join now", an outside-hosted meeting admitted, camera and microphone states,
   then `croom --check-meet` with the config.
 
 ## 6. Files
 
-New: `src/croom/meeting/meet_signin.py`, `docs/guides/crystal-meet-google-meet/*` and the
+New: `src/croom/meeting/meet_signin.py`, `docs/guides/croom-google-meet/*` and the
 PDF, `tests/unit/meeting/test_meet_selection.py`, `test_meet_profile.py`,
 `test_meet_signin.py`, `tests/unit/docs/test_google_meet_guide.py`.
 
 Changed: `src/croom/core/config.py`, `src/croom/core/agent.py`,
 `src/croom/meeting/providers/__init__.py`, `src/croom/meeting/providers/google_meet.py`,
 `src/croom/meeting/meet_check.py`, `deploy/rooms/room-{1,2,3}.yaml`, `deploy/rooms/README.md`,
-`installer/install.sh`, `README.md`, `docs/guides/crystal-meet-room-setup/index.html` and PDF,
+`installer/install.sh`, `README.md`, `docs/guides/croom-room-setup/index.html` and PDF,
 `tests/unit/meeting/test_meet_prejoin.py`, `test_meet_check.py`,
 `tests/unit/deploy/test_room_configs.py`, `tests/unit/installer/test_install_script.py`,
 `tests/unit/docs/test_readme.py`, `test_room_setup_guide.py`.

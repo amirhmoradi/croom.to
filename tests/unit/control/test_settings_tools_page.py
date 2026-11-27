@@ -132,7 +132,7 @@ def test_the_logs_page_shows_the_log_newest_first_and_loads_more(browser, tmp_pa
     first = [entry("2026-10-30 10:42:13,512 - croom.tv.service - ERROR - The TV went away", 3, 0),
              entry("2026-10-30 10:42:12,001 - croom.tv.service - WARNING - The TV is slow", 4, 1)] + \
             [entry(f"Line {n}", 6, n) for n in range(2, 200)]
-    older = [entry("Started croom.service - Crystal Meet room agent.", 6, 200)]
+    older = [entry("Started croom.service - Croom room agent.", 6, 200)]
     journal = Journal(first, older, [entry("2026-10-30 10:42:13,512 - croom.tv.service - ERROR - The TV went away", 3, 0)])
     admin = helper(tmp_path, journal)
     with PageServer(admin=admin, config_file=admin.config) as server:
@@ -152,7 +152,7 @@ def test_the_logs_page_shows_the_log_newest_first_and_loads_more(browser, tmp_pa
         assert page.evaluate("() => { const l = document.querySelector('.logs-list'); return l.scrollHeight > l.clientHeight; }")
         page.locator(".logs-more").click()
         page.wait_for_function("document.querySelectorAll('.log-entry').length === 201", timeout=5000)
-        assert rows.nth(200).locator(".log-text").inner_text() == "Started croom.service - Crystal Meet room agent."
+        assert rows.nth(200).locator(".log-text").inner_text() == "Started croom.service - Croom room agent."
         assert journal.calls[1][-1] == "--after-cursor=s=ab;i=199"
         assert page.locator(".logs-more").count() == 0 and page.locator(".logs-end").inner_text() == "The start of the log"
         page.click(".logs-level[data-level='warning']")

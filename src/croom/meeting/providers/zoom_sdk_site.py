@@ -22,7 +22,7 @@ LOOPBACK_PEERS = ("127.0.0.1", "::1")
 # profile, so the answer must never reach its disk cache.
 NO_STORE_HEADERS = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 LEFT_PAGE = (
-    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Crystal Meet</title></head>"
+    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Croom</title></head>"
     "<body style=\"margin:0;background:#111827;color:#fff;font-family:Lexend,'Segoe UI',Arial,sans-serif;"
     "display:flex;align-items:center;justify-content:center;height:100vh\"><p>Left the meeting.</p></body></html>"
 )

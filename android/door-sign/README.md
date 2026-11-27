@@ -1,4 +1,4 @@
-# Crystal Meet Door Sign (Android)
+# Croom Door Sign (Android)
 
 The door sign app for the SMT1019 wall panel (Apolosign / Hopestar, RK3576, Android 14). It shows the room's
 `/sign` page full screen and colours the light bar round the panel from the room's state:
@@ -10,8 +10,8 @@ The door sign app for the SMT1019 wall panel (Apolosign / Hopestar, RK3576, Andr
 | In use / booked | red |
 | Not connected, loading | off |
 
-The page tells the app its state through `window.CrystalPanel.setLight(state)` (`src/croom/control/static/sign.js`,
-`setLight`); the colours live only in the app (`LightBar.levels`). In a browser there is no `CrystalPanel` and the
+The page tells the app its state through `window.CroomPanel.setLight(state)` (`src/croom/control/static/sign.js`,
+`setLight`); the colours live only in the app (`LightBar.levels`). In a browser there is no `CroomPanel` and the
 sign is unchanged.
 
 ## How the light bar is driven
@@ -56,7 +56,7 @@ adb shell setprop persist.sys.bootapp to.croom.doorsign/to.croom.doorsign.MainAc
 
 The app is then the panel's home app: it starts with the panel and Home comes back to it.
 
-On first start the setup screen asks for the Crystal Meet server (for example `10.0.0.5:8080`; the app adds
+On first start the setup screen asks for the Croom server (for example `10.0.0.5:8080`; the app adds
 `http://` and `/sign`) and a PIN of 4 to 8 digits.
 
 ## Setup and leaving the sign
@@ -206,7 +206,7 @@ installs).
 
 1. Raise `versionCode` (and `versionName`) in `app/build.gradle` for every release, and commit it.
 2. Build the release as above.
-3. On GitHub (`ben-abeo/croom.to`), make a release tagged **`door-sign-<versionCode>`** (for example `door-sign-3`), titled with
+3. On GitHub (`amirhmoradi/croom.to`), make a release tagged **`door-sign-<versionCode>`** (for example `door-sign-3`), titled with
    what changed, and attach the APK as **`app-release.apk`**. GitHub states each asset's SHA-256, which the TV Pi checks; a line
    `SHA-256: <hex>` in the release's notes is checked too (`sha256sum app-release.apk`). Drafts and pre-releases are not offered.
 
@@ -234,5 +234,5 @@ The Software page lists the newest release and the ones between the panel's vers
 
 ## Testing over USB
 
-`adb reverse tcp:8080 tcp:8080` lets the panel reach a Crystal Meet server on the computer at `127.0.0.1:8080`
+`adb reverse tcp:8080 tcp:8080` lets the panel reach a Croom server on the computer at `127.0.0.1:8080`
 (set that as the server in setup). `adb logcat -s DoorSign` shows each light change (`Light bar: free`).

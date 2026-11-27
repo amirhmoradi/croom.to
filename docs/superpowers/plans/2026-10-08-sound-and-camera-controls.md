@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; what people see says Crystal Meet.
+- Internal names stay `croom`; what people see says Croom.
 - Branch `room-devices` (cut from `tv-screensaver`); it lands after PR #2.
 - The upstream audio and video services, and the Teams and Webex providers, are not touched.
 - Every POST is JSON-only (415 otherwise) and answers with the block it changed; refusals are 400 (bad input) or 409 (device unavailable, not ready, interrupted) with `{"error": "<reason>"}`.
@@ -288,7 +288,7 @@ Create `tests/unit/devices/__init__.py` (empty) and `tests/unit/devices/test_vol
 ```python
 """
 The room's sound level through PipeWire, against a fake pw-dump and wpctl in the
-shape PiMeet-3 produces (spec 2026-10-08 sound and camera, section 4.2).
+shape croom-room-3 produces (spec 2026-10-08 sound and camera, section 4.2).
 """
 
 import json
@@ -438,7 +438,7 @@ async def test_run_command_reports_a_timeout_and_a_missing_command(monkeypatch):
     monkeypatch.setattr(volume_module, "COMMAND_TIMEOUT_S", 0.2)
     code, text = await run_command(["sleep", "5"])
     assert code == 124 and "timed out" in text
-    code, text = await run_command(["no-such-command-crystal-meet"])
+    code, text = await run_command(["no-such-command-croom"])
     assert code == 127
     code, text = await run_command(["echo", "hello"])
     assert (code, text.strip()) == (0, "hello")
@@ -691,7 +691,7 @@ git commit -m "feat(devices): the room speaker's volume through PipeWire"
 Create `tests/unit/devices/fake_v4l2.py`:
 
 ```python
-"""A V4L2 stand-in: nodes with the controls PiMeet-3's cameras report, and a clock tests can move."""
+"""A V4L2 stand-in: nodes with the controls croom-room-3's cameras report, and a clock tests can move."""
 
 import asyncio
 
@@ -2823,7 +2823,7 @@ git commit -m "feat(control): the TV shows the camera while the room page frames
 **Files:**
 - Modify: `src/croom/meeting/meet_check.py`, `tests/unit/meeting/test_meet_check.py`
 - Modify: `installer/install.sh`, `tests/unit/installer/test_install_script.py`
-- Modify: `README.md`, `docs/guides/crystal-meet-room-setup/index.html` (+ rebuilt PDF), `docs/guides/crystal-meet-google-meet/index.html` (+ rebuilt PDF), `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
+- Modify: `README.md`, `docs/guides/croom-room-setup/index.html` (+ rebuilt PDF), `docs/guides/croom-google-meet/index.html` (+ rebuilt PDF), `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -2918,7 +2918,7 @@ Room setup guide: after the "Set up the door sign" bullet add:
   <li><strong>Set up the camera and sound.</strong> On the room page, open <span class="ui">Camera framing</span>: the TV shows the camera's picture while the room is idle. Press <span class="ui">Find the stops</span> (the camera moves to its corner), nudge it with the arrows and zoom until the view is right, then <span class="ui">Save as Home</span>. Frame the table or the whiteboard, press <span class="ui">Save</span> and a preset button to keep it; a tap on the preset brings the camera back there, even during a call. Under <span class="ui">Sound</span>, set the room's level and try <span class="ui">Mute speaker</span>; to send sound to the TV instead of the speakerphone, set <span class="chip">audio.output_device: HDMI</span> in the room config.</li>
 ```
 
-and in the troubleshooting card "No sound or picture in the call" add: `From the Pi, <span class="chip wrap">PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet &lt;link&gt;</span> prints "Devices the browser sees" with the microphones, speakers and cameras the browser can use; if the MeetUp is missing there but <span class="chip">wpctl status</span> lists it, restart the service.` Rebuild: `.venv/bin/python docs/guides/crystal-meet-room-setup/build.py`.
+and in the troubleshooting card "No sound or picture in the call" add: `From the Pi, <span class="chip wrap">PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet &lt;link&gt;</span> prints "Devices the browser sees" with the microphones, speakers and cameras the browser can use; if the MeetUp is missing there but <span class="chip">wpctl status</span> lists it, restart the service.` Rebuild: `.venv/bin/python docs/guides/croom-room-setup/build.py`.
 
 Meet guide: where the check's output is described, add one sentence that it now also prints the devices the browser sees; rebuild with its `build.py`.
 
@@ -2947,6 +2947,6 @@ Expected: `GATE: PASSED`.
 
 With the scratch config used for the TV work (platforms zoom and google_meet, kiosk off, a free port), run `.venv/bin/croom -v -c <scratch config>` for half a minute: the log must show the devices service starting (speaker unavailable with a reason on this machine, no camera), `/api/status` must carry `audio` and `camera`, and the room page's panels must show their "not found" notes.
 
-- [ ] **Step 3: Acceptance on PiMeet-3**
+- [ ] **Step 3: Acceptance on croom-room-3**
 
 After merge, from the spec's section 6: volume moves the MeetUp; `audio.output_device: HDMI` moves the TV; Set up (find the stops, save Home, save Table and Whiteboard); the camera homes at service start; a recall during a Meet call lands where it was saved; the idle preview shows on the TV and the screensaver returns; `croom --check-meet` lists the MeetUp microphone and speaker.

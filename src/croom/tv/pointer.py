@@ -18,8 +18,8 @@ from croom.tv.names import one_line
 
 logger = logging.getLogger(__name__)
 
-MOUSE_NAME = "Crystal Meet touchpad"
-KEYBOARD_NAME = "Crystal Meet keyboard"
+MOUSE_NAME = "Croom touchpad"
+KEYBOARD_NAME = "Croom keyboard"
 MAX_DELTA = 2000          # the most one message moves or scrolls by: a cursor does not cross a screen twice, so more is a mistake
 REASON_LIMIT = 160        # how much of a library's own words goes to the table
 

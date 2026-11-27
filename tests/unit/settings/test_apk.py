@@ -61,7 +61,7 @@ class Download:
 
 
 def url(code):
-    return f"https://github.com/ben-abeo/croom.to/releases/download/door-sign-{code}/{APK_ASSET}"
+    return f"https://github.com/amirhmoradi/croom.to/releases/download/door-sign-{code}/{APK_ASSET}"
 
 
 def store_on(tmp_path, releases=(), files=None):

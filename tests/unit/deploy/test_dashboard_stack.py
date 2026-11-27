@@ -21,7 +21,7 @@ pytestmark = pytest.mark.skipif(not (URL and EMAIL and PASSWORD), reason="no run
 def test_health_and_web_app_come_from_the_same_origin():
     assert requests.get(f"{URL}/health", timeout=5).json()["status"] == "healthy"
     page = requests.get(f"{URL}/", headers={"Accept": "text/html"}, timeout=5)
-    assert page.status_code == 200 and "<title>Crystal Meet</title>" in page.text
+    assert page.status_code == 200 and "<title>Croom</title>" in page.text
     assert "upgrade-insecure-requests" not in page.headers.get("content-security-policy", "")
     route = requests.get(f"{URL}/settings", headers={"Accept": "text/html"}, timeout=5)
     assert route.status_code == 200 and 'id="root"' in route.text

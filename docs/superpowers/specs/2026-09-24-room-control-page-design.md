@@ -1,6 +1,6 @@
 # Room control page and control API: design
 
-Date: 2026-09-24. Branch: `room-control` off `main` (8f294dd) on the ben-abeo/croom.to fork. Status: approved in discussion, spec under review.
+Date: 2026-09-24. Branch: `room-control` off `main` (8f294dd) on the amirhmoradi/croom.to fork. Status: approved in discussion, spec under review.
 
 ## 1. Goal
 

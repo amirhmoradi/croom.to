@@ -30,9 +30,8 @@ export default function Layout({ children }: LayoutProps) {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="p-6 border-b border-gray-700">
-            <img src="/crystalpm-logo-white.svg" alt="Crystal PM" className="h-8 w-auto mb-3" />
-            <h1 className="text-2xl font-bold text-white">Crystal Meet</h1>
-            <p className="text-sm text-gray-400">Rooms dashboard</p>
+            <img src="/croom-logo-white.svg" alt="Croom" className="h-8 w-auto mb-3" />
+            <h1 className="text-sm font-semibold text-gray-400">Rooms dashboard</h1>
           </div>
 
           {/* Navigation */}

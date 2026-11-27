@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Crystal Meet dashboard image: the web app and the backend, built from the repo root.
+# Croom dashboard image: the web app and the backend, built from the repo root.
 
 FROM node:20-bookworm-slim AS frontend-build
 WORKDIR /src/frontend

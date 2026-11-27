@@ -1,5 +1,5 @@
 """
-What GitHub says about the room software (spec 2026-10-29, section 6): the newest commit of `main` on `ben-abeo/croom.to`, and the
+What GitHub says about the room software (spec 2026-10-29, section 6): the newest commit of `main` on `amirhmoradi/croom.to`, and the
 commit titles between the version a device runs and it. Settings › Software shows them; the root helper asks whether a version it is
 told to install is on `main` at all.
 
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Dict, Optional, Tuple
 
-REPO = "ben-abeo/croom.to"
+REPO = "amirhmoradi/croom.to"
 BRANCH = "main"
 API = "https://api.github.com"
 CACHE_S = 10 * 60                 # an answer is kept this long
@@ -43,7 +43,7 @@ class GitHubError(Exception):
 
 def fetch_url(url: str) -> Tuple[int, bytes]:
     """GET `url` from GitHub's API: (status, body). An HTTP error status is an answer too; no answer at all raises OSError."""
-    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "crystal-meet-room",
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "croom-room",
                                                    "X-GitHub-Api-Version": "2022-11-28"})
     try:
         with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_S) as response:

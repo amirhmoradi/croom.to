@@ -87,7 +87,7 @@ final class Agent {
     long once() {
         String base = server.get();
         if (base == null) {
-            say("Not checked in: the sign has no Crystal Meet server yet");
+            say("Not checked in: the sign has no Croom server yet");
             return RETRY_MS;
         }
         JSONObject body = CheckIn.body(identity, device.versionCode(), device.versionName(), device.name(), device.network(),

@@ -49,7 +49,7 @@ async def test_zoom_is_check_zoom_on_the_config_file(tmp_path):
         made.append(FakeApi(*args))
         return made[-1]
     answer = await Checks(lambda: zoom_config(tmp_path, FULL), zoom_api=api).run("zoom")
-    assert answer["ok"] is True and "Zoom room user: room1@crystalpm.com, ZAK obtained (valid 2 hours)" in answer["text"]
+    assert answer["ok"] is True and "Zoom room user: room1@example.com, ZAK obtained (valid 2 hours)" in answer["text"]
     answer = await Checks(lambda: zoom_config(tmp_path / "none", None)).run("zoom")
     assert answer["ok"] is False and answer["text"].startswith("Zoom Meeting SDK not configured: ")
 
@@ -108,9 +108,9 @@ def meeting_on(profile, platforms=("google_meet", "zoom")):
 
 async def test_google_reads_the_profiles_session_and_opens_no_browser(tmp_path):
     write_cookies(tmp_path, ["SID", "NID"])
-    write_preferences(tmp_path, [{"email": "conference-a@crystalpm.com"}])
+    write_preferences(tmp_path, [{"email": "conference-a@example.com"}])
     answer = await Checks(lambda: Config(), meeting=meeting_on(tmp_path)).run("google")
-    assert answer == {"ok": True, "text": f"Google profile: {tmp_path}\nSigned in as conference-a@crystalpm.com"}
+    assert answer == {"ok": True, "text": f"Google profile: {tmp_path}\nSigned in as conference-a@example.com"}
 
 
 async def test_google_not_signed_in_or_not_set_up_or_not_a_platform(tmp_path):

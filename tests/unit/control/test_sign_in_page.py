@@ -77,8 +77,8 @@ def test_sign_in_opens_the_touchpad_for_the_room_pi_and_done_says_who_the_room_i
         page.wait_for_function("document.getElementById('touchpad').hidden", timeout=8000)
         assert server.meeting.sign_ins == ["begin", "done"]
         page.wait_for_function("document.querySelector('.signin-message').textContent.startsWith('Signed in as')", timeout=5000)
-        assert row.locator(".signin-message").inner_text() == "Signed in as conference-a@crystalpm.com"
-        wait_status(page, "Signed in as conference-a@crystalpm.com")
+        assert row.locator(".signin-message").inner_text() == "Signed in as conference-a@example.com"
+        wait_status(page, "Signed in as conference-a@example.com")
         assert page.evaluate("document.body.dataset.view") == "settings" and errors == []
         page.close()
 
@@ -164,7 +164,7 @@ def test_a_page_reloaded_during_a_sign_in_offers_to_go_back_to_it(browser, tmp_p
         open_sign_in(page)
         page.click("#touchpad-done")
         page.wait_for_function("document.getElementById('touchpad').hidden", timeout=8000)
-        wait_status(page, "Signed in as conference-a@crystalpm.com")
+        wait_status(page, "Signed in as conference-a@example.com")
         page.close()
 
 

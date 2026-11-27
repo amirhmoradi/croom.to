@@ -111,7 +111,7 @@ def test_a_bad_path_in_the_config_is_said_and_a_key_from_the_usb_stick_puts_it_r
         assert pick.inner_text() == "conference-a-zoom.json · KEYS"
         pick.click()
         page.wait_for_function("document.querySelector('.credential-summary').textContent.startsWith('Zoom')", timeout=8000)
-        assert key.locator(".credential-summary").inner_text().startswith("Zoom Meeting SDK keys, joining as room@crystalpm.com, saved ")
+        assert key.locator(".credential-summary").inner_text().startswith("Zoom Meeting SDK keys, joining as room@example.com, saved ")
         assert not key.locator(".credential-list").is_visible()
         assert config_of(admin)["meeting"]["zoom_credentials_path"] == str(admin.paths.config_dir / "zoom-credentials.json")
         page.close()

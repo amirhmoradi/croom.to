@@ -59,7 +59,7 @@ def test_it_waits_to_join_then_checks_in_with_its_token(device):
     me.start()
     assert me.checkin() == {"state": "pending", "interval": 5}
     url, body, headers = device.room.posts[-1]
-    assert url == "http://pimeet-3.local:8080/api/devices/checkin"
+    assert url == "http://croom-room-3.local:8080/api/devices/checkin"
     assert headers[TOKEN_HEADER] == me.identity["token"]
     assert body == {"id": me.identity["id"], "kind": "touch", "version": A, "name": "touch-pi",
                     "network": {"address": "10.0.0.9", "wifi": True, "connection": "wifi", "ssid": "Office", "signal": 70,

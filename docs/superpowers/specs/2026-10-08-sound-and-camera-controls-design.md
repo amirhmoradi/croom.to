@@ -116,7 +116,7 @@ to both services.
   (0x009a0920) and `V4L2_CID_TILT_SPEED` (0x009a0921).
 - Discovery: `config.video.device` names the node; `auto` (the default) takes the
   first node, in numeric order, that has `zoom_absolute` or `pan_speed`. The MeetUp on
-  PiMeet-3 is `/dev/video0` with `zoom_absolute` 100..500, `pan_speed` −1..1 and
+  croom-room-3 is `/dev/video0` with `zoom_absolute` 100..500, `pan_speed` −1..1 and
   `tilt_speed` −1..1.
 - `move(pan, tilt)` with each of −1, 0 or 1 sets the speed controls. A watchdog stops
   all motion 1.5 s after the last `move` call; the room page re-sends every 750 ms
@@ -249,7 +249,7 @@ check's Devices lines.
 - `tests/unit/meeting/test_meet_check.py`: the Devices section.
 - Docs tests for README and the guides; the installer test for `libpulse0`.
 
-## 6. Acceptance on PiMeet-3
+## 6. Acceptance on croom-room-3
 
 Volume moves the MeetUp; with `audio.output_device: HDMI` it moves the TV instead.
 The camera homes at service start once a home is saved. Set up: find the stops, nudge,

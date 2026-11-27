@@ -8,7 +8,7 @@ For the people who install, change and troubleshoot the conference room equipmen
 | --- | --- | --- |
 | **TV Pi** | The Raspberry Pi behind the TV | The `croom` service: calls (Google Meet, Zoom), the room's calendar and bookings, the pages the other devices show, and room Settings. Everything else depends on it. |
 | **Touch Pi** | The touch screen on the table | A full-screen browser showing the TV Pi's room page, plus a small agent that checks in with the TV Pi for updates, reboots and Wi-Fi changes. |
-| **Door sign** | The SMT1019 Android panel by the door | The Crystal Meet Door Sign app, showing the TV Pi's `/sign` page and driving the LED light bar. |
+| **Door sign** | The SMT1019 Android panel by the door | The Croom Door Sign app, showing the TV Pi's `/sign` page and driving the LED light bar. |
 
 All three talk over the office network to the TV Pi on port **8080**. Room Settings (behind the room PIN) are opened on the touch Pi under **Options › Settings**.
 
@@ -24,8 +24,8 @@ Each manual is also attached to its page as a PDF.
 
 ## Related setup guides (in the repository, docs/guides)
 
-- Set up a Crystal Meet room
-- Connect Crystal Meet rooms to Google Calendar
-- Let Crystal Meet rooms join Google Meet
-- Connect Crystal Meet rooms to Zoom
-- Set up the Crystal Meet dashboard
+- Set up a Croom room
+- Connect Croom rooms to Google Calendar
+- Let Croom rooms join Google Meet
+- Connect Croom rooms to Zoom
+- Set up the Croom dashboard

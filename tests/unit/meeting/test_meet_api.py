@@ -16,7 +16,7 @@ from aiohttp.test_utils import TestServer
 from croom.meeting import meet_api
 from croom.meeting.meet_api import MeetParticipants, SCOPE
 
-ORGANIZER = "ann@crystalpm.com"
+ORGANIZER = "ann@example.com"
 CODE = "abc-mnop-xyz"
 
 
@@ -80,7 +80,7 @@ async def api_against(fake, **options):
         return FakeCredentials(organizer)
 
     clock = options.pop("clock", Clock())
-    api = MeetParticipants("crystalpm.com", "/etc/croom/google.json", base_url=str(server.make_url("")).rstrip("/"),
+    api = MeetParticipants("example.com", "/etc/croom/google.json", base_url=str(server.make_url("")).rstrip("/"),
                            credentials_for=credentials_for, clock=clock, **options)
     return api, server, made
 
@@ -125,7 +125,7 @@ async def test_an_organizer_outside_the_domain_makes_no_request():
     fake = FakeMeet()
     api, server, made = await api_against(fake)
     try:
-        for organizer in ("bob@elsewhere.com", "bob@crystalpm.com.evil.example", "", "crystalpm.com", "x@sub.crystalpm.com"):
+        for organizer in ("bob@elsewhere.com", "bob@example.com.evil.example", "", "example.com", "x@sub.example.com"):
             assert await api.names(organizer, CODE) is None
         assert await api.names(ORGANIZER, "not a code") is None
     finally:

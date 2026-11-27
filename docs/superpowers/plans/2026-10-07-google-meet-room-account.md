@@ -12,13 +12,13 @@
 
 ## Global Constraints
 
-- Internal names stay `croom`; only what a person sees says Crystal Meet.
+- Internal names stay `croom`; only what a person sees says Croom.
 - No disguising of automation: the browser keeps Playwright's default flags; the only change of identity this round was dropping the false Chrome 120 user agent, already on main.
 - The profile folder is `/var/lib/croom/meet-profile` on devices, owned by the service user, mode 700; empty `google_profile_dir` means guest mode exactly as today.
-- Secrets never enter the repo: no account names beyond `roomN@crystalpm.com` examples, no passwords.
+- Secrets never enter the repo: no account names beyond `roomN@example.com` examples, no passwords.
 - Commit messages are plain, no attribution lines.
 - Tests: `.venv/bin/pytest -q -p no:cacheprovider <path>`. Before the final commit run the gate: `bash /tmp/claude-1000/-home-cpm-ssh/f78b4b20-e6f0-4204-894b-193a8d8a2549/scratchpad/suite-gate.sh meet-account` and read `grep "GATE:"` (81 upstream failures is the baseline).
-- Replica pages stand in for Meet in tests; the real Meet is only exercised on PiMeet-3 in Task 8.
+- Replica pages stand in for Meet in tests; the real Meet is only exercised on croom-room-3 in Task 8.
 
 ## Review Focus
 
@@ -201,7 +201,7 @@ from croom.meeting.providers.google_meet import GoogleMeetProvider  # noqa: E402
 
 def page_file(tmp_path):
     page = tmp_path / "page.html"
-    page.write_text("<!DOCTYPE html><html><head><title>Crystal Meet</title></head><body>hello</body></html>")
+    page.write_text("<!DOCTYPE html><html><head><title>Croom</title></head><body>hello</body></html>")
     return page
 
 
@@ -212,7 +212,7 @@ async def test_profile_launch_creates_a_private_folder_and_a_working_page(tmp_pa
     try:
         assert oct(profile.stat().st_mode & 0o777) == "0o700"
         await provider._page.goto(page_file(tmp_path).as_uri())
-        assert await provider._page.title() == "Crystal Meet"
+        assert await provider._page.title() == "Croom"
         assert provider._browser is None  # a persistent context owns its browser
     finally:
         await provider.shutdown()
@@ -225,7 +225,7 @@ async def test_guest_launch_still_works_without_a_profile(tmp_path):
     await provider.initialize()
     try:
         await provider._page.goto(page_file(tmp_path).as_uri())
-        assert await provider._page.title() == "Crystal Meet"
+        assert await provider._page.title() == "Croom"
         assert provider._browser is not None
     finally:
         await provider.shutdown()
@@ -928,10 +928,10 @@ git commit -m "feat(installer): the Meet profile folder, and the sign-in steps i
 ### Task 7: The Meet guide, README and the other docs
 
 **Files:**
-- Create: `docs/guides/crystal-meet-google-meet/index.html`, `build.py`, logo and fonts copied from the Zoom guide
-- Create: `docs/guides/crystal-meet-google-meet.pdf` (rendered)
+- Create: `docs/guides/croom-google-meet/index.html`, `build.py`, logo and fonts copied from the Zoom guide
+- Create: `docs/guides/croom-google-meet.pdf` (rendered)
 - Create: `tests/unit/docs/test_google_meet_guide.py`
-- Modify: `README.md`, `deploy/rooms/README.md`, `docs/guides/crystal-meet-room-setup/index.html` and its PDF
+- Modify: `README.md`, `deploy/rooms/README.md`, `docs/guides/croom-room-setup/index.html` and its PDF
 - Modify: `tests/unit/docs/test_readme.py`, `tests/unit/docs/test_room_setup_guide.py`
 
 - [ ] **Step 1: Write the failing tests**
@@ -953,7 +953,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GUIDES = REPO / "docs" / "guides"
-GUIDE = GUIDES / "crystal-meet-google-meet"
+GUIDE = GUIDES / "croom-google-meet"
 
 pytest.importorskip("playwright.sync_api")
 
@@ -972,14 +972,14 @@ def test_meet_guide_is_self_contained():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"""(src|href)=["']https?://""", html)
     assert "url(http" not in html and "@import" not in html
-    assert "Crystal Meet" in html and "Croom " not in html
-    for asset in ("crystalpm-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
+    assert "Croom" in html and "Croom " not in html
+    for asset in ("croom-logo-white.svg", "fonts/lexend-400.woff2", "fonts/lexend-600.woff2", "fonts/OFL.txt"):
         assert (GUIDE / asset).is_file(), asset
 
 
 def test_meet_guide_quotes_the_real_commands_and_names():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
-    for needle in ("room1@crystalpm.com", "Organizational units", "session control", "2-Step Verification",
+    for needle in ("room1@example.com", "Organizational units", "session control", "2-Step Verification",
                    "sudo systemctl stop croom", "--sign-in-meet -c /etc/croom/config.yaml", "DISPLAY=:0",
                    "sudo systemctl start croom", "croom --check-meet", "google_profile_dir",
                    "/var/lib/croom/meet-profile", "Join now", "Ask to join", "expired or was never done",
@@ -995,7 +995,7 @@ In `tests/unit/docs/test_readme.py` replace `"Follow the four guides",` with:
 
 ```python
         "Follow the five guides",
-        "docs/guides/crystal-meet-google-meet.pdf",
+        "docs/guides/croom-google-meet.pdf",
         "--sign-in-meet",
 ```
 
@@ -1006,7 +1006,7 @@ In `tests/unit/docs/test_room_setup_guide.py` append:
 
 def test_guide_sends_the_reader_to_the_meet_guide_for_the_sign_in():
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
-    assert "Let Crystal Meet rooms join Google Meet" in html
+    assert "Let Croom rooms join Google Meet" in html
     assert "joins as a guest" not in html
 ```
 
@@ -1016,18 +1016,18 @@ Expected: FAIL, the guide folder is missing and the needles are absent.
 - [ ] **Step 2: Create the guide folder, assets and build script**
 
 ```bash
-mkdir -p docs/guides/crystal-meet-google-meet
-cp docs/guides/crystal-meet-zoom/crystalpm-logo-white.svg docs/guides/crystal-meet-google-meet/
-cp -r docs/guides/crystal-meet-zoom/fonts docs/guides/crystal-meet-google-meet/
+mkdir -p docs/guides/croom-google-meet
+cp docs/guides/croom-zoom/croom-logo-white.svg docs/guides/croom-google-meet/
+cp -r docs/guides/croom-zoom/fonts docs/guides/croom-google-meet/
 ```
 
-Create `docs/guides/crystal-meet-google-meet/build.py`:
+Create `docs/guides/croom-google-meet/build.py`:
 
 ```python
 """
 Render the Google Meet guide to PDF.
 
-Usage: python build.py [output.pdf]   (default: ../crystal-meet-google-meet.pdf)
+Usage: python build.py [output.pdf]   (default: ../croom-google-meet.pdf)
 """
 
 import sys
@@ -1038,26 +1038,26 @@ sys.path.insert(0, str(HERE.parent))
 from render_guide import render  # noqa: E402
 
 if __name__ == "__main__":
-    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "crystal-meet-google-meet.pdf",
-           "How-to guide · Let Crystal Meet rooms join Google Meet")
+    render(HERE, Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "croom-google-meet.pdf",
+           "How-to guide · Let Croom rooms join Google Meet")
 ```
 
 - [ ] **Step 3: Write the guide**
 
-Build `docs/guides/crystal-meet-google-meet/index.html` from the Zoom guide's head, taken up to and including its `</head>` line (`awk '{print} /^<\/head>$/ {exit}' docs/guides/crystal-meet-zoom/index.html`, then change the `<title>` to `Let Crystal Meet rooms join Google Meet`), followed by this body:
+Build `docs/guides/croom-google-meet/index.html` from the Zoom guide's head, taken up to and including its `</head>` line (`awk '{print} /^<\/head>$/ {exit}' docs/guides/croom-zoom/index.html`, then change the `<title>` to `Let Croom rooms join Google Meet`), followed by this body:
 
 ```html
 <body>
 
 <section class="banner">
-  <img src="crystalpm-logo-white.svg" alt="Crystal PM">
-  <p class="kicker top">Crystal PM</p>
+  <img src="croom-logo-white.svg" alt="Croom">
+  <p class="kicker top">Croom</p>
   <p class="kicker">How-to guide</p>
-  <h1>Let Crystal Meet rooms join Google Meet</h1>
+  <h1>Let Croom rooms join Google Meet</h1>
   <p>Give each room its own Google Workspace account and sign it in once, so Meet treats the room like a colleague instead of an unknown guest.</p>
 </section>
 
-<p class="intro">Google Meet refuses guests that arrive through an automated browser, which is how a Crystal Meet room joins. A room that is signed in as a Workspace user of its own is accepted, joins your company's meetings without knocking, and asks to join everyone else's under its own name. The Workspace half takes an admin about fifteen minutes for all rooms; the sign-in on each room's Pi takes five minutes with a keyboard.</p>
+<p class="intro">Google Meet refuses guests that arrive through an automated browser, which is how a Croom room joins. A room that is signed in as a Workspace user of its own is accepted, joins your company's meetings without knocking, and asks to join everyone else's under its own name. The Workspace half takes an admin about fifteen minutes for all rooms; the sign-in on each room's Pi takes five minutes with a keyboard.</p>
 
 <div class="glance">
   <div class="card"><p class="kicker">Step 1</p><h3>A user per room</h3><p>room1@, room2@, room3@, named after the rooms.</p></div>
@@ -1076,8 +1076,8 @@ Build `docs/guides/crystal-meet-google-meet/index.html` from the Zoom guide's he
 <section class="block">
 <div class="step"><span class="badge">1</span><h2>Create a Workspace user for each room</h2></div>
 <ul>
-  <li><strong>Add the user.</strong> In the Admin console open <span class="ui">Directory › Users › Add new user</span>. First name <span class="chip">Room</span>, last name <span class="chip">1</span>, primary email <span class="chip">room1@crystalpm.com</span>. Set a strong password yourself rather than letting Google generate one you have to change on first sign-in.</li>
-  <li><strong>Repeat</strong> for <span class="chip">room2@crystalpm.com</span> and <span class="chip">room3@crystalpm.com</span>. The display name is what hosts see when the room joins, so keep it the room's name.</li>
+  <li><strong>Add the user.</strong> In the Admin console open <span class="ui">Directory › Users › Add new user</span>. First name <span class="chip">Room</span>, last name <span class="chip">1</span>, primary email <span class="chip">room1@example.com</span>. Set a strong password yourself rather than letting Google generate one you have to change on first sign-in.</li>
+  <li><strong>Repeat</strong> for <span class="chip">room2@example.com</span> and <span class="chip">room3@example.com</span>. The display name is what hosts see when the room joins, so keep it the room's name.</li>
   <li><strong>Nothing else is needed.</strong> No Gmail, Drive or Calendar access is required for joining; any Workspace edition's seat works.</li>
 </ul>
 <p class="see">You should now see three users named Room 1, Room 2 and Room 3 in the user list.</p>
@@ -1100,7 +1100,7 @@ Build `docs/guides/crystal-meet-google-meet/index.html` from the Zoom guide's he
   <li><strong>Check the config.</strong> The room configs from <span class="chip">deploy/rooms/</span> already carry <span class="chip">google_profile_dir: /var/lib/croom/meet-profile</span> under <span class="ui">meeting</span>. A room installed before this guide needs that line added to <span class="chip">/etc/croom/config.yaml</span>.</li>
   <li><strong>Plug a keyboard and mouse into the Pi</strong>, then from SSH stop the room service so the browser is free: <span class="chip">sudo systemctl stop croom</span>.</li>
   <li><strong>Open the sign-in.</strong> Type <span class="chip wrap">sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --sign-in-meet -c /etc/croom/config.yaml</span> (your username instead of pi). The room's own browser opens on the TV at Google's sign-in page.</li>
-  <li><strong>Sign in on the TV</strong> as that room's user, for example <span class="chip">room1@crystalpm.com</span>, accept Google's first-run prompts, and when the account page shows, close the browser window. The command prints "Profile saved".</li>
+  <li><strong>Sign in on the TV</strong> as that room's user, for example <span class="chip">room1@example.com</span>, accept Google's first-run prompts, and when the account page shows, close the browser window. The command prints "Profile saved".</li>
   <li><strong>Start the service again:</strong> <span class="chip">sudo systemctl start croom</span>.</li>
 </ul>
 <p class="see">You should now see "Profile saved" in the terminal, and the room service running again.</p>
@@ -1113,7 +1113,7 @@ Build `docs/guides/crystal-meet-google-meet/index.html` from the Zoom guide's he
 <section class="block">
 <div class="step"><span class="badge">4</span><h2>Test it</h2></div>
 <ul>
-  <li><strong>An internal meeting.</strong> Start a meeting from a crystalpm.com account, paste its link into the room page's <span class="ui">Join with a link</span>, or book it on the room's calendar and press <span class="ui">Join now</span>. The room is in the call within about fifteen seconds; Meet shows it a <span class="ui">Join now</span> button, so nobody has to admit it.</li>
+  <li><strong>An internal meeting.</strong> Start a meeting from a example.com account, paste its link into the room page's <span class="ui">Join with a link</span>, or book it on the room's calendar and press <span class="ui">Join now</span>. The room is in the call within about fifteen seconds; Meet shows it a <span class="ui">Join now</span> button, so nobody has to admit it.</li>
   <li><strong>An outside meeting.</strong> Join a meeting hosted by a personal Google account or another company. The room asks to join under its own name, the room page says it is waiting, and the host admits it with <span class="ui">Ask to join</span>'s prompt.</li>
   <li><strong>Camera and microphone.</strong> Both start in the state the room config asks for (<span class="ui">camera_default_on</span>, <span class="ui">mic_default_on</span>), whatever Meet remembered last time. Mute and camera buttons on the table page still work in the call.</li>
   <li><strong>From a terminal.</strong> <span class="chip wrap">sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet &lt;meeting link&gt; -c /etc/croom/config.yaml</span> opens the link from the signed-in profile and prints what Meet showed, with a screenshot under <span class="chip">/tmp</span>. Stop the service first, as for the sign-in.</li>
@@ -1143,7 +1143,7 @@ Build `docs/guides/crystal-meet-google-meet/index.html` from the Zoom guide's he
 </html>
 ```
 
-Build it: `.venv/bin/python docs/guides/crystal-meet-google-meet/build.py`, then render page images with `pymupdf` as for the other guides and check nothing overflows.
+Build it: `.venv/bin/python docs/guides/croom-google-meet/build.py`, then render page images with `pymupdf` as for the other guides and check nothing overflows.
 
 - [ ] **Step 4: README, deploy notes, room setup guide**
 
@@ -1157,12 +1157,12 @@ def sub(old, new):
     assert s.count(old) == 1, old[:50]; s = s.replace(old, new)
 
 sub("Follow the four guides in this order:", "Follow the five guides in this order:")
-sub("""4. [Connect Crystal Meet rooms to Zoom](docs/guides/crystal-meet-zoom.pdf): a""",
-    """4. [Let Crystal Meet rooms join Google Meet](docs/guides/crystal-meet-google-meet.pdf):
+sub("""4. [Connect Croom rooms to Zoom](docs/guides/croom-zoom.pdf): a""",
+    """4. [Let Croom rooms join Google Meet](docs/guides/croom-google-meet.pdf):
    one Workspace user per room in a unit whose sessions never expire, and the
    one-time sign-in on each Pi, so Meet accepts the room instead of refusing an
    automated guest.
-5. [Connect Crystal Meet rooms to Zoom](docs/guides/crystal-meet-zoom.pdf): a""")
+5. [Connect Croom rooms to Zoom](docs/guides/croom-zoom.pdf): a""")
 sub("""PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet https://meet.google.com/abc-defg-hij   # what Meet shows a guest""",
     """sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --sign-in-meet -c /etc/croom/config.yaml   # once per room, service stopped
 sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet https://meet.google.com/abc-defg-hij -c /etc/croom/config.yaml""")
@@ -1181,17 +1181,17 @@ In `deploy/rooms/README.md`, after the `calendar.google_calendar_id` bullet's pa
 
 ```markdown
 - `meeting.google_profile_dir`: where the room keeps its signed-in Google Meet
-  session, `/var/lib/croom/meet-profile`. Leave it; the guide "Let Crystal Meet
+  session, `/var/lib/croom/meet-profile`. Leave it; the guide "Let Croom
   rooms join Google Meet" covers the room's Workspace user and the one-time
   `croom --sign-in-meet` on the device.
 ```
 
-In `docs/guides/crystal-meet-room-setup/index.html`:
+In `docs/guides/croom-room-setup/index.html`:
 
-- change `Google Meet joins as a guest, so someone in the meeting admits the room when it asks.` to `Google Meet needs the room signed in once as its own Workspace user; the guide "Let Crystal Meet rooms join Google Meet" covers it.`
-- in the troubleshooting card, change `Google Meet waits until someone in the meeting admits "the room", and guests must be allowed by your Google Workspace admin (Meet safety settings).` to `Google Meet needs the room signed in (the guide "Let Crystal Meet rooms join Google Meet"); the room page says so when the sign-in is missing or expired.`
+- change `Google Meet joins as a guest, so someone in the meeting admits the room when it asks.` to `Google Meet needs the room signed in once as its own Workspace user; the guide "Let Croom rooms join Google Meet" covers it.`
+- in the troubleshooting card, change `Google Meet waits until someone in the meeting admits "the room", and guests must be allowed by your Google Workspace admin (Meet safety settings).` to `Google Meet needs the room signed in (the guide "Let Croom rooms join Google Meet"); the room page says so when the sign-in is missing or expired.`
 
-Rebuild its PDF: `.venv/bin/python docs/guides/crystal-meet-room-setup/build.py`.
+Rebuild its PDF: `.venv/bin/python docs/guides/croom-room-setup/build.py`.
 
 - [ ] **Step 5: Run the docs tests**
 
@@ -1201,7 +1201,7 @@ Expected: PASS, including `test_readme_links_every_spec_and_plan`.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add docs/guides/crystal-meet-google-meet docs/guides/crystal-meet-google-meet.pdf tests/unit/docs/test_google_meet_guide.py README.md deploy/rooms/README.md docs/guides/crystal-meet-room-setup/index.html docs/guides/crystal-meet-room-setup.pdf tests/unit/docs/test_readme.py tests/unit/docs/test_room_setup_guide.py
+git add docs/guides/croom-google-meet docs/guides/croom-google-meet.pdf tests/unit/docs/test_google_meet_guide.py README.md deploy/rooms/README.md docs/guides/croom-room-setup/index.html docs/guides/croom-room-setup.pdf tests/unit/docs/test_readme.py tests/unit/docs/test_room_setup_guide.py
 git commit -m "docs: the Google Meet guide; README and room docs point at the signed-in route"
 ```
 
@@ -1216,12 +1216,12 @@ git commit -m "docs: the Google Meet guide; README and room docs point at the si
 Run: `bash /tmp/claude-1000/-home-cpm-ssh/f78b4b20-e6f0-4204-894b-193a8d8a2549/scratchpad/suite-gate.sh meet-account | grep "GATE:"`
 Expected: `GATE: PASSED` with no new failures beyond the 81 upstream ones.
 
-- [ ] **Step 2: Hand Ben the acceptance on PiMeet-3**
+- [ ] **Step 2: Hand Ben the acceptance on croom-room-3**
 
 After the branch is merged and pushed, the commands for the Pi, in order:
 
 ```bash
-sudo /opt/croom/venv/bin/pip install -q --upgrade --force-reinstall --no-deps git+https://github.com/ben-abeo/croom.to.git
+sudo /opt/croom/venv/bin/pip install -q --upgrade --force-reinstall --no-deps git+https://github.com/amirhmoradi/croom.to.git
 sudo grep -q google_profile_dir /etc/croom/config.yaml || sudo sed -i 's|^  zoom_credentials_path:.*|&\n  google_profile_dir: /var/lib/croom/meet-profile|' /etc/croom/config.yaml
 sudo install -d -o cpm -g cpm -m 700 /var/lib/croom/meet-profile
 sudo systemctl stop croom

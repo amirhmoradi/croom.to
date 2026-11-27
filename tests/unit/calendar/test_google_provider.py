@@ -31,9 +31,9 @@ def item(event_id, summary, conference=None, description="", location="", all_da
     data = {
         "kind": "calendar#event", "id": event_id, "status": status, "summary": summary,
         "start": start, "end": end, "description": description, "location": location,
-        "organizer": {"email": "ben@crystalpm.com"},
+        "organizer": {"email": "ben@example.com"},
         "attendees": [
-            {"email": "ben@crystalpm.com", "organizer": True, "responseStatus": "accepted"},
+            {"email": "ben@example.com", "organizer": True, "responseStatus": "accepted"},
             {"email": ROOM, "self": True, "resource": True, "responseStatus": response},
         ],
     }

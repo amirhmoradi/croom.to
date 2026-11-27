@@ -38,7 +38,7 @@ def _writable_dir(path: Path) -> bool:
 
 
 PLACEHOLDER_PREFIX = "REPLACE_WITH_"
-DEFAULT_COMPANY = "Crystal Practice Management"   # whose room it is, on the door sign, when a config does not say
+DEFAULT_COMPANY = ""   # whose room it is, on the door sign, when a config does not say
 
 
 def without_placeholder(value: Any) -> str:
@@ -53,7 +53,7 @@ class RoomConfig:
     name: str = "Conference Room"
     location: str = ""   # what people call the place; "" shows the room's name alone
     timezone: str = "UTC"
-    company: str = DEFAULT_COMPANY   # the practice's name beside the logo on the door sign; "" shows the logo alone
+    company: str = DEFAULT_COMPANY   # the organization's name beside the logo on the door sign; "" shows the logo alone
 
     def __post_init__(self):
         self.location = without_placeholder(self.location)
@@ -159,7 +159,7 @@ class MeetingConfig:
     zoom_credentials_path: str = ""  # /etc/croom/zoom-credentials.json on a room device
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
     kiosk: bool = True  # the TV browser fills the screen with no window chrome
-    meet_api_domain: str = ""  # e.g. crystalpm.com: Meet's participants list from Google's API for meetings organized in this domain; blank is off
+    meet_api_domain: str = ""  # e.g. example.com: Meet's participants list from Google's API for meetings organized in this domain; blank is off
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 

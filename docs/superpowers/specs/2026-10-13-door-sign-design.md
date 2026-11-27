@@ -6,7 +6,7 @@
 
 Ben: "Not a fan of the green, yellow and red backgrounds. I want it to look cleaner and more professional while incorporating the color statuses as well still." The sign must show the company name and logo, the room name, the room's status, upcoming meetings, a button for a week's calendar, the time and the date; "tie in some sort of Austin, TX skyline and/or University of Texas inspiration background", with "an option for setting the background given a list of a few"; and, as an option that is off by default and switchable from the touchscreen, a Longhorns football scoreboard at the bottom ("Texas (#4) 45 - Texas A&M 42" and "Next: 10/19 - Texas (#4) @ Missouri (#9)").
 
-The outcome: a sign that reads from the hallway (free, soon or in use at a glance), looks like the rest of Crystal Meet and the Crystal PM brand, says who the room belongs to, and carries a little Austin.
+The outcome: a sign that reads from the hallway (free, soon or in use at a glance), looks like the rest of Croom and the Croom brand, says who the room belongs to, and carries a little Austin.
 
 ## 2. Design
 
@@ -19,7 +19,7 @@ The status colour lives in three places that together read from the hallway and 
 Landscape (the Pi's 1280 by 800 and anything near it):
 
 ```
- ▌ [logo] Crystal Practice Management                 12:50 PM
+ ▌ [logo] Example Company                 12:50 PM
  ▌                                            Monday, October 13, 2026
  ▌ Boardroom                                  Today            [This week]
  ▌ 2nd floor, by the kitchen                  1:00 PM  Customer call …  Zoom
@@ -30,7 +30,7 @@ Landscape (the Pi's 1280 by 800 and anything near it):
  ▌ Texas (#4) 45 – Texas A&M 42            Next: 10/19 · Texas (#4) @ Missouri (#9)   (optional)
 ```
 
-- The brand row: the white Crystal PM logo and "Crystal Practice Management" (the company name is `room.company` in the config, default "Crystal Practice Management", so another practice could use the software).
+- The brand row: the white Croom logo and "Example Company" (the company name is `room.company` in the config, default "Example Company", so another practice could use the software).
 - The room name at 5.4 rem bold, the location under it, then the chip and one line of detail (the next booking's title, or the current one's); the chip's words, the detail line and the location are two lines and an ellipsis at most, so that no title or location grows the status past the sign, and every character stays in the page. A name of more than 24 characters, or one that would take more than two lines at 5.4 rem (more than one on a sign 560 px high or less; "Sales Conference Room" takes three on a 1280 px sign), is set in smaller type, 3.6 rem at most, so it is never cut and a short sign keeps its chip; on a sign 560 px high or less a name that still takes more than two lines goes on down in 0.1 rem steps to 1.3 rem, until it takes two, and on a sign of any height a name goes on down, to the same floor, while the status column is what runs the sign off the screen (the Today list beside it is not the name's to cure): the lines are measured on the sign after layout, and again when the name, the sign's size or the view changes, when the words of the status or the bookings change and when a font arrives.
 - Today: the next three bookings as rows (time, title, platform), the current one ringed in the status colour, a title cut after two lines with an ellipsis (after one on a sign 560 px high or less, and the week's bookings after two, one in portrait and on a landscape sign 700 px high or less); **This week** opens the week view.
 - The clock and the date top right, as the room page shows them (12-hour, "Monday, October 13, 2026").
@@ -56,7 +56,7 @@ The sign draws the strip along the bottom: the school's last score on the left, 
 
 ### 2.6 Design direction
 
-Tokens from the Crystal brand: navy `#001636` base, panels at 6 % white, blue `#1B52E5` for nothing but focus, periwinkle `#BDCEFF` for secondary text, white for the room name and titles; Lexend throughout (the two weights the page ships); 12 px radii; no gradients but the overlay's, no shadows, no labels in capitals. The one memorable element is the photograph of Austin under the navy overlay, with the status colour in the rail, the chip and the ring; everything above it is quiet and aligned to the left rail.
+Tokens from the Croom brand: navy `#001636` base, panels at 6 % white, blue `#1B52E5` for nothing but focus, periwinkle `#BDCEFF` for secondary text, white for the room name and titles; Lexend throughout (the two weights the page ships); 12 px radii; no gradients but the overlay's, no shadows, no labels in capitals. The one memorable element is the photograph of Austin under the navy overlay, with the status colour in the rail, the chip and the ring; everything above it is quiet and aligned to the left rail.
 
 ## 3. Files
 
@@ -75,5 +75,5 @@ Tokens from the Crystal brand: navy `#001636` base, panels at 6 % white, blue `#
 - The status colour moves from the whole background to a rail, a solid chip and a ring on the current booking (Ben: cleaner, professional, still colour-coded).
 - Photographs under a navy overlay, settable from the touchscreen, Austin skyline by default (Ben: skyline, UT, the signature landscapes, a list to choose from; the drawn silhouettes were dropped after his review).
 - The scoreboard is built now but off by default, with Texas, Michigan, Texas A&M and Missouri each switchable from the touchscreen (Ben: eventually, optional, not on by default; the four schools, configurable).
-- The company name is configurable with the Crystal PM default.
-- The design uses the Crystal brand tokens; the plugin link Ben gave (plugin_01Vkx3KVjWNESJpXEVjrxKpy) is not among the plugins visible to this session, so the house style came from the crystal-brand-docs skill on this machine.
+- The company name is configurable with an empty default.
+- The design uses the Croom brand tokens; the plugin link Ben gave (plugin_01Vkx3KVjWNESJpXEVjrxKpy) is not among the plugins visible to this session, so the house style came from the croom-brand-docs skill on this machine.

@@ -20,7 +20,7 @@ playwright = pytest.importorskip("playwright.async_api")
 from croom.core.config import Config  # noqa: E402
 from croom.meeting.display import TvDisplay  # noqa: E402
 
-TV_HTML = "<title>Crystal Meet TV</title><h1>Screensaver</h1>"
+TV_HTML = "<title>Croom TV</title><h1>Screensaver</h1>"
 HEADED = bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))   # window chrome is a headed thing
 NO_CHROME = "window.outerHeight - window.innerHeight < 20 && window.outerWidth - window.innerWidth < 20"   # a plain window has about 87 px
 
@@ -66,7 +66,7 @@ async def test_start_parks_the_page_on_the_screensaver():
     try:
         await display.start()
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert page.url == site.url
     finally:
         await display.stop()
@@ -85,7 +85,7 @@ async def test_a_closed_page_is_replaced_and_parked_on_idle():
         await first.close()
         second = await display.page()
         assert second is not first and not second.is_closed()
-        await second.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await second.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert display.context is not context
         assert display.profile_folder != folder and not folder.exists() and display.profile_folder.is_dir()
     finally:
@@ -106,10 +106,10 @@ async def test_the_retry_outlives_its_warning_and_never_shows_an_error_page(capl
         assert any("screensaver" in r.getMessage() for r in caplog.records)
         page = await display.page()
         assert not page.url.startswith("chrome-error://")        # no "can't be reached" on the TV
-        assert await page.title() == "Crystal Meet"               # the dark holding page
+        assert await page.title() == "Croom"               # the dark holding page
         await site.start()
         display._idle_url = site.url                              # the test moves the site under the display
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         if site.runner:
@@ -128,7 +128,7 @@ async def test_a_crashed_page_is_replaced_and_parked_on_idle():
             pass
         second = await display.page()
         assert second is not first and not second.is_closed()
-        await second.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await second.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -143,7 +143,7 @@ async def test_a_dead_guest_browser_is_started_again():
         await display.context.close()                             # Chromium died underneath us
         page = await display.page()
         assert page is not first and not page.is_closed()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -158,7 +158,7 @@ async def test_a_dead_profile_browser_is_started_again(tmp_path):
         await display.context.close()                             # the persistent context is gone
         page = await display.page()
         assert page is not first and not page.is_closed()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -182,7 +182,7 @@ async def test_claim_stops_a_pending_re_park(tmp_path):
         assert await page.title() == "Meeting"                    # the meeting was not undone
         await display.show_idle()
         assert display.parked
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         if site.runner:
@@ -198,7 +198,7 @@ async def test_profile_launch_makes_a_private_folder(tmp_path):
         assert oct(profile.stat().st_mode & 0o777) == "0o700"
         assert display.profile_dir == profile
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -216,7 +216,7 @@ async def test_a_guest_browser_runs_on_a_throwaway_profile_folder_that_leaves_wi
         assert display.profile_dir is None and folder is not None
         assert folder.name.startswith("croom-tv-") and oct(folder.stat().st_mode & 0o777) == "0o700"
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert (folder / "Default").is_dir()                     # Chromium runs on it: the page is its startup window's
     finally:
         await display.stop()
@@ -236,11 +236,11 @@ async def test_a_guest_browser_in_kiosk_mode_has_no_window_chrome_even_after_its
         except Exception as e:  # noqa: BLE001 - a DISPLAY that names nothing
             pytest.skip(f"no usable display for a headed browser: {e!r}")
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         await page.wait_for_function(NO_CHROME, timeout=5000)
         await page.close()
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         await page.wait_for_function(NO_CHROME, timeout=5000)
     finally:
         await display.stop()
@@ -261,7 +261,7 @@ async def test_two_callers_finding_the_page_gone_share_one_restart(monkeypatch, 
         a, b = await asyncio.gather(display.page(), display.claim())
         assert a is b and not a.is_closed() and display.context is not context
         assert len(list(tmp_path.glob("croom-tv-*"))) == 1       # one browser, one folder
-        await a.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await a.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -298,7 +298,7 @@ async def test_a_launch_that_fails_leaves_nothing_behind_and_is_tried_again(monk
             await asyncio.sleep(0.1)
         assert display.context is not None, "the browser did not come back on its own"
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert len(list(tmp_path.glob("croom-tv-*"))) == 1
     finally:
         await display.stop()
@@ -370,7 +370,7 @@ async def test_a_parked_page_that_crashes_brings_a_fresh_browser_on_its_own(long
                 break
             await asyncio.sleep(0.1)
         assert display.context is not context, "no fresh browser came on its own"
-        await display._page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await display._page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert display.parked
         waited = asyncio.get_running_loop().time() - crashed_at
         assert (waited >= 1.5) == (not long_up), f"the fresh browser came after {waited:.1f} s"
@@ -437,7 +437,7 @@ async def test_a_caller_cancelled_during_a_restart_leaves_nothing_behind_and_the
             await asyncio.sleep(0.1)
         assert display.context is not None, "the browser did not come back on its own"
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
     finally:
         await display.stop()
         await site.stop()
@@ -503,7 +503,7 @@ async def test_the_page_fills_the_window_whatever_its_size():
     try:
         await display.start()
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert await page.evaluate("[window.innerWidth, window.innerHeight]") == [1280, 720]
     finally:
         await display.stop()
@@ -514,7 +514,7 @@ async def test_the_page_fills_the_window_whatever_its_size():
 # Pi's mouse; it goes again a few seconds after the touchpad stops. Every page and frame the TV shows hides it.
 
 CURSOR = "getComputedStyle(document.body).cursor"
-FRAMED = ("<title>Crystal Meet TV</title><body><h1>Meeting</h1>"
+FRAMED = ("<title>Croom TV</title><body><h1>Meeting</h1>"
           "<iframe srcdoc=\"<body style='cursor: pointer'><p>inside</p></body>\"></iframe></body>")
 
 
@@ -535,7 +535,7 @@ async def test_the_pointer_is_hidden_on_every_page_and_frame_the_tv_shows():
     try:
         await display.start()
         page = await display.page()
-        await page.wait_for_function("document.title === 'Crystal Meet TV'", timeout=5000)
+        await page.wait_for_function("document.title === 'Croom TV'", timeout=5000)
         assert await frame_cursors(page) == ["none"]
         await page.goto(framed_page())                       # a provider's page, with a frame of its own that asks for a pointer
         await page.wait_for_function("document.querySelector('iframe').contentDocument.body", timeout=5000)

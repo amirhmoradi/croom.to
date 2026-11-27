@@ -1,6 +1,6 @@
 # Touch Pi technical manual
 
-*Part of [Conference room technical manuals]. The printable version is attached as crystal-meet-touch-pi-manual.pdf.*
+*Part of [Conference room technical manuals]. The printable version is attached as croom-touch-pi-manual.pdf.*
 
 ## Overview
 
@@ -41,7 +41,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 
 | Item | Detail |
 | --- | --- |
-| Computer | A Raspberry Pi. **The model is not specified** in Crystal Meet's code or guides. As a baseline, use what the room setup guide lists for the TV Pi: a Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card. |
+| Computer | A Raspberry Pi. **The model is not specified** in Croom's code or guides. As a baseline, use what the room setup guide lists for the TV Pi: a Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card. |
 | Operating system | Raspberry Pi OS (64-bit) with desktop, on the **labwc** (Wayland) desktop of current releases (Bookworm, Trixie). **Auto-login to the desktop must be on.** |
 | Touch display | A 10.1-inch, 1920×1200 Forzola touch panel, with no vibration motor. **Its part number and connection (HDMI with USB touch, or DSI) are not specified.** |
 | Scale | Chromium runs at 1.5×, so the page lays out at 1280×800; buttons are about 11 mm tall. Every screen fits without page scrolling. |
@@ -55,13 +55,13 @@ The table screen is where people join calls, book the room, run the meeting and 
 | Peer | How | When |
 | --- | --- | --- |
 | TV Pi | HTTP and WebSocket to `http://<TV Pi>:8080` | Always: the page, every API, the touchpad link `/ws/pointer`, and the agent's check-in every 5 s. |
-| GitHub | HTTPS 443, `git fetch` of `ben-abeo/croom.to` | Only during an update. |
+| GitHub | HTTPS 443, `git fetch` of `amirhmoradi/croom.to` | Only during an update. |
 | Apt mirrors | HTTP/HTTPS | Only during install, when Chromium, curl or git are missing. |
 | Google, TV, door sign, dashboard | None directly | The TV Pi talks to all of them; the touch Pi asks the TV Pi. |
 
 > **GOOD TO KNOW**
 >
-> **Nothing listens on the touch Pi.** Crystal Meet opens no port on it; it only calls the TV Pi. SSH on port 22 is there only if you turned it on in Raspberry Pi Imager.
+> **Nothing listens on the touch Pi.** Croom opens no port on it; it only calls the TV Pi. SSH on port 22 is there only if you turned it on in Raspberry Pi Imager.
 
 ## Using the table screen
 
@@ -150,8 +150,8 @@ Only when Laptop mode is turned on in Settings. During a booking, **Laptop** swi
 
 ### TV remote and touchpad
 
-- **Status line.** For example "<TV name> · On · HDMI 1 (Crystal Meet)", with **Turn on** when the TV is off, **Change TV** and **Forget TV** (second tap).
-- **Keys.** **Power** (second tap to turn off), **Input** (the TV Pi's input is marked Crystal Meet), Home, Menu, Volume, Mute, Channel, a round pad with **OK**, Back, Exit, Info, Guide, digits with **Go**, playback and colour keys.
+- **Status line.** For example "<TV name> · On · HDMI 1 (Croom)", with **Turn on** when the TV is off, **Change TV** and **Forget TV** (second tap).
+- **Keys.** **Power** (second tap to turn off), **Input** (the TV Pi's input is marked Croom), Home, Menu, Volume, Mute, Channel, a round pad with **OK**, Back, Exit, Info, Guide, digits with **Go**, playback and colour keys.
 - **Modes.** **Pointer** (the TV's own cursor, LG only), **Room Pi mouse** (a mouse on the TV Pi), and **Full-screen touchpad** with **TV** / **Room Pi** and **Done**.
 - **Gestures.** One finger moves; a quick tap clicks; two fingers scroll; a two-finger tap is a right-click on the Pi; press and hold, then move, drags (a blue border shows the hold is armed). A dropped link shows "Reconnecting…" and retries by itself.
 - **No TV yet.** "No TV is set up for this room": **Find TVs**, **Connect**, then accept on the TV within a minute. **Change TV** sets **TV MAC address**, **Room Pi input** and **Laptop input**, then **Save connection**.
@@ -200,10 +200,10 @@ Log in as the desktop user (at the Pi or over SSH) and run:
 
 ```
 sudo apt update && sudo apt install -y git
-git clone https://github.com/ben-abeo/croom.to.git
+git clone https://github.com/amirhmoradi/croom.to.git
 cd croom.to
 sudo bash installer/install-kiosk.sh --url http://<TV Pi address>:8080/
-# ends with "Crystal Meet table screen set up." and how to Allow this Pi
+# ends with "Croom table screen set up." and how to Allow this Pi
 sudo reboot
 ```
 
@@ -222,8 +222,8 @@ sudo reboot
 | Step | Result |
 | --- | --- |
 | **Packages** | Installs `chromium`, `curl` and `git` if missing. |
-| **Kiosk launcher** | Writes `/usr/local/bin/crystal-meet-kiosk` holding the URL with `?keyboard=1`. |
-| **Autostart** | Adds `/usr/local/bin/crystal-meet-kiosk &` once to `~/.config/labwc/autostart`. |
+| **Kiosk launcher** | Writes `/usr/local/bin/croom-kiosk` holding the URL with `?keyboard=1`. |
+| **Autostart** | Adds `/usr/local/bin/croom-kiosk &` once to `~/.config/labwc/autostart`. |
 | **Desktop icon** | **Room controls** on the desktop, to reopen the kiosk. |
 | **Blanking off** | `raspi-config nonint do_blanking 1`. |
 | **Touch as touch** | Sets `mouseEmulation="no"` on the panel's `<touch>` line in `~/.config/labwc/rc.xml` (Raspberry Pi's screen settings write `yes`, which makes a finger a mouse) and reloads labwc. |
@@ -273,7 +273,7 @@ There is no `config.yaml` on the touch Pi. What it shows and how the room behave
 
 | What | Where | Content |
 | --- | --- | --- |
-| Kiosk URL | `/usr/local/bin/crystal-meet-kiosk` | The room page with `?keyboard=1` |
+| Kiosk URL | `/usr/local/bin/croom-kiosk` | The room page with `?keyboard=1` |
 | Agent config | `/var/lib/croom-kiosk/config.json` (root, 600) | `{"url": "http://<TV Pi>:8080/", "user": "pi"}` |
 | Agent identity | `/var/lib/croom-kiosk/identity.json` (root, 600) | Its id and secret token |
 | Autostart | `~/.config/labwc/autostart` | The launcher line |
@@ -370,7 +370,7 @@ sudo systemctl restart croom-kiosk-agent
 
 ### How an update runs
 
-Versions are commits of `main` on GitHub `ben-abeo/croom.to`. The TV Pi checks the newest every 10 minutes; if it can't, the card says "Can't check for updates right now". Updating the touch Pi changes only its launcher, agent and Wi-Fi code. **The screens it shows come from the TV Pi**, so updating the TV Pi is what changes them.
+Versions are commits of `main` on GitHub `amirhmoradi/croom.to`. The TV Pi checks the newest every 10 minutes; if it can't, the card says "Can't check for updates right now". Updating the touch Pi changes only its launcher, agent and Wi-Fi code. **The screens it shows come from the TV Pi**, so updating the TV Pi is what changes them.
 
 1. Tap **Update** on the Touch Pi card, or **Update all** (touch Pis and door signs first, the TV Pi last). The card shows "Fetching main from GitHub".
 2. The agent fetches main itself and checks the commit is on it. It does not trust the TV Pi for this.
@@ -475,11 +475,11 @@ The touch Pi makes its own id and 256-bit token on first start; no token ever co
 | Path | What |
 | --- | --- |
 | ~/croom.to/ | The git clone the installer ran from |
-| /usr/local/bin/crystal-meet-kiosk | The kiosk launcher (root, 755) |
+| /usr/local/bin/croom-kiosk | The kiosk launcher (root, 755) |
 | ~/.config/labwc/autostart | Starts the launcher at login |
 | ~/Desktop/room-controls.desktop | The Room controls icon |
 | /etc/systemd/system/croom-kiosk-agent.service | The agent's unit |
-| /opt/croom-kiosk/repo.git | Bare clone, origin github.com/ben-abeo/croom.to |
+| /opt/croom-kiosk/repo.git | Bare clone, origin github.com/amirhmoradi/croom.to |
 | /opt/croom-kiosk/releases/<commit>/ | Sealed releases, each with a VERSION file |
 | /opt/croom-kiosk/good, current | Links: the release systemd runs the agent from; the release whose kiosk setup is installed |
 | /var/lib/croom-kiosk/ (root, 700) | config.json, identity.json, update.json, job.json, wifi.json, trial-ok (each 600) |
@@ -511,7 +511,7 @@ cat /opt/croom-kiosk/good/VERSION
 pgrep -af "chromium.*--kiosk"                        # is the kiosk running?
 curl -s http://<TV Pi>:8080/api/status | head -c 300 # does the TV Pi answer?
 nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status
-cat ~/.config/labwc/autostart /usr/local/bin/crystal-meet-kiosk
+cat ~/.config/labwc/autostart /usr/local/bin/croom-kiosk
 ```
 
 Chromium's own output is not saved anywhere by the installer.
@@ -644,7 +644,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | Installer | installer/install-kiosk.sh --url http://<TV Pi>:8080/ |
 | Agent | tools/kiosk_agent/croom_kiosk_agent.py, service croom-kiosk-agent |
 | Check-in | POST /api/devices/checkin every 5 s, kind "touch", header X-Croom-Device-Token |
-| Versions | Commits of main on github.com/ben-abeo/croom.to |
+| Versions | Commits of main on github.com/amirhmoradi/croom.to |
 | Settings PIN | 4 to 8 digits; 5 minutes unlocked; 5 tries, then 10 minutes locked |
 | Desktop icon | Room controls |
 | Hardware | Raspberry Pi (model not specified), 10.1" 1920×1200 Forzola touch panel (part number and power not specified) |
@@ -659,7 +659,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | Wi-Fi proof within 90 s, checked every 5 s; join wait 45 s; status re-read every 30 s | Agent's Wi-Fi code |
 | Status every 2 s, events every 30 s; second tap within 5 s | The room page |
 | Options return after 10 min; meeting screens after 2 min; reactions row 10 s; tap guard 0.5 s | The room page |
-| Launcher waits at most 60 tries for the TV Pi | crystal-meet-kiosk |
+| Launcher waits at most 60 tries for the TV Pi | croom-kiosk |
 | Restart watch 2 min; TV Pi update watch 3 min; GitHub answer cached 10 min | TV Pi |
 | Sign in to Google cancelled after 15 min without a touch | TV Pi |
 
@@ -671,7 +671,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | TCP 443, touch Pi to github.com | Fetching an update |
 | TCP 80 and 443, touch Pi to apt mirrors | Install only |
 | TCP 22, to the touch Pi | SSH, if turned on |
-| None | Crystal Meet opens no listening port on the touch Pi |
+| None | Croom opens no listening port on the touch Pi |
 
 ### Installer environment overrides
 

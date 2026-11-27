@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Crystal PM accent on Tailwind's stock charcoal grays. Only the blue scale is
+// Croom accent on Tailwind's stock charcoal grays. Only the blue scale is
 // remapped to brand shades; gray stays default (#111827 page, #1F2937 cards).
 export default {
   content: [

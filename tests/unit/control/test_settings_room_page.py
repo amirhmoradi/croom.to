@@ -47,7 +47,7 @@ def test_the_room_page_shows_the_config_and_saves_the_name_for_after_a_restart(b
         assert page.locator("#settings-title").inner_text() == "Room"
         assert page.input_value("#setting-room-name") == "Lab"
         assert page.input_value("#setting-room-location") == "2nd floor"
-        assert page.input_value("#setting-room-company") == "Crystal Practice Management"
+        assert page.input_value("#setting-room-company") == ""
         assert page.input_value("#setting-room-timezone") == "Europe/London"
         assert page.locator("#setting-room-timezone option").count() > 300          # the system's zones
         assert page.locator("#setting-room-name").get_attribute("data-keyboard") == "setting"
