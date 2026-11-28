@@ -134,8 +134,13 @@ class PasswordPolicy:
         return len(violations) == 0, violations
 
     def _hash_password(self, password: str) -> str:
-        """Hash password for history comparison."""
-        return hashlib.sha256(password.encode('utf-8')).hexdigest()
+        """
+        Hash password for history comparison.
+
+        A hash made to be slow (scrypt), so a list of these is no shortcut to the passwords. The salt is fixed because the
+        history is compared by equality: the same password must give the same hash.
+        """
+        return hashlib.scrypt(password.encode('utf-8'), salt=b"croom.password-history", n=2 ** 14, r=8, p=1).hex()
 
     def get_strength(self, password: str) -> PasswordStrength:
         """

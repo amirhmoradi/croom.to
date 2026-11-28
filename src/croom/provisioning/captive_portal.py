@@ -5,6 +5,7 @@ Creates a WiFi access point with a web-based setup wizard.
 """
 
 import asyncio
+import os
 import logging
 import subprocess
 import secrets
@@ -121,7 +122,7 @@ class CaptivePortal:
             if self.config.setup_timeout > 0:
                 self._timeout_task = asyncio.create_task(self._timeout_handler())
 
-            logger.info(f"Captive portal started: SSID={self._ssid}, Password={self._password}")
+            logger.info(f"Captive portal started: SSID={self._ssid}")   # never the passphrase: the log is read by more people than the room
             return True
 
         except Exception as e:
@@ -231,7 +232,11 @@ wpa_key_mgmt=WPA-PSK
 wpa_pairwise=TKIP
 rsn_pairwise=CCMP
 """
-        config_path.write_text(config_content)
+        # hostapd reads the passphrase from this file: the owner's alone, and never through a link somebody left at this name
+        descriptor = os.open(config_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(descriptor, "w") as config_file:
+            os.fchmod(config_file.fileno(), 0o600)
+            config_file.write(config_content)
 
         try:
             self._hostapd_proc = await asyncio.create_subprocess_exec(
