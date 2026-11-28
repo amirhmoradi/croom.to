@@ -48,10 +48,13 @@ public class AcceptorTest {
 
         hold.countDown();                   // the first two end; a new connection is served again
         until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-        Socket fourth = null;
         while (handled.get() < 3 && System.nanoTime() < until) {
-            if (fourth == null || fourth.isClosed()) fourth = new Socket(server.getInetAddress(), server.getLocalPort());
-            Thread.sleep(20);
+            // A connection made while the first two are still ending is turned away, and only the panel's side knows: wait for
+            // the panel to close this one (served or turned away, it reads as the end either way) before trying another.
+            try (Socket again = new Socket(server.getInetAddress(), server.getLocalPort())) {
+                again.setSoTimeout(5_000);
+                assertEquals(-1, again.getInputStream().read());
+            }
         }
         assertEquals(3, handled.get());
 
@@ -60,6 +63,5 @@ public class AcceptorTest {
         a.close();
         b.close();
         third.close();
-        fourth.close();
     }
 }
