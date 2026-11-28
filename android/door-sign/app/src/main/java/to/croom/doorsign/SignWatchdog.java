@@ -31,6 +31,9 @@ public class SignWatchdog extends BroadcastReceiver {
     }
 
     @Override public void onReceive(Context context, Intent intent) {
+        // Its own alarm (an intent with no action) and Android's word that the app was updated: nothing else is acted on
+        String action = intent == null ? null : intent.getAction();
+        if (action != null && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) return;
         if (MainActivity.created) return;
         Log.i("DoorSign", "The sign was not on: opening it");
         context.startActivity(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

@@ -150,6 +150,8 @@ public class MainActivity extends Activity {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setAllowFileAccess(false);          // the sign is a page from the room, over HTTP: it reads no file of the panel's
+        ws.setAllowContentAccess(false);       // and nothing another app offers at a content:// address
         web.setBackgroundColor(Color.rgb(0, 22, 54));
         web.addJavascriptInterface(new Panel(), "CroomPanel");
         web.setWebViewClient(new SignClient());

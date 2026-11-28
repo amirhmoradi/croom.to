@@ -35,9 +35,12 @@ final class Onvif {
     static final int SOUND_BITRATE_KBPS = 32;
     static final Duration CLOCK_SKEW = Duration.ofMinutes(15);
 
-    private static final Pattern BODY_ACTION = Pattern.compile("<(?:[\\w.-]+:)?Body\\b[^>]*>\\s*<(?:[\\w.-]+:)?([\\w.-]+)");
+    // A tag's attributes are read as [^<>]*, never [^>]*: stopped at the next "<", a pattern looks at each character of a request a
+    // fixed number of times. Left to run on to a far ">", a body of 64 KiB made of "<Body" over and over would be read from each one
+    // to its end, by anything on the network and before the login is asked for.
+    private static final Pattern BODY_ACTION = Pattern.compile("<(?:[\\w.-]+:)?Body\\b[^<>]*>\\s*<(?:[\\w.-]+:)?([\\w.-]+)");
     private static final Pattern USERNAME = element("Username");
-    private static final Pattern PASSWORD = Pattern.compile("<(?:[\\w.-]+:)?Password\\b([^>]*)>([^<]*)<", Pattern.DOTALL);
+    private static final Pattern PASSWORD = Pattern.compile("<(?:[\\w.-]+:)?Password\\b([^<>]*)>([^<]*)<", Pattern.DOTALL);
     private static final Pattern NONCE = element("Nonce");
     private static final Pattern CREATED = element("Created");
 
@@ -272,7 +275,7 @@ final class Onvif {
     }
 
     static Pattern element(String name) {
-        return Pattern.compile("<(?:[\\w.-]+:)?" + name + "\\b[^>]*>([^<]*)<", Pattern.DOTALL);
+        return Pattern.compile("<(?:[\\w.-]+:)?" + name + "\\b[^<>]*>([^<]*)<", Pattern.DOTALL);
     }
 
     static String first(Pattern pattern, String text) {
