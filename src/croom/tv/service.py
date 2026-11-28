@@ -548,7 +548,7 @@ class TvService(Service):
         except TvError:
             raise
         except Exception as e:  # noqa: BLE001 - the TV did not carry it out: refused, no answer in time, or the link is gone
-            logger.warning(f"The TV at {self._config.host} did not accept {name}: {logged(_why(e))}")
+            logger.warning(f"The TV at {logged(self._config.host)} did not accept {logged(name)}: {logged(_why(e))}")
             raise TvError(f"The TV did not accept that: {_reason(e)}") from e
         await self._read_back(client, name)
         return self.status()

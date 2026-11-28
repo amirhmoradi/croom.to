@@ -1989,7 +1989,7 @@ class ControlService(Service):
             queued = self._registry.queue(device, job, args)
         except CheckinError as e:
             return self._error_response(str(e), e.status)
-        logger.info(f"{job} of the device {logged(device)} asked for from Settings")
+        logger.info(f"{logged(job)} of the device {logged(device)} asked for from Settings")
         return web.json_response(dict(answer, job=queued))
 
     async def _queue_apk_update(self, device: str, code: Any, commit: Any, answer: Dict[str, Any]) -> web.Response:
