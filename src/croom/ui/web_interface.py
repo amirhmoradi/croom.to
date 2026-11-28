@@ -663,9 +663,9 @@ class LocalWebInterface:
         path = request.match_info.get('path', '')
 
         # Try to serve actual file: one inside the static folder, whatever the path asks for ("../../etc/passwd")
-        root = self._static_path.resolve()
-        file_path = (root / path).resolve()
-        if file_path.is_relative_to(root) and file_path.is_file():
+        root = os.path.realpath(self._static_path)
+        file_path = os.path.realpath(os.path.join(root, path))
+        if file_path.startswith(root + os.sep) and os.path.isfile(file_path):
             return web.FileResponse(file_path)
 
         # Otherwise serve index.html for SPA routing
