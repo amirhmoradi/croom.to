@@ -20,6 +20,11 @@ public class DoorSignApp extends Application {
     private static volatile Agent agent;
     private static volatile Panel panel;
 
+    /** The agent's words in the panel's log, on one line: some carry what the room answered. */
+    private static void say(String words) {
+        Log.i(TAG, words.replace('\n', ' ').replace('\r', ' '));
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         start();
@@ -38,7 +43,7 @@ public class DoorSignApp extends Application {
                 CameraService::peopleTrouble);
         ExecutorService jobs = Executors.newSingleThreadExecutor(r -> new Thread(r, "door-sign-job"));
         JobRunner runner = new JobRunner(store, panel, jobs, SystemClock::elapsedRealtime);
-        agent = new Agent(server, identity, http, panel, runner, words -> Log.i(TAG, words), login -> {
+        agent = new Agent(server, identity, http, panel, runner, DoorSignApp::say, login -> {
             if (login.equals(CameraLogin.load(store))) return;
             login.save(store);
             Log.i(TAG, "The room sent a camera login: " + login.toString().replace('\n', ' ').replace('\r', ' '));   // one line, whatever its name holds
