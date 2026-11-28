@@ -1,5 +1,10 @@
 # Dependency updates as pull requests, reviewed like any other change: CI
 # tests them, and the dashboard's audit step fails on what they would fix.
+#
+# One pull request per part of the project, holding its minor and patch
+# updates together. A new major version is not proposed: those change how a
+# thing is used and are taken up by hand, when there is a reason. Security
+# updates are not affected by this file; GitHub proposes them on their own.
 version: 2
 updates:
   # The room software (Python).
@@ -10,7 +15,9 @@ updates:
     groups:
       python:
         patterns: ["*"]
-        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # The dashboard's backend and frontend.
   - package-ecosystem: "npm"
@@ -18,15 +25,21 @@ updates:
     schedule:
       interval: "weekly"
     groups:
-      minor-and-patch:
-        update-types: ["minor", "patch"]
+      dashboard-backend:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "npm"
     directory: "/src/croom-dashboard/frontend"
     schedule:
       interval: "weekly"
     groups:
-      minor-and-patch:
-        update-types: ["minor", "patch"]
+      dashboard-frontend:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # The website.
   - package-ecosystem: "bun"
@@ -34,12 +47,10 @@ updates:
     schedule:
       interval: "weekly"
     groups:
-      minor-and-patch:
-        update-types: ["minor", "patch"]
+      site:
+        patterns: ["*"]
     ignore:
-      # The types follow the Node version CI runs (site/.nvmrc), not the
-      # newest one.
-      - dependency-name: "@types/node"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
   # The door sign app.
@@ -47,12 +58,21 @@ updates:
     directory: "/android/door-sign"
     schedule:
       interval: "monthly"
+    groups:
+      door-sign:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # The dashboard's container image.
   - package-ecosystem: "docker"
     directory: "/deploy/dashboard"
     schedule:
       interval: "monthly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # The actions the workflows use: one pull request for all of them, since
   # they are tested together.

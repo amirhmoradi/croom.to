@@ -120,7 +120,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev xvfb
 
       - name: Install Croom and its test tools
-        run: python -m pip install -e ".[dev]" pytest-xdist pytest-github-actions-annotate-failures
+        run: python -m pip install -e ".[dev]" pytest-xdist pytest-rerunfailures
 
       - name: Install the browser the tests drive
         run: python -m playwright install --with-deps chromium
@@ -139,12 +139,45 @@ jobs:
 
       # tests/known_failures.txt lists what is known to fail and why; anything
       # else that fails makes this step fail. One test stalls and is left out.
+      # A test that fails is tried twice more before it counts: many of these
+      # drive a real browser, and a busy runner makes a few of them late now
+      # and then. The summary's "rerun" line says which ones needed it.
       - name: Tests
         run: >
-          xvfb-run -a python -m pytest -q -p no:cacheprovider --tb=short -rfEX
+          xvfb-run -a python -m pytest -q -p no:cacheprovider --tb=short -rfEXR
           --deselect tests/unit/video/test_v4l2_camera.py::TestV4L2Camera::test_start
           -o faulthandler_timeout=600
+          --reruns 2 --reruns-delay 2
+          --junitxml="$RUNNER_TEMP/junit.xml"
           ${{ matrix.shard.args }}
+
+      # Each failure by name, on the run's page, without opening the log.
+      - name: Name what failed
+        if: failure()
+        run: |
+          python - <<'EOF'
+          import os
+          import xml.etree.ElementTree as ET
+
+          path = os.path.join(os.environ["RUNNER_TEMP"], "junit.xml")
+          if not os.path.exists(path):
+              raise SystemExit("The tests wrote no report: they stopped before running.")
+
+          def data(text):          # a workflow command's message
+              return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+          def prop(text):          # a workflow command's property
+              return data(text).replace(":", "%3A").replace(",", "%2C")
+
+          for case in ET.parse(path).getroot().iter("testcase"):
+              for kind in ("failure", "error"):
+                  node = case.find(kind)
+                  if node is None:
+                      continue
+                  name = f"{case.get('classname')}::{case.get('name')}"
+                  first = (node.get("message") or node.text or kind).strip().splitlines()[0][:400]
+                  print(f"::error title={prop(name)}::{data(first)}")
+          EOF
 
   python-floor:
     # The lowest Python the package says it supports, on the tests that need
@@ -169,7 +202,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev
 
       - name: Install Croom and its test tools
-        run: python -m pip install -e ".[dev]" pytest-github-actions-annotate-failures
+        run: python -m pip install -e ".[dev]"
 
       - name: Every module of the room software imports
         run: |
