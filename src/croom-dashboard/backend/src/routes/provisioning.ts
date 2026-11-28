@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Device } from '../models';
 import { authMiddleware, AuthRequest, requireRole } from '../middleware/auth';
 import { attemptLimiter, ENROLMENT_ATTEMPTS } from '../middleware/rateLimit';
-import { logger } from '../services/logger';
+import { logger, oneLine } from '../services/logger';
 
 export const provisioningRouter = Router();
 
@@ -49,7 +49,7 @@ provisioningRouter.post(
         enrollmentToken: token,
       });
 
-      logger.info(`Enrollment token created for room ${roomName}`);
+      logger.info(`Enrollment token created for room ${oneLine(roomName)}`);
 
       res.status(201).json({
         token,
@@ -172,7 +172,7 @@ provisioningRouter.delete(
 
       await device.destroy();
 
-      logger.info(`Enrollment cancelled for device ${req.params.deviceId}`);
+      logger.info(`Enrollment cancelled for device ${oneLine(req.params.deviceId)}`);
 
       res.json({ message: 'Enrollment cancelled' });
     } catch (error) {

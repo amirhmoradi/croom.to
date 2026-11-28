@@ -57,6 +57,12 @@ number of proxies, or their addresses as Express's "trust proxy" takes them)
 to `.env` and apply it with `sudo docker compose up -d`; without it every
 client counts as the proxy's one address.
 
+Other websites: a page from another origin cannot read the API from a browser.
+The web app comes from the backend's own origin and needs nothing set. Only if
+a page of yours on another origin must call the API, list its origin in `.env`
+as `CORS_ORIGIN=https://admin.example.com` (several separated by commas; `*`
+is not accepted) and apply it the same way.
+
 There are no database migrations: the backend creates missing tables at start
 and never alters existing ones. Nothing here holds a real secret; `.env` is
 gitignored.

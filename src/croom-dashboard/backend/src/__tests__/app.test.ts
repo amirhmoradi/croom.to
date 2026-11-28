@@ -78,6 +78,21 @@ describe('createApp', () => {
     });
   });
 
+  it('lets no other origin read the API unless CORS_ORIGIN lists it', async () => {
+    const origin = 'https://admin.example.com';
+    await withServer(freshApp(), async (base) => {
+      const res = await request(base + '/api/devices', { headers: { origin } });
+      expect(res.status).toBe(401);
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+      expect(res.headers['access-control-allow-credentials']).toBeUndefined();
+    });
+    await withServer(freshApp({ CORS_ORIGIN: origin }), async (base) => {
+      expect((await request(base + '/api/devices', { headers: { origin } })).headers['access-control-allow-origin']).toBe(origin);
+      const other = await request(base + '/api/devices', { headers: { origin: 'https://evil.example' } });
+      expect(other.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
   it('trusts X-Forwarded-For only when TRUST_PROXY says a proxy is in front', () => {
     expect(freshApp().get('trust proxy')).toBe(false);
     expect(freshApp({ TRUST_PROXY: '1' }).get('trust proxy')).toBe(1);

@@ -5,6 +5,7 @@
  * page; everything else stays at helmet's defaults.
  */
 
+import { CorsOptions } from 'cors';
 import helmet, { HelmetOptions } from 'helmet';
 
 export function helmetOptions(): HelmetOptions {
@@ -13,6 +14,22 @@ export function helmetOptions(): HelmetOptions {
     'upgrade-insecure-requests': null,
   };
   return { contentSecurityPolicy: { directives } };
+}
+
+/**
+ * Which other origins may call the API from a browser: none, unless
+ * CORS_ORIGIN lists them (exact origins such as https://admin.example.com,
+ * separated by commas). The web app is served from the API's own origin, the
+ * Vite dev server proxies /api, and the devices are not browsers, so nothing
+ * of Croom's needs it. "*" is not accepted, and no credentials are allowed
+ * across origins: the API takes a bearer token, never a cookie.
+ */
+export function corsOptions(env: NodeJS.ProcessEnv = process.env): CorsOptions {
+  const origins = (env.CORS_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin && origin !== '*');
+  return { origin: origins.length > 0 ? origins : false };
 }
 
 /**
