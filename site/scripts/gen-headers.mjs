@@ -96,7 +96,7 @@ function inlineHashes(f, html) {
   // inline script with no hash would be blocked in production (a silent failure).
   const opened = (html.match(/<script\b/gi) ?? []).length;
   let seen = 0;
-  for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
     seen++;
     const attrs = m[1];
     if (/\ssrc\s*=/i.test(attrs)) continue; // an external script: covered by 'self'
