@@ -25,8 +25,11 @@ def test_the_front_page_is_croom_and_points_at_the_reference():
     assert front.lstrip().startswith("# Croom\n")
     assert "](docs/reference.md)" in front
     assert README.read_text(encoding="utf-8").startswith("# Croom reference\n")
-    for stale in ("Crystal", "crystalpm", "ben-abeo/croom.to"):       # the name and the repository are Croom's
+    for stale in ("Crystal", "crystalpm"):                            # the name is Croom's
         assert stale not in front and stale not in README.read_text(encoding="utf-8"), stale
+    assert "ben-abeo/croom.to" not in README.read_text(encoding="utf-8")   # every command installs from this repository
+    assert "## Thanks and acknowledgements" in front and "https://github.com/ben-abeo/croom.to" in front   # the fork is thanked by name, once, on the front page
+    assert "git clone https://github.com/amirhmoradi/croom.to.git" in front
 
 
 def test_every_relative_link_in_the_reference_leads_somewhere():

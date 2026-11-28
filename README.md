@@ -7,7 +7,7 @@
 [![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-5%20|%204-red.svg)](https://www.raspberrypi.com/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Website](https://croom.to) · [Set up a room](#set-up-a-room) · [Documentation](#documentation) · [Reference](docs/reference.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://croom.to) · [Set up a room](#set-up-a-room) · [Documentation](#documentation) · [Reference](docs/reference.md) · [Thanks](#thanks-and-acknowledgements) · [Contributing](CONTRIBUTING.md)
 
 | The table screen | In a meeting |
 |---|---|
@@ -120,11 +120,39 @@ The room software's tests must pass. A number of tests written for the first pro
 
 The dashboard is a Node.js backend and a React frontend under `src/croom-dashboard`; the door sign app is under `android/door-sign`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
-## Credits
+## Thanks and acknowledgements
 
-- Croom grew out of **[PiMeet](https://github.com/pmansour/pimeet)** by Peter Mansour, which first showed a Raspberry Pi could be a meeting-room appliance.
-- The room page, the door sign and its Android app, TV control, the Zoom Meeting SDK and signed-in Google Meet joins, room booking, Settings with updates and rollback, and the guides were built by **Ben** ([ben-abeo](https://github.com/ben-abeo)) while running Croom in real conference rooms. That work turned a prototype into something a room can depend on.
-- Icons are [Lucide](https://lucide.dev) (ISC). The typeface is [Lexend](https://www.lexend.com) (SIL Open Font License). The door sign's photographs are credited in [CREDITS.md](src/croom/control/static/backgrounds/CREDITS.md).
+**Thank you, Ben.** Most of what a Croom room does today was built by Ben ([ben-abeo](https://github.com/ben-abeo)) in
+his fork, [ben-abeo/croom.to](https://github.com/ben-abeo/croom.to), while he ran Croom in real conference rooms:
+close to five hundred commits in two months, each feature designed in a spec, built test-first, and tried in a room
+before the next one began. This project had the idea and a prototype that did not start. His fork made it start, and
+then made it something people can walk into a room and use.
+
+What came to Croom from that fork:
+
+- the room page for the table screen, with the meeting's controls, its own on-screen keyboard and room booking;
+- the door sign, and the Android app that turns a wall panel into one, light bar and camera included;
+- joining Zoom through the Meeting SDK and Google Meet as a signed-in room, in place of a disguised browser;
+- TV control for LG and Samsung sets, the remote, the touchpad and the screensaver;
+- camera framing, speaker and microphone control;
+- **Settings** on the table screen, the root helper, software updates that roll back, and Wi-Fi changes that undo
+  themselves;
+- the dashboard's production setup on a Raspberry Pi;
+- ten guides and manuals, the reference, more than five thousand tests, and a design spec for every feature in
+  [docs/superpowers](docs/superpowers).
+
+His history is kept in this repository commit by commit, under his name. The fork ran under the name his organization
+gave its rooms; here the product is called Croom again, and nothing else of his work was changed in the merge.
+
+Croom also stands on:
+
+- **[PiMeet](https://github.com/pmansour/pimeet)** by Peter Mansour, which first showed that a Raspberry Pi could be
+  a meeting-room appliance, and from which this project grew;
+- everyone who has opened an issue, sent a fix or tried Croom on hardware we do not have;
+- [Lucide](https://lucide.dev) for the icons (ISC license), [Lexend](https://www.lexend.com) for the typeface (SIL
+  Open Font License), and the photographers credited in
+  [CREDITS.md](src/croom/control/static/backgrounds/CREDITS.md) for the door sign's backgrounds;
+- [Cachety](https://github.com/cachety/cachety), whose website this project's website is built from.
 
 ## License
 
