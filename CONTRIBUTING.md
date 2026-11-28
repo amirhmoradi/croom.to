@@ -42,7 +42,7 @@ Before you begin, ensure you have:
 - **Build tools on Linux**: `sudo apt-get install -y python3-dev gcc libc6-dev` (`pip install -e ".[dev]"` compiles `evdev`, which makes the room Pi's
   virtual mouse and has no wheel: it needs Python's headers, a compiler and the C library's headers, which `gcc` only recommends. It is not
   installed on macOS or Windows)
-- **Node.js 18+** (for dashboard development)
+- **Node.js 20.19 or newer** (for dashboard development)
 - **Git** for version control
 - A **GitHub account**
 
