@@ -10,6 +10,7 @@ import re
 from typing import Optional
 from urllib.parse import urlparse, parse_qs, quote
 
+from croom.links import link_is_on
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
 
 logger = logging.getLogger(__name__)
@@ -68,11 +69,8 @@ class ZoomProvider(MeetingProvider):
 
     @classmethod
     def can_handle_url(cls, url: str) -> bool:
-        """Check if URL is a Zoom meeting link."""
-        for pattern in cls.ZOOM_URL_PATTERNS:
-            if pattern.search(url):
-                return True
-        return "zoom.us" in url.lower() or "zoomgov.com" in url.lower()
+        """Check if URL is a Zoom meeting link: one whose host is Zoom's, whatever else its text holds."""
+        return link_is_on(url, "zoom.us", "zoomgov.com")
 
     @classmethod
     def extract_meeting_id(cls, url: str) -> Optional[str]:

@@ -10,6 +10,7 @@ import re
 from typing import Optional
 from urllib.parse import urlparse, parse_qs
 
+from croom.links import link_is_on
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
 
 logger = logging.getLogger(__name__)
@@ -64,7 +65,7 @@ class WebexProvider(MeetingProvider):
     def can_handle_url(cls, url: str) -> bool:
         """Check if URL is a Webex meeting link."""
         url_lower = url.lower()
-        if "webex.com" not in url_lower:
+        if not link_is_on(url, "webex.com"):
             return False
 
         for pattern in cls.WEBEX_URL_PATTERNS:
@@ -72,7 +73,7 @@ class WebexProvider(MeetingProvider):
                 return True
 
         # Generic webex.com check
-        return "webex.com" in url_lower and ("/meet/" in url_lower or "/join/" in url_lower or "j.php" in url_lower)
+        return "/meet/" in url_lower or "/join/" in url_lower or "j.php" in url_lower
 
     @classmethod
     def extract_meeting_id(cls, url: str) -> Optional[str]:

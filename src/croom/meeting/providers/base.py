@@ -11,6 +11,8 @@ from enum import Enum
 from typing import Optional, Dict, Any, List, Callable
 import re
 
+from croom.links import link_is_google_meet, link_is_on
+
 
 class MeetingState(Enum):
     """Meeting lifecycle states."""
@@ -437,15 +439,14 @@ def detect_platform(url: str) -> Optional[str]:
     Returns:
         Platform name or None
     """
-    url_lower = url.lower()
-
-    if "meet.google.com" in url_lower or "g.co/meet" in url_lower:
+    # By the host the link names, not by a name somewhere in its text (croom.links)
+    if link_is_google_meet(url):
         return "google_meet"
-    elif "teams.microsoft.com" in url_lower or "teams.live.com" in url_lower:
+    elif link_is_on(url, "teams.microsoft.com", "teams.live.com"):
         return "teams"
-    elif "zoom.us" in url_lower or "zoomgov.com" in url_lower:
+    elif link_is_on(url, "zoom.us", "zoomgov.com"):
         return "zoom"
-    elif "webex.com" in url_lower:
+    elif link_is_on(url, "webex.com"):
         return "webex"
 
     return None

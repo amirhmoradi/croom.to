@@ -13,6 +13,8 @@ import html
 import re
 from urllib.parse import parse_qs, urlparse
 
+from croom.links import link_is_google_meet, link_is_on
+
 
 class MeetingPlatform(Enum):
     """Supported video meeting platforms."""
@@ -132,15 +134,14 @@ def detect_meeting_platform(url: str) -> MeetingPlatform:
     if not url:
         return MeetingPlatform.UNKNOWN
 
-    url_lower = url.lower()
-
-    if "meet.google.com" in url_lower or "g.co/meet" in url_lower:
+    # By the host the link names, not by a name somewhere in its text (croom.links)
+    if link_is_google_meet(url):
         return MeetingPlatform.GOOGLE_MEET
-    elif "teams.microsoft.com" in url_lower or "teams.live.com" in url_lower:
+    elif link_is_on(url, "teams.microsoft.com", "teams.live.com"):
         return MeetingPlatform.MICROSOFT_TEAMS
-    elif "zoom.us" in url_lower or "zoomgov.com" in url_lower:
+    elif link_is_on(url, "zoom.us", "zoomgov.com"):
         return MeetingPlatform.ZOOM
-    elif "webex.com" in url_lower:
+    elif link_is_on(url, "webex.com"):
         return MeetingPlatform.WEBEX
 
     return MeetingPlatform.UNKNOWN
