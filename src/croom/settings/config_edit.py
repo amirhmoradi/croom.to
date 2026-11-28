@@ -12,7 +12,7 @@ import asyncio
 import copy
 import logging
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Tuple
 
 import yaml
 

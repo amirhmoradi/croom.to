@@ -8,7 +8,7 @@ import asyncio
 import logging
 import re
 from typing import Optional
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
 

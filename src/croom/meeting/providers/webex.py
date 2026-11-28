@@ -458,7 +458,7 @@ class WebexProvider(MeetingProvider):
 
             raise RuntimeError("Failed to connect to Webex meeting")
 
-        except Exception as e:
+        except Exception:
             # Check for specific error messages
             error_selectors = [
                 ':has-text("meeting has ended")',

@@ -15,7 +15,7 @@ when there is none).
 import math
 import re
 import zoneinfo
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 KINDS = ("text", "number", "switch", "choice", "list", "time", "secret", "credential", "signin")

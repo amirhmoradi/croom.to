@@ -956,7 +956,8 @@ def test_every_word_keeps_its_contrast_over_every_photograph(browser, key, width
     skip_if_day_ends_within(2)
     bookings = [event("e1", "Customer call with Lone Star Eye Care", 40), event("e2", "Design review", 70), event("e3", "Sales pipeline", 100)]
     bookings += [event_on(f"w{n}", f"Planning review {n}", 1, 8 + n, 0, url=None, platform=MeetingPlatform.UNKNOWN if n % 2 else MeetingPlatform.ZOOM) for n in range(8)]   # a busy tomorrow
-    with PageServer(calendar_events=bookings, room_name="Boardroom", room_location="2nd floor, by the kitchen", schedules=every_school()) as server:
+    with PageServer(calendar_events=bookings, room_name="Boardroom", room_location="2nd floor, by the kitchen", schedules=every_school(),
+                    room_company="Example Practice Management") as server:   # a sign that names its organization: the name is one of the words measured
         choose(server, sign_background=key, sign_scores=["texas"])        # with the scoreboard strip up along the bottom
         scoreboard_has(server, ["texas"])
         page = browser.new_page(viewport={"width": width, "height": height})

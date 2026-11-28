@@ -15,7 +15,6 @@ from croom.calendar.bookings import RoomBookings
 from croom.calendar.providers.base import (
     CalendarProvider,
     CalendarEvent,
-    MeetingPlatform,
 )
 from croom.calendar.providers.google import GoogleCalendarProvider
 from croom.calendar.providers.microsoft import MicrosoftCalendarProvider

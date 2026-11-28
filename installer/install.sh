@@ -156,7 +156,7 @@ install_dependencies() {
         qml6-module-qtquick-window || warn "Some Qt packages not available, Touch UI may not work"
 
     # Optional: AI acceleration support
-    if [[ -d /dev/hailo* ]] || lsusb | grep -q "1a6e:089a\|18d1:9302"; then
+    if compgen -G "/dev/hailo*" > /dev/null || lsusb | grep -q "1a6e:089a\|18d1:9302"; then
         log "AI accelerator detected, installing support libraries..."
         # Hailo support would be installed via separate repo
         # Coral support via google-coral packages
@@ -737,7 +737,7 @@ enable_services() {
     systemctl enable --now croom-admin.service
 
     # Only enable UI service if touch display is detected
-    if [[ -e /dev/input/touchscreen* ]] || [[ "$ENABLE_UI" == "yes" ]]; then
+    if compgen -G "/dev/input/touchscreen*" > /dev/null || [[ "$ENABLE_UI" == "yes" ]]; then
         systemctl enable croom-ui.service
         log "Touch UI service enabled"
     fi

@@ -12,7 +12,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -459,7 +459,6 @@ class QualityMetricsCollector:
     def _detect_issues(self, snapshot: QualitySnapshot) -> List[QualityIssue]:
         """Detect quality issues from snapshot."""
         issues = []
-        now = datetime.utcnow()
 
         # Audio issues
         if snapshot.audio:
