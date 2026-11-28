@@ -83,3 +83,6 @@ deploy/dashboard/.env
 # Core dumps a headless browser can leave behind
 /core
 /core.[0-9]*
+
+# Scratch checkouts a coding agent makes for itself
+/.claude/worktrees/
