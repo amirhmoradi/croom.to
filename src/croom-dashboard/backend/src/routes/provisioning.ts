@@ -13,9 +13,13 @@ import { Router, Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { Device } from '../models';
 import { authMiddleware, AuthRequest, requireRole } from '../middleware/auth';
+import { attemptLimiter, ENROLMENT_ATTEMPTS } from '../middleware/rateLimit';
 import { logger } from '../services/logger';
 
 export const provisioningRouter = Router();
+
+// Enrolment is open to anyone who holds a token, so refused tokens are counted.
+const enrollLimiter = attemptLimiter(ENROLMENT_ATTEMPTS);
 
 // Generate enrollment token (admin only)
 provisioningRouter.post(
@@ -62,7 +66,7 @@ provisioningRouter.post(
 );
 
 // Device enrollment (called by device during setup)
-provisioningRouter.post('/enroll', async (req: Request, res: Response) => {
+provisioningRouter.post('/enroll', enrollLimiter, async (req: Request, res: Response) => {
   try {
     const { token, deviceInfo } = req.body;
 

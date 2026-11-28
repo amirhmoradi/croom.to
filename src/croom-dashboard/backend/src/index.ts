@@ -4,26 +4,14 @@
  * Main entry point for the management dashboard API server.
  */
 
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
-import compression from 'compression';
 import { createServer } from 'http';
 import { config } from 'dotenv';
 
 import { logger } from './services/logger';
 import { initDatabase, User } from './models';
 import { ensureAdmin } from './bootstrap';
-import { serveWebApp, webAppDir } from './webapp';
-import { helmetOptions } from './security';
+import { createApp } from './app';
 import { WebSocketServer } from './websocket/server';
-import { deviceRouter } from './routes/devices';
-import { authRouter } from './routes/auth';
-import { metricsRouter } from './routes/metrics';
-import { provisioningRouter } from './routes/provisioning';
-import { errorHandler } from './middleware/errorHandler';
-import { authMiddleware } from './middleware/auth';
 
 // Load environment variables
 config();
@@ -39,51 +27,8 @@ async function main() {
   logger.info('Database initialized');
   await ensureAdmin(User, process.env);
 
-  // Create Express app
-  const app = express();
-
-  // Middleware
-  app.use(helmet(helmetOptions()));
-  app.use(cors({
-    origin: process.env.CORS_ORIGIN || '*',
-    credentials: true,
-  }));
-  app.use(compression());
-  app.use(morgan('combined', { stream: { write: (msg) => logger.http(msg.trim()) } }));
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
-
-  // Health check (unauthenticated)
-  app.get('/health', (req, res) => {
-    res.json({
-      status: 'healthy',
-      version: process.env.npm_package_version || '2.0.0-dev',
-      timestamp: new Date().toISOString(),
-    });
-  });
-
-  // API routes
-  app.use('/api/auth', authRouter);
-  app.use('/api/provisioning', provisioningRouter); // Token-based auth
-  app.use('/api/devices', authMiddleware, deviceRouter);
-  app.use('/api/metrics', authMiddleware, metricsRouter);
-
-  // The built web app, when the image or the environment provides one.
-  const webApp = webAppDir();
-  if (webApp) {
-    serveWebApp(app, webApp);
-    logger.info(`Serving the web app from ${webApp}`);
-  }
-
-  // Error handling
-  app.use(errorHandler);
-
-  // 404 handler
-  app.use((req, res) => {
-    res.status(404).json({ error: 'Not found' });
-  });
-
-  // Create HTTP server
+  // Create the Express app (app.ts) and its HTTP server
+  const app = createApp();
   const server = createServer(app);
 
   // Initialize WebSocket server for real-time device communication

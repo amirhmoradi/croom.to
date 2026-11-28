@@ -2,6 +2,7 @@ import express from 'express';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
+import { GENERAL_REQUESTS_PER_MINUTE } from '../middleware/rateLimit';
 import { serveWebApp, webAppDir } from '../webapp';
 import { request, withServer } from './http';
 
@@ -68,6 +69,32 @@ describe('serveWebApp', () => {
       const res = await request(base + '/devices/abc', { headers: json });
       expect(res.status).toBe(404);
       expect(res.json()).toEqual({ error: 'Not found' });
+    });
+  });
+
+  it('puts the pages, the files and the 404 behind the general rate limit, counting each request once', async () => {
+    await withServer(app(site()), async (base) => {
+      const page = await request(base + '/devices/abc', { headers: html });
+      expect(page.headers['ratelimit-policy']).toBe(`${GENERAL_REQUESTS_PER_MINUTE};w=60`);
+      expect(page.headers['ratelimit']).toContain(`remaining=${GENERAL_REQUESTS_PER_MINUTE - 1}`);
+      const file = await request(base + '/assets/app.js');
+      expect(file.headers['ratelimit']).toContain(`remaining=${GENERAL_REQUESTS_PER_MINUTE - 2}`);
+      const missing = await request(base + '/devices/abc', { headers: json });
+      expect(missing.headers['ratelimit']).toContain(`remaining=${GENERAL_REQUESTS_PER_MINUTE - 3}`);
+      // Routes set up before the web app are not its business.
+      expect((await request(base + '/health')).headers['ratelimit-policy']).toBeUndefined();
+      expect((await request(base + '/api/devices')).headers['ratelimit-policy']).toBeUndefined();
+    });
+  });
+
+  it('answers 429 once an address has used the minute up', async () => {
+    await withServer(app(site()), async (base) => {
+      for (let n = 1; n <= GENERAL_REQUESTS_PER_MINUTE; n++) {
+        expect((await request(base + '/', { headers: html })).status).toBe(200);
+      }
+      const refused = await request(base + '/', { headers: html });
+      expect(refused.status).toBe(429);
+      expect(refused.text).not.toContain('id="root"');
     });
   });
 });
