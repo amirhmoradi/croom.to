@@ -18,7 +18,8 @@ const OUT = "out";
 
 async function walk(dir) {
   const out = [];
-  for (const name of await readdir(dir)) {
+  // Sorted: the order a folder is listed in differs from one machine to the next, and the rules below must not.
+  for (const name of (await readdir(dir)).sort()) {
     const p = join(dir, name);
     if ((await stat(p)).isDirectory()) out.push(...(await walk(p)));
     else out.push(p);
