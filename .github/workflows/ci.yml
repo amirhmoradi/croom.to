@@ -154,30 +154,7 @@ jobs:
       # Each failure by name, on the run's page, without opening the log.
       - name: Name what failed
         if: failure()
-        run: |
-          python - <<'EOF'
-          import os
-          import xml.etree.ElementTree as ET
-
-          path = os.path.join(os.environ["RUNNER_TEMP"], "junit.xml")
-          if not os.path.exists(path):
-              raise SystemExit("The tests wrote no report: they stopped before running.")
-
-          def data(text):          # a workflow command's message
-              return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-
-          def prop(text):          # a workflow command's property
-              return data(text).replace(":", "%3A").replace(",", "%2C")
-
-          for case in ET.parse(path).getroot().iter("testcase"):
-              for kind in ("failure", "error"):
-                  node = case.find(kind)
-                  if node is None:
-                      continue
-                  name = f"{case.get('classname')}::{case.get('name')}"
-                  first = (node.get("message") or node.text or kind).strip().splitlines()[0][:400]
-                  print(f"::error title={prop(name)}::{data(first)}")
-          EOF
+        run: python .github/scripts/name_failures.py "$RUNNER_TEMP/junit.xml"
 
   python-floor:
     # The lowest Python the package says it supports, on the tests that need
@@ -225,8 +202,13 @@ jobs:
       - name: Tests without a browser
         run: >
           python -m pytest -q -p no:cacheprovider --tb=short -rfEX
+          --junitxml="$RUNNER_TEMP/junit.xml"
           tests/unit/core tests/unit/settings tests/unit/admin tests/unit/scores
           tests/unit/laptop tests/unit/kiosk_agent tests/unit/tv
+
+      - name: Name what failed
+        if: failure()
+        run: python .github/scripts/name_failures.py "$RUNNER_TEMP/junit.xml"
 
   dashboard:
     name: Dashboard
@@ -292,3 +274,7 @@ jobs:
       - name: Unit tests
         working-directory: android/door-sign
         run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Name what failed
+        if: failure()
+        run: python3 .github/scripts/name_failures.py "android/door-sign/app/build/test-results/*/TEST-*.xml"
