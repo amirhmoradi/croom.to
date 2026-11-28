@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router';
 import { useAuthStore } from './store/auth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
