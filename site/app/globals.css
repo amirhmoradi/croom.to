@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #eef1f6;
+  --color-sheet: #ffffff;
+  --color-ink: #001636;
+  --color-ink-2: #55617a;
+  --color-go: #0f7a52;
+  --color-go-dark: #0b6142;
+  --color-link: #1b52e5;
+  --color-line: #d5dbe6;
+
+  --font-sans: "Lexend Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", monospace;
+}
+
+/*
+ * Arabic and Persian: dedicated fonts, self-hosted (the CSP forbids any
+ * external font). Only the Arabic subset is declared: Latin stays in Lexend,
+ * and the browser downloads these files (30 and 45 KB) only on a page that
+ * shows Arabic or Persian.
+ * Cairo for Arabic, Vazirmatn for Persian (SIL OFL 1.1 license).
+ */
+/* cairo-arabic-wght-normal */
+@font-face {
+  font-family: 'Cairo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url(../node_modules/@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;
+}
+/* vazirmatn-arabic-wght-normal */
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;
+}
+
+@layer base {
+  :lang(ar) {
+    --font-sans: "Lexend Variable", "Cairo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  :lang(fa) {
+    --font-sans: "Lexend Variable", "Vazirmatn Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  /* Japanese and Chinese: Noto Sans JP / SC (public/fonts, linked by
+     LangProvider on those pages only), then the most common system fonts. */
+  :lang(ja) {
+    --font-sans: "Lexend Variable", "Noto Sans JP Variable", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Yu Gothic", Meiryo, system-ui, sans-serif;
+  }
+  :lang(zh) {
+    --font-sans: "Lexend Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", system-ui,
+      sans-serif;
+  }
+  /* A passage in another language (the language menu…) takes its own font. */
+  [lang]:not(html) {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Arabic and Persian titles: taller letters than Latin, and no tight
+   tracking (it loosens the joins). Outside @layer: wins over the titles'
+   leading-* and tracking-* utilities. */
+:lang(ar) :is(h1, h2, h3),
+:lang(fa) :is(h1, h2, h3) {
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+/* Japanese: titles break between groups of words, not in the middle of a
+   verb. Ignored by browsers that do not support it. */
+:lang(ja) :is(h1, h2, h3) {
+  word-break: auto-phrase;
+}
+
+/* The signature motif behind the hero's screens: the door sign's three status
+   colors as soft lights on the paper. Decoration only, never behind text. */
+.motif-status {
+  background-image:
+    radial-gradient(38% 60% at 14% 30%, rgb(31 169 113 / 0.2), transparent 70%),
+    radial-gradient(34% 55% at 52% 96%, rgb(232 160 19 / 0.16), transparent 70%),
+    radial-gradient(38% 60% at 90% 34%, rgb(229 72 77 / 0.15), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

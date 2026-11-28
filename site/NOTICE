@@ -1,0 +1,62 @@
+Croom website (the `site/` folder of the Croom repository)
+Copyright (C) 2026 the Croom authors
+https://croom.to · https://github.com/amirhmoradi/croom.to
+
+This website's code is a modified version of the website of "Cachety"
+  Copyright (C) the Cachety authors
+  https://cachety.com · https://github.com/cachety/cachety
+distributed under the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only, see LICENSE in this folder). This program is free software:
+you can redistribute it and/or modify it under the terms of that licence.
+
+Cachety is itself a modified work. Its NOTICE reads, and these credits are
+carried over as they stand:
+
+    Cachety
+    Copyright (C) 2026 Amir Moradi (https://amirmoradi.com)
+
+    This program is a modified version of "Filigrane Local"
+      Copyright (C) Hugo Sibony (KazeTachinuu)
+      https://github.com/KazeTachinuu/filigrane-local
+    which was itself inspired by "Filigraneur"
+      by CyberClarence
+      https://github.com/cyberclarence/filigraneur
+
+    Both Cachety and Filigrane Local are distributed under the GNU Affero General
+    Public License, version 3 (see LICENSE). This program is free software: you
+    can redistribute it and/or modify it under the terms of that licence.
+
+Modifications made for the Croom website (2026-11-28), relative to Cachety:
+  Only the site shell of Cachety was kept: the page layout, the navigation,
+  the footer, the landing page structure, the guide and comparison templates,
+  the language provider and language menu for eleven languages with
+  right-to-left layout, the per-page Content-Security-Policy generation, the
+  JSON-LD, sitemap and llms.txt generation, the share-image script and the
+  static tests. Everything specific to Cachety's product was removed: the
+  watermark, signature and Dossier tools and every file they need (pdf.js,
+  pdf-lib, HEIC decoding, the embed pages, the partner pages, the suggested
+  areas), the service worker and offline cache, and the share target. All
+  text was replaced with text about Croom, with English as the source
+  language and one folder per language. The design tokens were renamed in
+  English and given Croom's palette, the typeface became Lexend, and the logo
+  and icons became Croom's. New: a hardware page, a "why" page, a contact page
+  with a form, a table of what works today, device frames around product
+  screenshots, a command block in guides, small pages that keep the previous
+  site's addresses working, deployment to GitHub Pages, and code comments
+  translated from French to English.
+
+Scope of the licence. The AGPL-3.0-only licence applies to this `site/`
+folder only. The rest of the Croom repository (the room software, the Door
+Sign app, the dashboard, the installers and the documentation) is a separate
+work under the Apache License, Version 2.0: see LICENSE at the root of the
+repository. The website does not include or link that software, and that
+software does not include the website.
+
+Texts. The guides (lib/guides) and comparisons (lib/compare) and the other
+texts of the site (lib/locales, lib/roadmap) were written for Croom.
+
+Third-party components keep their own licences, notably React and Next.js
+(MIT), Tailwind CSS (MIT), the Lucide icons (ISC), and the fonts Lexend,
+Cairo, Vazirmatn, Noto Sans JP and Noto Sans SC (SIL Open Font License 1.1).
+The product screenshots in public/screens and the Croom logo come from the
+Croom repository.

@@ -1,0 +1,155 @@
+# The croom.to website (the site/ folder): tests, static export, browser
+# tests, and publication of the EXACT export that was tested.
+#
+# How it is published: GitHub Pages serves croom.to from the docs/ folder of
+# main. On a push to main, the tested export is copied into docs/ by
+# site/scripts/publish.ts and committed by this workflow. A commit made with
+# the workflow's own token starts no other workflow, so nothing loops.
+# site/README.md ("How it is deployed") has the details and the alternative.
+#
+# House rules: least privilege (only the publish job may write, and only to
+# the repository's contents), actions pinned by commit SHA, a time limit on
+# every job.
+
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/site.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/site.yml"
+  # Weekly: a vulnerability published in a dependency turns this red even
+  # when nobody has pushed. It does not publish.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to croom.to after the tests (main only)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests, export and browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: the sitemap dates each page by its last commit.
+          fetch-depth: 0
+
+      # Node pinned by site/.nvmrc: `next build` runs under Node.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: site/.nvmrc
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2" # pinned: the same toolchain everywhere
+
+      - name: Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Known vulnerabilities in the dependencies
+        run: bun audit
+
+      # Before the build: `bun test` must stay green on a bare tree (the
+      # checks on the export skip themselves without out/).
+      - name: Unit tests
+        run: bun test
+
+      # The whole folder, scripts and tests included, not only the pages
+      # `next build` checks.
+      - name: Types
+        run: bun run typecheck
+
+      - name: Static export
+        run: bun run build
+
+      - name: Metadata and security of the export (hashed CSP, no outside resource)
+        run: bun test ./e2e/site-meta.static.test.ts ./e2e/security.static.test.ts
+
+      - name: Chromium
+        run: bunx playwright-core install --with-deps chromium
+
+      - name: Browser tests
+        run: bun run test:e2e
+
+      # The export tested above, handed as it is to the publish job.
+      - name: Tested export (artifact)
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site/out/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    # A push to main, or a manual run on main with "Publish" ticked, after the
+    # tests. Neither the weekly run nor a pull request publishes.
+    name: Publish to croom.to
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # to commit the export into docs/; nothing else is written
+    environment:
+      name: production
+      url: https://croom.to
+    # One publication at a time; the newest waits for the one in progress.
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # the tip, so the commit below can be pushed
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
+      - name: Tested export
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site/out/
+
+      - name: Copy the export into docs/
+        run: bun site/scripts/publish.ts
+
+      - name: Commit and push, if anything changed
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git add --all docs
+          if git diff --cached --quiet; then
+            echo "docs/ already holds this export: nothing to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "chore(site): publish croom.to from ${SOURCE_SHA::7}"
+          git push origin HEAD:main

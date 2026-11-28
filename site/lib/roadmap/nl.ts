@@ -1,0 +1,57 @@
+import type { RoadmapCopy, RoadmapId, Text } from "./types";
+
+const ITEMS: Record<RoadmapId, Text> = {
+  "https": {
+    title: "HTTPS op de pagina's van de ruimte",
+    body: "Vandaag gebruiken de pagina's van de ruimte gewoon HTTP, dus ruimtes horen op een netwerk dat je vertrouwt. Met HTTPS op de apparaten zouden het tafelscherm en het deurbord ook op een gedeeld netwerk beschermd zijn.",
+  },
+  "zoom-outside-hosts": {
+    title: "Zoom-vergaderingen van andere accounts, gecontroleerd met een echte vergadering",
+    body: "De route is gebouwd: je eigen Meeting SDK-app, goedgekeurd in de beoordeling van Zoom. Ze is nog niet geverifieerd met een echte vergadering die door een extern account wordt gehost.",
+  },
+  "tv-real-sets": {
+    title: "Tv-bediening bevestigd op echte toestellen van LG en Samsung",
+    body: "De bediening van de tv is tot nu toe getest met nagebootste tv's. De volgende stap is om ze te bevestigen op echte toestellen met LG webOS en Samsung Tizen.",
+  },
+  "sd-card-image": {
+    title: "Een kant-en-klare image voor de SD-kaart",
+    body: "Een image om op een geheugenkaart te zetten, zodat een ruimte start zonder dat je het installatieprogramma met de hand uitvoert.",
+  },
+  "teams-webex": {
+    title: "Microsoft Teams en Webex",
+    body: "Deelnemen aan vergaderingen in Teams en Webex vanuit de ruimte zelf. Vandaag vangt Laptop mode die gesprekken op.",
+  },
+  "microsoft-365-calendar": {
+    title: "Microsoft 365-agenda",
+    body: "Een ruimte uitlezen en reserveren via een Microsoft 365-agenda, zoals een ruimte dat vandaag met Google Agenda doet.",
+  },
+  "screens-in-more-languages": {
+    title: "De schermen van de ruimte in meer talen",
+    body: "Het tafelscherm, het deurbord en de tv-pagina in andere talen dan het Engels.",
+  },
+  "door-sign-photos": {
+    title: "Je eigen foto's op het deurbord",
+    body: "Zelf de afbeeldingen achter het deurbord kiezen.",
+  },
+  "packaged-installer": {
+    title: "Een installatiepakket",
+    body: "Croom installeren als pakket, in plaats van de repository te kopiëren en een script uit te voeren.",
+  },
+};
+
+const COPY: RoadmapCopy = {
+  nav: "Roadmap",
+  title: "Wat er aankomt",
+  lead: "Waar we hierna aan werken, de ideeën die we overwegen, en wat een ruimte nu al kan. Eerlijk is eerlijk: er zijn geen datums. Croom wordt gebouwd door de mensen die het gebruiken.",
+  next: "Hierna",
+  idea: "Ideeën die we overwegen",
+  shipped: "Wat een ruimte vandaag kan",
+  suggest: "Stel een idee voor",
+  suggestBody: "Mis je iets? Open een issue op GitHub. Ideeën zijn welkom in elke taal.",
+  meta: {
+    title: "Roadmap: wat er aankomt voor Croom",
+    description: "Wat er hierna komt voor Croom, de opensource-vergaderruimte op een Raspberry Pi: HTTPS op de pagina's van de ruimte, meer vergaderdiensten en wat al werkt.",
+  },
+};
+
+export default { items: ITEMS, copy: COPY };

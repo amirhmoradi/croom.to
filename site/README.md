@@ -1,0 +1,102 @@
+# The croom.to website
+
+This folder is the website at [croom.to](https://croom.to): what Croom is, how to set up a room, what hardware it
+needs, and how it compares with other room systems. It is a static site in eleven languages. It sets no cookies,
+has no analytics, and loads nothing from other sites.
+
+It is built on the site shell of [Cachety](https://cachety.com): Next.js 16 (App Router, static export), React 19,
+TypeScript, Tailwind CSS 4, and Bun.
+
+## Commands
+
+You need [Bun](https://bun.sh) 1.4 and Node.js 24.
+
+```sh
+cd site
+bun install
+bun run dev        # the site on http://localhost:3000, rebuilt as you edit
+bun test           # unit tests, and the checks on the export if out/ exists
+bun run build      # the static site, in out/
+bun run preview    # out/ on http://127.0.0.1:4180, served as a static host does
+bun run test:e2e   # the browser tests (needs a Chromium, see below)
+```
+
+`bun run build` runs three scripts after Next: `scripts/seo.ts` (structured data, `sitemap.xml`, `llms.txt`),
+`scripts/redirects.ts` (the previous site's addresses) and `scripts/gen-headers.mjs` (the language of each page, the
+security policy, and a copy of each page as `<name>/index.html`).
+
+The browser tests and the picture scripts use `playwright-core`. Point them at a Chromium with `CHROMIUM_EXE`, or
+install one with `bunx playwright-core install chromium`.
+
+```sh
+CHROMIUM_EXE=/path/to/chrome bun run test:e2e
+CHROMIUM_EXE=/path/to/chrome bun run og           # the share images, public/og/<lang>.png
+CHROMIUM_EXE=/path/to/chrome bun run images       # the screenshots and the icons, from the repository's own files
+CHROMIUM_EXE=/path/to/chrome bun run screenshot /tmp/shots   # full-page pictures of the built site
+```
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `app/` | The pages. `app/page.tsx` is the English home page at `/`; everything else is under `app/[lang]/`. |
+| `components/` | The navigation, the footer, the home page, the device frames, the contact form. |
+| `lib/locales/<lang>/` | Every word of the site: `site.ts` (the pages) and `meta.ts` (titles and descriptions). |
+| `lib/roadmap/<lang>.ts` | The roadmap page's text. |
+| `lib/guides/`, `lib/compare/` | The guides and the comparisons, one file per language. |
+| `scripts/` | What runs after the build, and the tools that draw pictures. |
+| `public/` | Files copied as they are: icons, share images, screenshots, `CNAME`, `_headers`. |
+
+## Translating
+
+English is the source. Each of the other ten languages has three files to translate:
+`lib/locales/<lang>/site.ts`, `lib/locales/<lang>/meta.ts` and `lib/roadmap/<lang>.ts`. A file that is still a copy of
+the English text says so on its first line (`// TODO(translate): <lang>`); remove that line when the file is
+translated. Keep the keys, the order and the number of items as they are: `bun test` compares every language with
+English.
+
+Guides and comparisons are separate. A language shows the English ones until `lib/guides/<lang>.ts` and
+`lib/compare/<lang>.ts` exist and are named in `lib/guides/index.ts` and `lib/compare/index.ts`.
+
+After the home page's title or pills are translated, run `bun run og` again so that the share images match.
+
+## How it is deployed
+
+GitHub Pages serves croom.to from the `docs/` folder of the `main` branch. That folder also holds the project's own
+documentation, so the site is published into it file by file:
+
+1. `bun run build` writes the static site to `site/out/`.
+2. `bun run publish:docs` (`scripts/publish.ts`) copies it into `docs/`. It keeps the list of the files it put there
+   in `docs/.site-files`, removes exactly those before copying the new export, and refuses to overwrite a file that
+   is not its own. `docs/guides/`, `docs/reference.md`, `docs/superpowers/` and the rest are never touched.
+3. The files in `docs/` are committed. Pages serves them as they are (`docs/.nojekyll` switches Jekyll off).
+
+The workflow `.github/workflows/site.yml` does all of this on every push to `main` that touches `site/`: it installs,
+audits the dependencies, runs the tests, builds, runs the browser tests, and then commits the tested export into
+`docs/` as `github-actions[bot]`. So a change to the site needs only its source committed; the published copy
+follows by itself a few minutes later. To publish by hand, run steps 1 and 2 and commit `docs/`.
+
+The build is reproducible: the id Next gives a build is the hash of this folder's committed content
+(`next.config.mjs`), so building the same commit twice gives the same files, and a publication that changes nothing
+commits nothing. Build from a clean checkout: the id only follows what is committed.
+
+The previous site's addresses keep working: the export answers `/features/`, `/why-croom/`, `/pricing/`,
+`/hardware/`, `/contact/`, `/docs/` and `/viewer.html` with a small page that sends the visitor to the new place.
+
+GitHub Pages cannot send HTTP headers of our choosing. The security policy is therefore written into every page as
+a `<meta>` tag, with the hash of each inline script. The export also carries a `_headers` file with the same policy
+and the usual security headers, for a host that reads it, such as Cloudflare Pages.
+
+### The tidier way, when someone has a minute
+
+Committing the export keeps deployment working with the repository's settings as they are, at the price of built
+files in the history. The alternative needs one change only the repository's owner can make: Settings, then Pages,
+then under "Build and deployment" set **Source** to **GitHub Actions**. After that, the `publish` job in `site.yml`
+can upload `site/out` with `actions/upload-pages-artifact` and `actions/deploy-pages` instead of committing it, and
+the published copy can be deleted from `docs/` (every file listed in `docs/.site-files`, and that list).
+
+## License
+
+The code in this folder is under the GNU Affero General Public License, version 3 only, because it is a modified
+version of Cachety's website: see [LICENSE](LICENSE) and [NOTICE](NOTICE). That license covers `site/` only. Croom
+itself, in the rest of the repository, is under the Apache License 2.0.

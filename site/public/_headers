@@ -1,0 +1,25 @@
+# The technical proof behind "this website loads nothing from other sites":
+# connect-src allows the site itself and the contact form's relay
+# (https://contact.croom.to), and nothing else.
+# 'unsafe-inline' (script-src) is a placeholder: scripts/gen-headers.mjs
+# replaces it at build time with the sha256 hashes of the inline scripts the
+# export really emits, and copies the same policy into a <meta> tag in every
+# HTML page.
+# GitHub Pages, which serves croom.to, ignores this file: there, the <meta>
+# copy is what protects the pages. The file is read by Cloudflare Pages and
+# by hosts that understand the same format.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://contact.croom.to; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), payment=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Strict-Transport-Security: max-age=31536000
+
+# A copy of the site on another host name stays out of search engines: the
+# original is https://croom.to (canonical tags and sitemap.xml already point there).
+https://www.croom.to/*
+  X-Robots-Tag: noindex

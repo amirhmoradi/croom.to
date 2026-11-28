@@ -1,0 +1,393 @@
+import type { SiteCopy } from "@/lib/site-copy";
+
+// Spanish (neutral, informal "tú"). The same promises as in English, not one more.
+// Names of buttons on the room's own screens stay in English: the screens are English only.
+
+export const SITE_ES: SiteCopy = {
+  ui: {
+    langMenu: "Elegir idioma",
+    share: "Compartir",
+    shareCopied: "Enlace copiado",
+    shareLang: (name: string) => `Copiar el enlace a este sitio en ${name}`,
+    breadcrumb: "Ruta de navegación",
+    /** On the small pages that send an address of the previous site to its new place. */
+    moved: "Esta página se ha movido.",
+  },
+  nav: {
+    guides: "Guías",
+    compare: "Comparativas",
+    hardware: "Hardware",
+    why: "Por qué Croom",
+    privacy: "Privacidad",
+    contact: "Contacto",
+    menu: "Menú",
+    close: "Cerrar el menú",
+    github: "GitHub",
+    githubLabel: "Croom en GitHub",
+    /** The name in a few words, under the logo in the navigation bar. */
+    nameShort: "una sala de reuniones que es tuya",
+  },
+  hero: {
+    title: "La sala de reuniones que funciona con una Raspberry Pi",
+    lead: "Entra, pulsa Join now (unirse ahora) y la llamada aparece en el televisor. Croom convierte una Raspberry Pi en un sistema de sala de reuniones para Zoom y Google Meet, con una pantalla táctil en la mesa y un letrero junto a la puerta. Es gratis, de código abierto, y funciona en tu propia red.",
+    pills: ["Gratis y de código abierto", "Sin cuenta", "Funciona en tu red", "Zoom y Google Meet"],
+    ctaSetup: "Configurar una sala",
+    ctaCode: "Ver el código en GitHub",
+    tableAlt: "La pantalla de la mesa de la sala Room 1. Una reunión empieza en 6 minutos, con un botón Join now y las reservas de hoy al lado.",
+    signAlt: "El letrero de la puerta de la sala Room 1, con una etiqueta roja In use (en uso) y las reservas de hoy.",
+    chipsLabel: "Los tres estados que muestra un letrero de puerta",
+    chips: { free: "Libre", soon: "Empieza pronto", busy: "En uso" },
+  },
+  landing: {
+    trustTitle: "No hay nada entre tu sala y sus reuniones",
+    trust: [
+      { title: "Sin servidores de Croom", body: "No existe una nube de Croom. La sala habla con Zoom, con Google y con tu propio panel de control." },
+      { title: "Sin cuenta ni licencia de pago", body: "No hay que registrarse en nada, ni pagar nada por sala, por mes o por usuario." },
+      { title: "Cada línea es pública", body: "El software de la sala, la aplicación del letrero de la puerta y el panel de control están en un solo repositorio, bajo la licencia Apache 2.0." },
+      { title: "Las claves se quedan en la sala", body: "La clave del calendario, las claves de Zoom y la clave de emparejamiento del televisor se guardan en el dispositivo, y solo puede leerlas el usuario propio de la sala." },
+    ],
+    checkTitle: "Compruébalo tú mismo: mira con quién habla la sala",
+    checkBody: "Pon una sala en una red que puedas observar. Verás que se conecta a Zoom, a Google, a tu panel de control y a GitHub cuando busca una actualización. A nosotros no nos llega nada, porque no hay adónde enviarlo.",
+    howTitle: "Cómo funciona",
+    how: [
+      { title: "Reserva la sala", body: "Invita a la sala a una reunión en Google Calendar, como a cualquier otro invitado. O acércate y resérvala en el letrero de la puerta." },
+      { title: "Pulsa Join now", body: "La pantalla de la mesa muestra las reservas de hoy. Con una sola pulsación, desde diez minutos antes de la reunión, la llamada se abre en el televisor." },
+      { title: "Dirige la reunión desde la mesa", body: "Silencia el micrófono, apaga la cámara, levanta la mano, mira quién está, mueve la cámara, sube el volumen del televisor. Pulsa Leave (salir) y la sala vuelve a quedar libre." },
+    ],
+    partsTitle: "De qué se compone una sala",
+    parts: {
+      device: {
+        title: "El dispositivo de la sala",
+        body: "Una Raspberry Pi detrás del televisor. Muestra un protector de pantalla entre reuniones y la reunión cuando alguien se une, y se ocupa del televisor, de la cámara y del sonido.",
+        alt: "El televisor entre reuniones: el nombre de la sala, la hora y la próxima reunión, que empieza en 6 minutos.",
+      },
+      table: {
+        title: "La pantalla de la mesa",
+        body: "Una pantalla táctil, una tableta o cualquier navegador. Las reservas de hoy, Join now y los controles de la reunión. Todos los ajustes están aquí también, protegidos por un PIN.",
+        alt: "La pantalla de la mesa durante una reunión de Zoom: Mute, Turn camera off, Raise hand, Reactions, los controles de la cámara, el volumen del altavoz y un botón rojo Leave.",
+      },
+      sign: {
+        title: "El letrero de la puerta",
+        body: "Verde cuando la sala está libre, ámbar diez minutos antes de una reserva, rojo mientras está en uso. Reserva la sala ahí mismo.",
+        alt: "El letrero de la puerta mientras la sala está en uso: una franja roja en el lateral, una etiqueta roja In use y las reservas de hoy.",
+      },
+      dashboard: {
+        title: "El panel de control",
+        body: "Todas las salas de un vistazo, en un pequeño ordenador propio. Qué salas están conectadas, cuáles están en una reunión, y los tokens con los que se añade una sala nueva.",
+      },
+    },
+    featuresTitle: "Qué hace",
+    features: [
+      { title: "Zoom, por la vía que Zoom admite", body: "Croom se une mediante el Meeting SDK del propio Zoom, no con un navegador disfrazado. Micrófono, cámara, reacciones, subtítulos, vista de galería, participantes, chat y controles del anfitrión, todo desde la mesa." },
+      { title: "Google Meet, con su propia identidad", body: "Cada sala se une como su propio usuario de Google Workspace, así que Meet la deja entrar. Subtítulos, diseño, levantar la mano, participantes y acciones del anfitrión desde la mesa." },
+      { title: "Resérvala en la puerta", body: "Use now (usar ahora), Book (reservar), Cancel (cancelar) y End now (terminar ahora) en las propias pantallas de la sala, anotados en el calendario de Google de la sala. La sala conserva su agenda del día aunque no pueda conectarse a Google." },
+      { title: "El televisor forma parte de la sala", body: "Croom encuentra los televisores LG y Samsung de la red, enciende el televisor antes de una reunión y pone en la mesa un mando a distancia completo y un panel táctil." },
+      { title: "Una cámara en la que caben todos", body: "Giro, inclinación y zoom desde la mesa, tres posiciones guardadas, imagen en directo y Frame people (encuadrar a las personas). Para cámaras orientables, como la Logitech MeetUp." },
+      { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN. Nadie necesita SSH para cuidar de una sala." },
+      { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa. Si no vuelve a arrancar en buen estado, regresa por sí sola a la versión anterior. Un cambio de wifi hace lo mismo." },
+      { title: "Un portátil es bienvenido", body: "Para una llamada de Teams o Webex, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa, y mientras tanto mantiene la sala reservada en el calendario." },
+    ],
+    worksTitle: "Qué funciona hoy y qué no",
+    works: {
+      colWhat: "Qué",
+      colStatus: "Hoy",
+      colNote: "Conviene saber",
+      status: { works: "Funciona", condition: "Funciona, con una condición", notYet: "Todavía no" },
+      /** Eight rows, in the order of WORKS_STATUS (lib/works.ts). A row with nothing to add has no note. */
+      rows: [
+        { name: "Reuniones de Zoom en tu propia cuenta" },
+        { name: "Reuniones de Zoom organizadas por otra cuenta", note: "Tu aplicación Meeting SDK debe superar la revisión de Zoom. Aún no se ha verificado en una reunión real organizada por una cuenta externa." },
+        { name: "Google Meet", note: "Requiere Google Workspace, con un usuario por sala." },
+        { name: "Reservas con Google Calendar", note: "Requiere Google Workspace." },
+        { name: "Control de televisores LG y Samsung", note: "Por ahora, probado con televisores simulados." },
+        { name: "Microsoft Teams y Webex", note: "Usa Laptop mode." },
+        { name: "Calendario de Microsoft 365" },
+        { name: "HTTPS en las páginas de la sala", note: "Mantén las salas en una red de confianza." },
+      ],
+      closing: "Siendo sinceros, Croom es joven. Esta tabla se actualiza cuando algo cambia, en un sentido o en otro.",
+    },
+    faqTitle: "Preguntas frecuentes",
+    faq: [
+      { q: "¿De verdad Croom es gratis?", a: "Sí. El software es gratuito y de código abierto, bajo la licencia Apache 2.0. Pagas el hardware: una Raspberry Pi, una cámara y las pantallas que elijas. No hay cuenta, ni suscripción, ni versión de pago." },
+      { q: "¿A qué reuniones puede unirse una sala?", a: "Hoy, a las de Zoom y Google Meet. Microsoft Teams y Webex todavía no son compatibles; para esas llamadas, Laptop mode (modo portátil) cede la cámara y el televisor de la sala a un portátil en la mesa." },
+      { q: "¿Necesito Google Workspace?", a: "Para el calendario y para Google Meet, sí: la sala tiene su propio calendario y su propio usuario de Workspace. Una sala sin calendario se une igualmente a cualquier reunión de Zoom con un ID escrito a mano o un enlace pegado." },
+      { q: "¿La sala escucha o graba?", a: "No. La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio." },
+      { q: "¿Es seguro ponerlo en la red de mi oficina?", a: "Las páginas de la sala están abiertas a cualquiera que esté en la misma red, para que la pantalla de la mesa y el letrero de la puerta no necesiten iniciar sesión. Los ajustes están protegidos por un PIN. Por ahora, las páginas usan HTTP sin cifrar. Pon las salas en una red de confianza, como harías con una impresora." },
+      { q: "¿Puedo usar el televisor y la cámara que ya tengo?", a: "Sí. Cualquier pantalla HDMI muestra la reunión y cualquier cámara USB con micrófono sirve para unirse. El control del televisor requiere un televisor inteligente LG o Samsung, y el encuadre de la cámara requiere una cámara orientable." },
+      { q: "¿Qué pasa si algo falla?", a: "Una sala que no consigue arrancar después de un cambio recupera por sí sola los últimos ajustes que funcionaban, y una actualización que no vuelve en buen estado se deshace. Cada dispositivo tiene una tabla de resolución de problemas en su manual." },
+      { q: "¿Quién hace Croom?", a: "Croom es un proyecto de código abierto iniciado en Francia por Amir Moradi, construido sobre PiMeet, de Peter Mansour. La mayor parte de lo que hace hoy una sala la ha desarrollado Ben, que usa Croom en salas de reuniones reales." },
+    ],
+    guidesTitle: "Guías",
+    guidesLead: "Cada parte de una sala tiene su propia guía, escrita para quien lo hace por primera vez.",
+    guidesAll: "Todas las guías",
+    originTitle: "Iniciado en Francia, desarrollado a la vista de todos",
+    originBody: "Croom nació para dejar de alquilar las salas de reuniones a las empresas que venden las reuniones. Lo hacen las personas que lo usan, y todo está en un único repositorio público.",
+    originBy: "Iniciado por",
+    supportTitle: "Ayuda a mejorarlo",
+    supportBody: "¿Has probado Croom con un televisor, una cámara o un panel que nosotros no hemos probado? Cuéntanos qué pasó. Los informes de errores, las notas sobre hardware y las pull requests hacen que la siguiente sala sea más fácil de configurar.",
+    supportIssue: "Abrir una incidencia",
+    supportContributing: "Leer la guía de contribución",
+    cta: "Configurar una sala",
+    backHome: "Volver a la página de inicio",
+  },
+  hardware: {
+    title: "Hardware para una sala Croom",
+    lead: "Croom es software. La sala se compone de piezas que compras tú, y la mayoría se pueden sustituir por algo que ya tengas.",
+    tableTitle: "La sala de referencia",
+    tableLead: "Esta es la sala con la que Croom se desarrolla y se prueba. La última columna indica qué más funciona en cada lugar.",
+    colPart: "Pieza",
+    colReference: "La sala de referencia usa",
+    colOther: "Qué más funciona",
+    /** Seven rows: room device, camera and sound, TV, table screen, door sign, dashboard, Laptop mode. */
+    rows: [
+      {
+        part: "Dispositivo de la sala",
+        reference: "Una Raspberry Pi 5, o una Raspberry Pi 4 con 4 GB de memoria, con Raspberry Pi OS de 64 bits con escritorio (Bookworm o Trixie).",
+        other: "Un PC de 64 bits con Ubuntu 22.04 o 24.04. El instalador también lo acepta.",
+      },
+      {
+        part: "Cámara, micrófono y altavoz",
+        reference: "Una Logitech MeetUp. Los controles de cámara de Croom se desarrollaron con ella.",
+        other: "Cualquier cámara USB y cualquier altavoz con micrófono sirven para unirse a reuniones. El giro, la inclinación, el zoom y Frame people requieren una cámara orientable.",
+      },
+      {
+        part: "Televisor",
+        reference: "Un televisor inteligente LG webOS o Samsung Tizen, para que desde la mesa se pueda encender, cambiar de entrada y ajustar el volumen.",
+        other: "Cualquier pantalla HDMI muestra la reunión. Simplemente no se puede controlar desde la mesa.",
+      },
+      {
+        part: "Pantalla de la mesa",
+        reference: "Una segunda Raspberry Pi con una pantalla táctil de 10,1 pulgadas.",
+        other: "Cualquier tableta o portátil con navegador.",
+      },
+      {
+        part: "Letrero de la puerta",
+        reference: "Un panel de pared SMT1019 con PoE y Android 14, con la aplicación Door Sign. Su barra de LED se ilumina con el color del estado.",
+        other: "Cualquier pantalla pequeña con navegador. La barra de LED solo la tiene el panel de pared.",
+      },
+      {
+        part: "Panel de control",
+        reference: "Una Raspberry Pi 4 o 5 con 4 GB de memoria o más, dedicada solo a eso.",
+        other: "Cualquier ordenador de 64 bits que ejecute Docker. Una sola sala no necesita panel de control.",
+      },
+      {
+        part: "Laptop mode",
+        reference: "Un conmutador USB ATEN US234 y un relé cableado al dispositivo de la sala.",
+        other: "Prescinde de él si todas las llamadas de la sala son por Zoom o Google Meet.",
+      },
+    ],
+    costTitle: "Cuánto cuesta",
+    costParas: [
+      "El software no cuesta nada. No hay licencia por sala, por mes ni por usuario, y no hay versión de pago.",
+      "Pagas el hardware, una sola vez. Para una primera sala, eso significa una Raspberry Pi con su fuente de alimentación y su tarjeta de memoria, una cámara con micrófono, y un altavoz si la cámara no lo tiene. Lo más probable es que ya tengas el televisor.",
+      "Una pantalla de mesa, un letrero de puerta y un panel de control añaden un dispositivo cada uno. Ninguno es necesario para empezar: una tableta o un portátil en la misma red pueden hacer de pantalla de la mesa.",
+      "Siendo sinceros, aquí no damos precios. Cambian de un mes a otro y de un país a otro. Suma las piezas que te falten allí donde sueles comprarlas.",
+    ],
+    minTitle: "Lo mínimo",
+    minLead: "La sala más pequeña capaz de unirse a una reunión tiene cuatro cosas.",
+    minItems: [
+      "Una Raspberry Pi 4 con 4 GB de memoria.",
+      "Cualquier cámara USB con micrófono.",
+      "Cualquier pantalla HDMI.",
+      "Un navegador para la mesa: una tableta o un portátil en la misma red.",
+    ],
+    minNote: "Con esto, una sala se une a reuniones de Zoom y Google Meet. El control del televisor, el encuadre de la cámara y el letrero de la puerta llegan con las piezas de la tabla anterior.",
+  },
+  why: {
+    title: "Por qué existe Croom",
+    lead: "Una sala de reuniones debería servir para cualquier reunión, con un hardware que sea tuyo.",
+    sections: [
+      {
+        title: "Una sala no debería pertenecer a una sola plataforma",
+        paras: [
+          "La mayoría de los sistemas de sala los venden las mismas empresas que venden las reuniones. Cuestan miles por sala, y después una licencia cada mes. Y atan la sala a una sola plataforma: cuando un invitado envía un enlace de otro servicio, la sala no puede abrirlo.",
+          "Creemos que eso es entenderlo al revés. La sala es tuya. Debería unirse a la reunión a la que te han invitado.",
+        ],
+      },
+      {
+        title: "Con una Raspberry Pi basta",
+        paras: [
+          "Unirse a una videollamada no es un trabajo pesado. Una Raspberry Pi detrás del televisor lo hace. Añade una cámara con micrófono y un navegador en la mesa, y ya tienes una sala. Tú eliges cada pieza, y puedes cambiar cualquiera de ellas.",
+          "Hoy Croom se une a Zoom y a Google Meet. Para una llamada en otro servicio, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa.",
+        ],
+      },
+      {
+        title: "Abierto, para que puedas leerlo y arreglarlo",
+        paras: [
+          "Una sala de reuniones tiene dentro una cámara y un micrófono. Deberías poder leer qué hace el software que hay detrás. Cada línea de Croom es pública, bajo la licencia Apache 2.0. No hay nube de Croom ni cuenta. La sala habla con Zoom, con Google y con tu propio panel de control, y puedes ver cómo lo hace.",
+          "Si algo no encaja con tu sala, puedes cambiarlo, o pedírselo a alguien que sepa. Nadie tiene que esperar a un proveedor.",
+        ],
+      },
+      {
+        title: "Siendo sinceros, es joven",
+        paras: [
+          "Croom todavía no se une a Microsoft Teams ni a Webex. Las páginas de la sala usan HTTP sin cifrar, así que las salas deben estar en una red de confianza. El control del televisor se ha probado con televisores simulados, todavía no con aparatos reales. La página de inicio mantiene una tabla de lo que funciona y lo que no, y se actualiza en los dos sentidos.",
+        ],
+      },
+      {
+        title: "De dónde viene",
+        paras: [
+          "Croom surgió de PiMeet, de Peter Mansour, que fue el primero en demostrar que una Raspberry Pi podía hacer funcionar una sala de reuniones. Amir Moradi inició Croom en Francia, para dejar de alquilar las salas de reuniones a las empresas que venden las reuniones.",
+          "La mayor parte de lo que hace hoy una sala la desarrolló Ben mientras usaba Croom en salas de reuniones reales: la pantalla de la mesa, el letrero de la puerta, el control del televisor, las reservas y unos ajustes que se actualizan y se deshacen solos. Lo hacen las personas que lo usan. Configura una sala y serás una de ellas.",
+        ],
+      },
+    ],
+  },
+  privacy: {
+    title: "Privacidad y seguridad",
+    updated: "Actualizado el 28 de noviembre de 2026",
+    lead: "Este sitio web no guarda nada sobre ti. Una sala Croom no tiene ninguna nube detrás. Aquí explicamos qué hace cada uno, y qué conviene saber antes de poner una sala en tu red.",
+    /** The first section is shown in a highlighted box. */
+    sections: [
+      {
+        title: "Este sitio web",
+        items: [
+          "No instala cookies.",
+          "No tiene analíticas, ni publicidad, ni rastreo.",
+          "No carga nada de otros sitios. Las fuentes, las imágenes y los scripts vienen todos de croom.to.",
+          "Guarda una sola cosa en tu navegador: el idioma que elegiste. No se almacena nada más.",
+        ],
+      },
+      {
+        title: "El formulario de contacto",
+        paras: [
+          "El formulario de contacto envía lo que escribes, y la hora a la que lo enviaste, a las personas que mantienen el proyecto. No se añade nada más: ni cookie, ni identificador, ni datos sobre tu navegador.",
+          "Pasa por un pequeño servicio de reenvío en contact.croom.to. Es la única dirección fuera de croom.to a la que este sitio web puede conectarse, y solo cuando pulsas Enviar mensaje.",
+        ],
+      },
+      {
+        title: "Con quién habla una sala",
+        paras: [
+          "No hay servidores de Croom, ni cuenta, ni telemetría. Una sala nunca nos informa de nada. Habla con:",
+        ],
+        items: [
+          "Zoom, para unirse a las reuniones de Zoom.",
+          "Google, para el calendario de la sala y para Google Meet.",
+          "Tu propio panel de control, si tienes uno.",
+          "GitHub, para buscar una versión más reciente de Croom.",
+          "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
+        ],
+      },
+      {
+        title: "Cámara y micrófono",
+        paras: [
+          "La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio.",
+          "En el panel de pared SMT1019, la aplicación Door Sign puede hacer de cámara para UniFi Protect. Viene desactivado, y sigue así hasta que tú lo actives.",
+        ],
+      },
+      {
+        title: "En tu red",
+        paras: [
+          "Las páginas de la sala están abiertas a cualquiera que esté en la misma red. Es así a propósito: la pantalla de la mesa y el letrero de la puerta no necesitan iniciar sesión.",
+          "También significa que cualquiera que pueda llegar al dispositivo de la sala por el puerto 8080 puede controlar una reunión y leer su título, su enlace y quién participa. Solo Settings (los ajustes) está protegido por un PIN, de 4 a 8 dígitos.",
+          "Por ahora, los dispositivos se comunican por HTTP sin cifrar. El HTTPS en los dispositivos todavía no está hecho. Pon las salas en una red de confianza, como harías con una impresora.",
+        ],
+      },
+      {
+        title: "Claves",
+        paras: [
+          "La clave del calendario, las claves de Zoom y la clave de emparejamiento del televisor se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+        ],
+      },
+      {
+        title: "Cómo comprobarlo tú mismo",
+        items: [
+          "El código fuente es público: el software de la sala, la aplicación del letrero de la puerta, el panel de control y este sitio web.",
+          "Pon una sala en una red que puedas observar y mira a qué se conecta.",
+          "La política de seguridad de este sitio web prohíbe a tu navegador conectarse a cualquier lugar que no sea croom.to y el servicio de reenvío del formulario de contacto.",
+        ],
+      },
+    ],
+    source: "Código fuente",
+  },
+  contact: {
+    title: "Contacto",
+    lead: "¿Una pregunta, una nota sobre hardware o una idea? Escribe a las personas que mantienen Croom.",
+    required: "obligatorio",
+    name: "Nombre",
+    namePlaceholder: "Tu nombre",
+    email: "Correo electrónico",
+    emailPlaceholder: "you@example.com",
+    type: "¿De qué se trata?",
+    typePlaceholder: "Elige una opción",
+    /** The six values the relay accepts, in the order of the list. */
+    types: {
+      general: "Pregunta general",
+      technical: "Soporte técnico",
+      enterprise: "Consulta de empresa",
+      partnership: "Colaboración",
+      contribution: "Contribuir al proyecto",
+      other: "Otro",
+    },
+    organization: "Organización",
+    organizationPlaceholder: "El nombre de tu organización",
+    subject: "Asunto",
+    subjectPlaceholder: "Unas pocas palabras",
+    message: "Mensaje",
+    messagePlaceholder: "Cuéntanos más",
+    check: (a: number, b: number) => `Comprobación de seguridad: ¿cuánto es ${a} + ${b}?`,
+    checkPlaceholder: "La respuesta",
+    checkHelp: "Así se evita el spam automático.",
+    submit: "Enviar mensaje",
+    sending: "Enviando…",
+    note: "El formulario envía lo que escribes a las personas que mantienen el proyecto, y nada más.",
+    successTitle: "Mensaje enviado",
+    successBody: "Gracias por escribir. Respondemos por correo electrónico.",
+    errorTitle: "El mensaje no se ha enviado",
+    errorCheck: "Esa no es la respuesta correcta a la comprobación de seguridad. Aquí tienes otra.",
+    errorGeneric: "Algo ha fallado por el camino. Inténtalo más tarde, o usa una de las otras vías de abajo.",
+    otherTitle: "Otras formas de contactarnos",
+    discussionsTitle: "GitHub Discussions",
+    discussionsBody: "Preguntas, ideas y conversación general sobre Croom, a la vista de todos.",
+    issuesTitle: "Informar de un problema",
+    issuesBody: "¿Has encontrado un error, o has probado un hardware que nosotros no? Abre una incidencia en GitHub.",
+  },
+  guidesUi: {
+    title: "Guías",
+    lead: "Configura una sala paso a paso: la Raspberry Pi, el calendario, Zoom, Google Meet, el letrero de la puerta, el televisor y el panel de control.",
+    read: "Leer la guía",
+    faqTitle: "Preguntas frecuentes",
+    related: "Sigue leyendo",
+    cta: "Consigue Croom en GitHub",
+    ctaNote: "Gratis y de código abierto. Sin cuenta, y sin nada que pagar por sala.",
+    updated: (date: string) => `Actualizado el ${date}`,
+    allGuides: "Todas las guías",
+  },
+  compareUi: {
+    title: "Croom frente a otros sistemas para salas de reuniones",
+    lead: "Comparativas claras y verificadas con los sistemas de sala más usados: cuánto cuesta una sala, a qué reuniones se une y cuándo otro sistema es mejor opción.",
+    read: "Leer la comparativa",
+    verdictTitle: "En resumen",
+    tableTitle: "Cara a cara",
+    criterion: "Criterio",
+    edgeCroom: "Ventaja de Croom",
+    edgeOther: (name: string) => `Ventaja de ${name}`,
+    chooseOther: (name: string) => `Cuándo ${name} es mejor opción`,
+    chooseCroom: "Cuándo Croom es mejor opción",
+    sourcesTitle: "Fuentes",
+    checked: (date: string) =>
+      `Datos comprobados el ${date} en las páginas públicas de cada empresa. Los productos cambian: si algo ya no es correcto, avísanos en GitHub y lo corregiremos.`,
+    disclosure: "Escrito por las personas que hacen Croom. Buscamos ser objetivos y justos: cada afirmación sobre otro producto enlaza a su fuente.",
+    allComparisons: "Todas las comparativas",
+    related: "Otras comparativas",
+  },
+  footer: {
+    tagline: "La sala de reuniones que funciona con una Raspberry Pi. Gratis y de código abierto.",
+    /** One line that explains the name. */
+    name: "Croom: una sala de reuniones que es tuya",
+    startedBy: "Iniciado en Francia por",
+    builtOn: "Basado en",
+    by: "de",
+    roomSoftware: "Software de la sala, por",
+    icons: "Iconos",
+    typeface: "Tipografía",
+    source: "Código fuente",
+    /** Followed by a link to Cachety. */
+    licenseSite: "Código del sitio bajo AGPL-3.0, de",
+    licenseCroom: "Croom en sí, bajo Apache-2.0",
+  },
+  notFound: {
+    message: "Esta página no existe.",
+    back: "Volver a Croom",
+  },
+};

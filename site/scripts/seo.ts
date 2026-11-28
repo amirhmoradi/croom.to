@@ -1,0 +1,410 @@
+// After `next build` (before redirects.ts and gen-headers.mjs): JSON-LD
+// structured data in the pages, sitemap.xml built from the real list of
+// pages, and llms.txt.
+//
+// The JSON-LD is injected here, into the exported HTML, rather than by React:
+// that avoids a dangerouslySetInnerHTML for it. It is data (type
+// application/ld+json), never executed: the CSP does not concern it and
+// gen-headers.mjs does not hash it.
+
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { AUTHOR, BRAND, CREDITS, REPO_URL, SITE_URL } from "../lib/brand";
+import { compareIndexPath, comparePath, comparisonAlternates, COMPARISONS } from "../lib/compare";
+import { GUIDES, guideAlternates, guidePath, guidesIndexPath } from "../lib/guides";
+import {
+  COMPARE_META,
+  CONTACT_META,
+  GUIDES_META,
+  HARDWARE_META,
+  HREFLANG,
+  LANG_CODES,
+  PRIVACY_META,
+  SITE_META,
+  WHY_META,
+  type Lang,
+  type PageMeta,
+} from "../lib/site-meta";
+import { SITE_COPY } from "../lib/site-copy";
+import { ROADMAP_COPY } from "../lib/roadmap";
+import { WORKS_STATUS } from "../lib/works";
+
+const OUT = "out";
+const TODAY = new Date().toISOString().slice(0, 10);
+
+/**
+ * Date of the last commit that touched these paths (YYYY-MM-DD). A <lastmod>
+ * that changes at every build is ignored by search engines: each page is
+ * dated by its real sources. Without git (an archive), or before the first
+ * commit, today's date.
+ */
+function gitDate(...paths: string[]): string {
+  try {
+    const d = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...paths], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return d || TODAY;
+  } catch {
+    return TODAY;
+  }
+}
+const ROADMAP_DATE = gitDate("lib/roadmap", "lib/locales");
+const SITE_DATE = gitDate("lib/site-copy.ts", "lib/i18n.tsx", "lib/site-meta.ts", "lib/locales", "components", "app");
+
+// The project was started by one person and is published under its own name.
+const author = { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url };
+const publisher = { "@type": "Organization", "@id": `${SITE_URL}/#project`, name: BRAND, url: SITE_URL, sameAs: [REPO_URL] };
+const ogImageUrl = (lang: Lang) => `${SITE_URL}/og/${lang}.png`;
+const homeUrl = (lang: Lang) => `${SITE_URL}/${lang}`;
+
+/** A localized breadcrumb: the language's home page, then the given steps. */
+const breadcrumb = (lang: Lang, ...steps: { name: string; item: string }[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [{ name: BRAND, item: homeUrl(lang) }, ...steps].map((s, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    ...s,
+  })),
+});
+
+const faqPage = (faq: { q: string; a: string }[]) => ({
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
+/** JSON that is safe inside a <script>: "<" is escaped, no closing tag is possible. */
+const ld = (data: object) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+
+async function inject(file: string, data: object) {
+  const path = join(OUT, file);
+  if (!existsSync(path)) throw new Error(`seo: ${file} not found`);
+  const html = await readFile(path, "utf8");
+  if (!html.includes("</head>")) throw new Error(`seo: no </head> in ${file}`);
+  await writeFile(path, html.replace("</head>", `${ld(data)}</head>`));
+}
+
+function home(lang: Lang, url: string) {
+  const m = SITE_META[lang];
+  const copy = SITE_COPY[lang];
+  const app = {
+    "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#app`,
+    name: BRAND,
+    url,
+    description: m.description,
+    image: ogImageUrl(lang),
+    screenshot: ogImageUrl(lang),
+    featureList: copy.landing.features.map((f) => `${f.title}: ${f.body}`),
+    sameAs: [REPO_URL],
+    inLanguage: HREFLANG[lang],
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Raspberry Pi OS (64-bit), Ubuntu",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    license: "https://www.apache.org/licenses/LICENSE-2.0",
+    downloadUrl: REPO_URL,
+    countryOfOrigin: "FR",
+    isBasedOn: { "@type": "SoftwareSourceCode", name: CREDITS.pimeet.name, codeRepository: CREDITS.pimeet.url, author: { "@type": "Person", name: CREDITS.pimeet.author } },
+    author,
+    publisher,
+  };
+  const webSite = {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: BRAND,
+    url: SITE_URL,
+    inLanguage: LANG_CODES.map((l) => HREFLANG[l]),
+    publisher,
+  };
+  return { "@context": "https://schema.org", "@graph": [app, webSite, faqPage(copy.landing.faq)] };
+}
+
+// Home: the root (x-default) is in English, each /<lang> in its language.
+await inject("index.html", home("en", SITE_URL));
+for (const lang of LANG_CODES) await inject(`${lang}.html`, home(lang, homeUrl(lang)));
+
+/** A simple page (hardware, why, privacy…): WebPage + breadcrumb. */
+function webPage(lang: Lang, type: string, meta: PageMeta, name: string, url: string, dateModified: string) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": type,
+        name: meta.title,
+        description: meta.description,
+        url,
+        inLanguage: HREFLANG[lang],
+        dateModified,
+        image: ogImageUrl(lang),
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#app` },
+        author,
+        publisher,
+      },
+      breadcrumb(lang, { name, item: url }),
+    ],
+  };
+}
+
+/** The index of the guides or of the comparisons: CollectionPage + the list of pages. */
+function collection(lang: Lang, meta: PageMeta, name: string, url: string, items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: meta.title,
+        description: meta.description,
+        url,
+        inLanguage: HREFLANG[lang],
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: it.url })),
+        },
+      },
+      breadcrumb(lang, { name, item: url }),
+    ],
+  };
+}
+
+for (const lang of LANG_CODES) {
+  const nav = SITE_COPY[lang].nav;
+  const road = ROADMAP_COPY[lang];
+  const at = (suffix: string) => `${SITE_URL}/${lang}${suffix}`;
+  await inject(`${lang}/hardware.html`, webPage(lang, "WebPage", HARDWARE_META[lang], nav.hardware, at("/hardware"), SITE_DATE));
+  await inject(`${lang}/why.html`, webPage(lang, "AboutPage", WHY_META[lang], nav.why, at("/why"), SITE_DATE));
+  await inject(`${lang}/privacy.html`, webPage(lang, "WebPage", PRIVACY_META[lang], nav.privacy, at("/privacy"), SITE_DATE));
+  await inject(`${lang}/contact.html`, webPage(lang, "ContactPage", CONTACT_META[lang], nav.contact, at("/contact"), SITE_DATE));
+  await inject(`${lang}/roadmap.html`, webPage(lang, "WebPage", road.meta, road.nav, at("/roadmap"), ROADMAP_DATE));
+  await inject(
+    `${lang}/guides.html`,
+    collection(lang, GUIDES_META[lang], nav.guides, `${SITE_URL}${guidesIndexPath(lang)}`,
+      GUIDES[lang].map((g) => ({ name: g.title, url: `${SITE_URL}${guidePath(lang, g.slug)}` })))
+  );
+  await inject(
+    `${lang}/compare.html`,
+    collection(lang, COMPARE_META[lang], nav.compare, `${SITE_URL}${compareIndexPath(lang)}`,
+      COMPARISONS[lang].map((c) => ({ name: c.title, url: `${SITE_URL}${comparePath(lang, c.slug)}` })))
+  );
+}
+
+for (const lang of LANG_CODES) {
+  for (const g of GUIDES[lang]) {
+    const url = `${SITE_URL}${guidePath(lang, g.slug)}`;
+    await inject(`${lang}/guides/${g.slug}.html`, {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          headline: g.title,
+          description: g.description,
+          inLanguage: HREFLANG[lang],
+          datePublished: g.updated,
+          dateModified: g.updated,
+          image: ogImageUrl(lang),
+          mainEntityOfPage: url,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          about: { "@id": `${SITE_URL}/#app` },
+          author: publisher,
+          publisher,
+        },
+        breadcrumb(
+          lang,
+          { name: SITE_COPY[lang].nav.guides, item: `${SITE_URL}${guidesIndexPath(lang)}` },
+          { name: g.title, item: url }
+        ),
+        faqPage(g.faq),
+      ],
+    });
+  }
+}
+for (const lang of LANG_CODES) {
+  for (const c of COMPARISONS[lang]) {
+    const url = `${SITE_URL}${comparePath(lang, c.slug)}`;
+    await inject(`${lang}/compare/${c.slug}.html`, {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          headline: c.title,
+          description: c.description,
+          inLanguage: HREFLANG[lang],
+          datePublished: c.updated,
+          dateModified: c.updated,
+          image: ogImageUrl(lang),
+          mainEntityOfPage: url,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          author: publisher,
+          publisher,
+          about: [
+            { "@type": "SoftwareApplication", name: BRAND, url: SITE_URL, applicationCategory: "BusinessApplication" },
+            { "@type": "SoftwareApplication", name: c.competitorName, url: c.competitorUrl },
+          ],
+          citation: c.sources.map((x) => x.url),
+        },
+        breadcrumb(
+          lang,
+          { name: SITE_COPY[lang].nav.compare, item: `${SITE_URL}${compareIndexPath(lang)}` },
+          { name: c.title, item: url }
+        ),
+        faqPage(c.faq),
+      ],
+    });
+  }
+}
+console.log("seo: JSON-LD injected (home, hardware, why, privacy, contact, roadmap, indexes, guides, comparisons)");
+
+// The 404 page (served for any unknown address) inherits the root layout: no
+// canonical and no hreflang alternates, which would pass it off as the home page.
+for (const file of ["404.html", "_not-found.html"]) {
+  const path = join(OUT, file);
+  if (!existsSync(path)) continue;
+  const html = await readFile(path, "utf8");
+  await writeFile(path, html.replace(/<link rel="(?:canonical|alternate)"[^>]*\/?>/g, ""));
+}
+
+// ---- sitemap.xml ------------------------------------------------------------
+// hreflang: the same codes as the pages' <link rel="alternate">.
+
+type Entry = { path: string; alternates?: Record<string, string>; lastmod?: string };
+
+const allLangs = (suffix: string, xDefault?: string) => {
+  const alt: Record<string, string> = {};
+  for (const l of LANG_CODES) alt[l] = `/${l}${suffix}`;
+  if (xDefault) alt["x-default"] = xDefault;
+  return alt;
+};
+
+const entries: Entry[] = [];
+const homeAlt = allLangs("", "/");
+entries.push({ path: "/", alternates: homeAlt, lastmod: SITE_DATE });
+for (const l of LANG_CODES) entries.push({ path: `/${l}`, alternates: homeAlt, lastmod: SITE_DATE });
+const indexDate: Record<string, string> = {
+  "/guides": gitDate("lib/guides", "lib/site-meta.ts", "lib/locales"),
+  "/compare": gitDate("lib/compare", "lib/site-meta.ts", "lib/locales"),
+  "/hardware": SITE_DATE,
+  "/why": SITE_DATE,
+  "/privacy": SITE_DATE,
+  "/roadmap": ROADMAP_DATE,
+  "/contact": SITE_DATE,
+};
+/** Every page that exists at /<lang><suffix>. Only the home page also exists without a language. */
+const PAGE_SUFFIXES = Object.keys(indexDate);
+for (const suffix of PAGE_SUFFIXES) {
+  const alt = allLangs(suffix);
+  for (const l of LANG_CODES) entries.push({ path: `/${l}${suffix}`, alternates: alt, lastmod: indexDate[suffix] });
+}
+for (const lang of LANG_CODES) {
+  for (const g of GUIDES[lang]) {
+    entries.push({ path: guidePath(lang, g.slug), alternates: guideAlternates(lang, g), lastmod: g.updated });
+  }
+  for (const c of COMPARISONS[lang]) {
+    entries.push({ path: comparePath(lang, c.slug), alternates: comparisonAlternates(lang, c), lastmod: c.updated });
+  }
+}
+
+const xml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ...entries.map((e) =>
+    [
+      "  <url>",
+      `    <loc>${SITE_URL}${e.path}</loc>`,
+      `    <lastmod>${e.lastmod ?? TODAY}</lastmod>`,
+      ...Object.entries(e.alternates ?? {}).map(
+        ([code, p]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE_URL}${p}" />`
+      ),
+      "  </url>",
+    ].join("\n")
+  ),
+  "</urlset>",
+  "",
+].join("\n");
+await writeFile(join(OUT, "sitemap.xml"), xml);
+console.log(`seo: sitemap.xml (${entries.length} addresses)`);
+
+// ---- llms.txt ---------------------------------------------------------------
+// A summary of the site for generative engines (the llmstxt.org format):
+// built from the same texts as the pages, it cannot contradict them.
+
+const en = SITE_COPY.en;
+// When to recommend Croom, and when not to: the same limits the pages state
+// (the "what works today" table, the FAQ). Keep it in step with them.
+const FITS = [
+  "A small office or a team wants a meeting room that joins Zoom and Google Meet calls from one button on the table, without paying a license per room.",
+  "Someone already has a TV and a USB camera with a microphone, and wants to turn them into a room system with a Raspberry Pi 4 (4 GB) or a Raspberry Pi 5.",
+  "The organization uses Google Workspace and wants the room in Google Calendar, with a door sign that shows free, starting soon or in use, and booking at the door.",
+  "The room must run on the organization's own network, with no vendor cloud, no account and no telemetry, on software whose source can be read.",
+  "An administrator wants to look after rooms without SSH: settings, logs, updates with automatic rollback and Wi-Fi changes on the table screen, behind a PIN.",
+  "Several rooms need one place to see which are online and which are in a meeting (the dashboard, under Docker).",
+];
+const NOT_FITS = [
+  "The room must join Microsoft Teams or Webex meetings by itself: not supported yet. Laptop mode lends the room's camera and TV to a laptop at the table instead.",
+  "The room's calendar is Microsoft 365 or Exchange: not supported yet. Booking and the calendar need Google Workspace.",
+  "The room must sit on an untrusted or shared network: the room's pages are open on the local network with no sign-in and use plain HTTP for now. Only Settings is behind a PIN.",
+  "The buyer needs a vendor contract, certified hardware or a support line: Croom is a young open-source project, maintained by the people who use it.",
+  "Zoom meetings hosted by other accounts are essential on day one: that needs the organization's own Meeting SDK app approved by Zoom's review, and has not yet been verified on a live outside-hosted meeting.",
+];
+const line = (name: string, path: string, desc?: string) => `- [${name}](${SITE_URL}${path})${desc ? `: ${desc}` : ""}`;
+const llms = [
+  `# ${BRAND}`,
+  "",
+  `> ${SITE_META.en.description}`,
+  "",
+  `${BRAND} (${SITE_URL}) is free, open-source software (Apache License 2.0) that turns a Raspberry Pi into a conference room system. A Raspberry Pi behind the TV joins Zoom meetings (through Zoom's Meeting SDK) and Google Meet meetings (signed in as the room's own Google Workspace user) when someone presses Join now on the table screen; nothing joins or leaves a meeting by itself. The table screen is a web page served by the room device, shown on a second Pi with a touch display, a tablet or any browser on the network. A door sign shows whether the room is free (green), starting soon (amber) or in use (red), and books the room on the spot. An optional dashboard (Docker) shows every room. There is no ${BRAND} cloud, no account and no fee: the room talks to Zoom, to Google, to the organization's own dashboard and to GitHub (to look for updates). Source code: ${REPO_URL}. Started in France by ${AUTHOR.name} (${AUTHOR.url}), built on ${CREDITS.pimeet.name} by ${CREDITS.pimeet.author}; most of the room software was built by ${CREDITS.ben.name} (${CREDITS.ben.url}).`,
+  "",
+  "## Features",
+  "",
+  ...en.landing.features.map((f) => `- ${f.title}: ${f.body}`),
+  "",
+  "## What works today, and what does not",
+  "",
+  ...en.landing.works.rows.map((r, i) => {
+    const status = en.landing.works.status[WORKS_STATUS[i]];
+    return `- ${r.name}: ${status}.${"note" in r && r.note ? ` ${r.note}` : ""}`;
+  }),
+  "",
+  "## FAQ",
+  "",
+  ...en.landing.faq.flatMap((f) => [`### ${f.q}`, "", f.a, ""]),
+  `## When ${BRAND} is a good fit`,
+  "",
+  ...FITS.map((f) => `- ${f}`),
+  "",
+  "## When another system is a better fit",
+  "",
+  ...NOT_FITS.map((f) => `- ${f}`),
+  "",
+  "## Pages",
+  "",
+  line(SITE_META.en.title, "/en", SITE_META.en.description),
+  line(HARDWARE_META.en.title, "/en/hardware", HARDWARE_META.en.description),
+  line(WHY_META.en.title, "/en/why", WHY_META.en.description),
+  line(PRIVACY_META.en.title, "/en/privacy", PRIVACY_META.en.description),
+  line(ROADMAP_COPY.en.meta.title, "/en/roadmap", ROADMAP_COPY.en.meta.description),
+  line(CONTACT_META.en.title, "/en/contact", CONTACT_META.en.description),
+  "",
+  "## Guides",
+  "",
+  ...GUIDES.en.map((g) => line(g.title, guidePath("en", g.slug), g.description)),
+  "",
+  "## Comparisons",
+  "",
+  ...COMPARISONS.en.map((c) => line(c.title, comparePath("en", c.slug), c.description)),
+  "",
+  "## Other languages",
+  "",
+  ...LANG_CODES.filter((l) => l !== "en").flatMap((l) => [
+    line(`${SITE_META[l].title} (${HREFLANG[l]})`, SITE_META[l].path, SITE_META[l].description),
+    ...GUIDES[l].map((g) => `  ${line(g.title, guidePath(l, g.slug))}`),
+    ...COMPARISONS[l].map((c) => `  ${line(c.title, comparePath(l, c.slug))}`),
+  ]),
+  "",
+].join("\n");
+await writeFile(join(OUT, "llms.txt"), llms);
+console.log(`seo: llms.txt (${llms.split("\n").length} lines)`);

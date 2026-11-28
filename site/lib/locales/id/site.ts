@@ -1,0 +1,393 @@
+import type { SiteCopy } from "@/lib/site-copy";
+
+// Indonesian, addressed as "Anda". The same promises as the English text, no more and no less.
+// Names of buttons and screens stay in English, as on the product's own screens.
+
+export const SITE_ID: SiteCopy = {
+  ui: {
+    langMenu: "Pilih bahasa",
+    share: "Bagikan",
+    shareCopied: "Tautan disalin",
+    shareLang: (name: string) => `Salin tautan situs ini versi ${name}`,
+    breadcrumb: "Jejak halaman",
+    /** On the small pages that send an address of the previous site to its new place. */
+    moved: "Halaman ini sudah pindah.",
+  },
+  nav: {
+    guides: "Panduan",
+    compare: "Perbandingan",
+    hardware: "Perangkat keras",
+    why: "Mengapa Croom",
+    privacy: "Privasi",
+    contact: "Kontak",
+    menu: "Menu",
+    close: "Tutup menu",
+    github: "GitHub",
+    githubLabel: "Croom di GitHub",
+    /** The name in a few words, under the logo in the navigation bar. */
+    nameShort: "ruang rapat milik Anda sendiri",
+  },
+  hero: {
+    title: "Ruang rapat yang berjalan di Raspberry Pi",
+    lead: "Masuk ke ruangan, tekan Join now (gabung sekarang), dan panggilan langsung tampil di TV. Croom mengubah Raspberry Pi menjadi sistem ruang rapat untuk Zoom dan Google Meet, dengan layar sentuh di meja dan papan di dekat pintu. Gratis, open source, dan berjalan di jaringan Anda sendiri.",
+    pills: ["Gratis dan open source", "Tanpa akun", "Berjalan di jaringan Anda", "Zoom dan Google Meet"],
+    ctaSetup: "Siapkan ruangan",
+    ctaCode: "Lihat kodenya di GitHub",
+    tableAlt: "Layar meja Room 1. Rapat mulai 6 menit lagi, dengan tombol Join now dan pemesanan hari ini di sampingnya.",
+    signAlt: "Papan pintu Room 1, dengan chip merah In use (sedang dipakai) dan pemesanan hari ini.",
+    chipsLabel: "Tiga status yang ditampilkan papan pintu",
+    chips: { free: "Tersedia", soon: "Segera mulai", busy: "Dipakai" },
+  },
+  landing: {
+    trustTitle: "Tidak ada perantara antara ruangan Anda dan rapatnya",
+    trust: [
+      { title: "Tanpa server Croom", body: "Tidak ada cloud Croom. Ruangan berhubungan dengan Zoom, Google, dan dasbor Anda sendiri." },
+      { title: "Tanpa akun, tanpa biaya lisensi", body: "Tidak perlu mendaftar apa pun, dan tidak ada yang dibayar per ruangan, per bulan, atau per pengguna." },
+      { title: "Setiap baris kodenya terbuka", body: "Perangkat lunak ruangan, aplikasi papan pintu, dan dasbor ada di satu repositori, dengan lisensi Apache 2.0." },
+      { title: "Kunci tetap di ruangan", body: "Kunci kalender, kunci Zoom, dan kunci pairing TV disimpan di perangkat, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri." },
+    ],
+    checkTitle: "Buktikan sendiri: amati dengan siapa ruangan berkomunikasi",
+    checkBody: "Pasang ruangan di jaringan yang bisa Anda pantau. Anda akan melihatnya menghubungi Zoom, Google, dasbor Anda, dan GitHub saat mencari pembaruan. Tidak ada yang dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+    howTitle: "Cara kerjanya",
+    how: [
+      { title: "Pesan ruangan", body: "Undang ruangan ke rapat di Google Calendar, seperti tamu lainnya. Atau datangi ruangannya dan pesan langsung di papan pintu." },
+      { title: "Tekan Join now", body: "Layar meja menampilkan pemesanan hari ini. Sekali tekan, mulai sepuluh menit sebelum rapat, dan panggilan terbuka di TV." },
+      { title: "Kendalikan rapat dari meja", body: "Bisukan mikrofon, matikan kamera, angkat tangan, lihat siapa yang hadir, gerakkan kamera, keraskan suara TV. Tekan Leave (keluar) dan ruangan tersedia lagi." },
+    ],
+    partsTitle: "Bagian-bagian sebuah ruangan",
+    parts: {
+      device: {
+        title: "Perangkat ruangan",
+        body: "Sebuah Raspberry Pi di belakang TV. Perangkat ini menampilkan screensaver di antara rapat dan menampilkan rapat saat seseorang bergabung, serta mengurus TV, kamera, dan suara.",
+        alt: "TV di antara rapat: nama ruangan, jam, dan rapat berikutnya yang mulai 6 menit lagi.",
+      },
+      table: {
+        title: "Layar meja",
+        body: "Layar sentuh, tablet, atau browser apa pun. Pemesanan hari ini, Join now, dan kontrol rapat. Semua pengaturan juga ada di sini, dilindungi PIN.",
+        alt: "Layar meja saat rapat Zoom: Mute, Turn camera off, Raise hand, Reactions, kontrol kamera, volume speaker, dan tombol merah Leave.",
+      },
+      sign: {
+        title: "Papan pintu",
+        body: "Hijau saat ruangan tersedia, kuning jingga sepuluh menit sebelum pemesanan, merah saat sedang dipakai. Pesan ruangan langsung di situ.",
+        alt: "Papan pintu saat ruangan dipakai: garis merah di sisi layar, chip merah In use, dan pemesanan hari ini.",
+      },
+      dashboard: {
+        title: "Dasbor",
+        body: "Semua ruangan dalam satu tampilan, di komputer kecil tersendiri. Ruangan mana yang online, mana yang sedang rapat, dan token untuk menambah ruangan baru.",
+      },
+    },
+    featuresTitle: "Yang bisa dilakukannya",
+    features: [
+      { title: "Zoom, lewat jalur yang didukung", body: "Croom bergabung lewat Meeting SDK milik Zoom sendiri, bukan lewat browser yang menyamar. Bisukan, kamera, reaksi, subtitel, tampilan galeri, peserta, chat, dan kontrol host, semuanya dari meja." },
+      { title: "Google Meet, dengan identitasnya sendiri", body: "Setiap ruangan bergabung sebagai pengguna Google Workspace miliknya sendiri, jadi Meet mengizinkannya masuk. Subtitel, tata letak, angkat tangan, peserta, dan tindakan host dari meja." },
+      { title: "Pesan di depan pintu", body: "Use now, Book, Cancel, dan End now ada di layar ruangan itu sendiri, dan dicatat ke kalender Google ruangan. Ruangan tetap tahu jadwal harinya walau Google sedang tidak terjangkau." },
+      { title: "TV adalah bagian dari ruangan", body: "Croom menemukan TV LG dan Samsung di jaringan, menyalakan TV sebelum rapat, dan memberi meja sebuah remote lengkap serta touchpad." },
+      { title: "Kamera yang memuat semua orang", body: "Gerakkan kamera ke kiri-kanan dan atas-bawah serta zoom dari meja, tiga preset, gambar langsung, dan Frame people. Untuk kamera yang bisa digerakkan, seperti Logitech MeetUp." },
+      { title: "Pengaturan tanpa terminal", body: "Kunci, pemeriksaan, log, Wi-Fi, dan login Google ada di layar meja, dilindungi PIN. Tidak ada yang perlu SSH untuk merawat ruangan." },
+      { title: "Pembaruan yang membatalkan dirinya sendiri", body: "Ruangan diperbarui dari meja. Jika sesudahnya tidak kembali berjalan normal, ruangan kembali sendiri ke versi sebelumnya. Perubahan Wi-Fi juga begitu." },
+      { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Teams atau Webex, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja, dan sementara itu menandai ruangan terpakai di kalender." },
+    ],
+    worksTitle: "Yang sudah berfungsi hari ini, dan yang belum",
+    works: {
+      colWhat: "Apa",
+      colStatus: "Hari ini",
+      colNote: "Perlu diketahui",
+      status: { works: "Berfungsi", condition: "Berfungsi, dengan syarat", notYet: "Belum" },
+      /** Eight rows, in the order of WORKS_STATUS (lib/works.ts). A row with nothing to add has no note. */
+      rows: [
+        { name: "Rapat Zoom di akun Anda sendiri" },
+        { name: "Rapat Zoom yang diselenggarakan akun lain", note: "Aplikasi Meeting SDK Anda harus lolos tinjauan Zoom. Belum diverifikasi pada rapat sungguhan yang diselenggarakan akun luar." },
+        { name: "Google Meet", note: "Perlu Google Workspace, dengan satu pengguna per ruangan." },
+        { name: "Pemesanan lewat Google Calendar", note: "Perlu Google Workspace." },
+        { name: "Kontrol TV LG dan Samsung", note: "Sejauh ini baru diuji dengan TV simulasi." },
+        { name: "Microsoft Teams dan Webex", note: "Gunakan Laptop mode." },
+        { name: "Kalender Microsoft 365" },
+        { name: "HTTPS di halaman ruangan", note: "Tempatkan ruangan di jaringan yang Anda percayai." },
+      ],
+      closing: "Terus terang, Croom masih muda. Tabel ini diperbarui setiap kali ada yang berubah, ke arah mana pun.",
+    },
+    faqTitle: "Pertanyaan umum",
+    faq: [
+      { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya: Raspberry Pi, kamera, dan layar yang Anda pilih. Tidak ada akun, tidak ada langganan, dan tidak ada versi berbayar." },
+      { q: "Rapat apa saja yang bisa diikuti ruangan?", a: "Saat ini Zoom dan Google Meet. Microsoft Teams dan Webex belum didukung; untuk keduanya, Laptop mode menyerahkan kamera dan TV ruangan ke laptop di meja." },
+      { q: "Apakah saya perlu Google Workspace?", a: "Untuk kalender dan untuk Google Meet, ya: ruangan punya kalender sendiri dan pengguna Workspace sendiri. Ruangan tanpa kalender tetap bisa bergabung ke rapat Zoom mana pun dari ID yang diketik atau tautan yang ditempel." },
+      { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
+      { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Untuk saat ini halamannya memakai HTTP biasa. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
+      { q: "Bisakah saya memakai TV dan kamera yang sudah ada?", a: "Ya. Layar HDMI apa pun bisa menampilkan rapat dan kamera USB apa pun yang punya mikrofon bisa bergabung. Kontrol TV memerlukan smart TV LG atau Samsung, dan pembingkaian kamera memerlukan kamera yang bisa digerakkan." },
+      { q: "Bagaimana jika ada yang rusak?", a: "Ruangan yang gagal berjalan setelah sebuah perubahan mengembalikan sendiri pengaturan terakhir yang berfungsi, dan pembaruan yang tidak kembali berjalan normal akan dibatalkan. Setiap perangkat punya tabel pemecahan masalah di manualnya." },
+      { q: "Siapa yang membuat Croom?", a: "Croom adalah proyek open source yang dimulai di Prancis oleh Amir Moradi, dibangun di atas PiMeet karya Peter Mansour. Sebagian besar yang dilakukan ruangan saat ini dibuat oleh Ben, yang menjalankan Croom di ruang rapat sungguhan." },
+    ],
+    guidesTitle: "Panduan",
+    guidesLead: "Setiap bagian ruangan punya panduannya sendiri, ditulis untuk orang yang baru pertama kali mengerjakannya.",
+    guidesAll: "Semua panduan",
+    originTitle: "Dimulai di Prancis, dibangun secara terbuka",
+    originBody: "Croom berawal sebagai cara untuk berhenti menyewa ruang rapat dari perusahaan yang menjual rapatnya. Croom dibuat oleh orang-orang yang memakainya, dan semuanya ada di satu repositori publik.",
+    originBy: "Dimulai oleh",
+    supportTitle: "Bantu menjadikannya lebih baik",
+    supportBody: "Sudah mencoba Croom dengan TV, kamera, atau panel yang belum kami coba? Ceritakan hasilnya kepada kami. Laporan bug, catatan perangkat keras, dan pull request semuanya membuat ruangan berikutnya lebih mudah disiapkan.",
+    supportIssue: "Buka issue",
+    supportContributing: "Baca panduan kontribusi",
+    cta: "Siapkan ruangan",
+    backHome: "Kembali ke beranda",
+  },
+  hardware: {
+    title: "Perangkat keras untuk ruangan Croom",
+    lead: "Croom adalah perangkat lunak. Ruangannya terdiri dari komponen yang Anda beli sendiri, dan sebagian besar bisa diganti dengan sesuatu yang sudah Anda miliki.",
+    tableTitle: "Ruangan acuan",
+    tableLead: "Inilah ruangan tempat Croom dibuat dan diuji. Kolom terakhir menyebutkan apa lagi yang bisa dipakai di tiap posisi.",
+    colPart: "Komponen",
+    colReference: "Yang dipakai ruangan acuan",
+    colOther: "Apa lagi yang bisa dipakai",
+    /** Seven rows: room device, camera and sound, TV, table screen, door sign, dashboard, Laptop mode. */
+    rows: [
+      {
+        part: "Perangkat ruangan",
+        reference: "Raspberry Pi 5, atau Raspberry Pi 4 dengan memori 4 GB, yang menjalankan Raspberry Pi OS 64-bit dengan desktop (Bookworm atau Trixie).",
+        other: "PC 64-bit dengan Ubuntu 22.04 atau 24.04. Installer juga menerimanya.",
+      },
+      {
+        part: "Kamera, mikrofon, dan speaker",
+        reference: "Logitech MeetUp. Kontrol kamera Croom dibangun dengan perangkat ini.",
+        other: "Kamera USB dan speakerphone apa pun bisa bergabung ke rapat. Gerakan kiri-kanan, atas-bawah, zoom, dan Frame people memerlukan kamera yang bisa digerakkan.",
+      },
+      {
+        part: "TV",
+        reference: "Smart TV LG webOS atau Samsung Tizen, supaya meja bisa menyalakannya, mengganti inputnya, dan mengatur volumenya.",
+        other: "Layar HDMI apa pun bisa menampilkan rapat. Hanya saja tidak bisa dikendalikan dari meja.",
+      },
+      {
+        part: "Layar meja",
+        reference: "Raspberry Pi kedua dengan layar sentuh 10,1 inci.",
+        other: "Tablet atau laptop apa pun yang punya browser.",
+      },
+      {
+        part: "Papan pintu",
+        reference: "Panel dinding PoE SMT1019 dengan Android 14, yang menjalankan aplikasi Door Sign. Bilah LED-nya menyala dengan warna status.",
+        other: "Layar kecil apa pun yang punya browser. Bilah LED hanya ada di panel dinding.",
+      },
+      {
+        part: "Dasbor",
+        reference: "Raspberry Pi 4 atau 5 dengan memori 4 GB atau lebih, tersendiri.",
+        other: "Komputer 64-bit apa pun yang menjalankan Docker. Satu ruangan saja tidak memerlukan dasbor.",
+      },
+      {
+        part: "Laptop mode",
+        reference: "Switch USB ATEN US234 dan relay yang disambungkan ke perangkat ruangan.",
+        other: "Tidak perlu dipasang jika semua panggilan di ruangan itu memakai Zoom atau Google Meet.",
+      },
+    ],
+    costTitle: "Berapa biayanya",
+    costParas: [
+      "Perangkat lunaknya gratis. Tidak ada lisensi per ruangan, per bulan, atau per pengguna, dan tidak ada versi berbayar.",
+      "Anda membayar perangkat kerasnya, satu kali. Untuk ruangan pertama, itu berarti Raspberry Pi dengan adaptor daya dan kartu memorinya, kamera dengan mikrofon, dan speaker jika kameranya tidak punya. TV-nya kemungkinan sudah Anda miliki.",
+      "Layar meja, papan pintu, dan dasbor masing-masing menambah satu perangkat. Tidak satu pun wajib untuk memulai: tablet atau laptop di jaringan yang sama bisa menjadi layar meja.",
+      "Terus terang, kami tidak mencantumkan harga di sini. Harga berubah dari bulan ke bulan dan berbeda di tiap negara. Jumlahkan sendiri komponen yang masih Anda perlukan di tempat Anda biasa membeli.",
+    ],
+    minTitle: "Kebutuhan minimum",
+    minLead: "Ruangan terkecil yang bisa bergabung ke rapat terdiri dari empat hal.",
+    minItems: [
+      "Raspberry Pi 4 dengan memori 4 GB.",
+      "Kamera USB apa pun yang punya mikrofon.",
+      "Layar HDMI apa pun.",
+      "Browser untuk meja: tablet atau laptop di jaringan yang sama.",
+    ],
+    minNote: "Dengan ini, ruangan bisa bergabung ke rapat Zoom dan Google Meet. Kontrol TV, pembingkaian kamera, dan papan pintu tersedia dengan komponen di tabel di atas.",
+  },
+  why: {
+    title: "Mengapa Croom ada",
+    lead: "Ruang rapat seharusnya bisa dipakai untuk rapat apa pun, di perangkat keras milik Anda.",
+    sections: [
+      {
+        title: "Ruangan tidak semestinya menjadi milik satu platform",
+        paras: [
+          "Kebanyakan sistem ruangan dijual oleh perusahaan yang juga menjual rapatnya. Harganya ribuan dolar per ruangan, lalu masih ada lisensi setiap bulan. Sistem itu juga mengikat ruangan pada satu platform: saat seorang tamu mengirim tautan dari layanan lain, ruangan tidak bisa membukanya.",
+          "Menurut kami itu terbalik. Ruangan itu milik Anda. Ruangan itu seharusnya bisa bergabung ke rapat tempat Anda diundang.",
+        ],
+      },
+      {
+        title: "Raspberry Pi sudah cukup",
+        paras: [
+          "Bergabung ke rapat video bukan pekerjaan berat. Sebuah Raspberry Pi di belakang TV sanggup melakukannya. Tambahkan kamera dengan mikrofon dan browser di meja, dan Anda sudah punya ruangan. Anda yang memilih setiap komponen, dan Anda bisa mengganti yang mana pun.",
+          "Croom saat ini bergabung ke Zoom dan Google Meet. Untuk panggilan di layanan lain, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja.",
+        ],
+      },
+      {
+        title: "Terbuka, supaya Anda bisa membaca dan memperbaikinya",
+        paras: [
+          "Di ruang rapat ada kamera dan mikrofon. Anda semestinya bisa membaca apa yang dilakukan perangkat lunak di baliknya. Setiap baris kode Croom terbuka untuk umum, dengan lisensi Apache 2.0. Tidak ada cloud Croom dan tidak ada akun. Ruangan berhubungan dengan Zoom, Google, dan dasbor Anda sendiri, dan Anda bisa mengamatinya.",
+          "Jika ada yang tidak cocok dengan ruangan Anda, Anda bisa mengubahnya, atau meminta orang yang bisa. Tidak ada yang harus menunggu vendor.",
+        ],
+      },
+      {
+        title: "Terus terang, Croom masih muda",
+        paras: [
+          "Croom belum bisa bergabung ke Microsoft Teams atau Webex. Halaman ruangan memakai HTTP biasa, jadi ruangan sebaiknya berada di jaringan yang Anda percayai. Kontrol TV sudah diuji dengan TV simulasi, belum dengan TV sungguhan. Beranda memuat tabel tentang apa yang berfungsi dan apa yang belum, dan tabel itu diperbarui ke arah mana pun.",
+        ],
+      },
+      {
+        title: "Asal-usulnya",
+        paras: [
+          "Croom tumbuh dari PiMeet, karya Peter Mansour, yang pertama kali menunjukkan bahwa Raspberry Pi bisa menjalankan ruang rapat. Amir Moradi memulai Croom di Prancis, supaya tidak lagi menyewa ruang rapat dari perusahaan yang menjual rapatnya.",
+          "Sebagian besar yang dilakukan ruangan saat ini dibuat oleh Ben sambil menjalankan Croom di ruang rapat sungguhan: layar meja, papan pintu, kontrol TV, pemesanan, dan pengaturan yang memperbarui dan membatalkan dirinya sendiri. Croom dibuat oleh orang-orang yang memakainya. Siapkan satu ruangan, dan Anda menjadi salah satunya.",
+        ],
+      },
+    ],
+  },
+  privacy: {
+    title: "Privasi dan keamanan",
+    updated: "Diperbarui 28 November 2026",
+    lead: "Situs ini tidak menyimpan apa pun tentang Anda. Ruangan Croom tidak punya cloud di belakangnya. Berikut yang dilakukan masing-masing, dan yang perlu Anda ketahui sebelum memasang ruangan di jaringan Anda.",
+    /** The first section is shown in a highlighted box. */
+    sections: [
+      {
+        title: "Situs ini",
+        items: [
+          "Tidak memasang cookie.",
+          "Tidak punya analitik, iklan, atau pelacakan.",
+          "Tidak memuat apa pun dari situs lain. Font, gambar, dan skrip semuanya berasal dari croom.to.",
+          "Menyimpan satu hal di browser Anda: bahasa yang Anda pilih. Tidak ada lagi yang disimpan.",
+        ],
+      },
+      {
+        title: "Formulir kontak",
+        paras: [
+          "Formulir kontak mengirim apa yang Anda ketik, dan waktu Anda mengirimnya, kepada orang-orang yang merawat proyek ini. Tidak ada yang ditambahkan: tanpa cookie, tanpa pengenal, tanpa detail tentang browser Anda.",
+          "Pesan itu melewati sebuah relay kecil di contact.croom.to. Itulah satu-satunya alamat di luar croom.to yang boleh dihubungi situs ini, dan hanya saat Anda menekan Kirim pesan.",
+        ],
+      },
+      {
+        title: "Dengan siapa ruangan berkomunikasi",
+        paras: [
+          "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan tidak pernah melapor kepada kami. Ruangan berhubungan dengan:",
+        ],
+        items: [
+          "Zoom, untuk bergabung ke rapat Zoom.",
+          "Google, untuk kalender ruangan dan untuk Google Meet.",
+          "Dasbor Anda sendiri, jika Anda menjalankannya.",
+          "GitHub, untuk mencari versi Croom yang lebih baru.",
+          "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
+        ],
+      },
+      {
+        title: "Kamera dan mikrofon",
+        paras: [
+          "Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun.",
+          "Di panel dinding SMT1019, aplikasi Door Sign bisa berfungsi sebagai kamera untuk UniFi Protect. Fitur ini mati secara bawaan, dan tetap mati sampai Anda mengaktifkannya.",
+        ],
+      },
+      {
+        title: "Di jaringan Anda",
+        paras: [
+          "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama. Ini memang disengaja: layar meja dan papan pintu tidak perlu login.",
+          "Artinya juga, siapa pun yang bisa menjangkau perangkat ruangan di port 8080 dapat mengendalikan rapat, serta membaca judulnya, tautannya, dan siapa saja pesertanya. Hanya Settings (pengaturan) yang dilindungi PIN, sepanjang 4 sampai 8 digit.",
+          "Untuk saat ini perangkat memakai HTTP biasa. HTTPS di perangkat belum dibuat. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer.",
+        ],
+      },
+      {
+        title: "Kunci",
+        paras: [
+          "Kunci kalender, kunci Zoom, dan kunci pairing TV tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+        ],
+      },
+      {
+        title: "Cara memeriksanya sendiri",
+        items: [
+          "Kode sumbernya terbuka: perangkat lunak ruangan, aplikasi papan pintu, dasbor, dan situs ini.",
+          "Pasang ruangan di jaringan yang bisa Anda pantau, dan lihat apa saja yang dihubunginya.",
+          "Kebijakan keamanan situs ini melarang browser Anda terhubung ke mana pun selain croom.to dan relay kontak.",
+        ],
+      },
+    ],
+    source: "Kode sumber",
+  },
+  contact: {
+    title: "Kontak",
+    lead: "Ada pertanyaan, catatan soal perangkat keras, atau ide? Tulis kepada orang-orang yang merawat Croom.",
+    required: "wajib diisi",
+    name: "Nama",
+    namePlaceholder: "Nama Anda",
+    email: "Email",
+    emailPlaceholder: "you@example.com",
+    type: "Tentang apa?",
+    typePlaceholder: "Pilih salah satu",
+    /** The six values the relay accepts, in the order of the list. */
+    types: {
+      general: "Pertanyaan umum",
+      technical: "Bantuan teknis",
+      enterprise: "Kebutuhan perusahaan",
+      partnership: "Kemitraan",
+      contribution: "Berkontribusi pada proyek",
+      other: "Lainnya",
+    },
+    organization: "Organisasi",
+    organizationPlaceholder: "Nama organisasi Anda",
+    subject: "Subjek",
+    subjectPlaceholder: "Beberapa kata",
+    message: "Pesan",
+    messagePlaceholder: "Ceritakan lebih lanjut",
+    check: (a: number, b: number) => `Pemeriksaan keamanan: berapa ${a} + ${b}?`,
+    checkPlaceholder: "Jawabannya",
+    checkHelp: "Ini untuk mencegah spam otomatis.",
+    submit: "Kirim pesan",
+    sending: "Mengirim…",
+    note: "Formulir ini mengirim apa yang Anda ketik kepada orang-orang yang merawat proyek ini, dan tidak ada yang lain.",
+    successTitle: "Pesan terkirim",
+    successBody: "Terima kasih sudah menulis. Kami menjawab lewat email.",
+    errorTitle: "Pesan tidak terkirim",
+    errorCheck: "Itu bukan jawaban yang benar untuk pemeriksaan keamanan. Ini soal yang baru.",
+    errorGeneric: "Ada yang tidak beres di perjalanan. Coba lagi nanti, atau gunakan salah satu cara lain di bawah ini.",
+    otherTitle: "Cara lain menghubungi kami",
+    discussionsTitle: "GitHub Discussions",
+    discussionsBody: "Pertanyaan, ide, dan obrolan umum tentang Croom, secara terbuka.",
+    issuesTitle: "Laporkan masalah",
+    issuesBody: "Menemukan bug, atau mencoba perangkat keras yang belum kami coba? Buka issue di GitHub.",
+  },
+  guidesUi: {
+    title: "Panduan",
+    lead: "Siapkan ruangan langkah demi langkah: Raspberry Pi, kalender, Zoom, Google Meet, papan pintu, TV, dan dasbor.",
+    read: "Baca panduan",
+    faqTitle: "Pertanyaan umum",
+    related: "Baca juga",
+    cta: "Dapatkan Croom di GitHub",
+    ctaNote: "Gratis dan open source. Tanpa akun, dan tidak ada yang dibayar per ruangan.",
+    updated: (date: string) => `Diperbarui ${date}`,
+    allGuides: "Semua panduan",
+  },
+  compareUi: {
+    title: "Croom dibandingkan sistem ruang rapat lain",
+    lead: "Perbandingan dalam bahasa sederhana dan sudah dicek faktanya, dengan sistem ruangan yang paling banyak dipakai: berapa biaya sebuah ruangan, rapat mana yang bisa diikutinya, dan kapan sistem lain lebih cocok.",
+    read: "Baca perbandingan",
+    verdictTitle: "Ringkasnya",
+    tableTitle: "Berdampingan",
+    criterion: "Kriteria",
+    edgeCroom: "Unggul: Croom",
+    edgeOther: (name: string) => `Unggul: ${name}`,
+    chooseOther: (name: string) => `Kapan ${name} lebih cocok`,
+    chooseCroom: "Kapan Croom lebih cocok",
+    sourcesTitle: "Sumber",
+    checked: (date: string) =>
+      `Fakta dicek pada ${date} di halaman publik masing-masing penerbit. Produk bisa berubah: jika ada yang sudah tidak tepat di sini, beri tahu kami di GitHub dan kami akan memperbaikinya.`,
+    disclosure: "Ditulis oleh orang-orang yang membuat Croom. Kami berusaha faktual dan adil: setiap pernyataan tentang produk lain disertai tautan ke sumbernya.",
+    allComparisons: "Semua perbandingan",
+    related: "Perbandingan lain",
+  },
+  footer: {
+    tagline: "Ruang rapat yang berjalan di Raspberry Pi. Gratis dan open source.",
+    /** One line that explains the name. */
+    name: "Croom: ruang rapat milik Anda sendiri",
+    startedBy: "Dimulai di Prancis oleh",
+    builtOn: "Dibangun di atas",
+    by: "oleh",
+    roomSoftware: "Perangkat lunak ruangan oleh",
+    icons: "Ikon",
+    typeface: "Huruf",
+    source: "Kode sumber",
+    /** Followed by a link to Cachety. */
+    licenseSite: "Kode situs AGPL-3.0, dari",
+    licenseCroom: "Croom sendiri Apache-2.0",
+  },
+  notFound: {
+    message: "Halaman ini tidak ada.",
+    back: "Kembali ke Croom",
+  },
+};
