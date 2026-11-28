@@ -1,0 +1,19 @@
+# What CodeQL reads.
+#
+# The tests are left out. They run on a developer's machine and in CI, never
+# in a room, on a dashboard or on the website, and they do on purpose what a
+# scanner must flag in a product: files made world-writable to prove the
+# installer repairs them, a throwaway web page that echoes what it is sent,
+# archives unpacked from a fixture. Findings there bury the ones that matter.
+#
+# The website as published (docs/_next and the pages around it) is the build
+# of site/, which is read as source.
+
+paths-ignore:
+  - tests
+  - "**/__tests__/**"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - site/e2e
+  - android/door-sign/app/src/test
+  - docs/_next
