@@ -401,7 +401,8 @@ The room software's tests must pass: `tests/unit/control`, `calendar`, `deploy`,
 `admin`, `kiosk_agent`, `tv`, `meeting`, `devices`, `laptop`, `scores` and `docs`. Some tests written for the
 project's first prototype (under `ai`, `audio`, `dashboard`, `monitoring` and a few others) still fail,
 because the code they describe never ran; do not add to them. A few page tests depend on the machine's
-clock and fonts.
+fonts. `tests/known_failures.txt` lists every test that is known to fail and why; they are reported as
+expected failures, and anything else that fails makes the run fail. The list should only get shorter.
 
 ```bash
 # The command the project uses (one test stalls and is left out)

@@ -1,0 +1,50 @@
+# Security policy
+
+Croom runs in meeting rooms: it joins calls, holds a calendar key and controls a TV. Every vulnerability is taken seriously.
+
+## Reporting a vulnerability
+
+**Please do not open a public issue.** Use GitHub's private reporting: the **Security → Report a vulnerability** tab of
+[amirhmoradi/croom.to](https://github.com/amirhmoradi/croom.to/security/advisories/new).
+
+Please include:
+
+- the commit or version, and which device it concerns (the room device, a table screen, a door sign, the dashboard);
+- the steps to reproduce;
+- the impact you expect (joining or controlling a meeting, reading a key, running a command on a device, and so on).
+
+We acknowledge reports within 7 days and aim to fix a confirmed vulnerability within 30 days, sooner if it is being
+used. Reporters are credited in the advisory unless they prefer otherwise.
+
+## What Croom protects, and what it does not yet
+
+Croom is built for a network you trust, such as an office LAN or a VLAN for the rooms. Know these limits before you
+install it; they are design choices or work not yet done, not secrets:
+
+- **The room's pages are open on the local network.** The table screen, the door sign and the TV page need no
+  sign-in, by design. Anyone who can reach the room device on port 8080 can join, leave and control a meeting, drive
+  the room's touchpad, and read the meeting's title, link, participants and recent chat from `/api/status`.
+- **Only Settings is behind a PIN**, 4 to 8 digits, stored hashed (scrypt) on the device. The first person to open
+  Settings chooses it.
+- **Plain HTTP.** The room's pages and the dashboard do not use TLS yet, so the PIN, an uploaded key and the
+  dashboard's sign-in cross the network unencrypted.
+- **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
+  that commit is on `main`. Commits are not signed.
+- **Devices are identified to the dashboard by their id alone.**
+
+Reports that only restate one of these limits are welcome as issues, but are not treated as vulnerabilities. A way
+past the PIN, a way to run a command through the root helper that it should refuse, a way to reach a room's keys, or
+anything reachable from outside the local network is.
+
+## Scope
+
+In scope: the code in this repository (the room software, the installers, the table Pi's agent, the door sign app, the
+dashboard) and the website [croom.to](https://croom.to).
+
+Out of scope: the first-prototype modules the room software does not use (`src/croom/ai`, `security`, `provisioning`,
+`monitoring`, `installer`, `integrations`, `ui`, and `src/croom-ui`), compromised devices or networks, and reports from
+automated tools without a demonstrated impact.
+
+## Supported versions
+
+Only the latest commit of the `main` branch receives security fixes.

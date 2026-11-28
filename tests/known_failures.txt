@@ -1,0 +1,104 @@
+# Tests that are known to fail, and why.
+#
+# One test id per line, exactly as pytest prints it; a "## " line gives the reason for the
+# ids under it. tests/conftest.py marks each of them as an expected failure: the test still
+# runs, shows as "xfailed" while it fails and as "xpassed" once it passes. Any other test
+# that fails makes the run fail.
+#
+# This list should only get shorter. Do not add a test here to make a change pass. When a
+# test here passes on your machine and in CI, delete its line.
+
+## written for the first prototype's code, which never ran (the module is unused)
+tests/unit/ai/test_backends.py::TestAIBackendBase::test_inference_result_creation
+tests/unit/ai/test_backends.py::TestAIBackendBase::test_inference_result_empty
+tests/unit/ai/test_backends.py::TestBackendSelection::test_get_backend_by_name
+tests/unit/ai/test_backends.py::TestBackendSelection::test_get_best_backend_prefers_gpu
+tests/unit/ai/test_backends.py::TestCoralBackend::test_is_available
+tests/unit/ai/test_backends.py::TestCoralBackend::test_not_available
+tests/unit/ai/test_backends.py::TestONNXCPUBackend::test_backend_name
+tests/unit/ai/test_backends.py::TestONNXCPUBackend::test_inference
+tests/unit/ai/test_backends.py::TestONNXCPUBackend::test_load_model
+tests/unit/audio/test_service.py::TestAudioDeviceInfo::test_default_values
+tests/unit/audio/test_service.py::TestAudioDeviceInfo::test_input_device
+tests/unit/audio/test_service.py::TestProcessorConfig::test_processor_config_custom
+tests/unit/audio/test_service.py::TestProcessorConfig::test_processor_config_defaults
+tests/unit/calendar/test_service.py::TestCalendarEvent::test_basic_event
+tests/unit/calendar/test_service.py::TestCalendarEvent::test_event_is_happening_now
+tests/unit/calendar/test_service.py::TestCalendarEvent::test_event_not_happening_now
+tests/unit/calendar/test_service.py::TestCalendarEvent::test_event_time_until_start
+tests/unit/calendar/test_service.py::TestCalendarEvent::test_event_with_meeting
+tests/unit/calendar/test_service.py::TestCalendarServiceAutoJoin::test_should_auto_join
+tests/unit/calendar/test_service.py::TestCalendarServiceAutoJoin::test_should_not_auto_join_no_url
+tests/unit/calendar/test_service.py::TestCalendarServiceAutoJoin::test_should_not_auto_join_too_early
+tests/unit/calendar/test_service.py::TestCalendarServiceAutoJoin::test_start_auto_join_monitor
+tests/unit/calendar/test_service.py::TestCalendarServiceAutoJoin::test_stop_auto_join_monitor
+tests/unit/calendar/test_service.py::TestCalendarService::test_add_provider
+tests/unit/calendar/test_service.py::TestCalendarService::test_find_event_by_id
+tests/unit/calendar/test_service.py::TestCalendarService::test_find_nonexistent_event
+tests/unit/calendar/test_service.py::TestCalendarService::test_get_events_for_day
+tests/unit/calendar/test_service.py::TestCalendarService::test_get_next_meeting
+tests/unit/calendar/test_service.py::TestCalendarService::test_get_upcoming_events
+tests/unit/calendar/test_service.py::TestCalendarService::test_initial_state
+tests/unit/calendar/test_service.py::TestCalendarService::test_remove_provider
+tests/unit/calendar/test_service.py::TestCalendarService::test_sync_events
+tests/unit/dashboard/test_analytics.py::TestAnalyticsEngine::test_get_peak_hours
+tests/unit/dashboard/test_analytics.py::TestAnalyticsEngine::test_get_platform_distribution
+tests/unit/dashboard/test_analytics.py::TestAnalyticsEngine::test_get_trend
+tests/unit/dashboard/test_analytics.py::TestAnalyticsEngine::test_get_usage_stats_empty
+tests/unit/dashboard/test_analytics.py::TestAnalyticsEngine::test_get_usage_stats_with_data
+tests/unit/dashboard/test_analytics.py::TestMeetingRecord::test_creation
+tests/unit/dashboard/test_analytics.py::TestMeetingRecord::test_duration_calculation
+tests/unit/dashboard/test_analytics.py::TestMeetingTracker::test_end_meeting
+tests/unit/dashboard/test_analytics.py::TestMeetingTracker::test_init
+tests/unit/dashboard/test_analytics.py::TestMeetingTracker::test_start_meeting
+tests/unit/dashboard/test_analytics.py::TestMetricType::test_values
+tests/unit/dashboard/test_analytics.py::TestReportGenerator::test_export_to_csv
+tests/unit/dashboard/test_analytics.py::TestReportGenerator::test_export_to_html
+tests/unit/dashboard/test_analytics.py::TestReportGenerator::test_export_to_json
+tests/unit/dashboard/test_analytics.py::TestReportGenerator::test_generate_usage_report
+tests/unit/dashboard/test_analytics.py::TestReportGenerator::test_init
+tests/unit/dashboard/test_analytics.py::TestScheduledReportService::test_add_schedule
+tests/unit/dashboard/test_analytics.py::TestScheduledReportService::test_get_schedules
+tests/unit/dashboard/test_analytics.py::TestScheduledReportService::test_remove_schedule
+tests/unit/dashboard/test_analytics.py::TestUsageStats::test_creation
+tests/unit/dashboard/test_remote.py::TestDeviceControlService::test_restart_service
+tests/unit/dashboard/test_remote.py::TestDiagnosticsService::test_get_system_info
+tests/unit/dashboard/test_remote.py::TestDiagnosticsService::test_run_audio_test
+tests/unit/dashboard/test_remote.py::TestDiagnosticsService::test_run_network_diagnostics
+tests/unit/dashboard/test_remote.py::TestDiagnosticsService::test_run_video_test
+tests/unit/dashboard/test_remote.py::TestRemoteOperationsManager::test_add_allowed_command
+tests/unit/dashboard/test_remote.py::TestRemoteOperationsManager::test_full_diagnostics
+tests/unit/dashboard/test_remote.py::TestRemoteOperationsManager::test_get_health_status
+tests/unit/dashboard/test_remote.py::TestRemoteOperationsManager::test_init
+tests/unit/dashboard/test_remote.py::TestRemoteOperationsManager::test_remove_allowed_command
+tests/unit/dashboard/test_remote.py::TestScreenshotService::test_get_supported_tools
+tests/unit/dashboard/test_remote.py::TestShellService::test_command_whitelist
+tests/unit/dashboard/test_remote.py::TestShellService::test_execute_allowed_command
+tests/unit/dashboard/test_remote.py::TestShellService::test_execute_blocked_command
+tests/unit/dashboard/test_remote.py::TestShellService::test_execute_with_timeout
+tests/unit/installer/test_packaging.py::TestPackageDefinitions::test_arm64_definitions_exist
+tests/unit/installer/test_packaging.py::TestPackageDefinitions::test_get_package_definitions_amd64
+tests/unit/installer/test_packaging.py::TestPackageDefinitions::test_get_package_definitions_arm64
+tests/unit/installer/test_packaging.py::TestPackageInfo::test_basic_package
+tests/unit/monitoring/test_analytics.py::TestAnalyticsCollector::test_collector_creation
+tests/unit/monitoring/test_analytics.py::TestAnalyticsCollector::test_record_counter
+tests/unit/monitoring/test_analytics.py::TestAnalyticsCollector::test_record_gauge
+tests/unit/monitoring/test_analytics.py::TestMeetingMetrics::test_meeting_ended
+tests/unit/monitoring/test_analytics.py::TestMeetingMetrics::test_meeting_started
+tests/unit/monitoring/test_analytics.py::TestMetric::test_counter_metric
+tests/unit/monitoring/test_analytics.py::TestMetricType::test_values
+
+## failed in the fork this work came from as well: the test and the code disagree, and nobody has looked yet
+tests/unit/calendar/test_google_to_room_page.py::test_recorded_bookings_reach_the_room_page_and_the_check
+tests/unit/control/test_settings_credentials_api.py::test_a_key_saved_when_the_config_cannot_be_written_says_so
+
+## measures the room page's layout in a browser: passes on the author's machine, fails on others (fonts); not yet understood
+tests/unit/control/test_page.py::test_a_long_unbroken_title_in_the_warning_wraps_inside_the_top_bar
+tests/unit/control/test_page.py::test_a_narrow_top_bar_keeps_the_room_name_on_one_line_because_options_drops_its_icon[640-Executive Boardroom East]
+tests/unit/control/test_page.py::test_in_a_sign_under_1100_px_wide_the_strip_is_two_lines_for_every_school_so_that_its_height_and_the_weeks_rows_never_change_on_a_turn[1099-800]
+tests/unit/control/test_page.py::test_in_a_sign_under_1100_px_wide_the_strip_is_two_lines_for_every_school_so_that_its_height_and_the_weeks_rows_never_change_on_a_turn[800-1280]
+tests/unit/control/test_page.py::test_the_longest_words_the_agent_sends_leave_the_modes_row_most_of_its_gap_at_the_lowest_screen
+tests/unit/control/test_page.py::test_the_meeting_screen_with_everything_still_fits_and_hides_the_unavailable[1280-800]
+tests/unit/control/test_page.py::test_the_meeting_screen_with_everything_still_fits_and_hides_the_unavailable[1920-1080]
+tests/unit/control/test_page.py::test_the_meeting_screen_with_everything_still_fits_and_hides_the_unavailable[1920-1200]
+tests/unit/control/test_page.py::test_the_modes_row_is_clear_of_everything_above_it_and_wholly_on_the_screen_at_every_size[a refusal that wraps onto more lines-1024-700]

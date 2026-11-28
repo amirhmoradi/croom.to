@@ -79,3 +79,7 @@ zoom-credentials.json
 
 # The dashboard's generated settings live only on the dashboard host
 deploy/dashboard/.env
+
+# Core dumps a headless browser can leave behind
+/core
+/core.[0-9]*

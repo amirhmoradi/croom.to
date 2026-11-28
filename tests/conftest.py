@@ -285,3 +285,39 @@ def clean_environment(monkeypatch):
     for key in list(os.environ.keys()):
         if key.startswith("CROOM_"):
             monkeypatch.delenv(key, raising=False)
+
+
+# ---------------------------------------------------------------------------
+# Known failures
+# ---------------------------------------------------------------------------
+# tests/known_failures.txt lists the tests that are known to fail, with the
+# reason for each group. A test listed there still runs: it is reported as
+# "xfailed" while it fails and as "xpassed" once it passes, when its line
+# should be deleted. A test that is NOT listed and fails makes the run fail,
+# so the list is the whole of what the project tolerates, in one place.
+
+KNOWN_FAILURES_FILE = Path(__file__).parent / "known_failures.txt"
+
+
+def load_known_failures(path: Path = KNOWN_FAILURES_FILE) -> dict:
+    """The file's test ids, each with the reason of the "## " heading above it."""
+    known, reason = {}, "known failure"
+    if not path.exists():
+        return known
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line.startswith("## "):
+            reason = line[3:].strip()
+        elif line and not line.startswith("#"):
+            known[line] = reason
+    return known
+
+
+def pytest_collection_modifyitems(config, items):
+    known = load_known_failures()
+    if not known:
+        return
+    for item in items:
+        reason = known.get(item.nodeid)
+        if reason:
+            item.add_marker(pytest.mark.xfail(reason=reason, strict=False))

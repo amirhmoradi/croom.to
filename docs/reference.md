@@ -593,7 +593,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 ```
 
 The suite still carries tests from the project's first prototype that fail because they were written for
-code that never ran, and the deselected test stalls; leave them. Everything
+code that never ran, and the deselected test stalls; leave them. `tests/known_failures.txt` lists every test that is
+known to fail, with the reason: those are reported as expected failures, and any other failure fails the run. Everything
 the room software added since lives under `tests/unit/control`, `tests/unit/calendar`,
 `tests/unit/deploy`, `tests/unit/installer`, `tests/unit/settings`,
 `tests/unit/admin`, `tests/unit/kiosk_agent` and `tests/unit/docs` and must

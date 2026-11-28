@@ -1,0 +1,56 @@
+# Notes for coding agents (and new contributors)
+
+Croom is a conference room system on a Raspberry Pi. Read `README.md` first, then `docs/reference.md` for anything
+about how a room behaves.
+
+## What is what
+
+- `src/croom/` is the room device's agent (Python 3.11+). The parts in use are `core`, `control`, `meeting`,
+  `calendar`, `tv`, `devices`, `settings`, `admin`, `laptop`, `scores` and `dashboard/client.py`.
+- `src/croom/{ai,security,provisioning,monitoring,installer,integrations,ui}` and `src/croom-ui/` are code from the
+  first prototype that nothing uses. Do not build on them, do not describe them as features, and do not "fix" their
+  tests in passing.
+- `src/croom-dashboard/` is the fleet dashboard (Node.js backend, React frontend).
+- `android/door-sign/` is the door sign app (Java). `tools/kiosk_agent/` is the table Pi's agent (standard library only).
+- `site/` is the website (Next.js static export, Bun). It has its own `AGENTS.md`: read it before touching the site.
+- `docs/` holds the reference, the guides and the design specs, and also the published website (see `site/README.md`).
+
+## Commands
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" pytest-xdist && .venv/bin/playwright install chromium
+.venv/bin/pytest -q -p no:cacheprovider --deselect tests/unit/video/test_v4l2_camera.py::TestV4L2Camera::test_start
+.venv/bin/pytest -q -n 4 tests/unit/control/test_page.py          # the slow browser tests, in parallel
+.venv/bin/ruff check --select F src/croom/control src/croom/settings src/croom/admin src/croom/tv src/croom/devices src/croom/laptop src/croom/scores src/croom/meeting src/croom/calendar src/croom/core tools
+(cd src/croom-dashboard/backend && npm ci && npm test && npm run build)
+(cd src/croom-dashboard/frontend && npm ci && npm run build)
+(cd site && bun install --frozen-lockfile && bun test && bun run build)
+```
+
+The full Python suite takes over an hour in one process. CI runs it as five shards (`.github/workflows/ci.yml`); do
+the same locally when you need all of it.
+
+## Rules that are easy to break
+
+1. **Never let a test run a privileged command.** The room software restarts services, reboots and changes Wi-Fi
+   through `sudo`, `systemctl` and `nmcli`. Every test fakes them. A test that reaches the real thing can restart the
+   machine it runs on. When in doubt, put refusing stand-ins for those commands first on `PATH`, as CI does.
+2. **The documentation is tested.** `tests/unit/docs` holds `docs/reference.md`, the guides and `deploy/` to the code:
+   sentences, numbers, routes, file names. Change a documented behavior and its sentence together, and expect to
+   update a test needle.
+3. **`tests/known_failures.txt` is the only list of tolerated failures.** Do not add to it to make a change pass.
+   Delete a line when its test passes.
+4. **The name is Croom**, in text and in identifiers. One old name remains on purpose: `sign.js` accepts
+   `window.CrystalPanel` from door sign apps up to version 5.
+5. **Say what is true.** Zoom and Google Meet are supported; Teams and Webex are not. The room's pages are open on
+   the local network over plain HTTP. Do not write copy that promises more than `docs/reference.md` does.
+6. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.
+7. **Rendering a guide or running browser tests can leave a `core` file** in the repository root. Delete it; never
+   commit it.
+8. Commit messages follow Conventional Commits (`feat(scope): …`, `fix: …`, `docs: …`).
+
+## Where decisions are written down
+
+One spec and plan per feature in `docs/superpowers/`. Before changing how something works, read its spec: most odd
+choices (one browser page on the TV, the Zoom Meeting SDK instead of the web client, a signed-in Google profile,
+timed camera presets) are there with the reason.

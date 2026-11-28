@@ -1,0 +1,261 @@
+# CI: everything a change must keep working, one job per part of the project.
+#
+#   lint        syntax and undefined names everywhere, pyflakes on the room
+#               software, shellcheck on the installers
+#   room        the room software's tests, in five shards (the browser tests
+#               of the room page are most of the time)
+#   dashboard   the fleet dashboard: backend tests and build, frontend build,
+#               known vulnerabilities in what ships
+#   door-sign   the Android door sign app's unit tests
+#
+# The website has its own workflow (site.yml), because it also publishes.
+#
+# House rules, the same as on our other projects:
+#   - least privilege: the workflow only reads the repository;
+#   - third-party actions are pinned by commit SHA (a tag can be moved);
+#   - checkout never leaves credentials behind for later steps;
+#   - every job has a time limit, so a stuck browser cannot hold the queue.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Weekly: a vulnerability published in a dependency should turn CI red
+  # even when nobody has pushed.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run in progress; runs on
+# main are never cancelled, so every commit there has a result.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: python -m pip install "ruff==0.17.6"
+
+      # Blocking everywhere, first-prototype code included: a file that does
+      # not parse, or a name that does not exist.
+      - name: Syntax errors and undefined names (all Python)
+        run: ruff check --select E9,F63,F7,F82 src tests tools deploy docs/guides
+
+      # The room software is held to all of pyflakes: no unused import, no
+      # variable assigned and never read.
+      - name: Pyflakes (the room software)
+        run: >
+          ruff check --select F
+          src/croom/control src/croom/settings src/croom/admin src/croom/tv
+          src/croom/devices src/croom/laptop src/croom/scores src/croom/meeting
+          src/croom/calendar src/croom/core tools
+
+      - name: Shell scripts parse
+        run: |
+          for script in installer/*.sh deploy/dashboard/backup.sh; do
+            bash -n "$script"
+          done
+
+      # Errors only: the installers run as root on someone's room device.
+      - name: Shellcheck (installers)
+        run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh
+
+  room:
+    name: Room software (${{ matrix.shard.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - name: room page
+            args: -n 4 tests/unit/control/test_page.py
+          - name: control
+            args: tests/unit/control --ignore=tests/unit/control/test_page.py
+          - name: tv
+            args: tests/unit/tv
+          - name: meeting
+            args: tests/unit/meeting
+          - name: everything else
+            args: --ignore=tests/unit/control --ignore=tests/unit/tv --ignore=tests/unit/meeting tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # evdev has no wheel; xvfb gives the tests that open a browser window a
+      # screen; the fonts are the ones the PDF guides fall back to.
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev xvfb
+
+      - name: Install Croom and its test tools
+        run: python -m pip install -e ".[dev]" pytest-xdist pytest-github-actions-annotate-failures
+
+      - name: Install the browser the tests drive
+        run: python -m playwright install --with-deps chromium
+
+      # The runner's user has passwordless sudo. No test may use it: these
+      # stand-ins refuse, so a test that forgets to fake a privileged command
+      # fails loudly instead of restarting the machine.
+      - name: Refuse privileged commands during the tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/refuse"
+          for command in sudo shutdown reboot poweroff halt systemctl apt-get nmcli; do
+            printf '#!/bin/sh\necho "refused during tests: %s $*" >&2\nexit 97\n' "$command" > "$RUNNER_TEMP/refuse/$command"
+            chmod +x "$RUNNER_TEMP/refuse/$command"
+          done
+          echo "$RUNNER_TEMP/refuse" >> "$GITHUB_PATH"
+
+      # tests/known_failures.txt lists what is known to fail and why; anything
+      # else that fails makes this step fail. One test stalls and is left out.
+      - name: Tests
+        run: >
+          xvfb-run -a python -m pytest -q -p no:cacheprovider --tb=short -rfEX
+          --deselect tests/unit/video/test_v4l2_camera.py::TestV4L2Camera::test_start
+          -o faulthandler_timeout=600
+          ${{ matrix.shard.args }}
+
+  python-floor:
+    # The lowest Python the package says it supports, on the tests that need
+    # no browser: a syntax or library feature newer than 3.11 shows up here.
+    name: Room software (Python 3.11)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev
+
+      - name: Install Croom and its test tools
+        run: python -m pip install -e ".[dev]" pytest-github-actions-annotate-failures
+
+      - name: Every module of the room software imports
+        run: |
+          python - <<'EOF'
+          import importlib, pkgutil
+          import croom
+          packages = ("core", "control", "settings", "admin", "tv", "devices", "laptop", "scores", "meeting", "calendar")
+          failed = []
+          for name in packages:
+              package = importlib.import_module(f"croom.{name}")
+              for module in pkgutil.walk_packages(package.__path__, package.__name__ + "."):
+                  try:
+                      importlib.import_module(module.name)
+                  except Exception as error:      # report every one, not only the first
+                      failed.append(f"{module.name}: {error!r}")
+          print("\n".join(failed) or "all modules import")
+          raise SystemExit(1 if failed else 0)
+          EOF
+
+      - name: Tests without a browser
+        run: >
+          python -m pytest -q -p no:cacheprovider --tb=short -rfEX
+          tests/unit/core tests/unit/settings tests/unit/admin tests/unit/scores
+          tests/unit/laptop tests/unit/kiosk_agent tests/unit/tv
+
+  dashboard:
+    name: Dashboard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "20" # the version the dashboard's Docker image runs
+          cache: npm
+          cache-dependency-path: |
+            src/croom-dashboard/backend/package-lock.json
+            src/croom-dashboard/frontend/package-lock.json
+
+      - name: Backend dependencies
+        working-directory: src/croom-dashboard/backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Backend tests
+        working-directory: src/croom-dashboard/backend
+        run: npm test
+
+      - name: Backend build
+        working-directory: src/croom-dashboard/backend
+        run: npm run build
+
+      - name: Frontend dependencies
+        working-directory: src/croom-dashboard/frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Frontend build
+        working-directory: src/croom-dashboard/frontend
+        run: npm run build
+
+      # What ships to a dashboard, not the build tools: a high or critical
+      # advisory there fails the run (Dependabot proposes the fix).
+      - name: Known vulnerabilities in what ships
+        run: |
+          (cd src/croom-dashboard/backend && npm audit --omit=dev --audit-level=high)
+          (cd src/croom-dashboard/frontend && npm audit --omit=dev --audit-level=high)
+
+  door-sign:
+    name: Door sign app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Verifies the Gradle wrapper's checksum and caches Gradle's downloads.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Unit tests
+        working-directory: android/door-sign
+        run: ./gradlew --no-daemon testDebugUnitTest
