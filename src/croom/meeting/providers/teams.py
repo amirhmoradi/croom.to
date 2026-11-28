@@ -10,6 +10,7 @@ import re
 from typing import Optional
 from urllib.parse import urlparse
 
+from croom.links import link_is_on
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
 
 logger = logging.getLogger(__name__)
@@ -60,7 +61,7 @@ class TeamsProvider(MeetingProvider):
         for pattern in cls.TEAMS_URL_PATTERNS:
             if pattern.search(url):
                 return True
-        return "teams.microsoft.com" in url.lower() or "teams.live.com" in url.lower()
+        return link_is_on(url, "teams.microsoft.com", "teams.live.com")
 
     @classmethod
     def extract_meeting_id(cls, url: str) -> Optional[str]:

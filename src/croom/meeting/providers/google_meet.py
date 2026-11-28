@@ -17,6 +17,7 @@ from typing import Optional, Dict, Any, Callable, List, Tuple
 
 from croom.core.config import DEFAULT_ACKNOWLEDGE, DEFAULT_REACTIONS
 from croom.core.logs import DIALOGS_LOGGER
+from croom.links import link_is_google_meet, link_is_on
 from croom.meeting.magnify import Magnifier
 from croom.meeting.meet_api import MeetParticipants
 from croom.meeting.meet_capture import JOIN_MEET_FIRST, MeetCapture, save_capture
@@ -265,7 +266,7 @@ class GoogleMeetProvider(MeetingProvider):
             return True
         if cls.MEET_CODE_PATTERN.match(url):
             return True
-        return "meet.google.com" in url.lower()
+        return link_is_google_meet(url)
 
     @classmethod
     def extract_meeting_id(cls, url: str) -> Optional[str]:
@@ -481,7 +482,7 @@ class GoogleMeetProvider(MeetingProvider):
 
     async def _needs_sign_in(self) -> bool:
         """True on Google's sign-in page: the profile's session is gone or was never made."""
-        if "accounts.google.com" in (self._page.url or "").lower():
+        if link_is_on(self._page.url or "", "accounts.google.com"):
             return True
         return (await self._page_words()).lower().startswith("sign in")
 
