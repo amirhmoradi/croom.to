@@ -264,7 +264,7 @@ def _time(s: Setting, value: Any) -> str:
     if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < 24 * 60:
         # YAML 1.1 reads an unquoted 18:00 as 1080 (base 60): what the person wrote was a time
         value = f"{value // 60:02d}:{value % 60:02d}"
-    match = re.fullmatch(r"\s*([01]?\d|2[0-3]):([0-5]\d)\s*", value) if isinstance(value, str) else None
+    match = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)", value.strip()) if isinstance(value, str) else None
     if not match:
         raise SettingError(f"{s.label} is a time, HH:MM")
     hours, minutes = int(match.group(1)), int(match.group(2))
