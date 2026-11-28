@@ -1,0 +1,7 @@
+:HL["/_next/static/chunks/00oe3s-d1rwqm.css","style"]
+:HC["/",""]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"join-zoom-meetings-raspberry-pi","s":[]},"h":65632,"c":"$Q4"}]]
+2:[["children",{"s":"guides","h":131168,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"id","s":[]},"h":196704,"c":"$Q2"}]]
+0:{"b":"a132588b43f888f6","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

@@ -1,0 +1,249 @@
+# Croom
+
+> Croom turns a Raspberry Pi into a conference room system for Zoom and Google Meet, with a table touch screen, a door sign and a fleet dashboard. Free and open source.
+
+Croom (https://croom.to) is free, open-source software (Apache License 2.0) that turns a Raspberry Pi into a conference room system. A Raspberry Pi behind the TV joins Zoom meetings (through Zoom's Meeting SDK) and Google Meet meetings (signed in as the room's own Google Workspace user) when someone presses Join now on the table screen; nothing joins or leaves a meeting by itself. The table screen is a web page served by the room device, shown on a second Pi with a touch display, a tablet or any browser on the network. A door sign shows whether the room is free (green), starting soon (amber) or in use (red), and books the room on the spot. An optional dashboard (Docker) shows every room. There is no Croom cloud, no account and no fee: the room talks to Zoom, to Google, to the organization's own dashboard and to GitHub (to look for updates). Source code: https://github.com/amirhmoradi/croom.to. Started in France by Amir Moradi (https://amirmoradi.com), built on PiMeet by Peter Mansour; most of the room software was built by Ben (https://github.com/ben-abeo).
+
+## Features
+
+- Zoom, the supported way: Croom joins through Zoom's own Meeting SDK, not a disguised browser. Mute, camera, reactions, captions, gallery view, participants, chat and host controls, all from the table.
+- Google Meet, as itself: Each room joins as its own Google Workspace user, so Meet lets it in. Captions, layout, raise hand, participants and host actions from the table.
+- Book it at the door: Use now, Book, Cancel and End now on the room's own screens, written to the room's Google calendar. The room keeps its day even when Google is out of reach.
+- The TV is part of the room: Croom finds LG and Samsung TVs on the network, turns the TV on before a meeting, and gives the table a full remote and a touchpad.
+- A camera that fits everyone in: Pan, tilt and zoom from the table, three presets, a live picture, and Frame people. For cameras that can be steered, such as the Logitech MeetUp.
+- Settings without a terminal: Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN. Nobody needs SSH to look after a room.
+- Updates that undo themselves: A room updates from the table. If it does not come back healthy, it returns to the version before, by itself. A Wi-Fi change does the same.
+- A laptop is welcome: For a Teams or Webex call, Laptop mode lends the room's camera and TV to a laptop at the table, and holds the room in the calendar meanwhile.
+
+## What works today, and what does not
+
+- Zoom meetings on your own account: Works.
+- Zoom meetings hosted by another account: Works, with a condition. Your Meeting SDK app must pass Zoom's review. Not yet verified on a live meeting hosted by an outside account.
+- Google Meet: Works. Needs Google Workspace, with one user per room.
+- Google Calendar booking: Works. Needs Google Workspace.
+- LG and Samsung TV control: Works, with a condition. Tested against stand-in TVs so far.
+- Microsoft Teams and Webex: Not yet. Use Laptop mode.
+- Microsoft 365 calendar: Not yet.
+- HTTPS on the room's pages: Not yet. Keep rooms on a network you trust.
+
+## FAQ
+
+### Is Croom really free?
+
+Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware: a Raspberry Pi, a camera, and the screens you choose. There is no account, no subscription and no paid tier.
+
+### Which meetings can a room join?
+
+Zoom and Google Meet today. Microsoft Teams and Webex are not supported yet; for those, Laptop mode hands the room's camera and TV to a laptop at the table.
+
+### Do I need Google Workspace?
+
+For the calendar and for Google Meet, yes: the room has its own calendar and its own Workspace user. A room without a calendar still joins any Zoom meeting from a typed ID or a pasted link.
+
+### Does the room listen or record?
+
+No. The camera and the microphone are used by the meeting, in the meeting's own page, and by nothing else. Croom does not record, transcribe or send anything anywhere.
+
+### Is it safe to put on my office network?
+
+The room's pages are open to anyone on the same network, so that a table screen and a door sign need no sign-in. Settings are behind a PIN. The pages use plain HTTP for now. Put rooms on a network you trust, as you would a printer.
+
+### Can I use the TV and the camera I already have?
+
+Yes. Any HDMI screen shows the meeting and any USB camera with a microphone joins it. TV control needs an LG or Samsung smart TV, and camera framing needs a camera that can be steered.
+
+### What if something breaks?
+
+A room that fails to start after a change puts the last working settings back by itself, and an update that does not come back healthy is undone. Every device has a troubleshooting table in its manual.
+
+### Who makes Croom?
+
+Croom is an open-source project started in France by Amir Moradi, built on PiMeet by Peter Mansour. Most of what a room does today was built by Ben, who runs Croom in real conference rooms.
+
+## When Croom is a good fit
+
+- A small office or a team wants a meeting room that joins Zoom and Google Meet calls from one button on the table, without paying a license per room.
+- Someone already has a TV and a USB camera with a microphone, and wants to turn them into a room system with a Raspberry Pi 4 (4 GB) or a Raspberry Pi 5.
+- The organization uses Google Workspace and wants the room in Google Calendar, with a door sign that shows free, starting soon or in use, and booking at the door.
+- The room must run on the organization's own network, with no vendor cloud, no account and no telemetry, on software whose source can be read.
+- An administrator wants to look after rooms without SSH: settings, logs, updates with automatic rollback and Wi-Fi changes on the table screen, behind a PIN.
+- Several rooms need one place to see which are online and which are in a meeting (the dashboard, under Docker).
+
+## When another system is a better fit
+
+- The room must join Microsoft Teams or Webex meetings by itself: not supported yet. Laptop mode lends the room's camera and TV to a laptop at the table instead.
+- The room's calendar is Microsoft 365 or Exchange: not supported yet. Booking and the calendar need Google Workspace.
+- The room must sit on an untrusted or shared network: the room's pages are open on the local network with no sign-in and use plain HTTP for now. Only Settings is behind a PIN.
+- The buyer needs a vendor contract, certified hardware or a support line: Croom is a young open-source project, maintained by the people who use it.
+- Zoom meetings hosted by other accounts are essential on day one: that needs the organization's own Meeting SDK app approved by Zoom's review, and has not yet been verified on a live outside-hosted meeting.
+
+## Pages
+
+- [Croom: the open-source meeting room on a Raspberry Pi](https://croom.to/en): Croom turns a Raspberry Pi into a conference room system for Zoom and Google Meet, with a table touch screen, a door sign and a fleet dashboard. Free and open source.
+- [Hardware for a Croom room: what you need to buy | Croom](https://croom.to/en/hardware): What a Croom room is made of: a Raspberry Pi, a camera, a TV, a table screen and a door sign. The reference room, what else works, and the minimum.
+- [Why Croom exists | Croom](https://croom.to/en/why): A meeting room should work for any meeting, on hardware you own. Why Croom runs on a Raspberry Pi, in the open, and what it does not do yet.
+- [Privacy and security: what a Croom room talks to | Croom](https://croom.to/en/privacy): This website sets no cookies and has no analytics. A Croom room has no cloud behind it. What a room talks to, and what to know about your network.
+- [Roadmap: what's coming to Croom](https://croom.to/en/roadmap): What is next for Croom, the open-source meeting room on a Raspberry Pi: HTTPS on the room's pages, more meeting services, and what a room already does.
+- [Contact the Croom project | Croom](https://croom.to/en/contact): Write to the people who maintain Croom: questions, hardware notes, partnerships and contributions. Or open an issue on GitHub.
+
+## Guides
+
+- [How to turn a Raspberry Pi into a conference room system](https://croom.to/en/guides/raspberry-pi-conference-room-system): Turn a Raspberry Pi behind the TV into a conference room system: flash the card, run the install command, join a test call, add the table and door screens.
+- [How to connect a meeting room to Google Calendar](https://croom.to/en/guides/connect-meeting-room-google-calendar): Show a meeting room's Google Calendar bookings on its screens: room resources, one service account and its key, sharing each calendar, and the check.
+- [How to let a conference room join Google Meet without a person signing in](https://croom.to/en/guides/conference-room-join-google-meet): Google Meet refuses automated guests. Give each room its own Workspace user, keep its session from expiring, and sign in once from the table.
+- [How to join Zoom meetings from a Raspberry Pi](https://croom.to/en/guides/join-zoom-meetings-raspberry-pi): Zoom blocks automated guests in its web client. Join from a Raspberry Pi room through Zoom's Meeting SDK: the app, Zoom's review, the credentials file.
+- [How to show whether a meeting room is free on a screen by the door](https://croom.to/en/guides/meeting-room-door-sign-free-or-busy): Put a sign by the meeting room door: any browser at /sign, green, amber and red status, booking at the door, and the SMT1019 wall panel's light bar.
+- [How to control an LG or Samsung TV from the meeting table](https://croom.to/en/guides/control-lg-samsung-tv-from-meeting-table): Pair an LG webOS or Samsung Tizen TV with the room from the table screen: Find TVs, waking the TV before a meeting, a full remote and a touchpad.
+- [How to watch every meeting room from one dashboard on a Raspberry Pi](https://croom.to/en/guides/meeting-room-dashboard-raspberry-pi): Run the Croom dashboard on its own Raspberry Pi: every room at a glance, a one-command install, enrollment tokens, nightly backups, plain HTTP.
+- [How to use the room's camera and TV for a Teams or Webex call from a laptop](https://croom.to/en/guides/room-camera-tv-for-teams-webex-laptop): Croom rooms do not join Teams or Webex. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table and books the room meanwhile.
+
+## Comparisons
+
+- [Croom vs Zoom Rooms: should you license Zoom Rooms or build the room on a Raspberry Pi?](https://croom.to/en/compare/croom-vs-zoom-rooms): Zoom Rooms is licensed per room and joins Zoom, Teams, Meet and Webex. Croom is free, runs on a Raspberry Pi and joins Zoom and Meet. A fair comparison.
+- [Croom vs Google Meet hardware: do you need a Meet hardware license to put Google Meet on the room TV?](https://croom.to/en/compare/croom-vs-google-meet-hardware): Google Meet hardware needs a partner device and a yearly license per device. Croom runs on a Raspberry Pi with no fee. Both need Google Workspace.
+- [Croom vs Microsoft Teams Rooms: can an open-source room system replace a Teams Room?](https://croom.to/en/compare/croom-vs-teams-rooms): Teams Rooms runs on certified devices with a Basic or Pro license and joins Teams, Zoom, Webex and Meet. Croom is free but does not join Teams.
+- [Croom vs Cisco Room Kit: is a Raspberry Pi room a realistic alternative to Cisco collaboration devices?](https://croom.to/en/compare/croom-vs-cisco-room-kit): Cisco Room Kit devices run RoomOS and join Webex, Teams, Zoom and Google Meet. Croom is free software for a Raspberry Pi that joins Zoom and Meet.
+- [Croom vs Neat: should you buy a Neat Bar or build the room yourself?](https://croom.to/en/compare/croom-vs-neat): Neat devices run Zoom Rooms, Teams Rooms or Google Meet with that platform's license. Croom is free software for a Raspberry Pi. An honest comparison.
+
+## Other languages
+
+- [Croom : la salle de réunion open source sur Raspberry Pi (fr)](https://croom.to/fr): Croom fait d’un Raspberry Pi un système de salle de réunion pour Zoom et Google Meet, avec écran de table tactile, afficheur de porte et tableau de bord. Gratuit et open source.
+  - [Comment transformer un Raspberry Pi en système de salle de réunion](https://croom.to/fr/guides/raspberry-pi-conference-room-system)
+  - [Comment relier une salle de réunion à Google Agenda](https://croom.to/fr/guides/connect-meeting-room-google-calendar)
+  - [Comment faire rejoindre Google Meet à une salle de réunion sans que personne ne se connecte](https://croom.to/fr/guides/conference-room-join-google-meet)
+  - [Comment rejoindre des réunions Zoom depuis un Raspberry Pi](https://croom.to/fr/guides/join-zoom-meetings-raspberry-pi)
+  - [Comment afficher si une salle de réunion est libre sur un écran près de la porte](https://croom.to/fr/guides/meeting-room-door-sign-free-or-busy)
+  - [Comment commander un téléviseur LG ou Samsung depuis la table de réunion](https://croom.to/fr/guides/control-lg-samsung-tv-from-meeting-table)
+  - [Comment surveiller toutes les salles de réunion depuis un tableau de bord sur un Raspberry Pi](https://croom.to/fr/guides/meeting-room-dashboard-raspberry-pi)
+  - [Comment utiliser la caméra et le téléviseur de la salle pour un appel Teams ou Webex depuis un ordinateur portable](https://croom.to/fr/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom ou Zoom Rooms : faut-il prendre une licence Zoom Rooms ou monter la salle sur un Raspberry Pi ?](https://croom.to/fr/compare/croom-vs-zoom-rooms)
+  - [Croom ou Google Meet hardware : faut-il une licence Meet hardware pour afficher Google Meet sur le téléviseur de la salle ?](https://croom.to/fr/compare/croom-vs-google-meet-hardware)
+  - [Croom ou Microsoft Teams Rooms : un système de salle open source peut-il remplacer une Teams Room ?](https://croom.to/fr/compare/croom-vs-teams-rooms)
+  - [Croom ou Cisco Room Kit : une salle sur Raspberry Pi est-elle une alternative réaliste aux appareils de collaboration Cisco ?](https://croom.to/fr/compare/croom-vs-cisco-room-kit)
+  - [Croom ou Neat : faut-il acheter une Neat Bar ou monter la salle soi-même ?](https://croom.to/fr/compare/croom-vs-neat)
+- [Croom: Open-Source-Besprechungsraum auf dem Raspberry Pi (de)](https://croom.to/de): Croom macht aus einem Raspberry Pi ein Konferenzraumsystem für Zoom und Google Meet, mit Tischbildschirm, Türschild und Dashboard. Kostenlos, Open Source.
+  - [So machst du aus einem Raspberry Pi ein Konferenzraumsystem](https://croom.to/de/guides/raspberry-pi-conference-room-system)
+  - [So verbindest du einen Besprechungsraum mit Google Kalender](https://croom.to/de/guides/connect-meeting-room-google-calendar)
+  - [So tritt ein Konferenzraum Google Meet bei, ohne dass sich jemand anmeldet](https://croom.to/de/guides/conference-room-join-google-meet)
+  - [So trittst du Zoom-Meetings von einem Raspberry Pi aus bei](https://croom.to/de/guides/join-zoom-meetings-raspberry-pi)
+  - [So zeigst du auf einem Bildschirm an der Tür, ob ein Besprechungsraum frei ist](https://croom.to/de/guides/meeting-room-door-sign-free-or-busy)
+  - [So steuerst du einen Fernseher von LG oder Samsung vom Besprechungstisch aus](https://croom.to/de/guides/control-lg-samsung-tv-from-meeting-table)
+  - [So behältst du alle Besprechungsräume mit einem Dashboard auf einem Raspberry Pi im Blick](https://croom.to/de/guides/meeting-room-dashboard-raspberry-pi)
+  - [So nutzt du Kamera und Fernseher des Raums für ein Teams- oder Webex-Meeting vom Laptop aus](https://croom.to/de/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom vs. Zoom Rooms: Zoom Rooms lizenzieren oder den Raum auf einem Raspberry Pi bauen?](https://croom.to/de/compare/croom-vs-zoom-rooms)
+  - [Croom vs. Google Meet-Hardware: Brauchst du eine Meet-Hardware-Lizenz, um Google Meet auf den Fernseher im Raum zu bringen?](https://croom.to/de/compare/croom-vs-google-meet-hardware)
+  - [Croom vs. Microsoft Teams Rooms: Kann ein Open-Source-Raumsystem einen Teams Room ersetzen?](https://croom.to/de/compare/croom-vs-teams-rooms)
+  - [Croom vs. Cisco Room Kit: Ist ein Raum mit Raspberry Pi eine realistische Alternative zu Ciscos Collaboration-Geräten?](https://croom.to/de/compare/croom-vs-cisco-room-kit)
+  - [Croom vs. Neat: eine Neat Bar kaufen oder den Raum selbst bauen?](https://croom.to/de/compare/croom-vs-neat)
+- [Croom: sala de reuniones de código abierto en Raspberry Pi (es)](https://croom.to/es): Croom convierte una Raspberry Pi en un sistema de sala de reuniones para Zoom y Google Meet, con pantalla de mesa, letrero de puerta y panel de control. Gratis.
+  - [Cómo convertir una Raspberry Pi en un sistema de sala de reuniones](https://croom.to/es/guides/raspberry-pi-conference-room-system)
+  - [Cómo conectar una sala de reuniones a Google Calendar](https://croom.to/es/guides/connect-meeting-room-google-calendar)
+  - [Cómo hacer que una sala de reuniones se una a Google Meet sin que una persona inicie sesión](https://croom.to/es/guides/conference-room-join-google-meet)
+  - [Cómo unirse a reuniones de Zoom desde una Raspberry Pi](https://croom.to/es/guides/join-zoom-meetings-raspberry-pi)
+  - [Cómo mostrar si una sala de reuniones está libre en una pantalla junto a la puerta](https://croom.to/es/guides/meeting-room-door-sign-free-or-busy)
+  - [Cómo controlar un televisor LG o Samsung desde la mesa de reuniones](https://croom.to/es/guides/control-lg-samsung-tv-from-meeting-table)
+  - [Cómo ver todas las salas de reuniones desde un panel de control en una Raspberry Pi](https://croom.to/es/guides/meeting-room-dashboard-raspberry-pi)
+  - [Cómo usar la cámara y el televisor de la sala para una llamada de Teams o Webex desde un portátil](https://croom.to/es/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom frente a Zoom Rooms: ¿contratar la licencia de Zoom Rooms o montar la sala con una Raspberry Pi?](https://croom.to/es/compare/croom-vs-zoom-rooms)
+  - [Croom frente a Google Meet hardware: ¿necesitas una licencia de Meet hardware para poner Google Meet en el televisor de la sala?](https://croom.to/es/compare/croom-vs-google-meet-hardware)
+  - [Croom frente a Microsoft Teams Rooms: ¿puede un sistema de sala de código abierto sustituir a una Teams Room?](https://croom.to/es/compare/croom-vs-teams-rooms)
+  - [Croom frente a Cisco Room Kit: ¿es una sala con Raspberry Pi una alternativa realista a los dispositivos de colaboración de Cisco?](https://croom.to/es/compare/croom-vs-cisco-room-kit)
+  - [Croom frente a Neat: ¿comprar una Neat Bar o montar la sala tú mismo?](https://croom.to/es/compare/croom-vs-neat)
+- [Croom: sala de reunião de código aberto no Raspberry Pi (pt)](https://croom.to/pt): O Croom transforma um Raspberry Pi em um sistema de sala de reunião para Zoom e Google Meet, com tela na mesa, placa na porta e painel de controle. Gratuito.
+  - [Como transformar um Raspberry Pi em um sistema de sala de reunião](https://croom.to/pt/guides/raspberry-pi-conference-room-system)
+  - [Como conectar uma sala de reunião ao Google Agenda](https://croom.to/pt/guides/connect-meeting-room-google-calendar)
+  - [Como fazer uma sala de reunião entrar no Google Meet sem ninguém precisar fazer login](https://croom.to/pt/guides/conference-room-join-google-meet)
+  - [Como entrar em reuniões do Zoom a partir de um Raspberry Pi](https://croom.to/pt/guides/join-zoom-meetings-raspberry-pi)
+  - [Como mostrar se uma sala de reunião está livre em uma tela ao lado da porta](https://croom.to/pt/guides/meeting-room-door-sign-free-or-busy)
+  - [Como controlar uma TV LG ou Samsung pela mesa de reunião](https://croom.to/pt/guides/control-lg-samsung-tv-from-meeting-table)
+  - [Como acompanhar todas as salas de reunião em um único painel de controle em um Raspberry Pi](https://croom.to/pt/guides/meeting-room-dashboard-raspberry-pi)
+  - [Como usar a câmera e a TV da sala em uma chamada do Teams ou do Webex feita de um notebook](https://croom.to/pt/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom ou Zoom Rooms: licenciar o Zoom Rooms ou montar a sala em um Raspberry Pi?](https://croom.to/pt/compare/croom-vs-zoom-rooms)
+  - [Croom ou Google Meet hardware: é preciso uma licença do Meet hardware para colocar o Google Meet na TV da sala?](https://croom.to/pt/compare/croom-vs-google-meet-hardware)
+  - [Croom ou Microsoft Teams Rooms: um sistema de sala de código aberto pode substituir uma Teams Room?](https://croom.to/pt/compare/croom-vs-teams-rooms)
+  - [Croom ou Cisco Room Kit: uma sala com Raspberry Pi é uma alternativa realista aos dispositivos de colaboração da Cisco?](https://croom.to/pt/compare/croom-vs-cisco-room-kit)
+  - [Croom ou Neat: comprar um Neat Bar ou montar a sala você mesmo?](https://croom.to/pt/compare/croom-vs-neat)
+- [Croom: de opensource-vergaderruimte op een Raspberry Pi (nl)](https://croom.to/nl): Croom maakt van een Raspberry Pi een vergaderruimtesysteem voor Zoom en Google Meet, met een tafelscherm, een deurbord en een dashboard. Gratis en open source.
+  - [Zo maak je van een Raspberry Pi een systeem voor je vergaderruimte](https://croom.to/nl/guides/raspberry-pi-conference-room-system)
+  - [Zo koppel je een vergaderruimte aan Google Agenda](https://croom.to/nl/guides/connect-meeting-room-google-calendar)
+  - [Zo laat je een vergaderruimte deelnemen aan Google Meet zonder dat iemand zich aanmeldt](https://croom.to/nl/guides/conference-room-join-google-meet)
+  - [Zo neem je vanaf een Raspberry Pi deel aan Zoom-vergaderingen](https://croom.to/nl/guides/join-zoom-meetings-raspberry-pi)
+  - [Zo laat je op een scherm bij de deur zien of een vergaderruimte vrij is](https://croom.to/nl/guides/meeting-room-door-sign-free-or-busy)
+  - [Zo bedien je een LG- of Samsung-tv vanaf de vergadertafel](https://croom.to/nl/guides/control-lg-samsung-tv-from-meeting-table)
+  - [Zo houd je alle vergaderruimtes in de gaten vanaf één dashboard op een Raspberry Pi](https://croom.to/nl/guides/meeting-room-dashboard-raspberry-pi)
+  - [Zo gebruik je de camera en de tv van de ruimte voor een Teams- of Webex-gesprek vanaf een laptop](https://croom.to/nl/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom of Zoom Rooms: neem je een licentie voor Zoom Rooms of bouw je de ruimte op een Raspberry Pi?](https://croom.to/nl/compare/croom-vs-zoom-rooms)
+  - [Croom of Google Meet hardware: heb je een Meet hardware-licentie nodig om Google Meet op de tv van de ruimte te zetten?](https://croom.to/nl/compare/croom-vs-google-meet-hardware)
+  - [Croom of Microsoft Teams Rooms: kan een opensource-ruimtesysteem een Teams Room vervangen?](https://croom.to/nl/compare/croom-vs-teams-rooms)
+  - [Croom of Cisco Room Kit: is een ruimte op een Raspberry Pi een realistisch alternatief voor de samenwerkingsapparaten van Cisco?](https://croom.to/nl/compare/croom-vs-cisco-room-kit)
+  - [Croom of Neat: koop je een Neat Bar of bouw je de ruimte zelf?](https://croom.to/nl/compare/croom-vs-neat)
+- [Croom：Raspberry Pi で動くオープンソースの会議室 (ja)](https://croom.to/ja): Croom は Raspberry Pi を、Zoom と Google Meet に対応した会議室システムに変えます。テーブルのタッチ画面、ドアサイン、全会議室を見渡すダッシュボード付き。無料のオープンソースです。
+  - [Raspberry Pi を会議室システムにする方法](https://croom.to/ja/guides/raspberry-pi-conference-room-system)
+  - [会議室を Google カレンダーにつなぐ方法](https://croom.to/ja/guides/connect-meeting-room-google-calendar)
+  - [誰もサインインしなくても、会議室から Google Meet に参加できるようにする方法](https://croom.to/ja/guides/conference-room-join-google-meet)
+  - [Raspberry Pi から Zoom ミーティングに参加する方法](https://croom.to/ja/guides/join-zoom-meetings-raspberry-pi)
+  - [会議室が空いているかどうかを、ドアの横の画面に表示する方法](https://croom.to/ja/guides/meeting-room-door-sign-free-or-busy)
+  - [会議室のテーブルから LG や Samsung のテレビを操作する方法](https://croom.to/ja/guides/control-lg-samsung-tv-from-meeting-table)
+  - [Raspberry Pi のダッシュボード1つで、すべての会議室を見渡す方法](https://croom.to/ja/guides/meeting-room-dashboard-raspberry-pi)
+  - [ノートパソコンでの Teams や Webex の通話に、会議室のカメラとテレビを使う方法](https://croom.to/ja/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom と Zoom Rooms の比較：Zoom Rooms のライセンスを契約するか、Raspberry Pi で会議室を作るか](https://croom.to/ja/compare/croom-vs-zoom-rooms)
+  - [Croom と Google Meet hardware の比較：会議室のテレビに Google Meet を映すのに、Meet hardware ライセンスは必要か](https://croom.to/ja/compare/croom-vs-google-meet-hardware)
+  - [Croom と Microsoft Teams Rooms の比較：オープンソースの会議室システムは Teams Room の代わりになるか](https://croom.to/ja/compare/croom-vs-teams-rooms)
+  - [Croom と Cisco Room Kit の比較：Raspberry Pi の会議室は、Cisco のコラボレーションデバイスの現実的な代わりになるか](https://croom.to/ja/compare/croom-vs-cisco-room-kit)
+  - [Croom と Neat の比較：Neat Bar を買うか、会議室を自分で作るか](https://croom.to/ja/compare/croom-vs-neat)
+- [Croom：运行在 Raspberry Pi 上的开源会议室系统 (zh-CN)](https://croom.to/zh): Croom 把 Raspberry Pi 变成支持 Zoom 和 Google Meet 的会议室系统，带桌上触摸屏、门牌和集中管理面板。免费、开源。
+  - [如何把 Raspberry Pi 变成会议室系统](https://croom.to/zh/guides/raspberry-pi-conference-room-system)
+  - [如何把会议室连接到 Google Calendar](https://croom.to/zh/guides/connect-meeting-room-google-calendar)
+  - [如何让会议室无需专人登录就能加入 Google Meet](https://croom.to/zh/guides/conference-room-join-google-meet)
+  - [如何在 Raspberry Pi 上加入 Zoom 会议](https://croom.to/zh/guides/join-zoom-meetings-raspberry-pi)
+  - [如何在门口的屏幕上显示会议室是否空闲](https://croom.to/zh/guides/meeting-room-door-sign-free-or-busy)
+  - [如何在会议桌上控制 LG 或 Samsung 电视](https://croom.to/zh/guides/control-lg-samsung-tv-from-meeting-table)
+  - [如何用一台 Raspberry Pi 上的管理面板查看所有会议室](https://croom.to/zh/guides/meeting-room-dashboard-raspberry-pi)
+  - [如何用笔记本电脑借会议室的摄像头和电视开 Teams 或 Webex 会议](https://croom.to/zh/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom 与 Zoom Rooms 对比：该购买 Zoom Rooms 许可，还是用 Raspberry Pi 自建会议室？](https://croom.to/zh/compare/croom-vs-zoom-rooms)
+  - [Croom 与 Google Meet hardware 对比：把 Google Meet 放到会议室电视上，需要 Meet hardware 许可吗？](https://croom.to/zh/compare/croom-vs-google-meet-hardware)
+  - [Croom 与 Microsoft Teams Rooms 对比：开源会议室系统能取代 Teams Room 吗？](https://croom.to/zh/compare/croom-vs-teams-rooms)
+  - [Croom 与 Cisco Room Kit 对比：Raspberry Pi 会议室能成为 Cisco 协作设备的现实替代方案吗？](https://croom.to/zh/compare/croom-vs-cisco-room-kit)
+  - [Croom 与 Neat 对比：该买一台 Neat Bar，还是自己搭建会议室？](https://croom.to/zh/compare/croom-vs-neat)
+- [Croom: غرفة اجتماعات مفتوحة المصدر على Raspberry Pi (ar)](https://croom.to/ar): يحوّل Croom جهاز Raspberry Pi إلى نظام لغرف الاجتماعات يعمل مع Zoom وGoogle Meet، مع شاشة لمس للطاولة ولافتة للباب ولوحة تحكم لكل الغرف. مجاني ومفتوح المصدر.
+  - [كيف تحوّل Raspberry Pi إلى نظام لغرفة الاجتماعات](https://croom.to/ar/guides/raspberry-pi-conference-room-system)
+  - [كيف تربط غرفة اجتماعات بـ Google Calendar](https://croom.to/ar/guides/connect-meeting-room-google-calendar)
+  - [كيف تجعل غرفة الاجتماعات تنضم إلى Google Meet دون أن يسجّل أحد دخوله](https://croom.to/ar/guides/conference-room-join-google-meet)
+  - [كيف تنضم إلى اجتماعات Zoom من Raspberry Pi](https://croom.to/ar/guides/join-zoom-meetings-raspberry-pi)
+  - [كيف تعرض على شاشة عند الباب هل غرفة الاجتماعات متاحة](https://croom.to/ar/guides/meeting-room-door-sign-free-or-busy)
+  - [كيف تتحكم في تلفاز LG أو Samsung من طاولة الاجتماعات](https://croom.to/ar/guides/control-lg-samsung-tv-from-meeting-table)
+  - [كيف تتابع كل غرف الاجتماعات من لوحة تحكم واحدة على Raspberry Pi](https://croom.to/ar/guides/meeting-room-dashboard-raspberry-pi)
+  - [كيف تستخدم كاميرا الغرفة وتلفازها لمكالمة Teams أو Webex من حاسوب محمول](https://croom.to/ar/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom أم Zoom Rooms: هل تشتري ترخيص Zoom Rooms أم تبني الغرفة على Raspberry Pi؟](https://croom.to/ar/compare/croom-vs-zoom-rooms)
+  - [Croom أم Google Meet hardware: هل تحتاج إلى ترخيص Meet hardware لتضع Google Meet على تلفاز الغرفة؟](https://croom.to/ar/compare/croom-vs-google-meet-hardware)
+  - [Croom أم Microsoft Teams Rooms: هل يستطيع نظام غرف مفتوح المصدر أن يحل محل Teams Room؟](https://croom.to/ar/compare/croom-vs-teams-rooms)
+  - [Croom أم Cisco Room Kit: هل غرفة Raspberry Pi بديل واقعي لأجهزة التعاون من Cisco؟](https://croom.to/ar/compare/croom-vs-cisco-room-kit)
+  - [Croom أم Neat: هل تشتري Neat Bar أم تبني الغرفة بنفسك؟](https://croom.to/ar/compare/croom-vs-neat)
+- [Croom: اتاق جلسهٔ متن‌باز روی Raspberry Pi (fa)](https://croom.to/fa): Croom یک Raspberry Pi را به سیستم اتاق جلسه برای Zoom و Google Meet تبدیل می‌کند، با نمایشگر لمسی میز، تابلوی در و داشبورد اتاق‌ها. رایگان و متن‌باز.
+  - [چطور یک Raspberry Pi را به سیستم اتاق جلسه تبدیل کنیم](https://croom.to/fa/guides/raspberry-pi-conference-room-system)
+  - [چطور اتاق جلسه را به Google Calendar وصل کنیم](https://croom.to/fa/guides/connect-meeting-room-google-calendar)
+  - [چطور اتاق جلسه را وارد Google Meet کنیم، بدون اینکه کسی با حساب خودش وارد شود](https://croom.to/fa/guides/conference-room-join-google-meet)
+  - [چطور از Raspberry Pi وارد جلسه‌های Zoom شویم](https://croom.to/fa/guides/join-zoom-meetings-raspberry-pi)
+  - [چطور روی نمایشگری کنار در نشان دهیم اتاق جلسه آزاد است یا نه](https://croom.to/fa/guides/meeting-room-door-sign-free-or-busy)
+  - [چطور تلویزیون LG یا Samsung را از روی میز جلسه کنترل کنیم](https://croom.to/fa/guides/control-lg-samsung-tv-from-meeting-table)
+  - [چطور همهٔ اتاق‌های جلسه را از یک داشبورد روی Raspberry Pi زیر نظر بگیریم](https://croom.to/fa/guides/meeting-room-dashboard-raspberry-pi)
+  - [چطور از دوربین و تلویزیون اتاق برای تماس Teams یا Webex از روی لپ‌تاپ استفاده کنیم](https://croom.to/fa/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom یا Zoom Rooms: مجوز Zoom Rooms بگیرید یا اتاق را روی Raspberry Pi بسازید؟](https://croom.to/fa/compare/croom-vs-zoom-rooms)
+  - [Croom یا Google Meet hardware: برای آوردن Google Meet روی تلویزیون اتاق، مجوز Meet hardware لازم دارید؟](https://croom.to/fa/compare/croom-vs-google-meet-hardware)
+  - [Croom یا Microsoft Teams Rooms: یک سیستم اتاق متن‌باز می‌تواند جای Teams Room را بگیرد؟](https://croom.to/fa/compare/croom-vs-teams-rooms)
+  - [Croom یا Cisco Room Kit: آیا اتاقی با Raspberry Pi جایگزینی واقع‌بینانه برای دستگاه‌های همکاری Cisco است؟](https://croom.to/fa/compare/croom-vs-cisco-room-kit)
+  - [Croom یا Neat: یک Neat Bar بخرید یا اتاق را خودتان بسازید؟](https://croom.to/fa/compare/croom-vs-neat)
+- [Croom: ruang rapat open source di Raspberry Pi (id)](https://croom.to/id): Croom mengubah Raspberry Pi menjadi sistem ruang rapat untuk Zoom dan Google Meet, dengan layar sentuh meja, papan pintu, dan dasbor. Gratis dan open source.
+  - [Cara mengubah Raspberry Pi menjadi sistem ruang rapat](https://croom.to/id/guides/raspberry-pi-conference-room-system)
+  - [Cara menghubungkan ruang rapat ke Google Calendar](https://croom.to/id/guides/connect-meeting-room-google-calendar)
+  - [Cara membuat ruang rapat bergabung ke Google Meet tanpa ada orang yang login](https://croom.to/id/guides/conference-room-join-google-meet)
+  - [Cara bergabung ke rapat Zoom dari Raspberry Pi](https://croom.to/id/guides/join-zoom-meetings-raspberry-pi)
+  - [Cara menampilkan apakah ruang rapat tersedia di layar dekat pintu](https://croom.to/id/guides/meeting-room-door-sign-free-or-busy)
+  - [Cara mengendalikan TV LG atau Samsung dari meja rapat](https://croom.to/id/guides/control-lg-samsung-tv-from-meeting-table)
+  - [Cara memantau semua ruang rapat dari satu dasbor di Raspberry Pi](https://croom.to/id/guides/meeting-room-dashboard-raspberry-pi)
+  - [Cara memakai kamera dan TV ruangan untuk panggilan Teams atau Webex dari laptop](https://croom.to/id/guides/room-camera-tv-for-teams-webex-laptop)
+  - [Croom vs Zoom Rooms: sebaiknya membeli lisensi Zoom Rooms atau membangun ruangan dengan Raspberry Pi?](https://croom.to/id/compare/croom-vs-zoom-rooms)
+  - [Croom vs Google Meet hardware: perlukah lisensi Meet hardware untuk menampilkan Google Meet di TV ruangan?](https://croom.to/id/compare/croom-vs-google-meet-hardware)
+  - [Croom vs Microsoft Teams Rooms: bisakah sistem ruangan open source menggantikan Teams Room?](https://croom.to/id/compare/croom-vs-teams-rooms)
+  - [Croom vs Cisco Room Kit: apakah ruangan Raspberry Pi alternatif yang realistis untuk perangkat kolaborasi Cisco?](https://croom.to/id/compare/croom-vs-cisco-room-kit)
+  - [Croom vs Neat: sebaiknya membeli Neat Bar atau membangun ruangan sendiri?](https://croom.to/id/compare/croom-vs-neat)
