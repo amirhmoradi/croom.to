@@ -41,7 +41,7 @@ public class DoorSignApp extends Application {
         agent = new Agent(server, identity, http, panel, runner, words -> Log.i(TAG, words), login -> {
             if (login.equals(CameraLogin.load(store))) return;
             login.save(store);
-            Log.i(TAG, "The room sent a camera login: " + login);
+            Log.i(TAG, "The room sent a camera login: " + login.toString().replaceAll("[\\r\\n]", " "));   // one line, whatever its name holds
             panel.grantPermissions();             // the microphone follows the room's sound switch (on the check-in thread, as Agent calls this)
             CameraControl.ensure(this);           // a new password or sound: the camera starts again with it
         });
