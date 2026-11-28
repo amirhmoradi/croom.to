@@ -25,6 +25,14 @@ export const logger = winston.createLogger({
   ],
 });
 
+/**
+ * A value that came with a request or from a device, for a log message: its
+ * line breaks are removed, so it cannot end the entry and start a forged one.
+ */
+export function oneLine(value: unknown): string {
+  return String(value).replace(/\n|\r/g, '');
+}
+
 // Log files only when asked for; under Docker everything stays on stdout.
 const logDir = process.env.LOG_DIR;
 if (logDir) {

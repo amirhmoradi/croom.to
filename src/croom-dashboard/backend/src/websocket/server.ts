@@ -11,7 +11,7 @@
 import { Server as HttpServer } from 'http';
 import WebSocket, { WebSocketServer as WSServer } from 'ws';
 import { Device, Metrics } from '../models';
-import { logger } from '../services/logger';
+import { logger, oneLine } from '../services/logger';
 
 interface DeviceConnection {
   ws: WebSocket;
@@ -105,7 +105,7 @@ export class WebSocketServer {
         break;
 
       default:
-        logger.warn(`Unknown message type: ${message.type}`);
+        logger.warn(`Unknown message type: ${oneLine(message.type)}`);
     }
   }
 
@@ -178,7 +178,7 @@ export class WebSocketServer {
       { where: { id: deviceId } }
     );
 
-    logger.info(`Device ${deviceId} status: ${status}${message ? ` - ${message}` : ''}`);
+    logger.info(`Device ${oneLine(deviceId)} status: ${oneLine(status)}${message ? ` - ${oneLine(message)}` : ''}`);
   }
 
   private async handleMetrics(payload: {
@@ -195,7 +195,7 @@ export class WebSocketServer {
       timestamp: new Date(),
     });
 
-    logger.debug(`Metrics received from ${deviceId}: ${type}`);
+    logger.debug(`Metrics received from ${oneLine(deviceId)}: ${oneLine(type)}`);
   }
 
   private async handleMeetingEvent(payload: {
@@ -213,7 +213,7 @@ export class WebSocketServer {
       timestamp: new Date(),
     });
 
-    logger.info(`Device ${deviceId}: Meeting ${event} (${platform})`);
+    logger.info(`Device ${oneLine(deviceId)}: Meeting ${oneLine(event)} (${oneLine(platform)})`);
 
     // Broadcast to dashboard clients
     this.broadcast({

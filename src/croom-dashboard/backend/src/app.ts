@@ -12,7 +12,7 @@ import compression from 'compression';
 
 import { logger } from './services/logger';
 import { serveWebApp, webAppDir } from './webapp';
-import { helmetOptions, trustProxy } from './security';
+import { corsOptions, helmetOptions, trustProxy } from './security';
 import { generalLimiter } from './middleware/rateLimit';
 import { deviceRouter } from './routes/devices';
 import { authRouter } from './routes/auth';
@@ -27,10 +27,7 @@ export function createApp(env: NodeJS.ProcessEnv = process.env): Express {
 
   // Middleware
   app.use(helmet(helmetOptions()));
-  app.use(cors({
-    origin: env.CORS_ORIGIN || '*',
-    credentials: true,
-  }));
+  app.use(cors(corsOptions(env)));
   app.use(compression());
   app.use(morgan('combined', { stream: { write: (msg) => logger.http(msg.trim()) } }));
   app.use(express.json());

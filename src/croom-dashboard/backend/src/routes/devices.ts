@@ -5,7 +5,7 @@
 import { Router, Response } from 'express';
 import { Device } from '../models';
 import { AuthRequest, requireRole } from '../middleware/auth';
-import { logger } from '../services/logger';
+import { logger, oneLine } from '../services/logger';
 
 export const deviceRouter = Router();
 
@@ -137,7 +137,7 @@ deviceRouter.post('/:id/command', requireRole('admin', 'operator'), async (req: 
     }
 
     // TODO: Send command via WebSocket
-    logger.info(`Command ${command} queued for device ${device.id}`);
+    logger.info(`Command ${oneLine(command)} queued for device ${device.id}`);
 
     res.json({
       message: 'Command queued',
