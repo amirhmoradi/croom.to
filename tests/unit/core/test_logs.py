@@ -92,3 +92,14 @@ def test_standard_error_is_the_journals_only_when_systemd_says_so(tmp_path):
         assert not writes_to_journal(stream, {"JOURNAL_STREAM": f"{status.st_dev}:{status.st_ino + 1}"})   # its other stream
         assert not writes_to_journal(stream, {})
         assert not writes_to_journal(stream, {"JOURNAL_STREAM": "nonsense"})
+
+
+def test_a_value_from_outside_stays_on_one_log_line():
+    """Its line breaks are written out: it cannot begin a line of its own in the journal."""
+    from croom.core.logs import logged
+
+    assert logged("/api/tv/key\n<3>2026-11-28 croom - ERROR - forged") == "/api/tv/key\\n<3>2026-11-28 croom - ERROR - forged"
+    assert logged("a\r\nb\rc") == "a\\r\\nb\\rc"
+    assert logged(ValueError("first\nsecond")) == "first\\nsecond"
+    assert logged(None) == "None" and logged(7) == "7"
+    assert len(logged("x" * 2000)) == 500

@@ -17,7 +17,7 @@ own, "<4>" (SyslogLevelPrefix, on by default). Each line the agent writes there 
 import logging
 import os
 import sys
-from typing import Mapping, Optional, TextIO
+from typing import Any, Mapping, Optional, TextIO
 
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
@@ -27,6 +27,15 @@ DIALOGS_LOGGER = "croom.meeting.dialogs"
 ZOOM_PAGE_LOGGER = "croom.meeting.zoom_page"
 # What Auto framing's tracking did with the camera and why (a turn, people lost, a zoom): see devices/autoframe.py.
 TRACKING_LOGGER = "croom.devices.tracking"
+
+
+def logged(value: Any, limit: int = 500) -> str:
+    """
+    A value that came from outside the agent (a request's path or body, a platform's or a TV's error text), as one log line can hold
+    it: its line breaks are written out as \\n and \\r. Left as they are, they would begin a line of their own in the journal, and
+    whoever sent the value could write a line there that reads as the agent's.
+    """
+    return str(value).replace("\r", "\\r").replace("\n", "\\n")[:limit]
 
 
 def priority_of(levelno: int) -> int:

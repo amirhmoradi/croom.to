@@ -29,6 +29,7 @@ from croom.calendar.bookings import BookingError
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, Config
+from croom.core.logs import logged
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
@@ -1221,7 +1222,7 @@ class ControlService(Service):
         except TvError as e:
             return self._error_response(str(e), 409)
         except Exception as e:  # noqa: BLE001 - whatever it was, the table is told in words and not left with a 500
-            logger.warning(f"The TV did not carry out the request to {request.path}: {type(e).__name__}: {e}", exc_info=True)
+            logger.warning(f"The TV did not carry out the request to {logged(request.path)}: {type(e).__name__}: {logged(e)}", exc_info=True)
             return self._error_response("The TV did not do that: " + self._reason(e), 409)
 
     @staticmethod
@@ -1988,7 +1989,7 @@ class ControlService(Service):
             queued = self._registry.queue(device, job, args)
         except CheckinError as e:
             return self._error_response(str(e), e.status)
-        logger.info(f"{job} of the device {device} asked for from Settings")
+        logger.info(f"{job} of the device {logged(device)} asked for from Settings")
         return web.json_response(dict(answer, job=queued))
 
     async def _queue_apk_update(self, device: str, code: Any, commit: Any, answer: Dict[str, Any]) -> web.Response:
@@ -2885,7 +2886,7 @@ class ControlService(Service):
         except asyncio.CancelledError:
             raise
         except Exception as e:
-            logger.error(f"Join failed for {url}: {e}")
+            logger.error(f"Join failed for {logged(url)}: {logged(e)}")
             self._last_error = str(e)
 
     async def _handle_leave(self, request: web.Request) -> web.Response:

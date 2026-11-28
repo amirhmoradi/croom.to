@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, Optional
 
 from croom.core.config import TvConfig
+from croom.core.logs import logged
 from croom.core.service import Service
 from croom.tv.client import ClientFactory, TvClient
 from croom.tv.errors import TvError, TvTimeout
@@ -547,7 +548,7 @@ class TvService(Service):
         except TvError:
             raise
         except Exception as e:  # noqa: BLE001 - the TV did not carry it out: refused, no answer in time, or the link is gone
-            logger.warning(f"The TV at {self._config.host} did not accept {name}: {_why(e)}")
+            logger.warning(f"The TV at {self._config.host} did not accept {name}: {logged(_why(e))}")
             raise TvError(f"The TV did not accept that: {_reason(e)}") from e
         await self._read_back(client, name)
         return self.status()
