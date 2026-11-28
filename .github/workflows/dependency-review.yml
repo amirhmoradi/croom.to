@@ -1,5 +1,13 @@
 # On a pull request: refuse a new dependency that has a known high or
 # critical vulnerability, before it reaches main.
+#
+# The review asks GitHub to compare the dependencies of two commits. On the
+# pull requests Dependabot opens, GitHub has refused that question with a
+# bare 403 "Forbidden", while the same question from a push to this
+# repository is answered. A refusal is not a finding, and no pull request
+# can fix it, so this job then says so in a warning (with GitHub's own
+# words) instead of failing. The dashboard and site jobs still audit what
+# those pull requests would ship.
 
 name: Dependency review
 
@@ -20,6 +28,30 @@ jobs:
         with:
           persist-credentials: false
 
+      # Only a 403 skips the review. Any other answer goes on to the review
+      # itself, which fails the run when it cannot do its work.
+      - name: Will GitHub compare the dependencies?
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          answer="$RUNNER_TEMP/compare.json"
+          code=$(curl --silent --output "$answer" --write-out '%{http_code}' \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/dependency-graph/compare/$BASE...$HEAD" || true)
+          echo "GitHub answered $code"
+          if [ "$code" = "403" ]; then
+            said=$(python3 -c 'import json, sys; print(" ".join(str(json.load(open(sys.argv[1])).get("message", "")).split())[:200])' "$answer" 2>/dev/null || true)
+            echo "::warning title=Dependency review did not run::GitHub refused to compare the dependencies of this pull request (403, \"${said:-no message}\"). Nothing was checked here."
+            echo "answered=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "answered=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: steps.compare.outputs.answered == 'true'
         with:
           fail-on-severity: high
