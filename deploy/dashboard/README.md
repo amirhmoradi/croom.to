@@ -44,6 +44,19 @@ Forgotten admin password: delete the user, and the next start recreates it from
     sudo docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@example.com';"
     sudo docker compose restart dashboard
 
+Rate limits: the backend counts requests per client address, in memory. One
+address gets 600 requests a minute to the API and 600 to the web app, ten
+refused sign-ins (and ten refused changes of password) in 15 minutes, and a
+hundred refused enrolment tokens in 15 minutes; past that it answers 429 until
+the time is up. Sign-ins and enrolments that succeed are not counted, and the
+devices' WebSocket and `/health` are outside the limits. The address is the
+one the connection comes from as the backend sees it, and clients that arrive
+under one address share its counts, which is why the limits sit far above
+normal use. If you put a reverse proxy in front, add `TRUST_PROXY=1` (the
+number of proxies, or their addresses as Express's "trust proxy" takes them)
+to `.env` and apply it with `sudo docker compose up -d`; without it every
+client counts as the proxy's one address.
+
 There are no database migrations: the backend creates missing tables at start
 and never alters existing ones. Nothing here holds a real secret; `.env` is
 gitignored.

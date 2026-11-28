@@ -6,12 +6,17 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { User } from '../models';
 import { generateToken, AuthRequest, authMiddleware, requireRole } from '../middleware/auth';
+import { attemptLimiter, PASSWORD_ATTEMPTS } from '../middleware/rateLimit';
 import { logger } from '../services/logger';
 
 export const authRouter = Router();
 
+// A password can be guessed at sign-in and at change of password: each has its own count of refusals.
+const loginLimiter = attemptLimiter(PASSWORD_ATTEMPTS);
+const changePasswordLimiter = attemptLimiter(PASSWORD_ATTEMPTS);
+
 // Login
-authRouter.post('/login', async (req: Request, res: Response) => {
+authRouter.post('/login', loginLimiter, async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
 
@@ -130,7 +135,7 @@ authRouter.get('/me', authMiddleware, async (req: AuthRequest, res: Response) =>
 });
 
 // Change password
-authRouter.post('/change-password', authMiddleware, async (req: AuthRequest, res: Response) => {
+authRouter.post('/change-password', changePasswordLimiter, authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     if (!req.user) {
       res.status(401).json({ error: 'Not authenticated' });
