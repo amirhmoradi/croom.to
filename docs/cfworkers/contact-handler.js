@@ -98,6 +98,26 @@ function escapeHtml(text) {
 const validInquiryTypes = ['general', 'technical', 'enterprise', 'partnership', 'contribution', 'other'];
 
 /**
+ * Whether the text has the shape of an email address: no blanks, one "@",
+ * something before it, and after it a name with a dot inside.
+ *
+ * Read once from left to right. The pattern this replaces
+ * (/^[^\s@]+@[^\s@]+\.[^\s@]+$/) could be made to try again and again on a
+ * long crafted address ("a@" followed by thousands of "!."), which is time
+ * anyone on the internet could make this worker spend.
+ * @param {unknown} email
+ * @returns {boolean}
+ */
+function looksLikeEmail(email) {
+  if (typeof email !== 'string' || /\s/.test(email)) return false;
+  const at = email.indexOf('@');
+  if (at <= 0 || at !== email.lastIndexOf('@')) return false;
+  const domain = email.slice(at + 1);
+  const dot = domain.indexOf('.', 1);
+  return dot !== -1 && dot < domain.length - 1;
+}
+
+/**
  * Validate contact form data
  * @param {Object} data
  * @returns {Object} { valid: boolean, error?: string }
@@ -119,8 +139,7 @@ function validateContactData(data) {
   }
 
   // Basic email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (!looksLikeEmail(email)) {
     return { valid: false, error: 'Invalid email format' };
   }
 
