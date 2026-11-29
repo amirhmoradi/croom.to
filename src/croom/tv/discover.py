@@ -4,7 +4,8 @@ Samsung device information are bounded and fetched only from the answering host.
 MAC discovery prefers the local neighbor table, which identifies the active interface.
 
 A Fire TV answers the search every casting device answers (DIAL), so it is told by its description: made by Amazon, or a
-model that begins AFT, as all of Amazon's do.
+model that begins AFT, as all of Amazon's do. A Roku answers a search of its own and says in its device information whether
+it is a TV; a stick or a box is not listed.
 """
 
 import asyncio
@@ -39,7 +40,10 @@ SAMSUNG_TARGETS = (
     "urn:schemas-upnp-org:service:RenderingControl:1",
 )
 FIRE_TV_TARGET = "urn:dial-multiscreen-org:service:dial:1"
-TARGETS = (SEARCH_TARGET, *SAMSUNG_TARGETS, FIRE_TV_TARGET)
+ROKU_TARGET = "roku:ecp"
+TARGETS = (SEARCH_TARGET, *SAMSUNG_TARGETS, FIRE_TV_TARGET, ROKU_TARGET)
+_BRAND_OF_TARGET = {SEARCH_TARGET.lower(): "lg", FIRE_TV_TARGET.lower(): "firetv", ROKU_TARGET: "roku",
+                    **{target.lower(): "samsung" for target in SAMSUNG_TARGETS}}
 
 SEARCHES = 2                            # UDP can lose a datagram, and UPnP has a search sent more than once
 RESEND_AFTER_S = 0.5                    # this long after the one before (less when the window is short)
@@ -112,10 +116,9 @@ def _answer_of(datagram: bytes) -> Optional[Tuple[str, str]]:
         if colon:
             headers.setdefault(name.strip().upper(), value.strip())
     target = headers.get("ST", "").lower()
-    if target not in {value.lower() for value in TARGETS}:
+    if target not in _BRAND_OF_TARGET:
         return None
-    brand = "lg" if target == SEARCH_TARGET else "firetv" if target == FIRE_TV_TARGET.lower() else "samsung"
-    return brand, headers.get("LOCATION", "")
+    return _BRAND_OF_TARGET[target], headers.get("LOCATION", "")
 
 
 def _location_at(location: str, host: str) -> str:
@@ -162,12 +165,23 @@ async def _device(
                 read[location] = "", "", ""
         return read.get(location, ("", "", ""))
 
-    brand, name, location = "", "", ""
+    brand, name, location, reported_mac = "", "", "", ""
     if "lg" in answers:
         brand = "lg"
         location = answers["lg"] or next((place for place in answers.values() if place), "")
         name = (await described(location))[0]
-    else:
+    elif answers.get("roku"):
+        # Its own search, and its own word for what it is: a Roku that is a TV, at the address its search gave.
+        try:
+            from croom.tv.roku import device_info, mac_of, name_of
+            page = await asyncio.wait_for(fetch(answers["roku"].rstrip("/") + "/query/device-info"), FETCH_TIMEOUT_S)
+            info = device_info(page) if len(page.encode("utf-8")) <= MAX_DESCRIPTION_BYTES else {}
+        except Exception as error:  # noqa: BLE001 - one device that cannot be read does not lose the other TVs
+            logger.debug("The Roku at %s could not be read: %s", host, error)
+            info = {}
+        if info.get("is-tv", "").casefold() == "true":
+            brand, name, location, reported_mac = "roku", name_of(info), answers["roku"], _normalize_mac(mac_of(info))
+    if not brand and "lg" not in answers:
         for candidate in ("samsung", "firetv"):
             if candidate not in answers:
                 continue
@@ -190,7 +204,7 @@ async def _device(
         mac, reported_mac = await asyncio.gather(neighbor_mac(), _samsung_mac(fetch, host))
         mac = mac or reported_mac
     else:
-        mac = await neighbor_mac()
+        mac = await neighbor_mac() or reported_mac
     return {"host": host, "name": name, "location": location, "brand": brand, "mac": mac}
 
 

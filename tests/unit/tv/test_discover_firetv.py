@@ -110,3 +110,48 @@ async def test_a_fire_tvs_mac_comes_from_the_neighbor_table_when_it_is_there():
         send=answering((ssdp_answer(FIRE_LOCATION, DIAL), FIRE)), fetch=serving({FIRE_LOCATION: dial_description()}),
         mac_resolver=neighbor)
     assert found[0]["mac"] == "aa:bb:cc:dd:ee:60"
+
+
+# A Roku TV: its own search, and its own word for whether it is a TV
+
+ROKU = "10.0.0.70"
+ROKU_LOCATION = f"http://{ROKU}:8060/"
+ROKU_INFO = f"http://{ROKU}:8060/query/device-info"
+
+
+def roku_info(**fields):
+    info = dict({"serial-number": "YN00H5555555", "is-tv": "true", "user-device-name": "Boardroom Roku",
+                 "network-type": "wifi", "wifi-mac": "d8:13:99:f8:b0:c6", "ethernet-mac": "d4:3a:2e:07:fd:cb"}, **fields)
+    return "<device-info>" + "".join(f"<{name}>{value}</{name}>" for name, value in info.items()) + "</device-info>"
+
+
+async def test_a_roku_tv_is_found_by_its_own_search_with_the_mac_of_the_network_it_is_on():
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(ROKU_LOCATION, discover.ROKU_TARGET), ROKU)), fetch=serving({ROKU_INFO: roku_info()}))
+    assert found == [{"host": ROKU, "name": "Boardroom Roku", "location": ROKU_LOCATION, "brand": "roku",
+                      "mac": "d8:13:99:f8:b0:c6"}]
+    wired = await discover.discover_tvs(
+        send=answering((ssdp_answer(ROKU_LOCATION, discover.ROKU_TARGET), ROKU)),
+        fetch=serving({ROKU_INFO: roku_info(**{"network-type": "ethernet"})}))
+    assert wired[0]["mac"] == "d4:3a:2e:07:fd:cb"
+
+
+@pytest.mark.parametrize("page", [
+    roku_info(**{"is-tv": "false"}), "<device-info><serial-number>1GU48T017973</serial-number></device-info>",
+    "<html>not a Roku</html>", '<!DOCTYPE d [<!ENTITY x "true">]><device-info><is-tv>&x;</is-tv></device-info>',
+    ConnectionError("unreachable"),
+])
+async def test_a_roku_stick_or_box_or_what_only_claims_to_be_a_roku_is_not_listed(page):
+    """Find TVs lists TVs. A stick answers the casting search too, and its description names Roku, which is no TV brand here."""
+    dial = f"http://{ROKU}:8060/dial/dd.xml"
+    fetch = serving({ROKU_INFO: page, dial: dial_description("Roku", "Roku 3")})
+    found = await discover.discover_tvs(send=answering(
+        (ssdp_answer(ROKU_LOCATION, discover.ROKU_TARGET), ROKU), (ssdp_answer(dial, DIAL), ROKU)), fetch=fetch)
+    assert found == []
+
+
+async def test_a_roku_location_on_another_address_is_not_asked():
+    fetch = serving({"http://10.0.0.99:8060/query/device-info": roku_info()})
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer("http://10.0.0.99:8060/", discover.ROKU_TARGET), ROKU)), fetch=fetch)
+    assert found == [] and fetch.asked == []

@@ -11,6 +11,7 @@ import pytest
 import yaml
 from croom.core.config import Config, TvConfig
 from croom.tv import check
+from croom.tv.brands import brand_names
 from croom.tv.check import check_tv
 from croom.tv.errors import TvError, TvTimeout
 from tests.unit.tv.fake_client import FakeTvClient
@@ -357,7 +358,7 @@ async def test_with_no_tv_configured_the_tvs_on_the_network_are_listed(tmp_path)
     assert code == 1, text
     assert text.splitlines() == [
         "No TV is configured. On the table use Options > TV > Find TVs and select yours.",
-        "Looking for TVs on the network (LG, Samsung and Fire TV; this takes a few seconds)...",
+        f"Looking for TVs on the network ({brand_names()}; this takes a few seconds)...",
         "Found 2 TVs:",
         "  Boardroom TV  10.0.0.41",
         "  (no name)  10.0.0.50",

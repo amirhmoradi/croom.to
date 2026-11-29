@@ -1,5 +1,5 @@
 """
-The TV client's common interface, implemented by aiowebostv for LG and by the room's own adapters for Samsung and Fire TV.
+The TV client's common interface, implemented by aiowebostv for LG and by the room's own adapters for the other brands (croom.tv.brands).
 The service only ever sees a TvClient it was handed, so its tests run on a fake and never touch a TV or the library.
 """
 
@@ -68,6 +68,9 @@ def adapter_class(brand: str) -> Optional[type]:
     if key == "firetv":
         from croom.tv.firetv import FireTvClient
         return FireTvClient
+    if key == "roku":
+        from croom.tv.roku import RokuClient
+        return RokuClient
     return None
 
 

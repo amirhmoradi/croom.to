@@ -103,7 +103,7 @@ async def test_lg_and_samsung_searches_run_together_and_both_brands_are_named():
     found = await discover.discover_tvs(send=send, fetch=serving({
         LG_LOCATION: description(), LOCATION: samsung_description(), API: api_description(),
     }))
-    assert started == {discover.SEARCH_TARGET, REMOTE, AGENT, RENDERING, discover.FIRE_TV_TARGET}
+    assert started == set(discover.TARGETS) and {REMOTE, AGENT, RENDERING} < started
     assert [(tv["host"], tv["brand"]) for tv in found] == [(LG, "lg"), (SAMSUNG, "samsung")]
 
 
