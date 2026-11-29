@@ -231,6 +231,7 @@
   let firstChoice = "";
   let openings = 0;        // counts Options > Settings: the answer to an earlier one is not acted on
   let unlockTimer = null;  // a lock-out's end, when the pad asks the agent again
+  let wantedPage = null;   // the Settings page this opening was for (Get started), shown in place of the menu when the PIN is in
 
   function showPad(mode, words, minutes) {
     padMode = mode;
@@ -242,7 +243,9 @@
     if (minutes) unlockTimer = setTimeout(() => { if (P.view() === "settings-pin") openSettings(); }, minutes * 60 * 1000);
   }
 
-  async function openSettings() {
+  // `pageKey` (Get started's rows) names the page to land on once the PIN lets the person in; without one, the menu.
+  async function openSettings(pageKey) {
+    wantedPage = typeof pageKey === "string" ? pageKey : null;   // (a click hands its event over: that is no page)
     const asked = ++openings;
     P.setView("settings-pin");
     pad.reset("", "", "");
@@ -311,8 +314,11 @@
   }
 
   function enterSettings() {
+    const page = wantedPage && PAGES.find((p) => p.key === wantedPage && !p.view);
+    wantedPage = null;
     showMenu();
     P.setView("settings");
+    if (page) showPage(page);
   }
 
   function showMenu() {

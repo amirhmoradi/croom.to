@@ -89,9 +89,36 @@ body[data-style="bounce"] { background: #000; }
 .bounce-logo { position: fixed; left: 0; top: 0; width: min(320px, 60vw); color: #1B52E5; will-change: transform; }  /* never wider than the window, or it would strobe at the edges */
 .bounce-logo svg { width: 100%; height: auto; display: block; }
 
+/* A room's first run: where the room page is, in type a person reads from across the room, in place of the status and the hint,
+   whatever the idle style. The address never runs off the screen: it breaks, and steps down when it is a long one (tv.js). */
+.first-run { align-self: center; grid-row: 2 / 4; min-width: 0; }
+.first-run[hidden] { display: none; }
+body[data-first-run="on"] .status, body[data-first-run="on"] > .tv > .hint,
+body[data-first-run="on"] .brand-logo, body[data-first-run="on"] .bounce-logo { display: none; }
+body[data-first-run="on"] .top { display: flex; }
+body[data-first-run="on"] .clock, body[data-first-run="on"] .date { display: block; }
+body[data-first-run="on"] { background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%); }
+body[data-first-run="on"] .first-run .kicker { color: var(--periwinkle-300); }   /* not the status's colour: this is not one */
+.first-run-lead { margin: 0; font-size: clamp(1.2rem, 2.2vw, 2.2rem); opacity: 0.92; }
+.first-run-url {
+  margin: 0.15em 0 0;
+  font-size: clamp(2rem, 5.6vw, 6.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.first-run-url.long { font-size: clamp(1.6rem, 4vw, 4.6rem); }
+.first-run-url.none { font-size: clamp(1.4rem, 3vw, 3.2rem); font-weight: 400; max-width: 30ch; }
+.first-run-url .scheme, .first-run-name .scheme { opacity: 0.55; font-weight: 400; }
+.first-run-name { margin: 0.5em 0 0; font-size: clamp(1.2rem, 2.6vw, 2.8rem); overflow-wrap: anywhere; }
+.first-run-name[hidden] { display: none; }
+.first-run .hint { margin-top: 1.6em; max-width: 60ch; }
+
 /* The idle camera preview: the room, full screen on black, while the room page's Camera panel is open. */
 body[data-preview="on"] { background: #000; }
 body[data-preview="on"] .top, body[data-preview="on"] .status, body[data-preview="on"] .hint,
-body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo { display: none; }
+body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo, body[data-preview="on"] .first-run { display: none; }
 .camera-preview { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .preview-caption { position: fixed; left: var(--gutter); bottom: var(--gutter); margin: 0; padding: 0.25em 0.7em; border-radius: 0.4em; background: rgba(0, 0, 0, 0.75); font-size: clamp(1rem, 1.6vw, 1.6rem); color: var(--periwinkle-300); }  /* the dark backing keeps it readable where it sits over a bright picture */

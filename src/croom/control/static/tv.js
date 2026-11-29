@@ -12,7 +12,7 @@
   const SPEED = 140; // pixels per second
 
   const el = (id) => document.getElementById(id);
-  const model = { status: null, events: [], offline: false, style: "info" };
+  const model = { status: null, events: [], offline: false, style: "info", setup: null };
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "October 13, 2026"
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
   const fmtTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0");   // no-break space: a time never splits across lines
@@ -155,12 +155,63 @@
     };
   })();
 
+  // A room's first run (docs/quick-start.md): the status says so (setup.first_run), and /api/setup says where the room page is. The
+  // addresses are asked for when the first run is first seen and every ten seconds after: a cable plugged in later, or an address
+  // the network gives late, shows without a reload. An address is the agent's text, written as text; its scheme is drawn dimmer.
+  const SETUP_EVERY_MS = 10000;
+  const LONG_ADDRESS = 30;   // an address longer than this (a long .local name, an unusual port) steps down a size
+  const NO_ADDRESS = "This device has no network address yet. Connect it to your network: the address will show here.";
+  let setupAskedAt = 0;
+  const onFirstRun = () => Boolean(!model.offline && model.status && model.status.setup && model.status.setup.first_run
+    && !IN_PROGRESS.includes(model.status.meeting.state));
+
+  async function refreshSetup() {
+    setupAskedAt = Date.now();
+    try {
+      model.setup = await getJson("/api/setup");
+    } catch (e) {
+      // keep the last answer: the screen says what it knew
+    }
+    render();
+  }
+
+  function writeAddress(node, lead, address) {
+    const at = address.indexOf("://");
+    const scheme = document.createElement("span");
+    scheme.className = "scheme";
+    scheme.textContent = at < 0 ? "" : address.slice(0, at + 3);
+    node.replaceChildren(lead, scheme, (at < 0 ? address : address.slice(at + 3)).replace(/\/$/, ""));
+  }
+
+  function renderFirstRun(on) {
+    if (on) document.body.dataset.firstRun = "on"; else delete document.body.dataset.firstRun;
+    el("first-run").hidden = !on;
+    if (!on) return;
+    if (Date.now() - setupAskedAt >= SETUP_EVERY_MS) refreshSetup();
+    el("first-run-room").textContent = model.status.room.name;
+    const found = (model.setup && model.setup.addresses) || {};
+    const url = el("first-run-url");
+    const name = el("first-run-name");
+    const key = JSON.stringify([found.url || null, found.name_url || null, Boolean(model.setup)]);
+    if (url.dataset.key === key) return;   // drawn already: nothing on the screen is replaced while it has not changed
+    url.dataset.key = key;
+    el("first-run-lead").hidden = !found.url;
+    url.classList.toggle("none", !found.url);
+    url.classList.toggle("long", Boolean(found.url) && found.url.length > LONG_ADDRESS);
+    if (found.url) writeAddress(url, "", found.url);
+    else url.textContent = model.setup ? NO_ADDRESS : "";
+    name.hidden = !found.name_url;
+    if (found.name_url) writeAddress(name, "or ", found.name_url);
+  }
+
   function render() {
-    document.body.dataset.style = model.style;
-    el("brand-logo").hidden = model.style !== "brand";
-    el("bounce-logo").hidden = model.style !== "bounce";
+    const firstRun = onFirstRun();
+    document.body.dataset.style = firstRun ? "info" : model.style;   // the first-run screen is the same whatever the idle style
+    el("brand-logo").hidden = firstRun || model.style !== "brand";
+    el("bounce-logo").hidden = firstRun || model.style !== "bounce";
     const previewing = preview.update(model.offline ? null : model.status);
-    bounce.setActive(model.style === "bounce" && !previewing);   // no animation frames under the preview, which hides the logo
+    bounce.setActive(model.style === "bounce" && !previewing && !firstRun);   // no animation frames under the preview, which hides the logo
+    renderFirstRun(firstRun);
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
     if (model.offline) {
       setStatus("offline", "Not connected", "Not connected", "Croom is not answering on this device.");
