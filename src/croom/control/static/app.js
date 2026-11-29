@@ -1354,8 +1354,12 @@
 
   // Book the room, Use now and End now (spec 2026-10-25). The room has a calendar to book in when the status carries calendar.booking;
   // while Google is out of reach the room's day is shown as it was last read (offline_since says since when).
+  // A room that reads a Microsoft 365 calendar (spec 2026-11-29) has none to book in: calendar.read_only is true, the bookings box says
+  // where to book, and calendar.offline_since says since when the day shown is from while Microsoft is out of reach.
   const bookingOf = (cal) => (cal && cal.booking) || null;
-  const scheduled = (cal) => !!(cal && (cal.connected || (bookingOf(cal) && bookingOf(cal).offline_since)));
+  const offlineSince = (cal) => (bookingOf(cal) && bookingOf(cal).offline_since) || (cal && cal.offline_since) || null;
+  const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
+  const READ_ONLY_NOTE = "Book this room in Outlook: booking here needs Google Calendar.";
   let askEnd = null;   // the End now that has had its first tap: { key, until }
   let lastRevision = null;   // calendar.booking.revision as the last render saw it: a change at either screen reads today's bookings again
 
@@ -1510,14 +1514,16 @@
     const note = el("calendar-note");
     const meetingState = model.status ? model.status.meeting.state : "idle";
     const b = bookingOf(cal);
-    const offline = b && b.offline_since && !cal.connected ? "Calendar offline since " + fmtTime(new Date(b.offline_since)) + ". Bookings made here will sync." : "";
+    const since = !cal.connected && offlineSince(cal);
+    const offline = [since ? "Calendar offline since " + fmtTime(new Date(since)) + "." + (b ? " Bookings made here will sync." : "") : "",
+      cal.read_only ? READ_ONLY_NOTE : ""].filter(Boolean).join(" ");
     const key = JSON.stringify([scheduled(cal), offline, Boolean(b), cal.current && cal.current.id, meetingState, model.busy,
       model.events.map((ev) => [...rowFields(ev), joinWindow(ev).open, joinWindow(ev).past, cardIsFor(ev)])]);
     if (key === lastEventsKey) return;
     lastEventsKey = key;
     list.replaceChildren();
     if (!scheduled(cal)) {
-      note.textContent = "Calendar not connected.";
+      note.textContent = "Calendar not connected." + (cal.read_only ? " " + READ_ONLY_NOTE : "");
       return;
     }
     if (model.events.length === 0) {
