@@ -238,3 +238,17 @@ def test_another_camera_counts_only_while_the_configured_one_is_away():
     here["present"] = True
     assert switch.other_camera() is None
     assert UsbSwitch(lambda: None, MEETUP, present=lambda _: False, cameras=dict).other_camera() is None   # the laptop has it
+
+
+def test_only_a_raspberry_pi_has_the_header_the_switchs_relay_is_wired_to(tmp_path):
+    """The laptop switch on a PC (docs/reference.md, A PC as the room computer): Settings says why it is not there, in these words."""
+    model = tmp_path / "model"
+    model.write_bytes(b"Raspberry Pi 5 Model B Rev 1.0\x00")
+    assert switch_module.header_problem(model) is None
+    model.write_bytes(b"Raspberry Pi 4 Model B Rev 1.5\x00")
+    assert switch_module.header_problem(model) is None
+    assert switch_module.header_problem(tmp_path / "missing") == switch_module.NO_HEADER       # a PC has no device tree
+    model.write_bytes(b"NVIDIA Jetson Nano\x00")
+    assert switch_module.header_problem(model) == switch_module.NO_HEADER
+    assert switch_module.NO_HEADER == ("This room computer is not a Raspberry Pi, so it has no GPIO header for the laptop switch's "
+                                       "relay: Laptop mode needs a Raspberry Pi 4 or 5 behind the TV.")

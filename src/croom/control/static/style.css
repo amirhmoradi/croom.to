@@ -893,6 +893,7 @@ body[data-laptop="on"] .link { display: none; }
 .settings-banner[hidden] { display: none; }
 .settings-loading { margin: 0; color: var(--periwinkle-300); }
 .settings-loading.settings-unavailable { font-size: 1.4rem; }
+.settings-absent { font-size: 1.4rem; max-width: 46rem; }   /* what this room computer cannot have (the laptop switch on a PC) */
 .setting-rows { display: grid; gap: 14px; }
 .setting-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 6px 24px; align-items: start; }
 .setting-row[hidden] { display: none; }   /* a setting shown only for another's value (the Microsoft 365 ones): the display rule above would beat the attribute */

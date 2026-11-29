@@ -204,8 +204,9 @@
     const loading = make("p", "note settings-loading", "Loading");
     root.append(banner, loading);
     host.append(root);
+    let after = null;
     if (options && options.after) {          // drawn whether or not the form can be: it does not need the root helper
-      const after = make("div", "settings-form settings-after");
+      after = make("div", "settings-form settings-after");
       host.append(after);
       options.after(after, () => gone);
     }
@@ -222,6 +223,13 @@
       }
       if (gone) return;
       loading.remove();
+      if (data.unavailable) {     // what this room computer cannot have (the laptop switch on a PC): the words, in place of its tools
+        const words = make("p", "note settings-absent", data.unavailable);
+        words.setAttribute("role", "status");
+        root.append(words);
+        if (after) after.remove();
+        if (!data.fields.length) return;
+      }
       draw(data);
       showUndone();
     })();

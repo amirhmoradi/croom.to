@@ -289,3 +289,41 @@ def test_a_key_files_row_fits_a_phone_with_no_sideways_scroll(browser, tmp_path)
         key.locator(".credential-type").click()
         assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         page.close()
+
+
+def test_on_a_pc_the_laptop_page_says_why_there_is_no_switch_and_offers_no_test(browser, tmp_path):  # noqa: F811
+    """A PC has no GPIO header for the switch's relay (docs/reference.md, A PC as the room computer): the page says so, with no field
+    to fill in and no Test the switch, and still fits the table screen."""
+    words = ("This room computer is not a Raspberry Pi, so it has no GPIO header for the laptop switch's relay: Laptop mode needs a "
+             "Raspberry Pi 4 or 5 behind the TV.")
+    admin = helper(tmp_path)
+    with PageServer(admin=admin, config_file=admin.config, laptop_unavailable=words) as server:
+        page = unlocked_page(browser, server, stopped=True)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.click("#settings-menu [data-page='laptop']")
+        page.wait_for_selector("#settings-page .settings-absent", timeout=5000)
+        assert page.locator(".settings-absent").inner_text() == words
+        assert page.locator("#settings-page .setting-row").count() == 0
+        assert page.locator(".laptop-test").count() == 0 and page.locator(".settings-save").count() == 0
+        assert fits(page) and errors == []
+        page.click("#back-from-settings")
+        open_settings_page(page, "calendar")                                   # the other pages are as they are on a Pi
+        assert page.locator(".settings-absent").count() == 0
+        page.close()
+
+
+def test_on_a_pc_a_switch_the_config_has_on_can_be_turned_off_on_the_page(browser, tmp_path):  # noqa: F811
+    admin = helper(tmp_path)
+    admin.config.write_text(CONFIG + "laptop:\n  enabled: true\n")
+    with PageServer(admin=admin, config_file=admin.config, laptop_unavailable="This room computer is not a Raspberry Pi") as server:
+        page = unlocked_page(browser, server, stopped=True)
+        open_settings_page(page, "laptop")
+        assert page.locator(".settings-absent").inner_text() == "This room computer is not a Raspberry Pi"
+        assert [r.get_attribute("data-path") for r in page.locator("#settings-page .setting-row").all()] == ["laptop.enabled"]
+        assert page.locator(".laptop-test").count() == 0
+        page.click("#setting-laptop-enabled")
+        page.click(".settings-save")
+        wait_message(page, "Saved: applies after a restart")
+        assert config_of(admin)["laptop"]["enabled"] is False and fits(page)
+        page.close()

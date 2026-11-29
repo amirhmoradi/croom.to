@@ -214,3 +214,48 @@ async def test_the_door_sign_camera_password_applies_at_once(client_factory, con
     assert (await response.json())["restart"] is False
     answer = await (await client.post("/api/devices/checkin", json=sign, headers=header)).json()
     assert answer["camera"]["people"] is True
+
+
+# --- A PC as the room computer: no GPIO header, so no laptop switch (docs/reference.md, A PC as the room computer)
+
+NO_HEADER = "This room computer is not a Raspberry Pi, so it has no GPIO header for the laptop switch's relay"
+
+
+async def test_on_a_raspberry_pi_the_laptop_page_has_its_fields_and_no_word_of_a_pc(client, unlocked):
+    answer = await (await client.get("/api/settings/config/laptop", headers=unlocked)).json()
+    assert "unavailable" not in answer
+    assert [field["path"] for field in answer["fields"]] == ["laptop.enabled", "laptop.gpio_pin", "laptop.active_low", "laptop.press_ms",
+                                                              "laptop.usb_id", "laptop.switch_wait_s"]
+
+
+async def test_on_a_pc_the_laptop_page_says_why_it_has_no_switch_and_draws_no_field(client_factory, config_file, admin, pins, unlocked):  # noqa: F811
+    service = make_service(pin_store=pins, admin=admin, config_file=str(config_file), laptop_unavailable=NO_HEADER)
+    client = await client_factory(service)
+    answer = await (await client.get("/api/settings/config/laptop", headers=unlocked)).json()
+    assert answer["unavailable"] == NO_HEADER and answer["fields"] == []
+    assert answer["values"]["laptop.enabled"] is False and answer["pending_restart"] is False
+    for page in ("room", "calendar", "meetings", "devices", "ai"):             # every other page is as it is on a Pi
+        other = await (await client.get(f"/api/settings/config/{page}", headers=unlocked)).json()
+        assert "unavailable" not in other and other["fields"], page
+
+
+async def test_on_a_pc_a_laptop_switch_the_config_has_on_can_be_turned_off(client_factory, config_file, admin, pins, unlocked):  # noqa: F811
+    config_file.write_text(HAND_WRITTEN + "laptop:\n  enabled: true\n")
+    service = make_service(pin_store=pins, admin=admin, config_file=str(config_file), laptop_unavailable=NO_HEADER)
+    client = await client_factory(service)
+    answer = await (await client.get("/api/settings/config/laptop", headers=unlocked)).json()
+    assert answer["unavailable"] == NO_HEADER and [field["path"] for field in answer["fields"]] == ["laptop.enabled"]
+    response = await client.post("/api/settings/config/laptop", json={"values": {"laptop.enabled": False}}, headers=unlocked)
+    assert response.status == 200 and yaml.safe_load(config_file.read_text())["laptop"]["enabled"] is False
+    answer = await (await client.get("/api/settings/config/laptop", headers=unlocked)).json()
+    assert answer["fields"] == []
+
+
+def test_the_agent_tells_the_room_page_what_kind_of_computer_it_is_on(monkeypatch, tmp_path):
+    """from_config asks the laptop switch's own check (the device tree's model), so a PC's page gets the words and a Pi's none."""
+    from croom.control import service as control_service
+
+    config = Config.from_dict({"room": {"name": "Lab"}, "data_dir": str(tmp_path)})
+    for words in (None, NO_HEADER):
+        monkeypatch.setattr(control_service, "header_problem", lambda words=words: words)
+        assert ControlService.from_config(config).config["laptop_unavailable"] == words

@@ -17,9 +17,22 @@ logger = logging.getLogger(__name__)
 USB_DEVICES = Path("/sys/bus/usb/devices")
 VIDEO_NODES = Path("/sys/class/video4linux")
 HEADER_CHIPS = ("pinctrl-rp1", "pinctrl-bcm2711")   # the 40-pin header's GPIO chip on a Pi 5 and on a Pi 4
+MODEL = Path("/proc/device-tree/model")             # where a Raspberry Pi says what it is; a PC has no such file
+NO_HEADER = ("This room computer is not a Raspberry Pi, so it has no GPIO header for the laptop switch's relay: Laptop mode needs a "
+             "Raspberry Pi 4 or 5 behind the TV.")
 NO_ANSWER = "The switch did not answer: press the button on the switch box"
 ROOM, LAPTOP = "room", "laptop"
 USB_ID = re.compile(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{4}")
+
+
+def header_problem(model: Path = MODEL) -> Optional[str]:
+    """None on a Raspberry Pi; on any other computer (a PC), the words for why it can have no laptop switch: the relay that presses
+    the switch's button is wired to the Pi's 40-pin header. Settings shows them in place of the Laptop switch page's fields."""
+    try:
+        name = model.read_bytes().decode("utf-8", errors="ignore")
+    except OSError:
+        name = ""
+    return None if "Raspberry Pi" in name else NO_HEADER
 
 
 def usb_present(usb_id: str, root: Path = USB_DEVICES) -> bool:
