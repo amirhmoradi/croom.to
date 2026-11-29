@@ -214,6 +214,24 @@ jobs:
     name: Dashboard
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # A PostgreSQL for the backend tests that need a real one: the upgrade of
+    # an older database, and several rooms racing for one enrolment token
+    # (database.pg.test.ts, which is skipped where none is offered). The same
+    # image the dashboard's compose file runs.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: croom
+          POSTGRES_PASSWORD: croom
+          POSTGRES_DB: croom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U croom -d croom_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -231,8 +249,15 @@ jobs:
         working-directory: src/croom-dashboard/backend
         run: npm ci --no-audit --no-fund
 
+      # The database's name must end in _test: those tests drop its tables.
       - name: Backend tests
         working-directory: src/croom-dashboard/backend
+        env:
+          CROOM_TEST_DB_HOST: 127.0.0.1
+          CROOM_TEST_DB_PORT: "5432"
+          CROOM_TEST_DB_NAME: croom_test
+          CROOM_TEST_DB_USER: croom
+          CROOM_TEST_DB_PASSWORD: croom
         run: npm test
 
       - name: Backend build
