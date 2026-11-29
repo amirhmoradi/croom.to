@@ -2,8 +2,11 @@
 #
 # Croom Installer
 #
-# Non-destructive installation on existing Raspberry Pi OS
-# Supports: Bookworm, Trixie
+# The room computer behind the TV, on one of two kinds of machine:
+#   - a Raspberry Pi 4 or 5 with Raspberry Pi OS (64-bit, with the desktop; Bookworm or Trixie), whose desktop the room uses as it is;
+#   - a PC (x86-64) with Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), installed without a desktop: the installer adds the bare
+#     desktop the TV's browser needs (LightDM signing the room's user in to labwc) and checks the machine before it changes anything.
+# The Raspberry Pi's steps are the ones this installer always ran, in the same order; a PC has its own (main_pc).
 #
 
 set -e
@@ -41,6 +44,31 @@ MODULES_LOAD_DIR="${MODULES_LOAD_DIR:-/etc/modules-load.d}"
 JOURNALD_DIR="${JOURNALD_DIR:-/etc/systemd/journald.conf.d}"
 # The room Pi's keyboard layout (Sign in to Google on the TV types US key codes): the system's, and labwc's for the desktop user
 KEYBOARD_FILE="${KEYBOARD_FILE:-/etc/default/keyboard}"
+# What tells a Raspberry Pi from a PC, and which system a PC runs (the tests name their own files)
+MODEL_FILE="${MODEL_FILE:-/proc/device-tree/model}"
+OS_RELEASE_FILE="${OS_RELEASE_FILE:-/etc/os-release}"
+SYSTEMD_RUN_DIR="${SYSTEMD_RUN_DIR:-/run/systemd/system}"
+# A PC's desktop: who is signed in at boot (LightDM), which display manager the system starts now, and Ubuntu's AppArmor profiles
+LIGHTDM_CONF_DIR="${LIGHTDM_CONF_DIR:-/etc/lightdm/lightdm.conf.d}"
+DISPLAY_MANAGER_FILE="${DISPLAY_MANAGER_FILE:-/etc/X11/default-display-manager}"
+DISPLAY_MANAGER_UNIT="${DISPLAY_MANAGER_UNIT:-/etc/systemd/system/display-manager.service}"
+APPARMOR_DIR="${APPARMOR_DIR:-/etc/apparmor.d}"
+# "pi" or "pc", set by check_platform; and how far a PC's install has come, for the words said if it stops (pc_install_stopped)
+ROOM_COMPUTER=""
+PC_STAGE=""
+# What a PC needs, most of which Raspberry Pi OS with the desktop already has. Installed without the packages apt only recommends, so
+# this list is the whole of it (the meeting browser's own libraries and fonts come after it, from Playwright's list for the system):
+#   python3-dev, gcc, libc6-dev   evdev (the virtual mouse) has no wheel: pip compiles it
+#   lightdm ... libgl1-mesa-dri   the desktop: LightDM signs the room's user in to labwc (with Xwayland, for the TV's browser), kanshi
+#                                 sets the TV's mode; xserver-xorg is for LightDM's own sign-in screen, seen only if the desktop ends
+#   pipewire ... rtkit            the room's sound: PipeWire with its PulseAudio server (the browser's), wpctl and pw-dump (the volume)
+#   v4l-utils, iputils-ping, kmod the camera's controls, the root helper's network check, modprobe for the virtual mouse
+PC_PACKAGES=(
+    python3 python3-venv python3-dev gcc libc6-dev git curl ca-certificates
+    lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland kanshi libgl1-mesa-dri
+    pipewire pipewire-audio pipewire-bin wireplumber libpulse0 dbus-user-session rtkit
+    v4l-utils iputils-ping kmod
+)
 
 # Log function
 log() {
@@ -66,7 +94,7 @@ check_root() {
 # The service needs a desktop session: refuse a bare root shell.
 check_desktop_user() {
     if [[ -z "$CROOM_USER" || "$CROOM_USER" == "root" ]]; then
-        error "Run this installer with sudo from the desktop user account, for example: sudo bash installer/install.sh"
+        error "Run this installer with sudo from the desktop user account, for example: sudo bash installer/install.sh (or, as root, name the room's user: bash installer/install.sh --user NAME)"
     fi
     if ! id "$CROOM_USER" &>/dev/null; then
         error "User '$CROOM_USER' does not exist"
@@ -85,8 +113,9 @@ check_platform() {
     fi
 
     # Check OS
-    if [[ -f /etc/os-release ]]; then
-        . /etc/os-release
+    if [[ -f "$OS_RELEASE_FILE" ]]; then
+        # shellcheck disable=SC1090
+        . "$OS_RELEASE_FILE"
         log "Detected: $PRETTY_NAME"
 
         case "$VERSION_CODENAME" in
@@ -102,10 +131,224 @@ check_platform() {
     fi
 
     # Check if Raspberry Pi
-    if [[ -f /proc/device-tree/model ]]; then
-        MODEL=$(cat /proc/device-tree/model | tr -d '\0')
+    MODEL=""
+    if [[ -f "$MODEL_FILE" ]]; then
+        MODEL=$(tr -d '\0' < "$MODEL_FILE")
         log "Hardware: $MODEL"
     fi
+
+    # A Raspberry Pi is installed as it always was. An x86-64 machine is a PC, with steps of its own (main_pc). Any other 64-bit ARM
+    # board goes the Raspberry Pi's way, as it did before this installer knew a PC: it is not a supported room computer.
+    ROOM_COMPUTER=$(room_computer "$ARCH" "$MODEL")
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        log "This is a PC (x86-64): it gets the room software and a desktop of its own for the TV"
+    elif [[ "$MODEL" != *"Raspberry Pi"* ]]; then
+        warn "This is not a Raspberry Pi: it is installed as one, and is not a supported room computer"
+    fi
+}
+
+# "pc" for an x86-64 machine; "pi" for a Raspberry Pi (the device tree's model says so) and for any other ARM board
+room_computer() {
+    local arch="$1" model="$2"
+    if [[ "$model" != *"Raspberry Pi"* && "$arch" == "x86_64" ]]; then echo pc; else echo pi; fi
+}
+
+# --- A PC (x86-64): Debian 13 or Ubuntu 24.04 LTS, installed without a desktop ---------------------------------------------------------
+#
+# Raspberry Pi OS with the desktop signs its user in at boot into labwc, and the room software has always used that desktop as it
+# found it. A PC has none, so its install makes the same one: LightDM signs the room's user in to labwc, with Xwayland for the TV's
+# browser and PipeWire for the room's sound. What a PC cannot have is left out: the laptop switch (a relay on a Raspberry Pi's GPIO
+# header), the Start Croom desktop icon (a bare labwc has no desktop icons) and the first prototype's Qt touch UI.
+#
+# Everything that can refuse is asked first (check_pc), before anything is changed; then come the steps that depend on the network
+# (packages, the room software, the meeting browser); and only when all of that is in place the steps that change how the machine
+# starts (the user's groups, the desktop and who is signed in to it, the services). An install that stops half way has enabled nothing.
+
+# The display manager this system starts now ("gdm3", "lightdm", ...), or nothing when it has none
+display_manager() {
+    local target=""
+    if [[ -f "$DISPLAY_MANAGER_FILE" ]]; then
+        target=$(head -n 1 "$DISPLAY_MANAGER_FILE")
+    elif [[ -L "$DISPLAY_MANAGER_UNIT" ]]; then
+        target=$(readlink "$DISPLAY_MANAGER_UNIT")
+    fi
+    target=${target##*/}
+    echo "${target%.service}"
+}
+
+# The checks that need no network, each ending the install in words before anything is changed
+check_pc_system() {
+    local manager
+    case "${ID:-}:${VERSION_CODENAME:-}" in
+        debian:trixie|ubuntu:noble) ;;
+        *) error "On a PC, Croom is installed on Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit. This is ${PRETTY_NAME:-a system that does not say what it is}. Nothing was changed." ;;
+    esac
+    if ! command -v apt-get >/dev/null 2>&1; then
+        error "apt-get was not found: this installer needs Debian's or Ubuntu's packages. Nothing was changed."
+    fi
+    if [[ ! -d "$SYSTEMD_RUN_DIR" ]]; then
+        error "systemd is not running this system (a container, or WSL without systemd): the room software is started and restarted by systemd. Nothing was changed."
+    fi
+    manager=$(display_manager)
+    if [[ -n "$manager" && "$manager" != "lightdm" ]]; then
+        error "This PC already starts a desktop of its own ($manager). The room computer signs its user in to a bare desktop (LightDM and labwc) and does not replace another one: install Debian or Ubuntu without a desktop environment, or remove $manager, then run this again. Nothing was changed."
+    fi
+    if [[ "${ENABLE_UI:-}" == "yes" ]]; then
+        error "--enable-ui is the first prototype's Qt touch UI, which a PC install leaves out: the table screen is the room page in a browser. Nothing was changed."
+    fi
+}
+
+# Every package a PC needs can be installed: asked of apt before any is, so that a missing one (Ubuntu without its universe
+# component, a mirror out of reach) ends the install before anything is changed
+check_pc_packages() {
+    local output
+    log "Checking that this system's packages can be installed..."
+    if ! output=$(apt-get update 2>&1); then
+        echo "$output" | tail -n 5
+        error "apt-get update failed: this PC cannot reach its package sources. Nothing was changed."
+    fi
+    if ! output=$(apt-get install --simulate --no-install-recommends "${PC_PACKAGES[@]}" 2>&1); then
+        echo "$output" | tail -n 8
+        error "Some of the packages the room computer needs cannot be installed here (on Ubuntu several are in the universe component: sudo add-apt-repository universe). Nothing was changed."
+    fi
+}
+
+check_pc() {
+    log "Checking this PC before anything is changed..."
+    check_pc_system
+    check_pc_packages
+}
+
+install_pc_dependencies() {
+    log "Installing system packages..."
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${PC_PACKAGES[@]}"
+    log "Packages installed"
+}
+
+# The groups the room's user needs, of those this system has (a PC has no gpio group, and Debian has render where the Pi has none):
+# the camera, the sound, the virtual mouse and keyboard, the GPU
+join_pc_groups() {
+    local group
+    log "Preparing user $CROOM_USER..."
+    for group in video audio input render dialout; do
+        if getent group "$group" >/dev/null 2>&1; then
+            usermod -aG "$group" "$CROOM_USER" || warn "Could not add $CROOM_USER to the $group group"
+        fi
+    done
+}
+
+# LightDM signs the room's user in at boot, straight into labwc: the desktop Raspberry Pi OS gives a Pi, and nothing else on it
+write_autologin() {
+    mkdir -p "$LIGHTDM_CONF_DIR"
+    cat > "$LIGHTDM_CONF_DIR/50-croom.conf" << EOF
+# Croom: the room's user is signed in at boot into labwc, the bare desktop the TV's browser opens on
+[Seat:*]
+autologin-user=$CROOM_USER
+autologin-user-timeout=0
+autologin-session=labwc
+user-session=labwc
+EOF
+    chmod 644 "$LIGHTDM_CONF_DIR/50-croom.conf"
+}
+
+# kanshi sets the TV's mode (set_screen_mode writes its profile). Raspberry Pi OS starts kanshi with its desktop; on a PC labwc's
+# autostart for the room's user does, before the line that parks the pointer. Running it again changes nothing.
+start_kanshi_with_the_desktop() {
+    local home labwc_dir autostart line="kanshi &"
+    home=$(getent passwd "$CROOM_USER" | cut -d: -f6)
+    labwc_dir="${LABWC_DIR:-$home/.config/labwc}"
+    autostart="$labwc_dir/autostart"
+    if [[ -z "${LABWC_DIR:-}" && ! -d "$home/.config" ]]; then
+        mkdir -p "$home/.config"
+        chown "$CROOM_USER:" "$home/.config" 2>/dev/null || true
+    fi
+    mkdir -p "$labwc_dir"
+    touch "$autostart"
+    grep -qxF "$line" "$autostart" || echo "$line" >> "$autostart"
+    chown "$CROOM_USER:" "$labwc_dir" "$autostart" 2>/dev/null || true
+}
+
+# Ubuntu 24.04 lets a program make a user namespace only when an AppArmor profile says it may, and a browser's sandbox is one. The
+# TV's browser runs without that sandbox (as on a Pi), but Sign in to Google opens the same browser plainly, with it: without this
+# profile it would not start. Written only where AppArmor is (Ubuntu); Debian 13 has no such limit.
+allow_browser_sandbox() {
+    [[ "${ID:-}" == "ubuntu" && -d "$APPARMOR_DIR" ]] || return 0
+    log "Letting the meeting browser use its sandbox (an AppArmor profile, as Ubuntu 24.04 asks)..."
+    cat > "$APPARMOR_DIR/croom-chromium" << EOF
+# Croom: the meeting browser may make the user namespace its sandbox needs (Ubuntu 24.04 refuses one without a profile)
+abi <abi/4.0>,
+include <tunables/global>
+
+profile croom-chromium $INSTALL_DIR/browsers/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+  userns,
+
+  include if exists <local/croom-chromium>
+}
+EOF
+    chmod 644 "$APPARMOR_DIR/croom-chromium"
+    if command -v apparmor_parser >/dev/null 2>&1; then
+        apparmor_parser -r "$APPARMOR_DIR/croom-chromium" || warn "AppArmor did not load the profile now: it is read at the next boot"
+    fi
+}
+
+# The desktop the TV's browser opens on: the room's user signed in at boot (LightDM) into labwc, with a US keyboard layout for
+# typing on the TV, kanshi setting the TV's mode, and the pointer parked as the desktop starts. A PC's own keyboard setting
+# (/etc/default/keyboard) is left as its owner set it: labwc's is the one the TV's browser gets.
+set_up_pc_desktop() {
+    log "Setting up the desktop the TV's browser opens on (LightDM signs $CROOM_USER in to labwc at boot)..."
+    write_autologin
+    set_labwc_keyboard_layout
+    start_kanshi_with_the_desktop
+    set_pointer_parking
+    set_screen_mode
+    allow_browser_sandbox
+    systemctl set-default graphical.target >/dev/null || warn "Could not make the desktop this PC's default at boot: sudo systemctl set-default graphical.target"
+}
+
+# Said when a PC's install ends before it has finished: what was changed so far, and that running it again is safe
+pc_install_stopped() {
+    local code=$?
+    [[ $code -ne 0 && -n "$PC_STAGE" && "$PC_STAGE" != "done" ]] || return 0
+    echo ""
+    case "$PC_STAGE" in
+        checks)
+            echo -e "${RED}The install stopped at its checks: nothing on this PC was changed.${NC}" ;;
+        software)
+            echo -e "${RED}The install stopped while it was fetching the room's software.${NC}"
+            echo "So far it has only added packages and files under $INSTALL_DIR, $CONFIG_DIR and $DATA_DIR: nothing was enabled, and this PC"
+            echo "starts as it did before. Put right what is said above and run the installer again: it goes on from here." ;;
+        *)
+            echo -e "${RED}The install stopped while it was setting this PC up to start the room.${NC}"
+            echo "The room's software is in place, but the desktop or the services may be half set up. Put right what is said above and"
+            echo "run the installer again before you reboot: every step can be run twice." ;;
+    esac
+    echo ""
+}
+
+# A PC's whole install (see the note above check_pc for the order)
+main_pc() {
+    trap pc_install_stopped EXIT
+    PC_STAGE="checks"
+    check_pc
+
+    PC_STAGE="software"
+    install_pc_dependencies
+    create_directories
+    install_croom
+    create_config
+    keep_good_config
+    install_credentials
+    install_zoom_credentials
+
+    PC_STAGE="setup"
+    join_pc_groups
+    install_virtual_mouse
+    set_up_pc_desktop
+    keep_journal
+    create_service
+    enable_services
+    PC_STAGE="done"
+    print_completion
 }
 
 # Install system dependencies
@@ -243,10 +486,15 @@ remove_key_line() {
 # the TV: the system's (/etc/default/keyboard, which X and the console read) and labwc's environment for the desktop user (Wayland),
 # with no variant (a GB variant such as extd would not go with the US layout). It applies at the next start of the desktop (a reboot).
 set_keyboard_layout() {
-    local home labwc_dir
     log "Setting the room Pi's keyboard layout to US (for typing on the TV when signing in to Google)..."
     set_key_line "$KEYBOARD_FILE" XKBLAYOUT '"us"'
     set_key_line "$KEYBOARD_FILE" XKBVARIANT '""'
+    set_labwc_keyboard_layout
+}
+
+# labwc's half of it, which is all a PC is given: the desktop user's labwc environment, US with no variant
+set_labwc_keyboard_layout() {
+    local home labwc_dir
     home=$(getent passwd "$CROOM_USER" | cut -d: -f6)
     labwc_dir="${LABWC_DIR:-$home/.config/labwc}"
     if [[ -z "${LABWC_DIR:-}" && ! -d "$home/.config" ]]; then
@@ -475,6 +723,12 @@ install_croom() {
     export PLAYWRIGHT_BROWSERS_PATH="$INSTALL_DIR/browsers"
     "$INSTALL_DIR/venv/bin/playwright" install chromium
     chown -R "$CROOM_USER:$CROOM_USER" "$INSTALL_DIR/browsers"
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        # A PC installed without a desktop has few of the libraries and fonts a browser needs: Playwright knows the list for this
+        # system, and apt installs it. (Raspberry Pi OS with the desktop has them.)
+        log "Installing the libraries and fonts the meeting browser needs..."
+        DEBIAN_FRONTEND=noninteractive "$INSTALL_DIR/venv/bin/playwright" install-deps chromium
+    fi
 
     log "Croom installed: $(cat "$INSTALL_DIR/VERSION")"
 }
@@ -677,6 +931,12 @@ Environment=PLAYWRIGHT_BROWSERS_PATH=$INSTALL_DIR/browsers
 WantedBy=multi-user.target
 EOF
 
+    # A PC has no Qt touch UI (the first prototype's; its packages are not installed there)
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        write_admin_unit "$group"
+        return 0
+    fi
+
     # Touch UI service (optional)
     cat > "$SYSTEMD_DIR/croom-ui.service" << EOF
 [Unit]
@@ -701,9 +961,14 @@ Environment=QT_QPA_PLATFORM=eglfs
 WantedBy=graphical.target
 EOF
 
-    # The root helper (room settings spec 2026-10-29, section 5): the fixed list of privileged jobs the room page's Settings ask for
-    # (the config, the keys, restart). It runs as root, so no User= line; what it writes is the service user's, and the service user's
-    # group is its socket's (/run/croom-admin.sock, mode 660), so that the room software, and only it and root, can ask.
+    write_admin_unit "$group"
+}
+
+# The root helper (room settings spec 2026-10-29, section 5): the fixed list of privileged jobs the room page's Settings ask for
+# (the config, the keys, restart). It runs as root, so no User= line; what it writes is the service user's, and the service user's
+# group ($1) is its socket's (/run/croom-admin.sock, mode 660), so that the room software, and only it and root, can ask.
+write_admin_unit() {
+    local group="$1"
     cat > "$SYSTEMD_DIR/croom-admin.service" << EOF
 [Unit]
 Description=Croom root helper (croom-admin)
@@ -736,6 +1001,11 @@ enable_services() {
     # Started now as well: it needs no desktop, and Settings can use it from the room's first start
     systemctl enable --now croom-admin.service
 
+    # A PC has no touch UI service (write_units)
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        return 0
+    fi
+
     # Only enable UI service if touch display is detected
     if compgen -G "/dev/input/touchscreen*" > /dev/null || [[ "$ENABLE_UI" == "yes" ]]; then
         systemctl enable croom-ui.service
@@ -753,6 +1023,10 @@ print_completion() {
     echo "Version: $CROOM_VERSION"
     echo "Install directory: $INSTALL_DIR"
     echo "Configuration: $CONFIG_DIR/config.yaml"
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        print_pc_completion
+        return 0
+    fi
     echo "Room page: http://$(hostname).local:8080/  (or use this device's IP address)"
     echo ""
     echo "If the service ever stops, the Start Croom icon on this device's desktop (over VNC) starts it again."
@@ -790,6 +1064,32 @@ print_completion() {
         echo "  sudo systemctl stop croom"
         echo "  sudo -u $CROOM_USER DISPLAY=:0 $INSTALL_DIR/venv/bin/croom --sign-in-meet -c $CONFIG_DIR/config.yaml"
         echo "  sudo systemctl start croom"
+    fi
+    echo ""
+}
+
+# What a PC is told when its install is done: it has no desktop yet, so the room starts with the reboot that brings one
+print_pc_completion() {
+    echo "Room page: http://$(hostname):8080/  (or use this PC's IP address), once the room has started"
+    echo ""
+    echo "Next steps:"
+    if [[ -z "$ROOM_CONFIG" ]]; then
+        echo "- Edit the configuration: sudo nano $CONFIG_DIR/config.yaml (or do it later on the room page, under Options > Settings)"
+    fi
+    echo "- Reboot this PC: sudo reboot. $CROOM_USER is then signed in by itself to a bare desktop (labwc) on the TV, at 1920x1080 and"
+    echo "  60 Hz, and the room software starts with it."
+    echo "- Check it: sudo systemctl status croom, and sudo journalctl -u croom -f for its log"
+    echo "- Everything else is on the room page, under Options > Settings: the keys, the Google sign-in, the TV, checks and updates."
+    echo ""
+    echo "A PC has no laptop switch (it is wired to a Raspberry Pi's GPIO header) and no Start Croom desktop icon: if the service"
+    echo "ever stops, sudo systemctl start croom over SSH starts it."
+    if [[ -n "$CREDENTIALS_FILE" ]]; then
+        echo ""
+        echo "Check the calendar: $INSTALL_DIR/venv/bin/croom --check-calendar -c $CONFIG_DIR/config.yaml"
+    fi
+    if [[ -n "$ZOOM_CREDENTIALS_FILE" ]]; then
+        echo ""
+        echo "Check Zoom: $INSTALL_DIR/venv/bin/croom --check-zoom -c $CONFIG_DIR/config.yaml"
     fi
     echo ""
 }
@@ -858,6 +1158,10 @@ main() {
     check_root
     check_desktop_user
     check_platform
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        main_pc
+        return
+    fi
     create_user
     install_virtual_mouse
     set_keyboard_layout
@@ -902,6 +1206,13 @@ run_installer() {
                 fi
                 shift 2
                 ;;
+            --user)
+                CROOM_USER="${2:-}"
+                if [[ -z "$CROOM_USER" ]]; then
+                    error "--user needs the name of the account the room runs as"
+                fi
+                shift 2
+                ;;
             --enable-ui)
                 ENABLE_UI="yes"
                 shift
@@ -917,12 +1228,17 @@ run_installer() {
                 echo "  --config FILE   Install a prepared room config as /etc/croom/config.yaml"
                 echo "  --credentials FILE  Install a Google service account key as /etc/croom/google-service-account.json"
                 echo "  --zoom-credentials FILE  Install Zoom Meeting SDK credentials as /etc/croom/zoom-credentials.json"
-                echo "  --enable-ui     Enable Touch UI service"
+                echo "  --user NAME     The account the room runs as, when this is run as root without sudo (default: the user who ran sudo)"
+                echo "  --enable-ui     Enable Touch UI service (a Raspberry Pi only)"
                 echo "  --no-service    Don't create systemd services"
                 echo "  --help          Show this help"
                 echo ""
                 echo "Environment:"
                 echo "  CROOM_REPO      pip source to install (default: the Croom repository on GitHub)"
+                echo ""
+                echo "A Raspberry Pi (Raspberry Pi OS 64-bit with the desktop) is installed onto the desktop it has. A PC (x86-64, Debian 13 or"
+                echo "Ubuntu 24.04 LTS, installed without a desktop) is checked first, and nothing is changed on one the installer cannot"
+                echo "set up; it then gets a desktop of its own for the TV: LightDM signs the room's user in to labwc at boot."
                 echo ""
                 echo "Every install also sets up the room Pi's virtual mouse for the table's touchpad (it needs python3-dev, gcc and libc6-dev, which the install adds):"
                 echo "  a udev rule that gives /dev/uinput to the input group, the uinput module at boot, and the desktop user in the input group."
