@@ -43,6 +43,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 | --- | --- |
 | Computer | A Raspberry Pi. **The model is not specified** in Croom's code or guides. As a baseline, use what the room setup guide lists for the TV Pi: a Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card. |
 | Operating system | Raspberry Pi OS (64-bit) with desktop, on the **labwc** (Wayland) desktop of current releases (Bookworm, Trixie). **Auto-login to the desktop must be on.** |
+| A PC instead | The same installer sets up a PC (x86-64) with Debian 13, installed without a desktop: it adds labwc, Chromium and the automatic sign-in itself, and there is no Room controls icon. **Verified in containers only, not yet on real PC hardware.** See the reference (`docs/reference.md`, The table screen on a PC). |
 | Touch display | A 10.1-inch, 1920×1200 Forzola touch panel, with no vibration motor. **Its part number and connection (HDMI with USB touch, or DSI) are not specified.** |
 | Scale | Chromium runs at 1.5×, so the page lays out at 1280×800; buttons are about 11 mm tall. Every screen fits without page scrolling. |
 | Power | **Not specified.** Whatever powers it, after a power cut the Pi must boot to the desktop by itself so the kiosk restarts. |

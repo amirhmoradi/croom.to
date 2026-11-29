@@ -9,7 +9,7 @@ known limitations behind them. The [README](../README.md) is the short version; 
 
 | Piece | Where it runs | What it does |
 |---|---|---|
-| Room device, the `croom` agent | A Raspberry Pi behind the TV, one per room, with no keyboard or mouse | Owns the one browser page on the TV: the screensaver between meetings, the meeting when Join is pressed. Reads the room's calendar (Google Calendar, or a [Microsoft 365 room mailbox](#read-a-microsoft-365-room-calendar)), serves the room page, the door sign and the TV page, reports to the dashboard. For an LG webOS TV it also pairs with the TV, keeps it on, and carries the table's remote and touchpad to it and to a virtual mouse on the Pi itself. A root helper beside it, `croom-admin`, does the few privileged jobs the room page's **Settings** asks for (the config, the keys, restarts, updates, Wi-Fi). |
+| Room device, the `croom` agent | A Raspberry Pi behind the TV, one per room, with no keyboard or mouse (or a PC: [A PC as the room computer](#a-pc-as-the-room-computer)) | Owns the one browser page on the TV: the screensaver between meetings, the meeting when Join is pressed. Reads the room's calendar (Google Calendar, or a [Microsoft 365 room mailbox](#read-a-microsoft-365-room-calendar)), serves the room page, the door sign and the TV page, reports to the dashboard. For an LG webOS TV it also pairs with the TV, keeps it on, and carries the table's remote and touchpad to it and to a virtual mouse on the Pi itself. A root helper beside it, `croom-admin`, does the few privileged jobs the room page's **Settings** asks for (the config, the keys, restarts, updates, Wi-Fi). |
 | Room page `http://<device>:8080/` | Any browser on the office network: a tablet on the table, or a Raspberry Pi with the touch display set up by `installer/install-kiosk.sh --url http://<device>:8080/` | An idle screen (today's bookings, Join now, **Use now** and **Book room** to book the room in its calendar for an in-person meeting and **End now** for the meeting in progress, whether it was booked at the room's screens or in Google Calendar (the room declines one it was invited to, or shortens one in its own calendar, and shows itself free at once), a box to type a Zoom meeting ID, a Meet code (`abc-defg-hij`, with or without its dashes) or a link, with its own on-screen keyboard, and an **Options** button for **Camera framing**, **Mic level**, the **Screensaver**, the **Door sign**, the **TV** remote, the keyboard's **Key click** and **Settings**, behind a PIN) and a meeting screen that appears on its own during a call. It draws only what the platform offers the room right now, as the platform has it, as a control deck: the meeting's card on the left (the time in the call in large type, how many people are in it, the chat that waits, whether the room is host, and **Leave** at its foot), and on the right Mute, Turn camera off, Raise hand and **Reactions** as tiles, a second set of **Captions**, the view (**Gallery view** or **Speaker view**), **Hide self view**, **Participants**, **Chat** and **Host** (only while the room is host or co-host), and at the foot a dock of the room's volume, **Camera** for presets and nudges and **Upcoming meetings**, with **Magnify**, **Touchpad** and **TV** in the top bar; the dock's **Mic** button, on the volume's line, opens **Mic level**, as **Options** does outside a call. A muted microphone and a camera that is off turn their tile red, with **Muted** or **Camera off** at its corner, while its words go on saying what a tap does. **Magnify** makes the TV's picture larger, to read a shared screen, in Zoom and Meet alike: a pad stands for the whole picture and a box on it for the part the TV shows (tap to magnify a spot, drag the box, pinch, or step from 1× to 4×; **Whole picture** puts it back), and the button says by how much while the TV is magnified. A Google Meet call offers Mute, Turn camera off, Raise hand and Captions, and no more (Leave, **TV** and the rest of the screen are as ever). A call on a platform that reports no controls at all keeps Mute, Turn camera off and Leave, and **TV**, which is the room's own and never depends on the platform. A line under the meeting's title says what the meeting has disclosed of itself (recorded, transcribed; two lines at most, cut short with an ellipsis), and a Zoom dialog that waits for a tap shows as a card above the controls with Zoom's own buttons. **Participants**, **Chat** (read only) and **Host** are screens of their own, each with **Back**, and each returns to the meeting screen after two idle minutes; Leave, Remove and End meeting for everyone ask for a second tap. Every button on the meeting screen has a [Lucide](https://lucide.dev) icon before its label (the buttons of a Zoom dialog's card excepted: their words are Zoom's), and so do Join, Options and the menu buttons. Every screen fits the table Pi's 10.1-inch display without the page scrolling (the bookings boxes scroll inside themselves; the kiosk runs Chromium at 1.5 times scale, 1280 by 800); an options screen left alone returns to the idle screen after ten minutes. The on-screen keyboard has three layers like an iPad's (letters, **123** for numbers and the symbols a link or a passcode needs, and **#+=**); Shift gives one capital and a double tap locks it; every key acts the moment a finger lands, so two thumbs typing fast lose nothing; a pressed letter shows a larger copy above its key; and each key clicks softly until **Key click off** is chosen under **Options**, then **Keyboard**. The TV remote opens from **Options**, then **TV** on the idle screen and from **TV** in the top bar on the meeting screen, beside **Touchpad**, which opens the full-screen touchpad on the room Pi's mouse in one tap; **Back** returns to the screen that opened it, and left alone it returns by itself after ten minutes (two on the meeting screen). It fits one screen: **Power** (a second tap turns the TV off), **Input** with the room Pi's input marked Croom, Home, Menu, volume and mute, channel up and down, a round d-pad with OK, Back, Exit, Info and Guide, the number keys with Go, the playback and colour keys, and **Forget TV**; in the remote's place a room with no TV set up shows **Find TVs** and how to set one up, a TV not yet paired shows **Pair** (and **Find TVs**), and a TV that no longer accepts the table shows **Forget TV** and **Pair**; under any of those cards **Full-screen touchpad** stays, so a room with no TV still has the room Pi's mouse. Under the keys, **Pointer** turns the d-pad into a trackpad for the TV's cursor, **Room Pi mouse** moves the mouse of the Pi behind the TV (a virtual mouse that the Pi's desktop takes like a USB mouse, so its pointer should appear on the TV; the first use in a room confirms it) and **Full-screen touchpad** gives the whole table screen to either, with a switch between them and **Done**, and returns to the TV screen on **Done** or after ten idle minutes. The TV hides its pointer, on the screensaver and in a meeting alike, but while the touchpad is driving the room Pi's mouse and for five seconds after. It also parks the pointer in the screen's bottom-right corner (only the tip of the arrow is left there) as the room Pi's desktop starts, as the TV's browser starts and each time the screensaver has loaded, because the desktop shown before the browser is up has a pointer of its own and Chromium hides the page's pointer only once the mouse moves; the first touchpad move after that starts from the corner. One finger moves, a tap clicks, two fingers scroll, a two-finger tap right-clicks the Pi, and press and hold, then move, drags. A blue border on the pad means a hold is armed: after a short rest the next move drags, a touch that moves sooner is a move for good, and after a rest a nudge under 8 pixels does nothing. When the link to the device drops, the pad says **Reconnecting…** and the page tries again after 1 second, then 2, then every 5 seconds. |
 | Door sign `http://<device>:8080/sign` | A small screen by the door, PoE or Wi-Fi | The room's name, the organization's name beside the logo, the time and date, and today's next bookings, over a photograph of Austin under a navy overlay (nine backgrounds, chosen on the room page under **Options**, then **Door sign**). The status is a coloured rail down the left edge, a solid chip under the room's name and a ring round the booking in progress: green when free, amber ten minutes before a booking, red while in use or booked. **This week** shows the next seven days. **Use now** (while the room is free) and **Book** under the status book the room in its Google calendar for an in-person meeting: a name and a length in steps of 15 minutes, from this minute or from an open start time of today or the six days after it; a booking of the room's own that has not started has **Cancel** in Today. On an SMT1019 wall panel the Door Sign app (`android/door-sign`) shows the page and lights the panel's bar in the same colour (off while the sign is not connected). A strip of football scores for Texas, Michigan, Texas A&M and Missouri can run along the bottom (off by default; the device reads ESPN's public schedule feed for it). |
 | TV page `http://<device>:8080/tv` | The room's TV, in the device's own browser | The screensaver between meetings: Information (name, status, next booking, clock), Quiet, Brand, or the bouncing Croom logo. Chosen on the room page under **Options**, then **Screensaver**, and remembered; while someone frames the camera (**Options**, then **Camera framing**) it shows the camera instead. |
@@ -82,11 +82,14 @@ Installer options: `--config FILE` installs a prepared room config as
 account key as `/etc/croom/google-service-account.json` and
 `--zoom-credentials FILE` the Zoom credentials as
 `/etc/croom/zoom-credentials.json`, both readable only by the service user;
-`--enable-ui` and `--no-service` are the original installer's options; the
+`--enable-ui` and `--no-service` are the original installer's options;
+`--user NAME` names the account the room runs as when the installer is run as
+root without `sudo`; the
 `CROOM_REPO` environment variable overrides the pip source, which defaults to
 the Croom repository's `main` branch. Run the installer with `sudo` from the desktop user
 account: the service runs as that user so Chromium can use the TV and the
-room's audio. It installs the agent as a release, `/opt/croom/releases/<commit>/venv`
+room's audio. What follows is a Raspberry Pi's install; a PC's has steps of its own
+([A PC as the room computer](#a-pc-as-the-room-computer)). It installs the agent as a release, `/opt/croom/releases/<commit>/venv`
 (root's, readable by all), with `/opt/croom/venv` a link to it, Playwright's
 Chromium into `/opt/croom/browsers`, a `croom.service` unit that waits for
 the desktop before starting, and `croom-admin.service`, the root helper. It also
@@ -211,6 +214,117 @@ The room sends its token to `graph.microsoft.com` only, asks for a new one five 
 refuses it, and waits as long as Graph asks when Graph is busy (HTTP 429 with `Retry-After`). National clouds (US Government,
 China) have other addresses and are not supported.
 
+## A PC as the room computer
+
+The room computer behind the TV can be an ordinary PC (a mini PC or NUC, x86-64) in place of the Raspberry Pi. The room
+software is the same on both. The installer does more on a PC, because a PC installed without a desktop has none of what
+Raspberry Pi OS brings: it adds the desktop the TV's browser opens on, and it checks the machine before it changes anything.
+
+**A PC has not been tried in a room yet.** The PC install is verified in containers only ([What was verified, and
+how](#what-was-verified-and-how)): nobody has yet seen a PC sign its user in at boot, show the TV page on a real screen or
+join a meeting. Treat the first PC room as a trial.
+
+**Supported systems.** Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit (x86-64), **installed without a desktop
+environment**: in Debian's installer, untick the desktop at Software selection and keep SSH server and standard system
+utilities; for Ubuntu, install Ubuntu Server. Any other system, and any other release of these two, is refused. macOS and
+Windows are not supported.
+
+```bash
+sudo apt-get install -y git                              # as root (su -) where sudo is not installed
+git clone https://github.com/amirhmoradi/croom.to.git && cd croom.to
+cp deploy/rooms/room-1.yaml ~/room.yaml                  # then replace the values marked REPLACE
+sudo bash installer/install.sh --config ~/room.yaml      # or, as root: bash installer/install.sh --user <name> --config /home/<name>/room.yaml
+sudo reboot
+```
+
+The room runs as the account you made when you installed the system. Run the installer from it with `sudo`, or as root with
+`--user NAME`: Debian installs no `sudo` when root is given a password. After the reboot the room page is at
+`http://<device>:8080/`, and everything else is under **Options**, then **Settings**, as on a Raspberry Pi.
+
+### What the installer does on a PC
+
+In this order, so that an install that stops half way has enabled nothing:
+
+1. **It checks the PC, and changes nothing on one it cannot set up.** The system must be Debian 13 or Ubuntu 24.04 LTS
+   ("On a PC, Croom is installed on Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit"); systemd must be running it;
+   it must not already start a desktop of its own, such as GNOME's or KDE's ("This PC already starts a desktop of its own");
+   and every package the room needs must be installable, which it asks of apt without installing any
+   (`apt-get install --simulate`; on Ubuntu several come from the universe component). Each refusal ends with "Nothing was
+   changed."
+2. **It fetches the room's software.** The system packages (Python and what compiles `evdev`; LightDM, labwc, Xwayland and
+   kanshi; PipeWire with its PulseAudio server, WirePlumber and `pw-dump`; `v4l-utils`), without the packages apt only
+   recommends; the room software as a release in `/opt/croom/releases`; the meeting browser in `/opt/croom/browsers`, and
+   the libraries and fonts that browser needs (`playwright install-deps chromium`); the room's config and keys. If this
+   step stops (the network, a mirror), nothing was enabled and the PC starts as it did before: run the installer again.
+3. **Only then it sets the PC up to start the room.** The room's user joins the groups for the camera, the sound, the
+   virtual mouse and the GPU (`video`, `audio`, `input`, `render` and `dialout`, those the system has); the virtual mouse
+   gets its udev rule and the `uinput` module; LightDM signs the room's user in at boot
+   (`/etc/lightdm/lightdm.conf.d/50-croom.conf`) straight into labwc, whose autostart starts kanshi (the TV at 1920x1080,
+   60 Hz) and parks the pointer, with a US keyboard layout for typing on the TV; the journal is kept across restarts; and
+   `croom.service` and `croom-admin.service` are written and enabled, the same units as on a Raspberry Pi.
+
+Running the installer again is safe at any point, and is also how a PC is updated by hand.
+
+### What differs from a Raspberry Pi
+
+| | On a Raspberry Pi | On a PC |
+|---|---|---|
+| The desktop | Raspberry Pi OS's own, as the installer finds it | A bare labwc that the installer sets up: no panel, no file manager, no desktop icons. LightDM signs the room's user in. |
+| Laptop switch | A relay on the GPIO header presses the USB switch | **Not available**: a PC has no such header. **Settings**, then **Laptop switch** says "This room computer is not a Raspberry Pi, so it has no GPIO header for the laptop switch's relay", with no fields and no **Test the switch**. |
+| Start Croom desktop icon | On the desktop, over VNC | None, and no `/etc/sudoers.d/croom`: if the service ever stops, `sudo systemctl start croom` over SSH. |
+| VNC | Raspberry Pi OS's own, where you turned it on | Not set up. Sign the room in to Google from the table (**Settings**, **Meetings**, **Sign in to Google**). |
+| Keys from a USB stick | The desktop mounts the stick | A bare desktop mounts no stick by itself, so **From USB stick** finds none: use **Upload** from a laptop. |
+| **Settings**, then **Network** | NetworkManager | A PC installed without a desktop sets its network up another way (`/etc/network/interfaces` on Debian, netplan on Ubuntu Server), and the installer leaves that alone. The TV Pi's card then says "This TV Pi has no NetworkManager: its network is set up another way, and cannot be shown or changed here". With NetworkManager installed and managing the interface, the page uses it as on a Pi. |
+| The system's keyboard layout | Set to US (`/etc/default/keyboard`) | Left as you set it; only labwc's layout, which the TV's browser gets, is US. |
+| Chromium from the system | Installed | Not installed (on Ubuntu it is a snap). The meeting browser is Playwright's own Chromium on both. |
+| Ubuntu only | | `/etc/apparmor.d/croom-chromium` lets the meeting browser make the user namespace its sandbox needs, which Ubuntu 24.04 refuses without a profile; **Sign in to Google** opens the browser with that sandbox. |
+| The Qt touch UI (`--enable-ui`) | The first prototype's, untested | Refused: its packages are not installed. |
+| Software updates from **Settings** | The release, and the meeting browser with it | The same. The system libraries a newer meeting browser may come to need are installed only by the installer (`playwright install-deps chromium`): if the TV stays blank after an update, run the installer again. |
+
+The screens call the room computer the **TV Pi**, its mouse the **Room Pi mouse** and a table screen the **Touch Pi**,
+whatever the computers are: those are names on the page, not checks of the hardware.
+
+### The table screen on a PC
+
+`sudo bash installer/install-kiosk.sh --url http://<device>:8080/` sets a PC up as the table screen too, on **Debian 13
+only**: it makes the same checks first, then installs LightDM, labwc and Chromium, signs the user in at boot
+(`/etc/lightdm/lightdm.conf.d/50-croom-kiosk.conf`) and opens the room page full screen from labwc's autostart; reboot once.
+There is no Room controls icon on a PC, because a bare labwc has no desktop icons: if the browser is ever closed, a
+reboot opens it again. Ubuntu is refused, because its Chromium is a snap, which this setup was not made for.
+
+The kiosk runs Chromium at 1.5 times scale, chosen for the table Pi's 1920 by 1200 panel, where the page lays out at 1280
+by 800. There is no setting for it yet: on a touch screen of another size the page may not fit (a 1920 by 1080 screen lays
+it out at 1280 by 720).
+
+### What was verified, and how
+
+Everything below was run in disposable Docker containers of `debian:trixie` and `ubuntu:24.04` (x86-64), by
+`.github/scripts/pc_install_check.sh`, which CI runs at every change (the room computer on both systems, the table
+screen on Debian 13). Nothing was run on real PC hardware.
+
+- The installer refuses a system without systemd, another release (Debian 12) and a PC with a display manager of its
+  own, and leaves every file as it was.
+- On Debian 13 (Python 3.13) and Ubuntu 24.04 (Python 3.12) the packages resolve and install, the room software installs
+  as a release, the files land where the system reads them, the units pass `systemd-analyze verify`, and LightDM reads the
+  sign-in it was given (`lightdm --show-config`).
+- `croom --help`, `--check-zoom`, `--check-calendar` and `--check-laptop` answer in words, every module imports, the root
+  helper's own check passes and it listens on its socket, and the meeting browser starts as the room's user.
+- With labwc run without a screen (wlroots' headless backend), the desktop's autostart runs, the agent started with
+  `croom.service`'s own command line finds the X display, the room page, the door sign and the TV page answer on port 8080,
+  and the TV's browser opens in kiosk mode on that desktop.
+- On Ubuntu, the AppArmor profile is accepted by Ubuntu's own parser.
+- A second run of the installer finishes and keeps two releases.
+- For the table screen on Debian 13: the same refusals, the install, the agent's unit and its start on the system's Python,
+  and Chromium opening the room page in kiosk mode on the headless desktop (without Chromium's sandbox there, which a
+  container cannot make; on Ubuntu, that the setup is refused).
+
+What a container cannot show, and so is **not verified**: LightDM signing the user in at boot and systemd starting the
+units (a container has no systemd of its own: `systemctl`, `udevadm` and `modprobe` were stand-ins that wrote down what they
+were asked); the picture on a real TV and kanshi's 1920x1080 at 60 Hz there; a real camera, microphone and speaker, and
+sound over HDMI; the virtual mouse and keyboard, which need `/dev/uinput`; a real Zoom or Google Meet call and **Sign in to
+Google**; a software update from **Settings**; and what the PC does after a power cut or when it sleeps (the installer
+changes no power setting: set the PC's firmware to start when power returns).
+
 ## Settings on the table screen
 
 **Options**, then **Settings** holds every room setting that used to take SSH: the
@@ -247,7 +361,7 @@ an uploaded key cross the LAN unencrypted; HTTPS on the Pis is a separate projec
 | **Meetings** | The platforms, camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); **Sign in to Google** and the account the room is signed in as. |
 | **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names. |
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
-| **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. |
+| **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says why there is no switch, in place of all that. |
 | **AI & dashboard** | The AI switches and backend; the dashboard on or off, its address and the enrollment token. |
 | **Network** | A card per device (TV Pi, each table Pi and door sign that joined): Wi-Fi or Ethernet, the network, the signal, the address; **Change Wi-Fi** (a list to pick from, **Look again**, **Hidden network**, a password field, **Join**) and **Forget** for a saved network. |
 | **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys** and **Dashboard**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
@@ -621,7 +735,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `audio` | `output_device`, `input_device` | `input_device` is the microphone **Mic level** drives, chosen the same way (`auto`, or the first source whose name contains the text, which then becomes PipeWire's default source); the level chosen is `mic_level` in `control-settings.json`. `output_device` is the speaker the meeting screen's Sound row drives: `auto` means PipeWire's default output; otherwise the first output whose name contains this text (`HDMI`, `MeetUp`), so `audio.output_device: HDMI` sends the room's sound to the TV. With no match the room page says No speaker found. With a name set, the chosen output also becomes PipeWire's default sink, so the call plays there too (WirePlumber remembers it: to go back, name the other speaker rather than `auto`), and the original audio service, which reads the same key as a PyAudio device id, matches no device to a name like `HDMI` and falls through harmlessly (a room device has no PyAudio). |
 | `video` | `device`, `ptz_travel_seconds` | The camera the Camera screens drive (`auto`: the first video node with zoom or pan controls; with none, the room page says No controllable camera found) and how long it is driven to reach an end stop when homing (8 s). |
 | `tv` | `enabled`, `brand`, `host`, `mac`, `pi_input`, `laptop_input`, `keep_on` | Optional manual defaults; selecting a TV on the table overrides these connection settings. `brand` is `lg` (default), `samsung`, `sony`, `roku`, `firetv` or `androidtv`; what differs for each is under [TV brands](#tv-brands). For an LG webOS TV configured manually, control starts when `enabled` is `true` (the room files in `deploy/rooms/` carry the block with `enabled: false`). The TV needs **LG Connect Apps** switched on in its settings, and **Mobile TV On** too unless Quick Start+ is on (the room guide's The TV section says where). `host` is the TV's address, which **Options**, then **TV**, then **Find TVs** lists on the table; `mac` is the TV's MAC address, which every Turn on needs (the wake-up message goes out first, so a missing or malformed one stops it even with Quick Start+), and a `mac` of digits only, such as `001122334455` or `10:20:30:40:50:59`, is a number to YAML and must be quoted. `pi_input` is the TV input the room Pi is on (the default, `HDMI_1`, is a guess). `laptop_input` is the TV input a laptop at the table is on, chosen under **Options**, then **TV**, as **Laptop input**; empty (the default) leaves the TV alone in Laptop mode. `keep_on` (default `true`) wakes the TV when the agent starts, before every join and after an unexpected off, and before every join it also switches the TV to `pi_input`, live TV and apps included, and leaves a TV whose state is not known alone; a manual **Off** from the table holds until a manual **On** or the next join (`held_off` lives in memory only, so a restart forgets it). For legacy LG configurations, the key the TV hands out at pairing is kept in `tv-client-key` under the data directory, mode 600, never in the config. Selected TVs and Samsung configurations use a separate key per brand and address. `croom --check-tv` checks the TV from a terminal. |
-| `laptop` | `enabled`, `gpio_pin`, `active_low`, `press_ms`, `usb_id`, `switch_wait_s` | Laptop mode: the room's Logitech MeetUp lent to a laptop at the table through an ATEN US234 USB switch whose remote button a relay on the pin presses (`enabled` is `false` by default; `gpio_pin` is 17, which is header pin 11; `active_low` is `false`, set it for a relay that closes on a low level; `press_ms` is how long the button is held, 200; `switch_wait_s` is how long a press is given to move the MeetUp, 10 seconds). Where the MeetUp is is read from the Pi's USB: `usb_id` is its vendor and product id, `046d:0866` by default (`lsusb` shows it). `croom --check-laptop -c /etc/croom/config.yaml` shows the pin, the GPIO chip and where the MeetUp is now, and with `--switch` moves it once; stop croom first, which holds the pin. From the table, **Settings**, then **Laptop switch** has **Test the switch**, which presses through the running service, moves the MeetUp over and back and says what it saw (refused in a meeting, and while the switch is off in the settings). The wiring is in `docs/superpowers/specs/2026-10-27-laptop-switch-design.md`. |
+| `laptop` | `enabled`, `gpio_pin`, `active_low`, `press_ms`, `usb_id`, `switch_wait_s` | On a Raspberry Pi only (a PC has no GPIO header for the relay). Laptop mode: the room's Logitech MeetUp lent to a laptop at the table through an ATEN US234 USB switch whose remote button a relay on the pin presses (`enabled` is `false` by default; `gpio_pin` is 17, which is header pin 11; `active_low` is `false`, set it for a relay that closes on a low level; `press_ms` is how long the button is held, 200; `switch_wait_s` is how long a press is given to move the MeetUp, 10 seconds). Where the MeetUp is is read from the Pi's USB: `usb_id` is its vendor and product id, `046d:0866` by default (`lsusb` shows it). `croom --check-laptop -c /etc/croom/config.yaml` shows the pin, the GPIO chip and where the MeetUp is now, and with `--switch` moves it once; stop croom first, which holds the pin. From the table, **Settings**, then **Laptop switch** has **Test the switch**, which presses through the running service, moves the MeetUp over and back and says what it saw (refused in a meeting, and while the switch is off in the settings). The wiring is in `docs/superpowers/specs/2026-10-27-laptop-switch-design.md`. |
 | `ai` | `enabled`, `backend` and a switch per feature | The AI features, on **Settings**, then **AI & dashboard**: `backend` is `auto`, `hailo`, `coral`, `intel`, `nvidia` or `cpu`. |
 | `dashboard` | `url`, `enrollment_token`, `heartbeat_interval_seconds` | The token comes from the dashboard's Provisioning page and works once: the room exchanges it for its own device key, which it keeps with its id in `dashboard-state.json` under the data directory, mode 600, never in the config and never in the log. A new token is needed only to enrol again: a reinstalled room, one removed from the dashboard, or one enrolled before device keys. |
 | Room settings files (not in the config file) | `settings-pin.json`, `devices.json`, `door-sign/` | Under the data directory: the Settings PIN, hashed (scrypt with a random salt), mode 600; the table Pis and door signs that joined the room or were refused, with their tokens hashed, mode 600; and the door sign releases the TV Pi downloaded, the two newest. The root helper keeps its own record (restarts, updates, Wi-Fi changes, the release kept before) in `/var/lib/croom-admin`, root's alone. |
@@ -823,6 +937,10 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 .venv/bin/python docs/guides/croom-room-setup/build.py     # rebuild a guide's PDF after editing its index.html
 ```
 
+The PC install is checked for real in a container, never on a machine you keep (the script refuses to run outside one):
+`docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh`, with `ubuntu:24.04` for
+Ubuntu and `kiosk` after the script's name for the table screen; each takes about five minutes.
+
 The suite still carries tests from the project's first prototype that fail because they were written for
 code that never ran, and the deselected test stalls; leave them. `tests/known_failures.txt` lists every test that is
 known to fail, with the reason: those are reported as expected failures, and any other failure fails the run. Everything
@@ -899,6 +1017,7 @@ Known limitations, mostly inherited from the first prototype:
 - The buttons, menus and notices of Zoom's client that the meeting screen relies on were read from Zoom's 6.5.0 web client files, not yet from a live meeting, and the English labels it looks for on Google Meet's call page are the controls plan's wording; a control whose button the page does not find is hidden rather than pressed wrongly. The first real meeting confirms them: the Zoom guide's **In the meeting** section lists the inventory to run with `GET /api/meeting/diagnostics`, and the Meet guide says what to check on a Meet call.
 - The TV remote, the pairing and the touchpad are verified against a fake TV and a fake virtual mouse, not yet on an LG C6 behind a room Pi, and the Sony, Roku, Fire TV and Google TV adapters against stand-ins for those TVs ([TV brands](#tv-brands)); the gesture numbers (gain, tap and hold times, the scroll notch) are constants at the top of `touchpad.js`, tuned on the table's own screen.
 - Room settings are verified against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android, not yet on a room's Pis or a panel: the hands-on checklist under [Settings on the table screen](#settings-on-the-table-screen) and the door sign's own are still to be run.
+- A PC as the room computer or the table screen is verified in containers only, never yet on real PC hardware: [What was verified, and how](#what-was-verified-and-how) lists what was run and what is still to be seen in a room.
 - `--no-service` is parsed but not honoured; the touch UI (`croom-ui`) is untested.
 - The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. The room does not book in a Microsoft 365 calendar.
 - Teams and Webex are not supported. A Microsoft 365 booking with a Teams link is shown and not offered to join; what an outside fork found when it tried Teams on a real room is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md), and nothing is built from it.

@@ -122,7 +122,7 @@ table.credits tr { break-inside: avoid; }
 
 <div class="callout warn">
   <p class="kicker">Before you begin</p>
-  <p><strong>Hardware per room.</strong> Raspberry Pi 4 (4 GB) or Pi 5, the official power supply, a 32 GB microSD card, an HDMI cable to the room's TV, and a USB camera and speakerphone (for example a Logitech Brio 505 and a Jabra Speak2 55).</p>
+  <p><strong>Hardware per room.</strong> Raspberry Pi 4 (4 GB) or Pi 5, the official power supply, a 32 GB microSD card, an HDMI cable to the room's TV, and a USB camera and speakerphone (for example a Logitech Brio 505 and a Jabra Speak2 55). A PC with Debian 13 or Ubuntu 24.04 LTS can take the Pi's place; it is verified in containers only, not yet on real PC hardware, and its preparation differs from step 1 here: see <span class="chip">docs/reference.md</span>, A PC as the room computer.</p>
   <p><strong>Two screens on the network.</strong> A touch tablet or PoE touch panel on the table to join and control meetings, and a small screen by the door to show whether the room is free. Neither connects to the Pi: each only needs a browser, power, and the office network. Give the room device a fixed address on your router (a DHCP reservation) so the screens can always find it.</p>
   <p><strong>The dashboard.</strong> The Croom dashboard must already be running on the office network; the guide "Set up the Croom dashboard" installs it on its own Raspberry Pi with a fixed address, for example <span class="chip">http://10.0.0.50</span>. Rooms talk to it on port <span class="chip">3001</span>.</p>
   <p><strong>Accounts.</strong> A dashboard sign-in with the admin role, and the Zoom or Google Meet links you want to test with.</p>

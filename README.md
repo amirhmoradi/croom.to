@@ -25,7 +25,7 @@ Croom does the same job with a Raspberry Pi and the meeting platforms' own web c
 
 | Piece | Where it runs | What it does |
 |---|---|---|
-| **Room device** (the `croom` agent) | A Raspberry Pi behind the TV | Owns the one browser page on the TV: a screensaver between meetings, the meeting when someone joins. Reads the room's calendar, serves the pages below, controls the TV, the camera and the sound. |
+| **Room device** (the `croom` agent) | A Raspberry Pi behind the TV, or a PC | Owns the one browser page on the TV: a screensaver between meetings, the meeting when someone joins. Reads the room's calendar, serves the pages below, controls the TV, the camera and the sound. |
 | **Room page** `http://<device>:8080/` | Any browser on the network: a tablet, or a second Pi with a touch display | Today's bookings, **Join now**, a box for a meeting ID or link, and the meeting's controls during a call. Books the room for an in-person meeting. Holds every setting behind a PIN. |
 | **Door sign** `http://<device>:8080/sign` | A small screen by the door | Free, about to be used, or in use, in colour, with today's bookings and a week view. **Use now** and **Book** on the sign itself. |
 | **TV page** `http://<device>:8080/tv` | The room's TV | The screensaver: the room's name, its status, the next booking and the clock. |
@@ -47,6 +47,7 @@ Croom is young, and it says so. This is where each part stands.
 | **TV control** | LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets, found and paired from the table: power, input, volume, a full remote, and a touchpad on the room's screen. Built and tested against stand-in TVs; a room confirms it on first use. What each brand does is in the [reference](docs/reference.md#tv-brands). |
 | **Camera and sound** | Pan, tilt, zoom, presets, a live picture on the table, and **Frame people**, for cameras with V4L2 controls such as the Logitech MeetUp. Speaker volume and microphone level through PipeWire. |
 | **Door sign** | Any browser. On an SMT1019 wall panel, the [Android app](android/door-sign) also lights the panel's bar in the status colour, updates itself, and can serve its camera to UniFi Protect. |
+| **A PC as the room computer** | Debian 13 or Ubuntu 24.04 LTS on x86-64. The install is verified in containers only; not yet tried on real PC hardware. No laptop switch. |
 | **Settings, updates, Wi-Fi** | On the table screen behind a PIN: the room's config, its keys, software updates with automatic rollback, and Wi-Fi changes that undo themselves if the device cannot be reached afterwards. |
 | **Dashboard** | Fleet overview, enrollment, nightly backups. Runs under Docker on a Pi. |
 | **AI modules, the Qt touch UI, SSO, provisioning portal** | Code from the first prototype that the room software does not use yet. Not supported. |
@@ -55,7 +56,7 @@ The full list of what is verified on real hardware and what is verified only aga
 
 ## Set up a room
 
-You need a Raspberry Pi 4 (4 GB) or 5 with Raspberry Pi OS (64-bit, desktop, Bookworm or Trixie), a TV on its HDMI port, and a USB camera with a microphone and speaker.
+You need a Raspberry Pi 4 (4 GB) or 5 with Raspberry Pi OS (64-bit, desktop, Bookworm or Trixie), a TV on its HDMI port, and a USB camera with a microphone and speaker. A PC can take the Pi's place: see [A PC instead of a Raspberry Pi](#a-pc-instead-of-a-raspberry-pi).
 
 ```bash
 git clone https://github.com/amirhmoradi/croom.to.git && cd croom.to
@@ -76,18 +77,29 @@ Five guides take a room from an empty SD card to its first meeting. Follow them 
 
 For a touch screen on the table, run `sudo bash installer/install-kiosk.sh --url http://<device>:8080/` on a second Pi. For the dashboard, run `sudo bash installer/install-dashboard.sh --admin-email you@example.com` on a third.
 
+### A PC instead of a Raspberry Pi
+
+The room computer can be an ordinary PC (a mini PC or NUC, x86-64) with **Debian 13** or **Ubuntu 24.04 LTS**, installed without a desktop environment. The commands are the same, followed by one reboot. The installer checks the PC first and changes nothing on one it cannot set up; it then adds the bare desktop the TV's browser needs and signs the room's user in to it at boot.
+
+Two things to know before you choose a PC:
+
+- **It has not been tried in a room yet.** The PC install is run in Debian and Ubuntu containers at every change, up to the TV page opening on a desktop without a screen. Nobody has yet seen it on real PC hardware: a real TV, camera, microphone and meeting are still to be confirmed.
+- **A PC has no laptop switch**, because the switch's relay is wired to a Raspberry Pi's GPIO header, and no Start Croom desktop icon. **Settings** says so in words.
+
+The table screen can be a PC with Debian 13 too. The reference has the details, what differs from a Pi, and exactly what was verified: [A PC as the room computer](docs/reference.md#a-pc-as-the-room-computer).
+
 ## Hardware
 
 Croom runs on what you already have, but this is the room it has been built and run on:
 
 | Part | Used in the reference room | Notes |
 |---|---|---|
-| Room device | Raspberry Pi 5 or Pi 4 (4 GB) | Raspberry Pi OS 64-bit with the desktop. x86-64 with Ubuntu 22.04 or 24.04 is accepted by the installer. |
+| Room device | Raspberry Pi 5 or Pi 4 (4 GB) | Raspberry Pi OS 64-bit with the desktop. Or a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS: installed and checked in containers, not yet on real PC hardware. |
 | Camera, microphone, speaker | Logitech MeetUp | Any USB camera and speakerphone joins meetings. Framing from the table needs a camera with V4L2 pan, tilt or zoom controls. |
 | TV | LG webOS, Samsung Tizen, Sony Bravia, Roku TV, Fire TV or Google TV | Any HDMI screen shows the meeting. The remote, power and input control are for these six. |
-| Table screen | A second Pi with a 10.1-inch touch display | Or any tablet or laptop browser. |
+| Table screen | A second Pi with a 10.1-inch touch display | Or any tablet or laptop browser, or a PC with Debian 13 and a touch screen. |
 | Door sign | SMT1019 PoE wall panel (Android) | Or any small screen with a browser. |
-| Laptop switch (optional) | ATEN US234 USB switch and a relay on GPIO 17 | Lends the room's camera to a laptop for calls Croom does not join. |
+| Laptop switch (optional) | ATEN US234 USB switch and a relay on GPIO 17 | Lends the room's camera to a laptop for calls Croom does not join. Needs a Raspberry Pi as the room device. |
 
 ## Documentation
 
