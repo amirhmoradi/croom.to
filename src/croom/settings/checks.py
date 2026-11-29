@@ -27,6 +27,7 @@ import logging
 from typing import Any, Awaitable, Callable, Dict, Optional, Set, TextIO
 
 from croom.core.config import Config
+from croom.core.logs import logged
 from croom.settings.schema import SettingError
 
 logger = logging.getLogger(__name__)
@@ -77,12 +78,12 @@ class Checks:
                 print(e, file=out)
                 code = 1
             except Exception as e:  # noqa: BLE001 - a check that breaks says so in its answer, as the command would on the screen
-                logger.exception(f"Settings › Check › {name} failed")
+                logger.exception(f"Settings › Check › {logged(name)} failed")
                 print(f"The check stopped: {type(e).__name__}: {e}", file=out)
                 code = 1
         finally:
             self._running.discard(name)
-        logger.info(f"Settings › Check › {name}: {'passed' if code == 0 else 'failed'}")
+        logger.info(f"Settings › Check › {logged(name)}: {'passed' if code == 0 else 'failed'}")
         return {"ok": code == 0, "text": out.getvalue().rstrip("\n")}
 
     # --- the checks

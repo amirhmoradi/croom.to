@@ -40,6 +40,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from croom.core.logs import logged
+
 logger = logging.getLogger(__name__)
 
 KINDS = {"touch": "touch Pi", "sign": "door sign"}            # a device's kind, and how the page names it
@@ -332,7 +334,7 @@ class Registry:
                 self._devices[device_id] = entry
                 self._seen(entry, body, address, now)
                 self._save(force=False)   # a device waiting to join is written with the next throttled write, never at once
-                logger.info(f"A {label(kind)} asks to join: {entry.get('name') or device_id} at {address}")
+                logger.info(f"A {logged(label(kind))} asks to join: {logged(entry.get('name') or device_id)} at {logged(address)}")
                 return {"state": "pending", "interval": INTERVAL_S}
             if not hmac.compare_digest(entry["token_hash"], hashed):
                 raise CheckinError("This device's token is not the one it joined with", 403)
@@ -457,7 +459,7 @@ class Registry:
                 entry["state"] = "allowed"
                 entry["allowed_at"] = self._clock()
                 self._save()
-                logger.info(f"The {label(entry['kind'])} {entry.get('name') or device_id} may join")
+                logger.info(f"The {logged(label(entry['kind']))} {logged(entry.get('name') or device_id)} may join")
             return self._public(device_id, entry, self._clock())
 
     def refuse(self, device_id: str) -> None:
@@ -469,7 +471,7 @@ class Registry:
             self._scans.pop(device_id, None)
             self._refused = (self._refused + [device_id])[-MAX_REFUSED:]
             self._save()
-            logger.info(f"The {label(entry['kind'])} {entry.get('name') or device_id} was refused")
+            logger.info(f"The {logged(label(entry['kind']))} {logged(entry.get('name') or device_id)} was refused")
 
     def forget(self, device_id: str) -> None:
         """Remove the device and remember nothing: if it is still there, it asks to join again."""
@@ -479,7 +481,7 @@ class Registry:
             self._jobs.pop(device_id, None)
             self._scans.pop(device_id, None)
             self._save()
-            logger.info(f"The {label(entry['kind'])} {entry.get('name') or device_id} was forgotten")
+            logger.info(f"The {logged(label(entry['kind']))} {logged(entry.get('name') or device_id)} was forgotten")
 
     def queue(self, device_id: str, job: str, args: Any = None) -> Dict[str, Any]:
         """Give the device a job ({"type", "args"} checked by check_job). Refused for a device that has not joined, and while it has
