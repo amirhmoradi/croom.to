@@ -234,12 +234,14 @@
   const earliest = (a, b) => (!a ? b : !b ? a : startMs(a) <= startMs(b) ? a : b);
   // The room's day is shown while Google answers, and while it does not from what the room last read (spec 2026-10-25): the status says
   // since when, in calendar.booking.offline_since.
-  // A room that reads a Microsoft 365 calendar (spec 2026-11-29) is not booked from here: calendar.read_only is true, the Today list
-  // says where to book, and calendar.offline_since says since when the day shown is from while Microsoft is out of reach.
+  // A Microsoft 365 room whose application may only read its calendar (spec 2026-11-29 booking) is not booked from here:
+  // calendar.read_only is true, the Today list says where to book, and calendar.offline_since says since when the day shown is from
+  // while Microsoft is out of reach. One that may write is booked as a Google room is, and its calendar is called Outlook.
   const booking = (cal) => (cal && cal.booking) || null;
   const offlineSince = (cal) => (booking(cal) && booking(cal).offline_since) || (cal && cal.offline_since) || null;
   const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
-  const READ_ONLY_NOTE = "Book this room in Outlook: booking here needs Google Calendar.";
+  const READ_ONLY_NOTE = "Book this room in Outlook: booking here is not set up.";
+  const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : "Google Calendar");
 
   function render() {
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
@@ -327,7 +329,7 @@
       title.className = "title";
       title.textContent = ev.title;
       text.append(title);
-      const about = platformNames[ev.meeting_platform] || (ev.clash ? "Double-booked with " + ev.clash : ev.pending ? "Not in Google Calendar yet" : "");
+      const about = platformNames[ev.meeting_platform] || (ev.clash ? "Double-booked with " + ev.clash : ev.pending ? "Not in " + calendarName() + " yet" : "");
       if (about) {
         const who = document.createElement("p");
         who.className = "who";

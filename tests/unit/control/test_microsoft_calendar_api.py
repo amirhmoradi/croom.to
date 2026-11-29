@@ -9,8 +9,12 @@ from datetime import datetime, timedelta, timezone
 import pytest
 import yaml
 
+from croom.calendar.bookings import RoomBookings
 from croom.calendar.providers.base import CalendarEvent, MeetingPlatform
+from croom.calendar.service import MICROSOFT_REFUSED, CalendarService
+from croom.core.config import Config
 from croom.settings.pin import PinStore
+from tests.unit.calendar.test_bookings import FakeGoogle
 from tests.unit.control.test_service import (StubCalendar, StubMeeting, client_factory, event, make_service,  # noqa: F401  (client_factory is a fixture)
                                              skip_if_day_ends_within)
 from tests.unit.control.test_settings_credentials_api import CONFIG, JobsAdmin, upload
@@ -19,7 +23,7 @@ PIN = "1234"
 SECRET = "abc8Q~s3cr3t.Value_of-the-client-secret"
 TENANT = "0a1b2c3d-aaaa-bbbb-cccc-444455556666"
 CLIENT = "9f8e7d6c-aaaa-bbbb-cccc-ddddeeeeffff"
-NEEDS_GOOGLE = "Booking at the room's screens needs Google Calendar: this room reads a Microsoft 365 calendar, so book it in Outlook"
+NOT_SET_UP = "Booking at the room's screens is not set up: the room may only read its Microsoft 365 calendar, so book it in Outlook"
 
 
 @pytest.fixture
@@ -123,7 +127,9 @@ async def test_the_calendar_page_offers_the_calendar_and_each_calendars_settings
     assert list(fields)[0] == "calendar.providers" and fields["calendar.providers"]["kind"] == "single"
     assert page["values"]["calendar.providers"][0] == "google"
     assert fields["calendar.microsoft_tenant_id"]["when"] == {"path": "calendar.providers", "value": "microsoft"}
-    assert fields["calendar.booking_start"]["when"] == {"path": "calendar.providers", "value": "google"}
+    # the booking hours are for either calendar the room books in, and not for a room with none
+    assert fields["calendar.booking_start"]["when"] == fields["calendar.booking_end"]["when"] == {
+        "path": "calendar.providers", "values": ["google", "microsoft"]}
     assert fields["calendar.microsoft_credentials_path"]["kind"] == "credential"
 
 
@@ -150,7 +156,8 @@ async def test_a_tenant_that_is_not_one_is_refused_beside_its_field(client, admi
 
 
 class MicrosoftCalendar(StubCalendar):
-    """The calendar service of a room that reads Microsoft 365: read_only, no RoomBookings, and offline_since while a poll has failed."""
+    """The calendar service of a Microsoft 365 room whose application may only read the room mailbox: read_only, no RoomBookings, and
+    offline_since while a poll has failed."""
 
     read_only = True
     bookings = None
@@ -202,7 +209,7 @@ async def test_a_teams_booking_is_listed_and_cannot_be_joined(client_factory):  
     assert response.status == 400 and (await response.json())["error"] == "That meeting has no video link"
 
 
-async def test_every_booking_route_says_that_booking_needs_google_instead_of_failing(client_factory):  # noqa: F811
+async def test_every_booking_route_says_that_booking_is_not_set_up_instead_of_failing(client_factory):  # noqa: F811
     client = await client_factory(make_service(meeting=StubMeeting(), calendar=MicrosoftCalendar(events=[event("e1", "Standup", -5)])))
     answers = [await client.get("/api/bookings/slots"),
                await client.post("/api/bookings", json={"start": datetime.now().astimezone().isoformat(), "minutes": 30, "title": "Ben", "source": "room page"}),
@@ -210,10 +217,119 @@ async def test_every_booking_route_says_that_booking_needs_google_instead_of_fai
                await client.post("/api/bookings/e1/end", json={"source": "room page"}),
                await client.post("/api/bookings/e1/cancel", json={"source": "room page"})]
     for response in answers:
-        assert response.status == 503 and await response.json() == {"error": NEEDS_GOOGLE}
+        assert response.status == 503 and await response.json() == {"error": NOT_SET_UP}
 
 
 async def test_a_room_with_no_calendar_keeps_its_own_words(client_factory):  # noqa: F811
     client = await client_factory(make_service(meeting=StubMeeting(), calendar=StubCalendar()))
     response = await client.post("/api/bookings/now", json={"minutes": 30, "title": "Ben", "source": "room page"})
-    assert response.status == 503 and (await response.json())["error"] == "Booking needs the room's Google Calendar, and none is set up"
+    assert response.status == 503 and (await response.json())["error"] == "Booking needs a calendar for the room, and none is set up"
+
+
+# --- a Microsoft 365 room whose application may write: booked from its screens as a Google room is (spec 2026-11-29 booking)
+
+
+class Outlook(FakeGoogle):
+    """The room mailbox's calendar behind the real RoomBookings, as the Microsoft provider is to them: the same six methods."""
+
+
+class BookingMicrosoftCalendar(StubCalendar):
+    """The calendar service of a Microsoft 365 room that has proven it may write: its RoomBookings while it may, none (and read_only)
+    from the moment a write is refused, as CalendarService does."""
+
+    offline_since = None
+
+    def __init__(self, tmp_path):
+        super().__init__(provider_name="microsoft")
+        self.outlook = Outlook()
+        self.store = RoomBookings(tmp_path / "microsoft" / "bookings.json", tmp_path / "microsoft" / "calendar-cache.json", "Lab",
+                                  booking_start="00:00", booking_end="23:45", calendar_name="Outlook", refused=MICROSOFT_REFUSED,
+                                  read_only_when_refused=True)
+        self.store.attach(self.outlook, "room1@example.com")
+        self.store.on_refused = self._refused
+        self.read_only = False
+
+    def _refused(self):
+        self.read_only = True
+
+    @property
+    def bookings(self):
+        return None if self.read_only else self.store
+
+    @property
+    def events(self):
+        return self.store.merge() if not self.read_only else list(self.outlook.events.values())
+
+    @events.setter
+    def events(self, value):
+        pass
+
+    def get_event_by_id(self, event_id):
+        return next((e for e in self.events if e.id == event_id), None)
+
+
+async def test_a_room_that_may_write_carries_the_booking_block_and_is_not_read_only(client_factory, tmp_path):  # noqa: F811
+    client = await client_factory(make_service(meeting=StubMeeting(), calendar=BookingMicrosoftCalendar(tmp_path)))
+    calendar = (await (await client.get("/api/status")).json())["calendar"]
+    assert calendar["provider"] == "microsoft" and calendar["read_only"] is False
+    assert calendar["booking"]["online"] is True and calendar["booking"]["hours"] == {"start": "00:00", "end": "23:45"}
+    assert (await client.get("/api/bookings/slots")).status == 200
+
+
+async def test_use_now_books_in_outlook_and_says_so_when_outlook_is_out_of_reach(client_factory, tmp_path):  # noqa: F811
+    room = BookingMicrosoftCalendar(tmp_path)
+    client = await client_factory(make_service(meeting=StubMeeting(), calendar=room))
+    response = await client.post("/api/bookings/now", json={"minutes": 30, "title": "Ben", "source": "door sign"})
+    data = await response.json()
+    assert response.status == 201 and data["pending"] is False and data["calendar"] == "Outlook"
+    [booked] = room.outlook.events.values()
+    assert booked.title == "Ben" and booked.description == "Started on the Lab door sign"
+    await client.post(f"/api/bookings/{data['booking']['booking_id']}/end", json={"source": "room page"})
+    room.outlook.up = False
+    response = await client.post("/api/bookings/now", json={"minutes": 15, "title": "Ana", "source": "door sign"})
+    data = await response.json()
+    assert response.status == 201 and data["pending"] is True and data["warning"] is None and data["calendar"] == "Outlook"
+    assert data["booking"]["pending"] is True
+
+
+async def test_a_time_just_booked_in_outlook_is_refused_naming_outlook(client_factory, tmp_path):  # noqa: F811
+    room = BookingMicrosoftCalendar(tmp_path)
+    client = await client_factory(make_service(meeting=StubMeeting(), calendar=room))
+    start = datetime.now().astimezone()
+    room.outlook.add("Board meeting", start, start + timedelta(hours=1))
+    response = await client.post("/api/bookings/now", json={"minutes": 15, "title": "Ben", "source": "door sign"})
+    assert response.status == 409 and await response.json() == {"error": "That time was just booked in Outlook: Board meeting"}
+
+
+async def test_a_write_microsoft_refuses_is_said_in_words_and_the_room_is_read_only_from_then_on(client_factory, tmp_path):  # noqa: F811
+    room = BookingMicrosoftCalendar(tmp_path)
+    client = await client_factory(make_service(meeting=StubMeeting(), calendar=room))
+    booked = await (await client.post("/api/bookings/now", json={"minutes": 60, "title": "Ben", "source": "room page"})).json()
+    room.outlook.refuse = True                          # the permission to write is withdrawn
+    for path, body in ((f"/api/bookings/{booked['booking']['booking_id']}/end", {"source": "room page"}),):
+        response = await client.post(path, json=body)
+        assert response.status == 503 and await response.json() == {"error": MICROSOFT_REFUSED}
+    calendar = (await (await client.get("/api/status")).json())["calendar"]
+    assert calendar["read_only"] is True and calendar["booking"] is None
+    [kept] = room.events                                # Outlook still has it, whole
+    assert kept.title == "Ben" and kept.end_time - kept.start_time >= timedelta(minutes=45)
+    response = await client.post("/api/bookings/now", json={"minutes": 15, "title": "Ana", "source": "door sign"})
+    assert response.status == 503 and await response.json() == {"error": NOT_SET_UP}
+
+
+async def test_the_booking_hours_reach_a_microsoft_room_that_does_not_book_yet(client_factory, tmp_path, admin, pins, unlocked):  # noqa: F811
+    """Settings' booking hours apply at once (spec 2026-10-29); a room that is read-only at this moment keeps them for when it books."""
+    config = Config()
+    config.data_dir = str(tmp_path / "data")
+    config.calendar.providers = ["microsoft"]
+    config.calendar.microsoft_tenant_id, config.calendar.microsoft_client_id = TENANT, CLIENT
+    config.calendar.microsoft_room_mailbox = "room1@example.com"
+    calendar = CalendarService.from_config(config)
+    assert calendar.read_only is True and calendar.bookings is None
+    client = await client_factory(make_service(pin_store=pins, admin=admin, config_file=str(admin.config), meeting=StubMeeting(),
+                                               calendar=calendar))
+    values = {"calendar.providers": ["microsoft"], "calendar.microsoft_tenant_id": TENANT, "calendar.microsoft_client_id": CLIENT,
+              "calendar.microsoft_room_mailbox": "room1@example.com", "calendar.booking_start": "07:00", "calendar.booking_end": "20:00"}
+    response = await client.post("/api/settings/config/calendar", json={"values": values}, headers=unlocked)
+    assert response.status == 200, await response.text()
+    assert calendar._store.state()["hours"] == {"start": "07:00", "end": "20:00"}

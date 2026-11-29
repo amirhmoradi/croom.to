@@ -100,20 +100,23 @@ def test_the_calendar_page_is_the_calendar_then_each_calendars_own_settings():
         "calendar.booking_start", "calendar.booking_end"]
     shown_for = {s.path: s.when for s in page}
     assert shown_for["calendar.providers"] is None
-    assert all(shown_for[f"calendar.{name}"] == ("calendar.providers", "google")
-               for name in ("google_calendar_id", "google_credentials_path", "booking_start", "booking_end"))   # booking needs Google
+    assert all(shown_for[f"calendar.{name}"] == ("calendar.providers", "google") for name in ("google_calendar_id", "google_credentials_path"))
     assert all(shown_for[f"calendar.microsoft_{name}"] == ("calendar.providers", "microsoft")
                for name in ("tenant_id", "client_id", "room_mailbox", "credentials_path"))
+    # the booking hours: for either calendar, since the room's screens book in both (spec 2026-11-29 booking)
+    assert all(shown_for[f"calendar.{name}"] == ("calendar.providers", ("google", "microsoft")) for name in ("booking_start", "booking_end"))
 
 
-def test_the_calendar_setting_is_one_choice_and_says_that_booking_needs_google():
+def test_the_calendar_setting_is_one_choice_and_says_when_a_microsoft_365_room_books():
     entry = BY_PATH["calendar.providers"].describe()
     assert entry["kind"] == "single" and entry["label"] == "Calendar" and entry["live"] is False
     assert entry["choices"] == [{"value": "google", "label": "Google Calendar"}, {"value": "microsoft", "label": "Microsoft 365"},
                                 {"value": "", "label": "No calendar"}]
-    assert "Use now, Book room and End now at the room's screens need Google Calendar" in entry["help"]
+    assert "where Use now, Book room and End now at the room's screens write them" in entry["help"]
+    assert "A Microsoft 365 room books once its application may write to the room mailbox" in entry["help"]
     assert "people book it in Outlook" in entry["help"]
     assert BY_PATH["calendar.microsoft_room_mailbox"].describe()["when"] == {"path": "calendar.providers", "value": "microsoft"}
+    assert BY_PATH["calendar.booking_start"].describe()["when"] == {"path": "calendar.providers", "values": ["google", "microsoft"]}
     assert "when" not in entry
 
 
