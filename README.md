@@ -162,6 +162,10 @@ Croom also stands on:
   and [python-androidtv](https://github.com/JeffLIrion/python-androidtv), and the libraries that speak to an LG and to a
   Google TV, [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) and
   [androidtvremote2](https://github.com/tronikos/androidtvremote2);
+- **[Inflection-Space-Systems/croom.to](https://github.com/Inflection-Space-Systems/croom.to)** by Matt Hanley, the
+  fork where the way a room proves itself to the dashboard was designed: a key of its own for every room, enrollment
+  tokens that work once and are kept only as hashes, and commands that wait for the room's answer. It is rebuilt here
+  on today's code;
 - everyone who has opened an issue, sent a fix or tried Croom on hardware we do not have;
 - [Lucide](https://lucide.dev) for the icons (ISC license), [Lexend](https://www.lexend.com) for the typeface (SIL
   Open Font License), and the photographers credited in
