@@ -34,6 +34,7 @@ from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
 from croom.laptop.errors import LaptopError
+from croom.laptop.switch import header_problem
 from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CAPTURE, newest_capture
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
@@ -446,6 +447,8 @@ class ControlService(Service):
                 "apk_dir": str(data_dir / "door-sign"),
                 "capture_dir": str(data_dir),
                 "config_file": CONFIG_PATHS[0],
+                # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
+                "laptop_unavailable": header_problem(),
             },
             meeting=meeting,
             calendar=calendar,
@@ -1583,6 +1586,14 @@ class ControlService(Service):
         if page == "devices":
             fields = offer(fields, values, await self._room_devices())
         elif page == "laptop":
+            unavailable = self.config.get("laptop_unavailable")
+            if unavailable:
+                # A room computer with no header for the switch's relay (a PC): the words why, and no field but the switch itself
+                # while the config has it on, so that it can be turned off here
+                on = values.get("laptop.enabled") is True
+                fields = [field for field in fields if field.get("path") == "laptop.enabled"] if on else []
+                return web.json_response({"values": values, "fields": fields, "pending_restart": self._editor.pending_restart,
+                                          "unavailable": unavailable})
             fields = offer_usb_camera(fields, values, await asyncio.to_thread(find_usb_cameras))
         return web.json_response({"values": values, "fields": fields, "pending_restart": self._editor.pending_restart})
 

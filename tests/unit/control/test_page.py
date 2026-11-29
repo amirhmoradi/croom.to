@@ -55,8 +55,9 @@ class PageServer:
     def __init__(self, calendar_events=(), room_name="Lab", room_location="2nd floor", calendar_connected=True, port=0, devices=None,
                  role="participant", controls=True, tv=None, discover=None, mouse=None, room_company=None, schedules=None,
                  bookings=False, laptop=None, admin=None, config_file=None, find_devices=None, keyboard=None, checks=None, github=None,
-                 registry=None, apks=None):
+                 registry=None, apks=None, laptop_unavailable=None):
         self.role = role
+        self.laptop_unavailable = laptop_unavailable   # why this room computer can have no laptop switch (a PC): none is a Raspberry Pi
         self.controls = controls
         self.events = list(calendar_events)
         self.room_name = room_name
@@ -105,6 +106,8 @@ class PageServer:
                   "settings_file": str(Path(self._settings_dir.name) / "control-settings.json"), "config_file": str(self.config_file)}
         if self.room_company is not None:
             config["room_company"] = self.room_company
+        if self.laptop_unavailable is not None:
+            config["laptop_unavailable"] = self.laptop_unavailable
         store = SettingsStore(config["settings_file"])
         scores = None
         if self.schedules is not None:
