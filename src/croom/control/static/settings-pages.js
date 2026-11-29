@@ -2,10 +2,10 @@
 // AI & dashboard, each drawn by settings-form.js from the fields the agent gives (the Devices page's choices are the speakers,
 // microphones and cameras the room has now). The TV page is Options > TV (settings.js).
 //
-// A key file (the Google service-account key on Calendar, the Zoom SDK keys on Meetings) is never shown: its row says what it is and
-// when it was saved ("Key for <client_email>, saved <date>"), or what is wrong with the file the config names, and offers Upload (from
-// this browser: a laptop's own files), From USB stick (a stick in the TV Pi) and, for Zoom, Type the keys. A key saved applies after a
-// restart, as the form says.
+// A key file (the Google service-account key or the Microsoft 365 client secret on Calendar, the Zoom SDK keys on Meetings) is never
+// shown: its row says what it is and when it was saved ("Key for <client_email>, saved <date>"), or what is wrong with the file the
+// config names, and offers Upload (from this browser: a laptop's own files), From USB stick (a stick in the TV Pi) and, for Zoom, Type
+// the keys, or, for Microsoft 365, Type the secret. A key saved applies after a restart, as the form says.
 //
 // The Laptop switch page has Test the switch under its form: the room presses the switch, the MeetUp goes to the laptop side and back,
 // and the page shows what the check says.
@@ -15,7 +15,8 @@
   const P = window.croomPage;
 
   const MAX_KEY_BYTES = 64 * 1024;
-  const KIND_OF = { "calendar.google_credentials_path": "google", "meeting.zoom_credentials_path": "zoom" };
+  const KIND_OF = { "calendar.google_credentials_path": "google", "meeting.zoom_credentials_path": "zoom",
+                    "calendar.microsoft_credentials_path": "microsoft" };
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";
@@ -94,6 +95,24 @@
           keyField.value = "";
           secretField.value = "";
         });
+      });
+    }
+    // Microsoft 365: the app registration's client secret is a line of text the portal shows once, not a file it downloads
+    if (kind === "microsoft") {
+      typedButton = button("Type the secret", "quiet credential-type");
+      actions.append(typedButton);
+      const secretField = keyInput("Client secret (its Value)", "password");
+      secretField.classList.add("credential-secret");
+      secretField.setAttribute("aria-label", "Microsoft 365 client secret");
+      const saveSecret = button("Save the secret", "primary credential-save-typed");
+      typed.append(secretField, saveSecret);
+      typedButton.addEventListener("click", () => {
+        typed.hidden = !typed.hidden;
+        usbList.hidden = true;
+        if (!typed.hidden) secretField.focus();
+      });
+      saveSecret.addEventListener("click", () => {
+        send(() => S.post("/api/settings/credentials/microsoft/typed", { secret: secretField.value }), () => { secretField.value = ""; });
       });
     }
     const message = make("p", "setting-error credential-message");

@@ -925,7 +925,8 @@ class TestStatus:
             "controls": {}, "participants": {"count": 0, "list": []}, "chat": {"unread": 0, "messages": []},
             "notice": "", "dialog": None, "join": None,
         }
-        assert data["calendar"] == {"connected": False, "provider": None, "current": None, "next": None, "booking": None}
+        assert data["calendar"] == {"connected": False, "provider": None, "current": None, "next": None, "booking": None,
+                                    "read_only": False, "offline_since": None}
         datetime.fromisoformat(data["server_time"])
 
     async def test_the_status_names_the_company(self, client_factory):

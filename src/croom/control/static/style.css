@@ -895,6 +895,7 @@ body[data-laptop="on"] .link { display: none; }
 .settings-loading.settings-unavailable { font-size: 1.4rem; }
 .setting-rows { display: grid; gap: 14px; }
 .setting-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 6px 24px; align-items: start; }
+.setting-row[hidden] { display: none; }   /* a setting shown only for another's value (the Microsoft 365 ones): the display rule above would beat the attribute */
 .setting-label { padding-top: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .setting-body { display: grid; gap: 4px; justify-items: start; min-width: 0; }
 .setting-input {
