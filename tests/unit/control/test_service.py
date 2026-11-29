@@ -570,11 +570,14 @@ class StubTv:
         self.pair_gate = None     # the same for pair(): the person at the TV has not accepted the prompt yet
         self.cursor = StubCursor()
         self.fail_pointer = None  # what pointer() raises: the TV cannot be told anything
+        self.code_wanted = None   # the shape of the code a pairing waits for ({"length", "kind"}), as the real status says it
+        self.fail_code = None     # what pairing_code() raises
 
     def status(self):
         if self.fail_status is not None:
             raise self.fail_status
         return {"configured": self.configured, "paired": self.paired, "keep_on": True, "held_off": False, "refused": False, "prompting": False,
+                "pairing_code": self.code_wanted,
                 "host": self.host, "pi_input": self.pi_input, "laptop_input": "",
                 "brand": "lg", "mac": "AA:BB:CC:DD:EE:FF",
                 "capabilities": {"pointer": True, "direct_inputs": True, "mute_state": True},
@@ -603,6 +606,12 @@ class StubTv:
         if self.fail_pair is not None:
             raise self.fail_pair
         self.paired = True
+
+    async def pairing_code(self, code):
+        self.calls.append(("code", code))
+        if self.fail_code is not None:
+            raise self.fail_code
+        self.code_wanted = None
 
     async def forget(self):
         self.calls.append(("forget",))
@@ -2844,6 +2853,37 @@ class TestTvPairAndForget:
         response = await pairing
         assert response.status == 200 and await response.json() == {"tv": tv.status()} and tv.status()["paired"] is True
         assert tv.calls == [("pair",)]
+
+    async def test_the_code_a_tv_shows_is_handed_to_the_pairing_that_waits_and_is_not_held_behind_it(self, client_factory):
+        """A TV that is paired by a code: the pairing request waits, and the code comes in a request of its own."""
+        tv = StubTv(paired=False)
+        tv.pair_gate, tv.code_wanted = asyncio.Event(), {"length": 4, "kind": "digits"}
+        client = await client_factory(make_service(tv=tv))
+        pairing = asyncio.ensure_future(client.post("/api/tv/pair", json={}))
+        await wait_until(lambda: tv.calls == [("pair",)])
+        status = await (await client.get("/api/status")).json()
+        assert status["tv"]["pairing_code"] == {"length": 4, "kind": "digits"}        # which is how the page knows to ask for it
+        response = await client.post("/api/tv/pair/code", json={"code": "4821"})
+        assert response.status == 200 and (await response.json())["tv"]["pairing_code"] is None
+        assert tv.calls == [("pair",), ("code", "4821")] and not pairing.done()
+        tv.pair_gate.set()
+        assert (await pairing).status == 200
+
+    async def test_a_code_the_tv_does_not_want_or_that_is_not_one_is_refused_in_words(self, client_factory):
+        tv = StubTv(paired=False)
+        tv.fail_code = TvError("The TV is not waiting for a code: tap Pair first")
+        client = await client_factory(make_service(tv=tv))
+        response = await client.post("/api/tv/pair/code", json={"code": "4821"})
+        assert response.status == 409 and (await response.json())["error"] == "The TV is not waiting for a code: tap Pair first"
+        for body in ({}, {"code": ""}, {"code": 4821}, {"code": "9" * 33}, {"code": "   "}):
+            response = await client.post("/api/tv/pair/code", json=body)
+            assert response.status == 400 and (await response.json())["error"] == 'Send a JSON object with the "code" the TV shows'
+        assert tv.calls == [("code", "4821")]
+
+    async def test_a_room_with_no_tv_service_answers_a_code_as_it_answers_the_other_tv_requests(self, client_factory):
+        client = await client_factory(make_service())
+        response = await client.post("/api/tv/pair/code", json={"code": "4821"})
+        assert response.status == 503 and (await response.json())["error"] == TV_NOT_ENABLED
 
     async def test_forget_answers_with_the_status(self, client_factory):
         tv = StubTv()

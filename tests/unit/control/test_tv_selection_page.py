@@ -279,3 +279,51 @@ def test_a_fire_tv_is_named_in_the_list_and_its_prompt_is_explained_in_its_own_w
         waiting.pop().fulfill(json={"tv": tv.status()})
         page.wait_for_selector("#tv-remote", state="visible", timeout=5000)
         assert fits(page)
+
+
+SONY = {"host": "10.0.0.80", "name": "Boardroom Bravia", "brand": "sony", "mac": "aa:bb:cc:dd:ee:80",
+        "location": "http://10.0.0.80:52323/dmr.xml"}
+
+
+def test_a_tv_that_is_paired_by_a_code_gets_a_field_for_it_and_the_code_is_sent(browser):
+    """The status says a code is wanted while the pairing waits: the card that is up grows a field, the words say to type the
+    code and not to accept anything at the TV, and what is typed goes to the agent in a request of its own."""
+    tv = RemoteTv(configured=False, paired=False)
+    with PageServer(tv=tv, discover=StubSearch([SONY])) as server:
+        page = tv_page(browser, server)
+        waiting, sent = [], []
+
+        def select(route):
+            tv.configured, tv.paired = True, False
+            tv.shown.update(brand="sony", host=SONY["host"], name="", pairing_code={"length": 4, "kind": "digits"})
+            waiting.append(route)
+
+        def code(route):
+            sent.append(route.request.post_data_json)
+            if sent[-1] == {"code": "0000"}:
+                route.fulfill(status=409, json={"error": "The code on the TV is 4 digits"})
+            else:
+                route.fulfill(json={"tv": tv.status()})
+        page.route("**/api/tv/select", select)
+        page.route("**/api/tv/pair/code", code)
+        assert page.locator("#tv-code").is_hidden()
+        discover(page).get_by_role("button", name="Connect", exact=True).click()
+        page.wait_for_selector("#tv-code", state="visible", timeout=8000)
+        assert page.locator("#tv-pairing #tv-code").count() == 1
+        assert page.locator("#tv-pairing-text").inner_text() == "The TV shows a code. Type it here. The table waits a minute for it."
+        assert page.locator("#tv-code-label").inner_text() == "Code on the TV (4 digits)"
+        assert page.locator("#tv-code-input").get_attribute("maxlength") == "4"
+        assert fits(page)
+        page.locator("#tv-code-input").fill("0000")
+        page.locator("#tv-code-send").click()
+        page.wait_for_function("document.querySelector('#tv-code-result').textContent === 'The code on the TV is 4 digits'")
+        page.locator("#tv-code-input").fill("4821")
+        page.locator("#tv-code-send").click()
+        page.wait_for_function("document.querySelector('#tv-code-input').value === ''")
+        assert sent == [{"code": "0000"}, {"code": "4821"}]
+        tv.paired = True
+        tv.shown.update(pairing_code=None)
+        waiting.pop().fulfill(json={"tv": tv.status()})
+        page.wait_for_selector("#tv-remote", state="visible", timeout=5000)
+        assert page.locator("#tv-code").is_hidden()
+        assert fits(page)

@@ -574,6 +574,10 @@ body.keyboard-open .schedule { display: none; }
 .tv-mac input { width: 220px; max-width: 100%; }
 .tv-connection { flex: 0 0 auto; margin-bottom: 14px; }
 .tv-settings-form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding-top: 8px; }
+.tv-code { padding: 0 0 20px; }   /* the code a TV shows at pairing, in the card that waits for it */
+.tv-code[hidden] { display: none; }
+.tv-code input { width: 9em; font-size: 1.3rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.tv-code p { flex-basis: 100%; margin: 0; min-height: 1.2em; }
 .tv-settings-form label[hidden] { display: none; }   /* the laptop input, in a room with no laptop switch */
 .tv-settings-form label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.9rem; }
 .tv-settings-form input, .tv-settings-form select, .tv-mac input {

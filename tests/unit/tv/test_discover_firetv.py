@@ -155,3 +155,36 @@ async def test_a_roku_location_on_another_address_is_not_asked():
     found = await discover.discover_tvs(
         send=answering((ssdp_answer("http://10.0.0.99:8060/", discover.ROKU_TARGET), ROKU)), fetch=fetch)
     assert found == [] and fetch.asked == []
+
+
+# A Sony Bravia: the service its REST API is announced by
+
+SONY = "10.0.0.80"
+SONY_LOCATION = f"http://{SONY}:52323/dmr.xml"
+
+
+def sony_description(manufacturer="Sony Corporation", name="Boardroom Bravia"):
+    return (
+        '<root xmlns="urn:schemas-upnp-org:device-1-0" xmlns:av="urn:schemas-sony-com:av"><device>'
+        "<deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>"
+        f"<friendlyName>{name}</friendlyName><manufacturer>{manufacturer}</manufacturer>"
+        "<modelName>KD-55X85J</modelName></device></root>"
+    )
+
+
+async def test_a_sony_tv_is_found_by_its_own_service_and_stays_a_sony_whatever_else_it_answers():
+    """A Bravia is a renderer (a search a Samsung is found by) and a casting device (a search a Fire TV is found by) too."""
+    dial = f"http://{SONY}:8008/ssdp/device-desc.xml"
+    fetch = serving({SONY_LOCATION: sony_description(), dial: dial_description("Sony", "KD-55X85J", "Cast name")})
+    found = await discover.discover_tvs(send=answering(
+        (ssdp_answer(dial, DIAL), SONY), (ssdp_answer(SONY_LOCATION, RENDERING), SONY),
+        (ssdp_answer(SONY_LOCATION, discover.SONY_TARGET), SONY),
+    ), fetch=fetch)
+    assert found == [{"host": SONY, "name": "Boardroom Bravia", "location": SONY_LOCATION, "brand": "sony", "mac": ""}]
+
+
+@pytest.mark.parametrize("page", [sony_description("Sonyx Ltd"), sony_description(""), ConnectionError("unreachable")])
+async def test_the_sony_service_needs_a_description_that_names_sony(page):
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(SONY_LOCATION, discover.SONY_TARGET), SONY)), fetch=serving({SONY_LOCATION: page}))
+    assert found == []

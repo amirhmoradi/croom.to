@@ -33,6 +33,8 @@ NOT_PAIRED = "Pair the TV under Options › TV"
 REFUSED = "The TV no longer accepts this table: Forget TV, then Pair"
 PAIRING_BUSY = "Pairing is already waiting for the TV"
 NOBODY_ACCEPTED = "Nobody accepted the prompt on the TV within {seconds:g} seconds: tap Pair to try again"
+NO_CODE_WANTED = "The TV is not waiting for a code: tap Pair first"
+CODE_SHAPES = {"digits": ("[0-9]", "digits"), "hex": ("[0-9A-F]", "characters (0 to 9 and A to F)")}
 
 # The remote's keys, by the names aiowebostv has for them (its buttons module; spec section 2). The library does not check
 # a name, and a TV that is sent one it does not know ignores it without a word, so a name outside this set is refused here.
@@ -392,6 +394,7 @@ class TvService(Service):
         paired = self._keys.read() is not None
         return dict(configured=self.configured, paired=paired, keep_on=self._config.keep_on,
                     held_off=self._held_off, refused=self._refused, prompting=paired and self._asking_to_pair(),
+                    pairing_code=self._code_wanted(),
                     host=self._config.host, pi_input=self._config.pi_input, laptop_input=self._config.laptop_input,
                     brand=self._config.brand,
                     mac=self._config.mac, capabilities=self.capabilities(), **shown)
@@ -490,6 +493,29 @@ class TvService(Service):
                 await self._abandon(client)
             if self._started and not self._refused and self._keys.read() is not None:
                 self._run_loop()
+
+    def _code_wanted(self) -> Optional[Dict[str, Any]]:
+        """The shape of the code the TV shows and the table is to type ({"length", "kind"}), while a pairing waits for it;
+        else None. Some TVs are paired by accepting a prompt on them, others by reading a code off them."""
+        client = self._client
+        if self._pairing and client is not None and getattr(client, "awaiting_code", False):
+            shape = getattr(client, "pairing_code", None)
+            if isinstance(shape, dict) and shape.get("kind") in CODE_SHAPES:
+                return {"length": int(shape.get("length", 0)), "kind": shape["kind"]}
+        return None
+
+    async def pairing_code(self, code: Any) -> None:
+        """The code the TV shows, typed at the table: handed to the pairing that waits for it, which then goes on (pair()
+        answers for how it ends). Refused in words when no pairing waits for one, or when it is not the shape of one: the
+        TV counts wrong codes, and a slip of the finger should not be one of them."""
+        wanted = self._code_wanted()
+        if wanted is None:
+            raise TvError(NO_CODE_WANTED)
+        text = "".join(code.split()).upper() if isinstance(code, str) else ""
+        characters, words = CODE_SHAPES[wanted["kind"]]
+        if not re.fullmatch(f"{characters}{{{wanted['length']}}}", text):
+            raise TvError(f"The code on the TV is {wanted['length']} {words}")
+        await self._client.submit_code(text)
 
     async def forget(self) -> None:
         """Let go of the TV: disconnect and delete the key. The TV keeps its own record of the pairing until it is
