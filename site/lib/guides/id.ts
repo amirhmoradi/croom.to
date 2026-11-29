@@ -542,7 +542,7 @@ export const GUIDES_ID: Guide[] = [
           "Sony Bravia: IP control, dengan Authentication diatur ke Normal and Pre-Shared Key, dan Remote start.",
           "Roku TV: Control by mobile apps diatur ke Enabled, dan Fast TV start.",
           "Fire TV: ADB debugging, di Settings, My Fire TV, Developer options.",
-          "Google TV: tidak ada yang perlu diaktifkan di TV. Tetapi ruangan memerlukan library yang belum diinstalnya: sampai library itu terinstal, memilih Google TV dijawab dengan pesan bahwa library belum terinstal.",
+          "Google TV: tidak ada yang perlu diaktifkan di TV.",
           "Semuanya: TV dan Pi ruangan berada di jaringan lokal yang sama, dan alamat TV direservasi di router supaya tidak berubah.",
         ],
       },

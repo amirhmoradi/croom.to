@@ -127,7 +127,12 @@ untested and is not the table screen (the installer enables it for this option a
 that an earlier install enabled by itself, on a Raspberry Pi with a touchscreen, is left as
 it is and named with the command that turns it off, `sudo systemctl disable --now croom-ui.service`;
 on a PC the option is refused);
-`--no-service` is accepted and changes nothing;
+`--no-service` installs everything and creates no systemd service: no unit is written, enabled or started,
+a Raspberry Pi gets no Start Croom desktop icon, and units that an earlier install left are not touched and are
+named with the command that stops them. The installer then ends with the two commands that start the root helper
+and the room software by hand, which are the units' own. Nothing starts such a room at boot, and **Settings**
+restarts the room through systemd, so its **Restart** and the restart after a saved change or an update do not
+happen there. It cannot be combined with `--enable-ui`;
 `--user NAME` names the account the room runs as when the installer is run as
 root without `sudo`; the
 `CROOM_REPO` environment variable overrides the pip source, which defaults to
@@ -304,12 +309,15 @@ screen on Debian 13). Nothing was run on real PC hardware.
   as a release, the files land where the system reads them, the units pass `systemd-analyze verify`, and LightDM reads the
   sign-in it was given (`lightdm --show-config`).
 - `croom --help`, `--check-zoom`, `--check-calendar` and `--check-laptop` answer in words, every module imports, the root
-  helper's own check passes and it listens on its socket, and the meeting browser starts as the room's user.
+  helper's own check passes and it listens on its socket, the Google TV library is installed with the room software, and
+  the meeting browser starts as the room's user.
 - With labwc run without a screen (wlroots' headless backend), the desktop's autostart runs, the agent started with
   `croom.service`'s own command line finds the X display, the room page, the door sign and the TV page answer on port 8080,
   and the TV's browser opens in kiosk mode on that desktop.
 - On Ubuntu, the AppArmor profile is accepted by Ubuntu's own parser.
 - A second run of the installer finishes and keeps two releases.
+- A third run with `--no-service` finishes, asks systemd nothing about the room's services, leaves the units of the first
+  run as they were, and ends with the units' own commands for starting the room by hand.
 - For the table screen on Debian 13: the same refusals, the install, the agent's unit and its start on the system's Python,
   and Chromium opening the room page in kiosk mode on the headless desktop (without Chromium's sandbox there, which a
   container cannot make; on Ubuntu, that the setup is refused).
@@ -904,12 +912,12 @@ apart on the network; any of them can also be written into `config.yaml` as
   TV allowed, a Sony's code with the id the room registered, a Roku's serial
   number (so that another Roku given the same address is not taken for the
   room's TV), or a Google TV's certificate and key.
-- **Google TV needs a library the room does not install yet.** The Android TV
-  Remote protocol is spoken by
-  [androidtvremote2](https://github.com/tronikos/androidtvremote2), which is an
-  optional extra (`pip install "croom[googletv]"`) and not among the room
-  software's dependencies. Until it is, selecting a Google TV answers that the
-  library is not installed.
+- **Google TV's library.** The Android TV Remote protocol is spoken by
+  [androidtvremote2](https://github.com/tronikos/androidtvremote2), which is one
+  of the room software's dependencies: the installer and an update install it.
+  A room whose software was installed while the library was an optional extra
+  gets it with its next update (**Settings**, then **Software**); until then,
+  selecting a Google TV answers that the library is not installed.
 - **Not covered.** Hisense TVs that run VIDAA, and Philips TVs that do not run
   Google TV.
 - **What is verified.** All six are tested against stand-ins, and none is yet
@@ -924,7 +932,9 @@ apart on the network; any of them can also be written into `config.yaml` as
   [adb-shell](https://github.com/JeffLIrion/adb_shell) and
   [python-androidtv](https://github.com/JeffLIrion/python-androidtv) record of
   real TVs; the Fire TV wire protocol was also checked against adb-shell's own
-  client. The Google TV adapter is tested against a stand-in for its library.
+  client. The Google TV adapter is tested against a stand-in for its library,
+  and held to the library itself for its interface, the numbers of its keys and
+  the certificate it makes; the protocol was not run against a TV.
   None of the four has been run against a real TV by this project.
 
 ## Run the dashboard
@@ -1344,7 +1354,8 @@ Mostly inherited from the first prototype, or work not yet done:
 - The TV remote, the pairing and the touchpad are verified against a fake TV and a fake virtual mouse, not yet on an LG C6 behind a room Pi, and the Sony, Roku, Fire TV and Google TV adapters against stand-ins for those TVs ([TV brands](#tv-brands)); the gesture numbers (gain, tap and hold times, the scroll notch) are constants at the top of `touchpad.js`, tuned on the table's own screen.
 - Room settings are verified against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android, not yet on a room's Pis or a panel: the hands-on checklist under [Settings on the table screen](#settings-on-the-table-screen) and the door sign's own are still to be run.
 - A PC as the room computer or the table screen is verified in containers only, never yet on real PC hardware: [What was verified, and how](#what-was-verified-and-how) lists what was run and what is still to be seen in a room.
-- `--no-service` is parsed but not honoured; the touch UI (`croom-ui`) is untested.
+- The touch UI (`croom-ui`) is untested.
+- `--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run in the PC's containers over an install that had its units already. It has not been run on a Raspberry Pi or on a machine that never had the services, and a room started by hand from the two commands was not run for a day.
 - The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. The room does not book in a Microsoft 365 calendar.
 - Teams and Webex are not supported. A Microsoft 365 booking with a Teams link is shown and not offered to join; what an outside fork found when it tried Teams on a real room is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md), and nothing is built from it.
 - The browser path and boot-ordering fixes in the installer are verified by tests of the generated unit files, not yet on a Pi.

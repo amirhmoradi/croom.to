@@ -159,7 +159,7 @@ export const SITE_NL: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "Vereist een bibliotheek die ruimtes nog niet installeren." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -273,7 +273,6 @@ export const SITE_NL: SiteCopy = {
     colPointer: "Tv-cursor",
     colTested: "Getest",
     samsungInput: "Input opent het eigen bronmenu van de tv.",
-    googleTv: "Google TV vereist een bibliotheek die ruimtes nog niet installeren.",
     tested: "Geen van de zes is door dit project met een echte tv getest. Een ruimte bevestigt haar eigen tv bij het eerste gebruik.",
   },
   why: {

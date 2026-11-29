@@ -159,7 +159,7 @@ export const SITE_DE: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "Braucht eine Bibliothek, die Räume noch nicht installieren." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -273,7 +273,6 @@ export const SITE_DE: SiteCopy = {
     colPointer: "TV-Zeiger",
     colTested: "Getestet",
     samsungInput: "„Input“ öffnet das eigene Quellenmenü des Fernsehers.",
-    googleTv: "Google TV braucht eine Bibliothek, die Räume noch nicht installieren.",
     tested: "Keinen der sechs hat dieses Projekt an einem echten Fernseher laufen lassen. Ein Raum bestätigt seinen eigenen Fernseher, wenn er zum ersten Mal benutzt wird.",
   },
   why: {

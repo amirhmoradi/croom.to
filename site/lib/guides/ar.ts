@@ -542,7 +542,7 @@ export const GUIDES_AR: Guide[] = [
           "Sony Bravia: تفعيل IP control، مع ضبط Authentication على Normal and Pre-Shared Key، وتفعيل Remote start.",
           "Roku TV: ضبط Control by mobile apps على Enabled، وتفعيل Fast TV start.",
           "Fire TV: تفعيل ADB debugging، تحت Settings ثم My Fire TV ثم Developer options.",
-          "Google TV: لا شيء في التلفاز. لكن الغرفة تحتاج إلى مكتبة برمجية لا تثبّتها بعد: وإلى أن تثبّتها، يكون الجواب عند اختيار Google TV أن المكتبة غير مثبَّتة.",
+          "Google TV: لا شيء في التلفاز.",
           "في كل الحالات: التلفاز وجهاز Pi الغرفة على الشبكة المحلية نفسها، وعنوان التلفاز محجوز على الراوتر كي يبقى ثابتًا.",
         ],
       },

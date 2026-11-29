@@ -155,7 +155,7 @@ export const SITE_ZH: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "需要一个库，而会议室目前还不会安装它。" },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -269,7 +269,6 @@ export const SITE_ZH: SiteCopy = {
     colPointer: "电视指针",
     colTested: "测试情况",
     samsungInput: "Input 打开的是电视自己的信号源菜单。",
-    googleTv: "Google TV 需要一个库，而会议室目前还不会安装它。",
     tested: "这六种电视，本项目都没有在真电视上运行过。每间会议室要到第一次使用时，才能确认自己的电视。",
   },
   why: {

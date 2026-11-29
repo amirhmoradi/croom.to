@@ -162,7 +162,7 @@ export const SITE_EN = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "Needs a library that rooms do not install yet." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -276,7 +276,6 @@ export const SITE_EN = {
     colPointer: "TV pointer",
     colTested: "Tested",
     samsungInput: "Input opens the TV's own source menu.",
-    googleTv: "Google TV needs a library that rooms do not install yet.",
     tested: "None of the six has been run against a real TV by this project. A room confirms its own TV the first time it is used.",
   },
   why: {

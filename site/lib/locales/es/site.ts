@@ -158,7 +158,7 @@ export const SITE_ES: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "Necesita una biblioteca que las salas todavía no instalan." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -272,7 +272,6 @@ export const SITE_ES: SiteCopy = {
     colPointer: "Puntero del televisor",
     colTested: "Probado",
     samsungInput: "Input abre el menú de fuentes del propio televisor.",
-    googleTv: "Google TV necesita una biblioteca que las salas todavía no instalan.",
     tested: "Este proyecto no ha probado ninguno de los seis con un televisor real. Cada sala confirma su propio televisor la primera vez que se usa.",
   },
   why: {

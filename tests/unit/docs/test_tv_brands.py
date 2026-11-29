@@ -46,14 +46,29 @@ def test_the_code_typed_at_the_table_is_documented_with_its_route_and_its_length
         assert not hasattr(adapter_class(key) or object, "pairing_code"), key
 
 
-def test_the_google_tv_library_is_an_extra_and_the_reference_says_a_room_does_not_have_it():
-    """Until the library is among the dependencies a room cannot control a Google TV, and the reference must say so."""
+def test_the_google_tv_library_is_a_dependency_and_the_reference_says_every_room_gets_it():
+    """A Google TV is spoken to through androidtvremote2. It was an optional extra that no install brought, so a room could not
+    control a Google TV: it is a dependency now, and no document may still say that a room does not have it."""
     import tomllib
     project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert project["optional-dependencies"]["googletv"] == ["androidtvremote2>=0.3"]
-    in_dependencies = any(line.startswith("androidtvremote2") for line in project["dependencies"])
-    says_not_installed = "not among the room software's dependencies" in text("docs/reference.md")
-    assert says_not_installed is (not in_dependencies)
+    assert "androidtvremote2>=0.3" in project["dependencies"]
+    assert "googletv" not in project["optional-dependencies"]
+    reference = text("docs/reference.md")
+    assert "which is one of the room software's dependencies: the installer and an update install it." in reference
+    assert "gets it with its next update (**Settings**, then **Software**)" in reference
+    assert ("held to the library itself for its interface, the numbers of its keys and the certificate it makes; the protocol was "
+            "not run against a TV.") in reference
+    for path in ("docs/reference.md", "docs/guides/confluence/92-tv-pi-manual.md", "docs/guides/confluence/91-touch-pi-manual.md",
+                 "docs/guides/croom-tv-pi-manual/index.html", "docs/guides/croom-touch-pi-manual/index.html", "README.md"):
+        page = " ".join((REPO / path).read_text(encoding="utf-8").split())
+        for gone in ("croom[googletv]", "optional library", "is an optional extra", "does not install yet", "does not add yet",
+                     "installer does not install", "nor an update installs"):
+            assert gone not in page, (path, gone)
+    # What the room says when the library is missing after all is the adapter's own sentence, and the manual quotes its start
+    from croom.tv import androidtv
+    said = "The Google TV library is not installed on this device"
+    assert said in Path(androidtv.__file__).read_text(encoding="utf-8")
+    assert said in text("docs/guides/confluence/92-tv-pi-manual.md")
 
 
 def test_the_readme_the_room_files_and_the_page_name_every_brand():

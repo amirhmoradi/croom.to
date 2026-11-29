@@ -158,7 +158,7 @@ export const SITE_ID: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "Perlu library yang belum diinstal ruangan." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -272,7 +272,6 @@ export const SITE_ID: SiteCopy = {
     colPointer: "Pointer TV",
     colTested: "Diuji",
     samsungInput: "Input membuka menu sumber milik TV itu sendiri.",
-    googleTv: "Google TV memerlukan library yang belum diinstal ruangan.",
     tested: "Tidak satu pun dari keenamnya pernah dijalankan dengan TV sungguhan oleh proyek ini. Setiap ruangan memastikan sendiri TV-nya saat pertama kali dipakai.",
   },
   why: {

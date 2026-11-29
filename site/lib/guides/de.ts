@@ -543,7 +543,7 @@ export const GUIDES_DE: Guide[] = [
           "Sony Bravia: „IP control“ (IP-Steuerung), mit „Authentication“ (Authentifizierung) auf „Normal and Pre-Shared Key“, und „Remote start“ (Fernstart).",
           "Roku TV: „Control by mobile apps“ (Steuerung durch mobile Apps) auf „Enabled“ (Aktiviert), und „Fast TV start“ (Schneller TV-Start).",
           "Fire TV: „ADB debugging“ (ADB-Debugging), unter „Settings“, „My Fire TV“, „Developer options“ (Entwickleroptionen).",
-          "Google TV: nichts am Fernseher. Aber der Raum braucht eine Bibliothek, die er noch nicht installiert: Bis dahin antwortet die Auswahl eines Google TV, dass die Bibliothek nicht installiert ist.",
+          "Google TV: nichts am Fernseher.",
           "Alle: Fernseher und Raum-Pi im selben lokalen Netzwerk, und die Adresse des Fernsehers auf dem Router reserviert, damit sie gleich bleibt.",
         ],
       },

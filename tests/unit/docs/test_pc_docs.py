@@ -144,9 +144,13 @@ def test_the_check_the_reference_names_is_the_one_ci_runs():
                                 "a system without systemd is refused"),
                                ("the units pass `systemd-analyze verify`", "the units pass systemd-analyze verify"),
                                ("the meeting browser starts as the room's user", "the meeting browser starts as the room's user"),
+                               ("the Google TV library is installed with the room software", "the Google TV library is installed with the room software"),
                                ("the TV's browser opens in kiosk mode on that desktop", "the TV's browser opens in kiosk mode on the desktop"),
                                ("the AppArmor profile is accepted by Ubuntu's own parser", "Ubuntu's parser accepts it"),
-                               ("A second run of the installer finishes and keeps two releases", "a second run finishes, keeps two releases")):
+                               ("A second run of the installer finishes and keeps two releases", "a second run finishes, keeps two releases"),
+                               ("A third run with `--no-service` finishes, asks systemd nothing about the room's services, leaves the units "
+                                "of the first run as they were", "with --no-service a run finishes, asks systemd nothing about the room's "
+                                "services and leaves the units as they were")):
         assert words in PC, words
         assert check_words in check, check_words
     # CI runs it for the room computer on both systems and for the table screen on Debian

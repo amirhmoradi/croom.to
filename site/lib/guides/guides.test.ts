@@ -42,7 +42,12 @@ describe("guides (content pages)", () => {
     const all = prose(g).join("\n");
     for (const brand of ["LG", "Samsung", "Sony", "Roku", "Fire TV", "Google TV"]) expect(all, brand).toContain(brand);
     expect(all).toContain("none of the six has been run against a real TV by this project");
-    expect(all).toContain("a library that it does not install yet");
+    // The library a Google TV is spoken to through is installed with the room software: no language may still say it is not.
+    expect(all).toContain("Google TV: nothing on the TV.");
+    for (const l of LANG_CODES) {
+      const line = prose(GUIDES[l].find((x) => x.topic === "tv-control")!).find((t) => /^Google TV\s?[:：]/.test(t))!;
+      expect(line.length, l).toBeLessThan(70);
+    }
     expect(g.body.some((b) => b.type === "visual" && b.name === "tv-brands")).toBe(true);
     // The guide's address is the one other sites link to: it stays.
     expect(g.slug).toBe("control-lg-samsung-tv-from-meeting-table");

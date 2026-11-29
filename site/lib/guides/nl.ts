@@ -542,7 +542,7 @@ export const GUIDES_NL: Guide[] = [
           "Sony Bravia: IP control, met Authentication op Normal and Pre-Shared Key, en Remote start.",
           "Roku TV: Control by mobile apps op Enabled, en Fast TV start.",
           "Fire TV: ADB debugging, onder Settings, My Fire TV, Developer options.",
-          "Google TV: niets op de tv. Maar de ruimte heeft een bibliotheek nodig die ze nog niet installeert: tot het zover is, antwoordt de ruimte bij het kiezen van een Google TV dat de bibliotheek niet is geïnstalleerd.",
+          "Google TV: niets op de tv.",
           "Allemaal: de tv en de Pi van de ruimte op hetzelfde lokale netwerk, en het adres van de tv gereserveerd op de router, zodat het hetzelfde blijft.",
         ],
       },

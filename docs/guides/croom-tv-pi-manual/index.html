@@ -147,7 +147,7 @@
       <tr><td>Sony Bravia</td><td><span class="ui">IP control</span> with Authentication set to <span class="ui">Normal and Pre-Shared Key</span>, and <span class="ui">Remote start</span>.</td><td>Its REST API over HTTP on port 80. Pairing: the TV shows a four-digit code, typed at the table. Power, volume, mute and input read back. No TV pointer and no app list.</td></tr>
       <tr><td>Roku TV</td><td><span class="ui">Control by mobile apps</span> set to Enabled, and <span class="ui">Fast TV start</span>.</td><td>Roku's control protocol, plain HTTP on port 8060. Nothing to accept. No volume or mute readback; no TV pointer.</td></tr>
       <tr><td>Fire TV</td><td><span class="ui">ADB debugging</span>, under Settings, My Fire TV, Developer options.</td><td>ADB on port 5555. Pairing: on the TV tick <span class="ui">Always allow from this computer</span>, then <span class="ui">Allow</span>. No volume or mute readback, and it cannot say which input it shows; no TV pointer.</td></tr>
-      <tr><td>Google TV, Android TV</td><td>Nothing.</td><td>The Android TV Remote protocol on ports 6466 and 6467. Pairing: the TV shows a six-character code, typed at the table. It cannot say which input it shows; no TV pointer. Needs the optional library androidtvremote2 (the <span class="chip">croom[googletv]</span> extra), which the installer does not install.</td></tr>
+      <tr><td>Google TV, Android TV</td><td>Nothing.</td><td>The Android TV Remote protocol on ports 6466 and 6467. Pairing: the TV shows a six-character code, typed at the table. It cannot say which input it shows; no TV pointer. Spoken to through the library androidtvremote2, which the installer and an update install.</td></tr>
       <tr><td>Every TV</td><td>A fixed address (reserve it on the router). For an LG or Samsung, also its MAC address.</td><td>An LG or Samsung is turned on by Wake-on-LAN alone, so its MAC is needed for every Turn on, even with Quick Start+. The other four are also told to turn on over their own connection while they stay on the network in standby, so a missing MAC stops nothing.</td></tr>
     </tbody>
   </table>
@@ -217,7 +217,7 @@ rm ~/google-service-account.json ~/zoom-credentials.json
       <tr><td><strong>--zoom-credentials FILE</strong></td><td>Zoom keys to <span class="chip">/etc/croom/zoom-credentials.json</span>, mode 600.</td></tr>
       <tr><td><strong>--user NAME</strong></td><td>The account the room runs as, when the installer is run as root without sudo.</td></tr>
       <tr><td><strong>--enable-ui</strong></td><td>Enables the first prototype's Qt touch UI. Not used in Croom rooms.</td></tr>
-      <tr><td><strong>--no-service</strong></td><td>Parsed but <strong>not honoured</strong>.</td></tr>
+      <tr><td><strong>--no-service</strong></td><td>Installs everything and creates no systemd service: nothing starts the room at boot, and the installer ends with the two commands that start it by hand. Not with <strong>--enable-ui</strong>.</td></tr>
       <tr><td><strong>CROOM_REPO=…</strong></td><td>Environment variable overriding the pip source (default <span class="chip">git+https://github.com/amirhmoradi/croom.to.git</span>, branch main). Builds a release named <span class="chip">local-&lt;epoch&gt;</span>.</td></tr>
     </tbody>
   </table>
@@ -597,7 +597,7 @@ sudo raspi-config nonint do_vnc 1          <span class="c"># optional: VNC off a
 <span class="c"># never wakes, pairs or switches; exit 0 when the TV answered</span>
 <span class="c"># with no TV configured it lists the TVs it finds</span>
 <span class="c"># ends "Ready: the TV answers." or "The TV answers, with the warnings above."</span></pre>
-  <div class="callout"><p class="kicker">Not yet verified</p><p>All six are tested against stand-ins, and none is yet confirmed on a real TV by this project. The LG adapter, the pairing and the touchpad are tested against a fake TV and a fake virtual mouse, not yet on an LG C6 behind a room Pi; the Samsung S90HD still needs a test on the TV itself. A Google TV also needs the library androidtvremote2, an optional extra (<span class="chip">croom[googletv]</span>) that the installer does not install: until it is there, selecting a Google TV answers that the library is not installed.</p></div>
+  <div class="callout"><p class="kicker">Not yet verified</p><p>All six are tested against stand-ins, and none is yet confirmed on a real TV by this project. The LG adapter, the pairing and the touchpad are tested against a fake TV and a fake virtual mouse, not yet on an LG C6 behind a room Pi; the Samsung S90HD still needs a test on the TV itself. A Google TV is spoken to through the library androidtvremote2, which the installer and an update install: the adapter is held to that library, and the protocol was not run against a TV.</p></div>
 
   <h3 class="sub">Camera framing</h3>
   <p>The MeetUp reports no pan or tilt position, so the room estimates it in seconds of travel from the end stops. Set it up once under <span class="ui">Options › Camera framing</span>:</p>
@@ -897,7 +897,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>"The TV's MAC address is not set…" / "'…' is not a MAC address…"</td><td>As above.</td><td>As above.</td></tr>
       <tr><td>"The TV no longer accepts this table: Forget TV, then Pair" / TV keeps prompting</td><td>TV reset or its paired devices cleared.</td><td>Forget TV, then Pair; accept within 60 s.</td></tr>
       <tr><td>"Nobody accepted the prompt on the TV within 60 seconds"</td><td>Prompt not accepted.</td><td>Pair again with the remote ready.</td></tr>
-      <tr><td>"The Google TV library is not installed on this device…"</td><td>androidtvremote2 is an optional extra that neither the installer nor an update installs.</td><td>A Google TV cannot be paired until the room software includes the library.</td></tr>
+      <tr><td>"The Google TV library is not installed on this device…"</td><td>The room's software was installed before androidtvremote2 was one of its dependencies.</td><td>Update the software: <strong>Settings</strong>, then <strong>Software</strong>. The update installs the library.</td></tr>
       <tr><td><span class="chip">--check-tv</span>: "The TV is not paired with this device … found no TV key it can read…"</td><td>Run as the wrong user, or not paired.</td><td><span class="chip">sudo -u pi /opt/croom/venv/bin/croom --check-tv -c /etc/croom/config.yaml</span></td></tr>
       <tr><td>TV stays on the wrong input at join</td><td><span class="chip">keep_on: false</span>; <span class="chip">pi_input</span> wrong; Samsung (no direct input); TV state unknown.</td><td>Set the right HDMI input; <span class="chip">--check-tv</span> warns.</td></tr>
       <tr><td>TV turns itself back on after its own remote turned it off</td><td><span class="chip">keep_on</span> wakes it after 5 s.</td><td>Turn it off from the table, or set <span class="chip">keep_on: false</span>.</td></tr>

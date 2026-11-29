@@ -542,7 +542,7 @@ export const GUIDES_FA: Guide[] = [
           "Sony Bravia: گزینهٔ IP control روشن باشد، با Authentication روی Normal and Pre-Shared Key، و همین‌طور Remote start.",
           "Roku TV: گزینهٔ Control by mobile apps روی Enabled باشد، و Fast TV start روشن.",
           "Fire TV: گزینهٔ ADB debugging روشن باشد، زیر Settings، My Fire TV، Developer options.",
-          "Google TV: روی خودِ تلویزیون هیچ چیز. اما اتاق کتابخانه‌ای لازم دارد که هنوز نصبش نمی‌کند: تا آن وقت، انتخاب یک Google TV این پاسخ را می‌گیرد که کتابخانه نصب نشده است.",
+          "Google TV: روی خودِ تلویزیون هیچ چیز.",
           "همهٔ آن‌ها: تلویزیون و Pi اتاق روی یک شبکهٔ محلی باشند، و نشانی تلویزیون روی روتر رزرو شده باشد تا ثابت بماند.",
         ],
       },
