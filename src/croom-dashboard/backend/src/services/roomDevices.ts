@@ -132,10 +132,10 @@ export function parseRoomDevices(payload: unknown, now: Date): RoomDevices | nul
 
 /**
  * Whether a device is "not seen": joined, not checking in when the room last
- * said, and quiet for NOT_SEEN_AFTER_MS. For a room that is connected the time
- * runs to now (the room reports at once when a device checks in again, so no
- * news is the same news); for a room that is not, to its last report, which is
- * all the dashboard knows.
+ * said, and quiet for NOT_SEEN_AFTER_MS. For a room that is connected and
+ * reporting the time runs to now (the room reports at once when a device
+ * checks in again, so no news is the same news); for any other room, to its
+ * last report, which is all the dashboard knows.
  */
 function notSeen(device: RoomDevice, until: number): boolean {
   if (device.state !== 'joined' || device.online) return false;
@@ -145,7 +145,10 @@ function notSeen(device: RoomDevice, until: number): boolean {
 /** The count and the marks of a room's devices, for the list of rooms. */
 export interface RoomDevicesSummary {
   reportedAt: string;
-  /** Whether the room is connected: its list is as things are now, not as they were when it left. */
+  /**
+   * Whether the list is as things are now: the room is connected and has sent it on this connection. False for a
+   * room that is away, and for one that came back with software that does not send the list (rolled back, say).
+   */
   current: boolean;
   total: number;
   waiting: number;
@@ -163,14 +166,14 @@ export interface RoomDevicesView extends RoomDevicesSummary {
  * What the web app is given of a room's devices: null for a room that has
  * never reported any (its software is from before it did).
  */
-export function viewRoomDevices(stored: unknown, connected: boolean, now: Date = new Date()): RoomDevicesView | null {
+export function viewRoomDevices(stored: unknown, current: boolean, now: Date = new Date()): RoomDevicesView | null {
   if (!isObject(stored) || !Array.isArray(stored.devices) || typeof stored.reportedAt !== 'string') return null;
   const list = stored as unknown as RoomDevices;
-  const until = connected ? now.getTime() : new Date(list.reportedAt).getTime();
+  const until = current ? now.getTime() : new Date(list.reportedAt).getTime();
   const devices = list.devices.map((device) => ({ ...device, notSeen: notSeen(device, until) }));
   return {
     reportedAt: list.reportedAt,
-    current: connected,
+    current,
     total: devices.length + (list.more || 0),
     waiting: devices.filter((device) => device.state === 'waiting').length,
     notSeen: devices.filter((device) => device.notSeen).length,
@@ -181,9 +184,9 @@ export function viewRoomDevices(stored: unknown, connected: boolean, now: Date =
   };
 }
 
-export function summarizeRoomDevices(stored: unknown, connected: boolean, now: Date = new Date()): RoomDevicesSummary | null {
-  const view = viewRoomDevices(stored, connected, now);
+export function summarizeRoomDevices(stored: unknown, current: boolean, now: Date = new Date()): RoomDevicesSummary | null {
+  const view = viewRoomDevices(stored, current, now);
   if (!view) return null;
-  const { reportedAt, current, total, waiting, notSeen: quiet, updateFailed, refused } = view;
+  const { reportedAt, total, waiting, notSeen: quiet, updateFailed, refused } = view;
   return { reportedAt, current, total, waiting, notSeen: quiet, updateFailed, refused };
 }

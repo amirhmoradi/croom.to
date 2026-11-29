@@ -20,7 +20,7 @@ const send = (method: string, url: string, body?: object, headers: Record<string
   request(url, { method, headers: { 'content-type': 'application/json', ...headers }, body: body ? JSON.stringify(body) : undefined });
 
 let devices: FakeDevices;
-let gateway: { command: jest.Mock; disconnect: jest.Mock; isConnected: jest.Mock };
+let gateway: { command: jest.Mock; disconnect: jest.Mock; isConnected: jest.Mock; reportsDevices: jest.Mock };
 
 function app() {
   const a = express();
@@ -31,7 +31,7 @@ function app() {
 
 beforeEach(() => {
   devices = fakeDevices();
-  gateway = { command: jest.fn(), disconnect: jest.fn(), isConnected: jest.fn() };
+  gateway = { command: jest.fn(), disconnect: jest.fn(), isConnected: jest.fn(), reportsDevices: jest.fn() };
 });
 afterEach(() => devices.restore());
 
