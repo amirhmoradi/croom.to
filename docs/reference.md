@@ -15,6 +15,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [Set up a room](#set-up-a-room): one room or several, the commands, the installer's options, updating
   - [A room's first run](#a-rooms-first-run): the quick start's room, the address on the TV, **Get started**
   - [Install from the package](#install-from-the-package): the installer as a `.deb`, and what `apt remove` does
+  - [Start from the SD card image](#start-from-the-sd-card-image): a card that installs the room at its first start
   - [A PC as the room computer](#a-pc-as-the-room-computer)
   - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
 - **Run a room**
@@ -68,7 +69,9 @@ no calendar and no file to edit. What such a room does when it first starts is u
 [A room's first run](#a-rooms-first-run). The rest of this section is the path for several rooms.
 
 The installer also comes as a Debian package, with the command `croom-setup` in the script's place:
-[Install from the package](#install-from-the-package).
+[Install from the package](#install-from-the-package). For a Raspberry Pi there is also a card image that runs the
+installer by itself at its first start, which has never yet been started on a Raspberry Pi:
+[Start from the SD card image](#start-from-the-sd-card-image).
 
 Follow the five guides in this order:
 
@@ -303,6 +306,113 @@ the workflow built. Nothing was run on a Raspberry Pi or on real PC hardware.
 is the installer that real rooms were installed with, run from another path: that it is the same file is tested, and
 that it behaves the same there is not. systemd really stopping and disabling the services on `apt remove` was not seen
 either: in a container `systemctl` is a stand-in that writes down what it was asked.
+
+## Start from the SD card image
+
+A memory card written with Croom's image becomes a room by itself. At its first start it installs the room's software,
+restarts, and the TV says where to open the room page. Nobody signs in to run the installer.
+
+**The image has never been started on a Raspberry Pi.** It was built from Raspberry Pi's own image, and what was built
+was read back and inspected. Two tries at starting it in an emulator did not reach Raspberry Pi OS
+([What was verified of the image](#what-was-verified-of-the-image)). Treat the first card as a trial, and please
+[tell us how it went](https://github.com/amirhmoradi/croom.to/issues).
+
+**What it is.** Raspberry Pi OS (64-bit, with the desktop, Debian 13 "trixie") exactly as Raspberry Pi publishes it, with
+five files added and nothing changed or removed. It is for a Raspberry Pi 4 (4 GB) or 5, and not for a PC. Raspberry Pi
+is a trademark of Raspberry Pi Ltd.
+
+**The room's software is not in the image.** The card installs it at its first start, so that first start needs the
+internet and takes the time of an install. How long that is on a Raspberry Pi has not been timed.
+
+**No user and no password is in the image.** Raspberry Pi OS asks for them on the TV at its first start, as it does on
+any card.
+
+**Where the file is.** `croom-<version>-for-raspberry-pi-arm64.img.xz`, about 1.5 GB, with its SHA-256 beside it.
+Releases that carry it are tagged `v<version>` on GitHub. Until the project has published one, build it from a clone:
+`bash image/build-image.sh` writes it to `dist/`. The build needs no root (it writes inside the image file with mtools
+and `debugfs`), downloads Raspberry Pi's image (1.4 GB) and checks its SHA-256, and needs about 10 GB of disk. The
+workflow `.github/workflows/image.yml` builds and inspects the image on demand, on a tag `v*` and when a change touches
+it, keeps it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes.
+
+### Write the card and start the room
+
+1. **Write the image to a card** of 16 GB or more, with any tool that writes an image file to a card (Raspberry Pi
+   Imager can). Unpacked, the system is 6.7 GB, and the room's software adds about 1.4 GB (measured on a PC's Debian).
+2. **Name the room, if you like.** The card's first partition is named `bootfs` and opens on any computer. In its file
+   `croom.txt`, write the name after `name=`, on one line of 80 characters at most: `name=Board room`. Left empty, the
+   room is named after the machine. The name can be changed later under **Options**, **Settings**, **Room**.
+3. **Put the card in the Raspberry Pi**, with the TV on its HDMI port, a network cable if you have one, and a keyboard
+   and a mouse for the first minutes.
+4. **Answer Raspberry Pi OS's first-start questions on the TV.** Among them are a user name and a password, and the
+   Wi-Fi when there is no cable. The room runs as that user.
+5. **Wait.** The TV shows the Raspberry Pi desktop, and nothing about Croom, while the room is installed. Then the Pi
+   restarts by itself and the TV shows **Set up this room** with the address of the room page
+   ([A room's first run](#a-rooms-first-run)). From there on it is the quick start's room.
+
+Raspberry Pi Imager can also set the user and the Wi-Fi before it writes a card. **Whether it offers that for an image
+file you choose yourself, and which user it then leaves, has not been tried.** The first start waits for a user either
+way.
+
+**If the TV still shows the desktop after half an hour**, open a terminal on it (or SSH, if you turned it on):
+
+```bash
+sudo tail -n 20 /var/log/croom-first-boot.log     # what the first start is doing, or waiting for
+sudo systemctl status croom-first-boot            # an install that failed is tried again 5 minutes later
+sudo apt install /usr/lib/croom-image/croom_*_all.deb && sudo croom-setup     # or install by hand, from the card
+```
+
+A Pi on which the installer was run by hand is left alone by the first start from then on: it finds a room there, marks
+itself done, and neither installs nor restarts.
+
+### What the first start does
+
+`croom-first-boot.service` runs `/usr/lib/croom-image/croom-first-boot` at every start until it has finished once
+(`/var/lib/croom-image/done` then says so):
+
+1. It waits for the machine's user: the first-start questions must be finished. The room's user is the one the desktop
+   signs in at boot.
+2. It waits for the internet (`https://github.com` must answer).
+3. It installs the croom package from the card (`/usr/lib/croom-image/croom_<version>_all.deb`; everything the package
+   depends on is in Raspberry Pi OS already) and runs `croom-setup --user <user>`, with `--name` when `croom.txt` gives
+   a name. A name of more than 80 characters is left out, and the log says so.
+4. It marks itself done, disables itself and restarts the Pi.
+
+If the installer fails (the network went, a mirror did not answer), the service ends with an error and systemd starts
+it again 5 minutes later. `croom-setup` installs the newest `main`, as the script does: the room's version is the day of
+the first start, not the day the image was built, and the room is then updated from **Settings**
+([Install from the package](#install-from-the-package)).
+
+| In the image | What it is |
+|---|---|
+| `croom.txt`, on the boot partition | Where the room can be named before the first start. Read once. |
+| `/usr/lib/croom-image/croom-first-boot` | The script above. |
+| `/usr/lib/croom-image/croom_<version>_all.deb` | The croom package: the installer and `croom-setup`. |
+| `/usr/lib/croom-image/IMAGE` | What the image is: its version, its commit, the Raspberry Pi OS image it was built from and that image's SHA-256. |
+| `/etc/systemd/system/croom-first-boot.service` | The unit, enabled. Its log is `/var/log/croom-first-boot.log`. |
+
+### What was verified of the image
+
+- **The build, on Raspberry Pi's image of 2026-10-06**, in an unprivileged Docker container, as a user who is not
+  root. Every file added was read back from the image and compared, with its owner and mode; the unit is enabled; the
+  root file system passes `e2fsck`; the packed image is 1.48 GB, under the 2 GiB that GitHub allows a release's file.
+- **The packed file, read back** (`bash image/build-image.sh --inspect FILE`) and compared with Raspberry Pi's image:
+  31 blocks of 4096 bytes differ, of 6.7 GB, in the build that was measured; the partition table, `cmdline.txt`, `config.txt`, `user-data`, `meta-data`
+  and `network-config` are identical; `croom.txt` is the one new file on the boot partition.
+- **The build's own tests** (`tests/unit/image/test_build_image.py`) run it end to end with the real tools, on a small
+  image made for the test.
+- **The first-start script, against stand-ins** (`tests/unit/image/test_first_boot.py`): the user it waits for and
+  picks, in the states read from Raspberry Pi's image; the name it takes from `croom.txt`; the commands it runs, in
+  order; that it calls itself done only after the installer has succeeded.
+- The unit passes `systemd-analyze verify`.
+
+**Tried, and it did not work: an emulator.** QEMU's Raspberry Pi 4 machine was given the image as its SD card, with the
+image's own kernel. The kernel started and found the card's two partitions; the machine then reset again and again
+and never reached Raspberry Pi OS. It showed nothing about the first start.
+
+**Not verified:** the image started on a Raspberry Pi 4 or 5. That the unit starts, that the package installs from the
+card, that the installer finishes when a service runs it on a freshly started Raspberry Pi OS, and that the TV then
+shows the room's address: none of it has been seen. Nor has Raspberry Pi Imager's customisation with this image, or how
+long the first start takes.
 
 ## A PC as the room computer
 
@@ -581,6 +691,7 @@ config names another.
 | `/var/lib/croom/meet-capture-<UTC time>.zip` | Captures of Google Meet's page, the newest three. |
 | `/var/lib/croom-admin/` | The root helper's own record, root's alone (mode 700). `/run/croom-admin.sock` is its socket. |
 | `croom.service`, `croom-admin.service` | The room software and its root helper, under `/etc/systemd/system`. |
+| `/usr/lib/croom-image/`, `/var/lib/croom-image/done`, `/var/log/croom-first-boot.log` | Only on a room started from the SD card image: what the image added, the mark that its first start has finished, and that first start's log ([Start from the SD card image](#start-from-the-sd-card-image)). |
 | `/usr/sbin/croom-setup`, `/usr/share/croom/` | Only on a room installed from the package: the command that runs the installer, and the installer with the commit it is from ([Install from the package](#install-from-the-package)). |
 
 ## Settings on the table screen
@@ -1328,7 +1439,7 @@ runs. The essentials:
   were written for code that never ran, and the deselected test stalls; leave them. `tests/known_failures.txt` lists
   every test that is known to fail, with the reason: those are reported as expected failures, and any other failure
   fails the run. Everything the room software added since lives under `tests/unit/control`, `tests/unit/calendar`,
-  `tests/unit/deploy`, `tests/unit/installer`, `tests/unit/settings`,
+  `tests/unit/deploy`, `tests/unit/installer`, `tests/unit/image`, `tests/unit/settings`,
   `tests/unit/admin`, `tests/unit/kiosk_agent` and `tests/unit/docs` (and `tv`, `meeting`, `devices`, `laptop`, `scores`
   and `core` beside them) and must
   pass (the door sign app has its own, `./gradlew testDebugUnitTest` in
@@ -1388,6 +1499,7 @@ the plan holds the how, step by step with the code.
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
 | The room computer's installer as a Debian package: one `croom_<version>_all.deb` for a Raspberry Pi and a PC, the command `croom-setup`, nothing of the room's software in it (the release folders stay the root helper's), `apt remove` and `apt purge` as the first way to remove a room, built with `dpkg-deb` and checked in containers, never yet on a Raspberry Pi or a real PC | [spec](../docs/superpowers/specs/2026-11-29-system-package-design.md) | [plan](../docs/superpowers/plans/2026-11-29-system-package.md) |
+| An SD card image for a Raspberry Pi: Raspberry Pi OS as Raspberry Pi publishes it, pinned by its SHA-256, with the croom package and a first-start unit added, so that the card installs the room by itself; built without root or an emulator by writing inside the image file, read back and compared; never yet started on a Raspberry Pi | [spec](../docs/superpowers/specs/2026-11-29-sd-card-image-design.md) | [plan](../docs/superpowers/plans/2026-11-29-sd-card-image.md) |
 
 ### Decisions worth knowing before changing things
 
@@ -1428,6 +1540,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | The door sign's camera in UniFi Protect | Its people detection is built and not yet tried on a panel or against a Protect console. What was tried of the picture and the sound is in their specs. | [Specs and plans](#specs-and-plans) |
 | The quick start: the install with no config, the first-run screen, **Get started** | Run in a Debian 13 container at every change. Not yet on a Raspberry Pi or on real PC hardware, and no first call through it. | [A room's first run](#a-rooms-first-run) |
 | A PC as the room computer or the table screen | Verified in containers only (Debian 13 and Ubuntu 24.04). Never yet on real PC hardware. | [What was verified, and how](#what-was-verified-and-how) |
+| The SD card image for a Raspberry Pi | Built from Raspberry Pi's image, read back and compared with it. Two tries at an emulator did not reach Raspberry Pi OS. Never yet started on a Raspberry Pi. | [What was verified of the image](#what-was-verified-of-the-image) |
 | The package (`croom_<version>_all.deb`) and `croom-setup` | Installed, upgraded, removed and purged in containers (Debian 12 and 13, Ubuntu 24.04; x86-64 and arm64). Never yet on a Raspberry Pi or on real PC hardware. | [What was verified of the package](#what-was-verified-of-the-package) |
 | A Microsoft 365 room calendar | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
@@ -1448,6 +1561,7 @@ Mostly inherited from the first prototype, or work not yet done:
 - Room settings are verified against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android, not yet on a room's Pis or a panel: the hands-on checklist under [Settings on the table screen](#settings-on-the-table-screen) and the door sign's own are still to be run.
 - A PC as the room computer or the table screen is verified in containers only, never yet on real PC hardware: [What was verified, and how](#what-was-verified-and-how) lists what was run and what is still to be seen in a room.
 - The package ([Install from the package](#install-from-the-package)) is the installer and not the room's software, and there is no apt repository: a newer package is a file to download and install, and `apt upgrade` finds none by itself. It is verified in containers only, never yet on a Raspberry Pi or on real PC hardware. `apt purge croom` does not undo the keyboard layout, the TV's mode, the user's groups, the packages the installer added or a PC's desktop.
+- The SD card image ([Start from the SD card image](#start-from-the-sd-card-image)) has never been started on a Raspberry Pi: it was built and inspected, and an emulator did not get as far as Raspberry Pi OS. Its first start needs the internet, a keyboard and a mouse for Raspberry Pi OS's own questions, and shows no progress on the TV while the room installs. It is for a Raspberry Pi only, and built on one release of Raspberry Pi OS.
 - The touch UI (`croom-ui`) is untested.
 - `--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run in the PC's containers over an install that had its units already. It has not been run on a Raspberry Pi or on a machine that never had the services, and a room started by hand from the two commands was not run for a day.
 - The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. The room does not book in a Microsoft 365 calendar.
