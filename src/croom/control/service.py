@@ -516,6 +516,7 @@ class ControlService(Service):
         app.router.add_post("/api/camera/preview", self._handle_camera_preview)
         app.router.add_post("/api/tv/control", self._handle_tv_control)
         app.router.add_post("/api/tv/pair", self._handle_tv_pair)
+        app.router.add_post("/api/tv/pair/code", self._handle_tv_pair_code)
         app.router.add_post("/api/tv/select", self._handle_tv_select)
         app.router.add_post("/api/tv/settings", self._handle_tv_settings)
         app.router.add_post("/api/tv/forget", self._handle_tv_forget)
@@ -1262,6 +1263,19 @@ class ControlService(Service):
         no time of its own. It is not held behind the controls' one-at-a-time, and holds none of them up."""
         async def action(data: Dict[str, Any]) -> Dict[str, Any]:
             await self._tv.pair()
+            return self._tv.status()
+
+        return await self._tv_call(request, action)
+
+    async def _handle_tv_pair_code(self, request: web.Request) -> web.Response:
+        """{"code"}: the code the TV shows, for a TV that is paired by one (the status says so, tv.pairing_code, while the
+        pairing waits). The pairing request, which is still waiting, answers for how the pairing ends; this one says only
+        whether the code was handed over. It takes no turn behind the controls: the request that selected the TV holds it."""
+        async def action(data: Dict[str, Any]) -> Dict[str, Any]:
+            code = data.get("code")
+            if not isinstance(code, str) or not code.strip() or len(code) > 32:
+                raise _BadBody('Send a JSON object with the "code" the TV shows')
+            await self._tv.pairing_code(code)
             return self._tv.status()
 
         return await self._tv_call(request, action)

@@ -5,7 +5,7 @@ MAC discovery prefers the local neighbor table, which identifies the active inte
 
 A Fire TV answers the search every casting device answers (DIAL), so it is told by its description: made by Amazon, or a
 model that begins AFT, as all of Amazon's do. A Roku answers a search of its own and says in its device information whether
-it is a TV; a stick or a box is not listed.
+it is a TV; a stick or a box is not listed. A Sony Bravia announces its REST API as a service of its own.
 """
 
 import asyncio
@@ -41,8 +41,10 @@ SAMSUNG_TARGETS = (
 )
 FIRE_TV_TARGET = "urn:dial-multiscreen-org:service:dial:1"
 ROKU_TARGET = "roku:ecp"
-TARGETS = (SEARCH_TARGET, *SAMSUNG_TARGETS, FIRE_TV_TARGET, ROKU_TARGET)
+SONY_TARGET = "urn:schemas-sony-com:service:ScalarWebAPI:1"     # the service a Bravia's REST API is announced by
+TARGETS = (SEARCH_TARGET, *SAMSUNG_TARGETS, FIRE_TV_TARGET, ROKU_TARGET, SONY_TARGET)
 _BRAND_OF_TARGET = {SEARCH_TARGET.lower(): "lg", FIRE_TV_TARGET.lower(): "firetv", ROKU_TARGET: "roku",
+                    SONY_TARGET.lower(): "sony",
                     **{target.lower(): "samsung" for target in SAMSUNG_TARGETS}}
 
 SEARCHES = 2                            # UDP can lose a datagram, and UPnP has a search sent more than once
@@ -144,6 +146,8 @@ def _is_brand(brand: str, manufacturer: str, model: str) -> bool:
         return bool(re.match(r"^samsung(?:\s|$)", manufacturer.casefold()))
     if brand == "firetv":
         return bool(re.match(r"^amazon(?:\W|$)", manufacturer.casefold())) or model.startswith("AFT")
+    if brand == "sony":
+        return bool(re.match(r"^sony(?:\s|$)", manufacturer.casefold()))
     return brand == "lg"
 
 
@@ -182,7 +186,9 @@ async def _device(
         if info.get("is-tv", "").casefold() == "true":
             brand, name, location, reported_mac = "roku", name_of(info), answers["roku"], _normalize_mac(mac_of(info))
     if not brand and "lg" not in answers:
-        for candidate in ("samsung", "firetv"):
+        # A brand's own service before the searches that many devices answer: a Bravia also answers as a renderer and as a
+        # casting device, and is a Sony.
+        for candidate in ("sony", "samsung", "firetv"):
             if candidate not in answers:
                 continue
             found_name, manufacturer, model = await described(answers[candidate])

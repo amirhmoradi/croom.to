@@ -40,7 +40,10 @@
   const TV_PAIR_WAIT_FIRE = "On the TV, tick Always allow from this computer, then choose Allow. The table waits a minute for it.";
   const TV_BRANDS = { lg: "LG TV", samsung: "Samsung TV", firetv: "Fire TV" };   // what a TV that gives no name is called in the list
   // The words for the wait at the TV's prompt, by the brand of the TV being paired: the one just picked in the list, else the room's.
-  const tvPairWait = (t) => ((tvView.selecting && tvView.selecting.brand) || t.brand) === "firetv" ? TV_PAIR_WAIT_FIRE : TV_PAIR_WAIT;
+  // A TV that is paired by a code shows it on its screen: the wait is for the code to be typed here, not for a tap at the TV.
+  const TV_PAIR_WAIT_CODE = "The TV shows a code. Type it here. The table waits a minute for it.";
+  const tvPairWait = (t) => t.pairing_code ? TV_PAIR_WAIT_CODE :
+    ((tvView.selecting && tvView.selecting.brand) || t.brand) === "firetv" ? TV_PAIR_WAIT_FIRE : TV_PAIR_WAIT;
   const TV_REFUSED_TEXT = el("tv-refused-text").textContent;   // the card's own words, put back when a pairing from it is over
   const TV_ASKING = "The TV is asking to pair again \u2014 Forget TV, then Pair";   // the status line of a TV that shows its pairing prompt for the key this table keeps (status.tv.prompting)
   const TV_FOUND_NONE = "No TVs answered. Check that the TV is on, and on the same network as this table.";
@@ -627,7 +630,46 @@
     for (const box of document.querySelectorAll(".tv-found")) box.hidden = tvView.found === null || tvView.pairing;
   }
 
+  // The code a TV shows at pairing (Sony, Google TV): the status says its shape, tv.pairing_code, while a pairing waits for it, and the
+  // card that is up grows a field for it. Any table of the room may type it; the pairing's own request answers for how it ends.
+  function renderTvCode(t, card) {
+    const form = el("tv-code");
+    const wanted = (card === "pairing" || card === "refused") && t.pairing_code ? t.pairing_code : null;
+    if (wanted) {
+      const host = el(card === "refused" ? "tv-refused" : "tv-pairing");
+      if (form.parentNode !== host) host.insertBefore(form, host.querySelector(".tv-card-actions"));
+      const label = "Code on the TV (" + wanted.length + (wanted.kind === "hex" ? " characters)" : " digits)");
+      if (el("tv-code-label").textContent !== label) el("tv-code-label").textContent = label;
+      el("tv-code-input").maxLength = wanted.length;
+    }
+    if (form.hidden !== !wanted) {
+      form.hidden = !wanted;
+      el("tv-code-input").value = "";
+      el("tv-code-result").textContent = "";
+    }
+    el("tv-code-send").disabled = Boolean(tvView.sendingCode);
+  }
+
+  async function tvSendCode(event) {
+    event.preventDefault();
+    const code = el("tv-code-input").value.trim();
+    if (tvView.sendingCode || !code) return;
+    tvView.sendingCode = true;
+    el("tv-code-result").textContent = "";
+    render();
+    try {
+      await post("/api/tv/pair/code", { code: code });
+      el("tv-code-input").value = "";
+    } catch (e) {
+      el("tv-code-result").textContent = e.message;
+    } finally {
+      tvView.sendingCode = false;
+      render();
+    }
+  }
+
   function renderTvCard(t, card) {
+    renderTvCode(t, card);
     if (card === "pairing") {
       const text = tvView.pairing ? tvPairWait(t) :
         tvView.found && tvView.found.length ? "Tap Pair for this TV, or Connect beside another TV below." :
@@ -725,6 +767,7 @@
   el("tv-change").addEventListener("click", tvChoose);
   el("tv-choose-done").addEventListener("click", () => { tvView.choosing = false; render(); });
   el("tv-settings-form").addEventListener("submit", tvSaveSettings);
+  el("tv-code").addEventListener("submit", tvSendCode);
   P.onViewChange((name) => {
     if (name === "tv") refreshStatus();   // the TV as it is now, not as of the last poll
     else tvLeft();

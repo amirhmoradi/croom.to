@@ -63,9 +63,9 @@
 
   const field = () => (input.hidden ? link : input);
   const inTray = (t) => Boolean(t && t.closest && t.closest(".key, .keyboard"));   // a key may be on the shelf: its row is not under the tray then
-  // A field of a view of its own that the keys type into: a TV's MAC address (data-keyboard="mac") or a booking's name
-  // (data-keyboard="name", booking.js). The keys come up for it in the view it is in, and Done takes the place of Join: a name's
-  // Done sends its form, a MAC address's only puts the keys away.
+  // A field of a view of its own that the keys type into: a TV's MAC address (data-keyboard="mac"), the code a TV shows at pairing
+  // (data-keyboard="code") or a booking's name (data-keyboard="name", booking.js). The keys come up for it in the view it is in, and
+  // Done takes the place of Join: a name's Done and a code's send their form, a MAC address's only puts the keys away.
   const extraField = (target) => Boolean(target && target.matches && target.matches("input[data-keyboard]"));
   const inView = (target) => { const v = target.closest(".view"); return Boolean(v) && v.dataset.view === P.view(); };
   const layer = () => (remote ? remoteLayer : layers.get(field()) || "letters");
@@ -211,7 +211,7 @@
       const target = field();
       hide();
       if (!extraField(target)) P.submitForm(el("link-form"));
-      else if (target.dataset.keyboard === "name" && target.form) target.form.requestSubmit();
+      else if ((target.dataset.keyboard === "name" || target.dataset.keyboard === "code") && target.form) target.form.requestSubmit();
       return;
     }
     if (key === "backspace") { edit("", true); return; }

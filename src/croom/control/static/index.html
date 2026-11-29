@@ -484,6 +484,11 @@
     <section id="tv-pairing" class="tv-card" hidden>
       <h2>Pair the TV</h2>
       <p id="tv-pairing-text"></p>
+      <form id="tv-code" class="tv-settings-form tv-code" hidden>   <!-- for a TV that is paired by a code it shows; moved into the card that is up (remote.js) -->
+        <label><span id="tv-code-label">Code on the TV</span><input id="tv-code-input" type="text" data-keyboard="code" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <button type="submit" id="tv-code-send" class="button primary">Send code</button>
+        <p id="tv-code-result" role="status"></p>
+      </form>
       <div class="tv-card-actions">
         <button type="button" id="tv-pair" class="button primary" data-icon="tv">Pair</button>
         <button type="button" id="tv-find" class="button quiet tv-find" data-icon="locate">Find TVs</button>

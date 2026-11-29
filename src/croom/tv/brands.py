@@ -41,6 +41,9 @@ BRANDS: Dict[str, Brand] = {brand.key: brand for brand in (
     Brand("roku", "Roku TV", pointer=False, direct_inputs=True, mute_state=False, wake_needs_mac=False,
           wake_setting="check that Fast TV start is on (Settings › System › Power), so that it answers in standby,",
           pair_error="RokuPairError"),
+    Brand("sony", "Sony", pointer=False, direct_inputs=True, mute_state=True, wake_needs_mac=False,
+          wake_setting="check that Remote start is on (Settings › Network › Remote start), so that it answers in standby,",
+          pair_error="SonyPairError"),
 )}
 
 # A brand written into the config by hand that the room does not know: the least a TV can do, so that nothing is promised.

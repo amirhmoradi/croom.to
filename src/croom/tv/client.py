@@ -44,6 +44,10 @@ class TvClient(Protocol):
     async def click(self) -> None: ...
     async def scroll(self, d_x: int, d_y: int) -> None: ...
 
+    # A TV that is paired by a code it shows (Sony, Google TV) has, besides: `pairing_code`, the code's shape as
+    # {"length", "kind"} with kind "digits" or "hex"; `awaiting_code`, true while connect() waits for the table to type it;
+    # and `submit_code(code)`, which hands it over. The service asks for them by name, and the other clients have none.
+
     # Reads of the TV's state
     async def get_volume(self) -> Optional[int]: ...
     async def get_muted(self) -> Optional[bool]: ...
@@ -71,6 +75,9 @@ def adapter_class(brand: str) -> Optional[type]:
     if key == "roku":
         from croom.tv.roku import RokuClient
         return RokuClient
+    if key == "sony":
+        from croom.tv.sony import SonyClient
+        return SonyClient
     return None
 
 
