@@ -16,7 +16,7 @@ verified for the account on the Publish page.
   speakerphone. The device joins as the room's own Zoom user and appears in the
   participant list under the room's name. It has no screens of its own inside
   Zoom, collects no data beyond the room's own Zoom Access Key, and is used only
-  by Example Company, a practice-management software company in the United States.
+  by Example Company, [TO CONFIRM: what your company does, in one line].
 - App icon: icon.png (160 by 160), light and dark mode.
 - App gallery: five images, each 1200 by 780, uploaded in this order, with these captions:
   1. gallery.png: Croom rooms join Zoom meetings from the room's TV when someone presses Join on the table screen.
@@ -28,7 +28,7 @@ verified for the account on the Publish page.
 - Cover image: cover.png (1824 by 176; the left side sits under the icon, so it carries no text).
 - Adding Your App: From Marketplace.
 - Company name: Example Company
-- Marketplace Category: Productivity (or Meetings and Rooms, if offered); Industry Category: Healthcare (your organization's customers) or Technology
+- Marketplace Category: Productivity (or Meetings and Rooms, if offered); Industry Category: [TO CONFIRM: your industry]
 - Developer contact: a mailbox someone reads, for example it@example.com
 
 ## App Listing, Links and Support
@@ -80,8 +80,8 @@ verified for the account on the Publish page.
 - Technology Stack:
 
   The room device is a Raspberry Pi 5 running Raspberry Pi OS (64-bit). The
-  Croom agent is a Python 3.12 service (the open-source croom.to
-  project, the Croom project) using aiohttp for its local HTTP server and
+  Croom agent is a Python 3.12 service (the open-source Croom project)
+  using aiohttp for its local HTTP server and
   outbound HTTPS, Playwright with its bundled Chromium to display the meeting
   on the TV, PyYAML for configuration, and google-api-python-client to read the
   room's Google Calendar through a service account. Zoom pieces: the Zoom Web

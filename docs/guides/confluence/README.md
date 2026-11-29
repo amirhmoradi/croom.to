@@ -19,4 +19,4 @@ Page tree (the file name gives the order):
 
 A name in square brackets, such as `[Book a room with Zoom]`, is a link to the page with that title; make it a real link when you publish.
 
-The employee pages and the manual pages are generated from the guides' `index.html`, so change the guide, rebuild its PDF, and then copy the change here.
+The employee pages and the manual pages are copies of the guides' `index.html`, kept in step by hand: change the guide, rebuild its PDF, and then make the same change here.

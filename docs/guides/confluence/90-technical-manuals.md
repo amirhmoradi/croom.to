@@ -6,7 +6,7 @@ For the people who install, change and troubleshoot the conference room equipmen
 
 | Device | What it is | What it runs |
 | --- | --- | --- |
-| **TV Pi** | The Raspberry Pi behind the TV | The `croom` service: calls (Google Meet, Zoom), the room's calendar and bookings, the pages the other devices show, and room Settings. Everything else depends on it. |
+| **TV Pi** | The Raspberry Pi behind the TV (or a PC: verified in containers only, not yet on real PC hardware) | The `croom` service: calls (Google Meet, Zoom), the room's calendar and bookings, the pages the other devices show, and room Settings. Everything else depends on it. |
 | **Touch Pi** | The touch screen on the table | A full-screen browser showing the TV Pi's room page, plus a small agent that checks in with the TV Pi for updates, reboots and Wi-Fi changes. |
 | **Door sign** | The SMT1019 Android panel by the door | The Croom Door Sign app, showing the TV Pi's `/sign` page and driving the LED light bar. |
 
@@ -24,6 +24,7 @@ Each manual is also attached to its page as a PDF.
 
 ## Related setup guides (in the repository, docs/guides)
 
+- Croom quick start: one room (`docs/quick-start.md`), to try one room with no dashboard and no calendar
 - Set up a Croom room
 - Connect Croom rooms to Google Calendar
 - Let Croom rooms join Google Meet

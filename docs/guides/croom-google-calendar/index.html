@@ -36,10 +36,11 @@ p { margin: 0.4em 0; }
 .card h3 { font-size: 11pt; margin: 2px 0 4px; }
 .card p { margin: 0; color: var(--slate-500); font-size: 9.5pt; }
 .block { break-inside: avoid; }
+.block.long { break-inside: auto; }
 .step { display: flex; align-items: center; gap: 12px; margin: 22px 0 8px; }
 .badge { width: 30px; height: 30px; border-radius: 8px; background: var(--blue-600); color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; font-size: 12pt; }
 ul { margin: 6px 0 10px; padding-left: 0; list-style: none; }
-li { position: relative; padding-left: 18px; margin: 5px 0; }
+li { position: relative; padding-left: 18px; margin: 5px 0; break-inside: avoid; }
 li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--blue-600); }
 .ui { font-weight: 600; color: var(--blue-600); }
 .chip { font-weight: 600; color: var(--blue-600); background: var(--tint-100); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
@@ -68,7 +69,7 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
   <p>Give each room device read access to its own Google Workspace room calendar, so bookings show on the room page and the door sign and Join now joins them.</p>
 </section>
 
-<p class="intro">This guide has two halves. The Google half is done once for all rooms by someone with Google Workspace admin access and takes about 30 minutes. The device half takes about five minutes per room. Nothing here makes a room join a meeting by itself: someone in the room still presses Join now.</p>
+<p class="intro">This guide has two halves. The Google half is done once for all rooms by someone with Google Workspace admin access and takes about 30 minutes. The device half takes about five minutes per room, on the room page's Settings or from a terminal. Nothing here makes a room join a meeting by itself: someone in the room still presses Join now.</p>
 
 <div class="glance">
   <div class="card"><p class="kicker">Step 1</p><h3>Create the rooms</h3><p>Room resources in the Admin console.</p></div>
@@ -81,9 +82,10 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <div class="callout warn">
   <p class="kicker">Before you begin</p>
   <p><strong>Access.</strong> A Google Workspace super admin, or someone who can manage Buildings and resources and create a Google Cloud project.</p>
-  <p><strong>Devices.</strong> The room devices installed as in <span class="ui">Set up a Croom room</span>, and their room names.</p>
-  <p><strong>A way to copy one file to each device</strong>, such as <span class="chip">scp</span> from your computer or a USB stick.</p>
-  <p><strong>The key is a password for the room calendars.</strong> Keep it out of email and chat, copy it straight to the devices, and delete the downloaded copy afterwards.</p>
+  <p><strong>Devices.</strong> The room devices installed as in <span class="ui">Set up a Croom room</span>, or by the quick start, and their room names.</p>
+  <p><strong>A way to give one file to each device:</strong> a laptop's browser on the same network, for the room page's Settings; or <span class="chip">scp</span> from your computer, or a USB stick.</p>
+  <p><strong>Microsoft 365.</strong> A room whose bookings are in Microsoft 365 does not use this guide: see "Read a Microsoft 365 room calendar" in the reference (<span class="chip">docs/reference.md</span>). Such a room reads its bookings and does not book from its screens.</p>
+  <p><strong>The key is a password for the room calendars.</strong> Keep it out of email and chat, give it straight to the devices, and delete the downloaded copy afterwards.</p>
 </div>
 
 <section class="block">
@@ -124,23 +126,26 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <p class="see">You should now see the service account listed under each room's sharing settings with Make changes to events.</p>
 </section>
 
-<section class="block">
+<section class="block long">
 <div class="step"><span class="badge">4</span><h2>Put the key and the calendar address on each device</h2></div>
 <ul>
-  <li><strong>Copy the key to the device.</strong> From your computer, type <span class="chip wrap">scp google-service-account.json pi@croom-room-1.local:~/</span> (use the device's name or IP address and your username), or carry it over on a USB stick.</li>
+  <li><strong>On the room page.</strong> This works on any room computer. Open <span class="chip">http://&lt;device&gt;:8080/</span> in a laptop's browser, then <span class="ui">Options</span>, <span class="ui">Settings</span> (it asks for the room's PIN) and <span class="ui">Calendar</span>. The first field, <span class="ui">Calendar</span>, is a choice of <span class="ui">Google Calendar</span>, <span class="ui">Microsoft 365</span> and <span class="ui">No calendar</span>: choose <span class="ui">Google Calendar</span>, and the page shows Google's settings. Type the room's address in <span class="ui">Room calendar address</span>. Beside <span class="ui">Google service-account key</span> choose <span class="ui">Upload</span> and pick <span class="chip">google-service-account.json</span>, or <span class="ui">From USB stick</span>, with the file at the top of a stick in the room computer (a Raspberry Pi only: a PC mounts no stick by itself). Tap <span class="ui">Save</span>, then <span class="ui">Restart now</span>. The row then reads "Key for" and the service account's email, never the key.</li>
+  <li><strong>What is not yet tried.</strong> Settings is tested against stand-ins, and its hands-on checklist is still to be run on a room. If it does not do what this step says, use the terminal.</li>
+  <li><strong>Or from a terminal: copy the key to the device.</strong> From your computer, type <span class="chip wrap">scp google-service-account.json pi@croom-room-1.local:~/</span> (use the device's name or IP address and your username), or carry it over on a USB stick.</li>
   <li><strong>A device you are installing now.</strong> Before running the installer, open <span class="chip">~/room.yaml</span> and put the room's calendar address in <span class="ui">google_calendar_id</span>, keeping the quotes. Then run <span class="chip wrap">sudo bash installer/install.sh --config ~/room.yaml --credentials ~/google-service-account.json</span> and start the service as the setup guide says.</li>
-  <li><strong>A device that is already installed.</strong> Type <span class="chip wrap">sudo install -o pi -g pi -m 600 ~/google-service-account.json /etc/croom/google-service-account.json</span> (your username instead of pi), then <span class="chip">sudo nano /etc/croom/config.yaml</span>, set <span class="ui">google_calendar_id</span> to the room's address, save, and type <span class="chip">sudo systemctl restart croom</span>.</li>
-  <li><strong>Check it.</strong> Type <span class="chip wrap">/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml</span>. It prints who it connected as, the room's calendar, and the next bookings:</li>
+  <li><strong>A device that is already installed.</strong> Type <span class="chip wrap">sudo install -o pi -g pi -m 600 ~/google-service-account.json /etc/croom/google-service-account.json</span> (your username instead of pi), then <span class="chip">sudo nano /etc/croom/config.yaml</span>, set <span class="ui">google_calendar_id</span> to the room's address, save, and type <span class="chip">sudo systemctl restart croom</span>. A room installed by the quick start reads no calendar: under <span class="ui">calendar</span> its config has <span class="chip">providers: []</span> and no key path. Give that room its calendar on the room page, or also set <span class="chip">providers: [google]</span> and <span class="chip wrap">google_credentials_path: /etc/croom/google-service-account.json</span> there.</li>
+  <li><strong>Check it.</strong> On the room page, <span class="ui">Settings</span>, then <span class="ui">Check</span>, then <span class="ui">Calendar</span>. Or type <span class="chip wrap">/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml</span>. It prints who it connected as, the room's calendar, the next bookings, and whether the room can book:</li>
 </ul>
 <pre>Google Calendar: connected as croom-rooms@croom.iam.gserviceaccount.com
 Calendar: Room 1 (c_1885a3b9c2d4e6f7g8h9i0j1k2l3m4n5@resource.calendar.google.com)
 Bookings in the next 7 days:
   Thu Sep 25  9:00 AM to 9:30 AM   Design review                Zoom link
-  Thu Sep 25  1:00 PM to 2:00 PM   Board lunch                  no video link</pre>
+  Thu Sep 25  1:00 PM to 2:00 PM   Board lunch                  no video link
+Bookings: the door sign and the room page can book this calendar.</pre>
 <ul>
-  <li><strong>Delete the copy in your home folder.</strong> Type <span class="chip">rm ~/google-service-account.json</span>. The installed copy under <span class="chip">/etc/croom</span> is the one the room uses.</li>
+  <li><strong>Delete the copy in your home folder,</strong> if you copied the key to the device. Type <span class="chip">rm ~/google-service-account.json</span>. The installed copy under <span class="chip">/etc/croom</span> is the one the room uses.</li>
 </ul>
-<p class="see">You should now see the check end with the room's name and its bookings, or "No bookings in the next 7 days", and the room page's schedule fills within a minute.</p>
+<p class="see">You should now see the check list the room's bookings, or "No bookings in the next 7 days", and end with "Bookings: the door sign and the room page can book this calendar". The room page's schedule fills within a minute.</p>
 </section>
 
 <section class="block">
@@ -162,19 +167,19 @@ Bookings in the next 7 days:
 <p class="kicker">If something is off</p>
 <h2>Troubleshooting</h2>
 <div class="trouble">
-  <div class="card"><h3>The check says "not configured"</h3><p>It names the cause: no key path, a missing key file, or an empty or placeholder address. Check that <span class="chip">/etc/croom/google-service-account.json</span> exists, fix <span class="chip">/etc/croom/config.yaml</span>, then restart the service and run the check again.</p></div>
+  <div class="card"><h3>The check says "not configured"</h3><p>It names the cause: no key path, a missing key file, or an empty or placeholder address. Check that <span class="chip">/etc/croom/google-service-account.json</span> exists, fix <span class="chip">/etc/croom/config.yaml</span>, then restart the service and run the check again. "No Google Calendar configured": the room reads no calendar yet. Choose <span class="ui">Google Calendar</span> under <span class="ui">Settings › Calendar</span> (step 4).</p></div>
   <div class="card"><h3>The check says "not found or not shared"</h3><p>The address is wrong or step 3 was missed for this room. Copy the resource email again and share the room calendar with the exact service account email. If Google refuses "Make changes to events", do the sharing setting at the start of step 3 first.</p></div>
   <div class="card"><h3>The check says "for reading only"</h3><p>The room is shared with See all event details. Change the service account's permission on that room to <span class="ui">Make changes to events</span>. Bookings made at the room's screens in the meantime are sent on the device's next poll, within a minute.</p></div>
   <div class="card"><h3>The check says it could not sign in</h3><p>The file is not a service account JSON key (download a new one from the account's Keys page), the Calendar API is not enabled in that project, or the key was deleted in the Cloud console.</p></div>
   <div class="card"><h3>A booking is missing on the room page</h3><p>The room was not added to the event, the room declined it, or it is more than 7 days away. Cancelled bookings never show. Check the device's clock and time zone if today's bookings look shifted.</p></div>
   <div class="card"><h3>The booking shows but Join now is missing</h3><p>The event has no video link the device can join. Add a Google Meet, use the Zoom add-on, or paste the Zoom invitation link. Its passcode can be in the link, in the invitation text, or typed in the room page's <span class="ui">Passcode</span> field.</p></div>
   <div class="card"><h3>Google says key creation is not allowed</h3><p>The organization policy "Disable service account key creation" is on, which is the default for newer Google Cloud organizations. Turn it off for the Croom project as described in step 2, then create the key again.</p></div>
-  <div class="card"><h3>Bookings show at the wrong time</h3><p>Set the device's time zone in <span class="ui">Preferences › Raspberry Pi Configuration › Localisation</span>, then type <span class="chip">sudo systemctl restart croom</span>.</p></div>
+  <div class="card"><h3>Bookings show at the wrong time</h3><p>Set the device's time zone: on a Raspberry Pi in <span class="ui">Preferences › Raspberry Pi Configuration › Localisation</span>, on a PC with <span class="chip wrap">sudo timedatectl set-timezone America/Chicago</span> (your own zone). Then type <span class="chip">sudo systemctl restart croom</span>.</p></div>
 </div>
 </section>
 <div class="callout">
   <p class="kicker">Good to know</p>
-  <p>The key can only read and book the calendars you shared with it, and it only ever adds, shortens or deletes the bookings made at the rooms' own screens. To take that away, delete the key on the account's Keys page. To replace it, create a new key and repeat step 4 on each device.</p>
+  <p>The key can only read and book the calendars you shared with it, and the rooms add, shorten and delete only the bookings made at their own screens. <span class="ui">End now</span> on a meeting booked in Google Calendar declines it for the room, or ends it early when it is only in the room's calendar. To take that away, delete the key on the account's Keys page. To replace it, create a new key and repeat step 4 on each device.</p>
 </div>
 
 </body>
