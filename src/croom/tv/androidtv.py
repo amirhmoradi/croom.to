@@ -187,7 +187,7 @@ class AndroidTvClient:
         if remote is not None:
             with contextlib.suppress(Exception):
                 remote.disconnect()
-        await asyncio.to_thread(self._remove_files)
+        self._remove_files()                    # two small files, removed here and now: a hang-up that is itself cut short leaves no key behind
 
     def is_connected(self) -> bool:
         return bool(self._alive and self._remote is not None)
