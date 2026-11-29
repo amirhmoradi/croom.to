@@ -67,7 +67,7 @@ curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer
 sudo reboot
 ```
 
-After the reboot the TV shows the address of the room page in large type. Open it on your phone or laptop and follow **Get started** there. The first call needs one of two things: the room signed in to a Google account, to join Google Meet, or Zoom Meeting SDK keys, to join Zoom. A calendar, TV control, a table screen, a door sign and the dashboard can each be added later.
+After the reboot the TV shows the address of the room page in large type, and as a QR code. Open it on your phone or laptop and follow **Get started** there. The first call needs one of two things: the room signed in to a Google account, to join Google Meet, or Zoom Meeting SDK keys, to join Zoom. A calendar, TV control, a table screen, a door sign and the dashboard can each be added later.
 
 **[The quick start](docs/quick-start.md)** has every step on one page: what you need, what you see, the first call, and what to add next. The quick start itself has not been tried on real hardware by the project yet: it is run in a Debian 13 container at every change.
 
