@@ -37,6 +37,8 @@ SCAN_CACHE_S = 20                 # a scan is reused this long (Join looks a net
 MAX_NETWORKS = 30
 UNDER_WAY = ("trying", "proven", "undoing")
 C_LOCALE = ["env", "LC_ALL=C", "LANG=C"]   # every command runs in the C locale: the words matched here are the ones nmcli prints
+NO_COMMAND = 127     # the exit code of a command that is not there (env's, when it cannot find nmcli, and the helper's own)
+NOT_RUNNING = 8      # nmcli's exit code when NetworkManager is not running
 SSID_WORDS = "A network's name is 1 to 32 characters"
 PASSWORD_WORDS = "A Wi-Fi password is 8 to 63 letters, digits and symbols, or a key of 64 characters 0 to 9 and A to F"
 WIFI_TYPES = ("wifi", "802-11-wireless")
@@ -266,6 +268,11 @@ class Wifi:
 
     def _nmcli(self, *args: str) -> str:
         code, output = self.run(["nmcli", *args])
+        if code == NO_COMMAND:
+            # A PC installed without NetworkManager (Debian and Ubuntu Server set their network up another way): said in words
+            raise WifiError(f"This {self.name} has no NetworkManager: its network is set up another way, and cannot be shown or changed here")
+        if code == NOT_RUNNING:
+            raise WifiError(f"NetworkManager is not running on this {self.name}: its network cannot be shown or changed here")
         if code != 0:
             raise WifiError(f"nmcli could not answer: {why_words(output)}")
         return output

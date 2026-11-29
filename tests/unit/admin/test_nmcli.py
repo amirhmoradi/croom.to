@@ -506,3 +506,26 @@ def test_forget_deletes_a_saved_network_but_not_the_one_the_device_depends_on(nm
         wifi.forget("Office")
     nm.ethernet = True
     assert wifi.forget("Office") == "Forgot Office" and nm.profiles == {}
+
+
+def test_a_device_without_networkmanager_says_so_in_words(clock):
+    """A PC installed without NetworkManager (Debian's and Ubuntu Server's own network setup): `env` cannot find nmcli and exits 127,
+    and the Network page gets words, not the shell's. One whose NetworkManager is stopped (nmcli's exit code 8) likewise."""
+    asked = []
+
+    def no_nmcli(args):
+        asked.append(args)
+        return 127, "env: 'nmcli': No such file or directory"
+
+    wifi = Wifi(run=no_nmcli, store=Store(), connections=Path("/nonexistent"), name="TV Pi", clock=clock, monotonic=clock, sleep=clock.sleep)
+    for look in (wifi.status, wifi.scan):
+        with pytest.raises(WifiError) as refused:
+            look()
+        assert str(refused.value) == "This TV Pi has no NetworkManager: its network is set up another way, and cannot be shown or changed here"
+    assert all(args[:3] == nmcli.C_LOCALE and args[3] == "nmcli" for args in asked)
+
+    stopped = Wifi(run=lambda args: (8, "Error: NetworkManager is not running."), store=Store(), connections=Path("/nonexistent"),
+                   name="touch Pi", clock=clock, monotonic=clock, sleep=clock.sleep)
+    with pytest.raises(WifiError) as refused:
+        stopped.status()
+    assert str(refused.value) == "NetworkManager is not running on this touch Pi: its network cannot be shown or changed here"
