@@ -797,14 +797,20 @@ async def no_room_devices():
     return {"audio.output_device": [], "audio.input_device": [], "video.device": []}
 
 
+def no_address(port, host):
+    """Where the room page is, for a test that does not say: nowhere. The real look asks the machine's interfaces and Avahi."""
+    return {"url": None, "name_url": None}
+
+
 def make_service(meeting=None, calendar=None, devices=None, tv=None, discover=None, mouse=None, scores=None, laptop=None, pin_store=None,
-                 admin=None, find_devices=no_room_devices, keyboard=None, checks=None, github=None, registry=None, apks=None, **config):
+                 admin=None, find_devices=no_room_devices, keyboard=None, checks=None, github=None, registry=None, apks=None,
+                 addresses=no_address, **config):
     settings = {"host": "127.0.0.1", "port": 0, "room_name": "Lab", "room_location": "2nd floor"}
     settings.update(config)
     return ControlService(config=settings, meeting=meeting, calendar=calendar, devices=devices, tv=tv, discover=discover, mouse=mouse,
                           scores=scores, laptop=laptop, pin_store=pin_store, admin=admin, find_devices=find_devices,
                           keyboard=keyboard if keyboard is not None else StubKeyboard(), checks=checks, github=github,
-                          registry=registry, apks=apks)
+                          registry=registry, apks=apks, addresses=addresses)
 
 
 @pytest.fixture(autouse=True)

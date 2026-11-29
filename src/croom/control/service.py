@@ -26,6 +26,7 @@ from aiohttp import WSCloseCode, WSMsgType, web
 
 from croom.admin.client import NOT_AVAILABLE, AdminClient, AdminError, AdminUnavailable
 from croom.calendar.bookings import BookingError
+from croom.control.addresses import room_addresses
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, Config
@@ -88,6 +89,11 @@ UNLOCK_TO_TYPE = "Enter the Settings PIN again to type on the TV"
 DEFAULT_GOOGLE_PROFILE = "/var/lib/croom/meet-profile"   # the room's Google profile folder, as the installer makes it
 # What a control from the table is told when there is no meeting to carry it out in; the provider says the same in its own RuntimeError.
 NOT_IN_A_MEETING = "Not in a meeting"
+# A room's first run (docs/quick-start.md): what a join that failed is told first when the room lacks what its platform needs, so that
+# the card says what to do and not only what the platform's page showed.
+SIGN_IN_TO_GOOGLE_HINT = "The room is not signed in to Google, which Google Meet needs: open Options, Settings, Meetings, then Sign in to Google."
+ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options, Settings, Meetings, then add the Zoom SDK keys."
+ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # Hosts (and their subdomains) a join link may point the room's browser at.
 PLATFORM_HOSTS = {
     "zoom": ("zoom.us", "zoomgov.com"),
@@ -294,6 +300,14 @@ class ControlService(Service):
         apks: the door sign app's releases on GitHub and the APKs the TV Pi keeps for the panels (croom.settings.apk.ApkStore); None
             makes one on `github` in the config's apk_dir (door-sign/ beside settings_file when the config names none), or has none
             when there is no GitHub client or no folder ("Can't check for updates right now").
+        addresses: where a person finds the room page, for the TV's first-run screen: called with the port and the address the page
+            listens on, it answers {"url", "name_url"} (croom.control.addresses.room_addresses, which asks the system, unless a test
+            stands in for it).
+
+    The config's first_run_file is the mark of a room that has not been used yet (docs/quick-start.md): the installer leaves it in
+    the data directory when it writes the room's config itself, and while it is there the TV says where the room page is and the
+    room page shows Get started. It is removed, for good, when the room joins its first call or someone hides the list. A room
+    whose config names no such file, or has none there, is not on its first run: nothing changes for a room that was set up before.
     """
 
     CANCEL_WAIT_S = 5.0   # a task that is cancelled (a join given up, the work that stop() ends) is waited for this long, no longer
@@ -323,6 +337,7 @@ class ControlService(Service):
         github=None,
         registry=None,
         apks=None,
+        addresses=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -401,6 +416,13 @@ class ControlService(Service):
         self._editor.on_change(("control.door_sign_camera_sound",), self._apply_sign_camera_sound)
         self._editor.on_change(("control.door_sign_camera_people",), self._apply_sign_camera_people)
 
+        # The room's first run (docs/quick-start.md): on while the installer's mark is in the data directory
+        first_run_file = self.config.get("first_run_file")
+        self._first_run_file: Optional[Path] = Path(first_run_file) if first_run_file else None
+        self._first_run = self._first_run_file is not None and self._first_run_file.is_file()
+        self._find_addresses = addresses or room_addresses
+        self._addresses_seen: Optional[Tuple[float, Dict[str, Any]]] = None   # (when, what): the device's address, as last found
+
         self._runner: Optional[web.AppRunner] = None
         self._task: Optional[asyncio.Task] = None            # the running join or leave
         self._join_task: Optional[asyncio.Task] = None       # the last join: a Leave gives it up while it still runs
@@ -446,6 +468,7 @@ class ControlService(Service):
                 "devices_file": str(data_dir / "devices.json"),
                 "apk_dir": str(data_dir / "door-sign"),
                 "capture_dir": str(data_dir),
+                "first_run_file": str(data_dir / "first-run"),
                 "config_file": CONFIG_PATHS[0],
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
                 "laptop_unavailable": header_problem(),
@@ -501,6 +524,8 @@ class ControlService(Service):
         app.router.add_get("/sign", self._handle_sign)
         app.router.add_get("/tv", self._handle_tv)
         app.router.add_get("/api/status", self._handle_status)
+        app.router.add_get("/api/setup", self._handle_setup)
+        app.router.add_post("/api/setup/dismiss", self._handle_setup_dismiss)
         app.router.add_get("/api/calendar/events", self._handle_events)
         app.router.add_get("/api/calendar/week", self._handle_week)
         app.router.add_get("/api/bookings/slots", self._handle_booking_slots)
@@ -668,6 +693,7 @@ class ControlService(Service):
         if state == MeetingState.CONNECTED:
             if self._joined_at is None:
                 self._joined_at = datetime.now(timezone.utc).astimezone()
+            self._end_first_run("the room joined its first call")
         elif state in (MeetingState.IDLE, MeetingState.ERROR):
             self._joined_at = None
 
@@ -809,6 +835,9 @@ class ControlService(Service):
             "laptop": self._laptop_status(),
             "occupancy": self._occupancy_status(),
             "page": self._page_files,
+            # A room that has not been used yet (docs/quick-start.md): the TV says where the room page is, and the room page shows
+            # Get started, whose details are /api/setup's
+            "setup": {"first_run": self._first_run},
         }
         scores = self._scores_status()
         if scores:
@@ -828,6 +857,97 @@ class ControlService(Service):
                 self._scores_failure = message
                 logger.warning(message, exc_info=True)
             return []
+
+    # ------------------------------------------------------------------
+    # The room's first run: where the room page is, and Get started (docs/quick-start.md)
+    # ------------------------------------------------------------------
+
+    def _end_first_run(self, why: str) -> None:
+        """The room has been used: the first-run screen and Get started go, for good (the installer's mark is removed). It must not
+        raise: a meeting's state change calls it."""
+        if not self._first_run:
+            return
+        self._first_run = False
+        try:
+            if self._first_run_file is not None:
+                self._first_run_file.unlink(missing_ok=True)
+        except OSError as e:
+            logger.warning(f"Could not remove {self._first_run_file} ({e}): the first-run screen comes back when the room restarts")
+        logger.info(f"The room's first run is over: {why}")
+
+    async def _room_addresses(self) -> Dict[str, Any]:
+        """Where a person finds the room page ({"url", "name_url"}), looked up off the loop and kept for ADDRESSES_KEPT_S: the
+        device's address can change (a cable plugged in after the room started), and the TV asks every ten seconds."""
+        now = asyncio.get_running_loop().time()
+        if self._addresses_seen is not None and now - self._addresses_seen[0] < ADDRESSES_KEPT_S:
+            return self._addresses_seen[1]
+        try:
+            found = await asyncio.to_thread(self._find_addresses, self.bound_port or self._port, self._host)
+        except Exception as e:  # noqa: BLE001 - the screen is drawn with no address, and says how to find one
+            logger.warning(f"Could not work out this device's address: {type(e).__name__}: {e}")
+            found = {}
+        answer = {"url": found.get("url") or None, "name_url": found.get("name_url") or None}
+        self._addresses_seen = (now, answer)
+        return answer
+
+    async def _google_signed_in(self) -> Optional[bool]:
+        """Whether the room is signed in to Google; None when it cannot be told (no meeting service, or the profile cannot be read)."""
+        state_of = getattr(self._meeting, "sign_in_state", None)
+        if not callable(state_of):
+            return None
+        try:
+            return bool((await asyncio.to_thread(state_of)).get("signed_in"))
+        except Exception as e:  # noqa: BLE001 - Get started says nothing of it then
+            logger.debug(f"Could not read the room's Google sign-in: {type(e).__name__}: {e}")
+            return None
+
+    def _zoom_keys_saved(self) -> Optional[bool]:
+        """Whether the config names a Zoom keys file the room can use; None when the config cannot be read."""
+        try:
+            keys = self._credentials.status().get("zoom")
+        except SettingError:
+            return None
+        return bool(keys) and "problem" not in keys
+
+    async def _setup(self) -> Dict[str, Any]:
+        """What /api/setup answers: whether the room is on its first run, where the room page is, and where each thing a single
+        room may want stands, read from the room now. An item is true (done), false (not yet) or missing from the answer (not this
+        room's: a platform it does not join). Nothing here is a secret: not the Google address, not a key, not the PIN."""
+        platforms = list(self._meeting.get_available_platforms()) if self._meeting is not None else []
+        tv = self._tv_status()
+        items: Dict[str, Optional[bool]] = {"pin": self._pins.is_set()}
+        if "google_meet" in platforms:
+            items["google"] = await self._google_signed_in()
+        if "zoom" in platforms:
+            items["zoom"] = self._zoom_keys_saved()
+        items["calendar"] = bool(self._calendar is not None and self._calendar.connected)
+        items["tv"] = bool(tv.get("configured") and tv.get("paired"))
+        return {"first_run": self._first_run, "addresses": await self._room_addresses(),
+                "items": {key: done for key, done in items.items() if done is not None}}
+
+    async def _handle_setup(self, request: web.Request) -> web.Response:
+        return web.json_response(await self._setup())
+
+    async def _handle_setup_dismiss(self, request: web.Request) -> web.Response:
+        """Hide Get started, and the TV's first-run screen with it, for good. Open to all, as the room's everyday controls are."""
+        refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        self._end_first_run("Get started was hidden on the room page")
+        return web.json_response({"first_run": self._first_run})
+
+    async def _join_hint(self, url: str) -> str:
+        """What a join that failed is told first, on a room's first run, when the room lacks what the link's platform needs: the
+        Google sign-in for Meet, the SDK keys for Zoom. Empty when the room has it, when it cannot be told, and on every room that
+        is past its first run: such a room's refusals are the platform's own words, as they always were."""
+        if not self._first_run:
+            return ""
+        platform = self._platform_for(url)
+        if platform == "google_meet" and await self._google_signed_in() is False:
+            return SIGN_IN_TO_GOOGLE_HINT
+        if platform == "zoom" and self._zoom_keys_saved() is False:
+            return ADD_ZOOM_KEYS_HINT
+        return ""
 
     # ------------------------------------------------------------------
     # The screensaver style
@@ -2962,7 +3082,9 @@ class ControlService(Service):
             raise
         except Exception as e:
             logger.error(f"Join failed for {logged(url)}: {logged(e)}")
-            self._last_error = str(e)
+            # A room that lacks what the platform needs is told so first: what the platform's page showed says little of it
+            hint = await self._join_hint(url)
+            self._last_error = f"{hint} {e}" if hint else str(e)
 
     async def _handle_leave(self, request: web.Request) -> web.Response:
         rejection = self._require_json(request)
