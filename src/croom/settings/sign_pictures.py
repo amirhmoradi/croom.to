@@ -42,6 +42,7 @@ SMALL_SIDE = 480                       # the small one's, for the screens that l
 QUALITY, SMALL_QUALITY = 85, 80
 CONVERT_SECONDS = 60.0
 REFUSED = 3                            # the converter's exit status for a picture it refuses in words
+DECODER_LIMIT = "OPENCV_IO_MAX_IMAGE_PIXELS"   # OpenCV's own limit on what it decodes, read from the environment when it is imported
 
 KEY = re.compile(r"own-[0-9a-f]{16}")
 FILE_NAME = re.compile(r"(own-[0-9a-f]{16})(-small)?\.jpg")
@@ -105,7 +106,12 @@ def kind_of(data: bytes) -> str:
 def _jpeg_size(data: bytes) -> Tuple[int, int]:
     """The frame's size, found by stepping from segment to segment. The steps are counted: a real file has a few dozen segments
     before its frame, and a file made of nothing but fill bytes or empty segments would otherwise be read a byte at a time, 20 MB
-    of it, on the room's own loop."""
+    of it, on the room's own loop.
+
+    It must find the frame the decoder will find, or a file could state a small picture here and hold a huge one for the decoder.
+    So it steps only where libjpeg steps: FF 00 is not a segment to libjpeg (it reads past it a byte at a time) and markers 02 to BF
+    are none it knows, and a file with either before its frame is refused rather than stepped through. Bytes between segments that
+    are not a marker are refused too."""
     position = 2
     for _ in range(_JPEG_STEPS):
         if position + 4 > len(data) or data[position] != 0xFF:
@@ -117,7 +123,7 @@ def _jpeg_size(data: bytes) -> Tuple[int, int]:
         if marker == 0x01 or 0xD0 <= marker <= 0xD8:           # markers that stand alone
             position += 2
             continue
-        if marker in (0xD9, 0xDA):                             # the end, or the picture's data, before any frame
+        if marker < 0xC0 or marker in (0xD9, 0xDA):            # no segment to the decoder; or the end, or the picture's data, before any frame
             break
         (length,) = struct.unpack(">H", data[position + 2:position + 4])
         if length < 2:
@@ -199,18 +205,23 @@ def convert(data: bytes) -> Converted:
     except ImportError as e:
         raise PictureError(NO_CONVERTER, 503) from e
     cv2.setNumThreads(1)
-    flag = cv2.IMREAD_COLOR
+    flag, reduced_by = cv2.IMREAD_COLOR, 1
     if kind == "jpeg":
         # A large JPEG is decoded at a half, a quarter or an eighth (the decoder's own scaling), never to less than what is kept
         for divisor, reduced in ((8, cv2.IMREAD_REDUCED_COLOR_8), (4, cv2.IMREAD_REDUCED_COLOR_4), (2, cv2.IMREAD_REDUCED_COLOR_2)):
             if max(width, height) // divisor >= LONG_SIDE:
-                flag = reduced
+                flag, reduced_by = reduced, divisor
                 break
     try:
         image = cv2.imdecode(numpy.frombuffer(data, numpy.uint8), flag)
     except Exception as e:  # noqa: BLE001 - whatever the decoder raises on a damaged file, the answer is the same
         raise PictureError(UNREADABLE) from e
     if image is None or image.ndim != 3 or image.shape[2] != 3 or image.dtype != numpy.uint8 or 0 in image.shape[:2]:
+        raise PictureError(UNREADABLE)
+    # What was decoded is the picture the header stated (turned, or reduced, as asked): a file whose decoder finds another picture
+    # than its header's is not kept, whatever it is
+    stated = sorted((-(-width // reduced_by), -(-height // reduced_by)))
+    if any(abs(got - said) > 1 for got, said in zip(sorted(image.shape[:2]), stated)):
         raise PictureError(UNREADABLE)
 
     def fit(picture, side):
@@ -237,6 +248,7 @@ def main() -> int:
     {"error": words} and exit status REFUSED. Whatever the libraries print goes to standard error, which nobody reads as an answer."""
     with contextlib.suppress(OSError, AttributeError):
         os.nice(10)
+    os.environ.setdefault(DECODER_LIMIT, str(MAX_PIXELS))      # read by OpenCV when it is imported, which convert() does
     data = sys.stdin.buffer.read(MAX_PICTURE_BYTES + 1)
     out = sys.stdout.buffer
     try:
@@ -262,12 +274,19 @@ def _read_answer(out: bytes) -> Converted:
     return Converted(rest[:picture], rest[picture:], width, height)
 
 
+def converter_env() -> Dict[str, str]:
+    """The converter's environment: the room's own, one thread for the libraries, and OpenCV's own limit on the picture it will
+    decode set to the room's (its default is a thousand megapixels). The header check refuses a large picture first; this holds the
+    decoder to the same number should a file ever state one size to the check and hold another."""
+    return dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", **{DECODER_LIMIT: str(MAX_PIXELS)})
+
+
 async def convert_apart(data: bytes, timeout: float = CONVERT_SECONDS, command: Optional[List[str]] = None) -> Converted:
     """`convert` in a process of its own (this file, run by the interpreter the room runs on, which has the room's libraries): what it
     made, or PictureError. A converter that does not answer in `timeout` seconds is killed; one that dies is a picture that could not
     be read, and the log says how it ended."""
     command = command or [sys.executable, "-I", str(Path(__file__).resolve())]
-    env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    env = converter_env()
     try:
         process = await asyncio.create_subprocess_exec(*command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
                                                        stderr=asyncio.subprocess.PIPE, env=env)
@@ -322,7 +341,8 @@ class SignPictures:
 
     def _read(self) -> None:
         """What the folder holds: each <key>.jpg that is a file of its own (not a link) with its small one beside it, oldest first.
-        What a start cut short left half written is removed; anything else in the folder is left alone and not listed."""
+        What a start cut short left half written is removed, and so is a small one whose picture is gone; anything else in the
+        folder is left alone and not listed."""
         found = []
         try:
             entries = list(os.scandir(self.directory))
@@ -335,6 +355,10 @@ class SignPictures:
                     os.unlink(entry.path)
                 continue
             match = FILE_NAME.fullmatch(entry.name)
+            if match and match.group(2) and entry.name in names and f"{match.group(1)}.jpg" not in names:
+                with contextlib.suppress(OSError):             # a small one whose picture is gone: a removal that failed half way
+                    os.unlink(entry.path)
+                continue
             if not match or match.group(2) or entry.name not in names or f"{match.group(1)}-small.jpg" not in names:
                 continue
             try:
@@ -357,13 +381,21 @@ class SignPictures:
     def has(self, key: Any) -> bool:
         return isinstance(key, str) and key in self._pictures
 
+    def _own(self, key: Any) -> Optional[str]:
+        """The key of a picture the room has, as the room itself holds it, for what was asked for as `key`; None when it has none
+        such. A path is only ever built from what this gives, never from what a request carried."""
+        picture = self._pictures.get(key) if isinstance(key, str) else None
+        return picture["key"] if picture else None
+
     def path(self, name: str) -> Optional[Path]:
         """The file served as `name` (<key>.jpg or <key>-small.jpg of a picture the room has), or None. A name is matched whole
-        against those two shapes before it comes near a path, so nothing that was sent is ever joined to the folder as it came."""
+        against those two shapes, and the path is then made from the room's own record of the key, so nothing that was sent is ever
+        joined to the folder."""
         match = FILE_NAME.fullmatch(name) if isinstance(name, str) else None
-        if not match or match.group(1) not in self._pictures:
+        own = self._own(match.group(1)) if match else None
+        if own is None:
             return None
-        return self.directory / name
+        return self.directory / (f"{own}-small.jpg" if match.group(2) else f"{own}.jpg")
 
     async def add(self, data: bytes) -> Tuple[Dict[str, Any], bool]:
         """Keep an upload: (the picture, True), or (the picture, False) when the room has that very file already. PictureError in
@@ -397,7 +429,7 @@ class SignPictures:
                         f.write(content)
                         f.flush()
                         os.fsync(f.fileno())
-                    os.chmod(temp, 0o644)
+                    os.chmod(temp, 0o600)              # the room software serves them; nothing else on the machine needs to read them
                     os.replace(temp, self.directory / name)
                 except BaseException:
                     with contextlib.suppress(OSError):
@@ -410,20 +442,22 @@ class SignPictures:
                     path.unlink()
             raise
 
-    def remove(self, key: str) -> None:
-        """Take a picture out of the room: its file, then its small one. KeyError for a key the room does not have; PictureError
-        when the folder refuses."""
-        if not self.has(key):
+    def remove(self, key: str) -> str:
+        """Take a picture out of the room: its file, then its small one. Gives the key removed, as the room held it. KeyError for
+        a key the room does not have; PictureError when the folder refuses."""
+        own = self._own(key)
+        if own is None:
             raise KeyError(key)
         try:
-            for name in (f"{key}.jpg", f"{key}-small.jpg"):
+            for name in (f"{own}.jpg", f"{own}-small.jpg"):
                 (self.directory / name).unlink(missing_ok=True)
         except OSError as e:
-            logger.warning(f"Could not remove the door sign picture {key} from {self.directory}: {e}")
+            logger.warning(f"Could not remove the door sign picture {own} from {self.directory}: {e}")
             raise PictureError(f"The picture could not be removed: {e.strerror or type(e).__name__}", 500) from e
         finally:
-            if not (self.directory / f"{key}.jpg").exists():
-                self._pictures.pop(key, None)
+            if not (self.directory / f"{own}.jpg").exists():
+                self._pictures.pop(own, None)
+        return own
 
 
 if __name__ == "__main__":

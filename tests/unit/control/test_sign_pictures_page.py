@@ -275,6 +275,37 @@ def test_the_table_screen_shows_the_pictures_and_says_where_to_add_them_from(bro
         page.close()
 
 
+def test_a_refusal_stays_on_the_screen_while_the_page_looks_at_the_room_again(browser):  # noqa: F811
+    """A picture tapped here after it was removed at another screen, and a removal the room refuses: the room's words are what
+    the page goes on showing, with the pictures as the room now has them."""
+    with PageServer() as server:
+        keys = a_room_with(server, 2)
+        page = unlocked_page(browser, server)
+        open_pictures(page)
+        page.wait_for_selector(f"{PAGE} .picture-tile >> nth=1", timeout=5000)
+        said = []
+        page.expose_function("heard", lambda words: said.append(words))
+        page.evaluate("""(p) => new MutationObserver(() => window.heard(document.querySelector(p + ' .pictures-message').textContent))
+            .observe(document.querySelector(p + ' .pictures-message'), { childList: true, characterData: true, subtree: true })""", PAGE)
+        remove_picture(server, keys[0])                                                # at another screen
+        page.click(f"{PAGE} .picture-tile[data-key='{keys[0]}'] .picture-use")
+        page.wait_for_function("(p) => document.querySelectorAll(p + ' .picture-tile').length === 1", arg=PAGE, timeout=5000)
+        assert message(page) == "The room no longer has that picture: choose another"
+        page.wait_for_timeout(300)
+        assert said[-1] == "The room no longer has that picture: choose another" and "Looking at the room's pictures\u2026" not in said
+        assert background(server) == "skyline"
+
+        page.route("**/api/settings/sign-pictures/*/remove", lambda route: route.fulfill(
+            status=500, content_type="application/json", body=json.dumps({"error": "The picture could not be removed: Input/output error"})))
+        page.click(f"{PAGE} .picture-tile[data-key='{keys[1]}'] .picture-remove")
+        page.click(f"{PAGE} .picture-tile[data-key='{keys[1]}'] .picture-remove")
+        wait_message(page, "The picture could not be removed: Input/output error")
+        page.wait_for_timeout(300)
+        assert message(page) == "The picture could not be removed: Input/output error"
+        assert page.locator(f"{PAGE} .picture-tile").count() == 1 and not page.locator(f"{PAGE} .picture-remove").is_disabled()
+        page.close()
+
+
 def test_at_a_phones_width_the_pictures_are_two_to_a_row_under_add_pictures(browser):  # noqa: F811
     """Pictures are added from a laptop or a phone. At a phone's width (390 by 844, in a desktop Chromium: no phone was used) Add
     pictures is on the screen, the tiles are two to a row and a finger's size, and nothing runs off the side."""

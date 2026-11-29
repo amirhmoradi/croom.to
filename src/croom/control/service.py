@@ -1157,11 +1157,16 @@ class ControlService(Service):
         if self._pictures is None or not self._pictures.has(key):
             return self._error_response(NO_SUCH_PICTURE, 404)
         try:
-            self._pictures.remove(key)
+            removed = self._pictures.remove(key)
+        except KeyError:
+            return self._error_response(NO_SUCH_PICTURE, 404)
         except PictureError as e:
+            # The folder refused half way: the picture may be gone all the same, and the setting must not go on naming it
+            if self._picture_gone(self._settings["sign_background"]):
+                self._keep_settings({"sign_background": ROOM_SETTINGS["sign_background"][0]})
             return self._error_response(str(e), e.status)
-        logger.info(f"Settings removed the door sign picture {key}")
-        if self._settings["sign_background"] == key:
+        logger.info(f"Settings removed the door sign picture {removed}")
+        if self._settings["sign_background"] == removed:
             self._keep_settings({"sign_background": ROOM_SETTINGS["sign_background"][0]})
         return web.json_response(dict(self._sign_pictures_payload(), settings=self._settings_payload()))
 

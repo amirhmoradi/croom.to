@@ -134,13 +134,15 @@
       P.refreshStatus();
     }
 
-    async function load() {
-      say("Looking at the room's pictures…", true);
+    // The room's pictures, asked for when the page opens. After a refusal (`quiet`) they are asked for again, since the room may
+    // not be as the page shows it, and the refusal's words stay on the screen: they are what the person needs to read.
+    async function load(quiet) {
+      if (!quiet) say("Looking at the room's pictures…", true);
       try {
         const answer = await S.api(ROUTE);
         if (gone) return;
         took(answer);
-        say(state.pictures.length ? TAP : "", true);
+        if (!quiet) say(state.pictures.length ? TAP : "", true);
       } catch (e) {
         if (gone || e.locked) return;
         say(e.message);
@@ -207,7 +209,7 @@
       } catch (e) {
         if (gone) return;
         say(e.message);
-        load();   // the picture may have been removed at another screen
+        load(true);   // the picture may have been removed at another screen
       }
       render();
     }
@@ -240,7 +242,7 @@
         if (gone || e.locked) return;
         busy = false;
         say(e.message);
-        load();
+        load(true);
       }
     }
 

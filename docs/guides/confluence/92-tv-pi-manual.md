@@ -945,7 +945,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | …/laptop.json | 600 | Laptop mode state |
 | …/dashboard-state.json | 600 | The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI & dashboard and restart; no need to delete it |
 | …/door-sign/, meet-capture-*.zip |  | Door sign APKs (two newest); Meet captures (three newest) |
-| …/sign-pictures/ | room user, files 644 | The room's own photographs for the door sign, twelve at most: `own-<16 hex>.jpg` and its `-small.jpg`, each made by the room from an upload. One deleted by hand is gone from the room at its next start |
+| …/sign-pictures/ | room user, files 600 | The room's own photographs for the door sign, twelve at most: `own-<16 hex>.jpg` and its `-small.jpg`, each made by the room from an upload. One deleted by hand is gone from the room at its next start |
 | /var/lib/croom-admin/admin-state.json | root, 600 | Helper's record: restarts, updates, previous release, Wi-Fi changes |
 | /run/croom-admin.sock | root:group, 660 | Helper socket |
 | /etc/systemd/system/croom*.service | root | Units |
