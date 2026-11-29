@@ -1,6 +1,8 @@
 # A Microsoft 365 room mailbox as the room's calendar
 
 **Date:** 2026-11-29. **Status:** approved by the owner as a second calendar provider, read-only in its first version.
+**Since:** booking from the room's screens is built, in `2026-11-29-microsoft-365-booking-design.md`: what this spec says the
+room does not do (section 2's non-goal, section 5, the words of the check and the screens in section 3) is the first version's.
 **Builds on:** `2026-09-25-google-calendar-credentials-design.md` (the calendar service, the check command),
 `2026-10-25-room-booking-design.md` (what the room does not do here) and `2026-10-29-room-settings-design.md` (the key files).
 **After:** John MacFadyen's fork ([johnmacfadyen](https://github.com/johnmacfadyen), branch `codex/microsoft-room-calendar`,
