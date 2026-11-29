@@ -45,12 +45,12 @@ Croom is young, and it says so. This is where each part stands.
 | **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph, and joins the ones with a Zoom or Google Meet link. Read only: booking from the room's screens needs Google Calendar. Tested against a stand-in for Microsoft Graph, not yet against a real tenant ([setup](docs/reference.md#read-a-microsoft-365-room-calendar)). |
 | **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested. Use a laptop for these calls: [Laptop mode](docs/reference.md#configure-a-room) lends the room's camera and the TV to a laptop at the table. |
 | **TV control** | LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets, found and paired from the table: power, input, volume, a full remote, and a touchpad on the room's screen. Built and tested against stand-in TVs; a room confirms it on first use. What each brand does is in the [reference](docs/reference.md#tv-brands). |
-| **Camera and sound** | Pan, tilt, zoom, presets, a live picture on the table, and **Frame people**, for cameras with V4L2 controls such as the Logitech MeetUp. Speaker volume and microphone level through PipeWire. |
+| **Camera and sound** | Pan, tilt, zoom, presets, a live picture on the table, and **Frame people**, for cameras with V4L2 controls such as the Logitech MeetUp. Speaker volume and microphone level through PipeWire. Optional, and off until chosen: [Auto framing](docs/reference.md#auto-framing-and-counting-the-people-in-the-room) during calls, and a count of the people in the room. |
 | **Door sign** | Any browser. On an SMT1019 wall panel, the [Android app](android/door-sign) also lights the panel's bar in the status colour, updates itself, and can serve its camera to UniFi Protect. |
 | **A PC as the room computer** | Debian 13 or Ubuntu 24.04 LTS on x86-64. The install is verified in containers only; not yet tried on real PC hardware. No laptop switch. |
 | **Settings, updates, Wi-Fi** | On the table screen behind a PIN: the room's config, its keys, software updates with automatic rollback, and Wi-Fi changes that undo themselves if the device cannot be reached afterwards. |
-| **Dashboard** | Fleet overview, enrollment, nightly backups. Runs under Docker on a Pi. |
-| **AI modules, the Qt touch UI, SSO, provisioning portal** | Code from the first prototype that the room software does not use yet. Not supported. |
+| **Dashboard** | Fleet overview, each room's table screens and door signs, enrollment with a key of its own for every room, nightly backups. Runs under Docker on a Pi. Verified on one machine with the real backend and the real room client, not yet between a dashboard Pi and a room's Pis. A [Helm chart](deploy/kubernetes/croom-dashboard) and a guide to [single sign-on in front of it](deploy/dashboard/single-sign-on.md) exist; neither has run on a real installation. |
+| **The first prototype's AI modules, Qt touch UI, SAML and OIDC sign-in, provisioning portal** | Code from the first prototype that the room software does not use. Not supported. |
 
 The full list of what is verified on real hardware and what is verified only against stand-ins is in the reference, under [Implementation notes](docs/reference.md#implementation-notes).
 
@@ -120,6 +120,21 @@ Croom runs on what you already have, but this is the room it has been built and 
 
 ## Documentation
 
+Which document to open:
+
+| You want to | Open |
+|---|---|
+| **Try Croom** in one room | The [quick start](docs/quick-start.md): one command, one reboot, the first call. |
+| **Set up rooms** for an organisation | The five guides under [Several rooms](#several-rooms), in their order, and the room configs in [deploy/rooms](deploy/rooms). A PC as the room computer and a Microsoft 365 calendar are in the reference: [A PC as the room computer](docs/reference.md#a-pc-as-the-room-computer), [Read a Microsoft 365 room calendar](docs/reference.md#read-a-microsoft-365-room-calendar). |
+| **Run a fleet** | [Set up the Croom dashboard](docs/guides/croom-dashboard.pdf), then the operator's notes in [deploy/dashboard](deploy/dashboard/README.md): backups, updates, rooms and their keys. |
+| **Look after rooms** day to day | The three technical manuals below, each with a troubleshooting table, and [Settings on the table screen](docs/reference.md#settings-on-the-table-screen) in the reference. |
+| **Tell people how to use a room** | [Book the conference room and run your meeting from the table](docs/guides/croom-employee-guide.pdf). |
+| **Know exactly** what a setting, a route or a file does, or what has been verified | The [reference](docs/reference.md). It has a table of contents, and one table of [what is verified, and what is not](docs/reference.md#what-is-verified-and-what-is-not). |
+| **Contribute** | [CONTRIBUTING.md](CONTRIBUTING.md), then [AGENTS.md](AGENTS.md) for the rules that are easy to break, and the [design specs](docs/superpowers) for why things are as they are. |
+| **Report a security problem**, or read what Croom protects | [SECURITY.md](SECURITY.md), and [Privacy and security, plainly](#privacy-and-security-plainly) below. |
+
+All of it:
+
 - **[Quick start](docs/quick-start.md)**: one room, one command, and the first call, on one page.
 - **[Reference](docs/reference.md)**: every screen, setting, route, file and decision, and the known limitations.
 - **For the people who use a room**: [Book the conference room and run your meeting from the table](docs/guides/croom-employee-guide.pdf).
@@ -132,12 +147,12 @@ Croom runs on what you already have, but this is the room it has been built and 
 
 ## Privacy and security, plainly
 
-- **Your meetings stay between the room and the meeting platform.** Croom has no servers. The room device talks to Zoom, Google and your own dashboard, and asks GitHub whether there is a newer version. Nothing is sent to the Croom project.
+- **Your meetings stay between the room and the meeting platform.** Croom has no servers. The room device talks to Zoom, Google (or Microsoft, for a Microsoft 365 calendar) and your own dashboard, and asks GitHub whether there is a newer version. With the door sign's football scores switched on, it also reads ESPN's public feed. Nothing is sent to the Croom project.
 - **The room's pages are open on your network.** Anyone who can reach the device on port 8080 can join, leave and control a meeting, and see the meeting's title, link and participants. That is by design, so a table screen and a door sign need no sign-in. Put the rooms on a network you trust. **Settings** is the one part behind a PIN.
 - **Plain HTTP for now.** The PIN and an uploaded key cross your network unencrypted. HTTPS on the devices is not built yet.
-- **Keys stay on the device**, readable only by the room's user: the Google service-account key, the Zoom credentials and the TV's pairing key.
+- **Keys stay on the device**, readable only by the room's user: the Google service-account key, the Zoom credentials, the Microsoft 365 client secret, the TV's pairing key and the room's key for the dashboard.
 
-Found a security problem? Please tell the maintainers privately, through a [GitHub security advisory](https://github.com/amirhmoradi/croom.to/security/advisories/new), before opening a public issue.
+[SECURITY.md](SECURITY.md) has the full list of what Croom protects and what it does not yet. Found a security problem? Please tell the maintainers privately, through a [GitHub security advisory](https://github.com/amirhmoradi/croom.to/security/advisories/new), before opening a public issue.
 
 ## Develop and test
 
@@ -147,7 +162,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 .venv/bin/croom -v -c ~/.config/croom/config.yaml     # run the agent on this machine
 ```
 
-The room software's tests must pass. A number of tests written for the first prototype still fail, because the code they describe never ran; the reference says [which folders count](docs/reference.md#develop-and-test). Python 3.11 or newer, and `python3-dev`, `gcc` and `libc6-dev` for the one dependency without a wheel.
+The room software's tests must pass. A number of tests written for the first prototype still fail, because the code they describe never ran; the reference says [which folders count](docs/reference.md#develop-and-test). Python 3.11 or newer, and `python3-dev`, `gcc` and `libc6-dev` for the one dependency without a wheel. The room software restarts services and changes Wi-Fi through `sudo`: before you run the tests on a machine you keep, read [the first rule in CONTRIBUTING.md](CONTRIBUTING.md#rules-that-are-easy-to-break).
 
 The dashboard is a Node.js backend and a React frontend under `src/croom-dashboard`; the door sign app is under `android/door-sign`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
