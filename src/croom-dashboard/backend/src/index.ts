@@ -4,23 +4,26 @@
  * Main entry point for the management dashboard API server.
  */
 
+// Load .env first: the modules below read their settings as they are loaded
+import 'dotenv/config';
+
 import { createServer } from 'http';
-import { config } from 'dotenv';
 
 import { logger } from './services/logger';
 import { initDatabase, User } from './models';
 import { ensureAdmin } from './bootstrap';
 import { createApp } from './app';
+import { jwtSecret } from './security';
 import { WebSocketServer } from './websocket/server';
-
-// Load environment variables
-config();
 
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function main() {
   logger.info('Starting Croom Dashboard Backend...');
+
+  // No start without a real JWT_SECRET: with a known one, anyone can sign themselves in (security.ts)
+  jwtSecret();
 
   // Initialize database
   await initDatabase();

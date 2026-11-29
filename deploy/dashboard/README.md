@@ -44,6 +44,16 @@ Forgotten admin password: delete the user, and the next start recreates it from
     sudo docker compose exec db psql -U croom -d croom -c "DELETE FROM users WHERE email = 'you@example.com';"
     sudo docker compose restart dashboard
 
+Signing secret: the backend does not start unless `JWT_SECRET` in `.env` is a
+real secret, 32 characters or more and not the placeholder from
+`.env.example`: every sign-in is signed with it, so whoever knows it is an
+admin. The installer writes 64 random hex digits on the first run, so an
+installed dashboard needs nothing done. If you wrote `.env` by hand and
+`sudo docker compose logs dashboard` shows `JWT_SECRET is not set` (or
+`is still a placeholder`, or `is shorter than 32 characters`), put the output
+of `openssl rand -hex 32` there and apply it with `sudo docker compose up -d`;
+everyone then signs in again.
+
 Rate limits: the backend counts requests per client address, in memory. One
 address gets 600 requests a minute to the API and 600 to the web app, ten
 refused sign-ins (and ten refused changes of password) in 15 minutes, and a

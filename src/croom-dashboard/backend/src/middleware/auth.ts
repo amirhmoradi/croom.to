@@ -6,8 +6,11 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { User } from '../models';
 import { logger } from '../services/logger';
+import { jwtSecret } from '../security';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'croom-dev-secret-change-in-production';
+// The secret is read when it is used, after index.ts has loaded .env and
+// refused to start without a real one (security.ts): there is no fallback.
+const ALGORITHM = 'HS256';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -31,9 +34,10 @@ export async function authMiddleware(
     }
 
     const token = authHeader.substring(7);
+    const secret = jwtSecret();
 
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as {
+      const decoded = jwt.verify(token, secret, { algorithms: [ALGORITHM] }) as {
         userId: string;
         email: string;
         role: string;
@@ -78,7 +82,7 @@ export function generateToken(user: { id: string; email: string; role: string })
       email: user.email,
       role: user.role,
     },
-    JWT_SECRET,
-    { expiresIn: '24h' }
+    jwtSecret(),
+    { algorithm: ALGORITHM, expiresIn: '24h' }
   );
 }

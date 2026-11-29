@@ -103,6 +103,9 @@ cd src/croom-dashboard/backend
 # Install dependencies
 npm install
 
+# The backend does not start without a signing secret of 32 characters or more
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+
 # Start development server
 npm run dev
 ```
