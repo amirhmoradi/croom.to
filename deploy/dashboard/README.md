@@ -1,6 +1,11 @@
 # Croom dashboard under Docker Compose
 
-What runs on the dashboard host (a fourth Raspberry Pi, or any 64-bit Docker
+These are the operator's notes. The step-by-step install on a Raspberry Pi is
+the guide [Set up the Croom dashboard](../../docs/guides/croom-dashboard.pdf),
+and how rooms and the dashboard speak is in the reference, under
+[Rooms and the dashboard](../../docs/reference.md#rooms-and-the-dashboard).
+
+What runs on the dashboard host (a Raspberry Pi of its own, or any 64-bit Docker
 host): `docker-compose.yml` starts Postgres 16 and the dashboard image built
 from this repo by `Dockerfile`. The dashboard serves the web app, the API and
 the devices' WebSocket on port 3001; port 80 is published to the same port so
@@ -11,7 +16,9 @@ people can open it without a port number.
     sudo bash installer/install-dashboard.sh --admin-email you@example.com
 
 It writes `.env` next to the compose file on the first run (mode 600; the keys
-are listed in `.env.example`), never changes it afterwards, builds and starts
+are listed in `.env.example`), never changes it afterwards (so `--admin-email`
+and `--address` count on the first run only; `--address HOST` names the machine
+as the rooms will see it, when its first IPv4 address is not the one), builds and starts
 the stack, and installs a nightly backup timer. The first admin comes from
 `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the account is created only when it does
 not exist, so a password changed on the Settings page sticks.
