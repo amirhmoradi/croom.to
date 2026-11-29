@@ -12,7 +12,7 @@ export const META_JA: LocaleMeta = {
   guides: {
     title: "ガイド：Croom の会議室を順番にセットアップ | Croom",
     description:
-      "Raspberry Pi に Croom の会議室を作る手順ガイド。Google カレンダー、Google Meet、Zoom、ドアサイン、テレビの操作、ダッシュボード、Laptop mode。",
+      "Raspberry Pi または PC に Croom の会議室を作る手順ガイド。カレンダー、Google Meet、Zoom、ドアサイン、テレビの操作、更新、ダッシュボード、Laptop mode。",
   },
   compare: {
     title: "Croom とほかの会議室システムの比較 | Croom",

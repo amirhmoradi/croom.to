@@ -15,7 +15,7 @@ export const META_FA: LocaleMeta = {
   guides: {
     title: "راهنماها: راه‌اندازی قدم‌به‌قدم اتاق Croom | Croom",
     description:
-      "راهنمای قدم‌به‌قدم راه‌اندازی اتاق Croom روی Raspberry Pi: Google Calendar، Google Meet، Zoom، تابلوی در، کنترل تلویزیون، داشبورد و Laptop mode.",
+      "راهنماهای راه‌اندازی اتاق Croom روی Raspberry Pi یا PC: تقویم‌ها، Google Meet، Zoom، تابلوی در، کنترل تلویزیون، به‌روزرسانی، داشبورد و Laptop mode.",
   },
   compare: {
     title: "مقایسهٔ Croom با دیگر سیستم‌های اتاق جلسه | Croom",

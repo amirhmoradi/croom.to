@@ -12,7 +12,7 @@ export const META_DE: LocaleMeta = {
   guides: {
     title: "Anleitungen: Croom-Raum Schritt für Schritt | Croom",
     description:
-      "Schritt für Schritt zum Croom-Raum auf dem Raspberry Pi: Google Kalender, Google Meet, Zoom, Türschild, Fernsehersteuerung, Dashboard und Laptop mode.",
+      "Schritt für Schritt zum Croom-Raum auf Raspberry Pi oder PC: Kalender, Google Meet, Zoom, Türschild, Fernsehersteuerung, Updates, Dashboard und Laptop mode.",
   },
   compare: {
     title: "Croom im Vergleich mit anderen Raumsystemen | Croom",
