@@ -3,6 +3,11 @@
 One device per conference room, one config per device, one shared dashboard,
 one Google service account shared with all three room calendars.
 
+These files are for several rooms that report to a dashboard. One room, to try
+Croom, needs none of them: the [quick start](../../docs/quick-start.md)
+installs with no config to edit. Every key of the config is explained in the
+reference, under [Configure a room](../../docs/reference.md#configure-a-room).
+
 Each `room-N.yaml` is a complete agent config with three values to replace
 before installing it on that room's device (`dashboard.url`,
 `dashboard.enrollment_token` and `calendar.google_calendar_id`), an optional
@@ -15,16 +20,21 @@ location, and optional `tv:` defaults. Select the room's TV on the table to set 
   Pi's reserved address, for example `http://10.0.0.50:3001`. The guide "Set up
   the Croom dashboard" installs it and reserves the address.
 - `dashboard.enrollment_token`: create it on the dashboard's Provisioning page
-  for that room and paste it in. A token works once; if you reinstall, create a
-  new one.
+  for that room and paste it in. A token works once, and for 24 hours: the room
+  exchanges it for a key of its own, which it keeps in `dashboard-state.json`
+  under its data directory. If you reinstall, create a new one.
 - `calendar.google_calendar_id`: the room's Google Calendar address, which looks
   like `c_1885...@resource.calendar.google.com` (the resource email in the
   Admin console). The guide "Connect Croom rooms to Google Calendar"
-  covers creating the rooms, the service account key and sharing.
+  covers creating the rooms, the service account key and sharing. A room whose
+  bookings are in Microsoft 365 reads a room mailbox instead, and does not book
+  in it: the reference's "Read a Microsoft 365 room calendar" has the steps and
+  the `calendar.microsoft_*` keys.
 - `meeting.google_profile_dir`: where the room keeps its signed-in Google Meet
   session, `/var/lib/croom/meet-profile`. Leave it; the guide "Let Croom
   rooms join Google Meet" covers the room's Workspace user and the one-time
-  `croom --sign-in-meet` on the device.
+  sign-in: **Settings**, then **Meetings**, then **Sign in to Google** on the
+  room page, or `croom --sign-in-meet` on the device.
 - `tv`: optional defaults for the room's TV (LG, Samsung, Sony, Roku TV, Fire TV
   or Google TV). To set one up, open
   **Options > TV > Find TVs** on the table, select it, and accept the request on
