@@ -517,8 +517,21 @@ assert yaml.safe_load(open("/etc/croom/config.yaml"))["room"]["name"] == "Board 
     nothing_is_set_up() { [[ "$(json_of /opt/croom-check/setup.json 'd["items"]')" == "{'pin': False, 'google': False, 'zoom': False, 'calendar': False, 'tv': False}" ]] || { cat /opt/croom-check/setup.json; return 1; }; }
     check "Get started reads the room: no PIN, not signed in to Google, no Zoom keys, no calendar, no TV" nothing_is_set_up
     # The two pages, in the room's own meeting browser without a window: what a phone and the TV draw from this room
+    # The pictures are taken by the room's user, who cannot write in the report folder (it is the runner's): they go to a folder of
+    # that user's own, and are copied to the report afterwards, whether the check passed or not.
     the_pages_show_it() {
-        runuser -u "$ROOM_USER" -- env PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers /opt/croom/venv/bin/python - "$address" "${REPORT_DIR:-}" << 'PYTHON'
+        local pictures="" code=0
+        if [[ -n "$REPORT_DIR" ]]; then
+            pictures=$(runuser -u "$ROOM_USER" -- mktemp -d)
+        fi
+        look_at_the_pages "$pictures" || code=$?
+        if [[ -n "$pictures" ]]; then
+            cp "$pictures"/*.png "$REPORT_DIR/" 2>/dev/null
+        fi
+        return $code
+    }
+    look_at_the_pages() {
+        runuser -u "$ROOM_USER" -- env PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers /opt/croom/venv/bin/python - "$address" "$1" << 'PYTHON'
 import sys
 from playwright.sync_api import sync_playwright
 address, report = sys.argv[1], sys.argv[2]
