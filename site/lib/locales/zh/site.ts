@@ -305,7 +305,7 @@ export const SITE_ZH: SiteCopy = {
       {
         title: "谁在开发它",
         paras: [
-          "Croom 由 Amir Moradi 在法国公开开发：每一次改动都是公开的，每一次讨论也是。",
+          "Croom 由 Amir Moradi 在法国公开开发：每一次改动都是公开的。",
           "它建立在他人的工作之上，对他们的致谢写在代码仓库里。搭建一间会议室，告诉我们结果如何，您也就参与了它的开发。",
         ],
       },

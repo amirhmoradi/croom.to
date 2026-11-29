@@ -134,7 +134,7 @@ describe("home page", () => {
     expect(c.why.sections.at(-1)).toEqual({
       title: "Who builds it",
       paras: [
-        "Croom is built in France by Amir Moradi, in the open: every change is public, and so is every discussion.",
+        "Croom is built in France by Amir Moradi, in the open: every change is public.",
         "It stands on the work of others, who are thanked in the repository. Set up a room, tell us what happened, and you help build it too.",
       ],
     });
