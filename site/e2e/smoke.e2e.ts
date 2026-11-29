@@ -13,7 +13,10 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 import { launchBrowser } from "./helpers/browser";
 import { E2E_ORIGIN, E2E_PORT, startServer, type E2eServer } from "./helpers/server";
 import { LANGS } from "../components/LangToggle";
-import { CONTACT_ENDPOINT } from "../lib/brand";
+import { CONTACT_ENDPOINT, INSTALL_COMMAND } from "../lib/brand";
+import { GUIDES } from "../lib/guides";
+import { TV_BRANDS } from "../lib/tv-brands";
+import { WORKS } from "../lib/works";
 import { SITE_COPY } from "../lib/site-copy";
 import { LANG_CODES, SITE_META } from "../lib/site-meta";
 import { OLD_URLS } from "../scripts/redirects";
@@ -81,8 +84,8 @@ describe("home page", () => {
         expect(await htmlAttrs(page)).toEqual({ lang: htmlLang, dir });
         expect(await page.title()).toBe(SITE_META[lang].title);
         expect(await page.locator("h1").innerText()).toBe(SITE_COPY[lang].hero.title);
-        // The product's four screenshots are on the page (the door sign twice), and all of them load.
-        expect(await page.locator('img[src^="/screens/"]').count()).toBe(5);
+        // The product's six screenshots are on the page (the door sign twice), and all of them load.
+        expect(await page.locator('img[src^="/screens/"]').count()).toBe(7);
         expect(await brokenImages(page)).toEqual([]);
         expect(await overflow(page)).toBe(0);
         // The three status chips, the site's signature.
@@ -192,6 +195,107 @@ describe("navigation", () => {
       await page.keyboard.press("Escape");
       await menu.waitFor({ state: "detached" });
       expect(await overflow(page)).toBe(0);
+      expect(problems).toEqual([]);
+    },
+    60_000
+  );
+});
+
+// The pictures that stand in for text: each must say in words what it shows (to a screen reader, and in black and
+// white), keep to the page's direction, and fit a phone.
+describe("the pictures that stand in for text", () => {
+  for (const lang of ["en", "ar", "ja"] as const) {
+    test(
+      `/${lang}: one room in three steps, a room's parts and what works today, in the page's language`,
+      async () => {
+        const page = await open(`/${lang}`, { width: 390, height: 844 });
+        const l = SITE_COPY[lang].landing;
+        // Three steps, in order, each with its title.
+        const steps = page.locator("section[aria-labelledby=start] ol > li");
+        expect(await steps.locator("h3").allInnerTexts()).toEqual(l.start.map((s) => s.title));
+        // The command is the quick start's own, left to right in every language, and wraps instead of running off a phone.
+        const pre = page.locator("section[aria-labelledby=start] pre");
+        expect(await pre.getAttribute("dir")).toBe("ltr");
+        // What a visitor selects and copies: each line without its "$" (not selectable), comment nodes apart.
+        const typed = await pre.evaluate((e) =>
+          [...e.querySelectorAll("code > span")]
+            .map((line) => [...line.childNodes].slice(1).filter((n) => n.nodeType !== Node.COMMENT_NODE).map((n) => n.textContent).join(""))
+            .join("\n")
+        );
+        expect(typed).toBe(INSTALL_COMMAND);
+        expect(await pre.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+        expect(await page.locator("section[aria-labelledby=start] figcaption").innerText()).toBe(l.startCommandLabel);
+        // Every picture has words for those who do not see it.
+        const alts = await page.locator("main img").evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).alt.trim().length));
+        expect(alts.length).toBe(5);
+        expect(alts.every((n) => n > 20)).toBe(true);
+        // The room's parts: five things around the room computer, and both links named in words.
+        const parts = page.locator("section[aria-labelledby=parts] figure").first();
+        expect(await parts.locator("li h3").allInnerTexts()).toEqual([l.room.tv.title, l.room.camera.title, l.room.table.title, l.room.sign.title, l.room.dashboard.title]);
+        for (const word of [l.room.wired, l.room.network, l.room.computer.title, l.room.caption]) expect(await parts.innerText()).toContain(word);
+        // What works today: every row has its mark in words, not in color alone.
+        const groups = page.locator("section[aria-labelledby=works] section");
+        expect(await groups.count()).toBe(WORKS.length);
+        const m = SITE_COPY[lang].marks;
+        for (let g = 0; g < WORKS.length; g++) {
+          const rows = await groups.nth(g).locator("ul > li").allInnerTexts();
+          expect(rows.length, `${lang} group ${g}`).toBe(WORKS[g].length);
+          rows.forEach((text, i) => {
+            expect(text, `${lang} group ${g} row ${i}`).toContain(l.works.groups[g].rows[i].name);
+            expect(text, `${lang} group ${g} row ${i}`).toContain(m[WORKS[g][i]]);
+          });
+        }
+        expect(await page.locator("section[aria-labelledby=works]").innerText()).toContain(l.works.closing);
+        expect(await overflow(page)).toBe(0);
+        expect(problems).toEqual([]);
+      },
+      60_000
+    );
+  }
+
+  test(
+    "the TV brands: a table with a caption, a header for every row and column, six TVs, on the hardware page and in the TV guide",
+    async () => {
+      const guide = (lang: "en" | "fa") => `/${lang}/guides/${GUIDES[lang].find((g) => g.topic === "tv-control")!.slug}`;
+      const page = await open("/en/hardware");
+      for (const [path, lang] of [["/en/hardware", "en"], ["/fa/hardware", "fa"], [guide("en"), "en"], [guide("fa"), "fa"]] as const) {
+        await page.goto(`${E2E_ORIGIN}${path}`, { waitUntil: "networkidle" });
+        const t = SITE_COPY[lang].tvGrid;
+        const table = page.locator("table", { has: page.locator("caption", { hasText: t.caption }) });
+        expect(await table.count(), path).toBe(1);
+        expect(await table.locator("thead th[scope=col]").allInnerTexts(), path).toEqual([t.colTv, t.colOn, t.colInput, t.colVolume, t.colPointer, t.colTested]);
+        expect(await table.locator("tbody th[scope=row]").allInnerTexts(), path).toEqual(TV_BRANDS.map((b) => b.name));
+        // Every cell says its mark in words.
+        const cells = await table.locator("tbody td").allInnerTexts();
+        expect(cells.length, path).toBe(TV_BRANDS.length * 5);
+        expect(cells.every((c) => c.trim().length > 0), path).toBe(true);
+        expect(await page.getByText(t.tested).count(), path).toBe(1);
+      }
+      // On a phone each TV is a card: every mark keeps the name of its column beside it, and nothing runs off the side.
+      const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+      for (const path of ["/en/hardware", "/fa/hardware"]) {
+        await phone.goto(`${E2E_ORIGIN}${path}`, { waitUntil: "networkidle" });
+        const lang = path.slice(1, 3) as "en" | "fa";
+        const first = await phone.locator("table caption ~ tbody tr").first().innerText();
+        for (const word of [SITE_COPY[lang].tvGrid.colOn, SITE_COPY[lang].tvGrid.colPointer, SITE_COPY[lang].tvGrid.colTested]) expect(first, path).toContain(word);
+        expect(await overflow(phone), path).toBe(0);
+      }
+      await phone.context().close();
+      expect(problems).toEqual([]);
+    },
+    60_000
+  );
+
+  test(
+    "a comparison: the marks sit in the table's cells with their words, and the long prose under the table is gone",
+    async () => {
+      const page = await open("/en/compare/croom-vs-teams-rooms");
+      const m = SITE_COPY.en.marks;
+      const row = page.locator("tbody tr", { has: page.locator("th", { hasText: "Microsoft Teams meetings" }) });
+      const cells = await row.locator("td").allInnerTexts();
+      expect(cells[0].startsWith(m.no)).toBe(true);
+      expect(cells[1].startsWith(m.yes)).toBe(true);
+      expect(await page.locator("article h2").allInnerTexts()).not.toContain("The real differences");
       expect(problems).toEqual([]);
     },
     60_000
