@@ -319,10 +319,10 @@ def test_guide_describes_the_meeting_screen_its_rows_sub_screens_dialog_card_and
     assert html.index("First run and the screens") < html.index(">The meeting screen</h2>") < html.index("<h2>Troubleshooting</h2>")
     for needle in (
         "While a call lasts the page shows the meeting screen on its own, and draws only what the call's platform offers the room right now",
-        "A Google Meet call offers Mute, Turn camera off, Raise hand, Captions and Leave, and no more (besides TV, which every call has)",
+        "A Google Meet call offers Mute, Turn camera off, Raise hand, Reactions, Captions and Leave; Layout and Hide self view; Participants, with Pin; Chat, where the room can also send a message; and, while the room has Meet's host controls, Host (besides TV, which every call has)",
         "a host muting the room changes the button within a few seconds, and a tap asks for the state the button names, so a Mute tapped just after the host muted the room leaves it muted",
         "The same for the camera: a Turn camera off tapped after the camera went off at the TV leaves it off",
-        "The remote and touchpad of the room's TV, always the last button of the row: the section The TV, below, sets it up",
+        "The remote and touchpad of the room's TV, in the top bar with Touchpad and Magnify: the section The TV, below, sets it up",
         "Thumbs up", "Clap", "Heart", "Laugh", "Wow", "Celebrate",
         "Participants (7)", "Chat (2)", "Waiting room", "Admit", "No messages yet",
         "Mute all", "Ask all to unmute", "Start recording", "Lock meeting", "End meeting for everyone",
@@ -369,7 +369,7 @@ def test_guide_keeps_tv_selection_before_optional_manual_defaults_after_step_fou
     The update recipe is for every room device, so it is a section of its own after this one."""
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     assert "the optional section The TV, after step 4, sets up its controls on the table screen" in visible_text(html)
-    marks = ('<span class="badge">4</span>', '<p class="kicker">Optional, for an LG or Samsung TV</p>\n<h2>The TV</h2>', "<h3>Set it up</h3>",
+    marks = ('<span class="badge">4</span>', '<p class="kicker">Optional, for a TV the room can control</p>\n<h2>The TV</h2>', "<h3>Set it up</h3>",
              "<strong>On the TV, once.</strong>", "<strong>For a Samsung TV.</strong>", "<strong>Find and select your TV.</strong>",
              "<strong>Check the connection settings.</strong>", "<h3>Optional manual defaults</h3>",
              "<strong>What the lines mean.</strong>", "<strong>Pair from the table.</strong>", "<strong>Check it from the device.</strong>",
@@ -546,7 +546,7 @@ def test_guide_updates_from_settings_and_upgrades_a_room_from_before_in_order():
     assert positions == sorted(positions), recipe
     assert "--force-reinstall" not in html
     # The update recipe is outside the optional TV section.
-    tv_section_end = html.index("</section>", html.index('<p class="kicker">Optional, for an LG or Samsung TV</p>'))
+    tv_section_end = html.index("</section>", html.index('<p class="kicker">Optional, for a TV the room can control</p>'))
     assert tv_section_end < html.index('<h2>Updating a room device</h2>')
 
 
