@@ -1,0 +1,112 @@
+"""Finding Fire TVs: they answer the search every casting device answers (DIAL), so the description decides, and a TV of
+another brand that answers it too stays what it is."""
+import pytest
+
+from croom.tv import discover
+from tests.unit.tv.test_discover import LG, LG_LOCATION, answering, description, serving, ssdp_answer
+from tests.unit.tv.test_discover_samsung import API, LOCATION, RENDERING, SAMSUNG, api_description, samsung_description
+
+DIAL = discover.FIRE_TV_TARGET
+FIRE = "10.0.0.60"
+FIRE_LOCATION = f"http://{FIRE}:60000/upnp/dev/dd.xml"
+
+
+def dial_description(manufacturer="Amazon", model="AFTMM", name="Boardroom Fire TV"):
+    return (
+        '<root xmlns="urn:schemas-upnp-org:device-1-0" xmlns:r="urn:restful-tv-org:schemas:upnp-dd"><device>'
+        "<deviceType>urn:dial-multiscreen-org:device:dial:1</deviceType>"
+        f"<friendlyName>{name}</friendlyName><manufacturer>{manufacturer}</manufacturer>"
+        f"<modelName>{model}</modelName></device></root>"
+    )
+
+
+@pytest.fixture(autouse=True)
+def no_real_neighbor_lookup(monkeypatch):
+    async def unavailable(host):
+        return ""
+    monkeypatch.setattr(discover, "resolve_mac", unavailable)
+
+
+async def test_a_fire_tv_is_found_by_the_casting_search_and_named_by_its_description():
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(FIRE_LOCATION, DIAL), FIRE)), fetch=serving({FIRE_LOCATION: dial_description()}))
+    assert found == [{"host": FIRE, "name": "Boardroom Fire TV", "location": FIRE_LOCATION, "brand": "firetv", "mac": ""}]
+
+
+@pytest.mark.parametrize("manufacturer, model", [
+    ("Amazon", "AFTMM"), ("Amazon.com, Inc.", ""), ("Xiaomi", "AFTDEC012E"), ("amazon", "Fire TV"),
+])
+async def test_amazon_as_the_maker_or_one_of_its_model_names_is_a_fire_tv(manufacturer, model):
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(FIRE_LOCATION, DIAL), FIRE)),
+        fetch=serving({FIRE_LOCATION: dial_description(manufacturer, model)}))
+    assert [(tv["host"], tv["brand"]) for tv in found] == [(FIRE, "firetv")]
+
+
+@pytest.mark.parametrize("page", [
+    dial_description("Google Inc.", "Chromecast"), dial_description("Roku", "4660X"), dial_description("Amazonas TV", "AT1"),
+    dial_description("", "aftmm"), dial_description("Sony", "KD-55X85J"), "<root><device></root>", ConnectionError("unreachable"),
+])
+async def test_another_casting_device_is_not_a_tv_the_room_controls(page):
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(FIRE_LOCATION, DIAL), FIRE)), fetch=serving({FIRE_LOCATION: page}))
+    assert found == []
+
+
+@pytest.mark.parametrize("location", [None, "", "http://10.0.0.99/dd.xml", "file:///etc/passwd"])
+async def test_a_description_that_is_not_on_the_answering_address_is_not_read_and_proves_nothing(location):
+    fetch = serving({"http://10.0.0.99/dd.xml": dial_description()})
+    found = await discover.discover_tvs(send=answering((ssdp_answer(location, DIAL), FIRE)), fetch=fetch)
+    assert found == [] and fetch.asked == []
+
+
+@pytest.mark.parametrize("order", [(DIAL, RENDERING), (RENDERING, DIAL)])
+async def test_a_samsung_tv_that_also_answers_the_casting_search_stays_a_samsung(order):
+    dial_location = f"http://{SAMSUNG}:7678/nservice/"
+    locations = {DIAL: dial_location, RENDERING: LOCATION}
+    fetch = serving({LOCATION: samsung_description(), dial_location: dial_description("Samsung Electronics", "QN65S90H"),
+                     API: api_description()})
+    found = await discover.discover_tvs(
+        send=answering(*((ssdp_answer(locations[target], target), SAMSUNG) for target in order)), fetch=fetch)
+    assert [(tv["host"], tv["brand"], tv["name"]) for tv in found] == [(SAMSUNG, "samsung", "Living room S90HD")]
+
+
+@pytest.mark.parametrize("order", [(DIAL, RENDERING), (RENDERING, DIAL)])
+async def test_a_fire_tv_that_also_answers_as_a_media_renderer_is_still_found(order):
+    """The generic renderer search is one a Samsung is found by: its description not naming Samsung must not lose the TV that
+    the casting search's description shows to be a Fire TV."""
+    renderer = f"http://{FIRE}:49152/renderer.xml"
+    locations = {DIAL: FIRE_LOCATION, RENDERING: renderer}
+    fetch = serving({FIRE_LOCATION: dial_description(), renderer: dial_description("Amazon", "AFTMM", "Renderer name")})
+    found = await discover.discover_tvs(
+        send=answering(*((ssdp_answer(locations[target], target), FIRE) for target in order)), fetch=fetch)
+    assert found == [{"host": FIRE, "name": "Boardroom Fire TV", "location": FIRE_LOCATION, "brand": "firetv", "mac": ""}]
+
+
+async def test_an_lg_tv_that_also_answers_the_casting_search_stays_an_lg():
+    dial_location = f"http://{LG}:1900/dd.xml"
+    fetch = serving({LG_LOCATION: description(), dial_location: dial_description("LG Electronics", "webOS TV")})
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(dial_location, DIAL), LG), (ssdp_answer(LG_LOCATION), LG)), fetch=fetch)
+    assert found == [{"host": LG, "name": "Boardroom TV", "location": LG_LOCATION, "brand": "lg", "mac": ""}]
+    assert fetch.asked == [LG_LOCATION]                     # its dedicated service needs no second description
+
+
+async def test_the_three_brands_are_found_in_one_search_and_a_description_is_read_once():
+    fetch = serving({LG_LOCATION: description(), LOCATION: samsung_description(), API: api_description(),
+                     FIRE_LOCATION: dial_description()})
+    found = await discover.discover_tvs(send=answering(
+        (ssdp_answer(LG_LOCATION), LG), (ssdp_answer(LOCATION, RENDERING), SAMSUNG),
+        (ssdp_answer(FIRE_LOCATION, DIAL), FIRE), (ssdp_answer(FIRE_LOCATION, DIAL), FIRE),
+    ), fetch=fetch)
+    assert sorted((tv["host"], tv["brand"]) for tv in found) == [(LG, "lg"), (SAMSUNG, "samsung"), (FIRE, "firetv")]
+    assert fetch.asked.count(FIRE_LOCATION) == 1
+
+
+async def test_a_fire_tvs_mac_comes_from_the_neighbor_table_when_it_is_there():
+    async def neighbor(host):
+        return "AA-BB-CC-DD-EE-60" if host == FIRE else ""
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(FIRE_LOCATION, DIAL), FIRE)), fetch=serving({FIRE_LOCATION: dial_description()}),
+        mac_resolver=neighbor)
+    assert found[0]["mac"] == "aa:bb:cc:dd:ee:60"

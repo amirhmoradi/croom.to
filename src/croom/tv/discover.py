@@ -1,7 +1,10 @@
 """
-Find LG webOS and Samsung Tizen TVs through their SSDP services. Descriptions and
+Find LG webOS, Samsung Tizen and Fire TVs through their SSDP services. Descriptions and
 Samsung device information are bounded and fetched only from the answering host.
 MAC discovery prefers the local neighbor table, which identifies the active interface.
+
+A Fire TV answers the search every casting device answers (DIAL), so it is told by its description: made by Amazon, or a
+model that begins AFT, as all of Amazon's do.
 """
 
 import asyncio
@@ -35,7 +38,8 @@ SAMSUNG_TARGETS = (
     "urn:samsung.com:service:MainTVAgent2:1",
     "urn:schemas-upnp-org:service:RenderingControl:1",
 )
-TARGETS = (SEARCH_TARGET, *SAMSUNG_TARGETS)
+FIRE_TV_TARGET = "urn:dial-multiscreen-org:service:dial:1"
+TARGETS = (SEARCH_TARGET, *SAMSUNG_TARGETS, FIRE_TV_TARGET)
 
 SEARCHES = 2                            # UDP can lose a datagram, and UPnP has a search sent more than once
 RESEND_AFTER_S = 0.5                    # this long after the one before (less when the window is short)
@@ -58,26 +62,22 @@ async def discover_tvs(
     """Return {host, name, location, brand, mac}, deduplicated by the answering IP.
 
     LG's dedicated service remains discoverable without its description; Samsung
-    candidates require a description identifying their manufacturer. An unknown
+    and Fire TV candidates require a description identifying their maker. An unknown
     MAC is "". Searches and per-device probes run concurrently with bounded waits.
     Injecting send/fetch disables the real MAC lookup unless explicitly supplied.
     """
     if mac_resolver is None and send is None and fetch is None:
         mac_resolver = resolve_mac
     send, fetch = send or _multicast, fetch or _get
-    found: Dict[str, Tuple[str, str]] = {}
+    found: Dict[str, Dict[str, str]] = {}        # per host: the brands its answers could mean, each with its description
 
     def on_answer(datagram: bytes, host: str) -> None:
         answer = _answer_of(datagram)
         if answer is None or (host not in found and len(found) >= MAX_TVS):
             return
         brand, location = answer
-        previous = found.get(host)
-        # LG may also advertise RenderingControl. Its dedicated service wins.
-        if previous and (previous[0] == brand or previous[0] == "lg"):
-            found[host] = previous[0], previous[1] or _location_at(location, host)
-        else:
-            found[host] = brand, _location_at(location, host)
+        candidates = found.setdefault(host, {})
+        candidates[brand] = candidates.get(brand) or _location_at(location, host)
 
     async def search(target: str) -> Optional[Exception]:
         request = SEARCH.replace(SEARCH_TARGET.encode(), target.encode())
@@ -93,8 +93,7 @@ async def discover_tvs(
     if all(error is not None for error in errors):
         raise errors[0]
     candidates = await asyncio.gather(*(
-        _device(fetch, host, brand, location, mac_resolver)
-        for host, (brand, location) in found.items()
+        _device(fetch, host, answers, mac_resolver) for host, answers in found.items()
     ))
     tvs = [tv for tv in candidates if tv is not None]
     tvs.sort(key=lambda tv: (not tv["name"], tv["name"].casefold(), _address_key(tv["host"])))
@@ -115,7 +114,8 @@ def _answer_of(datagram: bytes) -> Optional[Tuple[str, str]]:
     target = headers.get("ST", "").lower()
     if target not in {value.lower() for value in TARGETS}:
         return None
-    return ("lg" if target == SEARCH_TARGET else "samsung"), headers.get("LOCATION", "")
+    brand = "lg" if target == SEARCH_TARGET else "firetv" if target == FIRE_TV_TARGET.lower() else "samsung"
+    return brand, headers.get("LOCATION", "")
 
 
 def _location_at(location: str, host: str) -> str:
@@ -135,17 +135,47 @@ def _location_at(location: str, host: str) -> str:
     ) else ""
 
 
+def _is_brand(brand: str, manufacturer: str, model: str) -> bool:
+    """Whether a description is that of a TV of this brand. LG's dedicated service needs no description."""
+    if brand == "samsung":
+        return bool(re.match(r"^samsung(?:\s|$)", manufacturer.casefold()))
+    if brand == "firetv":
+        return bool(re.match(r"^amazon(?:\W|$)", manufacturer.casefold())) or model.startswith("AFT")
+    return brand == "lg"
+
+
 async def _device(
-    fetch: Fetch, host: str, brand: str, location: str, mac_resolver: Optional[MacResolver],
+    fetch: Fetch, host: str, answers: Dict[str, str], mac_resolver: Optional[MacResolver],
 ) -> Optional[Dict[str, str]]:
-    name, manufacturer = "", ""
-    if location:
-        try:
-            page = await asyncio.wait_for(fetch(location), FETCH_TIMEOUT_S)
-            name, manufacturer = _description(page)
-        except Exception as error:  # noqa: BLE001 - one unreadable description does not lose the other TVs
-            logger.debug("The description at %s could not be read: %s", host, error)
-    if brand == "samsung" and not re.match(r"^samsung(?:\s|$)", manufacturer.casefold()):
+    """The TV at this address, when what answered is one: by LG's dedicated service, which wins whatever else the TV
+    advertises (an LG also answers the searches the others are found by), else by the first description that names a maker
+    the room knows. A description that more than one answer pointed to is read once."""
+    read: Dict[str, Tuple[str, str, str]] = {}
+
+    async def described(location: str) -> Tuple[str, str, str]:
+        if location and location not in read:
+            try:
+                page = await asyncio.wait_for(fetch(location), FETCH_TIMEOUT_S)
+                read[location] = _description(page)
+            except Exception as error:  # noqa: BLE001 - one unreadable description does not lose the other TVs
+                logger.debug("The description at %s could not be read: %s", host, error)
+                read[location] = "", "", ""
+        return read.get(location, ("", "", ""))
+
+    brand, name, location = "", "", ""
+    if "lg" in answers:
+        brand = "lg"
+        location = answers["lg"] or next((place for place in answers.values() if place), "")
+        name = (await described(location))[0]
+    else:
+        for candidate in ("samsung", "firetv"):
+            if candidate not in answers:
+                continue
+            found_name, manufacturer, model = await described(answers[candidate])
+            if _is_brand(candidate, manufacturer, model):
+                brand, name, location = candidate, found_name, answers[candidate]
+                break
+    if not brand:
         return None
 
     async def neighbor_mac() -> str:
@@ -164,16 +194,16 @@ async def _device(
     return {"host": host, "name": name, "location": location, "brand": brand, "mac": mac}
 
 
-def _description(description: str) -> Tuple[str, str]:
-    """Read the root device's own name/manufacturer, without DTD expansion."""
+def _description(description: str) -> Tuple[str, str, str]:
+    """Read the root device's own name, manufacturer and model, without DTD expansion."""
     if len(description.encode("utf-8")) > MAX_DESCRIPTION_BYTES or "<!DOCTYPE" in description:
-        return "", ""
+        return "", "", ""
     root = ET.fromstring(description)
     device = next((element for element in root.iter() if element.tag.rpartition("}")[2] == "device"), None)
     if device is None:
-        return "", ""
+        return "", "", ""
     fields = {element.tag.rpartition("}")[2]: one_line(element.text) for element in device}
-    return fields.get("friendlyName", ""), fields.get("manufacturer", "")
+    return fields.get("friendlyName", ""), fields.get("manufacturer", ""), fields.get("modelName", "")
 
 
 async def _samsung_mac(fetch: Fetch, host: str) -> str:

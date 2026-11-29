@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from croom.tv.errors import TvError
-from croom.tv.wake import wake
+from croom.tv.wake import wake, wake_for
 
 MAC = "AA:BB:CC:DD:EE:FF"
 
@@ -126,3 +126,20 @@ async def test_a_wake_is_refused_with_the_same_words(sent):
             await wake(mac)
         assert str(failure.value) == mac_problem(mac)
     assert sent == []
+
+
+@pytest.mark.parametrize("brand", ["lg", "samsung", "a brand nobody knows"])
+async def test_a_tv_that_only_the_packet_turns_on_needs_its_mac(sent, brand):
+    with pytest.raises(TvError, match="MAC address is not set"):
+        await wake_for(brand, "")
+    await wake_for(brand, MAC)
+    assert sent == [((MAC,), {})]
+
+
+async def test_a_fire_tv_is_sent_the_packet_when_there_is_an_address_and_not_held_up_when_there_is_none(sent):
+    """It is told to turn on over its own connection as well (croom.tv.brands), so a missing address stops nothing."""
+    await wake_for("firetv", "")
+    await wake_for("firetv", "not a mac")
+    assert sent == []
+    await wake_for("firetv", MAC)
+    assert sent == [((MAC,), {})]

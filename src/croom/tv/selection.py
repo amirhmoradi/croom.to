@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from croom.core.config import TvConfig
+from croom.tv.brands import BRANDS, brand_names
 from croom.tv.errors import TvError
 
 
@@ -38,8 +39,8 @@ def connection_settings(current: TvConfig, changes: Dict[str, Any]) -> TvConfig:
 
 def selected_config(current: TvConfig, device: Dict[str, Any]) -> TvConfig:
     brand, host = device.get("brand", "lg"), device.get("host")
-    if brand not in ("lg", "samsung"):
-        raise TvError("Choose an LG or Samsung TV from Find TVs")
+    if brand not in BRANDS:
+        raise TvError(f"Choose an {brand_names('or')} from Find TVs")
     try:
         address = ipaddress.IPv4Address(host)
     except (ValueError, TypeError):

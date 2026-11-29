@@ -2444,7 +2444,7 @@ class ControlService(Service):
         return web.json_response({"signed_in": None, "address": None, "words": ENDED_WORDS[CANCELLED]})
 
     async def _handle_tv_discover(self, request: web.Request) -> web.Response:
-        """The LG and Samsung TVs on the network. It also answers before a TV is configured.
+        """The TVs on the network that the room can control (croom.tv.brands). It also answers before a TV is configured.
 
         One search at a time. A search is a datagram on the network and a page read from each TV that answers, five or six
         seconds in all, so a request that comes while one is running waits for that one's answer and does not start another.

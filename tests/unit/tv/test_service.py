@@ -9,7 +9,7 @@ from croom.core.service import ServiceManager, ServiceState
 from croom.tv.errors import TvError
 from croom.tv.keystore import KeyStore
 from croom.tv.service import TvService
-from croom.tv.wake import wake
+from croom.tv import wake as wake_module
 from tests.unit.tv.fake_client import FakeTvClient
 from tests.unit.tv.helpers import service_for
 
@@ -38,7 +38,7 @@ async def test_start_connects_with_the_stored_key_and_reads_the_state(tmp_path):
                      "app": "com.webos.app.hdmi1", "channel": "7", "keep_on": True, "held_off": False,
                      "refused": False, "prompting": False, "host": "10.0.0.41", "pi_input": "HDMI_1", "laptop_input": "",
                      "brand": "lg", "mac": "AA:BB:CC:DD:EE:FF",
-                     "capabilities": {"pointer": True, "direct_inputs": True, "mute_state": True}}
+                     "capabilities": {"pointer": True, "direct_inputs": True, "mute_state": True, "input_feedback": True}}
         await client.update(volume=30, muted=True)
         assert service.status()["volume"] == 30 and service.status()["muted"] is True
     finally:
@@ -242,7 +242,25 @@ def test_from_config_keeps_the_key_in_the_data_dir(tmp_path):
     assert service.name == "tv" and service.status()["configured"] is True and service.status()["paired"] is False
     (tmp_path / "data" / "tv-client-key").write_text("key-9")
     assert service.status()["paired"] is True
-    assert service._wake is wake                          # the real Wake-on-LAN, which imports its library only when it sends
+
+
+async def test_from_config_wakes_with_the_real_wake_on_lan_for_the_brand_selected_now(tmp_path, monkeypatch):
+    """The real Wake-on-LAN, which imports its library only when it sends. The brand is read when the wake is asked for: a TV
+    of another brand selected on the table is woken its own way, and a Fire TV with no MAC address is not held up by the packet."""
+    sent = []
+
+    async def wake(mac):
+        sent.append(mac)
+    monkeypatch.setattr(wake_module, "wake", wake)
+    config = Config(data_dir=str(tmp_path / "data"))
+    config.tv = TvConfig(enabled=True, host="10.0.0.41", mac="AA:BB:CC:DD:EE:FF")
+    service = TvService.from_config(config)
+    await service._wake(config.tv.mac)
+    assert sent == ["AA:BB:CC:DD:EE:FF"]
+    config.tv.brand, config.tv.mac = "firetv", ""
+    await service._wake("")                                # nothing to send to, and nothing raised
+    await service._wake("AA:BB:CC:DD:EE:02")               # an address that is there is used
+    assert sent == ["AA:BB:CC:DD:EE:FF", "AA:BB:CC:DD:EE:02"]
 
 
 def test_importing_the_service_leaves_the_tv_libraries_alone():

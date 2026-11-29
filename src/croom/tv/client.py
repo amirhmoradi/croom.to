@@ -1,5 +1,5 @@
 """
-The TV client's common interface, implemented by aiowebostv for LG and the Samsung local adapter.
+The TV client's common interface, implemented by aiowebostv for LG and by the room's own adapters for Samsung and Fire TV.
 The service only ever sees a TvClient it was handed, so its tests run on a fake and never touch a TV or the library.
 """
 
@@ -56,15 +56,28 @@ class TvClient(Protocol):
 ClientFactory = Callable[[str, Optional[str]], TvClient]
 
 
+def adapter_class(brand: str) -> Optional[type]:
+    """The room's own adapter for this brand; None for LG, whose client is the library's. TvError for a brand the room
+    cannot control. An adapter is imported when it is asked for, so a room runs without the ones it does not use."""
+    from croom.tv.brands import brand_of
+
+    key = brand_of(brand).key
+    if key == "samsung":
+        from croom.tv.samsung import SamsungClient
+        return SamsungClient
+    if key == "firetv":
+        from croom.tv.firetv import FireTvClient
+        return FireTvClient
+    return None
+
+
 def real_client_factory(host: str, key: Optional[str], brand: str = "lg") -> TvClient:
     """A client for the real TV at host, paired with key (None to pair). Call it from a running event loop: the
     library binds to the loop it is created in. The library is imported here, not at the top of the module, so a
     room without a TV runs without it."""
-    if brand == "samsung":
-        from croom.tv.samsung import SamsungClient
-        return SamsungClient(host, key)
-    if brand != "lg":
-        raise TvError(f"Unsupported TV brand: {brand}")
+    adapter = adapter_class(brand)
+    if adapter is not None:
+        return adapter(host, key)
     try:
         from aiowebostv import WebOsClient
     except ImportError as e:

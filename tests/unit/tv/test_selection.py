@@ -141,6 +141,30 @@ async def test_second_selection_is_rejected_while_the_first_waits_for_pairing(ro
         await tv.stop()
 
 
+async def test_a_fire_tv_can_be_selected_and_a_brand_the_room_does_not_know_cannot(room, tmp_path):
+    tv = TvService.from_config(room)
+    with pytest.raises(TvError, match="Choose an LG, Samsung or Fire TV from Find TVs"):
+        await tv.select({"host": "10.0.0.43", "brand": "roku", "mac": ""})
+    assert not tv.status()["configured"]
+    try:
+        await tv.select({"host": "10.0.0.43", "brand": "firetv", "mac": "", "name": "Fire TV"})    # no MAC: none is needed
+        status = tv.status()
+        assert (status["configured"], status["brand"], status["host"], status["mac"]) == (True, "firetv", "10.0.0.43", "")
+        assert status["capabilities"]["input_feedback"] is False and "HOME" in status["capabilities"]["supported_keys"]
+        saved = json.loads((tmp_path / "tv-settings.json").read_text())
+        assert saved["tv"]["brand"] == "firetv"
+        assert Config.from_dict({"tv": saved["tv"]}).to_dict()["tv"]["brand"] == "firetv"
+    finally:
+        await tv.stop()
+
+
+def test_a_brand_written_by_hand_that_the_room_does_not_know_promises_nothing(tmp_path):
+    room = Config.from_dict({"data_dir": str(tmp_path), "tv": {"brand": "roku", "enabled": True, "host": "10.0.0.44"}})
+    tv = TvService.from_config(room)
+    assert tv.status()["capabilities"] == {
+        "pointer": False, "direct_inputs": False, "mute_state": False, "input_feedback": True}
+
+
 def test_samsung_brand_round_trips_through_room_config():
     config = Config.from_dict({"tv": {"brand": "samsung", "enabled": True, "host": "10.0.0.42"}})
     assert config.tv.brand == "samsung"

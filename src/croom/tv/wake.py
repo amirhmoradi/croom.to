@@ -45,3 +45,14 @@ async def wake(mac: str) -> None:
         send(mac)
     except (OSError, ValueError) as e:     # the network is down, or the library does not like the address after all
         raise TvError(f"The wake-up call could not be sent to {mac}: {e}") from e
+
+
+async def wake_for(brand: str, mac: str) -> None:
+    """The wake-up call for a TV of this brand. A brand that is also told to turn on over its own connection (brands.py)
+    is sent the packet when there is an address to send it to, and is not held up when there is none."""
+    from croom.tv.brands import BRANDS
+
+    known = BRANDS.get(brand)
+    if known is not None and not known.wake_needs_mac and mac_problem(mac):
+        return
+    await wake(mac)

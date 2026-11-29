@@ -1,4 +1,4 @@
-// The TV view's remote on the table (spec 2026-10-13 TV remote and touchpad, section 5): the page's own part for LG and Samsung TVs, with the modes that
+// The TV view's remote on the table (spec 2026-10-13 TV remote and touchpad, section 5): the page's own part for the TVs the room controls (LG, Samsung, Fire TV), with the modes that
 // turn its d-pad into a trackpad. app.js draws the rest of the page and shares it through window.croomPage (as devices.js does): the model, the
 // requests, the buttons, the render and view hooks. touchpad.js reads the fingers for the trackpad and for the full-screen surface.
 (function () {
@@ -36,6 +36,11 @@
   const TV_APPS = { "com.webos.app.livetv": "Live TV", "com.webos.app.home": "Home screen", "com.webos.app.settings": "Settings",
     netflix: "Netflix", "youtube.leanback.v4": "YouTube", amazon: "Prime Video" };
   const TV_PAIR_WAIT = "Accept the request on the TV with its own remote. The table waits a minute for it.";
+  // A Fire TV asks to allow debugging, and forgets the answer unless its box is ticked: the table would then be refused at every start.
+  const TV_PAIR_WAIT_FIRE = "On the TV, tick Always allow from this computer, then choose Allow. The table waits a minute for it.";
+  const TV_BRANDS = { lg: "LG TV", samsung: "Samsung TV", firetv: "Fire TV" };   // what a TV that gives no name is called in the list
+  // The words for the wait at the TV's prompt, by the brand of the TV being paired: the one just picked in the list, else the room's.
+  const tvPairWait = (t) => ((tvView.selecting && tvView.selecting.brand) || t.brand) === "firetv" ? TV_PAIR_WAIT_FIRE : TV_PAIR_WAIT;
   const TV_REFUSED_TEXT = el("tv-refused-text").textContent;   // the card's own words, put back when a pairing from it is over
   const TV_ASKING = "The TV is asking to pair again \u2014 Forget TV, then Pair";   // the status line of a TV that shows its pairing prompt for the key this table keeps (status.tv.prompting)
   const TV_FOUND_NONE = "No TVs answered. Check that the TV is on, and on the same network as this table.";
@@ -583,7 +588,7 @@
         const li = document.createElement("li");
         const who = document.createElement("span");
         who.className = "tv-who";
-        who.append((tv.name || (tv.brand === "samsung" ? "Samsung TV" : "LG TV")) + " ");
+        who.append((tv.name || TV_BRANDS[tv.brand] || "TV") + " ");
         if (mine && tv.host === mine) {
           const tag = document.createElement("span");
           tag.className = "tv-tag";
@@ -624,7 +629,7 @@
 
   function renderTvCard(t, card) {
     if (card === "pairing") {
-      const text = tvView.pairing ? TV_PAIR_WAIT :
+      const text = tvView.pairing ? tvPairWait(t) :
         tvView.found && tvView.found.length ? "Tap Pair for this TV, or Connect beside another TV below." :
         "This room is set up for the TV at " + (t.host || "its address") + ". Tap Pair, then accept the request that appears on the TV, using the TV's own remote. You only do this once.";
       if (el("tv-pairing-text").textContent !== text) el("tv-pairing-text").textContent = text;
@@ -635,7 +640,7 @@
     }
     if (card === "refused") {
       const waiting = tvView.pairing;
-      const text = waiting ? TV_PAIR_WAIT : TV_REFUSED_TEXT;
+      const text = waiting ? tvPairWait(t) : TV_REFUSED_TEXT;
       if (el("tv-refused-text").textContent !== text) el("tv-refused-text").textContent = text;
       el("tv-refused-more").hidden = waiting;
       el("tv-refused-pair").hidden = waiting;
