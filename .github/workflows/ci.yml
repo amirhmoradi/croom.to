@@ -76,13 +76,13 @@ jobs:
 
       - name: Shell scripts parse
         run: |
-          for script in installer/*.sh deploy/dashboard/backup.sh .github/scripts/*.sh; do
+          for script in installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh; do
             bash -n "$script"
           done
 
       # Errors only: the installers run as root on someone's room device.
       - name: Shellcheck (installers)
-        run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh .github/scripts/*.sh
+        run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh
 
   room:
     name: Room software (${{ matrix.shard.name }})
