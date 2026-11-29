@@ -17,13 +17,17 @@ from croom.calendar.providers.base import (
     CalendarEvent,
 )
 from croom.calendar.providers.google import GoogleCalendarProvider
-from croom.calendar.providers.microsoft import MicrosoftCalendarProvider
+from croom.calendar.providers.microsoft import MicrosoftCalendarProvider, mailbox_problem, read_client_secret, tenant_problem
 from croom.core.config import Config
 from croom.core.service import Service
 
 logger = logging.getLogger(__name__)
 
 PLACEHOLDER_PREFIX = "REPLACE_"
+# What each provider's calendar is called in the journal and by the check command
+CALENDAR_NAMES = {"google": "Google Calendar", "microsoft": "Microsoft 365 calendar"}
+# The calendars the room reads and never writes: Use now, Book room and End now at its screens need Google Calendar (spec 2026-11-29)
+READ_ONLY_PROVIDERS = ("microsoft",)
 
 
 def google_not_configured_reason(calendar) -> Optional[str]:
@@ -41,6 +45,31 @@ def google_not_configured_reason(calendar) -> Optional[str]:
         return "google_calendar_id is empty; put the room's calendar address in the config"
     if calendar_id.startswith(PLACEHOLDER_PREFIX):
         return f"google_calendar_id is still the placeholder {calendar_id}; put the room's calendar address in the config"
+    return None
+
+
+def microsoft_not_configured_reason(calendar) -> Optional[str]:
+    """
+    Why a Microsoft 365 room mailbox cannot be read yet, in words for the person setting up the room (spec 2026-11-29); None when
+    it can. The client secret's file is opened to see that it is one, and nothing of it is kept or said.
+    """
+    reason = tenant_problem(calendar.microsoft_tenant_id)
+    if reason:
+        return reason
+    if not (calendar.microsoft_client_id or "").strip():
+        return "microsoft_client_id is empty; put the Application (client) ID in the config"
+    mailbox = (calendar.microsoft_room_mailbox or "").strip()
+    if mailbox.startswith(PLACEHOLDER_PREFIX):
+        return f"microsoft_room_mailbox is still the placeholder {mailbox}; put the room mailbox's address in the config"
+    reason = mailbox_problem(mailbox)
+    if reason:
+        return reason
+    if not calendar.microsoft_credentials_path:
+        return "no microsoft_credentials_path in the config: save the client secret in Settings, on the Calendar page"
+    try:
+        read_client_secret(calendar.microsoft_credentials_path)
+    except ValueError as e:
+        return str(e)
     return None
 
 
@@ -79,6 +108,7 @@ class CalendarService(Service):
                 - poll_interval: How often to check for events (seconds)
                 - auto_join_minutes: Minutes before meeting to trigger auto-join
                 - bookings: the RoomBookings of the room's own bookings and the kept calendar (spec 2026-10-25), or None
+                - read_only: True for a calendar the room reads and never books in (Microsoft 365, spec 2026-11-29)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -105,6 +135,7 @@ class CalendarService(Service):
         # a problem is logged once at WARNING and repeated at DEBUG.
         self._last_poll_ok = True
         self._last_problem: Optional[str] = None
+        self._last_read: Optional[datetime] = None   # when a poll last succeeded
 
         # Track notified meetings to avoid duplicate notifications
         self._notified_meetings: Set[str] = set()
@@ -125,10 +156,16 @@ class CalendarService(Service):
             if calendar_id:
                 calendar_ids = [calendar_id]
         elif provider == "microsoft":
+            # The room mailbox is the calendar; the client secret stays in its file until the sign-in reads it (spec 2026-11-29)
+            not_configured = microsoft_not_configured_reason(calendar)
             credentials = {
-                "client_id": calendar.microsoft_client_id,
-                "tenant_id": calendar.microsoft_tenant_id,
+                "tenant_id": (calendar.microsoft_tenant_id or "").strip(),
+                "client_id": (calendar.microsoft_client_id or "").strip(),
+                "client_secret_file": calendar.microsoft_credentials_path,
             }
+            mailbox = (calendar.microsoft_room_mailbox or "").strip()
+            if mailbox:
+                calendar_ids = [mailbox]
         return cls(config={
             "provider": provider,
             "credentials": credentials,
@@ -137,6 +174,7 @@ class CalendarService(Service):
             "auto_join_minutes": config.meeting.join_early_minutes,
             "not_configured": not_configured,
             "bookings": cls._bookings_for(config) if provider == "google" and calendar_ids else None,
+            "read_only": provider in READ_ONLY_PROVIDERS,
         })
 
     @staticmethod
@@ -160,6 +198,19 @@ class CalendarService(Service):
     def connected(self) -> bool:
         """True while a provider is authenticated and the last poll succeeded."""
         return self._initialized and self._last_poll_ok
+
+    @property
+    def read_only(self) -> bool:
+        """True for a calendar the room only reads (Microsoft 365): its screens offer no booking, and say that booking needs Google."""
+        return bool(self.config.get('read_only'))
+
+    @property
+    def offline_since(self) -> Optional[datetime]:
+        """When a calendar the room only reads was last read, while the last poll failed and the bookings shown are that read's; None
+        otherwise. (For a calendar the room books in, its RoomBookings says since when: `bookings.state()`.)"""
+        if self.bookings is not None or self._last_poll_ok or not self._initialized:
+            return None
+        return self._last_read
 
     @property
     def next_meeting(self) -> Optional[CalendarEvent]:
@@ -188,10 +239,10 @@ class CalendarService(Service):
         if self._initialized:
             return True
         reason = self.config.get('not_configured')
-        if reason:
-            logger.warning(f"Google Calendar not configured: {reason}")
-            return False
         provider_name = self.config.get('provider', 'google')
+        if reason:
+            logger.warning(f"{CALENDAR_NAMES.get(provider_name, 'Google Calendar')} not configured: {reason}")
+            return False
         if not provider_name:
             logger.info("No calendar provider configured; calendar service idle")
             return False
@@ -209,7 +260,9 @@ class CalendarService(Service):
 
             # Authenticate
             if not await self._provider.authenticate(credentials):
-                self._report(f"Could not sign in to {provider_name}: check the key file and that this device can reach the internet")
+                why = getattr(self._provider, 'problem', None)   # a provider that says why (Microsoft 365) is quoted
+                self._report(f"Could not sign in to {CALENDAR_NAMES.get(provider_name, provider_name)}: {why}" if why else
+                             f"Could not sign in to {provider_name}: check the key file and that this device can reach the internet")
                 return False
 
             # Set calendar IDs or discover primary
@@ -251,6 +304,10 @@ class CalendarService(Service):
         try:
             await lookup(calendar_id)
         except LookupError:
+            words = getattr(self._provider, 'unreadable_words', None)   # a provider with its own way to open a calendar says it
+            if words is not None:
+                self._report(words(calendar_id))
+                return False
             account = service_account_email(credentials.get('service_account_file', '')) or "the service account"
             self._report(f"Calendar {calendar_id} not found or not shared: share the room's calendar with {account} "
                          "(Make changes to events), and check the address in the config")
@@ -350,6 +407,7 @@ class CalendarService(Service):
 
             self._events = all_events
             self._last_poll_ok = True
+            self._last_read = datetime.now().astimezone()
             self._clear_problem()
             if self.bookings is not None:
                 self.bookings.remember(list(all_events.values()))

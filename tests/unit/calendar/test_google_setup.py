@@ -79,9 +79,16 @@ class TestFromConfig:
         assert service.config["not_configured"].startswith("google_calendar_id is still the placeholder")
         assert service.config["calendar_ids"] == ["REPLACE_WITH_ROOM_CALENDAR_ID"]
 
-    def test_other_providers_have_no_reason(self):
+    def test_a_microsoft_room_has_its_own_reason_never_googles(self):
+        """A room that reads Microsoft 365 is told what its own setup lacks (spec 2026-11-29), not that it has no Google key."""
         config = Config()
         config.calendar.providers = ["microsoft"]
+        reason = CalendarService.from_config(config).config["not_configured"]
+        assert reason.startswith("microsoft_tenant_id is empty") and "google" not in reason
+
+    def test_a_provider_the_room_does_not_know_has_no_reason(self):
+        config = Config()
+        config.calendar.providers = ["caldav"]
         assert CalendarService.from_config(config).config["not_configured"] is None
 
 

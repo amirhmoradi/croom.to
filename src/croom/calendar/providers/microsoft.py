@@ -1,58 +1,229 @@
 """
-Microsoft 365 Calendar provider.
+Microsoft 365 room calendar provider (spec 2026-11-29).
 
-Uses Microsoft Graph API to fetch events from Outlook/Microsoft 365.
+Reads the bookings of one room mailbox through Microsoft Graph, as an application: an Entra app registration's client id and
+client secret buy a token for Graph (the OAuth 2.0 client credentials grant), and the room mailbox's `calendarView` gives the
+week, recurring meetings expanded into their occurrences, a page at a time. Nothing is written: a Microsoft 365 room shows and
+joins its bookings, and people book it in Outlook.
+
+The token is kept in memory and asked for again five minutes before it runs out, or at once when Graph answers 401. A 429 or
+503 is waited out when Graph asks for a few seconds, and otherwise remembered: nothing is asked of Graph again before the time
+it named. Every other failure is raised, in words that hold no secret and no token, for the calendar service to report while it
+keeps the last bookings it read.
+
+A booking's link is the one the room can join: a Zoom or Google Meet link typed into the invitation wins over the Teams meeting
+Outlook attaches. A booking that has only a Teams or Webex link keeps its platform's name and no link, so it is shown as a
+booking and never offered to join (the room joins Zoom and Google Meet).
+
+Verified against a stand-in for Graph only (tests/unit/calendar/test_microsoft_provider.py), never against a real tenant.
 """
 
+import asyncio
+import json
 import logging
-from datetime import datetime, timezone, timedelta
-from typing import Optional, Dict, Any, List
+import re
+import time as clock
+from datetime import datetime, time, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from typing import Any, Dict, List, Optional
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import aiohttp
+from yarl import URL
 
 from croom.calendar.providers.base import (
-    CalendarProvider,
     CalendarEvent,
+    CalendarProvider,
     MeetingPlatform,
     detect_meeting_platform,
-    extract_meeting_url,
+    extract_meeting_urls,
     invitation_passcode,
 )
 
 logger = logging.getLogger(__name__)
 
-# Microsoft authentication library
-try:
-    import msal
-    MSAL_AVAILABLE = True
-except ImportError:
-    MSAL_AVAILABLE = False
+GRAPH_URL = "https://graph.microsoft.com/v1.0"
+LOGIN_URL = "https://login.microsoftonline.com"
+SCOPE = "https://graph.microsoft.com/.default"
+SECRET_KEY = "client_secret"         # the one value of the credentials file
+MAX_SECRET_FILE = 64 * 1024
+TOKEN_MARGIN_S = 300                 # a token is asked for again this long before it runs out
+REQUEST_TIMEOUT_S = 30
+PAGE_SIZE = 50                       # events asked for per page ($top); Graph may give fewer
+MAX_PAGES = 40
+WAIT_AT_MOST_S = 10                  # a Retry-After up to this long is waited out; a longer one fails the read and is kept to
+RETRIES = 2                          # how often one request is tried again after a 429 or a 503
+RETRY_DEFAULT_S = 5                  # when Graph names no wait
+# Times in UTC, and the invitation as text, not HTML: the passcode and the link are read from it
+PREFER = 'outlook.timezone="UTC", outlook.body-content-type="text"'
+SELECT = ("id,subject,start,end,isAllDay,isCancelled,type,seriesMasterId,sensitivity,organizer,attendees,responseStatus,"
+          "location,body,bodyPreview,onlineMeeting,onlineMeetingUrl")
+# The tenant is part of the token address: its id or its domain, never one of the many-tenant names (an application signs in to one tenant)
+TENANT = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
+SHARED_TENANTS = ("common", "organizations", "consumers")
+MAILBOX = re.compile(r"[^\s/@\\?#%]+@[^\s/@\\?#%]+")
+JOINABLE = (MeetingPlatform.ZOOM, MeetingPlatform.GOOGLE_MEET)
+RESPONSES = {"declined": "declined", "tentativelyAccepted": "tentative", "none": "needsAction", "notResponded": "needsAction"}
+# What Entra's refusals mean for the person who set the room up (the error's own text is never logged)
+SIGN_IN_CODES = {
+    7000215: "the client secret is wrong (paste the secret's Value, not its Secret ID)",
+    7000222: "the client secret has expired: make a new one in the app registration and save it in Settings",
+    700016: "there is no application with this client ID in the tenant",
+    90002: "there is no tenant with this ID",
+    900023: "the tenant ID is not a tenant's ID or domain",
+    7000229: "the application has no service principal in the tenant",
+}
+
+
+class GraphError(RuntimeError):
+    """Microsoft Graph, or the sign-in before it, did not give what was asked: the words are for the journal and the check command, and
+    hold nothing secret. `status` is the HTTP status, when there was one."""
+
+    def __init__(self, words: str, status: Optional[int] = None):
+        super().__init__(words)
+        self.status = status
+
+
+class GraphSignInError(GraphError):
+    """No token: the tenant, the client ID or the client secret was refused, or the sign-in service could not be reached."""
+
+
+class GraphThrottled(GraphError):
+    """Graph asked the room to wait longer than a read waits."""
+
+
+def read_client_secret(path: str) -> str:
+    """The client secret in the credentials file Settings saves ({"client_secret": "..."}); ValueError, in words, when the file is not
+    one. The secret is returned and never logged."""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(MAX_SECRET_FILE + 1)
+    except OSError as e:
+        raise ValueError(f"credentials file not found or unreadable: {path} ({e.strerror or type(e).__name__})") from None
+    try:
+        data = json.loads(raw.decode("utf-8")) if len(raw) <= MAX_SECRET_FILE else None
+    except (UnicodeDecodeError, ValueError):
+        data = None
+    secret = data.get(SECRET_KEY) if isinstance(data, dict) else None
+    if not isinstance(secret, str) or not secret.strip():
+        raise ValueError(f'{path} is not a Microsoft credentials file: it has no "{SECRET_KEY}"')
+    return secret.strip()
+
+
+def tenant_problem(tenant: Any) -> Optional[str]:
+    """Why a tenant ID cannot be used, or None."""
+    if not isinstance(tenant, str) or not tenant.strip():
+        return "microsoft_tenant_id is empty; put the Directory (tenant) ID in the config"
+    if tenant.strip().lower() in SHARED_TENANTS or not TENANT.fullmatch(tenant.strip()):
+        return f"microsoft_tenant_id must be the tenant's own ID or domain, not {tenant.strip()!r}"
+    return None
+
+
+def mailbox_problem(mailbox: Any) -> Optional[str]:
+    """Why a room mailbox address cannot be used, or None."""
+    if not isinstance(mailbox, str) or not mailbox.strip():
+        return "microsoft_room_mailbox is empty; put the room mailbox's address in the config"
+    if not MAILBOX.fullmatch(mailbox.strip()):
+        return f"microsoft_room_mailbox must be the room mailbox's address (room@example.com), not {mailbox.strip()!r}"
+    return None
+
+
+def _retry_after(value: Optional[str], now: Optional[datetime] = None) -> float:
+    """The seconds a Retry-After header asks for: a number, or a date."""
+    text = (value or "").strip()
+    if not text:
+        return float(RETRY_DEFAULT_S)
+    try:
+        return max(0.0, float(text))
+    except ValueError:
+        pass
+    try:
+        until = parsedate_to_datetime(text)
+    except (TypeError, ValueError):
+        return float(RETRY_DEFAULT_S)
+    if until.tzinfo is None:
+        until = until.replace(tzinfo=timezone.utc)
+    return max(0.0, (until - (now or datetime.now(timezone.utc))).total_seconds())
+
+
+def _graph_time(value: Dict[str, Any]) -> datetime:
+    """A Graph dateTimeTimeZone as an aware datetime. Graph is asked for UTC and names the zone it answered in; a zone that is not one
+    the device knows (Graph's Windows names, when the preference was not applied) fails the read: a booking shown at the wrong hour is
+    worse than the last good list."""
+    text = value["dateTime"]
+    moment = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", text.replace("Z", "+00:00")))   # Graph writes seven decimals
+    if moment.tzinfo is not None:
+        return moment
+    zone = (value.get("timeZone") or "UTC").strip()
+    if zone.upper() in ("UTC", "ETC/UTC", "Z"):
+        return moment.replace(tzinfo=timezone.utc)
+    try:
+        return moment.replace(tzinfo=ZoneInfo(zone))
+    except (KeyError, ValueError, OSError):
+        raise GraphError(f"Microsoft Graph answered in the time zone {zone!r}, not in UTC as asked: the bookings' times cannot be trusted") from None
+
+
+def _all_day(moment: datetime) -> datetime:
+    """An all-day booking's edge as the device's own midnight, so that it sorts with timed bookings (as the Google provider keeps a
+    day). Graph gives a midnight; one that arrives shifted by a time zone is taken to the nearest midnight on the device's clock."""
+    local = datetime.now().astimezone().tzinfo
+    if moment.time() == time(0):
+        return datetime(moment.year, moment.month, moment.day, tzinfo=local)
+    there = moment.astimezone(local)
+    day = there.date() + timedelta(days=1 if there.hour >= 12 else 0)
+    return datetime(day.year, day.month, day.day, tzinfo=local)
+
+
+def _text_of(body: Any) -> str:
+    """The invitation as text. Graph is asked for text; when it answers in HTML all the same, the tags go."""
+    if not isinstance(body, dict):
+        return ""
+    content = body.get("content") or ""
+    if not isinstance(content, str):
+        return ""
+    if str(body.get("contentType", "")).lower() == "html":
+        content = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", content)
+        content = re.sub(r"<[^>]{0,2000}>", " ", content)
+    return content
+
+
+def choose_link(conference_url: Optional[str], *texts: str):
+    """(link, platform) for a booking: the first link the room can join, the Teams meeting Outlook attaches or one typed into the
+    location or the invitation. A booking with only a link the room cannot join (Teams, Webex) gives (None, that platform)."""
+    found = ([conference_url] if conference_url else []) + [url for text in texts for url in extract_meeting_urls(text)]
+    platforms = [(url, detect_meeting_platform(url)) for url in found]
+    for url, platform in platforms:
+        if platform in JOINABLE:
+            return url, platform
+    for _, platform in platforms:
+        if platform != MeetingPlatform.UNKNOWN:
+            return None, platform
+    return None, MeetingPlatform.UNKNOWN
 
 
 class MicrosoftCalendarProvider(CalendarProvider):
     """
-    Microsoft 365 Calendar provider.
+    One room mailbox's calendar, read through Microsoft Graph with an application's own sign-in (client credentials).
 
-    Uses Microsoft Graph API for calendar access.
-    Supports delegated (user) and application (service) permissions.
+    The calendar's id, wherever one is asked for, is the room mailbox's address. `graph_url` and `login_url` are Microsoft's unless a
+    test stands in for them.
     """
 
-    # API endpoints
-    GRAPH_API_ENDPOINT = "https://graph.microsoft.com/v1.0"
-    AUTHORITY = "https://login.microsoftonline.com"
-
-    # Required scopes
-    SCOPES = [
-        "Calendars.Read",
-    ]
-
-    def __init__(self):
+    def __init__(self, graph_url: str = GRAPH_URL, login_url: str = LOGIN_URL):
         super().__init__()
-        self._access_token: Optional[str] = None
-        self._token_expiry: Optional[datetime] = None
-        self._msal_app = None
-        self._tenant_id: Optional[str] = None
-        self._user_email: Optional[str] = None
+        self._graph_url = graph_url.rstrip("/")
+        self._login_url = login_url.rstrip("/")
+        self._tenant = ""
+        self._client_id = ""
+        self._secret = ""
+        self._token: Optional[str] = None
+        self._token_until = 0.0          # on self._clock: when the token is asked for again
+        self._wait_until = 0.0           # on self._clock: Graph asked for nothing before this
+        self._lock = asyncio.Lock()
+        self._clock = clock.monotonic
+        self._sleep = asyncio.sleep
+        self.problem: Optional[str] = None   # why the last sign-in failed, in words
 
     @property
     def name(self) -> str:
@@ -62,179 +233,193 @@ class MicrosoftCalendarProvider(CalendarProvider):
     def display_name(self) -> str:
         return "Microsoft 365"
 
+    # -- signing in
+
     async def authenticate(self, credentials: Dict[str, Any]) -> bool:
         """
-        Authenticate with Microsoft Graph API.
-
-        Supports:
-        1. Client credentials (app-only) - for service accounts
-        2. Device code flow - for user authentication
-        3. Username/password (ROPC) - legacy, not recommended
+        Sign in as the application: True when Entra gave a token.
 
         Args:
-            credentials: Dict with:
-                - 'client_id': Azure AD app client ID
-                - 'client_secret': Client secret (for app-only)
-                - 'tenant_id': Azure AD tenant ID
-                - 'user_email': User email (for delegated access)
+            credentials: 'tenant_id', 'client_id', and the secret as 'client_secret_file' (the file Settings saves) or
+                'client_secret'.
 
-        Returns:
-            True if authentication successful
+        False, with the reason in `problem`, when a value is missing or refused, or the sign-in service cannot be reached.
         """
-        if not MSAL_AVAILABLE:
-            logger.error("MSAL library not installed: pip install msal")
-            return False
-
+        self._authenticated = False
+        self._token = None
+        self.problem = None
+        tenant, client_id = credentials.get("tenant_id"), credentials.get("client_id")
         try:
-            client_id = credentials.get('client_id')
-            client_secret = credentials.get('client_secret')
-            tenant_id = credentials.get('tenant_id', 'common')
-            user_email = credentials.get('user_email')
-
-            if not client_id:
-                logger.error("client_id required for Microsoft authentication")
-                return False
-
-            self._tenant_id = tenant_id
-            self._user_email = user_email
-            authority = f"{self.AUTHORITY}/{tenant_id}"
-
-            # App-only (client credentials) flow
-            if client_secret and not user_email:
-                self._msal_app = msal.ConfidentialClientApplication(
-                    client_id,
-                    authority=authority,
-                    client_credential=client_secret,
-                )
-
-                # Acquire token for app
-                result = self._msal_app.acquire_token_for_client(
-                    scopes=["https://graph.microsoft.com/.default"]
-                )
-
-            # Delegated (user) flow with device code
-            elif user_email:
-                self._msal_app = msal.PublicClientApplication(
-                    client_id,
-                    authority=authority,
-                )
-
-                # Try to get cached token first
-                accounts = self._msal_app.get_accounts(username=user_email)
-                if accounts:
-                    result = self._msal_app.acquire_token_silent(
-                        self.SCOPES,
-                        account=accounts[0]
-                    )
-                else:
-                    # Need interactive authentication
-                    # For device, use device code flow
-                    flow = self._msal_app.initiate_device_flow(scopes=self.SCOPES)
-                    if "user_code" in flow:
-                        logger.info(f"Device code: {flow['user_code']}")
-                        logger.info(f"Go to: {flow['verification_uri']}")
-                        result = self._msal_app.acquire_token_by_device_flow(flow)
-                    else:
-                        logger.error("Failed to initiate device flow")
-                        return False
-
-            else:
-                logger.error("Need either client_secret (app) or user_email (delegated)")
-                return False
-
-            if "access_token" in result:
-                self._access_token = result["access_token"]
-                self._token_expiry = datetime.now(timezone.utc) + timedelta(
-                    seconds=result.get("expires_in", 3600)
-                )
-                self._authenticated = True
-                self._credentials = credentials
-                logger.info("Microsoft 365 authentication successful")
-                return True
-            else:
-                logger.error(f"Authentication failed: {result.get('error_description')}")
-                return False
-
-        except Exception as e:
-            logger.error(f"Microsoft authentication failed: {e}")
-            self._authenticated = False
+            reason = tenant_problem(tenant)
+            if reason:
+                raise ValueError(reason)
+            if not isinstance(client_id, str) or not client_id.strip():
+                raise ValueError("microsoft_client_id is empty; put the Application (client) ID in the config")
+            secret = credentials.get("client_secret")
+            if not secret:
+                secret = read_client_secret(str(credentials.get("client_secret_file") or ""))
+        except ValueError as e:
+            self.problem = str(e)
             return False
+        self._tenant, self._client_id, self._secret = tenant.strip(), client_id.strip(), secret
+        try:
+            async with self._session() as session:
+                await self._fresh_token(session)
+        except GraphError as e:
+            self.problem = str(e)
+            return False
+        self._authenticated = True
+        self._credentials = {"tenant_id": self._tenant, "client_id": self._client_id}   # never the secret
+        logger.info("Microsoft 365 sign-in successful")
+        return True
 
     async def refresh_auth(self) -> bool:
-        """Refresh authentication tokens."""
-        if not self._msal_app or not self._credentials:
+        """A token that is good for the next request: True when there is one."""
+        if not self._secret:
             return False
-
         try:
-            # Check if token needs refresh
-            if self._token_expiry and datetime.now(timezone.utc) < self._token_expiry - timedelta(minutes=5):
-                return True  # Token still valid
-
-            # Re-authenticate
-            return await self.authenticate(self._credentials)
-
-        except Exception as e:
-            logger.error(f"Failed to refresh Microsoft tokens: {e}")
+            async with self._session() as session:
+                await self._fresh_token(session)
+        except GraphError as e:
+            self.problem = str(e)
             return False
+        return True
 
-    async def _make_request(
-        self,
-        endpoint: str,
-        method: str = "GET",
-        params: Optional[Dict] = None
-    ) -> Optional[Dict]:
-        """Make authenticated request to Graph API."""
-        if not self._access_token:
-            await self.refresh_auth()
+    def _session(self) -> aiohttp.ClientSession:
+        return aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_S))
 
-        if not self._access_token:
-            return None
+    async def _fresh_token(self, session: aiohttp.ClientSession) -> str:
+        """The token, asked for again when there is none or it is about to run out."""
+        async with self._lock:
+            if self._token and self._clock() < self._token_until:
+                return self._token
+            self._token = None
+            url = f"{self._login_url}/{quote(self._tenant, safe='')}/oauth2/v2.0/token"
+            form = {"client_id": self._client_id, "client_secret": self._secret, "scope": SCOPE, "grant_type": "client_credentials"}
+            try:
+                async with session.post(url, data=form, allow_redirects=False) as response:
+                    status = response.status
+                    try:
+                        answer = await response.json(content_type=None)
+                    except ValueError:
+                        answer = None
+            except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+                # (the exception's own text is left out: it is the address that failed, which is enough said here)
+                raise GraphSignInError(f"Microsoft's sign-in service could not be reached ({type(e).__name__}): check that this "
+                                       "device can reach the internet") from None
+            answer = answer if isinstance(answer, dict) else {}
+            token = answer.get("access_token")
+            if status != 200 or not isinstance(token, str) or not token:
+                raise GraphSignInError(self._sign_in_words(status, answer), status)
+            try:
+                lifetime = max(0.0, float(answer.get("expires_in", 3600)))
+            except (TypeError, ValueError):
+                lifetime = 3600.0
+            self._token = token
+            self._token_until = self._clock() + max(lifetime - TOKEN_MARGIN_S, lifetime / 2)
+            return token
 
-        url = f"{self.GRAPH_API_ENDPOINT}{endpoint}"
-        headers = {
-            "Authorization": f"Bearer {self._access_token}",
-            "Content-Type": "application/json",
-        }
+    @staticmethod
+    def _sign_in_words(status: int, answer: Dict[str, Any]) -> str:
+        """Entra's refusal, by its code. Its description is left out: it is long, and the room's words say what to do."""
+        codes = [code for code in answer.get("error_codes") or [] if isinstance(code, int)]
+        known = next((SIGN_IN_CODES[code] for code in codes if code in SIGN_IN_CODES), None)
+        error = answer.get("error") if isinstance(answer.get("error"), str) else ""
+        what = ", ".join(filter(None, [re.sub(r"[^A-Za-z0-9_.-]", "", error)[:60]] + [f"AADSTS{code}" for code in codes[:3]]))
+        return (f"Microsoft refused the sign-in (HTTP {status}{': ' + what if what else ''})"
+                + (f": {known}" if known else ": check the tenant ID, the client ID and the client secret"))
 
-        async with aiohttp.ClientSession() as session:
-            async with session.request(method, url, headers=headers, params=params) as resp:
-                if resp.status == 200:
-                    return await resp.json()
-                else:
-                    error = await resp.text()
-                    logger.error(f"Graph API error {resp.status}: {error}")
-                    return None
+    # -- asking Graph
+
+    async def _get(self, session: aiohttp.ClientSession, url: Any, params: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+        """One GET of Graph, as JSON. A 401 is answered with a new token, once; a 429 or a 503 with the wait Graph names, when it is
+        short. Anything else that is not 200 is a GraphError."""
+        wait = self._wait_until - self._clock()
+        if wait > 0:
+            raise GraphThrottled(f"Microsoft Graph asked the room to wait: it is asked again in {wait:.0f} s", 429)
+        renewed = False
+        retries = 0
+        while True:
+            token = await self._fresh_token(session)
+            headers = {"Authorization": f"Bearer {token}", "Prefer": PREFER, "Accept": "application/json"}
+            try:
+                async with session.get(url, params=params, headers=headers, allow_redirects=False) as response:
+                    status = response.status
+                    retry_after = response.headers.get("Retry-After")
+                    try:
+                        answer = await response.json(content_type=None)
+                    except ValueError:
+                        answer = None
+            except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+                raise GraphError(f"Microsoft Graph could not be reached ({type(e).__name__})") from None
+            if status == 200:
+                if not isinstance(answer, dict):
+                    raise GraphError("Microsoft Graph's answer was not understood")
+                return answer
+            if status == 401 and not renewed:       # the token was refused (run out early, or revoked): one new token, one more try
+                renewed = True
+                self._token = None
+                continue
+            if status in (429, 503):
+                seconds = _retry_after(retry_after)
+                if seconds <= WAIT_AT_MOST_S and retries < RETRIES:
+                    retries += 1
+                    await self._sleep(seconds)
+                    continue
+                self._wait_until = self._clock() + seconds
+                raise GraphThrottled(f"Microsoft Graph is busy (HTTP {status}) and asked the room to wait {seconds:.0f} s", status)
+            raise GraphError(self._refusal_words(status, answer), status)
+
+    @staticmethod
+    def _refusal_words(status: int, answer: Any) -> str:
+        """Graph's refusal by its status and its code (never its message, which can quote the mailbox's contents)."""
+        error = answer.get("error") if isinstance(answer, dict) else None
+        code = error.get("code") if isinstance(error, dict) else None
+        code = re.sub(r"[^A-Za-z0-9_.-]", "", code)[:60] if isinstance(code, str) else ""
+        return f"Microsoft Graph answered HTTP {status}" + (f" ({code})" if code else "")
+
+    def _mailbox_url(self, mailbox: str, rest: str) -> str:
+        reason = mailbox_problem(mailbox)
+        if reason:
+            raise GraphError(reason)
+        return f"{self._graph_url}/users/{quote(mailbox.strip(), safe='@')}/{rest}"
+
+    def _next_page(self, link: Any) -> URL:
+        """Graph's link to the next page, as it gave it. The token goes with every request, so a link that leads anywhere but Graph is
+        refused."""
+        if not isinstance(link, str) or not link.startswith(self._graph_url + "/"):
+            raise GraphError("Microsoft Graph's link to the next page does not lead to Graph: the read was stopped")
+        return URL(link, encoded=True)
+
+    # -- the calendar
 
     async def get_calendars(self) -> List[Dict[str, str]]:
-        """Get list of available calendars."""
+        """An application is given the one room mailbox it reads: there is no list to choose from."""
+        return []
+
+    def unreadable_words(self, mailbox: str) -> str:
+        """What to do when the room mailbox's calendar cannot be read, for the journal and the check command."""
+        return (f"Room mailbox {mailbox} not found or not open to this application: check the address, and that the application "
+                "has Application Calendars.Read on this mailbox in Exchange Online (a new grant can take up to two hours)")
+
+    async def get_calendar(self, calendar_id: str) -> Dict[str, str]:
+        """
+        The room mailbox's calendar: its id (the mailbox's address) and the name on it.
+
+        Raises LookupError when Graph answers 403 or 404: there is no such mailbox, or the application may not read it. Other
+        failures propagate as GraphError.
+        """
         if not self._authenticated:
-            return []
-
+            raise RuntimeError("Not authenticated")
         try:
-            # For delegated permissions
-            endpoint = "/me/calendars"
-
-            # For app permissions, need to specify user
-            if self._user_email and self._credentials.get('client_secret'):
-                endpoint = f"/users/{self._user_email}/calendars"
-
-            result = await self._make_request(endpoint)
-            if not result:
-                return []
-
-            calendars = result.get('value', [])
-            return [
-                {
-                    'id': cal['id'],
-                    'name': cal.get('name', 'Calendar'),
-                    'primary': cal.get('isDefaultCalendar', False),
-                }
-                for cal in calendars
-            ]
-
-        except Exception as e:
-            logger.error(f"Failed to list calendars: {e}")
-            return []
+            async with self._session() as session:
+                answer = await self._get(session, self._mailbox_url(calendar_id, "calendar"), {"$select": "id,name,owner"})
+        except GraphError as e:
+            if e.status in (403, 404):
+                raise LookupError(calendar_id) from e
+            raise
+        owner = answer.get("owner") if isinstance(answer.get("owner"), dict) else {}
+        return {"id": calendar_id.strip(), "name": str(owner.get("name") or answer.get("name") or calendar_id)}
 
     async def get_events(
         self,
@@ -243,142 +428,79 @@ class MicrosoftCalendarProvider(CalendarProvider):
         time_max: datetime,
         max_results: int = 100
     ) -> List[CalendarEvent]:
-        """Get events from Microsoft 365 Calendar."""
+        """The room mailbox's bookings between two moments, in start order: every occurrence of a recurring meeting is one. All the
+        pages are read, up to `max_results` bookings. Failures propagate (GraphError): the calendar service keeps its last good list."""
         if not self._authenticated:
             return []
-
-        try:
-            # Ensure timezone-aware
-            if time_min.tzinfo is None:
-                time_min = time_min.replace(tzinfo=timezone.utc)
-            if time_max.tzinfo is None:
-                time_max = time_max.replace(tzinfo=timezone.utc)
-
-            # Build endpoint
-            base = "/me"
-            if self._user_email and self._credentials.get('client_secret'):
-                base = f"/users/{self._user_email}"
-
-            endpoint = f"{base}/calendars/{calendar_id}/events"
-
-            params = {
-                "$filter": f"start/dateTime ge '{time_min.isoformat()}' and start/dateTime le '{time_max.isoformat()}'",
-                "$orderby": "start/dateTime",
-                "$top": str(max_results),
-                "$select": "id,subject,start,end,organizer,bodyPreview,location,onlineMeeting,onlineMeetingUrl,isAllDay,recurrence,isCancelled,attendees,responseStatus",
-            }
-
-            result = await self._make_request(endpoint, params=params)
-            if not result:
-                return []
-
-            events = []
-            for item in result.get('value', []):
-                event = self._parse_event(item, calendar_id)
-                if event:
-                    events.append(event)
-
-            logger.debug(f"Fetched {len(events)} events from {calendar_id}")
-            return events
-
-        except Exception as e:
-            logger.error(f"Failed to fetch events: {e}")
-            return []
-
-    def _parse_event(self, item: Dict, calendar_id: str) -> Optional[CalendarEvent]:
-        """Parse Microsoft Graph event to CalendarEvent."""
-        try:
-            # Parse times
-            start = item.get('start', {})
-            end = item.get('end', {})
-
-            # Microsoft returns times in event's timezone
-            start_dt = start.get('dateTime', '')
-            end_dt = end.get('dateTime', '')
-
-            if start_dt:
-                # Add Z if no timezone info (assume UTC from API)
-                if not start_dt.endswith('Z') and '+' not in start_dt:
-                    start_dt += 'Z'
-                start_time = datetime.fromisoformat(start_dt.replace('Z', '+00:00'))
+        if time_min.tzinfo is None:
+            time_min = time_min.replace(tzinfo=timezone.utc)
+        if time_max.tzinfo is None:
+            time_max = time_max.replace(tzinfo=timezone.utc)
+        # Without an offset Graph reads these as UTC, and a "+" in an offset would need escaping
+        url: Any = self._mailbox_url(calendar_id, "calendar/calendarView")
+        params: Optional[Dict[str, str]] = {
+            "startDateTime": time_min.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+            "endDateTime": time_max.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+            "$orderby": "start/dateTime",
+            "$top": str(max(1, min(max_results, PAGE_SIZE))),
+            "$select": SELECT,
+        }
+        events: Dict[str, CalendarEvent] = {}
+        async with self._session() as session:
+            for _ in range(MAX_PAGES):
+                answer = await self._get(session, url, params)
+                items = answer.get("value")
+                if not isinstance(items, list):
+                    raise GraphError("Microsoft Graph's answer was not understood: it has no list of events")
+                for item in items:
+                    event = self._parse_event(item, calendar_id)
+                    if event is not None:
+                        events.setdefault(event.id, event)
+                link = answer.get("@odata.nextLink")
+                if not link or len(events) >= max_results:
+                    break
+                url, params = self._next_page(link), None    # the link carries the whole question
             else:
-                return None
+                raise GraphError(f"Microsoft Graph's pages did not end after {MAX_PAGES}: the read was stopped")
+        found = sorted(events.values(), key=lambda e: e.start_time)[:max_results]
+        logger.debug(f"Fetched {len(found)} events from {calendar_id}")
+        return found
 
-            if end_dt:
-                if not end_dt.endswith('Z') and '+' not in end_dt:
-                    end_dt += 'Z'
-                end_time = datetime.fromisoformat(end_dt.replace('Z', '+00:00'))
-            else:
-                return None
-
-            # Get meeting URL
-            meeting_url = None
-            meeting_platform = MeetingPlatform.UNKNOWN
-
-            # Check onlineMeeting first (Teams)
-            online_meeting = item.get('onlineMeeting')
-            if online_meeting:
-                join_url = online_meeting.get('joinUrl')
-                if join_url:
-                    meeting_url = join_url
-                    meeting_platform = MeetingPlatform.MICROSOFT_TEAMS
-
-            # Also check onlineMeetingUrl
-            if not meeting_url:
-                meeting_url = item.get('onlineMeetingUrl')
-                if meeting_url:
-                    meeting_platform = detect_meeting_platform(meeting_url)
-
-            # Check location and body for other meeting URLs
-            if not meeting_url:
-                location = item.get('location', {}).get('displayName', '')
-                body = item.get('bodyPreview', '')
-
-                url = extract_meeting_url(location) or extract_meeting_url(body)
-                if url:
-                    meeting_url = url
-                    meeting_platform = detect_meeting_platform(url)
-
-            # Get organizer
-            organizer = item.get('organizer', {}).get('emailAddress', {}).get('address', '')
-
-            # Get attendees
-            attendees = [
-                a.get('emailAddress', {}).get('address', '')
-                for a in item.get('attendees', [])
-            ]
-
-            # Get response status
-            response_status = item.get('responseStatus', {}).get('response', 'accepted')
-
-            # Check if cancelled
-            status = 'cancelled' if item.get('isCancelled') else 'confirmed'
-
-            event = CalendarEvent(
-                id=item['id'],
-                title=item.get('subject', 'No Title'),
-                start_time=start_time,
-                end_time=end_time,
+    def _parse_event(self, item: Any, calendar_id: str) -> Optional[CalendarEvent]:
+        """One Graph event as a CalendarEvent; None, with a line in the journal that holds none of its text, for one that cannot be
+        read. A time zone that cannot be trusted fails the whole read instead (GraphError)."""
+        try:
+            start, end = _graph_time(item["start"]), _graph_time(item["end"])
+            all_day = bool(item.get("isAllDay"))
+            if all_day:
+                start, end = _all_day(start), _all_day(end)
+            location = (item.get("location") or {}).get("displayName") or ""
+            invitation = _text_of(item.get("body")) or item.get("bodyPreview") or ""
+            online = item.get("onlineMeeting") or {}
+            meeting_url, platform = choose_link(online.get("joinUrl") or item.get("onlineMeetingUrl"), location, invitation)
+            private = item.get("sensitivity") in ("private", "confidential")
+            attendees = [(a.get("emailAddress") or {}).get("address", "") for a in item.get("attendees") or []]
+            response = (item.get("responseStatus") or {}).get("response") or "accepted"
+            return CalendarEvent(
+                id=str(item["id"]),
+                # A meeting its organizer marked private keeps its name off the door (a room mailbox clears the mark unless told not to)
+                title="Private meeting" if private else (item.get("subject") or "No Title"),
+                start_time=start,
+                end_time=end,
                 meeting_url=meeting_url,
-                meeting_platform=meeting_platform,
-                # bodyPreview is Graph's short preview of the body: a passcode deep in a long invitation is not seen
-                meeting_passcode=invitation_passcode(
-                    meeting_url, meeting_platform,
-                    item.get('location', {}).get('displayName', ''), item.get('bodyPreview', ''),
-                ),
-                organizer=organizer,
-                description=item.get('bodyPreview', ''),
-                location=item.get('location', {}).get('displayName', ''),
+                meeting_platform=platform,
+                meeting_passcode=invitation_passcode(meeting_url, platform, location, invitation),
+                organizer=((item.get("organizer") or {}).get("emailAddress") or {}).get("address", ""),
+                description=invitation,
+                location=location,
                 calendar_id=calendar_id,
-                is_all_day=item.get('isAllDay', False),
-                is_recurring=bool(item.get('recurrence')),
-                status=status,
+                is_all_day=all_day,
+                is_recurring=item.get("type") in ("occurrence", "exception"),
+                recurrence_id=item.get("seriesMasterId"),
+                status="cancelled" if item.get("isCancelled") else "confirmed",
                 attendees=attendees,
-                response_status=response_status,
+                response_status=RESPONSES.get(response, "accepted"),
             )
-
-            return event
-
-        except Exception as e:
-            logger.error(f"Failed to parse event: {e}")
+        except (KeyError, ValueError, TypeError, AttributeError) as e:
+            logger.error(f"Could not read a Microsoft 365 event ({type(e).__name__}); it is left out")
             return None

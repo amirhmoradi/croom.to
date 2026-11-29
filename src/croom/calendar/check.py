@@ -3,16 +3,20 @@
 words (spec 2026-09-25 section 4.4): the calendar is read, and the room can book in it
 (spec 2026-10-25). Exit 0 when both are so, 1 otherwise. It also says what the room has
 booked at its screens that has still to reach Google, and what is double-booked.
+
+For a room that reads a Microsoft 365 room mailbox (spec 2026-11-29) it proves the sign-in and the read, lists the same
+bookings, and says that the room's screens do not book in that calendar. Exit 0 when the calendar is read.
 """
 
 import sys
 from datetime import datetime, timedelta, timezone
-from typing import Callable, Optional, TextIO
+from typing import Any, Callable, Optional, TextIO
 
 from croom.calendar.bookings import RoomBookings
 from croom.calendar.providers.base import CalendarEvent, CalendarWriteRefused, MeetingPlatform
 from croom.calendar.providers.google import GoogleCalendarProvider
-from croom.calendar.service import google_not_configured_reason, service_account_email
+from croom.calendar.providers.microsoft import GraphError, MicrosoftCalendarProvider
+from croom.calendar.service import google_not_configured_reason, microsoft_not_configured_reason, service_account_email
 from croom.core.config import Config
 
 DAYS_AHEAD = 7
@@ -24,9 +28,16 @@ LINK_WORDS = {
 }
 
 
+# A link a Microsoft 365 booking has and the room does not join: the booking keeps the platform's name and no link
+NOT_JOINED = {
+    MeetingPlatform.MICROSOFT_TEAMS: "Teams link (the room does not join Teams)",
+    MeetingPlatform.WEBEX: "Webex link (the room does not join Webex)",
+}
+
+
 def link_words(event: CalendarEvent) -> str:
     if not event.meeting_url:
-        return "no video link"
+        return NOT_JOINED.get(event.meeting_platform, "no video link")
     return LINK_WORDS.get(event.meeting_platform, "link: " + event.meeting_url)
 
 
@@ -42,11 +53,13 @@ def booking_line(event: CalendarEvent) -> str:
 async def check_calendar(
     config: Config,
     out: TextIO = sys.stdout,
-    provider_factory: Optional[Callable[[], GoogleCalendarProvider]] = None,
+    provider_factory: Optional[Callable[[], Any]] = None,
 ) -> int:
-    """Run the check against the configured Google Calendar and print the outcome."""
+    """Run the check against the configured calendar (Google Calendar, or a Microsoft 365 room mailbox) and print the outcome."""
     calendar = config.calendar
     provider_name = calendar.providers[0] if calendar.providers else None
+    if provider_name == "microsoft":
+        return await check_microsoft_calendar(config, out, provider_factory)
     if provider_name != "google":
         print("No Google Calendar configured: set calendar.providers to [google] in the config.", file=out)
         return 1
@@ -70,16 +83,7 @@ async def check_calendar(
               "address in the config.", file=out)
         return 1
     print(f"Calendar: {info['name']} ({info['id']})", file=out)
-    now = datetime.now(timezone.utc)
-    events = await provider.get_events(info["id"], now, now + timedelta(days=DAYS_AHEAD), max_results=10)
-    events = sorted((e for e in events if e.status != "cancelled" and e.response_status != "declined"),
-                    key=lambda e: e.start_time)
-    if not events:
-        print(f"No bookings in the next {DAYS_AHEAD} days.", file=out)
-    else:
-        print(f"Bookings in the next {DAYS_AHEAD} days:", file=out)
-        for event in events:
-            print(booking_line(event), file=out)
+    await print_bookings(provider, info["id"], out)
     code = 0
     try:
         await provider.check_booking(info["id"])
@@ -90,6 +94,56 @@ async def check_calendar(
         code = 1
     report_room_bookings(config, out)
     return code
+
+
+async def print_bookings(provider, calendar_id: str, out: TextIO) -> None:
+    """The next bookings the calendar holds, a line each: ten at most, none that is cancelled or that the room declined."""
+    now = datetime.now(timezone.utc)
+    events = await provider.get_events(calendar_id, now, now + timedelta(days=DAYS_AHEAD), max_results=10)
+    events = sorted((e for e in events if e.status != "cancelled" and e.response_status != "declined"),
+                    key=lambda e: e.start_time)
+    if not events:
+        print(f"No bookings in the next {DAYS_AHEAD} days.", file=out)
+    else:
+        print(f"Bookings in the next {DAYS_AHEAD} days:", file=out)
+        for event in events:
+            print(booking_line(event), file=out)
+
+
+async def check_microsoft_calendar(
+    config: Config,
+    out: TextIO = sys.stdout,
+    provider_factory: Optional[Callable[[], Any]] = None,
+) -> int:
+    """The check for a room that reads a Microsoft 365 room mailbox: the application signs in, the mailbox's calendar is read, and
+    the next bookings are listed. The room does not book in this calendar, which the last line says; that is not a failure."""
+    calendar = config.calendar
+    reason = microsoft_not_configured_reason(calendar)
+    if reason:
+        print(f"Microsoft 365 calendar not configured: {reason}", file=out)
+        return 1
+    provider = (provider_factory or MicrosoftCalendarProvider)()
+    client_id, mailbox = calendar.microsoft_client_id.strip(), calendar.microsoft_room_mailbox.strip()
+    signed_in = await provider.authenticate({"tenant_id": calendar.microsoft_tenant_id.strip(), "client_id": client_id,
+                                             "client_secret_file": calendar.microsoft_credentials_path})
+    if not signed_in:
+        why = getattr(provider, "problem", None) or "check the tenant ID, the client ID and the client secret"
+        print(f"Could not sign in to Microsoft 365: {why}", file=out)
+        return 1
+    print(f"Microsoft 365: signed in as application {client_id}", file=out)
+    try:
+        info = await provider.get_calendar(mailbox)
+        print(f"Room mailbox: {info['name']} ({info['id']})", file=out)
+        await print_bookings(provider, info["id"], out)
+    except LookupError:
+        print(provider.unreadable_words(mailbox) + ".", file=out)
+        return 1
+    except GraphError as e:
+        print(f"The room mailbox's calendar could not be read: {e}.", file=out)
+        return 1
+    print("Bookings: the room reads this calendar and does not book in it. Use now, Book room and End now at the room's "
+          "screens need Google Calendar: book this room in Outlook.", file=out)
+    return 0
 
 
 def report_room_bookings(config: Config, out: TextIO) -> None:

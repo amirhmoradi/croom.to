@@ -1,9 +1,9 @@
 """
 Calendar integration for Croom.
 
-Provides calendar synchronization and meeting scheduling:
-- Google Calendar
-- Microsoft 365 (Outlook)
+Reads the room's bookings from one calendar:
+- Google Calendar, which the room also books in from its screens
+- a Microsoft 365 room mailbox, which it reads through Microsoft Graph and does not book in
 """
 
 from croom.calendar.service import CalendarService, create_calendar_service

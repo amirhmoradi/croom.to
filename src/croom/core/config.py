@@ -180,8 +180,13 @@ class CalendarConfig:
     google_calendar_id: str = ""  # the room's calendar address, e.g. c_18...@resource.calendar.google.com
     booking_start: str = "08:00"  # the first start time the door sign and the room page offer for a booking (spec 2026-10-25)
     booking_end: str = "18:00"    # and the time a booking made there ends by
+    # A Microsoft 365 room mailbox, read through Microsoft Graph as an application (spec 2026-11-29): the tenant and the app registration's
+    # ids, the room mailbox's address, and the file that holds the client secret (/etc/croom/microsoft-credentials.json on a room device:
+    # the secret itself is never in this file)
     microsoft_tenant_id: str = ""
     microsoft_client_id: str = ""
+    microsoft_room_mailbox: str = ""
+    microsoft_credentials_path: str = ""
 
     def __post_init__(self):
         # Every room's config.yaml has the old default, 60, written out (the installer and Settings write the whole section). Read
@@ -384,6 +389,10 @@ class Config:
                 "sync_interval_seconds": self.calendar.sync_interval_seconds,
                 "google_credentials_path": self.calendar.google_credentials_path,
                 "google_calendar_id": self.calendar.google_calendar_id,
+                "microsoft_tenant_id": self.calendar.microsoft_tenant_id,
+                "microsoft_client_id": self.calendar.microsoft_client_id,
+                "microsoft_room_mailbox": self.calendar.microsoft_room_mailbox,
+                "microsoft_credentials_path": self.calendar.microsoft_credentials_path,
             },
             "ai": {
                 "enabled": self.ai.enabled,

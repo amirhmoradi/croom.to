@@ -350,6 +350,7 @@ class TestCalendarServiceAsService:
             "auto_join_minutes": 3,
             "not_configured": "credentials file not found or unreadable: /etc/croom/google-sa.json",
             "bookings": None,   # no calendar address: nothing to book in
+            "read_only": False,
         }
         assert service._poll_interval == 120
         assert service._auto_join_minutes == 3
@@ -364,10 +365,17 @@ class TestCalendarServiceAsService:
         config.calendar.providers = ["microsoft"]
         config.calendar.microsoft_client_id = "client-123"
         config.calendar.microsoft_tenant_id = "tenant-abc"
-        assert CalendarService.from_config(config).config["credentials"] == {
+        config.calendar.microsoft_room_mailbox = "room1@example.com"
+        config.calendar.microsoft_credentials_path = "/etc/croom/microsoft-credentials.json"
+        service = CalendarService.from_config(config)
+        # the client secret stays in its file: the service carries where it is, never what it is (spec 2026-11-29)
+        assert service.config["credentials"] == {
             "client_id": "client-123",
             "tenant_id": "tenant-abc",
+            "client_secret_file": "/etc/croom/microsoft-credentials.json",
         }
+        assert service.config["calendar_ids"] == ["room1@example.com"]
+        assert service.config["read_only"] is True and service.config["bookings"] is None
 
     def test_from_config_without_providers_is_idle(self):
         config = Config()
