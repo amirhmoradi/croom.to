@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from croom.control import service
+from croom.control import qr
 from croom.control.addresses import AVAHI_SOCKET
 from croom.settings.pin import PinStore
 
@@ -108,6 +109,20 @@ def test_the_tvs_words_are_the_pages():
     assert "avahi" not in INSTALL.lower()                                              # the installer adds no Avahi: the name is shown where the system has it
 
 
+def test_the_qr_code_is_the_room_softwares_own_and_adds_no_library():
+    assert "with the same address as a QR code beside it" in QUICK_FLAT and "point your phone's camera at the code" in QUICK_FLAT
+    assert "the room software makes it itself (`croom.control.qr`, with no library added)" in FIRST_RUN
+    assert "An address longer than 106 bytes has no code." in FIRST_RUN and qr.MAX_BYTES == 106
+    assert "the tests read it back with OpenCV's reader" in FIRST_RUN
+    assert "cv2.QRCodeDetector().detectAndDecode" in (REPO / "tests" / "unit" / "control" / "test_qr.py").read_text(encoding="utf-8")
+    project = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"opencv-python-headless>=4.8.0"' in project                                # the reader is a dependency the room software had already
+    for library in ("qrcode", "segno", "pyqrcode", "zxing", "pyzbar"):
+        assert library not in project, library
+    assert 'id="first-run-qr"' in TV_HTML and "function drawCode(rows)" in TV_JS
+    assert "`qr`, the code's rows of `1` and `0`" in FIRST_RUN
+
+
 def test_get_starteds_rows_are_the_pages_in_its_order():
     rows = re.findall(r'\{ key: "(\w+)", title: "([^"]+)", why: "([^"]+)"', SETUP_JS)
     assert [key for key, _, _ in rows] == ["google", "zoom", "pin", "calendar", "tv"]
@@ -171,7 +186,7 @@ def test_what_is_said_to_be_run_at_every_change_is_run_by_ci():
     assert "`.github/scripts/pc_install_check.sh quick`" in FIRST_RUN and "check_quick() {" in CHECK
     assert "mode: quick" in CI and "image: debian:trixie" in CI
     for proved in ("read from a pipe, the installer runs", "the config is a single room's", "the room's log says nothing of a dashboard or a calendar",
-                   "the TV page says where the room page is", "with Avahi running the room also gives its .local name",
+                   "the TV page says where the room page is, in type and as a QR code that reads back", "with Avahi running the room also gives its .local name",
                    "hiding the list ends the first run", "a second run finishes, keeps the config"):
         assert proved in CHECK, proved
 

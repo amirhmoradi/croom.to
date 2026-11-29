@@ -131,8 +131,11 @@ a dashboard or a calendar in its log.
 owned by the room's user. While it is there:
 
 - **The TV says where the room page is**, in place of its status and whatever the screensaver style: the room's name,
-  **Set up this room**, and the address in large type. The address is the device's own, the one its default route
-  leaves by, with the room page's port (`http://192.168.1.20:8080`). A `.local` name is shown under it only when the
+  **Set up this room**, and the address in large type, on one line (the type steps down for a long one). The address
+  is the device's own, the one its default route leaves by, with the room page's port (`http://192.168.1.20:8080`).
+  Beside it is the same address as a QR code, for a phone's camera: the room software makes it itself
+  (`croom.control.qr`, with no library added), and the tests read it back with OpenCV's reader. An address longer than
+  106 bytes has no code. A `.local` name is shown under it only when the
   system answers for one: the room asks Avahi itself, on its socket (`/run/avahi-daemon/socket`), and keeps the name
   only when it leads to this device. Raspberry Pi OS runs Avahi. A PC installed without a desktop does not, and its TV
   shows the address alone. A device with no network yet says "This device has no network address yet", and shows the
@@ -155,15 +158,15 @@ screen. To bring it back, as the room's user: `sudo -u <user> touch /var/lib/cro
 `sudo systemctl restart croom`.
 
 **The routes.** `/api/status` carries `setup`, `{"first_run": true}` or `false`. `GET /api/setup` answers `first_run`,
-`addresses` (`url`, and `name_url` or null) and `items`: `pin`, `google`, `zoom`, `calendar` and `tv`, each true or
+`addresses` (`url`, `name_url` or null, and `qr`, the code's rows of `1` and `0`) and `items`: `pin`, `google`, `zoom`, `calendar` and `tv`, each true or
 false; an item the room cannot read, and a platform it does not join, are left out. It is open on the network, as the
 status is, and tells no secret: not the Google address, not a key, not the PIN. `POST /api/setup/dismiss` (JSON, as
 every POST) hides the list.
 
 **What was verified, and how.** `.github/scripts/pc_install_check.sh quick` runs all of it in a `debian:trixie`
 container, and CI runs it at every change: the installer read from a pipe, the config it writes, the room starting with
-it and saying nothing of a dashboard or a calendar, the address on the TV page and **Get started** on the room page (at
-1280 by 800 and at a phone's width), the `.local` name once Avahi runs, hiding the list, and a second run of the
+it and saying nothing of a dashboard or a calendar, the address on the TV page with a QR code that reads back, **Get
+started** on the room page (at 1280 by 800 and at a phone's width), the `.local` name once Avahi runs, hiding the list, and a second run of the
 installer keeping the room as it is. **Not verified**: any of it on a Raspberry Pi or on real PC hardware, on a real
 TV, and a first call through it. What a container cannot show is listed under
 [What was verified, and how](#what-was-verified-and-how).
