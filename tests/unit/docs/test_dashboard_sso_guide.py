@@ -124,7 +124,7 @@ def test_the_guide_says_what_the_gate_is_not():
     assert "Accounts and roles (admin, operator, viewer) are still made and removed in the dashboard." in GUIDE
     # its own sign-in travels in the Authorization header, which is why a proxy must leave that header alone
     assert "config.headers.Authorization = `Bearer ${state.token}`;" in (FRONTEND / "services" / "api.ts").read_text(encoding="utf-8")
-    assert "const authHeader = req.headers.authorization;" in (BACKEND / "middleware" / "auth.ts").read_text(encoding="utf-8")
+    assert "const header = req.headers.authorization ?? '';" in (BACKEND / "middleware" / "auth.ts").read_text(encoding="utf-8")
     assert "**Pass the `Authorization` header through, unchanged.**" in GUIDE
     # the room devices' own pages are another thing, and the security notes say the same of them
     assert "served by each room device on port 8080, open on the local network over plain HTTP" in GUIDE and "this does not protect them" in GUIDE
