@@ -149,8 +149,22 @@ check "a PC with a desktop of its own is refused" refused "already starts a desk
 check "the commands a container lacks were not asked for anything yet" test ! -s "$STUB_LOG"
 
 say "The install (several minutes: packages, the room software, the meeting browser)"
+# The install fetches from package mirrors, PyPI and the browser's host. One of them that stops answering would hold the job until CI
+# cancels it, with nothing said: it is given twelve minutes (it takes two to four), and what it last printed is shown when it does
+# not finish, so that a stalled download reads as one.
+INSTALL_LIMIT_S=${INSTALL_LIMIT_S:-720}
 install_room() {
-    CROOM_REPO="$SOURCE" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml > "$INSTALL_LOG" 2>&1 || { tail -n 40 "$INSTALL_LOG"; return 1; }
+    local code=0
+    CROOM_REPO="$SOURCE" timeout "$INSTALL_LIMIT_S" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml > "$INSTALL_LOG" 2>&1 || code=$?
+    if [[ $code -eq 124 ]]; then
+        echo "The install did not finish within $INSTALL_LIMIT_S seconds. Its last lines:"
+        tail -n 40 "$INSTALL_LOG"
+        return 1
+    fi
+    if [[ $code -ne 0 ]]; then
+        tail -n 40 "$INSTALL_LOG"
+        return 1
+    fi
     grep -q "Croom installation complete" "$INSTALL_LOG"
 }
 check "the installer finishes" install_room
