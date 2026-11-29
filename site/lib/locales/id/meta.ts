@@ -12,7 +12,7 @@ export const META_ID: LocaleMeta = {
   guides: {
     title: "Panduan: siapkan ruangan Croom, langkah demi langkah | Croom",
     description:
-      "Panduan langkah demi langkah menyiapkan ruangan Croom di Raspberry Pi: Google Calendar, Google Meet, Zoom, papan pintu, kontrol TV, dasbor, Laptop mode.",
+      "Panduan menyiapkan ruangan Croom di Raspberry Pi atau PC: kalender, Google Meet, Zoom, papan pintu, kontrol TV, pembaruan, dasbor, dan Laptop mode.",
   },
   compare: {
     title: "Croom dibandingkan sistem ruang rapat lain | Croom",

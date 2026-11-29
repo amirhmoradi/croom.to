@@ -31,6 +31,26 @@ const CROOM_SERVERS =
 const NO_PLAIN_HTTP =
   "Kebijakan keamanan Anda tidak mengizinkan kontrol ruangan yang disajikan lewat HTTP biasa tanpa login.";
 
+// Cells and sentences that repeat on the later pages, in the words of the Neat, Teams Rooms and Google Meet hardware pages above.
+const CROOM_PLATFORMS = "Zoom dan Google Meet.";
+const CROOM_OWN_LAPTOP =
+  "Laptop mode, lewat switch USB dan relay di perangkat ruangan. Laptop mode memblokir kalender ruangan selama waktu itu.";
+const CROOM_TABLE_DOOR =
+  "Layar meja dan papan pintu yang disajikan perangkat ruangan, di Pi kedua, tablet, atau panel dinding.";
+const NO_ROOM_LICENSE =
+  "Anda tidak menginginkan lisensi ruangan dari platform mana pun maupun akun vendor untuk sistem ruangan.";
+const ON_GOOGLE_WORKSPACE =
+  "Organisasi Anda memakai Google Workspace dan rapat di Google Meet atau di akun Zoom Anda sendiri.";
+const OPEN_SOURCE_AND_MAINTAIN =
+  "Anda menginginkan perangkat lunak open source yang bisa Anda baca dan ubah, dan Anda siap merawatnya sendiri.";
+const TRUSTED_NETWORK =
+  "Ruangan Anda berada di jaringan yang Anda percayai, dan Anda menerima proyek yang masih muda tanpa dukungan vendor.";
+const NOT_CERTIFIED_QUESTION = "Apakah Croom bersertifikat untuk Zoom atau Google Meet?";
+const NOT_CERTIFIED_ANSWER =
+  "Tidak. Croom adalah proyek open source independen. Croom bergabung ke Zoom lewat Meeting SDK milik Zoom dan ke Google Meet sebagai pengguna Google Workspace yang sudah login, tanpa sertifikasi apa pun dari kedua perusahaan itu.";
+const NO_TEAMS_ANSWER =
+  "Tidak. Croom tidak mendukung Teams. Untuk panggilan itu, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.";
+
 export const COMPARISONS_ID: Comparison[] = [
   // Zoom Rooms
   {
@@ -699,106 +719,105 @@ export const COMPARISONS_ID: Comparison[] = [
 
   // ───────────────────────── Logitech Rally Bar ─────────────────────────
   // The four comparisons from here on were read on 2026-11-29: their dates are written out, not CHECKED.
-  // TRANSLATE: English placeholder
   {
     slug: "croom-vs-logitech-rally-bar",
     competitor: "logitech-rally-bar",
     competitorName: "Logitech Rally Bar",
     competitorUrl: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2",
-    title: "Croom vs Logitech Rally Bar: should you buy a video bar or build the room on a Raspberry Pi?",
-    metaTitle: "Croom vs Logitech Rally Bar: Video Bar or Raspberry Pi?",
+    title: "Croom vs Logitech Rally Bar: sebaiknya membeli video bar atau membangun ruangan dengan Raspberry Pi?",
+    metaTitle: "Croom vs Logitech Rally Bar: video bar atau Raspberry Pi?",
     description:
-      "Logitech Rally Bar video bars are certified for Microsoft Teams, Zoom and Google Meet. Croom is free software for a Raspberry Pi that joins Zoom and Meet.",
+      "Video bar Logitech Rally Bar bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet. Croom gratis, untuk Raspberry Pi, dan bergabung ke Zoom dan Meet.",
     intro:
-      "Logitech's Rally Bar family is a range of all-in-one video bars: Rally Bar Huddle for huddle and small rooms, Rally Bar and Rally Bar 2 for medium to large rooms. Logitech calls CollabOS the unifying operating system for its devices. Croom is free open-source software that builds a room from a Raspberry Pi and a USB camera and speakerphone you choose.",
+      "Keluarga Rally Bar dari Logitech adalah jajaran video bar all-in-one: Rally Bar Huddle untuk huddle room dan ruangan kecil, Rally Bar dan Rally Bar 2 untuk ruangan sedang hingga besar. Logitech menyebut CollabOS sebagai sistem operasi pemersatu untuk perangkat-perangkatnya. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "A Rally Bar is the simpler route if you want one finished device, with the camera, microphones and speakers built in, that is certified for Microsoft Teams, Zoom and Google Meet and comes with a two-year warranty and cloud management. Croom has no license fee and runs on parts you choose, but you install and maintain it, and it joins Zoom and Google Meet only. Croom is a young project with no vendor support, so it fits teams that want to tinker, not teams that want to forget the room exists.",
+      "Rally Bar adalah jalur yang lebih sederhana jika Anda menginginkan satu perangkat jadi, dengan kamera, mikrofon, dan speaker terpasang di dalamnya, yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet serta disertai garansi dua tahun dan pengelolaan cloud. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom dan Google Meet. Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
     table: [
       {
-        criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
-        other: "Hardware: all-in-one video bars with a camera, microphones and speakers. Logitech calls CollabOS the unifying operating system for its devices.",
+        criterion: "Apa itu",
+        croom: CROOM_WHAT,
+        other: "Perangkat keras: video bar all-in-one dengan kamera, mikrofon, dan speaker. Logitech menyebut CollabOS sebagai sistem operasi pemersatu untuk perangkat-perangkatnya.",
       },
       {
-        criterion: "License and fee",
-        croom: "No license, no Croom account, no fee.",
-        other: "A hardware purchase. Logitech says a platform license is required when Rally Bar Huddle is set up with Microsoft Teams Rooms, Zoom Rooms or Google Meet, and none in BYOD mode.",
+        criterion: "Lisensi dan biaya",
+        croom: CROOM_FEE,
+        other: "Pembelian perangkat keras. Logitech menyatakan lisensi platform diperlukan saat Rally Bar Huddle disiapkan dengan Microsoft Teams Rooms, Zoom Rooms, atau Google Meet, dan tidak diperlukan dalam mode BYOD.",
       },
       {
-        criterion: "Hardware",
-        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone. Built on the Logitech MeetUp.",
-        other: "Logitech's own bars: Rally Bar Huddle for huddle and small rooms, Rally Bar and Rally Bar 2 for medium to large rooms.",
+        criterion: "Perangkat keras",
+        croom: "Raspberry Pi 4 (4 GB) atau Pi 5, atau sebuah PC, yang instalasinya hanya diverifikasi di container. Kamera USB dan speakerphone apa pun. Dibangun dengan Logitech MeetUp.",
+        other: "Bar buatan Logitech sendiri: Rally Bar Huddle untuk huddle room dan ruangan kecil, Rally Bar dan Rally Bar 2 untuk ruangan sedang hingga besar.",
       },
       {
-        criterion: "Meeting platforms",
-        croom: "Zoom and Google Meet.",
-        other: "The Rally Bar 2 page says it is certified for use with Microsoft Teams, Zoom and Google Meet.",
+        criterion: "Platform rapat",
+        croom: CROOM_PLATFORMS,
+        other: "Halaman Rally Bar 2 menyatakan perangkat itu bersertifikat untuk dipakai dengan Microsoft Teams, Zoom, dan Google Meet.",
         edge: "other",
       },
       {
-        criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
-        other: "The Rally Bar 2 page lists Microsoft Teams Rooms among its platforms. The bar is set up as a PC-based or an Android-based room system.",
+        criterion: "Rapat Microsoft Teams",
+        croom: CROOM_LAPTOP,
+        other: "Halaman Rally Bar 2 mencantumkan Microsoft Teams Rooms di antara platformnya. Bar itu disiapkan sebagai sistem ruangan berbasis PC atau berbasis Android.",
         edge: "other",
       },
       {
-        criterion: "Using your own laptop",
-        croom: "Laptop mode, through a USB switch and a relay on the room device. It blocks the room's calendar for that time.",
-        other: "A BYOD mode on Rally Bar 2. Rally Bar Huddle connects to a room PC or a laptop as its camera, microphone and speaker.",
+        criterion: "Memakai laptop Anda sendiri",
+        croom: CROOM_OWN_LAPTOP,
+        other: "Mode BYOD di Rally Bar 2. Rally Bar Huddle tersambung ke PC ruangan atau ke laptop sebagai kamera, mikrofon, dan speakernya.",
       },
       {
-        criterion: "Table controller and door display",
-        croom: "A table screen and a door sign served by the room device, on a second Pi, a tablet or a wall panel.",
-        other: "Tap IP, a touch controller, and Tap Scheduler, a scheduling panel with colored LED lights that show availability at a distance.",
+        criterion: "Pengontrol meja dan layar pintu",
+        croom: CROOM_TABLE_DOOR,
+        other: "Tap IP, sebuah pengontrol sentuh, dan Tap Scheduler, panel penjadwalan dengan lampu LED berwarna yang menunjukkan ketersediaan dari kejauhan.",
       },
       {
-        criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
-        other: "Logitech Sync, a cloud platform. Monitoring, settings and updates are in the plan included with the purchase; remote access to the device's screen and email alerts need a paid service plan.",
+        criterion: "Pengelolaan dan akses",
+        croom: CROOM_MANAGEMENT,
+        other: "Logitech Sync, sebuah platform cloud. Pemantauan, pengaturan, dan pembaruan ada dalam paket yang sudah termasuk dalam pembelian; akses jarak jauh ke layar perangkat dan peringatan lewat email memerlukan paket layanan berbayar.",
         edge: "other",
       },
       {
-        criterion: "Warranty and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
-        other: "A standard two-year warranty and help desk support in business hours. The Select service plan, paid per room and per year, adds 24/7 support and next-business-day replacement where possible.",
+        criterion: "Garansi dan dukungan",
+        croom: CROOM_SUPPORT,
+        other: "Garansi standar dua tahun dan dukungan help desk pada jam kerja. Paket layanan Select, yang dibayar per ruangan dan per tahun, menambah dukungan 24/7 dan penggantian pada hari kerja berikutnya bila memungkinkan.",
         edge: "other",
       },
       {
-        criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
-        other: "Devices are managed from Logitech Sync, a cloud platform. Logitech says a Rally Bar Huddle set up with Teams Rooms, Zoom Rooms or Google Meet also needs that platform's license.",
+        criterion: "Akun dan server",
+        croom: CROOM_SERVERS,
+        other: "Perangkat dikelola dari Logitech Sync, sebuah platform cloud. Logitech menyatakan Rally Bar Huddle yang disiapkan dengan Teams Rooms, Zoom Rooms, atau Google Meet juga memerlukan lisensi platform tersebut.",
       },
     ],
     chooseOther: [
-      "You want one finished device with the camera, microphones and speakers built in, rather than a kit of parts.",
-      "Your organization meets on Microsoft Teams and wants a Teams Rooms device.",
-      "You want your platform's own certified room software, on hardware with a two-year warranty.",
-      "You want cloud management, and a paid service plan with support around the clock.",
-      "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
+      "Anda menginginkan satu perangkat jadi dengan kamera, mikrofon, dan speaker terpasang di dalamnya, bukan sekumpulan komponen.",
+      "Organisasi Anda rapat di Microsoft Teams dan menginginkan perangkat Teams Rooms.",
+      "Anda menginginkan perangkat lunak ruangan bersertifikat milik platform Anda sendiri, di perangkat keras bergaransi dua tahun.",
+      "Anda menginginkan pengelolaan cloud, dan paket layanan berbayar dengan dukungan sepanjang waktu.",
+      NO_PLAIN_HTTP,
     ],
     chooseCroom: [
-      "You already own a USB camera and speakerphone, such as a Logitech MeetUp, and want to put a Raspberry Pi behind it.",
-      "You want no room license from any platform and no vendor account for the room system.",
-      "Your organization runs on Google Workspace and meets on Google Meet or on your own Zoom account.",
-      "You want open-source software you can read and change.",
-      "Your rooms are on a network you trust, and you accept a young project with no vendor support.",
+      "Anda sudah punya kamera USB dan speakerphone, misalnya Logitech MeetUp, dan ingin menaruh Raspberry Pi di belakangnya.",
+      NO_ROOM_LICENSE,
+      ON_GOOGLE_WORKSPACE,
+      "Anda menginginkan perangkat lunak open source yang bisa Anda baca dan ubah.",
+      TRUSTED_NETWORK,
     ],
     faq: [
       {
-        q: "Does a Logitech Rally Bar need a license?",
-        a: "Logitech's Rally Bar Huddle page says a platform license is required when the bar is configured with a third-party video conferencing service, such as Microsoft Teams Rooms, Zoom Rooms or Google Meet, and that no additional license is required in BYOD mode. The basic plan of Logitech Sync is included in the purchase.",
+        q: "Apakah Logitech Rally Bar perlu lisensi?",
+        a: "Halaman Rally Bar Huddle dari Logitech menyatakan lisensi platform diperlukan saat bar itu dikonfigurasi dengan layanan konferensi video pihak ketiga, seperti Microsoft Teams Rooms, Zoom Rooms, atau Google Meet, dan bahwa tidak diperlukan lisensi tambahan dalam mode BYOD. Paket dasar Logitech Sync sudah termasuk dalam pembelian.",
       },
       {
-        q: "Can Croom use a Logitech camera?",
-        a: "Yes, over USB. Croom is built on the Logitech MeetUp, and any USB camera and speakerphone joins meetings. Croom does not run on a Rally Bar: it runs on a Raspberry Pi or a PC beside the camera. A Rally Bar used as a USB camera has not been tried with Croom.",
+        q: "Bisakah Croom memakai kamera Logitech?",
+        a: "Bisa, lewat USB. Croom dibangun dengan Logitech MeetUp, dan kamera USB dan speakerphone apa pun bisa bergabung ke rapat. Croom tidak berjalan di Rally Bar: Croom berjalan di Raspberry Pi atau PC di samping kamera. Rally Bar yang dipakai sebagai kamera USB belum pernah dicoba dengan Croom.",
       },
       {
-        q: "What is CollabOS?",
-        a: "Logitech calls CollabOS the unifying operating system for its devices. Its page says CollabOS unifies video, audio, touch panels and sensors, and names its framing and noise suppression RightSight 2 and RightSound 2. Croom has no equal to that: the camera is framed with presets from the table screen, and its auto framing is tested against stand-ins only.",
+        q: "Apa itu CollabOS?",
+        a: "Logitech menyebut CollabOS sebagai sistem operasi pemersatu untuk perangkat-perangkatnya. Halamannya menyatakan CollabOS menyatukan video, audio, panel sentuh, dan sensor, dan menamai pembingkaian dan peredam bisingnya RightSight 2 dan RightSound 2. Croom tidak punya padanan untuk itu: kamera dibingkai dengan preset dari layar meja, dan pembingkaian otomatisnya hanya diuji dengan simulasi.",
       },
       {
-        q: "Can Croom join Microsoft Teams meetings like a Rally Bar running Teams Rooms?",
-        a: "No. Croom does not support Teams. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
+        q: "Bisakah Croom bergabung ke rapat Microsoft Teams seperti Rally Bar yang menjalankan Teams Rooms?",
+        a: NO_TEAMS_ANSWER,
       },
     ],
     sources: [
@@ -819,111 +838,110 @@ export const COMPARISONS_ID: Comparison[] = [
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
-  // TRANSLATE: English placeholder
   {
     slug: "croom-vs-poly-studio-x",
     competitor: "poly-studio-x",
     competitorName: "Poly Studio X",
     competitorUrl: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
-    title: "Croom vs Poly Studio X: is a Raspberry Pi room a fair alternative to HP's video bars?",
-    metaTitle: "Croom vs Poly Studio X: Open-Source Room Compared",
+    title: "Croom vs Poly Studio X: apakah ruangan Raspberry Pi alternatif yang layak untuk video bar HP?",
+    metaTitle: "Croom vs Poly Studio X: ruangan open source dibandingkan",
     description:
-      "HP Poly Studio X video bars have Teams, Zoom and Google Meet apps built in, with that provider's license. Croom is free and joins Zoom and Meet.",
+      "Video bar HP Poly Studio X punya aplikasi Teams, Zoom, dan Google Meet bawaan, dengan lisensi penyedia itu. Croom gratis dan bergabung ke Zoom dan Meet.",
     intro:
-      "Poly Studio X is HP's family of all-in-one video bars: the Studio X32 for small rooms, the X52 for medium rooms and the X72 for large rooms, each with a camera, microphones, speakers and video apps built in. Croom is free open-source software that builds a room from a Raspberry Pi and a USB camera and speakerphone you choose.",
+      "Poly Studio X adalah keluarga video bar all-in-one dari HP: Studio X32 untuk ruangan kecil, X52 untuk ruangan sedang, dan X72 untuk ruangan besar, masing-masing dengan kamera, mikrofon, speaker, dan aplikasi video bawaan. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "A Poly Studio X bar is the better choice if you want a finished device certified for Microsoft Teams, Zoom and Google Meet, with cloud management and a vendor's support plans behind it. Croom has no license fee and runs on parts you choose, but you install and maintain it, and it joins Zoom and Google Meet only. Croom is a young project with no vendor support, and Zoom meetings hosted by other accounts need your own Meeting SDK app approved by Zoom first.",
+      "Bar Poly Studio X adalah pilihan yang lebih baik jika Anda menginginkan perangkat jadi yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet, dengan pengelolaan cloud dan paket dukungan vendor di belakangnya. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom dan Google Meet. Croom adalah proyek yang masih muda tanpa dukungan vendor, dan rapat Zoom yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui Zoom lebih dulu.",
     table: [
       {
-        criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
-        other: "Hardware: all-in-one video bars from HP, under the Poly name, with a camera, microphones, speakers and video apps built in.",
+        criterion: "Apa itu",
+        croom: CROOM_WHAT,
+        other: "Perangkat keras: video bar all-in-one dari HP, dengan nama Poly, berisi kamera, mikrofon, speaker, dan aplikasi video bawaan.",
       },
       {
-        criterion: "License and fee",
-        croom: "No license, no Croom account, no fee.",
-        other: "A hardware purchase. HP's guide says a provider mode such as Teams Rooms, Zoom Rooms or Google Meet needs an account and a license per the provider's requirements.",
+        criterion: "Lisensi dan biaya",
+        croom: CROOM_FEE,
+        other: "Pembelian perangkat keras. Panduan HP menyatakan mode penyedia seperti Teams Rooms, Zoom Rooms, atau Google Meet memerlukan akun dan lisensi sesuai persyaratan penyedianya.",
       },
       {
-        criterion: "Hardware",
-        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone, any HDMI screen.",
-        other: "HP's own bars: Studio X32 for huddle or small rooms, X52 for mid-sized rooms and X72 for large rooms, with a TC8 or TC10 touch controller.",
+        criterion: "Perangkat keras",
+        croom: CROOM_HARDWARE,
+        other: "Bar buatan HP sendiri: Studio X32 untuk huddle room atau ruangan kecil, X52 untuk ruangan sedang, dan X72 untuk ruangan besar, dengan pengontrol sentuh TC8 atau TC10.",
       },
       {
-        criterion: "Meeting platforms",
-        croom: "Zoom and Google Meet.",
-        other: "Each bar's page lists it as certified for Microsoft Teams, Zoom and Google Meet. HP's guide also names Dialpad, GoToRoom, RingCentral Rooms and Tencent, not all on every system.",
+        criterion: "Platform rapat",
+        croom: CROOM_PLATFORMS,
+        other: "Halaman setiap bar mencantumkannya sebagai bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet. Panduan HP juga menyebut Dialpad, GoToRoom, RingCentral Rooms, dan Tencent, tidak semuanya di setiap sistem.",
         edge: "other",
       },
       {
-        criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
-        other: "Microsoft Teams Rooms is one of the provider modes in HP's guide.",
+        criterion: "Rapat Microsoft Teams",
+        croom: CROOM_LAPTOP,
+        other: "Microsoft Teams Rooms adalah salah satu mode penyedia dalam panduan HP.",
         edge: "other",
       },
       {
-        criterion: "SIP and H.323 calls",
-        croom: "Not supported.",
-        other: "Poly Video Mode, the default, offers standards-based video conferencing over SIP and H.323.",
+        criterion: "Panggilan SIP dan H.323",
+        croom: "Tidak didukung.",
+        other: "Poly Video Mode, mode bawaannya, menawarkan konferensi video berbasis standar lewat SIP dan H.323.",
         edge: "other",
       },
       {
-        criterion: "Using your own laptop",
-        croom: "Laptop mode, through a USB switch and a relay on the room device. It blocks the room's calendar for that time.",
-        other: "Poly Device Mode: a laptop connected over USB uses the bar as its external camera, microphone and speaker.",
+        criterion: "Memakai laptop Anda sendiri",
+        croom: CROOM_OWN_LAPTOP,
+        other: "Poly Device Mode: laptop yang tersambung lewat USB memakai bar sebagai kamera, mikrofon, dan speaker eksternalnya.",
       },
       {
-        criterion: "Table controller and door display",
-        croom: "A table screen and a door sign served by the room device, on a second Pi, a tablet or a wall panel.",
-        other: "The TC10 touch controller. Paired with a video system it controls the room; on its own outside a room it runs Zoom Rooms Scheduler or a Microsoft Teams panel.",
+        criterion: "Pengontrol meja dan layar pintu",
+        croom: CROOM_TABLE_DOOR,
+        other: "Pengontrol sentuh TC10. Jika dipasangkan dengan sistem video, pengontrol ini mengendalikan ruangan; jika berdiri sendiri di luar ruangan, pengontrol ini menjalankan Zoom Rooms Scheduler atau panel Microsoft Teams.",
       },
       {
-        criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
-        other: "HP Poly Lens, a cloud service: inventory, monitoring, troubleshooting and software updates for HP Poly devices from one place, with single sign-on.",
+        criterion: "Pengelolaan dan akses",
+        croom: CROOM_MANAGEMENT,
+        other: "HP Poly Lens, sebuah layanan cloud: inventaris, pemantauan, pemecahan masalah, dan pembaruan perangkat lunak untuk perangkat HP Poly dari satu tempat, dengan single sign-on.",
         edge: "other",
       },
       {
-        criterion: "Warranty and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
-        other: "HP sells HP Poly+ support, with 24x7 technical support and advance hardware replacement. The pages we read state no warranty length.",
+        criterion: "Garansi dan dukungan",
+        croom: CROOM_SUPPORT,
+        other: "HP menjual dukungan HP Poly+, dengan dukungan teknis 24x7 dan penggantian perangkat keras lebih dulu (advance replacement). Halaman yang kami baca tidak menyebutkan lama garansi.",
         edge: "other",
       },
       {
-        criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
-        other: "Systems register with HP Poly Lens in the cloud. For Google Meet, HP's guide has the system registered in the Google Workspace admin portal.",
+        criterion: "Akun dan server",
+        croom: CROOM_SERVERS,
+        other: "Sistem terdaftar ke HP Poly Lens di cloud. Untuk Google Meet, menurut panduan HP, sistem didaftarkan di portal admin Google Workspace.",
       },
     ],
     chooseOther: [
-      "You want a finished video bar sized for the room, rather than a kit of parts.",
-      "Your organization meets on Microsoft Teams, or the room must place SIP or H.323 calls.",
-      "You want your platform's own certified room software, with its admin tools.",
-      "You want cloud management of every device, and a vendor's support plan with hardware replacement.",
-      "Nobody on the team has time to assemble, install and maintain a room system.",
+      "Anda menginginkan video bar jadi yang ukurannya sesuai dengan ruangan, bukan sekumpulan komponen.",
+      "Organisasi Anda rapat di Microsoft Teams, atau ruangan harus melakukan panggilan SIP atau H.323.",
+      "Anda menginginkan perangkat lunak ruangan bersertifikat milik platform Anda sendiri, beserta alat adminnya.",
+      "Anda menginginkan pengelolaan cloud untuk setiap perangkat, dan paket dukungan vendor dengan penggantian perangkat keras.",
+      "Tidak ada orang di tim yang punya waktu untuk merakit, menginstal, dan merawat sistem ruangan.",
     ],
     chooseCroom: [
-      "You have a small room, and a Raspberry Pi with a USB camera and speakerphone is enough.",
-      "Your organization runs on Google Workspace and meets on Google Meet or on your own Zoom account.",
-      "You want no room license from any platform and no vendor account for the room system.",
-      "You want open-source software you can read and change, and you are ready to maintain it yourself.",
+      "Anda punya ruangan kecil, dan Raspberry Pi dengan kamera USB dan speakerphone sudah cukup.",
+      ON_GOOGLE_WORKSPACE,
+      NO_ROOM_LICENSE,
+      OPEN_SOURCE_AND_MAINTAIN,
     ],
     faq: [
       {
-        q: "Does a Poly Studio X need a license?",
-        a: "HP's Poly Partner Mode guide says that to use the system in a third-party provider mode, such as Teams Rooms, Zoom Rooms or Google Meet, you must have an account and license per the provider's requirements. For Google Meet it says you need a Google Workspace account with Google Meet licenses. By default the system is set to Poly Video Mode.",
+        q: "Apakah Poly Studio X perlu lisensi?",
+        a: "Panduan Poly Partner Mode dari HP menyatakan bahwa untuk memakai sistem dalam mode penyedia pihak ketiga, seperti Teams Rooms, Zoom Rooms, atau Google Meet, Anda harus memiliki akun dan lisensi sesuai persyaratan penyedianya. Untuk Google Meet, panduan itu menyatakan Anda memerlukan akun Google Workspace dengan lisensi Google Meet. Secara bawaan sistem diatur ke Poly Video Mode.",
       },
       {
-        q: "Can a Poly Studio X join Zoom, Teams and Google Meet?",
-        a: "Each Studio X page lists the bar as certified for Microsoft Teams, Zoom and Google Meet, and the Studio X32 page says the cloud video apps are built in, with no PC or separate gateway required. HP's guide describes choosing one provider at setup and changing it later in the system's web interface, after which the system restarts.",
+        q: "Bisakah Poly Studio X bergabung ke Zoom, Teams, dan Google Meet?",
+        a: "Halaman setiap Studio X mencantumkan bar itu sebagai bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet, dan halaman Studio X32 menyatakan aplikasi video cloud sudah terpasang di dalamnya, tanpa memerlukan PC atau gateway terpisah. Panduan HP menjelaskan bahwa satu penyedia dipilih saat penyiapan dan bisa diganti nanti di antarmuka web sistem, lalu sistem melakukan restart.",
       },
       {
-        q: "Is Croom certified for Zoom or Google Meet?",
-        a: "No. Croom is an independent open-source project. It joins Zoom through Zoom's Meeting SDK and Google Meet as a signed-in Google Workspace user, without any certification from either company.",
+        q: NOT_CERTIFIED_QUESTION,
+        a: NOT_CERTIFIED_ANSWER,
       },
       {
-        q: "Can Croom place SIP or H.323 calls?",
-        a: "No. Croom joins Zoom and Google Meet meetings only. For any other call, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table, in rooms fitted with its USB switch.",
+        q: "Bisakah Croom melakukan panggilan SIP atau H.323?",
+        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet. Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     sources: [
@@ -948,116 +966,115 @@ export const COMPARISONS_ID: Comparison[] = [
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
-  // TRANSLATE: English placeholder
   {
     slug: "croom-vs-yealink-meetingbar",
     competitor: "yealink-meetingbar",
     competitorName: "Yealink MeetingBar",
     competitorUrl: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
-    title: "Croom vs Yealink MeetingBar: a certified Teams or Zoom bar, or an open-source room you build?",
-    metaTitle: "Croom vs Yealink MeetingBar: A Fair Comparison",
+    title: "Croom vs Yealink MeetingBar: bar Teams atau Zoom bersertifikat, atau ruangan open source yang Anda bangun sendiri?",
+    metaTitle: "Croom vs Yealink MeetingBar: perbandingan yang adil",
     description:
-      "Yealink MeetingBar video bars are certified for Microsoft Teams and Zoom and run on Android. Croom is free software for a Raspberry Pi: Zoom and Google Meet.",
+      "Video bar Yealink MeetingBar bersertifikat untuk Microsoft Teams dan Zoom dan berjalan di Android. Croom gratis, untuk Raspberry Pi: Zoom dan Google Meet.",
     intro:
-      "Yealink's MeetingBar is a family of all-in-one video bars based on Android: the MeetingBar A40 for small rooms and the A50 for medium to large rooms, sold as Microsoft Teams Rooms on Android devices, and the A40 also as a Zoom Rooms appliance. Croom is free open-source software that builds a room from a Raspberry Pi and a USB camera and speakerphone you choose.",
+      "MeetingBar dari Yealink adalah keluarga video bar all-in-one berbasis Android: MeetingBar A40 untuk ruangan kecil dan A50 untuk ruangan sedang hingga besar, dijual sebagai perangkat Microsoft Teams Rooms on Android, dan A40 juga sebagai appliance Zoom Rooms. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "A MeetingBar is the better choice if your organization meets on Microsoft Teams, or wants a finished, certified Zoom Rooms device with a two-year hardware warranty. Croom fits a small team on Google Workspace that meets on Google Meet or on its own Zoom account: the MeetingBar pages we read name Microsoft Teams and Zoom as platforms, and do not mention Google Meet. Croom is a young project with no vendor support, and you install and maintain it yourself.",
+      "MeetingBar adalah pilihan yang lebih baik jika organisasi Anda rapat di Microsoft Teams, atau menginginkan perangkat Zoom Rooms jadi yang bersertifikat, dengan garansi perangkat keras dua tahun. Croom cocok untuk tim kecil pengguna Google Workspace yang rapat di Google Meet atau di akun Zoom miliknya sendiri: halaman MeetingBar yang kami baca menyebut Microsoft Teams dan Zoom sebagai platform, dan tidak menyebut Google Meet. Croom adalah proyek yang masih muda tanpa dukungan vendor, dan Anda sendiri yang menginstal dan merawatnya.",
     table: [
       {
-        criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
-        other: "Hardware: all-in-one video bars based on Android 13, sold as Microsoft Teams Rooms on Android devices or as Zoom Rooms appliances.",
+        criterion: "Apa itu",
+        croom: CROOM_WHAT,
+        other: "Perangkat keras: video bar all-in-one berbasis Android 13, dijual sebagai perangkat Microsoft Teams Rooms on Android atau sebagai appliance Zoom Rooms.",
       },
       {
-        criterion: "License and fee",
-        croom: "No license, no Croom account, no fee.",
-        other: "A hardware purchase. Yealink's how-to page says both Zoom Rooms and Microsoft Teams Rooms require licenses for the respective platforms.",
+        criterion: "Lisensi dan biaya",
+        croom: CROOM_FEE,
+        other: "Pembelian perangkat keras. Halaman petunjuk Yealink menyatakan Zoom Rooms maupun Microsoft Teams Rooms memerlukan lisensi untuk platform masing-masing.",
       },
       {
-        criterion: "Hardware",
-        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone, any HDMI screen.",
-        other: "Yealink's own bars: the MeetingBar A40 for small rooms and the A50 for medium to large rooms, with the CTP25 touch console.",
+        criterion: "Perangkat keras",
+        croom: CROOM_HARDWARE,
+        other: "Bar buatan Yealink sendiri: MeetingBar A40 untuk ruangan kecil dan A50 untuk ruangan sedang hingga besar, dengan konsol sentuh CTP25.",
       },
       {
-        criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
-        other: "The A40 and A50 are sold as Microsoft Teams Rooms on Android devices. Yealink says the A40 and its CTP25 console are certified for Microsoft Teams.",
+        criterion: "Rapat Microsoft Teams",
+        croom: CROOM_LAPTOP,
+        other: "A40 dan A50 dijual sebagai perangkat Microsoft Teams Rooms on Android. Yealink menyatakan A40 dan konsol CTP25-nya bersertifikat untuk Microsoft Teams.",
         edge: "other",
       },
       {
-        criterion: "Zoom meetings",
-        croom: "Joined through Zoom's Meeting SDK. Meetings on your own Zoom account work. Meetings hosted by another account need your own Meeting SDK app approved by Zoom's review.",
-        other: "The MeetingBar A40 is also sold as a Zoom Rooms appliance, and Yealink says it is certified for Zoom.",
+        criterion: "Rapat Zoom",
+        croom: CROOM_ZOOM,
+        other: "MeetingBar A40 juga dijual sebagai appliance Zoom Rooms, dan Yealink menyatakan perangkat itu bersertifikat untuk Zoom.",
         edge: "other",
       },
       {
-        criterion: "Google Meet meetings",
-        croom: "The room joins signed in as its own Google Workspace user, with mute, camera, captions, layout, chat and host actions from the table.",
-        other: "The MeetingBar pages we read do not mention Google Meet. For another conferencing app, Yealink's answer is BYOD mode: a laptop runs the call with the bar as its camera and audio.",
+        criterion: "Rapat Google Meet",
+        croom: CROOM_MEET,
+        other: "Halaman MeetingBar yang kami baca tidak menyebut Google Meet. Untuk aplikasi konferensi lain, jawaban Yealink adalah mode BYOD: laptop menjalankan panggilan dengan bar sebagai kamera dan audionya.",
       },
       {
-        criterion: "SIP and H.323 calls",
-        croom: "Not supported.",
-        other: "General Mode makes and receives SIP and H.323 calls. Yealink lists it for the MeetingBar A10, A30 and A40 and the MeetingBoard series.",
+        criterion: "Panggilan SIP dan H.323",
+        croom: "Tidak didukung.",
+        other: "General Mode melakukan dan menerima panggilan SIP dan H.323. Yealink mencantumkannya untuk MeetingBar A10, A30, dan A40 serta seri MeetingBoard.",
         edge: "other",
       },
       {
-        criterion: "Using your own laptop",
-        croom: "Laptop mode, through a USB switch and a relay on the room device. It blocks the room's calendar for that time.",
-        other: "Wired BYOD mode: a laptop on a USB-C cable uses the bar as its camera, microphone and speaker.",
+        criterion: "Memakai laptop Anda sendiri",
+        croom: CROOM_OWN_LAPTOP,
+        other: "Mode BYOD berkabel: laptop dengan kabel USB-C memakai bar sebagai kamera, mikrofon, dan speakernya.",
       },
       {
-        criterion: "Table controller and door display",
-        croom: "A table screen and a door sign served by the room device, on a second Pi, a tablet or a wall panel.",
-        other: "The CTP25 touch console, on the desk or the wall. Yealink's product list also has the RoomPanel E2, a meeting room scheduling panel.",
+        criterion: "Pengontrol meja dan layar pintu",
+        croom: CROOM_TABLE_DOOR,
+        other: "Konsol sentuh CTP25, di meja atau di dinding. Daftar produk Yealink juga memuat RoomPanel E2, panel penjadwalan ruang rapat.",
       },
       {
-        criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
-        other: "Yealink Management Cloud Service, or the platform's own console, such as the Teams admin center: firmware updates in bulk, alarms by email and scheduled tasks.",
+        criterion: "Pengelolaan dan akses",
+        croom: CROOM_MANAGEMENT,
+        other: "Yealink Management Cloud Service, atau konsol milik platform itu sendiri, seperti Teams admin center: pembaruan firmware secara massal, alarm lewat email, dan tugas terjadwal.",
         edge: "other",
       },
       {
-        criterion: "Warranty and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
-        other: "A two-year hardware warranty by default, per Yealink's PrimeCare page for its Teams and Zoom room systems. PrimeCare, resold by certified partners in some regions, adds priority support and next-business-day replacement.",
+        criterion: "Garansi dan dukungan",
+        croom: CROOM_SUPPORT,
+        other: "Garansi perangkat keras dua tahun secara bawaan, menurut halaman PrimeCare Yealink untuk sistem ruangan Teams dan Zoom buatannya. PrimeCare, yang dijual kembali oleh mitra bersertifikat di sebagian wilayah, menambah dukungan prioritas dan penggantian pada hari kerja berikutnya.",
         edge: "other",
       },
       {
-        criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
-        other: "Yealink Management Cloud Service runs on Microsoft Azure. A bar set up for Teams Rooms or Zoom Rooms is signed in or activated with that platform.",
+        criterion: "Akun dan server",
+        croom: CROOM_SERVERS,
+        other: "Yealink Management Cloud Service berjalan di Microsoft Azure. Bar yang disiapkan untuk Teams Rooms atau Zoom Rooms login ke platform itu atau diaktifkan dengannya.",
       },
     ],
     chooseOther: [
-      "Your organization meets on Microsoft Teams. Croom does not join Teams meetings.",
-      "You want a certified Zoom Rooms appliance, not a room that joins Zoom through an SDK app you file yourself.",
-      "You want a finished device with a two-year hardware warranty rather than a kit of parts.",
-      "The room must place SIP or H.323 calls.",
-      "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
+      "Organisasi Anda rapat di Microsoft Teams. Croom tidak bergabung ke rapat Teams.",
+      "Anda menginginkan appliance Zoom Rooms bersertifikat, bukan ruangan yang bergabung ke Zoom lewat aplikasi SDK yang Anda ajukan sendiri.",
+      "Anda menginginkan perangkat jadi dengan garansi perangkat keras dua tahun, bukan sekumpulan komponen.",
+      "Ruangan harus melakukan panggilan SIP atau H.323.",
+      NO_PLAIN_HTTP,
     ],
     chooseCroom: [
-      "Your organization runs on Google Workspace and meets on Google Meet, which the MeetingBar pages we read do not mention.",
-      "You want no room license from any platform and no vendor account for the room system.",
-      "You want to use a Raspberry Pi and a USB camera and speakerphone you already own or can choose freely.",
-      "You want open-source software you can read and change, and you are ready to maintain it yourself.",
+      "Organisasi Anda memakai Google Workspace dan rapat di Google Meet, yang tidak disebut di halaman MeetingBar yang kami baca.",
+      NO_ROOM_LICENSE,
+      "Anda ingin memakai Raspberry Pi serta kamera USB dan speakerphone yang sudah Anda miliki atau bebas Anda pilih.",
+      OPEN_SOURCE_AND_MAINTAIN,
     ],
     faq: [
       {
-        q: "Does a Yealink MeetingBar need a license?",
-        a: "Yealink's how-to page for connecting its devices says both Zoom Rooms and Microsoft Teams Rooms require specific licenses for the respective platforms: a Zoom Rooms license, or a Microsoft Teams Rooms license from the Microsoft 365 admin center.",
+        q: "Apakah Yealink MeetingBar perlu lisensi?",
+        a: "Halaman petunjuk Yealink tentang cara menghubungkan perangkatnya menyatakan Zoom Rooms maupun Microsoft Teams Rooms memerlukan lisensi khusus untuk platform masing-masing: lisensi Zoom Rooms, atau lisensi Microsoft Teams Rooms dari Microsoft 365 admin center.",
       },
       {
-        q: "Can a MeetingBar join Google Meet?",
-        a: "The MeetingBar A40 and A50 pages we read name Microsoft Teams and Zoom, and do not mention Google Meet. For a third-party conferencing app, Yealink's A50 page answers with BYOD mode: connect a laptop to the bar, open the app, and select the bar as the audio and video device.",
+        q: "Bisakah MeetingBar bergabung ke Google Meet?",
+        a: "Halaman MeetingBar A40 dan A50 yang kami baca menyebut Microsoft Teams dan Zoom, dan tidak menyebut Google Meet. Untuk aplikasi konferensi pihak ketiga, halaman A50 dari Yealink menjawab dengan mode BYOD: sambungkan laptop ke bar, buka aplikasinya, dan pilih bar sebagai perangkat audio dan video.",
       },
       {
-        q: "Is Croom certified for Zoom or Google Meet?",
-        a: "No. Croom is an independent open-source project. It joins Zoom through Zoom's Meeting SDK and Google Meet as a signed-in Google Workspace user, without any certification from either company.",
+        q: NOT_CERTIFIED_QUESTION,
+        a: NOT_CERTIFIED_ANSWER,
       },
       {
-        q: "Can Croom join Microsoft Teams meetings like a MeetingBar?",
-        a: "No. Croom does not support Teams. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
+        q: "Bisakah Croom bergabung ke rapat Microsoft Teams seperti MeetingBar?",
+        a: NO_TEAMS_ANSWER,
       },
     ],
     sources: [
@@ -1092,122 +1109,121 @@ export const COMPARISONS_ID: Comparison[] = [
 
   // ───────────────────────────── Joan ─────────────────────────────
   // Joan books rooms and shows them at the door; it does not run the meeting. The page compares it with Croom's door sign and booking.
-  // TRANSLATE: English placeholder
   {
     slug: "croom-vs-joan",
     competitor: "joan",
     competitorName: "Joan",
     competitorUrl: "https://getjoan.com/",
-    title: "Croom vs Joan: a room booking display, or a room system with a door sign?",
-    metaTitle: "Croom vs Joan: Room Booking Display or Room System?",
+    title: "Croom vs Joan: layar pemesanan ruangan, atau sistem ruangan dengan papan pintu?",
+    metaTitle: "Croom vs Joan: layar pemesanan atau sistem ruangan?",
     description:
-      "Joan is a room booking platform with ePaper door displays and a subscription per device. Croom is a free room system whose door sign books Google Calendar.",
+      "Joan: platform pemesanan ruangan dengan layar pintu ePaper dan langganan per perangkat. Croom: sistem ruangan gratis; papan pintunya memesan di Google Calendar.",
     intro:
-      "Joan is a workplace platform for booking rooms, desks, parking and assets, with its own ePaper displays for meeting room doors. Its pages describe booking and displays, not a camera or a way to join a video call. Croom is free open-source software that runs the meeting on the room's TV and also serves a door sign. So this page compares one part of Croom, its door sign and booking, with what Joan is made for.",
+      "Joan adalah platform tempat kerja untuk memesan ruangan, meja kerja, tempat parkir, dan aset, dengan layar ePaper buatannya sendiri untuk pintu ruang rapat. Halaman-halamannya menggambarkan pemesanan dan layar, bukan kamera atau cara bergabung ke panggilan video. Croom adalah perangkat lunak open source gratis yang menjalankan rapat di TV ruangan dan juga menyajikan papan pintu. Jadi halaman ini membandingkan satu bagian Croom, yaitu papan pintu dan pemesanannya, dengan hal yang memang menjadi tujuan Joan dibuat.",
     verdict:
-      "For booking alone, Joan does much more than Croom. It syncs with Google Workspace, Microsoft 365 and Exchange, releases rooms nobody checked in to, shows usage analytics, and its ePaper displays run on a battery with no cable. Croom's door sign is one page served by the room computer. It books a Google calendar only, on a screen you supply and power, and it is open on the local network over plain HTTP. Croom makes sense when you want the room's video system and its door sign from one free project you host yourself, and you accept a young project with no vendor support.",
+      "Untuk pemesanan saja, Joan melakukan jauh lebih banyak daripada Croom. Joan tersinkron dengan Google Workspace, Microsoft 365, dan Exchange, melepas ruangan yang tidak di-check-in siapa pun, menampilkan analitik penggunaan, dan layar ePaper-nya berjalan dengan baterai tanpa kabel. Papan pintu Croom adalah satu halaman yang disajikan komputer ruangan. Papan itu hanya memesan di kalender Google, di layar yang Anda sediakan dan Anda beri daya sendiri, dan terbuka di jaringan lokal lewat HTTP biasa. Croom masuk akal jika Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek gratis yang Anda hosting sendiri, dan Anda menerima proyek yang masih muda tanpa dukungan vendor.",
     table: [
       {
-        criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) for the room computer behind the TV. It joins the meeting and serves a table screen and a door sign.",
-        other: "A cloud platform for booking rooms, desks, parking and assets, with visitor management and digital signage, and Joan's own ePaper door displays.",
+        criterion: "Apa itu",
+        croom: "Perangkat lunak open source (Apache License 2.0) untuk komputer ruangan di belakang TV. Croom bergabung ke rapat dan menyajikan layar meja dan papan pintu.",
+        other: "Platform cloud untuk memesan ruangan, meja kerja, tempat parkir, dan aset, dengan pengelolaan pengunjung dan digital signage, serta layar pintu ePaper buatan Joan sendiri.",
       },
       {
-        criterion: "License and fee",
-        croom: "No license, no Croom account, no fee.",
-        other: "A subscription. One plan covers users and device licenses, and every screen connected to Joan needs a device license. The hardware is bought separately. Joan offers a 30-day free trial.",
+        criterion: "Lisensi dan biaya",
+        croom: CROOM_FEE,
+        other: "Langganan. Satu paket mencakup pengguna dan lisensi perangkat, dan setiap layar yang terhubung ke Joan memerlukan satu lisensi perangkat. Perangkat kerasnya dibeli terpisah. Joan menawarkan uji coba gratis 30 hari.",
         edge: "croom",
       },
       {
-        criterion: "Door display hardware",
-        croom: "Any small screen with a browser, on power and the network. On an SMT1019 wall panel, an app also lights the panel's edge in the status color.",
-        other: "Joan's ePaper displays. The Joan 6 Pro is wireless, with a battery Joan says lasts up to 6 months on a charge, and has an optional PoE mount. Joan also runs on tablets and LCD displays.",
+        criterion: "Perangkat keras layar pintu",
+        croom: "Layar kecil apa pun yang punya browser, dengan daya dan jaringan. Di panel dinding SMT1019, sebuah aplikasi juga menyalakan tepi panel dengan warna status.",
+        other: "Layar ePaper buatan Joan. Joan 6 Pro nirkabel, dengan baterai yang menurut Joan tahan hingga 6 bulan untuk sekali pengisian, dan punya dudukan PoE opsional. Joan juga berjalan di tablet dan layar LCD.",
         edge: "other",
       },
       {
-        criterion: "Video meetings",
-        croom: "The room joins Zoom and Google Meet on its TV, with the controls on the table screen.",
-        other: "Not what Joan is for. The pages we read describe no camera, no microphone and no way to join a call from a Joan device.",
+        criterion: "Rapat video",
+        croom: "Ruangan bergabung ke Zoom dan Google Meet di TV-nya, dengan kontrol di layar meja.",
+        other: "Bukan tujuan Joan dibuat. Halaman yang kami baca tidak menggambarkan kamera, mikrofon, atau cara bergabung ke panggilan dari perangkat Joan.",
         edge: "croom",
       },
       {
-        criterion: "Calendar",
-        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
-        other: "Google Workspace, Microsoft 365, Exchange and iCal.",
+        criterion: "Kalender",
+        croom: CROOM_CALENDAR,
+        other: "Google Workspace, Microsoft 365, Exchange, dan iCal.",
         edge: "other",
       },
       {
-        criterion: "Booking at the door",
-        croom: "Use now and Book on the door sign, for 15 minutes to 4 hours, today or on one of the next six days. It needs Google Calendar.",
-        other: "Walk-up booking on the display for 15, 30, 45 or 60 minutes, with no app and no login.",
+        criterion: "Memesan di pintu",
+        croom: "Use now dan Book di papan pintu, selama 15 menit sampai 4 jam, hari ini atau pada salah satu dari enam hari berikutnya. Ini memerlukan Google Calendar.",
+        other: "Pemesanan langsung di layar selama 15, 30, 45, atau 60 menit, tanpa aplikasi dan tanpa login.",
       },
       {
-        criterion: "Check-in and release of unused rooms",
-        croom: "Releasing a booking nobody came to exists, with a camera that counts the people in the room. It is off by default and tested against stand-ins only.",
-        other: "Check-in at the door, and rooms released automatically when nobody checks in within the window you set.",
+        criterion: "Check-in dan pelepasan ruangan yang tidak dipakai",
+        croom: "Melepas pemesanan yang tidak didatangi siapa pun memang ada, dengan kamera yang menghitung orang di ruangan. Fitur ini mati secara bawaan dan hanya diuji dengan simulasi.",
+        other: "Check-in di pintu, dan ruangan dilepas otomatis jika tidak ada yang check-in dalam jangka waktu yang Anda tetapkan.",
         edge: "other",
       },
       {
-        criterion: "Other ways to book",
-        croom: "Google Calendar itself, and the room's table screen.",
-        other: "A mobile app, the MyJoan web portal, Outlook or Google Calendar, and a bot for Microsoft Teams and Slack.",
+        criterion: "Cara lain untuk memesan",
+        croom: "Google Calendar itu sendiri, dan layar meja ruangan.",
+        other: "Aplikasi seluler, portal web MyJoan, Outlook atau Google Calendar, dan bot untuk Microsoft Teams dan Slack.",
         edge: "other",
       },
       {
-        criterion: "Usage analytics",
-        croom: "No booking analytics. The dashboard you host shows each room's status and its meetings, and how many people the camera counted where that is switched on.",
-        other: "Utilization rates, peak demand and no-show trends by room, floor or building.",
+        criterion: "Analitik penggunaan",
+        croom: "Tidak ada analitik pemesanan. Dasbor yang Anda hosting menampilkan status setiap ruangan dan rapatnya, serta jumlah orang yang dihitung kamera di ruangan yang mengaktifkannya.",
+        other: "Tingkat pemakaian, puncak permintaan, dan tren pemesanan yang tidak didatangi (no-show) per ruangan, lantai, atau gedung.",
         edge: "other",
       },
       {
-        criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
-        other: "The MyJoan web portal, with single sign-on through Google or Microsoft 365 and role-based access. Devices and servers talk over TLS 1.3.",
+        criterion: "Pengelolaan dan akses",
+        croom: CROOM_MANAGEMENT,
+        other: "Portal web MyJoan, dengan single sign-on lewat Google atau Microsoft 365 dan akses berbasis peran. Perangkat dan server berkomunikasi lewat TLS 1.3.",
         edge: "other",
       },
       {
-        criterion: "Where the data is",
-        croom: "On the room computer. No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
-        other: "In Joan's cloud, hosted in EU data centers on Google Cloud. Joan stores room calendar events for the next three months, with organizers' and attendees' names and email addresses.",
+        criterion: "Tempat data berada",
+        croom: `Di komputer ruangan. ${CROOM_SERVERS}`,
+        other: "Di cloud Joan, yang di-hosting di pusat data Uni Eropa di Google Cloud. Joan menyimpan acara kalender ruangan untuk tiga bulan ke depan, beserta nama dan alamat email penyelenggara dan peserta.",
       },
       {
-        criterion: "Certification and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
-        other: "A commercial product from Visionect, which holds ISO/IEC 27001:2022 certification. The Joan 6 Pro page lists a one-year limited warranty.",
+        criterion: "Sertifikasi dan dukungan",
+        croom: CROOM_SUPPORT,
+        other: "Produk komersial dari Visionect, yang memegang sertifikasi ISO/IEC 27001:2022. Halaman Joan 6 Pro mencantumkan garansi terbatas satu tahun.",
         edge: "other",
       },
     ],
     chooseOther: [
-      "You only need room booking and door displays. The rooms already have a video system, or need none.",
-      "Your room calendars are in Microsoft 365 or Exchange. Croom only reads a Microsoft 365 room mailbox, and has not yet been tried against a real one.",
-      "You want displays that run for months on a battery, with no cable to the door.",
-      "You want check-in, automatic release of unused rooms and usage analytics across many rooms.",
-      "You also want desk booking, visitor management or digital signage from the same product.",
-      "Your security policy does not allow pages served over plain HTTP with no sign-in.",
+      "Anda hanya memerlukan pemesanan ruangan dan layar pintu. Ruangan-ruangannya sudah punya sistem video, atau tidak memerlukannya.",
+      "Kalender ruangan Anda ada di Microsoft 365 atau Exchange. Croom hanya membaca kotak surat ruangan Microsoft 365, dan belum pernah dicoba dengan yang sungguhan.",
+      "Anda menginginkan layar yang berjalan berbulan-bulan dengan baterai, tanpa kabel ke pintu.",
+      "Anda menginginkan check-in, pelepasan otomatis ruangan yang tidak dipakai, dan analitik penggunaan untuk banyak ruangan.",
+      "Anda juga menginginkan pemesanan meja kerja, pengelolaan pengunjung, atau digital signage dari produk yang sama.",
+      "Kebijakan keamanan Anda tidak mengizinkan halaman yang disajikan lewat HTTP biasa tanpa login.",
     ],
     chooseCroom: [
-      "You want the room's video system and its door sign from one project, with no subscription for either.",
-      "Your rooms are booked in Google Calendar, and booking at the door and on the table is all you need.",
-      "You want bookings to stay between the room computer and Google, with no other cloud service in between.",
-      "You have a tablet or a wall panel to put by the door, with power and the network.",
-      "Your rooms are on a network you trust, and you accept a young project with no vendor support.",
+      "Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek, tanpa langganan untuk keduanya.",
+      "Ruangan Anda dipesan di Google Calendar, dan memesan di pintu dan di meja sudah cukup bagi Anda.",
+      "Anda ingin pemesanan tetap berada di antara komputer ruangan dan Google, tanpa layanan cloud lain di tengahnya.",
+      "Anda punya tablet atau panel dinding untuk dipasang di dekat pintu, dengan daya dan jaringan.",
+      TRUSTED_NETWORK,
     ],
     faq: [
       {
-        q: "Does Joan join video meetings?",
-        a: "Joan's pages describe a platform for booking rooms, desks, parking and assets, with visitor management and digital signage. The pages we read describe no camera, microphone or way to join a call from a Joan device. Its Zoom integration is described as showing a Zoom Room's calendar events on Joan devices.",
+        q: "Apakah Joan bergabung ke rapat video?",
+        a: "Halaman Joan menggambarkan sebuah platform untuk memesan ruangan, meja kerja, tempat parkir, dan aset, dengan pengelolaan pengunjung dan digital signage. Halaman yang kami baca tidak menggambarkan kamera, mikrofon, atau cara bergabung ke panggilan dari perangkat Joan. Integrasi Zoom-nya digambarkan sebagai menampilkan acara kalender sebuah Zoom Room di perangkat Joan.",
       },
       {
-        q: "Does a Joan display need a subscription?",
-        a: "Yes, according to Joan's pages. The Joan 6 Pro page says the device needs a subscription, with one Joan device license for each screen or panel. The pricing page says the display itself is bought separately, and that people who book rooms through Outlook or Google Calendar are not billed as users.",
+        q: "Apakah layar Joan perlu langganan?",
+        a: "Ya, menurut halaman Joan. Halaman Joan 6 Pro menyatakan perangkat itu memerlukan langganan, dengan satu lisensi perangkat Joan untuk setiap layar atau panel. Halaman harganya menyatakan layarnya sendiri dibeli terpisah, dan bahwa orang yang memesan ruangan lewat Outlook atau Google Calendar tidak ditagih sebagai pengguna.",
       },
       {
-        q: "Can Croom's door sign be used without the rest of Croom?",
-        a: "No. The door sign is a page served by the room computer, at its address ending in /sign, and it shows that one room. There is no hosted version and no central booking service: each room serves its own sign.",
+        q: "Bisakah papan pintu Croom dipakai tanpa bagian Croom yang lain?",
+        a: "Tidak. Papan pintu adalah halaman yang disajikan komputer ruangan, di alamatnya yang berakhiran /sign, dan menampilkan satu ruangan itu saja. Tidak ada versi yang di-hosting dan tidak ada layanan pemesanan terpusat: setiap ruangan menyajikan papannya sendiri.",
       },
       {
-        q: "Can Croom book a room in a Microsoft 365 calendar?",
-        a: "No. A room can read a Microsoft 365 room mailbox and show its bookings, and the door sign then says Book this room in Outlook where the buttons would be. Reading a Microsoft 365 calendar is tested against a stand-in only, not yet against a real tenant.",
+        q: "Bisakah Croom memesan ruangan di kalender Microsoft 365?",
+        a: "Tidak. Ruangan bisa membaca kotak surat ruangan Microsoft 365 dan menampilkan pemesanannya, dan papan pintu lalu menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Membaca kalender Microsoft 365 hanya diuji dengan simulasi, belum dengan tenant sungguhan.",
       },
     ],
     sources: [
