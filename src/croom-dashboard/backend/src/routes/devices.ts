@@ -27,8 +27,8 @@ export const ROOM_FIELDS =
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_ANSWERED: Record<CommandError['reason'], number> = { offline: 409, disconnected: 409, timeout: 504, busy: 503 };
 
-/** A room as the web app is given it; `connected` is whether its WebSocket is open now. */
-function view(d: Device, connected: boolean) {
+/** A room as the web app is given it; `current` is whether the list of its own devices is as things are now (it is connected, and reporting). */
+function view(d: Device, current: boolean) {
   return {
     id: d.id,
     name: d.name,
@@ -42,7 +42,7 @@ function view(d: Device, connected: boolean) {
     // Enrolled before device keys: it cannot connect until it enrols again (Provisioning). The key's hash never leaves the database.
     needsEnrollment: d.status !== 'provisioning' && !d.deviceKeyHash,
     // The room's table screens and door signs, counted; null for a room that does not report them (services/roomDevices.ts)
-    roomDevices: summarizeRoomDevices(d.roomDevices, connected),
+    roomDevices: summarizeRoomDevices(d.roomDevices, current),
   };
 }
 
@@ -50,7 +50,8 @@ export function createDeviceRouter(gateway?: DeviceGateway): Router {
   const deviceRouter = Router();
 
   const find = async (id: string): Promise<Device | null> => (UUID.test(id) ? Device.findByPk(id) : null);
-  const connected = (d: Device): boolean => gateway?.isConnected(d.id) === true;
+  // A room that is connected and has sent its list on this connection keeps it up to date; of any other the list is as it last was
+  const current = (d: Device): boolean => gateway?.reportsDevices(d.id) === true;
 
   /** Send a command and wait for the room. The room's answer, or null after answering the request with why there is none. */
   const ask = async (res: Response, device: Device, command: string, params: Record<string, unknown> = {}): Promise<CommandResult | null> => {
@@ -80,7 +81,7 @@ export function createDeviceRouter(gateway?: DeviceGateway): Router {
       });
 
       res.json({
-        devices: devices.map((d) => view(d, connected(d))),
+        devices: devices.map((d) => view(d, current(d))),
         total: devices.length,
       });
     } catch (error) {
@@ -120,9 +121,9 @@ export function createDeviceRouter(gateway?: DeviceGateway): Router {
       }
 
       res.json({
-        ...view(device, connected(device)),
+        ...view(device, current(device)),
         // Each of the room's own devices, as the room last reported them: read-only, the dashboard asks nothing of them
-        roomDevices: viewRoomDevices(device.roomDevices, connected(device)),
+        roomDevices: viewRoomDevices(device.roomDevices, current(device)),
         config: device.config,
         createdAt: device.createdAt,
         updatedAt: device.updatedAt,

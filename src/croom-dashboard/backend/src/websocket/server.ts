@@ -104,6 +104,8 @@ export interface DeviceGateway {
   command(deviceId: string, command: string, params?: Record<string, unknown>): Promise<CommandResult>;
   disconnect(deviceId: string, reason: string): void;
   isConnected(deviceId: string): boolean;
+  /** Whether the room is connected and has sent the list of its own devices on this connection: the list is as things are now. */
+  reportsDevices(deviceId: string): boolean;
 }
 
 interface PendingCommand {
@@ -399,8 +401,8 @@ export class WebSocketServer implements DeviceGateway {
     }
     const roomDevices = parseRoomDevices(payload, new Date(now));
     if (!roomDevices) throw new InvalidMessage();
-    connection.roomDevicesAt = now;
     await Device.update({ roomDevices, lastSeen: new Date(now) }, { where: { id: connection.deviceId } });
+    connection.roomDevicesAt = now; // kept: messages are handled one at a time, so no other list came meanwhile
     logger.debug(`Device ${connection.deviceId} reported ${roomDevices.devices.length} devices of its own`);
   }
 
@@ -487,6 +489,10 @@ export class WebSocketServer implements DeviceGateway {
   public isConnected(deviceId: string): boolean {
     const connection = this.devices.get(deviceId);
     return !!connection && connection.ws.readyState === WebSocket.OPEN;
+  }
+
+  public reportsDevices(deviceId: string): boolean {
+    return this.isConnected(deviceId) && this.devices.get(deviceId)?.roomDevicesAt !== undefined;
   }
 
   // Get connected device count

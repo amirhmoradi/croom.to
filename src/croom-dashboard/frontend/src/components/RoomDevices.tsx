@@ -224,6 +224,8 @@ export function RoomDevicesSection({ list, roomOnline }: { list: RoomDevicesList
           <p className="text-xs text-gray-500 mt-4">
             {list.current
               ? `The room last reported at ${when(list.reportedAt)}.`
+              : roomOnline
+              ? `The room has not sent its devices since it connected: this is what it last reported, at ${when(list.reportedAt)}.`
               : `The room is not connected: this is what it last reported, at ${when(list.reportedAt)}.`}
             {list.more > 0 && ` ${plural(list.more, 'more device is', 'more devices are')} not listed.`}
             {list.refused > 0 && ` ${plural(list.refused, 'device was', 'devices were')} refused at the room.`}

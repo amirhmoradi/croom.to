@@ -567,13 +567,24 @@ describe("a room's own devices", () => {
     await settle();
     expect(device.row.status).toBe('online');
     expect(device.row.roomDevices).toBeNull();
+    expect([gateway.isConnected(device.row.id), gateway.reportsDevices(device.row.id)]).toEqual([true, false]);
     // Its list outlives the connection: it is what the room last said.
     room.send('room_devices', { devices: [sign] });
     await settle();
+    expect(gateway.reportsDevices(device.row.id)).toBe(true);
     room.ws.close();
     await room.closed;
     await settle();
     expect(device.row.status).toBe('offline');
     expect(device.row.roomDevices.devices).toHaveLength(1);
+    expect(gateway.reportsDevices(device.row.id)).toBe(false);
+    // Back with software that does not send it (rolled back, say): connected, and the list is still the old one, not today's.
+    const again = await authenticated(device);
+    again.send('heartbeat');
+    await settle();
+    expect([gateway.isConnected(device.row.id), gateway.reportsDevices(device.row.id)]).toEqual([true, false]);
+    again.send('room_devices', { devices: 'none' }); // nor does a list that was refused make it one that reports
+    expect((await again.next()).type).toBe('error');
+    expect(gateway.reportsDevices(device.row.id)).toBe(false);
   });
 });

@@ -23,7 +23,7 @@ let devices: FakeDevices;
 let room: Row;
 /** What the room does with a command: answer, or throw the CommandError of a room that did not. */
 let answer: (command: string, params: Record<string, unknown>) => CommandResult;
-let gateway: { command: jest.Mock; disconnect: jest.Mock; isConnected: jest.Mock };
+let gateway: { command: jest.Mock; disconnect: jest.Mock; isConnected: jest.Mock; reportsDevices: jest.Mock };
 
 function app() {
   const a = express();
@@ -40,6 +40,7 @@ beforeEach(() => {
     command: jest.fn(async (_id: string, command: string, params: Record<string, unknown>) => answer(command, params)),
     disconnect: jest.fn(),
     isConnected: jest.fn(),
+    reportsDevices: jest.fn(),
   };
 });
 afterEach(() => devices.restore());
@@ -186,7 +187,7 @@ describe("a room's own devices", () => {
     ]);
     const none = devices.add({ roomName: 'Room 2', status: 'online', deviceKeyHash: hashSecret('n'.repeat(64)), roomDevices: reported([]) });
     const old = devices.add({ roomName: 'Room 3', status: 'online', deviceKeyHash: hashSecret('o'.repeat(64)) });
-    gateway.isConnected.mockReturnValue(true);
+    gateway.reportsDevices.mockReturnValue(true);
     await withServer(app(), async (base) => {
       const list = await send('GET', `${base}/api/devices`, undefined, bearer('viewer'));
       const byId = Object.fromEntries(list.json().devices.map((d: any) => [d.id, d.roomDevices]));
@@ -194,7 +195,7 @@ describe("a room's own devices", () => {
       expect(byId[none.id]).toMatchObject({ total: 0, notSeen: 0, updateFailed: 0 });
       // A room whose software does not send the list: null, which the web app shows as "does not report its devices yet".
       expect(byId[old.id]).toBeNull();
-      expect(gateway.isConnected).toHaveBeenCalledWith(room.id);
+      expect(gateway.reportsDevices).toHaveBeenCalledWith(room.id);
     });
   });
 
@@ -208,7 +209,7 @@ describe("a room's own devices", () => {
       0,
       { refused: 1 }
     );
-    gateway.isConnected.mockReturnValue(true);
+    gateway.reportsDevices.mockReturnValue(true);
     await withServer(app(), async (base) => {
       const one = (await send('GET', `${base}/api/devices/${room.id}`, undefined, bearer('viewer'))).json();
       expect(one.roomDevices).toMatchObject({ current: true, total: 3, waiting: 1, notSeen: 1, updateFailed: 0, refused: 1, more: 0 });
@@ -228,12 +229,22 @@ describe("a room's own devices", () => {
   it('are shown as the room left them when the room is offline: its being away is not its door sign being lost', async () => {
     // Reported an hour ago, the door sign checking in then; the room has been disconnected since.
     room.status = 'offline';
-    room.roomDevices = reported([sign('door'), sign('lost', { online: false, seenSecondsAgo: 86_400 })], 60);
-    gateway.isConnected.mockReturnValue(false);
+    room.roomDevices = reported([sign('door'), sign('quiet', { online: false, seenSecondsAgo: 30 }), sign('lost', { online: false, seenSecondsAgo: 86_400 })], 60);
+    gateway.reportsDevices.mockReturnValue(false);
     await withServer(app(), async (base) => {
       const one = (await send('GET', `${base}/api/devices/${room.id}`)).json();
-      expect(one.roomDevices).toMatchObject({ current: false, total: 2, notSeen: 1 });
-      expect(one.roomDevices.devices.map((d: any) => [d.name, d.notSeen])).toEqual([['door', false], ['lost', true]]);
+      expect(one.roomDevices).toMatchObject({ current: false, total: 3, notSeen: 1 });
+      expect(one.roomDevices.devices.map((d: any) => [d.name, d.notSeen])).toEqual([['door', false], ['quiet', false], ['lost', true]]);
+
+      // The same for a room that is back with software that does not send the list (rolled back): connected, and its list no newer.
+      room.status = 'online';
+      gateway.isConnected.mockReturnValue(true);
+      const back = (await send('GET', `${base}/api/devices/${room.id}`)).json();
+      expect(back.roomDevices).toMatchObject({ current: false, notSeen: 1 });
+      // Once it sends a list on its connection, the time runs to now: an hour on, the one that was only quiet is not seen either.
+      gateway.reportsDevices.mockReturnValue(true);
+      const reporting = (await send('GET', `${base}/api/devices/${room.id}`)).json();
+      expect(reporting.roomDevices).toMatchObject({ current: true, notSeen: 2 });
     });
   });
 
