@@ -752,6 +752,9 @@ cd src/croom-dashboard/frontend && npm install && npm run dev    # web app on :3
 
 Open `http://localhost:3000` and sign in; on an empty database the backend
 creates the admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`.
+That file also needs `JWT_SECRET`, 32 characters or more (`openssl rand -hex 32`
+prints one): the backend does not start without a real one, here or in
+production, where the installer writes it.
 Use Provisioning to create one token per room.
 Devices enrol with `POST /api/provisioning/enroll` and then keep a WebSocket
 open for heartbeats, status and meeting events. Under WSL2, turn on mirrored

@@ -45,3 +45,42 @@ export function trustProxy(env: NodeJS.ProcessEnv = process.env): number | strin
   if (!value || value === 'true' || value === 'false') return false;
   return /^\d+$/.test(value) ? Number(value) : value;
 }
+
+export const JWT_SECRET_MIN_LENGTH = 32;
+
+/** What every dashboard before device keys fell back to when JWT_SECRET was unset: anyone can read it in the source. */
+const OLD_DEFAULT_JWT_SECRET = 'croom-dev-secret-change-in-production';
+
+/**
+ * What is wrong with a JWT_SECRET, in words, or null when it is a real one.
+ * Sign-ins are signed with it, so a value anyone could know (none at all, the
+ * `.env.example` placeholder, the old built-in default) lets anyone sign
+ * themselves in as an admin.
+ */
+export function jwtSecretProblem(value: string | undefined): string | null {
+  const secret = (value || '').trim();
+  if (!secret) return 'is not set';
+  if (/^REPLACE_WITH_/i.test(secret) || secret === OLD_DEFAULT_JWT_SECRET || /change[-_ ]?(me|this|it|in[-_ ]production)/i.test(secret)) {
+    return 'is still a placeholder';
+  }
+  if (secret.length < JWT_SECRET_MIN_LENGTH) return `is shorter than ${JWT_SECRET_MIN_LENGTH} characters`;
+  if (new Set(secret).size < 8) return 'is a few characters repeated';
+  return null;
+}
+
+/**
+ * The secret sign-ins are signed with. Throws, in words for the log, unless
+ * JWT_SECRET is a real secret: index.ts calls it before anything else, so the
+ * backend does not start without one.
+ */
+export function jwtSecret(env: NodeJS.ProcessEnv = process.env): string {
+  const problem = jwtSecretProblem(env.JWT_SECRET);
+  if (problem) {
+    throw new Error(
+      `JWT_SECRET ${problem}. The dashboard signs every sign-in with it and does not start without a real one: ` +
+        `put ${JWT_SECRET_MIN_LENGTH} or more random characters in .env, for example the output of "openssl rand -hex 32" ` +
+        '(installer/install-dashboard.sh writes one on a first install).'
+    );
+  }
+  return (env.JWT_SECRET as string).trim();
+}
