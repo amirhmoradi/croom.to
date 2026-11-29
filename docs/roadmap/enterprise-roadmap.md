@@ -1,5 +1,9 @@
 # Croom Roadmap
 
+> **A planning document from the project's first prototype, kept as history.** It does not describe what Croom
+> does today, and much of what it plans was never built or was built differently. For what a room does, read the
+> [reference](../reference.md); for what is supported, the [README](../../README.md#what-works-today).
+
 ## Vision Statement
 
 Transform Croom from a simple, cost-effective conference room solution into an enterprise-grade video conferencing platform that rivals Cisco Webex Room Kit at a fraction of the cost, while maintaining its core philosophy of simplicity and reliability.

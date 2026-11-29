@@ -1,5 +1,9 @@
 # Feature Index
 
+> **A planning document from the project's first prototype, kept as history.** It does not describe what Croom
+> does today, and much of what it plans was never built or was built differently. For what a room does, read the
+> [reference](../reference.md); for what is supported, the [README](../../README.md#what-works-today).
+
 ## Overview
 
 Quick reference for all planned features with their status, priority, and documentation links.
@@ -332,9 +336,8 @@ Quick reference for all planned features with their status, priority, and docume
 - [Dashboard Implementation](dashboard-implementation.md)
 
 ### Guides
-- [User Guide](../guides/user-guide.md)
-- [Administrator Guide](../guides/administrator-guide.md)
-- [Deployment Guide](../guides/deployment-guide.md)
+The first prototype's user, administrator and deployment guides were removed: they described software that
+never ran. Today's guides are listed in the [README](../../README.md#documentation).
 
 ---
 
