@@ -8,8 +8,12 @@ config has it, and the settings that would lock Settings out of the room (the ro
 address) are refused, since no page offers them.
 
 The kinds: text, number, switch, choice, list, time, secret (shown as set or not, never read back), credential (a key file's path,
-which the credential pages set) and signin (the Google profile folder: the Meetings page shows the sign-in, and offers the room's folder
-when there is none).
+which the credential pages set), signin (the Google profile folder: the Meetings page shows the sign-in, and offers the room's folder
+when there is none) and single (a list of which the room uses the first: the page offers one choice, and a list of that one is written;
+the room's calendar is one).
+
+A setting with `when` is shown only while another setting of its page has a given value (the Microsoft 365 settings while the calendar
+is Microsoft 365); it is checked and written like any other.
 """
 
 import math
@@ -18,7 +22,7 @@ import zoneinfo
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
-KINDS = ("text", "number", "switch", "choice", "list", "time", "secret", "credential", "signin")
+KINDS = ("text", "number", "switch", "choice", "list", "time", "secret", "credential", "signin", "single")
 PAGES = ("room", "calendar", "meetings", "devices", "laptop", "ai")
 
 CONTROL_DEFAULTS = {"enabled": True, "host": "0.0.0.0", "port": 8080}   # ControlConfig's own, for a config that says nothing
@@ -57,6 +61,7 @@ class Setting:
     pattern: Optional[str] = None  # text that must match it whole (blank is allowed unless required)
     pattern_words: str = ""        # what the pattern asks for, in words
     free: bool = False             # a choice that takes any one line of text: the room's devices, offered as they are found (see devices.py)
+    when: Optional[Tuple[str, str]] = None   # (path, value): shown only while that setting of the same page has that value
 
     def options(self) -> List[Tuple[str, str]]:
         choices = self.choices() if callable(self.choices) else self.choices
@@ -81,6 +86,8 @@ class Setting:
             entry["required"] = True
         if self.free:
             entry["free"] = True
+        if self.when is not None:
+            entry["when"] = {"path": self.when[0], "value": self.when[1]}
         return entry
 
 
@@ -95,6 +102,13 @@ AUTO_FRAMING = (("off", "Off"), ("call_start", "At the start of calls"), ("dynam
 AUTOMATIC = (("auto", "Automatic"),)   # the devices' choice before the room's own are added (croom.settings.devices)
 URL = r"https?://[^\s/$.?#][^\s]*"
 NO_SPACES = r"\S+"
+# The room's calendar (spec 2026-11-29). "" is no calendar: the room works with pasted links only.
+CALENDARS = (("google", "Google Calendar"), ("microsoft", "Microsoft 365"), ("", "No calendar"))
+GOOGLE, MICROSOFT = ("calendar.providers", "google"), ("calendar.providers", "microsoft")
+# A tenant's or an application's ID as Entra shows it (a tenant may also be named by its domain)
+GUID = r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+TENANT = GUID + r"|[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+"
+MAILBOX = r"[^\s/@\\?#%]+@[^\s/@\\?#%]+"
 
 
 SCHEMA: List[Setting] = [
@@ -104,13 +118,25 @@ SCHEMA: List[Setting] = [
     Setting("room.location", "Location", "room", "text", max_length=80, help="What people call the place, under the name"),
     Setting("room.company", "Company", "room", "text", max_length=80, help="Beside the logo on the door sign; blank shows the logo alone"),
     Setting("room.timezone", "Time zone", "room", "choice", choices=time_zones),
-    # Calendar
-    Setting("calendar.google_calendar_id", "Room calendar address", "calendar", "text", max_length=254, pattern=NO_SPACES,
+    # Calendar: the Google settings while the calendar is Google's, the Microsoft 365 ones while it is Microsoft's (spec 2026-11-29)
+    Setting("calendar.providers", "Calendar", "calendar", "single", choices=CALENDARS,
+            help="Where the room's bookings are read from. Use now, Book room and End now at the room's screens need Google Calendar: "
+                 "a Microsoft 365 room shows and joins its bookings, and people book it in Outlook"),
+    Setting("calendar.google_calendar_id", "Room calendar address", "calendar", "text", max_length=254, pattern=NO_SPACES, when=GOOGLE,
             pattern_words="an address with no spaces", help="The room's calendar, e.g. c_18...@resource.calendar.google.com"),
-    Setting("calendar.google_credentials_path", "Google service-account key", "calendar", "credential", max_length=4096),
-    Setting("calendar.booking_start", "Bookings from", "calendar", "time", step=15, live=True,
+    Setting("calendar.google_credentials_path", "Google service-account key", "calendar", "credential", max_length=4096, when=GOOGLE),
+    Setting("calendar.microsoft_tenant_id", "Directory (tenant) ID", "calendar", "text", max_length=253, pattern=TENANT, when=MICROSOFT,
+            pattern_words="the tenant's ID as the app registration's Overview shows it, or its domain",
+            help="From the app registration's Overview in the Microsoft Entra admin center"),
+    Setting("calendar.microsoft_client_id", "Application (client) ID", "calendar", "text", max_length=36, pattern=GUID, when=MICROSOFT,
+            pattern_words="the ID as the app registration's Overview shows it (8-4-4-4-12 letters and digits)"),
+    Setting("calendar.microsoft_room_mailbox", "Room mailbox", "calendar", "text", max_length=254, pattern=MAILBOX, when=MICROSOFT,
+            pattern_words="the room mailbox's address, such as room@example.com",
+            help="The room's own mailbox in Exchange Online: its calendar is the one the room reads"),
+    Setting("calendar.microsoft_credentials_path", "Client secret", "calendar", "credential", max_length=4096, when=MICROSOFT),
+    Setting("calendar.booking_start", "Bookings from", "calendar", "time", step=15, live=True, when=GOOGLE,
             help="The first start time the door sign and the room page offer"),
-    Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True,
+    Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True, when=GOOGLE,
             help="The time a booking made there ends by"),
     # Meetings
     Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, required=True, max_items=len(PLATFORMS)),
@@ -274,6 +300,16 @@ def _time(s: Setting, value: Any) -> str:
     return f"{hours:02d}:{minutes:02d}"
 
 
+def _single(s: Setting, value: Any) -> List[str]:
+    """One of the choices, as the list the config keeps: the first of a list in a hand-written file (the one the room uses), or a bare
+    word. "" and an empty list are none."""
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ""
+    if not isinstance(value, str) or value.strip() not in {v for v, _ in s.options()}:
+        raise SettingError(f"{s.label}: choose one of the list")
+    return [value.strip()] if value.strip() else []
+
+
 def _credential(s: Setting, value: Any) -> str:
     text = _text(s, value)
     if text and not text.startswith("/"):
@@ -294,6 +330,8 @@ def validate(path: str, value: Any) -> Any:
         return _list(s, value)
     if s.kind == "time":
         return _time(s, value)
+    if s.kind == "single":
+        return _single(s, value)
     if s.kind in ("credential", "signin"):
         return _credential(s, value)
     text = _text(s, value)            # text and secret

@@ -1,6 +1,8 @@
 // The Settings pages that edit the room's config (spec 2026-10-29, sections 3 and 4). The agent gives a page its values and fields
 // (GET /api/settings/config/<page>); this file draws a form from the fields, one row each: text (with the page's own keyboard on the
-// kiosk), a number, a switch, a choice, a list, a time, a secret (never shown, only whether one is set) and a key file. Save sends what
+// kiosk), a number, a switch, a choice, a list, a time, a secret (never shown, only whether one is set), a key file and a single (one
+// choice, kept as a list of one: the room's calendar). A field with `when` shows only while another field of the page has a given value
+// (the Microsoft 365 settings while the calendar is Microsoft 365). Save sends what
 // changed; a value the agent refuses says why beside its field and nothing is saved. A setting the room applies at once says "Saved";
 // one that waits for the room software to restart says "Saved: applies after a restart" and the page offers Restart now. When the last
 // restart put the settings before a change back, the page says so at its top.
@@ -102,6 +104,24 @@
       }
       select.value = String(value);
       return { node: select, read: () => select.value, focus: select };
+    },
+    // One of the choices, where the config keeps a list and the room uses its first (the room's calendar): shown as a choice, read
+    // back as a list of the one chosen, or an empty list for the choice with no value ("No calendar").
+    single: (field, value) => {
+      const first = Array.isArray(value) ? (value.length ? String(value[0]) : "") : String(value === null || value === undefined ? "" : value);
+      const select = make("select", "setting-input");
+      for (const c of field.choices || []) {
+        const option = make("option", "", c.label);
+        option.value = c.value;
+        select.append(option);
+      }
+      if (!(field.choices || []).some((c) => c.value === first)) {   // a value the file has that is not offered: shown, to be put right
+        const option = make("option", "", first);
+        option.value = first;
+        select.prepend(option);
+      }
+      select.value = first;
+      return { node: select, read: () => (select.value ? [select.value] : []), focus: select };
     },
     // On the quarter hour (or the field's step): a list of the times, not a clock face the kiosk cannot type in.
     time: (field, value) => {
@@ -248,6 +268,18 @@
         rows.set(field.path, { field: field, control: control, error: error, row: row });
         original[field.path] = control.readOnly ? value : control.read();
       }
+      // A field with `when` shows only while the field it names has that value, as the form stands now (saved or not).
+      function showWhen() {
+        for (const r of rows.values()) {
+          const when = r.field.when;
+          const other = when && rows.get(when.path);
+          if (!other) continue;
+          const now = other.control.read();
+          r.row.hidden = (Array.isArray(now) ? (now[0] || "") : now) !== when.value;
+        }
+      }
+      showWhen();
+      list.addEventListener("change", showWhen);
       const actions = make("div", "settings-actions");
       const save = button("Save", "primary settings-save");
       const restart = button(RESTART_NOW, "quiet settings-restart");

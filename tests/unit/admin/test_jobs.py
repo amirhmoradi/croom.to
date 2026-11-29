@@ -202,6 +202,16 @@ def test_zoom_credentials_are_saved_mode_600(machine, paths):
     assert mode(saved) == 0o600
 
 
+def test_a_microsoft_client_secret_is_saved_mode_600_and_its_summary_holds_nothing_of_it(machine, paths):
+    """The Microsoft 365 app registration's client secret (spec 2026-11-29): a file of its own beside the config, the room's user's only."""
+    jobs, *_ = machine
+    answer = jobs.table["save_credential"]({"kind": "microsoft", "content": json.dumps({"client_secret": "abc8Q~s3cretValue"})})
+    saved = paths.config_dir / "microsoft-credentials.json"
+    assert answer == {"path": str(saved), "summary": "Client secret"}
+    assert json.loads(saved.read_text()) == {"client_secret": "abc8Q~s3cretValue"}
+    assert mode(saved) == 0o600 and saved.owner() == getpass.getuser()
+
+
 def test_zoom_credentials_with_a_room_user_say_so(machine):
     jobs, *_ = machine
     full = dict(ZOOM, account_id="acc", s2s_client_id="id", s2s_client_secret="secret", room_user="room-a@example.com")
@@ -231,7 +241,11 @@ def test_a_google_key_uploaded_as_zoom_credentials_is_refused_naming_what_it_is(
     ("zoom", json.dumps({"sdk_client_id": "abc", "sdk_client_secret": "REPLACE_ME"}), "sdk_client_secret"),
     ("zoom", json.dumps(dict(ZOOM, account_id="acc")), "go together"),
     ("zoom", json.dumps({"hello": "world"}), "sdk_client_id"),
-    ("aws", json.dumps(ZOOM), "Google service-account key or Zoom credentials"),
+    ("aws", json.dumps(ZOOM), "Google service-account key, Zoom credentials or a Microsoft 365 client secret"),
+    ("microsoft", json.dumps(ZOOM), "Zoom credentials file, not a Microsoft 365 client secret"),
+    ("microsoft", json.dumps({"client_secret": ""}), "has no client_secret"),
+    ("microsoft", json.dumps({"client_secret": "0a1b2c3d-1111-2222-3333-444455556666"}), "the secret's ID, not the secret"),
+    ("google", json.dumps({"client_secret": "abc8Q~value"}), "a Microsoft 365 client secret, not a Google service-account key"),
 ])
 def test_save_credential_refusals(machine, paths, kind, content, words):
     jobs, *_ = machine
