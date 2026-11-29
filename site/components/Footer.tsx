@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
+import { COST_COPY } from "@/lib/cost";
 import { ROADMAP_COPY } from "@/lib/roadmap";
+import { SOVEREIGNTY_COPY } from "@/lib/sovereignty";
 import { BRAND, CREDITS, SITE_SOURCE_URL, UPSTREAM } from "@/lib/brand";
 import AuthorLink from "@/components/AuthorLink";
 import { Flag, Logo, ShieldIcon } from "@/components/icons";
@@ -69,11 +71,17 @@ export default function Footer({ width = "max-w-7xl" }: { width?: string }) {
             <Link href={`/${lang}/compare`} className="hover:text-ink">
               {t.nav.compare}
             </Link>
+            <Link href={`/${lang}/cost`} className="hover:text-ink">
+              {COST_COPY[lang].nav}
+            </Link>
             <Link href={`/${lang}/hardware`} className="hover:text-ink">
               {t.nav.hardware}
             </Link>
             <Link href={`/${lang}/why`} className="hover:text-ink">
               {t.nav.why}
+            </Link>
+            <Link href={`/${lang}/sovereignty`} className="hover:text-ink">
+              {SOVEREIGNTY_COPY[lang].nav}
             </Link>
             <Link href={`/${lang}/roadmap`} className="hover:text-ink">
               {ROADMAP_COPY[lang].nav}

@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang, type Lang } from "@/lib/i18n";
 import { BRAND, REPO_URL } from "@/lib/brand";
+import { COST_COPY } from "@/lib/cost";
 import LangToggle from "@/components/LangToggle";
 import ShareButton from "@/components/ShareButton";
 import { CloseIcon, GithubIcon, Logo, MenuIcon } from "@/components/icons";
 
-export type NavKey = "home" | "guides" | "compare" | "hardware" | "why" | "privacy" | "roadmap" | "contact";
+export type NavKey = "home" | "guides" | "compare" | "cost" | "hardware" | "why" | "sovereignty" | "privacy" | "roadmap" | "contact";
 
 /**
  * The navigation shared by every page, on one line: the name, the pages to
- * read (guides, comparisons, hardware, why), then GitHub, share and the
+ * read (guides, comparisons, cost, hardware, why), then GitHub, share and the
  * language. Under 1280 px, the pages to read move into a drop-down menu.
  *
  * Under the name, what it means in a few words from 1280 px up (below that,
@@ -40,6 +41,7 @@ export default function SiteNav({
   const pages: { key: NavKey; href: string; label: string }[] = [
     { key: "guides", href: `/${lang}/guides`, label: c.guides },
     { key: "compare", href: `/${lang}/compare`, label: c.compare },
+    { key: "cost", href: `/${lang}/cost`, label: COST_COPY[lang].nav },
     { key: "hardware", href: `/${lang}/hardware`, label: c.hardware },
     { key: "why", href: `/${lang}/why`, label: c.why },
   ];

@@ -5,7 +5,7 @@ import Prose from "@/components/Prose";
 import GuideBody from "@/components/GuideBody";
 import { ChevronIcon, GithubIcon } from "@/components/icons";
 import { BRAND, REPO_URL } from "@/lib/brand";
-import { findGuide, GUIDES, guideAlternates, guidePath, relatedGuides } from "@/lib/guides";
+import { findGuide, GUIDES, guideAlternates, guidePath, relatedGuides, setupGuidePath } from "@/lib/guides";
 import { longDate } from "@/lib/page-metadata";
 import { SITE_COPY } from "@/lib/site-copy";
 import { displayTitle } from "@/lib/typography";
@@ -47,6 +47,7 @@ export default async function GuidePage({ params }: Props) {
   const copy = SITE_COPY[lang];
   const ui = copy.guidesUi;
   const related = relatedGuides(lang, g);
+  const setup = setupGuidePath(lang);
   // Changing language: the equivalent guide if there is one, otherwise the list of guides.
   const links = Object.fromEntries(
     LANG_CODES.map((l) => [l, guideAlternates(lang, g)[l] ?? `/${l}/guides`])
@@ -72,6 +73,12 @@ export default async function GuidePage({ params }: Props) {
 
         <aside className="mt-12 flex flex-col items-start gap-3 rounded-2xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <p className="text-pretty text-white/85">{ui.ctaNote}</p>
+          {setup !== guidePath(lang, g.slug) ? (
+            <Link href={setup} className="inline-flex max-w-full shrink-0 items-center gap-2 rounded-xl bg-go px-6 py-3 font-semibold text-white transition-colors hover:bg-go-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
+              {copy.landing.cta}
+              <ChevronIcon direction="right" className="h-4 w-4 shrink-0" />
+            </Link>
+          ) : (
           <a
             href={REPO_URL}
             target="_blank"
@@ -81,6 +88,7 @@ export default async function GuidePage({ params }: Props) {
             <GithubIcon className="h-4 w-4 shrink-0" />
             {ui.cta}
           </a>
+          )}
         </aside>
 
         <section aria-labelledby="faq" className="mt-14">

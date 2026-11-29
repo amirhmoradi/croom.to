@@ -1,0 +1,109 @@
+// The sovereignty page, in Simplified Chinese (zh), translated from lib/sovereignty/en.ts.
+// What is said of other vendors' rooms is their own documentation's, read on
+// the date in lib/sovereignty/data.ts: the translation says neither more nor less.
+// What is said of Croom is the reference's, with its limits: a call still runs
+// on Zoom's or Google's servers.
+
+import type { SovereigntyCopy } from "./types";
+
+const COPY: SovereigntyCopy = {
+  nav: "数字主权",
+  home: {
+    title: "会议室始终是您的",
+    points: [
+      "没有需要续订的许可。外面的人谁也没法把会议室关掉。",
+      "没有厂商的云。管理面板运行在您自己的一台电脑上。",
+      "不被锁定。硬件是一台 Raspberry Pi 或 PC，每一行代码都公开。",
+    ],
+    link: "哪些掌握在您手里，哪些不是",
+  },
+  title: "始终属于您的会议室",
+  lead: "对一间会议室来说，数字主权归结为三件简单的事。会议室运行在您自己拥有的硬件上。外面的人谁也没法把它关掉。它在做什么，您都可以读到。下面说明 Croom 把哪些留在您手里，哪些没有。",
+  ownTitle: "掌握在您手里的",
+  own: [
+    { title: "硬件", body: "您自己买的一台 Raspberry Pi 或 PC，一台电视，一个 USB 摄像头。每一样都可以换成别的，在哪家店买都行。" },
+    { title: "软件", body: "每一行都公开，采用 Apache 2.0 许可。您可以运行它、阅读它、修改它，并保留自己的修改。" },
+    { title: "管理", body: "管理面板运行在您自己的一台电脑上。没有需要登录的厂商门户，也没有 Croom 账号。" },
+    { title: "密钥", body: "日历密钥、Zoom 密钥和电视的配对密钥都留在会议室主机上。它们不会发给我们：根本没有地方可发。" },
+    { title: "开关", body: "没有需要续订的许可。会议室开始一场会议，不必征得任何人同意。" },
+  ],
+  dependTitle: "会议室依赖谁",
+  dependLead: "从厂商那里获得许可的会议室，厂商说能用多久，它就能用多久。以下是各厂商自己的说法，出自它们的公开页面。",
+  colCroom: "Croom 会议室",
+  colLicensed: "需要许可的会议室",
+  depend: [
+    {
+      criterion: "开始一场会议",
+      croom: "不必征得任何人同意。没有许可。",
+      licensed: "一份已付清费用的许可。Google 的帮助说，Meet hardware 的许可如果没有续订，设备就无法加入会议，之后还会被取消配置，数据也会被删除。",
+    },
+    {
+      criterion: "管理会议室",
+      croom: "您自己电脑上的一个管理面板。只有一间会议室时不需要。",
+      licensed: "厂商的云。Meet hardware 要在 Google 管理控制台中注册。Microsoft 说，没有 Pro 许可的 Teams Rooms 设备会失去对 Pro 管理功能的访问权限。",
+    },
+    {
+      criterion: "硬件变旧时",
+      croom: "没有厂商来定期限。把 Raspberry Pi 换成另一台，或者换成一台 PC。",
+      licensed: "期限由厂商来定。Google 说，过了 Meet 支持终止日期的设备，随时可能完全停止工作。Microsoft 说，一些经过认证的 Teams Rooms 设备无法升级到 Windows 11，需要更换。",
+    },
+    {
+      criterion: "如果做它的人往前走了",
+      croom: "会议室继续运行现有的版本。代码始终公开，会议室里也没有任何东西会联系我们。",
+      licensed: "会议室得跟着走。Zoom 曾宣布，在一些较旧的 Android 设备上，它的控制器应用会在该版本终止支持时停止运行，时间是 2025 年 2 月。",
+    },
+    {
+      criterion: "继续用下去要花多少钱",
+      croom: "不花钱。不按会议室收费。",
+      licensed: "每间会议室每年都要交一笔费用。Microsoft Teams Rooms Basic 是例外：免费，但会议室数量有限。",
+    },
+  ],
+  othersTitle: "哪些仍然依赖别人",
+  othersLead: "实话实说，会议室是您的，会议却不是。下面是 Croom 会议室仍然需要别人提供的东西。",
+  others: [
+    { title: "会议本身", body: "Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上。Croom 加入这些会议。它不取代它们，目前也还不能加入您自己托管的会议服务。" },
+    { title: "日历", body: "会议室读取 Google Calendar 或 Microsoft 365。没有日历也能用：用链接或会议 ID 加入。" },
+    { title: "会议服务的规则", body: "要加入 Zoom，会议室需要一个 Zoom Meeting SDK 应用的密钥。这个应用要先经过 Zoom 审核，才可以加入由其他账号主持的会议。" },
+    { title: "更新", body: "会议室会到 GitHub 上查找 Croom 的新版本。如果连不上 GitHub，会议室就继续运行现有的版本。" },
+    { title: "您自己", body: "Croom 是一个年轻的项目，背后没有公司，也没有支持热线。会议室要您自己安装、自己照看，或者请会的人来做。" },
+  ],
+  whatIfTitle: "如果出了问题",
+  whatIf: [
+    { q: "互联网连接断了", a: "会议室自己的页面由会议室主机提供，就在您的网络上，所以桌上屏幕和门牌仍然打得开。会议需要互联网，因为 Zoom 和 Google Meet 都在互联网上。" },
+    { q: "管理面板停了", a: "没有它，会议室照样加入会议。管理面板显示会议室，并不运行它们。" },
+    { q: "一台 Raspberry Pi 坏了", a: "再买一台，或者用一台 PC，然后用会议室的配置文件和密钥重新安装。" },
+    { q: "一次更新出了问题", a: "如果更新后没有恢复正常，会议室会自己退回之前运行的版本。" },
+    { q: "某个会议服务改了价格或条款", a: "会议室不是那个服务的产品。它加入 Zoom 和 Google Meet，您可以停用其中任何一个，而不必更换会议室。" },
+    { q: "Croom 项目停了", a: "会议室里没有任何东西会联系我们，所以什么都不会停。软件仍然在您手里，修改它的权利也在。" },
+  ],
+  privacyLink: "会议室与谁通信，逐项说明",
+  costLink: "一间会议室要花多少钱",
+  faq: [
+    {
+      q: "对会议室来说，数字主权是什么意思？",
+      a: "就是会议室由您掌控：它运行在您自己拥有的硬件上，在您的网络里，用的是您可以阅读的软件，没有哪家厂商能把它关掉，或者决定它什么时候算太旧。Croom 就是这样做的。会议本身仍然运行在您加入的会议服务上。",
+    },
+    {
+      q: "Croom 能把我的会议留在内部吗？",
+      a: "不能。Croom 加入 Zoom 和 Google Meet，这些会议运行在 Zoom 和 Google 的服务器上。留在内部的是会议室：它的软件、密钥、设置和管理面板。",
+    },
+    {
+      q: "没有互联网，Croom 会议室还能用吗？",
+      a: "它自己的页面可以，在您的网络上：桌上屏幕和门牌仍然打得开。会议不行，因为会议服务都在互联网上。",
+    },
+    {
+      q: "Croom 会把数据发给它的开发者吗？",
+      a: "不会。没有 Croom 服务器，没有账号，也没有遥测。会议室与会议服务、它的日历、您自己的管理面板通信，并到 GitHub 上获取更新。",
+    },
+    {
+      q: "许可到期后，需要许可的会议室会怎样？",
+      a: "这取决于厂商。Google 的帮助页面说，许可没有续订的 Meet hardware 无法加入会议。Croom 会议室没有许可，所以也就没有什么会到期。",
+    },
+  ],
+  meta: {
+    title: "会议室的数字主权 | Croom",
+    description: "Croom 会议室运行在您自己拥有的硬件上，没有需要续订的许可，没有厂商的云，也没有账号。哪些掌握在您手里，哪些仍然依赖别人。",
+  },
+};
+
+export default COPY;

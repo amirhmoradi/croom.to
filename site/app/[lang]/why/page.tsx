@@ -4,10 +4,12 @@ import ContentPage from "@/components/ContentPage";
 import Prose from "@/components/Prose";
 import { ChevronIcon, GithubIcon } from "@/components/icons";
 import { REPO_URL } from "@/lib/brand";
+import { COST_COPY } from "@/lib/cost";
 import { setupGuidePath } from "@/lib/guides";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SITE_COPY } from "@/lib/site-copy";
 import { LANG_CODES, WHY_META, type Lang } from "@/lib/site-meta";
+import { SOVEREIGNTY_COPY } from "@/lib/sovereignty";
 
 export const dynamicParams = false;
 
@@ -44,6 +46,21 @@ export default async function WhyPage({ params }: Props) {
           </section>
         ))}
       </div>
+
+      <nav aria-label={w.title} className="mt-10 grid gap-3 sm:grid-cols-2">
+        {[
+          { href: `/${lang}/cost`, title: COST_COPY[lang].title, link: COST_COPY[lang].home.link },
+          { href: `/${lang}/sovereignty`, title: SOVEREIGNTY_COPY[lang].title, link: SOVEREIGNTY_COPY[lang].home.link },
+        ].map((card) => (
+          <Link key={card.href} href={card.href} className="group rounded-2xl border border-line bg-sheet p-5 transition-colors hover:border-link focus:outline-none focus-visible:ring-2 focus-visible:ring-link">
+            <span className="block font-semibold text-pretty">{card.title}</span>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-link">
+              {card.link}
+              <ChevronIcon direction="right" className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+        ))}
+      </nav>
 
       <div className="mt-12 flex flex-col gap-3 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <a

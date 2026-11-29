@@ -13,7 +13,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMPARISONS, comparePath } from "../lib/compare";
 import { GUIDES, guideAlternates, guidePath } from "../lib/guides";
+import { COST_COPY } from "../lib/cost";
 import { ROADMAP_COPY } from "../lib/roadmap";
+import { SOVEREIGNTY_COPY } from "../lib/sovereignty";
 import {
   COMPARE_META,
   CONTACT_META,
@@ -149,6 +151,13 @@ const PAGES: { suffix: string; meta: (lang: Lang) => PageMeta; types: string[] }
     meta: (l) => ({ title: pageTitle(ROADMAP_COPY[l].meta.title), description: ROADMAP_COPY[l].meta.description }),
     types: ["WebPage", "BreadcrumbList"],
   },
+  // The two pages that answer questions people type carry their answers as structured data too.
+  {
+    suffix: "/cost",
+    meta: (l) => ({ title: pageTitle(COST_COPY[l].meta.title), description: COST_COPY[l].meta.description }),
+    types: ["WebPage", "BreadcrumbList", "FAQPage"],
+  },
+  { suffix: "/sovereignty", meta: (l) => SOVEREIGNTY_COPY[l].meta, types: ["WebPage", "BreadcrumbList", "FAQPage"] },
 ];
 
 describe.skipIf(!built)("pages under each language", () => {

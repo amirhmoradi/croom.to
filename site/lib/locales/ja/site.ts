@@ -256,7 +256,7 @@ export const SITE_JA: SiteCopy = {
     costTitle: "費用について",
     costParas: [
       "ソフトウェアは無料です。部屋ごと、月ごと、利用者ごとのライセンスはなく、有料プランもありません。",
-      "費用がかかるのはハードウェアで、支払いは一度きりです。ここでは価格を示していません。価格は月ごと、国ごとに変わるからです。",
+      "費用がかかるのはハードウェアで、支払いは一度きりです。費用のページでは、すべての部品を価格とともに挙げ、合計をライセンス制の会議室システムと比べています。",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

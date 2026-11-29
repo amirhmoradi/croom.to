@@ -1,0 +1,108 @@
+// The sovereignty page, in Spanish (neutral, informal address), translated from lib/sovereignty/en.ts.
+// What is said of other vendors' rooms is their own documentation's, read on
+// the date in lib/sovereignty/data.ts. What is said of Croom is the
+// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+
+import type { SovereigntyCopy } from "./types";
+
+const COPY: SovereigntyCopy = {
+  nav: "Soberanía",
+  home: {
+    title: "La sala sigue siendo tuya",
+    points: [
+      "Sin licencia que renovar. Nadie de fuera puede apagar una sala.",
+      "Sin la nube de ningún proveedor. El panel de control funciona en un ordenador tuyo.",
+      "Sin ataduras. El hardware es una Raspberry Pi o un PC, y cada línea del código es pública.",
+    ],
+    link: "Lo que queda en tus manos, y lo que no",
+  },
+  title: "Una sala de reuniones que sigue siendo tuya",
+  lead: "La soberanía digital, en una sala de reuniones, se reduce a tres cosas sencillas. La sala funciona con hardware que es tuyo. Nadie de fuera puede apagarla. Y puedes leer lo que hace. Esto es lo que Croom deja en tus manos, y lo que no.",
+  ownTitle: "Lo que está en tus manos",
+  own: [
+    { title: "El hardware", body: "Una Raspberry Pi o un PC que has comprado tú, un televisor y una cámara USB. Cada pieza se puede cambiar por otra, de cualquier tienda." },
+    { title: "El software", body: "Cada línea es pública, bajo la licencia Apache 2.0. Puedes ejecutarlo, leerlo, cambiarlo y quedarte con tus cambios." },
+    { title: "La gestión", body: "El panel de control funciona en un ordenador tuyo. No hay ningún portal de un proveedor en el que iniciar sesión, ni cuenta de Croom." },
+    { title: "Las claves", body: "La clave del calendario, las claves de Zoom y la clave de emparejamiento del televisor se quedan en el dispositivo de la sala. No se nos envían: no hay adónde enviarlas." },
+    { title: "El interruptor", body: "No hay licencia que renovar. Una sala no le pide permiso a nadie para empezar una reunión." },
+  ],
+  dependTitle: "De quién depende una sala",
+  dependLead: "Una sala con licencia de un proveedor funciona mientras el proveedor lo diga. Esto es lo que dicen los propios proveedores, en sus páginas públicas.",
+  colCroom: "Una sala Croom",
+  colLicensed: "Una sala con licencia",
+  depend: [
+    {
+      criterion: "Para empezar una reunión",
+      croom: "El permiso de nadie. No hay licencia.",
+      licensed: "Una licencia al corriente de pago. La ayuda de Google dice que, cuando las licencias de Meet hardware no se renuevan, los dispositivos no pueden unirse a reuniones, y que más adelante se dan de baja y sus datos se eliminan.",
+    },
+    {
+      criterion: "Para gestionar las salas",
+      croom: "Un panel de control en un ordenador tuyo. Una sola sala no necesita ninguno.",
+      licensed: "La nube del proveedor. Meet hardware se registra en la consola de administración de Google. Microsoft dice que los dispositivos de Teams Rooms sin licencia Pro pierden el acceso a las funciones de gestión de Pro.",
+    },
+    {
+      criterion: "Cuando el hardware envejece",
+      croom: "Ningún proveedor pone una fecha. Cambia la Raspberry Pi por otra, o por un PC.",
+      licensed: "La fecha la pone el proveedor. Google dice que un dispositivo que ha pasado su fecha de fin de soporte de Meet podría dejar de funcionar por completo en cualquier momento. Microsoft dice que algunos dispositivos certificados de Teams Rooms no se pueden actualizar a Windows 11 y hay que sustituirlos.",
+    },
+    {
+      criterion: "Si quien lo hace pasa a otra cosa",
+      croom: "Las salas siguen funcionando con la versión que tienen. El código sigue siendo público, y nada en una sala se conecta con nosotros.",
+      licensed: "La sala va detrás. Zoom anunció que su aplicación de controlador dejaría de funcionar en algunos dispositivos Android antiguos cuando esa versión llegara al final de su vida útil, en febrero de 2025.",
+    },
+    {
+      criterion: "Lo que cuesta mantenerla",
+      croom: "Nada. No hay cuota por sala.",
+      licensed: "Una cuota por cada sala, cada año. Microsoft Teams Rooms Basic es la excepción: gratis, para un número limitado de salas.",
+    },
+  ],
+  othersTitle: "Lo que sigue dependiendo de otros",
+  othersLead: "Siendo sinceros, la sala es tuya, y la llamada no. Esto es lo que una sala Croom sigue necesitando de otros.",
+  others: [
+    { title: "La reunión en sí", body: "Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google. Croom se une a ellas. No las sustituye, y todavía no se une a un servicio de reuniones que alojes tú mismo." },
+    { title: "El calendario", body: "Una sala lee Google Calendar o Microsoft 365. También funciona sin calendario: únete con un enlace o con un ID de reunión." },
+    { title: "Las reglas de los servicios de reuniones", body: "Para unirse a Zoom, una sala necesita las claves de una aplicación Meeting SDK de Zoom. Zoom revisa esa aplicación antes de que pueda unirse a reuniones organizadas por otras cuentas." },
+    { title: "Las actualizaciones", body: "Una sala busca en GitHub una versión más reciente de Croom. Si no se puede llegar a GitHub, la sala sigue funcionando con la versión que tiene." },
+    { title: "Tú", body: "Croom es un proyecto joven, sin una empresa detrás y sin línea de soporte. La sala la instalas y la cuidas tú, o se lo pides a alguien que sepa." },
+  ],
+  whatIfTitle: "Si algo va mal",
+  whatIf: [
+    { q: "Se cae la conexión a internet", a: "Las páginas propias de la sala salen del ordenador de la sala, en tu red, así que la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada necesita internet, porque Zoom y Google Meet están en internet." },
+    { q: "El panel de control no funciona", a: "Las salas se unen a las reuniones sin él. El panel de control muestra las salas; no las hace funcionar." },
+    { q: "Falla una Raspberry Pi", a: "Compra otra, o usa un PC, y vuelve a instalar la sala con su archivo de configuración y sus claves." },
+    { q: "Una actualización sale mal", a: "Una sala regresa por sí sola a la versión que tenía antes si no vuelve a arrancar en buen estado." },
+    { q: "Un servicio de reuniones cambia su precio o sus condiciones", a: "La sala no es un producto de ese servicio. Se une a Zoom y a Google Meet, y puedes dejar de usar cualquiera de los dos sin cambiar de sala." },
+    { q: "El proyecto Croom se detiene", a: "Nada en una sala se conecta con nosotros, así que nada se detiene. Te quedas con el software, y con el derecho a cambiarlo." },
+  ],
+  privacyLink: "Con quién habla una sala, línea por línea",
+  costLink: "Cuánto cuesta una sala de reuniones",
+  faq: [
+    {
+      q: "¿Qué significa la soberanía digital en una sala de reuniones?",
+      a: "Que la sala está bajo tu control: funciona con hardware que es tuyo, en tu red, con software que puedes leer, y ningún proveedor puede apagarla ni decidir cuándo es demasiado vieja. Croom está hecho así. Las llamadas en sí siguen funcionando en el servicio de reuniones al que te unes.",
+    },
+    {
+      q: "¿Croom mantiene mis reuniones dentro de mi organización?",
+      a: "No. Croom se une a Zoom y a Google Meet, y esas llamadas funcionan en los servidores de Zoom y de Google. Lo que se queda dentro es la sala: su software, sus claves, sus ajustes y su panel de control.",
+    },
+    {
+      q: "¿Una sala Croom funciona sin internet?",
+      a: "Sus propias páginas sí, en tu red: la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada no, porque los servicios de reuniones están en internet.",
+    },
+    {
+      q: "¿Croom envía datos a quienes lo hacen?",
+      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones.",
+    },
+    {
+      q: "¿Qué le pasa a una sala con licencia cuando la licencia se acaba?",
+      a: "Depende del proveedor. La página de ayuda de Google dice que los dispositivos Meet hardware cuyas licencias no se renuevan no pueden unirse a reuniones. Una sala Croom no tiene licencia, así que no hay nada que se acabe.",
+    },
+  ],
+  meta: {
+    title: "Soberanía digital para salas de reuniones | Croom",
+    description: "Una sala Croom funciona con hardware que es tuyo, sin licencia que renovar, sin nube de proveedor y sin cuenta. Qué queda en tus manos y qué depende de otros.",
+  },
+};
+
+export default COPY;
