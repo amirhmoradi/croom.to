@@ -5,13 +5,13 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "会议室页面支持 HTTPS",
     body: "目前会议室的页面使用明文 HTTP，所以会议室应该放在您信任的网络上。设备支持 HTTPS 之后，桌上屏幕和门牌在共用网络上也能得到保护。",
   },
+  "real-hardware": {
+    title: "在真实硬件上验证",
+    body: "快速上手、用 PC 作会议室主机、电视控制和 Microsoft 365 日历，目前只在容器中或用模拟程序测试过。下一步是在真实的会议室里逐一确认。",
+  },
   "zoom-outside-hosts": {
     title: "由其他账号主持的 Zoom 会议，在真实会议上验证",
     body: "入会的途径已经做好：您自己的 Meeting SDK 应用，并通过 Zoom 的审核。但还没有在由外部账号主持的真实会议上验证过。",
-  },
-  "tv-real-sets": {
-    title: "在真实的 LG 和 Samsung 电视上确认电视控制",
-    body: "电视控制目前仅用模拟程序代替真电视做过测试。下一步是在真实的 LG webOS 和 Samsung Tizen 电视上确认。",
   },
   "sd-card-image": {
     title: "现成的 SD 卡镜像",
@@ -22,8 +22,8 @@ const ITEMS: Record<RoadmapId, Text> = {
     body: "由会议室自己加入 Teams 和 Webex 会议。目前这类会议由 Laptop mode 应对。",
   },
   "microsoft-365-calendar": {
-    title: "Microsoft 365 日历",
-    body: "从 Microsoft 365 日历读取并预订会议室，就像现在会议室使用 Google Calendar 那样。",
+    title: "在 Microsoft 365 日历中预订",
+    body: "会议室现在已经能读取 Microsoft 365 的会议室日历。要在会议室的屏幕上预订，仍然需要 Google Calendar。",
   },
   "screens-in-more-languages": {
     title: "会议室屏幕支持更多语言",
@@ -35,14 +35,14 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "packaged-installer": {
     title: "打包好的安装程序",
-    body: "以软件包的形式安装 Croom，而不必复制代码仓库再运行脚本。",
+    body: "以系统软件包的形式安装 Croom，而不必运行安装脚本。",
   },
 };
 
 const COPY: RoadmapCopy = {
   nav: "路线图",
   title: "接下来要做什么",
-  lead: "我们接下来要做的事、正在考虑的想法，以及会议室现在已经能做的事。实话实说，没有时间表：Croom 是由使用它的人开发的。",
+  lead: "接下来要做的事、我们正在考虑的想法，以及会议室现在已经能做的事。实话实说，没有时间表：Croom 是由使用它的人开发的。",
   next: "下一步",
   idea: "正在考虑的想法",
   shipped: "会议室现在能做什么",

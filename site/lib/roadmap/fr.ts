@@ -5,13 +5,13 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS sur les pages de la salle",
     body: "Aujourd’hui, les pages de la salle utilisent HTTP non chiffré : la place d’une salle est donc sur un réseau de confiance. Avec le HTTPS sur les appareils, l’écran de table et l’afficheur de porte seraient protégés aussi sur un réseau partagé.",
   },
+  "real-hardware": {
+    title: "Vérifié sur du vrai matériel",
+    body: "Le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur et le calendrier Microsoft 365 ne sont testés que dans des conteneurs ou sur des simulateurs. L’étape suivante est de confirmer chacun d’eux dans une vraie salle.",
+  },
   "zoom-outside-hosts": {
     title: "Les réunions Zoom organisées par d’autres comptes, vérifiées sur une vraie réunion",
     body: "La voie d’accès est construite : votre propre application Meeting SDK, approuvée à l’issue de l’examen de Zoom. Elle n’a pas encore été vérifiée sur une vraie réunion organisée par un compte extérieur.",
-  },
-  "tv-real-sets": {
-    title: "Le contrôle du téléviseur confirmé sur de vrais appareils LG et Samsung",
-    body: "Le contrôle du téléviseur a été testé pour l’instant sur des téléviseurs simulés. L’étape suivante est de le confirmer sur de vrais téléviseurs LG webOS et Samsung Tizen.",
   },
   "sd-card-image": {
     title: "Une image de carte SD prête à l’emploi",
@@ -22,8 +22,8 @@ const ITEMS: Record<RoadmapId, Text> = {
     body: "Rejoindre les réunions Teams et Webex depuis la salle elle-même. Aujourd’hui, Laptop mode (le mode ordinateur portable) couvre ces appels.",
   },
   "microsoft-365-calendar": {
-    title: "Calendrier Microsoft 365",
-    body: "Lire le calendrier Microsoft 365 d’une salle et la réserver par ce calendrier, comme une salle le fait aujourd’hui avec Google Agenda.",
+    title: "Réserver dans un calendrier Microsoft 365",
+    body: "Une salle lit aujourd’hui un calendrier de salle Microsoft 365. Réserver la salle depuis ses écrans demande encore Google Agenda.",
   },
   "screens-in-more-languages": {
     title: "Les écrans de la salle dans d’autres langues",
@@ -35,14 +35,14 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "packaged-installer": {
     title: "Un installateur sous forme de paquet",
-    body: "Installer Croom comme un paquet, au lieu de copier le dépôt et de lancer un script.",
+    body: "Installer Croom comme un paquet système, au lieu de lancer le script d’installation.",
   },
 };
 
 const COPY: RoadmapCopy = {
   nav: "Feuille de route",
   title: "Ce qui arrive",
-  lead: "Ce sur quoi nous travaillons ensuite, les idées à l’étude, et ce qu’une salle fait déjà. Soyons honnêtes : il n’y a pas de dates. Croom est construit par les personnes qui l’utilisent.",
+  lead: "Ce qui vient ensuite, les idées à l’étude, et ce qu’une salle fait déjà. Soyons honnêtes : il n’y a pas de dates. Croom est construit par les personnes qui l’utilisent.",
   next: "Prochainement",
   idea: "Idées à l’étude",
   shipped: "Ce qu’une salle fait aujourd’hui",

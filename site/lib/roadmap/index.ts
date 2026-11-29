@@ -25,8 +25,8 @@ const BY_LANG: Record<Lang, { items: Record<RoadmapId, Text>; copy: RoadmapCopy 
 
 const ITEMS: { id: RoadmapId; status: RoadmapStatus }[] = [
   { id: "https", status: "next" },
+  { id: "real-hardware", status: "next" },
   { id: "zoom-outside-hosts", status: "next" },
-  { id: "tv-real-sets", status: "next" },
   { id: "sd-card-image", status: "next" },
   { id: "teams-webex", status: "idea" },
   { id: "microsoft-365-calendar", status: "idea" },

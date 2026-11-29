@@ -3,8 +3,8 @@ export type RoadmapStatus = "next" | "idea" | "shipped";
 /** Stable identifiers of what is next and what is only an idea. Each has a text in every language. */
 export const ROADMAP_IDS = [
   "https",
+  "real-hardware",
   "zoom-outside-hosts",
-  "tv-real-sets",
   "sd-card-image",
   "teams-webex",
   "microsoft-365-calendar",

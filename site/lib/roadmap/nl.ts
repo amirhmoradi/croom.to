@@ -5,13 +5,13 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS op de pagina's van de ruimte",
     body: "Vandaag gebruiken de pagina's van de ruimte gewoon HTTP, dus ruimtes horen op een netwerk dat je vertrouwt. Met HTTPS op de apparaten zouden het tafelscherm en het deurbord ook op een gedeeld netwerk beschermd zijn.",
   },
+  "real-hardware": {
+    title: "Gecontroleerd op echte hardware",
+    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv en de Microsoft 365-agenda zijn alleen getest in containers of met nabootsingen. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
+  },
   "zoom-outside-hosts": {
     title: "Zoom-vergaderingen van andere accounts, gecontroleerd met een echte vergadering",
     body: "De route is gebouwd: je eigen Meeting SDK-app, goedgekeurd in de beoordeling van Zoom. Ze is nog niet geverifieerd met een echte vergadering die door een extern account wordt gehost.",
-  },
-  "tv-real-sets": {
-    title: "Tv-bediening bevestigd op echte toestellen van LG en Samsung",
-    body: "De bediening van de tv is tot nu toe getest met nagebootste tv's. De volgende stap is om ze te bevestigen op echte toestellen met LG webOS en Samsung Tizen.",
   },
   "sd-card-image": {
     title: "Een kant-en-klare image voor de SD-kaart",
@@ -22,8 +22,8 @@ const ITEMS: Record<RoadmapId, Text> = {
     body: "Deelnemen aan vergaderingen in Teams en Webex vanuit de ruimte zelf. Vandaag vangt Laptop mode die gesprekken op.",
   },
   "microsoft-365-calendar": {
-    title: "Microsoft 365-agenda",
-    body: "Een ruimte uitlezen en reserveren via een Microsoft 365-agenda, zoals een ruimte dat vandaag met Google Agenda doet.",
+    title: "Reserveren in een Microsoft 365-agenda",
+    body: "Een ruimte leest vandaag een ruimteagenda van Microsoft 365. Reserveren vanaf de schermen van de ruimte vereist nog steeds Google Agenda.",
   },
   "screens-in-more-languages": {
     title: "De schermen van de ruimte in meer talen",
@@ -35,14 +35,14 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "packaged-installer": {
     title: "Een installatiepakket",
-    body: "Croom installeren als pakket, in plaats van de repository te kopiëren en een script uit te voeren.",
+    body: "Croom installeren als systeempakket, in plaats van het installatiescript uit te voeren.",
   },
 };
 
 const COPY: RoadmapCopy = {
   nav: "Roadmap",
   title: "Wat er aankomt",
-  lead: "Waar we hierna aan werken, de ideeën die we overwegen, en wat een ruimte nu al kan. Eerlijk is eerlijk: er zijn geen datums. Croom wordt gebouwd door de mensen die het gebruiken.",
+  lead: "Wat er hierna komt, wat we overwegen, en wat een ruimte nu al kan. Eerlijk is eerlijk: er zijn geen datums. Croom wordt gebouwd door de mensen die het gebruiken.",
   next: "Hierna",
   idea: "Ideeën die we overwegen",
   shipped: "Wat een ruimte vandaag kan",
