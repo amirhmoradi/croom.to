@@ -85,6 +85,22 @@ and location: both wait up to 10 seconds for the room's own answer, and say so
 when none comes. The dashboard cannot reboot or update a room, or run a
 command on it.
 
+Table screens and door signs: they do not connect to the dashboard, and need
+nothing set up here. Each room tells the dashboard of its own, and a room's
+page lists them under **Devices**: kind, name, whether it is checking in or
+when it was last seen, its version, an update under way or failed, and what it
+says it cannot do. The overview counts them for each room and marks a device
+that is not seen (it has joined and has not checked in with its room for 5
+minutes), an update that failed and a device waiting to join. The list is as
+the room last reported it: a room sends it when it connects, when it changes
+and every 5 minutes, and for a room that is offline the page says when that
+was. It holds no token, address, network name or password. It is read-only:
+allow, update, restart or forget a device on the room's table screen, under
+**Settings**, then **Software**. "This room does not report its devices yet"
+means the room's software is from before it did (update it, **Settings**, then
+**Software**), or its room page is off. Nothing of this has been run with a
+real table Pi or door sign yet.
+
 Upgrading a dashboard from before device keys: the dashboard and the rooms can
 be updated in either order, because an updated room that has no key yet goes
 on reporting to a dashboard from before keys as it always did. Once the

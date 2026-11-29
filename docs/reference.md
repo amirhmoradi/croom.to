@@ -466,7 +466,10 @@ join**; **Allow** lets that id with that token in (the TV Pi keeps only the toke
 hash, in `devices.json`), and every later check-in must carry it. **Refuse** removes
 it and remembers the id, so it is turned away from then on; **Forget**, on a joined
 device's card, removes it and remembers nothing, for a Pi or panel that was replaced
-(if it is still there, it asks to join again). To take back a **Refuse**, give the
+(if it is still there, it asks to join again). A room enrolled with a dashboard tells
+it of these devices (see Rooms and the dashboard): which there are, joined or waiting,
+when each last checked in, its version, what it cannot do and whether an update is
+under way or failed; never a token, an address or a network. To take back a **Refuse**, give the
 device a new identity: on a table Pi, `sudo rm /var/lib/croom-kiosk/identity.json &&
 sudo systemctl restart croom-kiosk-agent`; for either, at the TV Pi,
 `sudo systemctl stop croom`, empty the `"refused"` list in `/var/lib/croom/devices.json`,
@@ -873,8 +876,8 @@ the key is compared in constant time with the stored hash. The answer is
 `auth_success`, or `auth_error` with a `code` (`enrol_again`,
 `invalid_credentials`, `auth_required`, `auth_timeout`) and a `message` in
 words, after which the dashboard closes the connection (close code 1008). From
-then on the connection is that room: `heartbeat`, `status`, `metrics` and
-`meeting_event` are recorded for the room that authenticated, and a `deviceId`
+then on the connection is that room: `heartbeat`, `status`, `metrics`,
+`meeting_event` and `room_devices` are recorded for the room that authenticated, and a `deviceId`
 inside a message is never read. A room silent for 60 seconds is dropped.
 
 The dashboard asks two things of a room, and each waits for the room's
@@ -892,6 +895,34 @@ or that refuses, a 409 with the words. The room's time zone is not sent: the
 room's clocks follow the Pi's own time zone, and `room.timezone` in the config
 changes nothing on the room today. There is no shell, no reboot and no
 software update from the dashboard.
+
+A room's table screens and door signs do not speak to the dashboard: the room
+tells it of them, over the connection it has. Once authenticated a room sends
+`room_devices`: for each device its `id`, `kind` (`touch` or `sign`), `name`,
+`state` (`joined` or `waiting`), whether the room counts it as checking in
+(`online`) and how many seconds ago it last did (`seenSecondsAgo`), its
+`version`, the names of what it says it cannot do (`cannot`), and an `update`
+that is under way or failed; then how many devices the room has refused. The
+room sends the list again when it changes (it looks every 15 seconds) and every
+5 minutes as a refresh. No token or its hash, no address, no network name, no
+password and none of a device's own words is in it. The dashboard checks the
+list (32 devices at most, 64 characters a text, one list in 5 seconds from a
+connection), keeps the newest one of each room, whole, in
+`devices."roomDevices"`, and removes it with the room. A room's page lists them
+under **Devices**, and the overview counts them, with a mark for a device that
+is not seen (it has joined and has not checked in with its room for 5 minutes;
+devices check in every 5 seconds, and the room gives a door sign 5 minutes to
+come back from an update), for an update that failed and for a device waiting
+to join. The dashboard only shows them: a device is allowed, updated, restarted
+or forgotten on the room's table screen, under **Settings**, then **Software**.
+`auth_success` names the message in `accepts`, and a room sends it only to a
+dashboard that does, so here too the dashboard and the rooms can be updated in
+either order: an older dashboard is sent nothing it does not know, and of a
+room whose software does not send the list the dashboard says "This room does
+not report its devices yet". Whether a newer version exists is not shown: the
+dashboard shows the version each device runs. None of this has been run with a
+real table Pi or door sign: the tests and the end-to-end run use stand-ins that
+check in as they do.
 
 Upgrading from a dashboard without device keys: the dashboard and the rooms
 can be updated in either order. A room that has no key yet (it was enrolled
