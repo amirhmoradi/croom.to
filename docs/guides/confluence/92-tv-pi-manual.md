@@ -74,7 +74,8 @@ systemd
 | Item | Detail |
 | --- | --- |
 | Pi | Raspberry Pi 4 (4 GB) or Raspberry Pi 5, official power supply, 32 GB microSD. The code supports both. |
-| Operating system | Raspberry Pi OS (64-bit) **with desktop**, Bookworm or Trixie. The installer needs `aarch64` or `x86_64`; it also accepts jammy and noble and warns on other codenames. |
+| Operating system | Raspberry Pi OS (64-bit) **with desktop**, Bookworm or Trixie. |
+| A PC instead | The room computer can be a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS, installed without a desktop: the installer checks it first, then gives it a bare desktop of its own for the TV. **Verified in containers only, not yet on real PC hardware**, and with no laptop switch. This manual describes a Pi; what differs on a PC is in the reference (`docs/reference.md`, A PC as the room computer). |
 | Desktop | Auto-login desktop user, normally `pi`. labwc on current Raspberry Pi OS, with an X display at `:0`; the service waits for `/tmp/.X11-unix/X0`. |
 | Network | Wi-Fi or Ethernet, with a fixed address (DHCP reservation). The TV must be on the same network segment as the Pi's default-route interface: Wake-on-LAN is a broadcast and TV discovery is multicast. |
 | TV | One HDMI cable from the Pi to the TV input named in `tv.pi_input` (default `HDMI_1`). Rooms use LG C6 OLEDs (webOS); the Samsung S90HD is also supported. |

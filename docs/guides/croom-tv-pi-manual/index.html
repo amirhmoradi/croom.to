@@ -124,7 +124,8 @@
     <thead><tr><th>Item</th><th>Detail</th></tr></thead>
     <tbody>
       <tr><td>Pi</td><td>Raspberry Pi 4 (4 GB) or Raspberry Pi 5, official power supply, 32 GB microSD. The code supports both.</td></tr>
-      <tr><td>Operating system</td><td>Raspberry Pi OS (64-bit) <strong>with desktop</strong>, Bookworm or Trixie. The installer needs <span class="chip">aarch64</span> or <span class="chip">x86_64</span>; it also accepts jammy and noble and warns on other codenames.</td></tr>
+      <tr><td>Operating system</td><td>Raspberry Pi OS (64-bit) <strong>with desktop</strong>, Bookworm or Trixie.</td></tr>
+      <tr><td>A PC instead</td><td>The room computer can be a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS, installed without a desktop: the installer checks it first, then gives it a bare desktop of its own for the TV. <strong>Verified in containers only, not yet on real PC hardware</strong>, and with no laptop switch. This manual describes a Pi; what differs on a PC is in the reference (<span class="chip">docs/reference.md</span>, A PC as the room computer).</td></tr>
       <tr><td>Desktop</td><td>Auto-login desktop user, normally <span class="chip">pi</span>. labwc on current Raspberry Pi OS, with an X display at <span class="chip">:0</span>; the service waits for <span class="chip">/tmp/.X11-unix/X0</span>.</td></tr>
       <tr><td>Network</td><td>Wi-Fi or Ethernet, with a fixed address (DHCP reservation). The TV must be on the same network segment as the Pi's default-route interface: Wake-on-LAN is a broadcast and TV discovery is multicast.</td></tr>
       <tr><td>TV</td><td>One HDMI cable from the Pi to the TV input named in <span class="chip">tv.pi_input</span> (default <span class="chip">HDMI_1</span>). Rooms use LG C6 OLEDs (webOS); the Samsung S90HD is also supported.</td></tr>

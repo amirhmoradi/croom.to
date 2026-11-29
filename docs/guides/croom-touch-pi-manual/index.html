@@ -90,6 +90,7 @@
     <tbody>
       <tr><td>Computer</td><td>A Raspberry Pi. <strong>The model is not specified</strong> in Croom's code or guides. As a baseline, use what the room setup guide lists for the TV Pi: a Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card.</td></tr>
       <tr><td>Operating system</td><td>Raspberry Pi OS (64-bit) with desktop, on the <strong>labwc</strong> (Wayland) desktop of current releases (Bookworm, Trixie). <strong>Auto-login to the desktop must be on.</strong></td></tr>
+      <tr><td>A PC instead</td><td>The same installer sets up a PC (x86-64) with Debian 13, installed without a desktop: it adds labwc, Chromium and the automatic sign-in itself, and there is no Room controls icon. <strong>Verified in containers only, not yet on real PC hardware.</strong> See the reference (<span class="chip">docs/reference.md</span>, The table screen on a PC).</td></tr>
       <tr><td>Touch display</td><td>A 10.1-inch, 1920×1200 Forzola touch panel, with no vibration motor. <strong>Its part number and connection (HDMI with USB touch, or DSI) are not specified.</strong></td></tr>
       <tr><td>Scale</td><td>Chromium runs at 1.5×, so the page lays out at 1280×800; buttons are about 11 mm tall. Every screen fits without page scrolling.</td></tr>
       <tr><td>Power</td><td><strong>Not specified.</strong> Whatever powers it, after a power cut the Pi must boot to the desktop by itself so the kiosk restarts.</td></tr>
