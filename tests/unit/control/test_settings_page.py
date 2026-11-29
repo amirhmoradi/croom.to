@@ -13,8 +13,8 @@ from tests.unit.control.test_page import PageServer, RemoteTv, browser, fits, op
 
 playwright = pytest.importorskip("playwright.sync_api")
 
-PAGES = ["Room", "Calendar", "Meetings", "Devices", "TV", "Laptop switch", "AI & dashboard", "Network", "Check", "Logs", "Software",
-         "Security"]
+PAGES = ["Room", "Calendar", "Meetings", "Devices", "TV", "Laptop switch", "Door sign pictures", "AI & dashboard", "Network", "Check", "Logs",
+         "Software", "Security"]
 
 
 def pins_of(server):
