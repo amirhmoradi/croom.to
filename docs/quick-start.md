@@ -54,11 +54,13 @@ later updates the software and keeps your settings.
 
 ## 2. What you see
 
-After the reboot the TV shows **Set up this room** and an address in large type, such as `http://192.168.1.20:8080`.
-On a system that answers for a `.local` name (Raspberry Pi OS does), it shows that too, such as
-`http://raspberrypi.local:8080`. A PC installed without a desktop has no such name, and the TV shows the address alone.
+After the reboot the TV shows **Set up this room** and an address in large type, such as `http://192.168.1.20:8080`,
+with the same address as a QR code beside it. On a system that answers for a `.local` name (Raspberry Pi OS does), it
+shows that too, such as `http://raspberrypi.local:8080`. A PC installed without a desktop has no such name, and the TV
+shows the address alone.
 
-Open the address on your phone or laptop. This is the **room page**. On a new room it shows **Get started**:
+Open the address on your phone or laptop, or point your phone's camera at the code. This is the **room page**. On a new
+room it shows **Get started**:
 
 | Row | What it is for |
 |---|---|
