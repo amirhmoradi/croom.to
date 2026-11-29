@@ -236,6 +236,12 @@ jobs:
           - name: table screen, Debian 13
             image: debian:trixie
             mode: kiosk
+          # The quick start (docs/quick-start.md): the installer read from a
+          # pipe with no config, the room it leaves on its first run, the
+          # address on the TV page and Get started on the room page.
+          - name: quick start, Debian 13
+            image: debian:trixie
+            mode: quick
     env:
       IMAGE: ${{ matrix.target.image }}
       MODE: ${{ matrix.target.mode }}

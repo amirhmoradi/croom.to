@@ -2,13 +2,14 @@
 #
 # Install a room computer (or a table screen) on a PC, in a container, and check what the installer left.
 #
-#   pc_install_check.sh [room|kiosk] [REPORT_DIR]
+#   pc_install_check.sh [room|kiosk|quick] [REPORT_DIR]
 #
 # Run it INSIDE a disposable container of a system a PC may run, as root, with the checkout mounted read-only at /src:
 #
 #   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh
 #   docker run --rm -v "$PWD":/src:ro -v "$PWD/report":/report ubuntu:24.04 bash /src/.github/scripts/pc_install_check.sh room /report
 #   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh kiosk
+#   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh quick
 #
 # Never run it on a machine you keep: it runs installer/install.sh (or, for kiosk, installer/install-kiosk.sh) for real: packages,
 # a user's groups, files under /etc.
@@ -26,13 +27,19 @@
 # kiosk does the same for the table screen (Debian 13 only: on Ubuntu it checks that the setup is refused), up to Chromium opening
 # the room page in kiosk mode on the headless desktop.
 #
+# quick is the quick start (docs/quick-start.md): the installer read from a pipe, as the one-line command reads it, with no config.
+# It checks the config the installer writes for a single room (no dashboard, no calendar), that the room starts with it and says
+# nothing in its log about a dashboard or a calendar it does not have, that the TV page says where the room page is and the room page
+# shows Get started with where each thing stands, that the room's .local name is given once Avahi answers for it, that hiding the
+# list ends the first run for good, and that a second run of the installer keeps the room as it is.
+#
 # With a folder as its argument it writes junit.xml there (one test case per check, for .github/scripts/name_failures.py) and the
 # logs; with CHECK_SCREENSHOT=1 as well, tv.png: what the headless desktop shows (it installs grim for that).
 
 set -u
 
 MODE=room
-if [[ "${1:-}" == "room" || "${1:-}" == "kiosk" ]]; then
+if [[ "${1:-}" == "room" || "${1:-}" == "kiosk" || "${1:-}" == "quick" ]]; then
     MODE="$1"
     shift
 fi
@@ -125,6 +132,63 @@ snapshot() {
         -xdev 2>/dev/null | sort
 }
 
+# The desktop and the agent, as croom.service starts them: labwc without a screen, then the unit's own wait and command line as the
+# room's user, and the root helper. Four checks: the X display, the room page, the TV's browser.
+start_the_room() {
+    local home unit runtime start_pre start
+    local -a user_env unit_env
+    say "The desktop and the agent, as croom.service starts them (labwc without a screen)"
+    home=$(getent passwd "$ROOM_USER" | cut -d: -f6)
+    unit=/etc/systemd/system/croom.service
+    runtime="/run/user/$(id -u "$ROOM_USER")"
+    mkdir -p "$runtime" /tmp/.X11-unix
+    chmod 1777 /tmp/.X11-unix
+    chown "$ROOM_USER:" "$runtime"
+    chmod 700 "$runtime"
+    # HOME, USER and the rest as a signed-in user's programs have them: LightDM gives them to the desktop, systemd to a unit with User=
+    user_env=(HOME="$home" USER="$ROOM_USER" LOGNAME="$ROOM_USER" SHELL=/bin/bash XDG_RUNTIME_DIR="$runtime")
+    (cd "$home" && runuser -u "$ROOM_USER" -- env "${user_env[@]}" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+        labwc > /opt/croom-check/labwc.log 2>&1 &)
+    mapfile -t unit_env < <(sed -n 's/^Environment=//p' "$unit")
+    start_pre=$(sed -n 's/^ExecStartPre=//p' "$unit")
+    start=$(sed -n 's/^ExecStart=//p' "$unit")
+    check "the desktop's X display appears, as the unit's own wait sees it" runuser -u "$ROOM_USER" -- env "${user_env[@]}" "${unit_env[@]}" sh -c "$start_pre"
+    # shellcheck disable=SC2086  # the unit's command line, split as systemd splits it
+    (cd /opt/croom && runuser -u "$ROOM_USER" -- env "${user_env[@]}" "${unit_env[@]}" $start > /opt/croom-check/agent.log 2>&1 &)
+    /opt/croom/venv/bin/python -m croom.admin --owner "$ROOM_USER" --group "$ROOM_USER" > /opt/croom-check/admin.log 2>&1 &
+    room_page_answers() {
+        local _
+        for _ in $(seq 1 60); do
+            curl -fs --max-time 2 http://127.0.0.1:8080/api/status > /opt/croom-check/status.json && return 0
+            sleep 2
+        done
+        tail -n 30 /opt/croom-check/agent.log
+        return 1
+    }
+    check "the agent starts and the room page answers on port 8080" room_page_answers
+    tv_browser_opens() {
+        local _
+        for _ in $(seq 1 30); do
+            pgrep -u "$ROOM_USER" -f -- "--kiosk" > /dev/null && return 0
+            sleep 2
+        done
+        tail -n 30 /opt/croom-check/agent.log
+        return 1
+    }
+    check "the TV's browser opens in kiosk mode on the desktop" tv_browser_opens
+}
+
+# What the headless desktop shows (the TV), as a picture in the report folder, when one was asked for
+screenshot_the_tv() {
+    [[ -n "$REPORT_DIR" && -n "${CHECK_SCREENSHOT:-}" ]] || return 0
+    apt-get install -y -qq --no-install-recommends grim > /dev/null 2>&1
+    sleep 5
+    runuser -u "$ROOM_USER" -- env XDG_RUNTIME_DIR="/run/user/$(id -u "$ROOM_USER")" WAYLAND_DISPLAY=wayland-0 grim /tmp/tv.png && cp /tmp/tv.png "$REPORT_DIR/${1:-tv}.png"
+}
+
+# One field of a JSON answer, by a Python expression on `d` (the room software's own Python: the system may have no jq)
+json_of() { /opt/croom/venv/bin/python -c 'import json, sys; d = json.load(open(sys.argv[1])); print(eval(sys.argv[2]))' "$1" "$2"; }
+
 # =================================================================================================================================
 # The room computer (installer/install.sh)
 # =================================================================================================================================
@@ -187,6 +251,7 @@ release_is_linked() {
 check "the room software is a release, with /opt/croom/venv a link to it" release_is_linked
 check "the releases are root's and not writable by the room's user" bash -c '[[ "$(stat -c %U /opt/croom/releases)" == root ]] && ! runuser -u '"$ROOM_USER"' -- test -w /opt/croom/venv/bin/python'
 check "the room's config is installed for the room's user, with the copy the helper restores" bash -c 'cmp -s /root/room.yaml /etc/croom/config.yaml && cmp -s /etc/croom/config.yaml /etc/croom/config.yaml.good && [[ "$(stat -c %U:%a /etc/croom/config.yaml)" == '"$ROOM_USER"':640 ]]'
+check "a room given its config is not marked as on its first run" test ! -e /var/lib/croom/first-run
 check "the Google profile folder is the room user's alone" bash -c '[[ "$(stat -c %U:%a /var/lib/croom/meet-profile)" == '"$ROOM_USER"':700 ]]'
 check "the helper's own folder is root's alone" bash -c '[[ "$(stat -c %U:%a /var/lib/croom-admin)" == root:700 ]]'
 check "croom.service and croom-admin.service are written, and no croom-ui.service" bash -c 'test -f /etc/systemd/system/croom.service -a -f /etc/systemd/system/croom-admin.service -a ! -e /etc/systemd/system/croom-ui.service'
@@ -241,51 +306,12 @@ with sync_playwright() as p:
     print(browser.version)
     browser.close()'
 
-say "The desktop and the agent, as croom.service starts them (labwc without a screen)"
-unit=/etc/systemd/system/croom.service
-runtime="/run/user/$(id -u "$ROOM_USER")"
-mkdir -p "$runtime" /tmp/.X11-unix
-chmod 1777 /tmp/.X11-unix
-chown "$ROOM_USER:" "$runtime"
-chmod 700 "$runtime"
-# HOME, USER and the rest as a signed-in user's programs have them: LightDM gives them to the desktop, systemd to a unit with User=
-user_env=(HOME="$home" USER="$ROOM_USER" LOGNAME="$ROOM_USER" SHELL=/bin/bash XDG_RUNTIME_DIR="$runtime")
-(cd "$home" && runuser -u "$ROOM_USER" -- env "${user_env[@]}" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-    labwc > /opt/croom-check/labwc.log 2>&1 &)
-mapfile -t unit_env < <(sed -n 's/^Environment=//p' "$unit")
-start_pre=$(sed -n 's/^ExecStartPre=//p' "$unit")
-start=$(sed -n 's/^ExecStart=//p' "$unit")
-check "the desktop's X display appears, as the unit's own wait sees it" runuser -u "$ROOM_USER" -- env "${user_env[@]}" "${unit_env[@]}" sh -c "$start_pre"
-# shellcheck disable=SC2086  # the unit's command line, split as systemd splits it
-(cd /opt/croom && runuser -u "$ROOM_USER" -- env "${user_env[@]}" "${unit_env[@]}" $start > /opt/croom-check/agent.log 2>&1 &)
-/opt/croom/venv/bin/python -m croom.admin --owner "$ROOM_USER" --group "$ROOM_USER" > /opt/croom-check/admin.log 2>&1 &
-room_page_answers() {
-    local _
-    for _ in $(seq 1 60); do
-        curl -fs --max-time 2 http://127.0.0.1:8080/api/status > /opt/croom-check/status.json && return 0
-        sleep 2
-    done
-    tail -n 30 /opt/croom-check/agent.log
-    return 1
-}
-check "the agent starts and the room page answers on port 8080" room_page_answers
-tv_browser_opens() {
-    local _
-    for _ in $(seq 1 30); do
-        pgrep -u "$ROOM_USER" -f -- "--kiosk" > /dev/null && return 0
-        sleep 2
-    done
-    tail -n 30 /opt/croom-check/agent.log
-    return 1
-}
-check "the TV's browser opens in kiosk mode on the desktop" tv_browser_opens
+start_the_room
 check "the room page, the door sign and the TV page are served" bash -c 'for path in / /sign /tv; do curl -fs --max-time 5 -o /dev/null http://127.0.0.1:8080$path || { echo "$path"; exit 1; }; done'
 check "the root helper listens on its socket, for the room user's group" bash -c 'for _ in $(seq 1 15); do test -S /run/croom-admin.sock && break; sleep 1; done; [[ "$(stat -c %G:%a /run/croom-admin.sock)" == '"$ROOM_USER"':660 ]]'
-if [[ -n "$REPORT_DIR" && -n "${CHECK_SCREENSHOT:-}" ]]; then
-    apt-get install -y -qq --no-install-recommends grim > /dev/null 2>&1
-    sleep 5
-    runuser -u "$ROOM_USER" -- env XDG_RUNTIME_DIR="$runtime" WAYLAND_DISPLAY=wayland-0 grim /tmp/tv.png && cp /tmp/tv.png "$REPORT_DIR/tv.png"
-fi
+not_on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"]')" == "False" ]]; }
+check "a room given its config says it is not on its first run: no first-run screen, no Get started" not_on_its_first_run
+screenshot_the_tv tv
 if [[ -n "$REPORT_DIR" ]]; then
     cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
 fi
@@ -420,9 +446,199 @@ check_kiosk() {
     check "a second run and an agent's run finish, add no line twice and ask apt for nothing" again
 }
 
-if [[ "$MODE" == "kiosk" ]]; then
-    check_kiosk
-else
-    check_room
-fi
+# =================================================================================================================================
+# The quick start (installer/install.sh with no config, read from a pipe as the one-line command reads it)
+# =================================================================================================================================
+check_quick() {
+    local installer="$SOURCE/installer/install.sh" address
+
+    # quick_refused WORDS OPTIONS...: the installer, read from a pipe with OPTIONS, must end with exit code 1, say WORDS and leave every
+    # file as it was
+    quick_refused() {
+        local words="$1" before after output code
+        shift
+        before=$(snapshot)
+        output=$(bash -s -- --user "$ROOM_USER" "$@" < "$installer" 2>&1)
+        code=$?
+        after=$(snapshot)
+        [[ $code -eq 1 ]] || { echo "exit code $code, not 1"; echo "$output" | tail -n 5; return 1; }
+        grep -qF -- "$words" <<< "$output" || { echo "it did not say: $words"; echo "$output" | tail -n 5; return 1; }
+        [[ "$before" == "$after" ]] || { echo "files appeared or went:"; diff <(echo "$before") <(echo "$after") | head -n 10; return 1; }
+    }
+
+    say "The one-line command: the installer read from a pipe"
+    mkdir -p /run/systemd/system          # the container passes for a machine systemd runs
+    piped_help() { bash -s -- --help < "$installer" | grep -q -- "--name NAME"; }
+    check "read from a pipe, the installer runs and takes its options (--help)" piped_help
+    check "a name that cannot be a room's is refused before anything is changed" quick_refused "--name needs the room's name" --name "  "
+    check "--name with --config is refused before anything is changed" quick_refused "Use one of the two" --name "Board room" --config /root/room.yaml
+    check "the commands a container lacks were not asked for anything yet" test ! -s "$STUB_LOG"
+
+    say "The install with no config (several minutes: packages, the room software, the meeting browser)"
+    install_quick() {
+        CROOM_REPO="$SOURCE" bash -s -- --user "$ROOM_USER" --name "Board room" < "$installer" > "$INSTALL_LOG" 2>&1 || { tail -n 40 "$INSTALL_LOG"; return 1; }
+        grep -q "Croom installation complete" "$INSTALL_LOG"
+    }
+    check "the installer finishes, with no config given and no file edited" install_quick
+    if [[ $FAILED -ne 0 ]]; then
+        finish
+    fi
+
+    say "What it left"
+    the_config_is_a_single_rooms() {
+        runuser -u "$ROOM_USER" -- /opt/croom/venv/bin/python -c '
+import logging, yaml
+from croom.core.config import load_config
+seen = []
+logging.getLogger("croom.core.config").addHandler(type("Keep", (logging.Handler,), {"emit": lambda self, record: seen.append(record.getMessage())})())
+config = load_config("/etc/croom/config.yaml")
+found = (config.room.name, config.dashboard.enabled, config.calendar.providers, config.meeting.google_profile_dir, config.meeting.platforms, config.tv.enabled, config.control.port)
+print(found, seen)
+assert found == ("Board room", False, [], "/var/lib/croom/meet-profile", ["zoom", "google_meet"], False, 8080), found
+assert not seen, seen
+assert yaml.safe_load(open("/etc/croom/config.yaml"))["room"]["name"] == "Board room"'
+    }
+    check "the config is a single room's: its name, no dashboard, no calendar, no TV control, and it loads without a word" the_config_is_a_single_rooms
+    check "the config is the room user's, with the copy the helper restores" bash -c 'cmp -s /etc/croom/config.yaml /etc/croom/config.yaml.good && [[ "$(stat -c %U:%a /etc/croom/config.yaml)" == '"$ROOM_USER"':640 ]]'
+    check "the room is marked as on its first run, by a file its own user can remove" bash -c '[[ "$(stat -c %U:%s /var/lib/croom/first-run)" == '"$ROOM_USER"':0 ]] && runuser -u '"$ROOM_USER"' -- test -w /var/lib/croom'
+    check "the Google profile folder is the room user's alone" bash -c '[[ "$(stat -c %U:%a /var/lib/croom/meet-profile)" == '"$ROOM_USER"':700 ]]'
+    check "the installer's last words are a reboot and the TV, and no file to edit" bash -c 'grep -q "Reboot this PC: sudo reboot" '"$INSTALL_LOG"' && grep -q "the TV says where to open the room page" '"$INSTALL_LOG"' && ! grep -qi "edit the configuration\|Edit configuration\|enrollment token" '"$INSTALL_LOG"
+    check "croom.service and croom-admin.service are written and enabled" bash -c 'test -f /etc/systemd/system/croom.service -a -f /etc/systemd/system/croom-admin.service && grep -qx "systemctl enable croom.service" '"$STUB_LOG"' && grep -qx "systemctl enable --now croom-admin.service" '"$STUB_LOG"
+
+    start_the_room
+
+    say "The room on its first run"
+    address=$(hostname -I | awk '{print $1}')
+    curl -fs --max-time 5 http://127.0.0.1:8080/api/setup > /opt/croom-check/setup.json
+    on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"], d["room"]["name"], d["calendar"]["connected"], d["platforms"]')" == "(True, 'Board room', False, ['zoom', 'google_meet'])" ]]; }
+    check "the room says it is on its first run, under its name, with no calendar and both platforms" on_its_first_run
+    where_the_page_is() { [[ "$(json_of /opt/croom-check/setup.json 'd["addresses"]')" == "{'url': 'http://$address:8080/', 'name_url': None}" ]] || { cat /opt/croom-check/setup.json; return 1; }; }
+    check "the room gives its own address and port ($address:8080), and no .local name on a system without Avahi" where_the_page_is
+    nothing_is_set_up() { [[ "$(json_of /opt/croom-check/setup.json 'd["items"]')" == "{'pin': False, 'google': False, 'zoom': False, 'calendar': False, 'tv': False}" ]] || { cat /opt/croom-check/setup.json; return 1; }; }
+    check "Get started reads the room: no PIN, not signed in to Google, no Zoom keys, no calendar, no TV" nothing_is_set_up
+    # The two pages, in the room's own meeting browser without a window: what a phone and the TV draw from this room
+    the_pages_show_it() {
+        runuser -u "$ROOM_USER" -- env PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers /opt/croom/venv/bin/python - "$address" "${REPORT_DIR:-}" << 'PYTHON'
+import sys
+from playwright.sync_api import sync_playwright
+address, report = sys.argv[1], sys.argv[2]
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    tv = browser.new_page(viewport={"width": 1920, "height": 1080})
+    tv.goto("http://127.0.0.1:8080/tv", wait_until="networkidle")
+    tv.wait_for_selector("#first-run:not([hidden])", timeout=15000)
+    tv.wait_for_function("document.getElementById('first-run-url').innerText.includes(':8080')", timeout=15000)
+    shown = tv.inner_text("#first-run-url")
+    assert shown == f"http://{address}:8080", shown
+    assert tv.inner_text("#first-run-room") == "Board room" and not tv.is_visible("#headline") and not tv.is_visible("#first-run-name")
+    assert tv.evaluate("document.documentElement.scrollWidth <= innerWidth && document.getElementById('first-run').getBoundingClientRect().bottom <= innerHeight")
+    if report:
+        tv.screenshot(path=f"{report}/first-run-tv.png")
+    for width, height, name in ((1280, 800, "table"), (390, 844, "phone")):
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.goto("http://127.0.0.1:8080/", wait_until="networkidle")
+        page.wait_for_selector("#setup:not([hidden])", timeout=15000)
+        rows = page.eval_on_selector_all(".setup-row:not([hidden]) .setup-item", "rows => rows.map(r => [r.dataset.item, r.dataset.done, r.querySelector('.setup-state').innerText])")
+        assert rows == [["google", "false", "Not signed in"], ["zoom", "false", "Not added"], ["pin", "false", "Not chosen"],
+                        ["calendar", "false", "Not connected"], ["tv", "false", "Not paired"]], rows
+        assert "cannot join a call yet" in page.inner_text("#setup-lead")
+        assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        if width == 1280:
+            assert page.evaluate("document.documentElement.scrollHeight <= document.documentElement.clientHeight && document.querySelector('main').scrollHeight <= document.querySelector('main').clientHeight")
+        if report:
+            page.screenshot(path=f"{report}/get-started-{name}.png", full_page=True)
+    print(shown, rows)
+    browser.close()
+PYTHON
+    }
+    check "the TV page says where the room page is, in place of the status, and the room page shows Get started (1280 by 800, and a phone)" the_pages_show_it
+    screenshot_the_tv first-run-desktop
+
+    say "A join before anything is set up says what the room lacks (a Meet code nobody has: Google is asked once)"
+    told_what_it_lacks() {
+        local _ state=""
+        curl -fs --max-time 10 -H 'Content-Type: application/json' -d '{"url": "abc-defg-hij"}' http://127.0.0.1:8080/api/meeting/join > /dev/null || return 1
+        for _ in $(seq 1 60); do
+            sleep 2
+            curl -fs --max-time 3 http://127.0.0.1:8080/api/status > /opt/croom-check/status-join.json || continue
+            state=$(json_of /opt/croom-check/status-join.json 'd["meeting"]["state"]')
+            [[ "$state" == "error" ]] && break
+        done
+        json_of /opt/croom-check/status-join.json 'd["meeting"]["error"]'
+        [[ "$state" == "error" ]] && json_of /opt/croom-check/status-join.json 'd["meeting"]["error"]' | grep -q "^The room is not signed in to Google, which Google Meet needs: open Options, Settings, Meetings, then Sign in to Google\." \
+            && [[ "$(json_of /opt/croom-check/status-join.json 'd["setup"]["first_run"]')" == "True" ]] && test -e /var/lib/croom/first-run
+    }
+    if [[ -n "${CHECK_ONLINE_JOIN:-}" ]]; then
+        check "a Google Meet join on a room that is not signed in fails with what to do first, and the room is still on its first run" told_what_it_lacks
+        curl -fs --max-time 10 -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8080/api/meeting/leave > /dev/null
+        sleep 3
+    fi
+
+    say "The log of a room with no dashboard, no calendar and no TV control"
+    cp /opt/croom-check/agent.log /opt/croom-check/agent-at-start.log
+    quiet_about_what_it_lacks() {
+        ! grep -iE "dashboard|calendar" /opt/croom-check/agent-at-start.log || { echo "the log speaks of a dashboard or a calendar the room does not have"; return 1; }
+        ! grep -E " - (ERROR|CRITICAL) - " /opt/croom-check/agent-at-start.log | grep -v "Join failed\|Failed to join" || { echo "the log has errors"; return 1; }
+    }
+    check "the room's log says nothing of a dashboard or a calendar, and has no error" quiet_about_what_it_lacks
+
+    say "The room's .local name, once the system answers for it (Avahi, as Raspberry Pi OS runs it)"
+    with_avahi() {
+        local name _ found=""
+        name="$(hostname).local"
+        apt-get install -y -qq --no-install-recommends avahi-daemon > /opt/croom-check/avahi-install.log 2>&1 || { tail -n 5 /opt/croom-check/avahi-install.log; return 1; }
+        mkdir -p /run/avahi-daemon
+        sed -i 's/^#\?enable-dbus=.*/enable-dbus=no/' /etc/avahi/avahi-daemon.conf
+        avahi-daemon --daemonize --no-chroot > /opt/croom-check/avahi.log 2>&1 || { cat /opt/croom-check/avahi.log; return 1; }
+        for _ in $(seq 1 30); do          # Avahi takes a few seconds to claim its name; the room keeps an address 15 seconds
+            sleep 2
+            curl -fs --max-time 5 http://127.0.0.1:8080/api/setup > /opt/croom-check/setup-avahi.json || continue
+            found=$(json_of /opt/croom-check/setup-avahi.json 'd["addresses"]["name_url"]')
+            [[ "$found" == "http://$name:8080/" ]] && return 0
+        done
+        echo "the room gave $found, not http://$name:8080/"
+        cat /opt/croom-check/setup-avahi.json
+        return 1
+    }
+    check "with Avahi running the room also gives its .local name, which Avahi itself resolves to this device" with_avahi
+
+    say "Hiding Get started ends the first run, for good"
+    hidden_for_good() {
+        [[ "$(curl -fs --max-time 5 -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8080/api/setup/dismiss)" == '{"first_run": false}' ]] || return 1
+        curl -fs --max-time 5 http://127.0.0.1:8080/api/status > /opt/croom-check/status-hidden.json
+        [[ "$(json_of /opt/croom-check/status-hidden.json 'd["setup"]["first_run"]')" == "False" ]] && test ! -e /var/lib/croom/first-run
+    }
+    check "hiding the list ends the first run at the room and removes the mark" hidden_for_good
+    quiet_since_the_start() {
+        local lines
+        lines=$(grep -vc "Join failed\|Failed to join\|Meet pre-join" /opt/croom-check/agent.log)
+        [[ "$lines" -le "$(grep -vc "Join failed\|Failed to join\|Meet pre-join" /opt/croom-check/agent-at-start.log)" ]] || { echo "the log grew while the room was idle:"; tail -n 10 /opt/croom-check/agent.log; return 1; }
+    }
+    check "the log did not grow while the room sat idle: nothing is retried" quiet_since_the_start
+    if [[ -n "$REPORT_DIR" ]]; then
+        cp /opt/croom-check/*.log /opt/croom-check/*.json /etc/croom/config.yaml "$REPORT_DIR/" 2>/dev/null
+    fi
+    pkill -u "$ROOM_USER" > /dev/null 2>&1
+    pkill -f "croom.admin --owner" > /dev/null 2>&1
+    pkill avahi-daemon > /dev/null 2>&1
+    sleep 2
+
+    say "Running the installer again keeps the room as it is"
+    cp /etc/croom/config.yaml /opt/croom-check/config-before.yaml
+    second_quick_run() {
+        CROOM_REPO="$SOURCE" bash -s -- --user "$ROOM_USER" < "$installer" > /opt/croom-check/install-2.log 2>&1 || { tail -n 30 /opt/croom-check/install-2.log; return 1; }
+        cmp -s /opt/croom-check/config-before.yaml /etc/croom/config.yaml || { echo "the config was changed"; return 1; }
+        test ! -e /var/lib/croom/first-run || { echo "the first run came back"; return 1; }
+        grep -q "Configuration already exists, skipping" /opt/croom-check/install-2.log || { echo "it did not say the config was kept"; return 1; }
+        ! grep -q "follow Get started there" /opt/croom-check/install-2.log || { echo "it spoke of a first run"; return 1; }
+        [[ "$(find /opt/croom/releases -mindepth 1 -maxdepth 1 -type d | wc -l)" == 2 ]] || { echo "not two releases kept:"; ls /opt/croom/releases; return 1; }
+    }
+    check "a second run finishes, keeps the config and two releases, and does not bring the first run back" second_quick_run
+}
+
+case "$MODE" in
+    kiosk) check_kiosk ;;
+    quick) check_quick ;;
+    *) check_room ;;
+esac
 finish
