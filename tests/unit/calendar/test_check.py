@@ -191,8 +191,8 @@ class TestBookings:
         config.room.name = "Room 1"
         rooms = RoomBookings(tmp_path / "bookings.json", tmp_path / "calendar-cache.json", "Room 1", booking_start="00:00",
                              booking_end="23:45")
-        start = (datetime.now().astimezone() + timedelta(hours=1)).replace(second=0, microsecond=0)
-        start = start.replace(minute=start.minute - start.minute % 15) + timedelta(minutes=15)
+        # tomorrow at ten, whatever the time the test runs at (an hour from now is past the end of the day's hours late in the evening)
+        start = (datetime.now().astimezone() + timedelta(days=1)).replace(hour=10, minute=0, second=0, microsecond=0)
         await rooms.book(start, 30, "Private review", "door sign")             # no Google attached: it waits
         rooms.remember([CalendarEvent(id="g1", title="Board meeting", start_time=start, end_time=start + timedelta(hours=1))])
         code, text = await run(config, self.Provider())
