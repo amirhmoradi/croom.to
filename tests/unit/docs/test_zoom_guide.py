@@ -293,7 +293,7 @@ def test_zoom_guide_says_which_lines_a_stock_installs_journal_holds_and_how_to_t
     install = (REPO / "installer" / "install.sh").read_text(encoding="utf-8")
     assert "ExecStart=$INSTALL_DIR/venv/bin/python -m croom.core.agent -c $CONFIG_DIR/config.yaml" in install
     service = (REPO / "src" / "croom" / "control" / "service.py").read_text(encoding="utf-8")
-    assert 'logger.info(f"The {what} control was not carried out: {words}")' in service
+    assert 'logger.info(f"The {logged(what)} control was not carried out: {logged(words)}")' in service
     zoom = (REPO / "src" / "croom" / "meeting" / "providers" / "zoom_sdk.py").read_text(encoding="utf-8")
     assert zoom.count("dialog_log.info(") == 3 and "logger.info(\"The dialog waits" not in zoom
 
