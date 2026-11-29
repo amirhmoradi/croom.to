@@ -27,7 +27,7 @@ export const ATTEMPT_WINDOW_MINUTES = 15;
 export const PASSWORD_ATTEMPTS = 10;
 /**
  * Refused enrolments per address and window. Higher than for passwords: the
- * token is 122 random bits, and a room left with a used token retries once a
+ * token is 256 random bits, and a room left with a used token retries once a
  * minute, which must not lock out the next room behind the same address.
  */
 export const ENROLMENT_ATTEMPTS = 100;

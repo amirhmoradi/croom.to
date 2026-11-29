@@ -1,70 +1,231 @@
 /**
- * WebSocket server for real-time device communication.
+ * The devices' WebSocket (spec 2026-11-29 dashboard device authentication).
  *
- * Handles:
- * - Device heartbeats and status updates
- * - Real-time metrics streaming
- * - Remote commands to devices
- * - Live meeting status updates
+ * Every message is {"type": <string>, "payload": {...}}.
+ *
+ * A connection is nobody until it authenticates: within AUTH_TIMEOUT_MS it
+ * must send `auth` with the device's id and the key the device got when it
+ * enrolled, or it is closed. The key is checked against the hash the database
+ * keeps (services/deviceCredentials.ts). Anything else sent first closes the
+ * connection too.
+ *
+ * From then on the connection is that device. Heartbeats, status, metrics
+ * and meeting events are written for the connection's device and for no
+ * other: a `deviceId` inside a message is never read, so a room cannot write
+ * as another room, whatever it sends.
+ *
+ * The dashboard sends `command` with a `requestId`; the room answers
+ * `command_result` with the same id, and `command()` resolves with that
+ * answer or rejects when the room is offline, disconnects, or stays silent for
+ * COMMAND_TIMEOUT_MS. An answer counts only on the connection the command
+ * went out on.
  */
 
+import { randomUUID } from 'crypto';
 import { Server as HttpServer } from 'http';
 import WebSocket, { WebSocketServer as WSServer } from 'ws';
 import { Device, Metrics } from '../models';
+import { verifySecret } from '../services/deviceCredentials';
 import { logger, oneLine } from '../services/logger';
 
-interface DeviceConnection {
-  ws: WebSocket;
-  deviceId: string;
-  lastHeartbeat: Date;
-}
+/** How long a new connection has to authenticate. */
+export const AUTH_TIMEOUT_MS = 10_000;
+/** How long a room has to acknowledge a command. */
+export const COMMAND_TIMEOUT_MS = 10_000;
+/** A device silent for this long is dropped (the rooms send a heartbeat every 30 seconds). */
+export const HEARTBEAT_TIMEOUT_MS = 60_000;
+const HEARTBEAT_CHECK_MS = 30_000;
+/** No message of the protocol comes near this; a larger one closes the connection. */
+export const MAX_MESSAGE_BYTES = 64 * 1024;
+export const MAX_PENDING_COMMANDS = 100;
+/** WebSocket close code 1008, "policy violation": what every refusal closes with. */
+export const POLICY_VIOLATION = 1008;
+
+/** The words a room without a key is refused with. Rooms enrolled before device keys log them as they are. */
+export const ENROL_AGAIN =
+  'This dashboard gives each room its own key, and this room has none: it was enrolled before device keys. ' +
+  "Update the room's software if it is older than the dashboard, then enrol the room again with a new token " +
+  "from the dashboard's Provisioning page.";
+export const INVALID_CREDENTIALS =
+  "The dashboard does not know this room, or this is not the room's key. If the room was removed from the dashboard " +
+  "or enrolled again somewhere else, enrol it again with a new token from the dashboard's Provisioning page.";
+export const AUTH_REQUIRED = `Authenticate first: send auth with the device's id and key within ${AUTH_TIMEOUT_MS / 1000} seconds of connecting.`;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const STATUSES = ['online', 'offline', 'error'] as const;
+const MEETING_EVENTS = ['joined', 'left'] as const;
 
 interface WSMessage {
   type: string;
   payload?: any;
 }
 
-export class WebSocketServer {
-  private wss: WSServer;
-  private devices: Map<string, DeviceConnection> = new Map();
-  private heartbeatInterval: NodeJS.Timeout;
+interface DeviceConnection {
+  ws: WebSocket;
+  deviceId: string;
+  lastHeartbeat: number;
+}
 
-  constructor(server: HttpServer) {
+/** What a room answered to a command. */
+export interface CommandResult {
+  success: boolean;
+  data?: Record<string, unknown>;
+  error?: string;
+}
+
+export type CommandFailure = 'offline' | 'timeout' | 'disconnected' | 'busy';
+
+/** A command no room answered: `reason` says why, `message` says it in words for the person at the dashboard. */
+export class CommandError extends Error {
+  constructor(public readonly reason: CommandFailure, message: string) {
+    super(message);
+    this.name = 'CommandError';
+  }
+}
+
+/** What the routes need of the devices' WebSocket. */
+export interface DeviceGateway {
+  command(deviceId: string, command: string, params?: Record<string, unknown>): Promise<CommandResult>;
+  disconnect(deviceId: string, reason: string): void;
+  isConnected(deviceId: string): boolean;
+}
+
+interface PendingCommand {
+  connection: DeviceConnection;
+  command: string;
+  resolve: (result: CommandResult) => void;
+  reject: (error: CommandError) => void;
+  timer: NodeJS.Timeout;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+class InvalidMessage extends Error {}
+
+export class WebSocketServer implements DeviceGateway {
+  private wss?: WSServer;
+  private devices: Map<string, DeviceConnection> = new Map();
+  private pending: Map<string, PendingCommand> = new Map();
+  private heartbeatInterval?: NodeJS.Timeout;
+
+  /** The routes are given the gateway before there is an HTTP server to listen on (index.ts): `listen` comes after. */
+  constructor(server?: HttpServer) {
+    if (server) this.listen(server);
+  }
+
+  public listen(server: HttpServer): void {
     this.wss = new WSServer({
       server,
       path: '/ws',
+      maxPayload: MAX_MESSAGE_BYTES,
     });
 
-    this.wss.on('connection', this.handleConnection.bind(this));
+    this.wss.on('connection', (ws) => this.handleConnection(ws));
 
     // Check for stale connections every 30 seconds
-    this.heartbeatInterval = setInterval(() => this.checkHeartbeats(), 30000);
+    this.heartbeatInterval = setInterval(() => this.checkHeartbeats(), HEARTBEAT_CHECK_MS);
 
     logger.info('WebSocket server started');
   }
 
-  private async handleConnection(ws: WebSocket, req: any): Promise<void> {
+  private send(ws: WebSocket, type: string, payload: object = {}): void {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type, payload }));
+    }
+  }
+
+  /** Say why, then close: the room logs the words, and nothing more is read from the connection. */
+  private refuse(ws: WebSocket, code: string, message: string): void {
+    this.send(ws, 'auth_error', { code, message });
+    ws.close(POLICY_VIOLATION, code);
+  }
+
+  private handleConnection(ws: WebSocket): void {
     logger.info('New WebSocket connection');
 
-    let deviceId: string | null = null;
+    // The connection's device, once it has authenticated. Everything written for this connection is written for it.
+    let connection: DeviceConnection | null = null;
+    let refused = false;
+    // Messages are handled one at a time, in the order they came: nothing is read while an `auth` is being checked.
+    let queue: Promise<void> = Promise.resolve();
 
-    ws.on('message', async (data: Buffer) => {
+    const authTimer = setTimeout(() => {
+      if (connection) return;
+      refused = true;
+      logger.warn(`WebSocket closed: no authentication within ${AUTH_TIMEOUT_MS / 1000} seconds`);
+      this.refuse(ws, 'auth_timeout', AUTH_REQUIRED);
+    }, AUTH_TIMEOUT_MS);
+
+    const handle = async (data: WebSocket.RawData): Promise<void> => {
+      if (refused) return;
+      let message: WSMessage;
       try {
-        const message: WSMessage = JSON.parse(data.toString());
-        await this.handleMessage(ws, message, (id) => {
-          deviceId = id;
-        });
-      } catch (error) {
-        logger.error('Error handling WebSocket message:', error);
-        ws.send(JSON.stringify({ type: 'error', payload: { message: 'Invalid message' } }));
+        message = JSON.parse(data.toString());
+        if (!isObject(message) || typeof message.type !== 'string') throw new InvalidMessage();
+      } catch {
+        if (connection) {
+          this.send(ws, 'error', { message: 'Invalid message' });
+          return;
+        }
+        refused = true;
+        this.refuse(ws, 'auth_required', AUTH_REQUIRED);
+        return;
       }
+      const payload = isObject(message.payload) ? message.payload : {};
+
+      if (!connection) {
+        if (message.type !== 'auth') {
+          refused = true;
+          logger.warn(`WebSocket closed: ${oneLine(message.type)} before authentication`);
+          this.refuse(ws, 'auth_required', AUTH_REQUIRED);
+          return;
+        }
+        let authenticated: DeviceConnection | null = null;
+        try {
+          authenticated = await this.authenticate(ws, payload);
+        } catch (error) {
+          // The database did not answer: nobody is let in on a guess. The room tries again.
+          logger.error('Error authenticating a device:', error);
+          this.send(ws, 'error', { message: 'The dashboard could not check the device key: try again' });
+          ws.close(1011, 'error');
+        }
+        if (!authenticated) {
+          refused = true;
+          return;
+        }
+        connection = authenticated;
+        clearTimeout(authTimer);
+        return;
+      }
+
+      // Replaced by a newer connection of the same device, or dropped: it speaks for nobody now.
+      if (this.devices.get(connection.deviceId) !== connection) return;
+      connection.lastHeartbeat = Date.now();
+      try {
+        await this.handleMessage(connection, message.type, payload);
+      } catch (error) {
+        if (!(error instanceof InvalidMessage)) {
+          logger.error('Error handling WebSocket message:', error);
+        }
+        this.send(ws, 'error', { message: `Invalid ${oneLine(message.type)} message` });
+      }
+    };
+
+    ws.on('message', (data) => {
+      queue = queue.then(() => handle(data)).catch((error) => {
+        logger.error('WebSocket handler error:', error);
+      });
     });
 
-    ws.on('close', async () => {
-      if (deviceId) {
-        await this.handleDisconnect(deviceId);
+    ws.on('close', () => {
+      clearTimeout(authTimer);
+      refused = true;
+      if (connection) {
+        void this.handleDisconnect(connection);
       }
-      logger.info(`WebSocket disconnected: ${deviceId || 'unknown'}`);
+      logger.info(`WebSocket disconnected: ${connection ? connection.deviceId : 'unauthenticated'}`);
     });
 
     ws.on('error', (error) => {
@@ -72,70 +233,48 @@ export class WebSocketServer {
     });
 
     // Send welcome message
-    ws.send(JSON.stringify({
-      type: 'welcome',
-      payload: { message: 'Connected to Croom Dashboard' },
-    }));
-  }
-
-  private async handleMessage(
-    ws: WebSocket,
-    message: WSMessage,
-    setDeviceId: (id: string) => void
-  ): Promise<void> {
-    switch (message.type) {
-      case 'auth':
-        await this.handleAuth(ws, message.payload, setDeviceId);
-        break;
-
-      case 'heartbeat':
-        await this.handleHeartbeat(message.payload?.deviceId);
-        break;
-
-      case 'status':
-        await this.handleStatus(message.payload);
-        break;
-
-      case 'metrics':
-        await this.handleMetrics(message.payload);
-        break;
-
-      case 'meeting_event':
-        await this.handleMeetingEvent(message.payload);
-        break;
-
-      default:
-        logger.warn(`Unknown message type: ${oneLine(message.type)}`);
-    }
-  }
-
-  private async handleAuth(
-    ws: WebSocket,
-    payload: { deviceId: string },
-    setDeviceId: (id: string) => void
-  ): Promise<void> {
-    const { deviceId } = payload;
-
-    if (!deviceId) {
-      ws.send(JSON.stringify({ type: 'auth_error', payload: { message: 'Device ID required' } }));
-      return;
-    }
-
-    // Verify device exists
-    const device = await Device.findByPk(deviceId);
-    if (!device) {
-      ws.send(JSON.stringify({ type: 'auth_error', payload: { message: 'Unknown device' } }));
-      return;
-    }
-
-    // Register connection
-    this.devices.set(deviceId, {
-      ws,
-      deviceId,
-      lastHeartbeat: new Date(),
+    this.send(ws, 'welcome', {
+      message: 'Connected to Croom Dashboard',
+      authenticateWithinSeconds: AUTH_TIMEOUT_MS / 1000,
     });
+  }
 
-    setDeviceId(deviceId);
+  /** Check an `auth` message; the device's connection, registered, or null after refusing it. */
+  private async authenticate(ws: WebSocket, payload: Record<string, unknown>): Promise<DeviceConnection | null> {
+    const { deviceId, deviceKey } = payload;
+
+    // The handshake of rooms enrolled before device keys: an id and nothing to prove it with.
+    if (typeof deviceKey !== 'string' || !deviceKey) {
+      logger.warn('WebSocket closed: a room authenticated without a device key (enrolled before device keys)');
+      this.refuse(ws, 'enrol_again', ENROL_AGAIN);
+      return null;
+    }
+    if (typeof deviceId !== 'string' || !UUID.test(deviceId)) {
+      this.refuse(ws, 'invalid_credentials', INVALID_CREDENTIALS);
+      return null;
+    }
+
+    const device = await Device.findByPk(deviceId);
+    if (device && !device.deviceKeyHash) {
+      logger.warn(`Device ${device.id} has no key yet: it must enrol again`);
+      this.refuse(ws, 'enrol_again', ENROL_AGAIN);
+      return null;
+    }
+    if (!device || !verifySecret(deviceKey, device.deviceKeyHash)) {
+      logger.warn(`WebSocket closed: wrong id or key for ${oneLine(deviceId)}`);
+      this.refuse(ws, 'invalid_credentials', INVALID_CREDENTIALS);
+      return null;
+    }
+    // The 10 seconds may have run out, or the room hung up, while the database answered.
+    if (ws.readyState !== WebSocket.OPEN) return null;
+
+    // One connection per device: the newest holds it.
+    const previous = this.devices.get(device.id);
+    if (previous) {
+      previous.ws.close(POLICY_VIOLATION, 'replaced');
+    }
+    const connection: DeviceConnection = { ws, deviceId: device.id, lastHeartbeat: Date.now() };
+    this.devices.set(device.id, connection);
 
     // Update device status
     await device.update({
@@ -143,50 +282,60 @@ export class WebSocketServer {
       lastSeen: new Date(),
     });
 
-    logger.info(`Device ${deviceId} authenticated`);
+    logger.info(`Device ${device.id} authenticated`);
 
-    ws.send(JSON.stringify({
-      type: 'auth_success',
-      payload: { deviceId, config: device.config },
-    }));
+    this.send(ws, 'auth_success', { deviceId: device.id, config: device.config });
+    return connection;
   }
 
-  private async handleHeartbeat(deviceId?: string): Promise<void> {
-    if (!deviceId) return;
+  /** One message from an authenticated connection. The device is the connection's: the payload's own `deviceId` is not read. */
+  private async handleMessage(connection: DeviceConnection, type: string, payload: Record<string, unknown>): Promise<void> {
+    const { deviceId } = connection;
+    if (typeof payload.deviceId === 'string' && payload.deviceId !== deviceId) {
+      logger.warn(`Device ${deviceId} sent ${oneLine(type)} naming ${oneLine(payload.deviceId)}: recorded for ${deviceId}`);
+    }
 
-    const connection = this.devices.get(deviceId);
-    if (connection) {
-      connection.lastHeartbeat = new Date();
+    switch (type) {
+      case 'heartbeat':
+        await Device.update({ lastSeen: new Date() }, { where: { id: deviceId } });
+        break;
 
-      // Update device last seen
-      await Device.update(
-        { lastSeen: new Date() },
-        { where: { id: deviceId } }
-      );
+      case 'status':
+        await this.handleStatus(deviceId, payload);
+        break;
+
+      case 'metrics':
+        await this.handleMetrics(deviceId, payload);
+        break;
+
+      case 'meeting_event':
+        await this.handleMeetingEvent(deviceId, payload);
+        break;
+
+      case 'command_result':
+        this.handleCommandResult(connection, payload);
+        break;
+
+      default:
+        logger.warn(`Unknown message type: ${oneLine(type)}`);
     }
   }
 
-  private async handleStatus(payload: {
-    deviceId: string;
-    status: 'online' | 'offline' | 'error';
-    message?: string;
-  }): Promise<void> {
-    const { deviceId, status, message } = payload;
+  private async handleStatus(deviceId: string, payload: Record<string, unknown>): Promise<void> {
+    const { status, message } = payload;
+    if (!STATUSES.includes(status as any)) throw new InvalidMessage();
 
     await Device.update(
-      { status, lastSeen: new Date() },
+      { status: status as (typeof STATUSES)[number], lastSeen: new Date() },
       { where: { id: deviceId } }
     );
 
-    logger.info(`Device ${oneLine(deviceId)} status: ${oneLine(status)}${message ? ` - ${oneLine(message)}` : ''}`);
+    logger.info(`Device ${deviceId} status: ${status}${message ? ` - ${oneLine(message).slice(0, 200)}` : ''}`);
   }
 
-  private async handleMetrics(payload: {
-    deviceId: string;
-    type: string;
-    data: object;
-  }): Promise<void> {
-    const { deviceId, type, data } = payload;
+  private async handleMetrics(deviceId: string, payload: Record<string, unknown>): Promise<void> {
+    const { type, data } = payload;
+    if (typeof type !== 'string' || !type || type.length > 50 || !isObject(data)) throw new InvalidMessage();
 
     await Metrics.create({
       deviceId,
@@ -195,16 +344,15 @@ export class WebSocketServer {
       timestamp: new Date(),
     });
 
-    logger.debug(`Metrics received from ${oneLine(deviceId)}: ${oneLine(type)}`);
+    logger.debug(`Metrics received from ${deviceId}: ${oneLine(type)}`);
   }
 
-  private async handleMeetingEvent(payload: {
-    deviceId: string;
-    event: 'joined' | 'left';
-    meetingId: string;
-    platform: string;
-  }): Promise<void> {
-    const { deviceId, event, meetingId, platform } = payload;
+  private async handleMeetingEvent(deviceId: string, payload: Record<string, unknown>): Promise<void> {
+    const { event, meetingId, platform } = payload;
+    if (!MEETING_EVENTS.includes(event as any) || typeof meetingId !== 'string' || meetingId.length > 255
+      || typeof platform !== 'string' || platform.length > 50) {
+      throw new InvalidMessage();
+    }
 
     await Metrics.create({
       deviceId,
@@ -213,62 +361,91 @@ export class WebSocketServer {
       timestamp: new Date(),
     });
 
-    logger.info(`Device ${oneLine(deviceId)}: Meeting ${oneLine(event)} (${oneLine(platform)})`);
+    logger.info(`Device ${deviceId}: Meeting ${event} (${oneLine(platform)})`);
+  }
 
-    // Broadcast to dashboard clients
-    this.broadcast({
-      type: 'meeting_update',
-      payload: { deviceId, event, meetingId, platform },
+  /** A room's answer to a command: it counts only from the connection the command went out on. */
+  private handleCommandResult(connection: DeviceConnection, payload: Record<string, unknown>): void {
+    const { requestId, success, data, error } = payload;
+    const pending = typeof requestId === 'string' ? this.pending.get(requestId) : undefined;
+    if (!pending || pending.connection !== connection || typeof success !== 'boolean') {
+      logger.warn(`Device ${connection.deviceId} answered a command nobody is waiting for`);
+      throw new InvalidMessage();
+    }
+    clearTimeout(pending.timer);
+    this.pending.delete(requestId as string);
+    pending.resolve({
+      success,
+      ...(isObject(data) && { data }),
+      ...(typeof error === 'string' && { error: error.slice(0, 500) }),
     });
   }
 
-  private async handleDisconnect(deviceId: string): Promise<void> {
-    this.devices.delete(deviceId);
-
-    await Device.update(
-      { status: 'offline' },
-      { where: { id: deviceId } }
-    );
-
-    logger.info(`Device ${deviceId} disconnected`);
+  private async handleDisconnect(connection: DeviceConnection): Promise<void> {
+    for (const [requestId, pending] of this.pending) {
+      if (pending.connection === connection) {
+        clearTimeout(pending.timer);
+        this.pending.delete(requestId);
+        pending.reject(new CommandError('disconnected', 'The room disconnected before it acknowledged'));
+      }
+    }
+    // A connection that a newer one replaced does not take the device offline with it.
+    if (this.devices.get(connection.deviceId) !== connection) return;
+    this.devices.delete(connection.deviceId);
+    try {
+      await Device.update({ status: 'offline' }, { where: { id: connection.deviceId } });
+    } catch (error) {
+      logger.error('Failed to record a disconnect:', error);
+    }
+    logger.info(`Device ${connection.deviceId} disconnected`);
   }
 
-  private async checkHeartbeats(): Promise<void> {
-    const timeout = 60000; // 60 seconds
+  private checkHeartbeats(): void {
     const now = Date.now();
-
     for (const [deviceId, connection] of this.devices) {
-      if (now - connection.lastHeartbeat.getTime() > timeout) {
+      if (now - connection.lastHeartbeat > HEARTBEAT_TIMEOUT_MS) {
         logger.warn(`Device ${deviceId} heartbeat timeout`);
-        connection.ws.terminate();
-        this.devices.delete(deviceId);
-
-        await Device.update(
-          { status: 'offline' },
-          { where: { id: deviceId } }
-        );
+        connection.ws.terminate(); // its close handler takes it out and marks the device offline
       }
     }
   }
 
-  // Send command to specific device
-  public sendToDevice(deviceId: string, message: WSMessage): boolean {
+  /**
+   * Send a command to a room and wait for its acknowledgement. Resolves with
+   * what the room answered (which may be a refusal: `success` false and its
+   * words); rejects with a CommandError when no answer came.
+   */
+  public command(deviceId: string, command: string, params: Record<string, unknown> = {}): Promise<CommandResult> {
     const connection = this.devices.get(deviceId);
-    if (connection && connection.ws.readyState === WebSocket.OPEN) {
-      connection.ws.send(JSON.stringify(message));
-      return true;
+    if (!connection || connection.ws.readyState !== WebSocket.OPEN) {
+      return Promise.reject(new CommandError('offline', 'The room is offline'));
     }
-    return false;
+    if (this.pending.size >= MAX_PENDING_COMMANDS) {
+      return Promise.reject(new CommandError('busy', 'Too many commands are waiting for rooms to answer: try again in a moment'));
+    }
+    const requestId = randomUUID();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(requestId);
+        reject(new CommandError('timeout', `The room did not acknowledge within ${COMMAND_TIMEOUT_MS / 1000} seconds`));
+      }, COMMAND_TIMEOUT_MS);
+      this.pending.set(requestId, { connection, command, resolve, reject, timer });
+      this.send(connection.ws, 'command', { requestId, command, params });
+    });
   }
 
-  // Broadcast to all connected devices
-  public broadcast(message: WSMessage, excludeDeviceId?: string): void {
-    const data = JSON.stringify(message);
-    for (const [deviceId, connection] of this.devices) {
-      if (deviceId !== excludeDeviceId && connection.ws.readyState === WebSocket.OPEN) {
-        connection.ws.send(data);
-      }
+  /** Close a device's connection, if it has one: its key was replaced, or the device was removed. */
+  public disconnect(deviceId: string, reason: string): void {
+    const connection = this.devices.get(deviceId);
+    if (connection) {
+      logger.info(`Device ${deviceId} disconnected by the dashboard: ${reason}`);
+      connection.ws.close(POLICY_VIOLATION, reason.slice(0, 100));
     }
+  }
+
+  public isConnected(deviceId: string): boolean {
+    const connection = this.devices.get(deviceId);
+    return !!connection && connection.ws.readyState === WebSocket.OPEN;
   }
 
   // Get connected device count
@@ -280,11 +457,16 @@ export class WebSocketServer {
   public close(): void {
     clearInterval(this.heartbeatInterval);
 
-    for (const connection of this.devices.values()) {
-      connection.ws.terminate();
+    for (const [requestId, pending] of this.pending) {
+      clearTimeout(pending.timer);
+      this.pending.delete(requestId);
+      pending.reject(new CommandError('disconnected', 'The dashboard is shutting down'));
+    }
+    for (const ws of this.wss?.clients || []) {
+      ws.terminate();
     }
 
-    this.wss.close();
+    this.wss?.close();
     logger.info('WebSocket server closed');
   }
 }

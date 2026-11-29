@@ -73,6 +73,33 @@ a page of yours on another origin must call the API, list its origin in `.env`
 as `CORS_ORIGIN=https://admin.example.com` (several separated by commas; `*`
 is not accepted) and apply it the same way.
 
-There are no database migrations: the backend creates missing tables at start
-and never alters existing ones. Nothing here holds a real secret; `.env` is
-gitignored.
+Rooms and their keys: a token from the Provisioning page is shown once, works
+once, and for 24 hours; the database keeps only its SHA-256. The room that
+sends it gets its own device key in return, which the room keeps in
+`dashboard-state.json` in its data directory (mode 600) and the database keeps
+as a SHA-256. On the WebSocket a room has 10 seconds to prove itself with that
+key or the connection is closed, and everything it then sends is recorded for
+that room only, whatever device a message names. From a room's page on the
+dashboard an admin or an operator can read the room's status and set its name
+and location: both wait up to 10 seconds for the room's own answer, and say so
+when none comes. The dashboard cannot reboot or update a room, or run a
+command on it.
+
+Upgrading a dashboard from before device keys: update the dashboard first,
+then each room (**Settings**, then **Software**). Users, rooms and their
+history are kept, and a token that was still waiting keeps working until 24
+hours after it was made. Every room that was already enrolled must enrol
+again, once: until it does the dashboard shows it offline, and the room's log
+(and **Settings**, then **Check**, then **Dashboard** on its table screen)
+says to enrol again. On the dashboard's Provisioning page, under **Rooms that
+must enrol again**, press **Create token** for the room; on the room's table
+screen enter it under **Settings**, then **AI & dashboard**, as the
+**Enrollment token**, save, and restart the room software. The room keeps its
+place on the dashboard, with its history.
+
+Database upgrades: at every start the backend first brings the tables of an
+older dashboard up to date, then creates the tables that are missing. The
+steps are in `src/croom-dashboard/backend/src/migrations.ts`; each looks at
+the tables as they are, changes only what is missing, and deletes no row, so a
+database restored from an older backup is upgraded the same way at the next
+start. Nothing here holds a real secret; `.env` is gitignored.
