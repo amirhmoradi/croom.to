@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContentPage from "@/components/ContentPage";
-import GuideBody from "@/components/GuideBody";
+import Mark from "@/components/Mark";
 import Prose from "@/components/Prose";
 import { CheckIcon, ChevronIcon } from "@/components/icons";
 import { BRAND } from "@/lib/brand";
@@ -14,6 +14,7 @@ import {
   relatedComparisons,
   type CompareRow,
 } from "@/lib/compare";
+import { COMPARE_MARKS, type CompareMark } from "@/lib/compare/marks";
 import { setupGuidePath } from "@/lib/guides";
 import { longDate } from "@/lib/page-metadata";
 import { SITE_COPY } from "@/lib/site-copy";
@@ -50,11 +51,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** A table cell: on a phone, each row becomes a card with two labeled columns. */
-function Cell({ label, text, wins, winLabel }: { label: string; text: string; wins: boolean; winLabel: string }) {
+/**
+ * A table cell: its mark first, where the row answers yes or no (lib/compare/marks.ts), then the words.
+ * On a phone, each row becomes a card with two labeled columns.
+ */
+function Cell({
+  label,
+  text,
+  mark,
+  markLabel,
+  wins,
+  winLabel,
+}: {
+  label: string;
+  text: string;
+  mark?: CompareMark;
+  markLabel?: string;
+  wins: boolean;
+  winLabel: string;
+}) {
   return (
     <td className={`block px-4 py-3 align-top sm:table-cell ${wins ? "bg-green-700/5" : ""}`}>
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2 sm:hidden">{label}</span>
+      {mark && markLabel && (
+        <span className="mb-1 block">
+          <Mark kind={mark} label={markLabel} />
+        </span>
+      )}
       <span className="text-pretty">{text}</span>
       {wins && (
         <span className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-green-800">
@@ -122,28 +145,36 @@ export default async function ComparePage({ params }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {c.table.map((r: CompareRow) => (
-                  <tr key={r.criterion} className="block border-t border-line first:border-t-0 sm:table-row sm:first:border-t">
-                    <th scope="row" className="block bg-ink/5 px-4 py-2.5 text-start font-semibold sm:table-cell sm:bg-transparent sm:align-top">
-                      {r.criterion}
-                    </th>
-                    <Cell label={BRAND} text={r.croom} wins={r.edge === "croom"} winLabel={ui.edgeCroom} />
-                    <Cell
-                      label={c.competitorName}
-                      text={r.other}
-                      wins={r.edge === "other"}
-                      winLabel={ui.edgeOther(c.competitorName)}
-                    />
-                  </tr>
-                ))}
+                {c.table.map((r: CompareRow, i) => {
+                  const marks = COMPARE_MARKS[c.competitor]?.[i];
+                  return (
+                    <tr key={r.criterion} className="block border-t border-line first:border-t-0 sm:table-row sm:first:border-t">
+                      <th scope="row" className="block bg-ink/5 px-4 py-2.5 text-start font-semibold sm:table-cell sm:bg-transparent sm:align-top">
+                        {r.criterion}
+                      </th>
+                      <Cell
+                        label={BRAND}
+                        text={r.croom}
+                        mark={marks?.[0]}
+                        markLabel={marks ? copy.marks[marks[0]] : undefined}
+                        wins={r.edge === "croom"}
+                        winLabel={ui.edgeCroom}
+                      />
+                      <Cell
+                        label={c.competitorName}
+                        text={r.other}
+                        mark={marks?.[1]}
+                        markLabel={marks ? copy.marks[marks[1]] : undefined}
+                        wins={r.edge === "other"}
+                        winLabel={ui.edgeOther(c.competitorName)}
+                      />
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </section>
-
-        <div className="mt-12">
-          <GuideBody blocks={c.body} />
-        </div>
 
         <section className="mt-12 grid gap-4 sm:grid-cols-2">
           {[

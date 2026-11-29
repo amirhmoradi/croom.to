@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { LANG_CODES } from "@/lib/site-meta";
 import { comparisonAlternates, COMPARISONS, relatedComparisons } from "./index";
+import { COMPARE_MARKS } from "./marks";
 import type { Comparison } from "./types";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -9,7 +10,6 @@ const texts = (c: Comparison) => [
   c.intro,
   c.verdict,
   ...c.table.flatMap((r) => [r.criterion, r.croom, r.other]),
-  ...c.body.flatMap((b) => (b.type === "code" ? [] : "text" in b ? [b.text] : b.items)),
   ...c.chooseOther,
   ...c.chooseCroom,
   ...c.faq.flatMap((f) => [f.q, f.a]),
@@ -100,6 +100,43 @@ describe('comparisons ("Croom or X?" pages)', () => {
         }
       });
     }
+  });
+
+  // The marks sum up the cells they sit in: one line of marks per row, and never a mark that contradicts the row's advantage.
+  describe("the marks of the tables", () => {
+    test("every product has its marks, one line per row", () => {
+      expect(Object.keys(COMPARE_MARKS).sort()).toEqual(COMPARISONS.en.map((c) => c.competitor).sort());
+      for (const lang of LANG_CODES) {
+        for (const c of COMPARISONS[lang]) expect(COMPARE_MARKS[c.competitor].length, `${lang} ${c.competitor}`).toBe(c.table.length);
+      }
+    });
+
+    test("a row where Croom's mark is the weaker one never gives Croom the advantage, and a row Croom wins has no weaker mark", () => {
+      const rank = { no: 0, partly: 1, yes: 2 };
+      for (const c of COMPARISONS.en) {
+        c.table.forEach((row, i) => {
+          const marks = COMPARE_MARKS[c.competitor][i];
+          if (!marks) return;
+          if (rank[marks[0]] < rank[marks[1]]) expect(row.edge, `${c.competitor}: ${row.criterion}`).not.toBe("croom");
+          if (rank[marks[0]] > rank[marks[1]]) expect(row.edge, `${c.competitor}: ${row.criterion}`).not.toBe("other");
+        });
+      }
+    });
+
+    // What the product does not do is marked as such, whatever the words beside it.
+    test("English: Teams and Webex are marked No for Croom, a Microsoft 365 calendar Partly", () => {
+      for (const c of COMPARISONS.en) {
+        c.table.forEach((row, i) => {
+          const marks = COMPARE_MARKS[c.competitor][i];
+          if (/Teams|Webex/.test(row.criterion) && /meetings$/.test(row.criterion)) expect(marks?.[0], `${c.competitor}: ${row.criterion}`).toBe("no");
+          if (row.criterion === "Calendar") {
+            expect(marks?.[0], c.competitor).toBe("partly");
+            expect(row.croom, c.competitor).toContain("read only");
+            expect(row.croom, c.competitor).toContain("stand-in");
+          }
+        });
+      }
+    });
   });
 
   test("hreflang: comparisons of one product point to each other", () => {

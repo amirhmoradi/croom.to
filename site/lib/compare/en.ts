@@ -8,7 +8,7 @@ import type { Comparison } from "./types";
 // Every claim about Croom comes from the product's own documentation.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-11-29";
 
 export const COMPARISONS_EN: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -28,18 +28,18 @@ export const COMPARISONS_EN: Comparison[] = [
     table: [
       {
         criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi behind the TV.",
+        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
         other: "Zoom's room software, run on a Zoom Rooms appliance or on a Windows or Mac computer, with a controller.",
       },
       {
         criterion: "License and fee",
-        croom: "No license, no account, no fee.",
+        croom: "No license, no Croom account, no fee.",
         other: "A Zoom Rooms license for each room, billed monthly or annually. Zoom offers a 30-day trial.",
         edge: "croom",
       },
       {
         criterion: "Hardware",
-        croom: "Raspberry Pi 4 (4 GB) or Pi 5, any USB camera and speakerphone, any HDMI screen.",
+        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone, any HDMI screen.",
         other: "A Zoom Rooms appliance, an iPad, or a macOS or Windows computer. Zoom lists certified hardware tested with major vendors.",
       },
       {
@@ -61,7 +61,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar only, through a Google Workspace resource calendar.",
+        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
         other: "Microsoft 365, Exchange, Google Calendar and Zoom Calendar.",
         edge: "other",
       },
@@ -78,7 +78,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Certification and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty.",
+        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
         other: "A commercial product from Zoom with a certified hardware program.",
         edge: "other",
       },
@@ -88,39 +88,9 @@ export const COMPARISONS_EN: Comparison[] = [
         other: "Rooms are added and administered in the Zoom web portal, under your Zoom account.",
       },
     ],
-    body: [
-      { type: "h2", text: "What each one is" },
-      {
-        type: "p",
-        text: "Zoom Rooms is software from Zoom that runs the screen, camera and controller of a meeting room. Zoom's setup guide says each room needs a Zoom Rooms appliance, an iPad, or a macOS or Windows computer, plus a controller unless the screen is a touch device. Rooms are added and managed in the Zoom web portal. Croom is an open-source agent for a Raspberry Pi behind the TV. It shows a screensaver between meetings, reads the room's Google Calendar, and joins when someone presses Join now on the table screen. There is no Croom cloud and no account.",
-      },
-      { type: "h2", text: "The real differences" },
-      {
-        type: "p",
-        text: "The first is reach. The Zoom Rooms plan lists joining Microsoft Teams, Google Meet and Webex meetings as well as Zoom's own, and calendar integration with Microsoft 365, Exchange and Google. Croom joins Zoom and Google Meet only, and reads Google Calendar only, so it needs Google Workspace. For a Teams or Webex call, Laptop mode hands the room's camera, speakerphone and TV to a laptop at the table.",
-      },
-      {
-        type: "p",
-        text: "The second is how Zoom itself is joined. Croom uses Zoom's Meeting SDK. Meetings on your own Zoom account work. Meetings hosted by another account need your own Meeting SDK app approved by Zoom's review, a free Zoom user per room and a Server-to-Server app, and that route is not yet verified against a live outside-hosted meeting. To be honest, if most of your Zoom calls are hosted by clients or partners, that is a real obstacle today.",
-      },
-      {
-        type: "p",
-        text: "The third is maturity. Zoom Rooms is a commercial product with certified hardware and central management. Croom is a young project. Its room pages are open on the local network over plain HTTP, with only Settings behind a PIN, and its TV control has been tested against stand-in TVs so far.",
-      },
-      { type: "h2", text: "What each costs, in kind" },
-      {
-        type: "p",
-        text: "Zoom Rooms needs a license for each room, billed monthly or annually, on top of the room hardware. Croom has no license fee. You buy the Raspberry Pi, a USB camera and speakerphone, a screen and, if you want them, a touch display for the table and a panel for the door. You also pay in time: you install it, you update it, and you fix it when it breaks.",
-      },
-      { type: "h2", text: "Who should choose which" },
-      {
-        type: "p",
-        text: "Choose Zoom Rooms if the room must work for anyone who walks in, on any major platform, with a vendor behind it. Choose Croom if you have a few rooms, Google Workspace, meetings mostly on your own Zoom account or on Meet, and someone on the team who is at ease with a Raspberry Pi and a command line.",
-      },
-    ],
     chooseOther: [
       "Your meetings are often hosted by other organizations on Zoom, Teams or Webex, and the room has to join them from the calendar invite.",
-      "Your room calendars are in Microsoft 365 or Exchange.",
+      "Your room calendars are in Microsoft 365 or Exchange. Croom only reads a Microsoft 365 room mailbox, and has not yet been tried against a real one.",
       "You want certified hardware, a vendor behind the product and central management for many rooms.",
       "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
       "Nobody on the team wants to install and maintain software on a Raspberry Pi.",
@@ -194,23 +164,23 @@ export const COMPARISONS_EN: Comparison[] = [
     table: [
       {
         criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi behind the TV.",
+        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
         other: "Room devices from Google's hardware partners that run Google Meet, each with a license from Google.",
       },
       {
         criterion: "License and fee",
-        croom: "No license, no account, no fee.",
+        croom: "No license, no Croom account, no fee.",
         other: "A Meet hardware license for each device, sold for a one-year term, in addition to the Google Workspace subscription.",
         edge: "croom",
       },
       {
         criterion: "Hardware",
-        croom: "Raspberry Pi 4 (4 GB) or Pi 5, any USB camera and speakerphone, any HDMI screen.",
+        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone, any HDMI screen.",
         other: "Google Meet compatible devices from the partners Google names: Asus, Logitech, Neat and HP Poly.",
       },
       {
         criterion: "Google Workspace",
-        croom: "Required: a resource calendar for the room and a Google Workspace user for each room.",
+        croom: "Needed for Google Meet and for booking: a Google Workspace user for each room, and a resource calendar.",
         other: "Required. Licenses are assigned and devices are managed in the Google Admin console.",
       },
       {
@@ -243,39 +213,9 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Certification and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty.",
+        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
         other: "A commercial Google Workspace product, on devices from Google's named hardware partners.",
         edge: "other",
-      },
-    ],
-    body: [
-      { type: "h2", text: "What each one is" },
-      {
-        type: "p",
-        text: "Google describes Meet hardware as meeting room devices from its partners that bring Google Meet to rooms of any size. The devices come as kits, video bars and boards. Each one is enrolled in your Google Workspace, given a license and a calendar in the Google Admin console, and then people join meetings from it through Calendar. Croom is an open-source agent for a Raspberry Pi behind the TV. It reads the room's Google Calendar with a service account, shows a screensaver between meetings, and joins when someone presses Join now on the table screen.",
-      },
-      { type: "h2", text: "The real differences" },
-      {
-        type: "p",
-        text: "Both need Google Workspace. The difference is how the room gets into a meeting. A Meet hardware device is a licensed Google device. Croom has no such status: Meet refuses automated guests, so each Croom room joins signed in as its own Google Workspace user, from a browser profile that is signed in once on the TV.",
-      },
-      {
-        type: "p",
-        text: "Meet hardware also reaches further. Google's help pages say the devices join Zoom, Webex and Microsoft Teams meetings through built-in interoperability that is on by default, with some features missing on those calls. Croom joins Zoom and Google Meet only. Teams and Webex are not supported; Laptop mode lends the room to a laptop instead. For Zoom, meetings on your own account work, but meetings hosted by another account need your own Meeting SDK app to pass Zoom's review.",
-      },
-      {
-        type: "p",
-        text: "To be honest, Croom is a young project. Its room pages are open on the local network over plain HTTP, with only Settings behind a PIN. There is no vendor support, no certification and no warranty, and its TV control has been tested against stand-in TVs so far.",
-      },
-      { type: "h2", text: "What each costs, in kind" },
-      {
-        type: "p",
-        text: "Meet hardware means buying a device from a partner and a Meet hardware license for it. Google says the license is sold for a one-year term, on top of your Google Workspace subscription, and that a small number can be bought directly in the Admin console and larger numbers through a reseller. Croom has no license fee. You buy the Raspberry Pi, a USB camera and speakerphone and a screen, and you give each room a Google Workspace user. You also pay in time: you install it, update it and repair it yourself.",
-      },
-      { type: "h2", text: "Who should choose which" },
-      {
-        type: "p",
-        text: "Choose Meet hardware if the rooms must be managed centrally, join whatever platform the invite names, and be someone else's job to keep working. Choose Croom if you have a few rooms on a network you trust, meet on Google Meet or your own Zoom account, and have someone who is at ease with a Raspberry Pi.",
       },
     ],
     chooseOther: [
@@ -303,7 +243,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Does Croom work without Google Workspace?",
-        a: "No. Croom reads a Google Workspace resource calendar for the room, and each room joins Google Meet as its own Google Workspace user. Microsoft 365 calendars are not supported.",
+        a: "Partly. A room joins Zoom with the keys of a Zoom Meeting SDK app, and it can read a Microsoft 365 room calendar. Joining Google Meet and booking from the room's screens need Google: a Google Workspace user and a resource calendar for each room.",
       },
       {
         q: "Is Croom an official Google Meet device?",
@@ -346,21 +286,21 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Microsoft Teams Rooms is Microsoft's room system for Teams meetings, run on certified Windows or Android devices with a Teams Rooms license. Croom is free open-source software for a Raspberry Pi that joins Zoom and Google Meet. The short answer: if your meetings are on Teams, Croom cannot replace a Teams Room today.",
     verdict:
-      "For an organization on Microsoft 365, Teams Rooms is the right tool. It joins Teams meetings natively, reads Exchange room calendars, and can join Zoom, Webex and Google Meet meetings as a guest. Croom supports neither Teams nor Microsoft 365 calendars. Croom makes sense only where the organization runs on Google Workspace, meets on Zoom or Meet, and is willing to maintain a young open-source project itself.",
+      "For an organization on Microsoft 365, Teams Rooms is the right tool. It joins Teams meetings natively, reads Exchange room calendars, and can join Zoom, Webex and Google Meet meetings as a guest. Croom does not join Teams, and it only reads a Microsoft 365 room calendar: it cannot book in it. Croom makes sense only where the organization runs on Google Workspace, meets on Zoom or Meet, and is willing to maintain a young open-source project itself.",
     table: [
       {
         criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi behind the TV.",
+        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
         other: "Microsoft's room software for Teams, on a Windows compute module with a touch console, an Android device, or a Surface Hub.",
       },
       {
         criterion: "License and fee",
-        croom: "No license, no account, no fee.",
+        croom: "No license, no Croom account, no fee.",
         other: "Every shared meeting device needs a Teams Rooms license. Basic comes at no additional cost with a certified system, for up to 25 rooms. Pro is a paid license per room, paid yearly.",
       },
       {
         criterion: "Hardware",
-        croom: "Raspberry Pi 4 (4 GB) or Pi 5, any USB camera and speakerphone, any HDMI screen.",
+        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone, any HDMI screen.",
         other: "Certified Teams Rooms systems and peripherals from Microsoft's device partners. Microsoft publishes the list.",
       },
       {
@@ -387,7 +327,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar only, through a Google Workspace resource calendar. Microsoft 365 calendars are not supported.",
+        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
         other: "An Exchange Online room mailbox on the room's resource account. Exchange Server needs a hybrid configuration.",
       },
       {
@@ -398,7 +338,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Certification and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty.",
+        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
         other: "Microsoft's Teams Devices Certification Program covers hardware design and performance, including security, audio and video quality.",
         edge: "other",
       },
@@ -408,39 +348,9 @@ export const COMPARISONS_EN: Comparison[] = [
         other: "The device signs in to Microsoft 365 with its resource account and needs network access to Microsoft's services.",
       },
     ],
-    body: [
-      { type: "h2", text: "What each one is" },
-      {
-        type: "p",
-        text: "Microsoft Teams Rooms is the Teams app for a shared room. Microsoft defines a Teams Rooms system as a Windows compute module with a touch console, an Android device with a console, or a Surface Hub. Each device signs in with a resource account that has an Exchange mailbox, which is also what people invite to book the room. Croom is an open-source agent for a Raspberry Pi behind the TV. It reads the room's Google Calendar, shows a screensaver between meetings, and joins a Zoom or Google Meet meeting when someone presses Join now on the table screen.",
-      },
-      { type: "h2", text: "The real differences" },
-      {
-        type: "p",
-        text: "The two live in different worlds. Teams Rooms belongs to Microsoft 365: Teams meetings, Exchange calendars, the Teams admin center. Croom belongs to Google Workspace: Google Calendar and Google Meet, plus Zoom. Croom does not join Teams meetings and does not read Microsoft 365 calendars. Its workaround is Laptop mode, which lends the room's camera, speakerphone and TV to a laptop at the table and blocks the room's calendar for that time.",
-      },
-      {
-        type: "p",
-        text: "Teams Rooms also crosses platforms. Microsoft's documentation describes Direct Guest Join for Webex, Zoom and Google Meet meetings, at up to 720p on one display, and a SIP route with the Pro license. Croom joins Zoom through Zoom's Meeting SDK, and meetings hosted by another Zoom account need your own Meeting SDK app to pass Zoom's review.",
-      },
-      {
-        type: "p",
-        text: "To be honest about the rest: Croom is a young project with no vendor support, no certification and no warranty. Its room pages are open on the local network over plain HTTP, with only Settings behind a PIN, and its TV control has been tested against stand-in TVs so far.",
-      },
-      { type: "h2", text: "What each costs, in kind" },
-      {
-        type: "p",
-        text: "Teams Rooms means buying a certified system and assigning it a Teams Rooms license. Microsoft says Basic comes at no additional cost for up to 25 rooms, and that Pro is a paid license per room that adds features such as dual screens, remote management and device analytics. Croom has no license fee. You buy the Raspberry Pi, a USB camera and speakerphone and a screen, you need Google Workspace, and you spend your own time installing and maintaining it.",
-      },
-      { type: "h2", text: "Who should choose which" },
-      {
-        type: "p",
-        text: "If your organization uses Microsoft 365 and meets on Teams, choose Teams Rooms. Croom is not an alternative there. If you run on Google Workspace, meet on Google Meet or your own Zoom account, and only now and then get a Teams invite, Croom with Laptop mode can cover a small room.",
-      },
-    ],
     chooseOther: [
       "Your organization meets on Microsoft Teams. Croom does not join Teams meetings.",
-      "Your room calendars are in Exchange or Microsoft 365. Croom reads Google Calendar only.",
+      "Your room calendars are in Exchange or Microsoft 365. Croom only reads a Microsoft 365 room mailbox, and has not yet been tried against a real one.",
       "You want certified hardware and central management, with Conditional Access and device analytics on the Pro license.",
       "You have up to 25 rooms and the Basic license covers what you need at no additional license cost.",
       "The room must also join Webex meetings, or Zoom meetings hosted by other organizations.",
@@ -466,7 +376,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Does Croom work with Microsoft 365 calendars?",
-        a: "No. Croom reads a Google Workspace resource calendar. Microsoft 365 calendar support is not available today.",
+        a: "Partly. A room can read a Microsoft 365 room mailbox: it shows the bookings and joins those with a Zoom or Google Meet link. It does not book in that calendar, and a booking with only a Teams link is shown but not joined. This is tested against a stand-in only, not yet against a real tenant.",
       },
     ],
     sources: [
@@ -516,17 +426,17 @@ export const COMPARISONS_EN: Comparison[] = [
     table: [
       {
         criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi behind the TV.",
+        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
         other: "Hardware and software together: kits with a codec, a camera and a Room Navigator touch controller, running Cisco RoomOS.",
       },
       {
         criterion: "License and fee",
-        croom: "No license, no account, no fee.",
+        croom: "No license, no Croom account, no fee.",
         other: "A hardware purchase. Cisco's data sheets list some software options as ordered separately, and Zoom's signed-in mode needs a Zoom Rooms subscription.",
       },
       {
         criterion: "Hardware",
-        croom: "Raspberry Pi 4 (4 GB) or Pi 5 and any USB camera and speakerphone. Built on the Logitech MeetUp.",
+        croom: "A Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone. Built on the Logitech MeetUp.",
         other: "Cisco's own codecs, cameras and controllers. The Room Kit EQ data sheet describes a multi-lens camera and computing unit for large rooms.",
       },
       {
@@ -554,7 +464,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar only, through a Google Workspace resource calendar.",
+        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
         other: "Google Calendar, Microsoft Exchange or Office 365, through Cisco's Hybrid Calendar.",
         edge: "other",
       },
@@ -571,39 +481,9 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Warranty and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty.",
+        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
         other: "A one-year limited warranty on the kits whose data sheets we read, and Cisco Support.",
         edge: "other",
-      },
-    ],
-    body: [
-      { type: "h2", text: "What each one is" },
-      {
-        type: "p",
-        text: "A Cisco Room Kit is a bundle of Cisco hardware. The Room Kit Pro G2 data sheet lists a codec, a camera and a Room Navigator touch controller. The devices run RoomOS and are managed in Control Hub, Cisco's cloud dashboard. The Room Kit EQ data sheet says that device can register in the Webex cloud or on premises. Croom is an open-source agent for a Raspberry Pi behind the TV, with a USB camera and speakerphone. It reads the room's Google Calendar, shows a screensaver between meetings, and joins when someone presses Join now on the table screen.",
-      },
-      { type: "h2", text: "The real differences" },
-      {
-        type: "p",
-        text: "Start with platforms. Cisco's devices join Webex natively, and Cisco's help pages describe joining Microsoft Teams and Google Meet by WebRTC and Zoom in four different ways. Some models can run Microsoft Teams Rooms or Zoom Rooms as the room's own interface. Croom joins Zoom and Google Meet only. Webex and Teams are not supported; Laptop mode hands the room's camera, speakerphone and TV to a laptop instead. On Zoom, meetings hosted by another account need your own Meeting SDK app to pass Zoom's review.",
-      },
-      {
-        type: "p",
-        text: "Then security and management. Cisco's data sheets list administration over HTTPS and SSH, encrypted media and end-to-end encryption for Webex meetings. Croom's room pages are open on the local network over plain HTTP, and only Settings is behind a PIN. HTTPS on the devices is not built. Croom's dashboard is something you host yourself.",
-      },
-      {
-        type: "p",
-        text: "To be honest, this is not a contest between equals. Cisco sells engineered hardware with a warranty and a support organization. Croom is a young project with no vendor support, no certification and no warranty, and its TV control has been tested against stand-in TVs so far.",
-      },
-      { type: "h2", text: "What each costs, in kind" },
-      {
-        type: "p",
-        text: "With Cisco you buy the kit. The data sheets list some software options as ordered separately, and Cisco's help says the signed-in Zoom experience also needs a Zoom Rooms subscription. Any other license or subscription terms are a question for Cisco or a reseller. With Croom there is no license fee. You buy a Raspberry Pi, a USB camera and speakerphone and a screen, you need Google Workspace, and you spend your own time on installation and upkeep.",
-      },
-      { type: "h2", text: "Who should choose which" },
-      {
-        type: "p",
-        text: "Choose Cisco for boardrooms, for organizations on Webex or Teams, and wherever IT needs encrypted management and a contract. Choose Croom for a small room on a trusted network, in an organization on Google Workspace that meets on Google Meet or its own Zoom account and has someone happy to run a Raspberry Pi.",
       },
     ],
     chooseOther: [
@@ -696,17 +576,17 @@ export const COMPARISONS_EN: Comparison[] = [
     table: [
       {
         criterion: "What it is",
-        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi behind the TV.",
+        croom: "Open-source software (Apache License 2.0) that you install on a Raspberry Pi or a PC behind the TV.",
         other: "Hardware: video bars, boards and touch controllers that run a meeting platform's room software.",
       },
       {
         criterion: "License and fee",
-        croom: "No license, no account, no fee.",
+        croom: "No license, no Croom account, no fee.",
         other: "A hardware purchase, plus the platform's license: a Zoom Rooms license, Teams Rooms Basic or Pro, or a Google Meet hardware license. Neat Open needs no paid subscription.",
       },
       {
         criterion: "Hardware",
-        croom: "Parts you choose: Raspberry Pi 4 (4 GB) or Pi 5, any USB camera and speakerphone, any HDMI screen.",
+        croom: "Parts you choose: a Raspberry Pi 4 (4 GB) or Pi 5, or a PC, whose install is verified in containers only. Any USB camera and speakerphone, any HDMI screen.",
         other: "Neat's own devices. The Neat Bar is described as a meeting room device for small to medium-sized spaces.",
       },
       {
@@ -739,7 +619,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Warranty and support",
-        croom: "None. A young community project with no vendor support, no certification and no warranty.",
+        croom: "None. A young community project with no vendor support, no certification and no warranty. The project has not yet verified it on real hardware itself.",
         other: "A one-year warranty is listed with purchase on the Neat Bar page. Paid Neat Pulse plans add priority support and, on Pro, an extended warranty and advance hardware replacement.",
         edge: "other",
       },
@@ -747,36 +627,6 @@ export const COMPARISONS_EN: Comparison[] = [
         criterion: "Accounts and servers",
         croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
         other: "Neat Open is configured through Neat Pulse. Zoom, Teams and Google Meet devices use that platform's license and admin tools.",
-      },
-    ],
-    body: [
-      { type: "h2", text: "What each one is" },
-      {
-        type: "p",
-        text: "Neat makes the hardware for a meeting room: bars, boards and the Neat Pad touch controller. Neat says its devices are certified for Google Meet, Microsoft Teams and Zoom, and they run that platform's room software. Neat Open is a further option for rooms that are not tied to one video platform. Croom is software only. It runs on a Raspberry Pi behind the TV with a USB camera and speakerphone, reads the room's Google Calendar, and joins a Zoom or Google Meet meeting when someone presses Join now on the table screen.",
-      },
-      { type: "h2", text: "The real differences" },
-      {
-        type: "p",
-        text: "A Neat device is one product from one company. Croom is a set of parts: a Pi, a camera, a speakerphone, a TV, perhaps a second Pi with a touch display for the table and a panel by the door. You choose them and you put them together. Croom's camera controls were built on the Logitech MeetUp, and its TV control for LG and Samsung sets has been tested against stand-in TVs so far.",
-      },
-      {
-        type: "p",
-        text: "Platforms differ too. A Neat device can run Microsoft Teams Rooms, Zoom Rooms or Google Meet. Croom joins Zoom and Google Meet only, needs Google Workspace, and does not support Teams or Webex. For Zoom meetings hosted by another account, your organization needs its own Meeting SDK app approved by Zoom's review.",
-      },
-      {
-        type: "p",
-        text: "To be honest, Croom is a young project. Its room pages are open on the local network over plain HTTP, with only Settings behind a PIN, and there is no vendor support, no certification and no warranty. Neat sells its devices with a warranty and a management service, Neat Pulse.",
-      },
-      { type: "h2", text: "What each costs, in kind" },
-      {
-        type: "p",
-        text: "With Neat you buy the device, and Neat's licensing guide says the platform license comes on top: a Zoom Rooms license per space, Teams Rooms Basic or Pro, or a Google Meet hardware license. Neat Pulse has a free Starter plan and paid plans with more support. Neat Open needs no paid subscription. With Croom there is no license fee. You buy the parts, and you spend your own time installing, updating and repairing the room.",
-      },
-      { type: "h2", text: "Who should choose which" },
-      {
-        type: "p",
-        text: "Choose Neat if you want to mount one device, sign it in and have a warranty. Choose Croom if you like building things, your organization is on Google Workspace, your meetings are on Google Meet or your own Zoom account, and a room that needs occasional attention is acceptable.",
       },
     ],
     chooseOther: [
@@ -804,7 +654,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "How is Croom installed?",
-        a: "From a terminal on Raspberry Pi OS: you clone the repository, copy and edit a room configuration file, and run the installer. Settings, updates and rollback are then on the table screen behind a PIN. If a terminal sounds unfamiliar, a finished device is the better route.",
+        a: "From a terminal on the room computer: one command, then a restart. The TV then shows the address of the room page, and the rest is done from a phone or the table screen, behind a PIN. If a terminal sounds unfamiliar, a finished device is the better route.",
       },
       {
         q: "Can Croom join Microsoft Teams meetings like a Neat device running Teams Rooms?",

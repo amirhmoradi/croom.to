@@ -7,7 +7,7 @@ import type { Comparison } from "./types";
 // The product's screens are in English: the names of buttons and screens stay as they are written there.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-11-29";
 
 export const COMPARISONS_ZH: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -27,18 +27,18 @@ export const COMPARISONS_ZH: Comparison[] = [
     table: [
       {
         criterion: "它是什么",
-        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 上。",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
         other: "Zoom 的会议室软件，运行在 Zoom Rooms 专用设备上，或运行在 Windows 或 Mac 电脑上，并配有控制器。",
       },
       {
         criterion: "许可与费用",
-        croom: "没有许可，没有账号，没有费用。",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
         other: "每间会议室一份 Zoom Rooms 许可，按月或按年计费。Zoom 提供 30 天试用。",
         edge: "croom",
       },
       {
         criterion: "硬件",
-        croom: "Raspberry Pi 4（4 GB）或 Pi 5，任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
         other: "Zoom Rooms 专用设备、iPad，或者 macOS 或 Windows 电脑。Zoom 列出了与主要厂商一起测试过的认证硬件。",
       },
       {
@@ -60,7 +60,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "仅支持 Google Calendar，通过 Google Workspace 资源日历。",
+        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
         other: "Microsoft 365、Exchange、Google Calendar 和 Zoom Calendar。",
         edge: "other",
       },
@@ -77,7 +77,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "认证与支持",
-        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
         other: "Zoom 的商业产品，设有硬件认证计划。",
         edge: "other",
       },
@@ -87,39 +87,9 @@ export const COMPARISONS_ZH: Comparison[] = [
         other: "会议室在 Zoom 网页门户中添加和管理，归属于您的 Zoom 账号。",
       },
     ],
-    body: [
-      { type: "h2", text: "它们各是什么" },
-      {
-        type: "p",
-        text: "Zoom Rooms 是 Zoom 出品的软件，用来运行会议室的屏幕、摄像头和控制器。Zoom 的设置指南说，每间会议室需要一台 Zoom Rooms 专用设备、一台 iPad，或者一台 macOS 或 Windows 电脑；除非屏幕本身是触控设备，否则还需要一个控制器。会议室在 Zoom 网页门户中添加和管理。Croom 是一个开源程序，运行在电视后面的 Raspberry Pi 上。它在没有会议时显示屏保，读取会议室的 Google Calendar，并在有人按下桌上屏幕的 Join now 时入会。没有 Croom 云端，也没有账号。",
-      },
-      { type: "h2", text: "真正的区别" },
-      {
-        type: "p",
-        text: "第一是覆盖范围。Zoom Rooms 套餐中列有：除 Zoom 自己的会议外，还可加入 Microsoft Teams、Google Meet 和 Webex 会议，并可与 Microsoft 365、Exchange 和 Google 的日历集成。Croom 只能加入 Zoom 和 Google Meet，只读取 Google Calendar，所以需要 Google Workspace。遇到 Teams 或 Webex 会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视交给桌上的笔记本电脑。",
-      },
-      {
-        type: "p",
-        text: "第二是加入 Zoom 本身的方式。Croom 使用 Zoom 的 Meeting SDK。您自己 Zoom 账号下的会议可以加入。由其他账号主持的会议，需要您自己的 Meeting SDK 应用通过 Zoom 的审核，每间会议室一个免费的 Zoom 用户，以及一个 Server-to-Server 应用；而且这条途径尚未在由外部账号主持的真实会议上验证。实话实说，如果您的 Zoom 会议大多由客户或合作伙伴主持，这在今天是一个实实在在的障碍。",
-      },
-      {
-        type: "p",
-        text: "第三是成熟度。Zoom Rooms 是一款商业产品，有认证硬件和集中管理。Croom 是一个年轻的项目。它的会议室页面通过明文 HTTP 在本地网络上开放，只有 Settings 受 PIN 码保护；它的电视控制目前仅用模拟程序代替真电视做过测试。",
-      },
-      { type: "h2", text: "各自的成本构成" },
-      {
-        type: "p",
-        text: "Zoom Rooms 除了会议室硬件之外，每间会议室还需要一份许可，按月或按年计费。Croom 没有许可费。您需要购买 Raspberry Pi、USB 摄像头和全向麦克风扬声器、一块屏幕；如果需要，再加一块放在桌上的触摸屏和一块门口的面板。您还要付出时间：自己安装，自己更新，坏了自己修。",
-      },
-      { type: "h2", text: "谁该选哪个" },
-      {
-        type: "p",
-        text: "如果会议室必须让任何走进来的人都能用、支持各大主流平台，并且背后有厂商支持，请选 Zoom Rooms。如果您只有几间会议室，使用 Google Workspace，会议大多在自己的 Zoom 账号或 Meet 上，并且团队里有人熟悉 Raspberry Pi 和命令行，请选 Croom。",
-      },
-    ],
     chooseOther: [
       "您的会议经常由其他组织在 Zoom、Teams 或 Webex 上主持，而会议室必须能从日历邀请直接加入。",
-      "您的会议室日历在 Microsoft 365 或 Exchange 中。",
+      "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 只能读取 Microsoft 365 的会议室邮箱，而且还没有用真实的邮箱试过。",
       "您想要认证硬件、有厂商为产品负责，并能集中管理许多会议室。",
       "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
       "团队里没有人愿意在 Raspberry Pi 上安装和维护软件。",
@@ -193,23 +163,23 @@ export const COMPARISONS_ZH: Comparison[] = [
     table: [
       {
         criterion: "它是什么",
-        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 上。",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
         other: "由 Google 的硬件合作伙伴提供、运行 Google Meet 的会议室设备，每台都带有 Google 的许可。",
       },
       {
         criterion: "许可与费用",
-        croom: "没有许可，没有账号，没有费用。",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
         other: "每台设备一份 Meet hardware 许可，按一年期出售，需在 Google Workspace 订阅之外另行购买。",
         edge: "croom",
       },
       {
         criterion: "硬件",
-        croom: "Raspberry Pi 4（4 GB）或 Pi 5，任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
         other: "Google 列出的合作伙伴所提供的 Google Meet 兼容设备：Asus、Logitech、Neat 和 HP Poly。",
       },
       {
         criterion: "Google Workspace",
-        croom: "必需：会议室要有一个资源日历，每间会议室要有一个 Google Workspace 用户。",
+        croom: "Google Meet 和预订需要它：每间会议室一个 Google Workspace 用户，以及一个资源日历。",
         other: "必需。许可的分配和设备的管理都在 Google 管理控制台中进行。",
       },
       {
@@ -242,39 +212,9 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "认证与支持",
-        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
         other: "Google Workspace 的一款商业产品，运行在 Google 指明的硬件合作伙伴的设备上。",
         edge: "other",
-      },
-    ],
-    body: [
-      { type: "h2", text: "它们各是什么" },
-      {
-        type: "p",
-        text: "按 Google 的说法，Meet hardware 是其合作伙伴提供的会议室设备，可以把 Google Meet 带进任何大小的会议室。这些设备有套件、视频条（video bar）和会议平板（board）几种形态。每台设备都要注册到您的 Google Workspace，在 Google 管理控制台中分配许可和日历，之后人们就可以通过 Calendar 在设备上加入会议。Croom 是一个开源程序，运行在电视后面的 Raspberry Pi 上。它用服务账号读取会议室的 Google Calendar，在没有会议时显示屏保，并在有人按下桌上屏幕的 Join now 时入会。",
-      },
-      { type: "h2", text: "真正的区别" },
-      {
-        type: "p",
-        text: "两者都需要 Google Workspace。区别在于会议室如何进入会议。Meet hardware 设备是获得许可的 Google 设备。Croom 没有这种身份：Meet 会拒绝自动化访客，所以每间 Croom 会议室都以自己的 Google Workspace 用户身份登录后加入，使用的浏览器配置文件只需在电视上登录一次。",
-      },
-      {
-        type: "p",
-        text: "Meet hardware 的覆盖范围也更广。Google 的帮助页面说，这些设备通过默认开启的内置互操作加入 Zoom、Webex 和 Microsoft Teams 会议，但在这类通话中缺少部分功能。Croom 只能加入 Zoom 和 Google Meet。Teams 和 Webex 不支持；作为替代，Laptop mode 把会议室借给一台笔记本电脑。至于 Zoom，您自己账号下的会议可以加入，但由其他账号主持的会议需要您自己的 Meeting SDK 应用通过 Zoom 的审核。",
-      },
-      {
-        type: "p",
-        text: "实话实说，Croom 是一个年轻的项目。它的会议室页面通过明文 HTTP 在本地网络上开放，只有 Settings 受 PIN 码保护。没有厂商支持，没有认证，也没有保修；它的电视控制目前仅用模拟程序代替真电视做过测试。",
-      },
-      { type: "h2", text: "各自的成本构成" },
-      {
-        type: "p",
-        text: "选择 Meet hardware，意味着要从合作伙伴那里购买设备，并为它购买一份 Meet hardware 许可。Google 说，许可按一年期出售，需在 Google Workspace 订阅之外另行购买；少量许可可以直接在管理控制台中购买，数量较多时则通过经销商购买。Croom 没有许可费。您需要购买 Raspberry Pi、USB 摄像头和全向麦克风扬声器以及一块屏幕，并给每间会议室一个 Google Workspace 用户。您还要付出时间：自己安装、更新和维修。",
-      },
-      { type: "h2", text: "谁该选哪个" },
-      {
-        type: "p",
-        text: "如果会议室必须集中管理，邀请里写的是哪个平台就能加入哪个平台，并且保持它们正常运转是别人的工作，请选 Meet hardware。如果您只有几间会议室，它们在您信任的网络上，会议在 Google Meet 或您自己的 Zoom 账号上，并且有人熟悉 Raspberry Pi，请选 Croom。",
       },
     ],
     chooseOther: [
@@ -302,7 +242,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "没有 Google Workspace，Croom 能用吗？",
-        a: "不能。Croom 读取会议室的 Google Workspace 资源日历，每间会议室也以自己的 Google Workspace 用户身份加入 Google Meet。Microsoft 365 日历不支持。",
+        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历。加入 Google Meet 和在会议室的屏幕上预订则需要 Google：每间会议室一个 Google Workspace 用户和一个资源日历。",
       },
       {
         q: "Croom 是 Google Meet 的官方设备吗？",
@@ -345,21 +285,21 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Microsoft Teams Rooms 是 Microsoft 面向 Teams 会议的会议室系统，运行在经过认证的 Windows 或 Android 设备上，需要 Teams Rooms 许可。Croom 是免费的开源软件，运行在 Raspberry Pi 上，可加入 Zoom 和 Google Meet。简短的回答是：如果您的会议在 Teams 上，Croom 目前无法取代 Teams Room。",
     verdict:
-      "对于使用 Microsoft 365 的组织，Teams Rooms 是合适的工具。它原生加入 Teams 会议，读取 Exchange 会议室日历，还能以访客身份加入 Zoom、Webex 和 Google Meet 会议。Croom 既不支持 Teams，也不支持 Microsoft 365 日历。只有当组织使用 Google Workspace、在 Zoom 或 Meet 上开会，并且愿意自己维护一个年轻的开源项目时，Croom 才是合理的选择。",
+      "对于使用 Microsoft 365 的组织，Teams Rooms 是合适的工具。它原生加入 Teams 会议，读取 Exchange 会议室日历，还能以访客身份加入 Zoom、Webex 和 Google Meet 会议。Croom 不能加入 Teams，对 Microsoft 365 的会议室日历也只能读取：无法在其中预订。只有当组织使用 Google Workspace、在 Zoom 或 Meet 上开会，并且愿意自己维护一个年轻的开源项目时，Croom 才是合理的选择。",
     table: [
       {
         criterion: "它是什么",
-        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 上。",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
         other: "Microsoft 面向 Teams 的会议室软件，运行在带触控控制台的 Windows 计算模块、Android 设备或 Surface Hub 上。",
       },
       {
         criterion: "许可与费用",
-        croom: "没有许可，没有账号，没有费用。",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
         other: "每台共享会议设备都需要一份 Teams Rooms 许可。Basic 随认证系统提供，无需额外费用，最多用于 25 间会议室。Pro 是按会议室付费的许可，按年支付。",
       },
       {
         criterion: "硬件",
-        croom: "Raspberry Pi 4（4 GB）或 Pi 5，任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
         other: "来自 Microsoft 设备合作伙伴的 Teams Rooms 认证系统和外围设备。Microsoft 公布了这份清单。",
       },
       {
@@ -386,7 +326,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "仅支持 Google Calendar，通过 Google Workspace 资源日历。不支持 Microsoft 365 日历。",
+        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
         other: "会议室资源账号上的 Exchange Online 会议室邮箱。Exchange Server 需要混合配置。",
       },
       {
@@ -397,7 +337,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "认证与支持",
-        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
         other: "Microsoft 的 Teams Devices Certification Program 涵盖硬件设计和性能，包括安全性、音频和视频质量。",
         edge: "other",
       },
@@ -407,39 +347,9 @@ export const COMPARISONS_ZH: Comparison[] = [
         other: "设备用它的资源账号登录 Microsoft 365，并且需要能通过网络访问 Microsoft 的服务。",
       },
     ],
-    body: [
-      { type: "h2", text: "它们各是什么" },
-      {
-        type: "p",
-        text: "Microsoft Teams Rooms 是面向共享会议室的 Teams 应用。按 Microsoft 的定义，Teams Rooms 系统是带触控控制台的 Windows 计算模块、带控制台的 Android 设备，或者 Surface Hub。每台设备用一个带 Exchange 邮箱的资源账号登录，人们预订会议室时邀请的也正是这个账号。Croom 是一个开源程序，运行在电视后面的 Raspberry Pi 上。它读取会议室的 Google Calendar，在没有会议时显示屏保，并在有人按下桌上屏幕的 Join now 时加入 Zoom 或 Google Meet 会议。",
-      },
-      { type: "h2", text: "真正的区别" },
-      {
-        type: "p",
-        text: "两者身处不同的世界。Teams Rooms 属于 Microsoft 365：Teams 会议、Exchange 日历、Teams 管理中心。Croom 属于 Google Workspace：Google Calendar 和 Google Meet，外加 Zoom。Croom 不能加入 Teams 会议，也不读取 Microsoft 365 日历。它的变通办法是 Laptop mode：把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑，并在这段时间内占住会议室的日历。",
-      },
-      {
-        type: "p",
-        text: "Teams Rooms 还能跨平台。Microsoft 的文档介绍了用于 Webex、Zoom 和 Google Meet 会议的 Direct Guest Join，最高 720p，单屏显示；以及使用 Pro 许可的 SIP 途径。Croom 通过 Zoom 的 Meeting SDK 加入 Zoom，而由其他 Zoom 账号主持的会议，需要您自己的 Meeting SDK 应用通过 Zoom 的审核。",
-      },
-      {
-        type: "p",
-        text: "其余方面，实话实说：Croom 是一个年轻的项目，没有厂商支持，没有认证，也没有保修。它的会议室页面通过明文 HTTP 在本地网络上开放，只有 Settings 受 PIN 码保护；它的电视控制目前仅用模拟程序代替真电视做过测试。",
-      },
-      { type: "h2", text: "各自的成本构成" },
-      {
-        type: "p",
-        text: "选择 Teams Rooms，意味着要购买一套认证系统，并为它分配一份 Teams Rooms 许可。Microsoft 说，Basic 无需额外费用，最多可用于 25 间会议室；Pro 是按会议室付费的许可，增加了双屏、远程管理和设备分析等功能。Croom 没有许可费。您需要购买 Raspberry Pi、USB 摄像头和全向麦克风扬声器以及一块屏幕，需要 Google Workspace，还要花自己的时间安装和维护。",
-      },
-      { type: "h2", text: "谁该选哪个" },
-      {
-        type: "p",
-        text: "如果贵组织使用 Microsoft 365 并在 Teams 上开会，请选 Teams Rooms。在这种情况下，Croom 不是替代方案。如果您使用 Google Workspace，在 Google Meet 或自己的 Zoom 账号上开会，只是偶尔收到 Teams 邀请，那么 Croom 加上 Laptop mode 可以满足一间小会议室的需要。",
-      },
-    ],
     chooseOther: [
       "贵组织在 Microsoft Teams 上开会。Croom 不能加入 Teams 会议。",
-      "您的会议室日历在 Exchange 或 Microsoft 365 中。Croom 只读取 Google Calendar。",
+      "您的会议室日历在 Exchange 或 Microsoft 365 中。Croom 只能读取 Microsoft 365 的会议室邮箱，而且还没有用真实的邮箱试过。",
       "您想要认证硬件和集中管理，并通过 Pro 许可获得 Conditional Access 和设备分析。",
       "您的会议室不超过 25 间，Basic 许可已能满足需要，且无需额外的许可费用。",
       "会议室还必须能加入 Webex 会议，或者由其他组织主持的 Zoom 会议。",
@@ -465,7 +375,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 支持 Microsoft 365 日历吗？",
-        a: "不支持。Croom 读取的是 Google Workspace 资源日历。目前没有 Microsoft 365 日历支持。",
+        a: "部分支持。会议室可以读取 Microsoft 365 的会议室邮箱：它会显示预订，并加入其中带有 Zoom 或 Google Meet 链接的会议。它不能在这个日历中预订；只带 Teams 链接的预订会显示出来，但不会加入。这一点仅用模拟程序测试过，尚未用真实的租户测试。",
       },
     ],
     sources: [
@@ -515,17 +425,17 @@ export const COMPARISONS_ZH: Comparison[] = [
     table: [
       {
         criterion: "它是什么",
-        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 上。",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
         other: "软硬件一体：套件包含编解码器、摄像头和 Room Navigator 触控控制器，运行 Cisco RoomOS。",
       },
       {
         criterion: "许可与费用",
-        croom: "没有许可，没有账号，没有费用。",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
         other: "需要购买硬件。Cisco 的数据手册列出部分软件选项需单独订购，而 Zoom 的登录模式需要 Zoom Rooms 订阅。",
       },
       {
         criterion: "硬件",
-        croom: "Raspberry Pi 4（4 GB）或 Pi 5，以及任何 USB 摄像头和全向麦克风扬声器。基于 Logitech MeetUp 开发。",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器。基于 Logitech MeetUp 开发。",
         other: "Cisco 自己的编解码器、摄像头和控制器。Room Kit EQ 数据手册介绍了面向大型会议室的多镜头摄像头和计算单元。",
       },
       {
@@ -553,7 +463,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "仅支持 Google Calendar，通过 Google Workspace 资源日历。",
+        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
         other: "Google Calendar、Microsoft Exchange 或 Office 365，通过 Cisco 的 Hybrid Calendar。",
         edge: "other",
       },
@@ -570,39 +480,9 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "保修与支持",
-        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
         other: "在我们读过数据手册的套件上，提供一年有限保修，以及 Cisco Support。",
         edge: "other",
-      },
-    ],
-    body: [
-      { type: "h2", text: "它们各是什么" },
-      {
-        type: "p",
-        text: "Cisco Room Kit 是一组 Cisco 硬件。Room Kit Pro G2 数据手册列出了编解码器、摄像头和 Room Navigator 触控控制器。这些设备运行 RoomOS，并在 Cisco 的云端管理面板 Control Hub 中管理。Room Kit EQ 数据手册说，该设备可以注册到 Webex 云，也可以在本地注册。Croom 是一个开源程序，运行在电视后面的 Raspberry Pi 上，搭配 USB 摄像头和全向麦克风扬声器。它读取会议室的 Google Calendar，在没有会议时显示屏保，并在有人按下桌上屏幕的 Join now 时入会。",
-      },
-      { type: "h2", text: "真正的区别" },
-      {
-        type: "p",
-        text: "先说平台。Cisco 的设备原生加入 Webex；Cisco 的帮助页面介绍了通过 WebRTC 加入 Microsoft Teams 和 Google Meet，以及加入 Zoom 的四种不同方式。部分型号可以把 Microsoft Teams Rooms 或 Zoom Rooms 作为会议室自身的界面来运行。Croom 只能加入 Zoom 和 Google Meet。Webex 和 Teams 不支持；作为替代，Laptop mode 把会议室的摄像头、全向麦克风扬声器和电视交给一台笔记本电脑。在 Zoom 上，由其他账号主持的会议需要您自己的 Meeting SDK 应用通过 Zoom 的审核。",
-      },
-      {
-        type: "p",
-        text: "再说安全与管理。Cisco 的数据手册列有通过 HTTPS 和 SSH 进行管理、媒体加密，以及 Webex 会议的端到端加密。Croom 的会议室页面通过明文 HTTP 在本地网络上开放，只有 Settings 受 PIN 码保护。设备上的 HTTPS 尚未开发。Croom 的管理面板需要您自己托管。",
-      },
-      {
-        type: "p",
-        text: "实话实说，这不是一场势均力敌的较量。Cisco 销售的是经过工程设计的硬件，带保修，背后有支持团队。Croom 是一个年轻的项目，没有厂商支持，没有认证，也没有保修；它的电视控制目前仅用模拟程序代替真电视做过测试。",
-      },
-      { type: "h2", text: "各自的成本构成" },
-      {
-        type: "p",
-        text: "选择 Cisco，您购买的是套件。数据手册列出部分软件选项需单独订购，Cisco 的帮助文档说，登录模式的 Zoom 体验还需要 Zoom Rooms 订阅。其他任何许可或订阅条款，需要向 Cisco 或经销商咨询。选择 Croom，没有许可费。您需要购买 Raspberry Pi、USB 摄像头和全向麦克风扬声器以及一块屏幕，需要 Google Workspace，还要花自己的时间安装和维护。",
-      },
-      { type: "h2", text: "谁该选哪个" },
-      {
-        type: "p",
-        text: "董事会议室、使用 Webex 或 Teams 的组织，以及 IT 部门需要加密管理和合同保障的场合，请选 Cisco。如果是可信网络上的一间小会议室，所在组织使用 Google Workspace，在 Google Meet 或自己的 Zoom 账号上开会，并且有人乐意照管一台 Raspberry Pi，请选 Croom。",
       },
     ],
     chooseOther: [
@@ -695,17 +575,17 @@ export const COMPARISONS_ZH: Comparison[] = [
     table: [
       {
         criterion: "它是什么",
-        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 上。",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
         other: "硬件：视频条（video bar）、会议平板（board）和触控控制器，运行会议平台的会议室软件。",
       },
       {
         criterion: "许可与费用",
-        croom: "没有许可，没有账号，没有费用。",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
         other: "需要购买硬件，外加平台的许可：Zoom Rooms 许可、Teams Rooms Basic 或 Pro，或者 Google Meet hardware 许可。Neat Open 不需要付费订阅。",
       },
       {
         criterion: "硬件",
-        croom: "您自己选的部件：Raspberry Pi 4（4 GB）或 Pi 5，任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
+        croom: "您自己选的部件：Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
         other: "Neat 自己的设备。按其介绍，Neat Bar 是面向中小型空间的会议室设备。",
       },
       {
@@ -738,7 +618,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "保修与支持",
-        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
         other: "Neat Bar 页面列明购买即附带一年保修。付费的 Neat Pulse 套餐增加优先支持；Pro 套餐还增加延长保修和硬件先行更换。",
         edge: "other",
       },
@@ -746,36 +626,6 @@ export const COMPARISONS_ZH: Comparison[] = [
         criterion: "账号与服务器",
         croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
         other: "Neat Open 通过 Neat Pulse 配置。Zoom、Teams 和 Google Meet 设备使用相应平台的许可和管理工具。",
-      },
-    ],
-    body: [
-      { type: "h2", text: "它们各是什么" },
-      {
-        type: "p",
-        text: "Neat 生产会议室的硬件：视频条、会议平板和 Neat Pad 触控控制器。Neat 说，它的设备通过了 Google Meet、Microsoft Teams 和 Zoom 的认证，并运行相应平台的会议室软件。Neat Open 则是另一种选择，面向不绑定某一个视频平台的会议室。Croom 只是软件。它运行在电视后面的 Raspberry Pi 上，搭配 USB 摄像头和全向麦克风扬声器，读取会议室的 Google Calendar，并在有人按下桌上屏幕的 Join now 时加入 Zoom 或 Google Meet 会议。",
-      },
-      { type: "h2", text: "真正的区别" },
-      {
-        type: "p",
-        text: "Neat 设备是一家公司的一件产品。Croom 则是一组部件：一台 Pi、一个摄像头、一个全向麦克风扬声器、一台电视，也许再加上放在桌上的第二台带触摸屏的 Pi 和门口的一块面板。这些都由您来选，也由您来组装。Croom 的摄像头控制是基于 Logitech MeetUp 开发的，它对 LG 和 Samsung 电视的控制目前仅用模拟程序代替真电视做过测试。",
-      },
-      {
-        type: "p",
-        text: "平台也不同。Neat 设备可以运行 Microsoft Teams Rooms、Zoom Rooms 或 Google Meet。Croom 只能加入 Zoom 和 Google Meet，需要 Google Workspace，不支持 Teams 或 Webex。对于由其他账号主持的 Zoom 会议，贵组织需要自己的 Meeting SDK 应用通过 Zoom 的审核。",
-      },
-      {
-        type: "p",
-        text: "实话实说，Croom 是一个年轻的项目。它的会议室页面通过明文 HTTP 在本地网络上开放，只有 Settings 受 PIN 码保护，而且没有厂商支持，没有认证，也没有保修。Neat 销售的设备带有保修和一项管理服务 Neat Pulse。",
-      },
-      { type: "h2", text: "各自的成本构成" },
-      {
-        type: "p",
-        text: "选择 Neat，您购买的是设备；Neat 的许可指南说，平台许可需要另外购买：每个空间一份 Zoom Rooms 许可、Teams Rooms Basic 或 Pro，或者 Google Meet hardware 许可。Neat Pulse 有免费的 Starter 套餐，也有提供更多支持的付费套餐。Neat Open 不需要付费订阅。选择 Croom，没有许可费。您购买部件，并花自己的时间安装、更新和维修会议室。",
-      },
-      { type: "h2", text: "谁该选哪个" },
-      {
-        type: "p",
-        text: "如果您想装上一台设备、登录一下，并且有保修，请选 Neat。如果您喜欢自己动手搭东西，贵组织使用 Google Workspace，会议在 Google Meet 或您自己的 Zoom 账号上，并且可以接受会议室偶尔需要照看一下，请选 Croom。",
       },
     ],
     chooseOther: [
@@ -803,7 +653,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 怎么安装？",
-        a: "在 Raspberry Pi OS 的终端里安装：克隆代码仓库，复制并编辑一份会议室配置文件，然后运行安装程序。之后，设置、更新和回滚都在桌上屏幕上进行，受 PIN 码保护。如果您对终端感到陌生，成品设备是更好的选择。",
+        a: "在会议室主机的终端里安装：一条命令，然后重启。之后电视会显示会议室页面的地址，其余的事情在手机或桌上屏幕上完成，受 PIN 码保护。如果您对终端感到陌生，成品设备是更好的选择。",
       },
       {
         q: "Croom 能像运行 Teams Rooms 的 Neat 设备那样加入 Microsoft Teams 会议吗？",
