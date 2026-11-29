@@ -78,6 +78,9 @@ def adapter_class(brand: str) -> Optional[type]:
     if key == "sony":
         from croom.tv.sony import SonyClient
         return SonyClient
+    if key == "androidtv":
+        from croom.tv.androidtv import AndroidTvClient
+        return AndroidTvClient
     return None
 
 

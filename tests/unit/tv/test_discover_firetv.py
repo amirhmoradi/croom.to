@@ -188,3 +188,88 @@ async def test_the_sony_service_needs_a_description_that_names_sony(page):
     found = await discover.discover_tvs(
         send=answering((ssdp_answer(SONY_LOCATION, discover.SONY_TARGET), SONY)), fetch=serving({SONY_LOCATION: page}))
     assert found == []
+
+
+# A Google TV or Android TV: a casting device with the remote's port open
+
+GOOGLE = "10.0.0.90"
+CAST_LOCATION = f"http://{GOOGLE}:8008/ssdp/device-desc.xml"
+
+
+def probing(*open_hosts):
+    asked = []
+
+    async def probe(host, port):
+        asked.append((host, port))
+        return host in open_hosts
+    probe.asked = asked
+    return probe
+
+
+async def test_a_casting_device_that_takes_the_remotes_connection_is_a_google_tv():
+    probe = probing(GOOGLE)
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(CAST_LOCATION, DIAL), GOOGLE)),
+        fetch=serving({CAST_LOCATION: dial_description("TCL", "Smart TV Pro", "Boardroom TCL")}), probe=probe)
+    assert found == [{"host": GOOGLE, "name": "Boardroom TCL", "location": CAST_LOCATION, "brand": "androidtv", "mac": ""}]
+    assert probe.asked == [(GOOGLE, 6466)]
+
+
+async def test_a_casting_device_without_the_remotes_port_or_without_a_description_is_not_listed():
+    """A speaker, a Chromecast Audio, a set-top box of another kind: none of them is a TV the room can control."""
+    probe = probing()
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(CAST_LOCATION, DIAL), GOOGLE)),
+        fetch=serving({CAST_LOCATION: dial_description("Google Inc.", "Chromecast Audio", "Kitchen")}), probe=probe)
+    assert found == [] and probe.asked == [(GOOGLE, 6466)]
+    probe = probing(GOOGLE)
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(CAST_LOCATION, DIAL), GOOGLE)), fetch=serving({CAST_LOCATION: ConnectionError("x")}), probe=probe)
+    assert found == [] and probe.asked == []                # nothing vouches for it: it is not even looked at
+
+
+async def test_the_other_brands_are_decided_before_the_port_is_looked_at():
+    """A Fire TV, a Samsung, a Sony and an LG are casting devices too, and stay what they are; none of them is probed."""
+    probe = probing(FIRE, SAMSUNG, SONY, LG)
+    samsung_dial, sony_dial, lg_dial = (f"http://{host}:8008/dd.xml" for host in (SAMSUNG, SONY, LG))
+    fetch = serving({
+        FIRE_LOCATION: dial_description(), LOCATION: samsung_description(), API: api_description(),
+        samsung_dial: dial_description("Samsung Electronics", "QN65"), SONY_LOCATION: sony_description(),
+        sony_dial: dial_description("Sony", "KD-55X85J"), LG_LOCATION: description(), lg_dial: dial_description("LG Electronics", "webOS"),
+    })
+    found = await discover.discover_tvs(send=answering(
+        (ssdp_answer(FIRE_LOCATION, DIAL), FIRE), (ssdp_answer(samsung_dial, DIAL), SAMSUNG),
+        (ssdp_answer(LOCATION, RENDERING), SAMSUNG), (ssdp_answer(sony_dial, DIAL), SONY),
+        (ssdp_answer(SONY_LOCATION, discover.SONY_TARGET), SONY), (ssdp_answer(lg_dial, DIAL), LG), (ssdp_answer(LG_LOCATION), LG),
+    ), fetch=fetch, probe=probe)
+    assert sorted((tv["host"], tv["brand"]) for tv in found) == sorted(
+        [(FIRE, "firetv"), (SAMSUNG, "samsung"), (SONY, "sony"), (LG, "lg")])
+    assert probe.asked == []
+
+
+async def test_a_search_with_stand_ins_never_opens_a_real_connection(monkeypatch):
+    async def real(host, port):
+        raise AssertionError("a test reached for the network")
+    monkeypatch.setattr(discover, "listens", real)
+    found = await discover.discover_tvs(
+        send=answering((ssdp_answer(CAST_LOCATION, DIAL), GOOGLE)), fetch=serving({CAST_LOCATION: dial_description("TCL", "TV")}))
+    assert found == []
+
+
+async def test_the_real_probe_tells_an_open_port_from_a_closed_one_and_sends_nothing():
+    import asyncio
+    received = []
+
+    async def serve(reader, writer):
+        received.append(await reader.read())
+        writer.close()
+    server = await asyncio.start_server(serve, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    try:
+        assert await discover.listens("127.0.0.1", port) is True
+        await asyncio.sleep(0.05)
+        assert received == [b""]
+    finally:
+        server.close()
+        await server.wait_closed()
+    assert await discover.listens("127.0.0.1", port) is False
