@@ -197,6 +197,8 @@ export class WebSocketServer implements DeviceGateway {
         }
         connection = authenticated;
         clearTimeout(authTimer);
+        // It hung up while it was being let in: the close came before there was a connection to take down.
+        if (ws.readyState !== WebSocket.OPEN) void this.handleDisconnect(connection);
         return;
       }
 
@@ -405,7 +407,8 @@ export class WebSocketServer implements DeviceGateway {
     for (const [deviceId, connection] of this.devices) {
       if (now - connection.lastHeartbeat > HEARTBEAT_TIMEOUT_MS) {
         logger.warn(`Device ${deviceId} heartbeat timeout`);
-        connection.ws.terminate(); // its close handler takes it out and marks the device offline
+        connection.ws.terminate();
+        void this.handleDisconnect(connection); // now, whether or not the socket still has a close to announce
       }
     }
   }
