@@ -1,0 +1,33 @@
+# Single sign-on in front of the Croom dashboard: oauth2-proxy terminates TLS,
+# signs people in with your OpenID Connect provider and passes them on. The
+# rooms' two requests go through without a sign-in. Read ../../single-sign-on.md
+# first.
+#
+# Beside this file you provide (none of it is in the repository):
+#   certs/dashboard.crt, certs/dashboard.key   the certificate for the host name
+#   secrets/client-secret                      the client secret your provider gave, no line break at the end
+#   secrets/cookie-secret                      32 random bytes: head -c 32 /dev/urandom > secrets/cookie-secret
+# The image runs as uid 65532: make the four files readable by it.
+name: croom-dashboard-sso
+
+services:
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    restart: unless-stopped
+    command:
+      - --config=/etc/oauth2-proxy.cfg
+    ports:
+      - "443:443"
+    volumes:
+      - ./oauth2-proxy.cfg:/etc/oauth2-proxy.cfg:ro
+      - ./certs:/certs:ro
+      - ./secrets:/secrets:ro
+    networks:
+      - dashboard
+
+# The network Docker Compose made for the dashboard (deploy/dashboard): on it
+# the backend is "dashboard", port 3001.
+networks:
+  dashboard:
+    name: croom-dashboard_default
+    external: true

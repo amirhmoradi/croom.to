@@ -1,0 +1,50 @@
+# Single sign-on in front of the Croom dashboard: Traefik terminates TLS and
+# asks Authelia before it lets a browser through (forward auth). The rooms' two
+# requests go straight to the dashboard. Read ../../single-sign-on.md first.
+#
+# Beside this file you provide (none of it is in the repository):
+#   certs/dashboard.crt, certs/dashboard.key   the certificate for both host names
+#   secrets/session-secret, secrets/storage-encryption-key,
+#   secrets/reset-password-jwt-secret          each: openssl rand -hex 32
+#   data/users.yml                             Authelia's users (or use LDAP)
+name: croom-dashboard-sso
+
+services:
+  traefik:
+    image: traefik:v3.8.0
+    restart: unless-stopped
+    command:
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --entryPoints.web.address=:80
+      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      - --entryPoints.web.http.redirections.entryPoint.scheme=https
+      - --entryPoints.websecure.address=:443
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik-dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - ./certs:/certs:ro
+    networks:
+      - dashboard
+
+  authelia:
+    image: authelia/authelia:4.39.28
+    restart: unless-stopped
+    environment:
+      AUTHELIA_SESSION_SECRET_FILE: /secrets/session-secret
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /secrets/storage-encryption-key
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /secrets/reset-password-jwt-secret
+    volumes:
+      - ./authelia-configuration.yml:/config/configuration.yml:ro
+      - ./secrets:/secrets:ro
+      - ./data:/data
+    networks:
+      - dashboard
+
+# The network Docker Compose made for the dashboard (deploy/dashboard): on it
+# the backend is "dashboard", port 3001.
+networks:
+  dashboard:
+    name: croom-dashboard_default
+    external: true
