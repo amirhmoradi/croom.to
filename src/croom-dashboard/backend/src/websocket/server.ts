@@ -9,10 +9,15 @@
  * keeps (services/deviceCredentials.ts). Anything else sent first closes the
  * connection too.
  *
- * From then on the connection is that device. Heartbeats, status, metrics
- * and meeting events are written for the connection's device and for no
- * other: a `deviceId` inside a message is never read, so a room cannot write
- * as another room, whatever it sends.
+ * From then on the connection is that device. Heartbeats, status, metrics,
+ * meeting events and the room's list of its own devices are written for the
+ * connection's device and for no other: a `deviceId` inside a message is
+ * never read, so a room cannot write as another room, whatever it sends.
+ *
+ * `auth_success` names in `accepts` the messages this dashboard takes beyond
+ * the first protocol's (ACCEPTS). A room sends one of those only to a
+ * dashboard that has named it, so a newer room says nothing an older
+ * dashboard does not know.
  *
  * The dashboard sends `command` with a `requestId`; the room answers
  * `command_result` with the same id, and `command()` resolves with that
@@ -26,6 +31,7 @@ import { Server as HttpServer } from 'http';
 import WebSocket, { WebSocketServer as WSServer } from 'ws';
 import { Device, Metrics } from '../models';
 import { verifySecret } from '../services/deviceCredentials';
+import { parseRoomDevices } from '../services/roomDevices';
 import { logger, oneLine } from '../services/logger';
 
 /** How long a new connection has to authenticate. */
@@ -38,6 +44,14 @@ const HEARTBEAT_CHECK_MS = 30_000;
 /** No message of the protocol comes near this; a larger one closes the connection. */
 export const MAX_MESSAGE_BYTES = 64 * 1024;
 export const MAX_PENDING_COMMANDS = 100;
+/** The messages a room may send that the first protocol did not have: named in `auth_success`, so a room knows to send them. */
+export const ACCEPTS = ['room_devices'] as const;
+/**
+ * A room's list of its devices is taken this often at most from one connection. A room sends it when it changes, and
+ * looks for changes every 15 seconds: a list that comes sooner than this after the last is not kept.
+ */
+export const ROOM_DEVICES_MIN_INTERVAL_MS = 5_000;
+export const ROOM_DEVICES_TOO_OFTEN = `room_devices is taken once in ${ROOM_DEVICES_MIN_INTERVAL_MS / 1000} seconds: this one was not kept`;
 /** WebSocket close code 1008, "policy violation": what every refusal closes with. */
 export const POLICY_VIOLATION = 1008;
 
@@ -64,6 +78,8 @@ interface DeviceConnection {
   ws: WebSocket;
   deviceId: string;
   lastHeartbeat: number;
+  /** When this connection's last list of the room's devices was kept. */
+  roomDevicesAt?: number;
 }
 
 /** What a room answered to a command. */
@@ -286,7 +302,7 @@ export class WebSocketServer implements DeviceGateway {
 
     logger.info(`Device ${device.id} authenticated`);
 
-    this.send(ws, 'auth_success', { deviceId: device.id, config: device.config });
+    this.send(ws, 'auth_success', { deviceId: device.id, config: device.config, accepts: ACCEPTS });
     return connection;
   }
 
@@ -316,6 +332,10 @@ export class WebSocketServer implements DeviceGateway {
 
       case 'command_result':
         this.handleCommandResult(connection, payload);
+        break;
+
+      case 'room_devices':
+        await this.handleRoomDevices(connection, payload);
         break;
 
       default:
@@ -364,6 +384,24 @@ export class WebSocketServer implements DeviceGateway {
     });
 
     logger.info(`Device ${deviceId}: Meeting ${event} (${oneLine(platform)})`);
+  }
+
+  /**
+   * The room's own devices (its table screens and door signs) as it knows them now: the list replaces the one the
+   * dashboard had for this room, whole. A list that is not one (services/roomDevices.ts) leaves the old one as it was.
+   */
+  private async handleRoomDevices(connection: DeviceConnection, payload: Record<string, unknown>): Promise<void> {
+    const now = Date.now();
+    if (connection.roomDevicesAt !== undefined && now - connection.roomDevicesAt < ROOM_DEVICES_MIN_INTERVAL_MS) {
+      logger.warn(`Device ${connection.deviceId} sent room_devices again within ${ROOM_DEVICES_MIN_INTERVAL_MS / 1000} seconds: not kept`);
+      this.send(connection.ws, 'error', { message: ROOM_DEVICES_TOO_OFTEN });
+      return;
+    }
+    const roomDevices = parseRoomDevices(payload, new Date(now));
+    if (!roomDevices) throw new InvalidMessage();
+    connection.roomDevicesAt = now;
+    await Device.update({ roomDevices, lastSeen: new Date(now) }, { where: { id: connection.deviceId } });
+    logger.debug(`Device ${connection.deviceId} reported ${roomDevices.devices.length} devices of its own`);
   }
 
   /** A room's answer to a command: it counts only from the connection the command went out on. */

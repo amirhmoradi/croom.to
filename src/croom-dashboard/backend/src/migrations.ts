@@ -1,5 +1,6 @@
 /**
- * Database upgrades (spec 2026-11-29 dashboard device authentication, section 6).
+ * Database upgrades (spec 2026-11-29 dashboard device authentication, section 6;
+ * spec 2026-11-29 room devices on the dashboard, section 5).
  *
  * The models create the tables a fresh database lacks; they never change a
  * table that exists. A change to an existing table is a step here. Each step
@@ -88,7 +89,25 @@ const deviceKeys: Migration = {
   },
 };
 
-export const MIGRATIONS: Migration[] = [deviceKeys];
+/**
+ * Each room's own devices (spec 2026-11-29 room devices on the dashboard).
+ *
+ * `devices."roomDevices"` holds the list of table screens and door signs a
+ * room last reported, as JSON, replaced whole by each report. It is null for a
+ * room that has never reported one, which is every room of an older database:
+ * the column is added empty, and no row is touched.
+ */
+const roomDevices: Migration = {
+  id: '002-room-devices',
+  what: "each room's own devices, as the room reports them",
+  async up(db) {
+    if (!(await hasTable(db, 'devices')) || (await hasColumn(db, 'devices', 'roomDevices'))) return false;
+    await db.query('ALTER TABLE devices ADD COLUMN "roomDevices" JSONB');
+    return true;
+  },
+};
+
+export const MIGRATIONS: Migration[] = [deviceKeys, roomDevices];
 
 type Log = { info(message: string): unknown };
 

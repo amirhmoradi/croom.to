@@ -21,6 +21,7 @@ export interface Row {
   enrollmentTokenHash: string | null;
   enrollmentExpiresAt: Date | null;
   deviceKeyHash: string | null;
+  roomDevices: any;
   createdAt: Date;
   updatedAt: Date;
   update(values: Partial<Row>): Promise<Row>;
@@ -54,6 +55,7 @@ export function fakeDevices(): FakeDevices {
       enrollmentTokenHash: null,
       enrollmentExpiresAt: null,
       deviceKeyHash: null,
+      roomDevices: null,
       createdAt: new Date(),
       updatedAt: new Date(),
       ...values,
