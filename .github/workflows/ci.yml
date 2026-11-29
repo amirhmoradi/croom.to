@@ -250,6 +250,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/pc-report"
           docker run --rm \
+            -e UBUNTU_MIRROR=http://azure.archive.ubuntu.com/ubuntu \
             -v "$PWD":/src:ro -v "$RUNNER_TEMP/pc-report":/report \
             "$IMAGE" bash /src/.github/scripts/pc_install_check.sh "$MODE" /report
 
