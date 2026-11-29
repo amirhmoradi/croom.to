@@ -1016,7 +1016,7 @@ Every POST must be `Content-Type: application/json` (else 415), except key uploa
 ### Repo material not to follow for the TV Pi
 
 - **scripts/ and services/** (`startup.sh`, `tv-on.sh`, `tv-standby.sh`, `tv-lifecycle.service`, `firstboot.service`…): from the earlier "minimeet" setup; not installed.
-- **Packaging:** `packaging/debian` is unused.
+- **The package:** `packaging/` builds the installer as a Debian package, with the command `croom-setup`. It is checked in containers and has not been installed on a Raspberry Pi yet: install the TV Pi with the script, as this manual does.
 - **Unused code:** `croom.ai`, `croom.display` controls, `meeting/controls.py`, `quality.py`, the Teams and Webex providers, `croom-ui`.
 - **Older text:** the setup guide's Brio and Jabra example; `--check-tv` help saying "LG".
 

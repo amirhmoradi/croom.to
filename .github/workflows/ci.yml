@@ -76,13 +76,19 @@ jobs:
 
       - name: Shell scripts parse
         run: |
-          for script in installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh; do
+          for script in installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh \
+              packaging/build-deb.sh packaging/debian/croom-setup packaging/debian/postinst packaging/debian/postrm; do
             bash -n "$script"
           done
 
       # Errors only: the installers run as root on someone's room device.
       - name: Shellcheck (installers)
         run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh
+
+      # The package's scripts are held to more: one of them deletes folders
+      # as root when the package is removed.
+      - name: Shellcheck (the package's scripts, warnings too)
+        run: shellcheck --severity=warning packaging/build-deb.sh packaging/debian/croom-setup packaging/debian/postinst packaging/debian/postrm
 
   room:
     name: Room software (${{ matrix.shard.name }})

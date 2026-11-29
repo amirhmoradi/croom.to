@@ -1415,7 +1415,8 @@ run_installer() {
                 if [[ "$FROM_PIPE" == "yes" ]]; then
                     echo "Usage: curl -fsSL <this script's address> | sudo bash -s -- [options]"
                 else
-                    echo "Usage: $0 [options]"
+                    # Run from the croom package, it is croom-setup that was typed (packaging/debian/croom-setup)
+                    echo "Usage: ${CROOM_SETUP_COMMAND:-$0} [options]"
                 fi
                 echo ""
                 echo "With no options, on a machine that has no room config yet, this sets up a single room that needs no file edited:"

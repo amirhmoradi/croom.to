@@ -1,0 +1,156 @@
+#!/bin/bash
+#
+# The croom package, removed or purged (docs/superpowers/specs/2026-11-29-system-package-design.md, section 5).
+#
+#   remove   the room stops being a room: its services are stopped, disabled and deleted, and the room's software goes
+#            (/opt/croom: the releases, the meeting browser). Its settings, keys, Google sign-in and log are kept, so that
+#            installing the package and running croom-setup again brings the same room back.
+#   purge    what remove kept goes too (/etc/croom, /var/lib/croom, /var/lib/croom-admin, /var/log/croom), with the small
+#            system files the installer wrote for the room.
+#   upgrade  nothing: a newer package replaces the installer, and the room's software is the room's own to update.
+#
+# What the installer changed about the machine itself is left as it is, on purpose: the keyboard layout, the TV's mode
+# (kanshi), the user's groups, the packages it installed and, on a PC, the desktop. Undoing those could take from the machine
+# something its owner uses.
+#
+# The paths below are fixed here and never read from the environment: this runs as root and deletes folders. The tests source
+# this file and name their own folders afterwards.
+
+set -u
+
+INSTALL_DIR=/opt/croom
+CONFIG_DIR=/etc/croom
+DATA_DIR=/var/lib/croom
+ADMIN_DIR=/var/lib/croom-admin
+LOG_DIR=/var/log/croom
+SYSTEMD_DIR=/etc/systemd/system
+SYSTEMD_RUN_DIR=/run/systemd/system
+SUDOERS_FILE=/etc/sudoers.d/croom
+APPARMOR_FILE=/etc/apparmor.d/croom-chromium
+UDEV_RULE=/etc/udev/rules.d/99-croom-uinput.rules
+MODULES_FILE=/etc/modules-load.d/croom-uinput.conf
+JOURNAL_FILE=/etc/systemd/journald.conf.d/90-croom.conf
+AUTOLOGIN_FILE=/etc/lightdm/lightdm.conf.d/50-croom.conf
+# The units the installer writes (croom-ui.service on a Raspberry Pi only). The room software first: the helper would
+# start it again
+UNITS="croom.service croom-ui.service croom-admin.service"
+
+say() { echo "croom: $1"; }
+
+# The account the room runs as: the one croom.service names, or the owner of the room's config (a room installed with
+# --no-service has no unit). Nothing when neither says, or when the account is gone.
+room_user() {
+    local user=""
+    if [[ -f "$SYSTEMD_DIR/croom.service" ]]; then
+        user=$(sed -n 's/^User=//p' "$SYSTEMD_DIR/croom.service" | head -n 1)
+    fi
+    if [[ -z "$user" && -f "$CONFIG_DIR/config.yaml" ]]; then
+        user=$(stat -c %U "$CONFIG_DIR/config.yaml" 2>/dev/null || true)
+    fi
+    if [[ -n "$user" && "$user" != "root" && "$user" != "UNKNOWN" ]] && home_of "$user" >/dev/null; then
+        echo "$user"
+    fi
+}
+
+# An account's home folder; fails for an account that does not exist
+home_of() {
+    local home
+    home=$(getent passwd "$1" | cut -d: -f6)
+    [[ -n "$home" && -d "$home" ]] && echo "$home"
+}
+
+# A folder is deleted only when it is the one it is said to be: an absolute path, at least two folders deep, that ends in the
+# name expected. Anything else (an empty name, /, /croom) is left alone. A file system mounted inside it is not crossed.
+remove_tree() {
+    local path="$1" name="$2"
+    [[ "$path" =~ ^/[^/]+/(.*/)?$name$ ]] || return 0
+    [[ -e "$path" || -L "$path" ]] || return 0
+    rm -rf --one-file-system -- "$path"
+}
+
+# The room's services: stopped and disabled where systemd runs this machine, then their unit files deleted
+remove_services() {
+    local unit found=""
+    for unit in $UNITS; do
+        [[ -e "$SYSTEMD_DIR/$unit" ]] || continue
+        found=yes
+        if [[ -d "$SYSTEMD_RUN_DIR" ]] && command -v systemctl >/dev/null 2>&1; then
+            systemctl disable --now "$unit" >/dev/null 2>&1 || true
+        fi
+        rm -f -- "$SYSTEMD_DIR/$unit" "$SYSTEMD_DIR"/*.wants/"$unit"
+    done
+    if [[ -n "$found" && -d "$SYSTEMD_RUN_DIR" ]] && command -v systemctl >/dev/null 2>&1; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+}
+
+# What the installer left in the room user's own folders that would now point at nothing: the Start Croom icon, and the
+# line of labwc's autostart that parks the TV's pointer with the room's Python. The rest of the autostart is kept.
+remove_from_home() {
+    local user="$1" home autostart line tmp
+    home=$(home_of "$user") || return 0
+    rm -f -- "$home/Desktop/croom.desktop"
+    autostart="$home/.config/labwc/autostart"
+    line="$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &"
+    if [[ -f "$autostart" ]] && grep -qxF "$line" "$autostart"; then
+        tmp=$(mktemp "$autostart.XXXXXX") || return 0
+        grep -vxF "$line" "$autostart" > "$tmp" || true
+        chown --reference="$autostart" "$tmp" 2>/dev/null || true
+        chmod --reference="$autostart" "$tmp" 2>/dev/null || true
+        mv -f "$tmp" "$autostart"
+    fi
+}
+
+remove_room() {
+    local user
+    user=$(room_user)
+    remove_services
+    rm -f -- "$SUDOERS_FILE"
+    if [[ -n "$user" ]]; then
+        remove_from_home "$user"
+    fi
+    if [[ -f "$APPARMOR_FILE" ]]; then
+        if command -v apparmor_parser >/dev/null 2>&1; then
+            apparmor_parser -R "$APPARMOR_FILE" >/dev/null 2>&1 || true
+        fi
+        rm -f -- "$APPARMOR_FILE"
+    fi
+    if [[ -e "$INSTALL_DIR" ]]; then
+        remove_tree "$INSTALL_DIR" croom
+        say "the room's services and software were removed ($INSTALL_DIR)."
+    fi
+    if [[ -e "$CONFIG_DIR" || -e "$DATA_DIR" ]]; then
+        say "the room's settings, keys and Google sign-in were kept ($CONFIG_DIR, $DATA_DIR): sudo apt purge croom removes them too."
+    fi
+}
+
+purge_room() {
+    local path found=""
+    for path in "$CONFIG_DIR" "$DATA_DIR" "$ADMIN_DIR" "$LOG_DIR"; do
+        [[ -e "$path" ]] && found=yes
+    done
+    remove_tree "$CONFIG_DIR" croom
+    remove_tree "$DATA_DIR" croom
+    remove_tree "$ADMIN_DIR" croom-admin
+    remove_tree "$LOG_DIR" croom
+    rm -f -- "$UDEV_RULE" "$MODULES_FILE" "$JOURNAL_FILE" "$AUTOLOGIN_FILE"
+    if [[ -n "$found" ]]; then
+        say "the room's settings, keys, Google sign-in and log were removed."
+        say "left as they are: the keyboard layout, the TV's mode (kanshi), the user's groups and the packages the installer added."
+    fi
+}
+
+# dpkg's word for what is happening: only remove and purge do anything. An upgrade, a failed one, an install that was
+# abandoned: the room is left exactly as it is.
+main() {
+    case "${1:-}" in
+        remove) remove_room ;;
+        purge) purge_room ;;
+    esac
+}
+
+# Run when dpkg executes it; not when sourced by the tests
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+    exit 0
+fi
