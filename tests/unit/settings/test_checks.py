@@ -2,11 +2,13 @@
 --check-…` command prints, with the fakes each command's own tests use; one at a time per check ("Already running"), a minute at most."""
 
 import asyncio
+import time
 from types import SimpleNamespace
 
 import pytest
 
 from croom.core.config import Config
+from croom.dashboard.client import ENROLLED_BEFORE_KEYS, KEY_REFUSED, TOKEN_REFUSED
 from croom.meeting.service import MeetingService
 from croom.settings.checks import ALREADY_RUNNING, CHECK_TIMEOUT_S, NAMES, CheckBusy, Checks
 from croom.settings.schema import SettingError
@@ -21,7 +23,7 @@ from tests.unit.tv.helpers import service_for, silent_tv, until
 
 
 def test_the_checks_and_their_minute():
-    assert NAMES == ("calendar", "tv", "laptop", "google", "zoom") and CHECK_TIMEOUT_S == 60.0
+    assert NAMES == ("calendar", "tv", "laptop", "google", "zoom", "dashboard") and CHECK_TIMEOUT_S == 60.0
 
 
 # --- each check, as its command says it
@@ -190,6 +192,51 @@ async def test_a_config_file_that_cannot_be_read_or_a_check_that_breaks_is_said(
     checks = Checks(lambda: Config())
     checks._runs["tv"] = broken
     assert await checks.run("tv") == {"ok": False, "text": "The check stopped: RuntimeError: no"}
+
+
+# --- the dashboard: where the running client stands, in its own words
+
+
+class Dashboard:
+    """The dashboard client as the check asks it."""
+
+    def __init__(self, **status):
+        self._status = {"url": "http://10.0.0.50:3001", "state": "disconnected", "connected": False, "connected_since": None,
+                        "device_id": None, "enrolled": False, "problem": None, **status}
+
+    def status(self):
+        return dict(self._status)
+
+
+async def test_the_dashboard_check_says_connected_and_as_which_device():
+    since = time.mktime((2026, 11, 29, 9, 5, 0, 0, 0, -1))
+    dashboard = Dashboard(state="connected", connected=True, connected_since=since, device_id="6d0e3a52-9c1f", enrolled=True)
+    answer = await Checks(lambda: Config(), dashboard=dashboard).run("dashboard")
+    assert answer == {"ok": True, "text": "Dashboard: http://10.0.0.50:3001\n"
+                                          "Connected since 09:05, as device 6d0e3a52-9c1f, with this room's own key."}
+
+
+async def test_the_dashboard_check_shows_a_refusal_as_the_client_says_it():
+    for words in (ENROLLED_BEFORE_KEYS, TOKEN_REFUSED, KEY_REFUSED.format(words="This dashboard gives each room its own key.")):
+        answer = await Checks(lambda: Config(), dashboard=Dashboard(problem=words, state="reconnecting")).run("dashboard")
+        assert answer == {"ok": False, "text": f"Dashboard: http://10.0.0.50:3001\n{words}"}
+        assert "create a new token for this room on the dashboard's Provisioning page" in answer["text"]
+
+
+async def test_the_dashboard_check_tells_out_of_reach_from_not_enrolled_and_off():
+    out_of_reach = await Checks(lambda: Config(), dashboard=Dashboard(enrolled=True, device_id="d1", state="reconnecting")).run("dashboard")
+    assert out_of_reach["ok"] is False and "Not connected now (reconnecting)" in out_of_reach["text"]
+    assert "The room keeps trying, with the key it has." in out_of_reach["text"]
+    enrolling = await Checks(lambda: Config(), dashboard=Dashboard(state="reconnecting")).run("dashboard")
+    assert enrolling["ok"] is False and enrolling["text"].endswith("the room is sending its enrollment token, and keeps trying.")
+
+    config = Config()
+    config.dashboard.url = ""
+    off = await Checks(lambda: config).run("dashboard")
+    assert off == {"ok": False, "text": "The dashboard is off, or has no address (the AI & dashboard page): this room reports to none."}
+    config.dashboard.enabled, config.dashboard.url = True, "http://10.0.0.50:3001"
+    waiting = await Checks(lambda: config).run("dashboard")
+    assert waiting["ok"] is False and waiting["text"].startswith("The dashboard is on in the settings, but the room software has not started it")
 
 
 async def test_a_check_there_is_none_of(tmp_path):

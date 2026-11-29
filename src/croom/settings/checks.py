@@ -15,15 +15,19 @@ What each one looks at:
 - **laptop**: the running Laptop service's switch, looked at and never pressed (`LaptopService.check`); none when Laptop mode is off.
 - **google**: whether the room's Google profile holds a Google session (`MeetingService.sign_in_state`): the cookie store is read, no
   browser is opened.
+- **dashboard**: where the running dashboard client stands (`DashboardClient.status`): connected and as which device, or why not, in
+  the client's own words, which end with what to do (a room enrolled before device keys is told to enrol again). It opens no
+  connection of its own, and the room's device key is never part of what it says.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
-calendar and Zoom checks ask Google and Zoom over the network.)
+calendar and Zoom checks ask Google and Zoom over the network; the dashboard check reads what the client already knows.)
 """
 
 import asyncio
 import io
 import logging
+import time
 from typing import Any, Awaitable, Callable, Dict, Optional, Set, TextIO
 
 from croom.core.config import Config
@@ -34,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 CHECK_TIMEOUT_S = 60.0
 ALREADY_RUNNING = "Already running"
-NAMES = ("calendar", "tv", "laptop", "google", "zoom")
+NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard")
 
 
 class CheckBusy(Exception):
@@ -42,20 +46,22 @@ class CheckBusy(Exception):
 
 
 class Checks:
-    """The checks of one room. `load_config` gives the room's settings as the file has them now (ConfigEditor.config); `tv`, `laptop` and
-    `meeting` are the agent's running services (None where the room has none). `calendar_provider`, `zoom_api`, `tv_service_factory` and
+    """The checks of one room. `load_config` gives the room's settings as the file has them now (ConfigEditor.config); `tv`, `laptop`,
+    `meeting` and `dashboard` are the agent's running services (None where the room has none). `calendar_provider`, `zoom_api`, `tv_service_factory` and
     `discover` are what the checks reach Google, Zoom and the TV with (the real ones unless a test stands in for them)."""
 
     def __init__(self, load_config: Callable[[], Config], tv=None, laptop=None, meeting=None, calendar_provider=None, zoom_api=None,
-                 tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S):
+                 tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None):
         self._load_config = load_config
         self._tv, self._laptop, self._meeting = tv, laptop, meeting
+        self._dashboard = dashboard
         self._calendar_provider, self._zoom_api = calendar_provider, zoom_api
         self._tv_service_factory, self._discover = tv_service_factory, discover
         self._timeout = timeout
         self._running: Set[str] = set()
         self._runs: Dict[str, Callable[[TextIO], Awaitable[int]]] = {
             "calendar": self._calendar, "tv": self._tv_check, "laptop": self._laptop_check, "google": self._google, "zoom": self._zoom,
+            "dashboard": self._dashboard_check,
         }
 
     def running(self, name: str) -> bool:
@@ -136,6 +142,33 @@ class Checks:
             print("Google Meet is not one of the room's platforms (the Meetings page), so the room joins no Google Meet as this "
                   "account.", file=out)
         return 0
+
+
+    async def _dashboard_check(self, out: TextIO) -> int:
+        if self._dashboard is None:
+            config = self._load_config().dashboard
+            if config.enabled and config.url:
+                print("The dashboard is on in the settings, but the room software has not started it yet: restart the room software "
+                      "(Restart now, on the AI & dashboard page).", file=out)
+            else:
+                print("The dashboard is off, or has no address (the AI & dashboard page): this room reports to none.", file=out)
+            return 1
+        status = self._dashboard.status()
+        print(f"Dashboard: {status['url']}", file=out)
+        if status["connected"]:
+            since = status.get("connected_since")
+            when = f" since {time.strftime('%H:%M', time.localtime(since))}" if since else ""
+            print(f"Connected{when}, as device {status['device_id']}, with this room's own key.", file=out)
+            return 0
+        if status["problem"]:
+            print(status["problem"], file=out)
+            return 1
+        if status["enrolled"]:
+            print(f"Not connected now ({status['state']}): the dashboard does not answer at that address, or the network is down. "
+                  "The room keeps trying, with the key it has.", file=out)
+        else:
+            print(f"Not enrolled yet ({status['state']}): the room is sending its enrollment token, and keeps trying.", file=out)
+        return 1
 
 
 def _platforms(meeting: Any) -> Optional[list]:
