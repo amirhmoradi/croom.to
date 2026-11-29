@@ -205,7 +205,7 @@ check_pc_packages() {
     log "Checking that this system's packages can be installed..."
     if ! output=$(apt-get update 2>&1); then
         echo "$output" | tail -n 5
-        error "apt-get update failed: this PC cannot reach its package sources. Nothing was changed."
+        error "apt-get update failed (its last lines are above): this PC cannot read its package sources now. Nothing was changed."
     fi
     if ! output=$(apt-get install --simulate --no-install-recommends "${PC_PACKAGES[@]}" 2>&1); then
         echo "$output" | tail -n 8

@@ -69,7 +69,7 @@ def test_a_pc_is_checked_then_given_the_desktop_chromium_the_kiosk_and_the_agent
     pc = KioskPc(tmp_path)
     result = pc.run()
     assert result.returncode == 0, result.stdout + result.stderr
-    packages = "lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland libgl1-mesa-dri chromium fonts-liberation curl git python3 ca-certificates"
+    packages = "lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland libgl1-mesa-dri chromium chromium-sandbox fonts-liberation curl git python3 ca-certificates"
     assert pc.asked() == ["apt-get update", f"apt-get install --simulate --no-install-recommends {packages}",
                           f"apt-get install -y -qq --no-install-recommends {packages}",
                           "systemctl set-default graphical.target", "systemctl daemon-reload",
@@ -85,7 +85,7 @@ def test_a_pc_is_checked_then_given_the_desktop_chromium_the_kiosk_and_the_agent
 
 
 def test_an_update_of_the_table_screen_asks_nothing_of_apt_once_the_packages_are_there(tmp_path):
-    everything = ("lightdm", "lightdm-gtk-greeter", "xserver-xorg", "labwc", "xwayland", "libgl1-mesa-dri", "chromium", "fonts-liberation",
+    everything = ("lightdm", "lightdm-gtk-greeter", "xserver-xorg", "labwc", "xwayland", "libgl1-mesa-dri", "chromium", "chromium-sandbox", "fonts-liberation",
                   "curl", "git", "python3", "ca-certificates")
     pc = KioskPc(tmp_path, installed=everything)
     result = pc.run(KIOSK_FROM_AGENT="1")                      # as the agent runs it from a new release
@@ -98,8 +98,8 @@ def test_only_the_missing_packages_are_asked_for(tmp_path):
     pc = KioskPc(tmp_path, installed=("lightdm", "lightdm-gtk-greeter", "xserver-xorg", "labwc", "xwayland", "libgl1-mesa-dri", "curl",
                                       "git", "python3", "ca-certificates"))
     assert pc.run().returncode == 0
-    assert pc.asked()[1:3] == ["apt-get install --simulate --no-install-recommends chromium fonts-liberation",
-                               "apt-get install -y -qq --no-install-recommends chromium fonts-liberation"]
+    assert pc.asked()[1:3] == ["apt-get install --simulate --no-install-recommends chromium chromium-sandbox fonts-liberation",
+                               "apt-get install -y -qq --no-install-recommends chromium chromium-sandbox fonts-liberation"]
 
 
 @pytest.mark.parametrize("os_release, name", [
@@ -155,3 +155,14 @@ def test_an_arm_board_that_is_not_a_pi_goes_the_pis_way_as_before(tmp_path):
 def test_help_says_what_a_pc_must_run():
     out = subprocess.run(["bash", str(SCRIPT), "--help"], capture_output=True, text=True).stdout
     assert "A PC (x86-64, Debian 13 installed without a desktop)" in out
+
+
+def test_a_user_who_never_signed_in_to_a_desktop_gets_a_config_folder_of_their_own(tmp_path):
+    """A PC installed without a desktop: the user has no ~/.config. Made by root on the way to labwc's autostart it would be root's, and
+    Chromium, which keeps its profile under it, would not start (the container check found exactly that). It is made the user's first."""
+    body = SCRIPT.read_text().split("write_autostart() {", 1)[1].split("\n}\n", 1)[0]
+    assert 'if [[ ! -d "$home/.config" ]]; then' in body
+    assert body.index('chown "$KIOSK_USER:" "$home/.config"') < body.index('mkdir -p "$(dirname "$autostart")"')
+    pc = KioskPc(tmp_path)
+    assert pc.run("write_autostart").returncode == 0
+    assert (pc.home / ".config" / "labwc" / "autostart").is_file()
