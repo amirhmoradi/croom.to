@@ -1,11 +1,13 @@
 """
 Against a running dashboard stack (CROOM_DASHBOARD_URL plus the admin's email
 and password in CROOM_DASHBOARD_EMAIL / CROOM_DASHBOARD_PASSWORD): the web app
-loads from the backend, the admin signs in, a token enrolls a device, and the
-register route is closed. Skipped unless the variables are set.
+loads from the backend, the admin signs in, a token enrolls a device once and
+hands it its key, and the register route is closed. Skipped unless the
+variables are set.
 """
 
 import os
+import re
 import uuid
 
 import pytest
@@ -48,3 +50,11 @@ def test_a_token_enrolls_a_device():
     assert enrolled.status_code == 200, enrolled.text
     assert enrolled.json()["deviceId"] == created.json()["deviceId"]
     assert enrolled.json()["websocketUrl"].endswith("/ws")
+    # The room gets its own key, once (64 hex digits), and the token is used up
+    device_key = enrolled.json()["deviceKey"]
+    assert re.fullmatch(r"[0-9a-f]{64}", device_key) and device_key != enrollment_token
+    again = requests.post(f"{URL}/api/provisioning/enroll", json={"token": enrollment_token}, timeout=5)
+    assert again.status_code == 401 and "deviceKey" not in again.text
+    # Nothing the dashboard shows of the device gives the key or its hash
+    shown = requests.get(f"{URL}/api/devices/{created.json()['deviceId']}", headers={"Authorization": f"Bearer {token}"}, timeout=5)
+    assert shown.status_code == 200 and device_key not in shown.text and "KeyHash" not in shown.text
