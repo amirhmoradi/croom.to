@@ -1,5 +1,7 @@
 # Croom
 
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [Nederlands](README.nl.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [Bahasa Indonesia](README.id.md)
+
 **Open-source conference rooms on a Raspberry Pi.** A Pi behind the TV joins Zoom and Google Meet calls, a touch screen on the table runs the meeting, a small screen by the door shows whether the room is free, and one dashboard watches every room. It runs on your network, on hardware you own.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
@@ -20,6 +22,10 @@
 A meeting room needs one thing: someone walks in, presses a button, and the call is on the TV. The systems that do this cost thousands per room, plus a licence every month, and tie the room to one meeting platform.
 
 Croom does the same job with a Raspberry Pi and the meeting platforms' own web clients. There is no account to create with us, no cloud service between the room and its meetings, and nothing to pay for the software. Everything the room does is in this repository, to read and to change.
+
+- **What it saves.** A licensed room is its hardware, then a fee for every room, every year. A Croom room is its hardware, once. [What a meeting room costs](https://croom.to/en/cost) has the list prices, their sources and a calculator.
+- **What stays yours.** No licence to renew, no vendor cloud, no account: nobody outside can switch a room off. The call itself still runs on Zoom or Google Meet. [What stays in your hands, and what does not](https://croom.to/en/sovereignty).
+- **How it compares.** [Croom beside Zoom Rooms, Google Meet hardware, Microsoft Teams Rooms, Cisco and Neat](https://croom.to/en/compare), with sources, and with the cases where the other system is the better choice.
 
 ## What a room is made of
 

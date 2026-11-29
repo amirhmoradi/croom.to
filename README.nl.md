@@ -1,0 +1,56 @@
+# Croom
+
+[English](README.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · **Nederlands** · [日本語](README.ja.md) · [简体中文](README.zh.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [Bahasa Indonesia](README.id.md)
+
+**Opensource-vergaderruimtes op een Raspberry Pi.** Een Pi achter de tv neemt deel aan gesprekken in Zoom en Google Meet, een aanraakscherm op tafel bedient de vergadering, een klein scherm bij de deur laat zien of de ruimte vrij is, en één dashboard houdt alle ruimtes in het oog. Het draait op je netwerk, op hardware die van jou is.
+
+### 👉 De website, in het Nederlands: **[croom.to/nl](https://croom.to/nl)**
+
+| Het tafelscherm | In een vergadering |
+|---|---|
+| ![De pagina van de ruimte op het tafelscherm: de reserveringen van vandaag, Join now en Options](deploy/zoom-marketplace/gallery-2-room-page.png) | ![Het vergaderscherm: dempen, camera, reacties, deelnemers en verlaten](deploy/zoom-marketplace/gallery-3-in-meeting.png) |
+| **De tv tussen vergaderingen** | **Het deurbord** |
+| ![De screensaver van de tv met de naam van de ruimte en de volgende reservering](deploy/zoom-marketplace/gallery-4-tv.png) | ![Het deurbord: de status van de ruimte, de tijd en de reserveringen van vandaag](deploy/zoom-marketplace/gallery-5-door-sign.png) |
+
+## Waarom het bestaat
+
+Een vergaderruimte heeft één ding nodig: iemand loopt binnen, drukt op een knop, en het gesprek staat op de tv. De systemen die dat doen kosten duizenden per ruimte, plus elke maand een licentie, en ze binden de ruimte aan één vergaderplatform.
+
+Croom doet hetzelfde werk met een Raspberry Pi. Je hoeft bij ons geen account aan te maken, er zit geen clouddienst tussen de ruimte en haar vergaderingen, en voor de software betaal je niets. Alles wat de ruimte doet staat in deze repository, om te lezen en aan te passen.
+
+- **Wat het bespaart.** Een ruimte met licentie is haar hardware, en daarna kosten voor elke ruimte, elk jaar. Een Croom-ruimte is haar hardware, één keer. Op [Wat een vergaderruimte kost](https://croom.to/nl/cost) staan de catalogusprijzen, hun bronnen en een rekentool.
+- **Wat van jou blijft.** Geen licentie om te verlengen, geen cloud van een leverancier, geen account: niemand van buitenaf kan een ruimte uitzetten. Het gesprek zelf draait nog steeds op Zoom of Google Meet. [Wat je in eigen hand houdt, en wat niet](https://croom.to/nl/sovereignty).
+- **Hoe het zich verhoudt tot andere systemen.** [Croom naast Zoom Rooms, Google Meet hardware, Microsoft Teams Rooms, Cisco en Neat](https://croom.to/nl/compare), met bronnen, en met de gevallen waarin het andere systeem de betere keuze is.
+
+## Eén ruimte in drie stappen
+
+Je hebt een Raspberry Pi 4 (4 GB) of 5 nodig met Raspberry Pi OS (64-bit, met desktop), een tv op de HDMI-poort, en een USB-camera met een microfoon en een luidspreker.
+
+1. Voer op de computer van de ruimte dit uit:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash
+   sudo reboot
+   ```
+
+2. Na de herstart toont de tv het adres van de pagina van de ruimte, met een QR-code.
+3. Open het op je telefoon en volg **Get started**. Voor het eerste gesprek is een van deze twee nodig: een Google-account voor de ruimte, om deel te nemen aan Google Meet, of de sleutels van een Zoom Meeting SDK-app, om deel te nemen aan Zoom.
+
+De [handleidingen](https://croom.to/nl/guides) lopen elke stap door: de agenda, Zoom, Google Meet, het deurbord, de tv en het dashboard.
+
+## Eerlijk is eerlijk
+
+- Croom is jong. Het meeste is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi, in de fork waar het uit voortkomt. Dit project heeft het zelf nog niet op echte hardware geverifieerd.
+- Het neemt deel aan Zoom en Google Meet. Het neemt niet deel aan Microsoft Teams of Webex: voor die gesprekken leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel.
+- De pagina's van de ruimte staan open op je netwerk, over gewoon HTTP en zonder aanmelden. Alleen Settings zit achter een pincode. Zet ruimtes op een netwerk dat je vertrouwt.
+- De eigen schermen van de ruimte (het tafelscherm, het deurbord, de tv) zijn in het Engels.
+
+## Documentatie
+
+Deze pagina is een korte versie. De volledige documentatie is in het Engels: de [README](README.md), de [snelle start](docs/quick-start.md) en de [referentie](docs/reference.md).
+
+Een fout gevonden in deze vertaling? [Open een issue](https://github.com/amirhmoradi/croom.to/issues/new/choose).
+
+## Licentie
+
+Croom is uitgebracht onder de [Apache License 2.0](LICENSE). De code van de website, in `site/`, valt onder de AGPL-3.0, omdat ze is gebouwd op die van [Cachety](https://github.com/cachety/cachety).
