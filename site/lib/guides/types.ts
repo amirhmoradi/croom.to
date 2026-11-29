@@ -15,7 +15,13 @@ export type GuideBlock =
   | { type: "h2"; text: string } | { type: "p"; text: string }
   | { type: "steps"; items: string[] } | { type: "list"; items: string[] }
   | { type: "tip"; text: string } | { type: "warning"; text: string }
-  | { type: "code"; text: string };            // NEW: a command block, shown in monospace, left-to-right in every language
+  | { type: "code"; text: string }             // a command block, shown in monospace, left-to-right in every language
+  // A picture in place of words: a real screenshot or a table of marks. It has
+  // no text of its own here: its words are the site's (lib/locales/<lang>/site.ts).
+  | { type: "visual"; name: GuideVisual };
+
+/** The TV of a room's first run, the Get started list on a phone, the table of TV brands. */
+export type GuideVisual = "first-run-tv" | "get-started" | "tv-brands";
 
 export type Guide = {
   slug: string;            // ASCII, lowercase, hyphens; may differ per language

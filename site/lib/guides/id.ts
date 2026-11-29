@@ -13,18 +13,18 @@ export const GUIDES_ID: Guide[] = [
     title: "Cara mengubah Raspberry Pi menjadi sistem ruang rapat",
     metaTitle: "Mengubah Raspberry Pi menjadi sistem ruang rapat",
     description:
-      "Ubah Raspberry Pi di belakang TV menjadi sistem ruang rapat: tulis kartu, jalankan perintah instalasi, coba satu panggilan, tambahkan layar meja dan pintu.",
+      "Ubah Raspberry Pi di belakang TV menjadi sistem ruang rapat: satu perintah instalasi, alamat di TV, panggilan pertama, lalu layar meja dan pintu.",
     intro:
-      "Croom adalah perangkat lunak open source yang mengubah Raspberry Pi di belakang TV ruangan menjadi sistem ruang rapat untuk Zoom dan Google Meet. Panduan ini membawa satu ruangan dari Pi kosong sampai bergabung ke rapat pertamanya. Sediakan waktu sekitar 45 menit, sebagian besar untuk menunggu unduhan.",
+      "Croom mengubah Raspberry Pi di belakang TV ruangan menjadi sistem ruang rapat untuk Zoom dan Google Meet. Awali dengan langkah mulai cepat: satu ruangan, satu perintah. Untuk beberapa ruangan, setiap ruangan mendapat konfigurasi yang disiapkan lebih dulu, dijelaskan lebih jauh di bawah.",
     body: [
       { type: "h2", text: "Yang Anda perlukan" },
       {
         type: "list",
         items: [
-          "Raspberry Pi 4 (4 GB) atau Pi 5, adaptor daya resminya, dan kartu microSD 32 GB.",
+          "Raspberry Pi 4 (4 GB) atau Pi 5, adaptor daya resminya, dan kartu microSD 32 GB. PC bisa menggantikannya, dengan Debian 13 atau Ubuntu 24.04 LTS yang diinstal tanpa desktop: instalasi itu hanya diverifikasi di container, belum pada perangkat keras PC sungguhan.",
           "Kabel HDMI ke TV ruangan, serta kamera USB dan speakerphone. Croom dibangun dengan Logitech MeetUp; kamera USB dan speakerphone apa pun bisa bergabung ke rapat.",
-          "Alamat tetap untuk Pi di router Anda (reservasi DHCP), supaya layar lain selalu bisa menemukannya.",
-          "Dasbor Croom yang sudah berjalan di jaringan kantor: konfigurasi ruangan meminta alamat dasbor dan sebuah token.",
+          "Ponsel atau laptop Anda, di jaringan yang sama dengan komputer ruangan.",
+          "Untuk panggilan pertama, salah satu dari dua hal ini: akun Google untuk ruangan, untuk bergabung ke Google Meet, atau kunci sebuah aplikasi Zoom Meeting SDK, untuk bergabung ke Zoom.",
         ],
       },
       { type: "h2", text: "Tulis Raspberry Pi OS ke kartu" },
@@ -37,10 +37,47 @@ export const GUIDES_ID: Guide[] = [
           "Buka Preferences, lalu Raspberry Pi Configuration, lalu System, dan aktifkan Auto Login, supaya ruangan pulih sendiri setelah listrik padam.",
         ],
       },
-      { type: "h2", text: "Perintah instalasi" },
+      { type: "h2", text: "Mulai cepat: satu ruangan" },
       {
         type: "p",
-        text: "Buka terminal di Pi, atau sambungkan lewat SSH, sebagai pengguna desktop. Ambil perangkat lunaknya dan buat file konfigurasi ruangan:",
+        text: "Buka terminal di komputer ruangan, atau sambungkan lewat SSH, sebagai pengguna yang biasa dipakai di komputer itu. Tidak ada file yang perlu diedit:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Prosesnya memakan waktu beberapa menit: perangkat lunak ruangan dan sebuah browser diunduh. Tanpa nama, ruangan dinamai menurut nama mesinnya. Untuk memberinya nama, ganti bagian akhir baris pertama dengan ini:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Board room\"",
+      },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Setelah restart, TV menampilkan Set up this room dan alamat halaman ruangan dalam huruf besar, dengan alamat yang sama sebagai kode QR di sampingnya.",
+          "Buka alamat itu di ponsel atau laptop Anda, atau arahkan kamera ponsel ke kodenya. Pada ruangan baru, halaman ruangan menampilkan Get started.",
+          "Untuk Google Meet, ketuk Sign in to Google. Pertama kali, Anda memilih PIN 4 sampai 8 digit. Halaman login Google terbuka di TV, ponsel Anda menjadi touchpad untuknya, dan Type on the TV memunculkan keyboard. Login sebagai akun Google ruangan, lalu ketuk Done.",
+          "Untuk Zoom, ketuk Add Zoom keys, lalu Type the keys. Masukkan SDK key dan SDK secret, ketuk Save the keys, lalu Restart now.",
+          "Di bawah Join with a link, tempel tautan atau ketik ID rapat Zoom atau kode Meet, lalu ketuk Join. TV menampilkan rapat, dan ponsel Anda menampilkan kontrolnya.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Setelah panggilan pertama ruangan, TV kembali ke screensaver dan Get started hilang dari halaman ruangan. Kalender, kontrol TV, layar meja, papan pintu, dan dasbor masing-masing bisa ditambahkan nanti: semuanya ada di Options (opsi), lalu Settings (pengaturan).",
+      },
+      {
+        type: "warning",
+        text: "Terus terang, proyek ini belum mencoba langkah mulai cepat ini pada perangkat keras sungguhan. Langkah ini dijalankan di container Debian 13 setiap kali ada perubahan, sampai alamat tampil di TV dan Get started tampil di halaman ruangan.",
+      },
+      { type: "h2", text: "Beberapa ruangan: konfigurasi yang disiapkan" },
+      {
+        type: "p",
+        text: "Untuk banyak ruangan, siapkan dasbor Croom lebih dulu: konfigurasi setiap ruangan meminta alamat dasbor dan sebuah token. Beri setiap Pi alamat tetap di router Anda (reservasi DHCP), supaya layar lain selalu bisa menemukannya. Lalu, di terminal di Pi sebagai pengguna desktop, ambil perangkat lunaknya dan buat file konfigurasi ruangan:",
       },
       {
         type: "code",
@@ -58,19 +95,9 @@ export const GUIDES_ID: Guide[] = [
         type: "p",
         text: "Installer memerlukan 10 sampai 20 menit. Jalankan dengan sudo dari akun pengguna desktop, karena layanan berjalan sebagai pengguna itu. Setelah layanan berjalan, screensaver ruangan memenuhi TV dengan nama ruangan, statusnya, dan jam.",
       },
-      { type: "h2", text: "Bergabung untuk pertama kali" },
-      {
-        type: "steps",
-        items: [
-          "Di laptop atau HP yang berada di jaringan kantor, buka http://croom-room-1.local:8080, atau alamat IP Pi diikuti :8080.",
-          "Ketuk Options (opsi), lalu Settings (pengaturan). Pertama kali, Anda diminta memilih PIN 4 sampai 8 digit. Simpan baik-baik: PIN ini membuka semua pengaturan ruangan.",
-          "Ketik ID rapat Zoom, kode Meet, atau tautan ke dalam kotak, lalu tekan Join.",
-          "TV menampilkan rapat. Tekan Leave, lalu Tap again to leave, dan TV kembali ke screensaver.",
-        ],
-      },
       {
         type: "p",
-        text: "Terus terang, percobaan pertama itu mungkin ditolak. Zoom menolak ruangan sebagai tamu otomatis sampai kredensial Zoom-nya ada di perangkat, dan Google Meet mengharuskan ruangan login satu kali sebagai pengguna Google Workspace miliknya sendiri. Masing-masing punya panduan sendiri, begitu juga Google Calendar.",
+        text: "Lalu buka http://croom-room-1.local:8080, atau alamat IP Pi diikuti :8080, di laptop atau ponsel yang berada di jaringan kantor. Ketuk Options, lalu Settings: pertama kali, Anda diminta memilih PIN 4 sampai 8 digit, yang membuka semua pengaturan ruangan. Terus terang, percobaan bergabung yang pertama mungkin ditolak. Zoom menolak ruangan sebagai tamu otomatis sampai kunci Zoom-nya ada di perangkat, dan Google Meet mengharuskan ruangan login satu kali sebagai pengguna Google Workspace miliknya sendiri. Masing-masing punya panduan sendiri, begitu juga Google Calendar.",
       },
       { type: "h2", text: "Arahkan layar meja dan papan pintu ke perangkat" },
       {
@@ -93,7 +120,7 @@ export const GUIDES_ID: Guide[] = [
     faq: [
       {
         q: "Raspberry Pi dan sistem apa yang diperlukan?",
-        a: "Raspberry Pi 4 dengan 4 GB atau Pi 5, yang menjalankan Raspberry Pi OS 64-bit dengan desktop, Bookworm atau Trixie. Installer juga menerima mesin x86-64 dengan Ubuntu 22.04 atau 24.04.",
+        a: "Raspberry Pi 4 dengan 4 GB atau Pi 5, yang menjalankan Raspberry Pi OS 64-bit dengan desktop, Bookworm atau Trixie. Atau PC (x86-64) dengan Debian 13 atau Ubuntu 24.04 LTS, diinstal tanpa desktop: instalasi itu hanya diverifikasi di container, dan PC tidak punya switch laptop.",
       },
       {
         q: "Apakah ruangan bergabung ke rapat dengan sendirinya?",
@@ -104,7 +131,7 @@ export const GUIDES_ID: Guide[] = [
         a: "Belum. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "connect-meeting-room-google-calendar",
@@ -189,7 +216,7 @@ export const GUIDES_ID: Guide[] = [
     faq: [
       {
         q: "Apakah ini bisa tanpa Google Workspace?",
-        a: "Tidak. Setiap ruangan adalah resource ruangan di konsol Admin Google Workspace, jadi perlu Google Workspace. Kalender Microsoft 365 belum didukung.",
+        a: "Panduan ini memerlukannya: setiap ruangan adalah resource ruangan di konsol Admin Google Workspace. Sebagai gantinya, ruangan bisa membaca kotak surat ruangan Microsoft 365. Ruangan lalu menampilkan pemesanan dan bergabung ke rapatnya, tetapi tidak bisa memesan dari layarnya sendiri, dan jalur itu hanya diuji dengan simulasi. Langkah-langkahnya ada di docs/reference.md dalam repositori.",
       },
       {
         q: "Apa yang bisa dilakukan kunci itu?",
@@ -204,7 +231,7 @@ export const GUIDES_ID: Guide[] = [
         a: "Ruangan tidak ditambahkan ke acara, ruangan menolaknya karena waktu itu sudah terisi, atau acaranya lebih dari 7 hari lagi. Pemesanan yang dibatalkan tidak pernah tampil.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "conference-room-join-google-meet",
@@ -430,7 +457,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Memesan di pintu" },
       {
         type: "p",
-        text: "Pemesanan memerlukan ruangan yang terhubung ke Google Calendar, dengan kalender yang dibagikan sedemikian rupa sehingga ruangan bisa mengubah acara. Tidak ada yang perlu login atau PIN di papan.",
+        text: "Pemesanan memerlukan ruangan yang terhubung ke Google Calendar, dengan kalender yang dibagikan sedemikian rupa sehingga ruangan bisa mengubah acara. Ruangan yang membaca kalender Microsoft 365 menampilkan pemesanannya, dan menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Tidak ada yang perlu login atau PIN di papan.",
       },
       {
         type: "steps",
@@ -492,25 +519,31 @@ export const GUIDES_ID: Guide[] = [
         a: "Tidak. Layar itu hanya perlu menjangkau perangkat ruangan di port 8080, lewat HTTP biasa. Perangkat ruanganlah yang berhubungan dengan Google.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "control-lg-samsung-tv-from-meeting-table",
     topic: "tv-control",
-    title: "Cara mengendalikan TV LG atau Samsung dari meja rapat",
-    metaTitle: "Mengendalikan TV LG atau Samsung dari meja rapat",
+    title: "Cara mengendalikan TV ruangan dari meja rapat",
+    metaTitle: "Mengendalikan TV ruangan dari meja rapat",
     description:
-      "Pasangkan TV LG webOS atau Samsung Tizen dengan ruangan dari layar meja: Find TVs, menyalakan TV sebelum rapat, remote lengkap, dan touchpad.",
+      "Pasangkan TV ruangan dari layar meja: LG, Samsung, Sony, Roku TV, Fire TV, atau Google TV. Find TVs, menyalakan TV sebelum rapat, remote, dan touchpad.",
     intro:
-      "Ruangan Croom mengendalikan TV-nya lewat jaringan. Dari layar meja Anda menemukan TV, melakukan pairing satu kali, lalu mendapat daya, input, volume, remote lengkap, dan touchpad. Kontrol berfungsi dengan TV LG webOS dan Samsung Tizen; layar HDMI lain tetap menampilkan rapat.",
+      "Ruangan Croom mengendalikan TV-nya lewat jaringan. Dari layar meja Anda menemukan TV, melakukan pairing satu kali, lalu mendapat daya, input, volume, remote lengkap, dan touchpad. Enam jenis TV bisa dikendalikan; layar HDMI lain tetap menampilkan rapat.",
     body: [
+      { type: "h2", text: "TV mana saja, dan apa yang bisa dilakukan meja dengan masing-masing" },
+      { type: "visual", name: "tv-brands" },
       { type: "h2", text: "Yang perlu diaktifkan di setiap TV" },
       {
         type: "list",
         items: [
           "LG webOS: LG Connect Apps aktif, dan Mobile TV On (sebagian TV menyebutnya Turn on via Wi-Fi) aktif kecuali Quick Start+ sudah aktif. Cari di Settings, General, Devices; versi webOS terbaru biasanya menaruhnya di TV Management atau External Devices.",
           "Samsung Tizen: Power On with Mobile aktif, di pengaturan jaringan TV. Jika TV terus meminta izin untuk Croom, atur Access Notification ke First Time Only di Device Connection Manager.",
-          "Keduanya: TV dan Pi ruangan berada di jaringan lokal yang sama, dan alamat TV direservasi di router supaya tidak berubah.",
+          "Sony Bravia: IP control, dengan Authentication diatur ke Normal and Pre-Shared Key, dan Remote start.",
+          "Roku TV: Control by mobile apps diatur ke Enabled, dan Fast TV start.",
+          "Fire TV: ADB debugging, di Settings, My Fire TV, Developer options.",
+          "Google TV: tidak ada yang perlu diaktifkan di TV. Tetapi ruangan memerlukan library yang belum diinstalnya: sampai library itu terinstal, memilih Google TV dijawab dengan pesan bahwa library belum terinstal.",
+          "Semuanya: TV dan Pi ruangan berada di jaringan lokal yang sama, dan alamat TV direservasi di router supaya tidak berubah.",
         ],
       },
       { type: "h2", text: "Find TVs dan pairing" },
@@ -518,9 +551,9 @@ export const GUIDES_ID: Guide[] = [
         type: "steps",
         items: [
           "Nyalakan TV dan siapkan remote bawaannya di dekat Anda.",
-          "Di layar meja ketuk Options, lalu TV, lalu Find TVs (cari TV). TV LG dan Samsung di jaringan muncul dalam daftar setelah beberapa detik.",
+          "Di layar meja ketuk Options, lalu TV, lalu Find TVs (cari TV). TV di jaringan yang bisa dikenalinya muncul dalam daftar setelah beberapa detik.",
           "Ketuk Connect di samping TV ruangan. Ruangan menyimpan mereknya, alamatnya, dan alamat MAC yang berhasil ditemukannya, lalu memulai pairing.",
-          "Setujui permintaan Croom di TV dengan remote bawaan TV, dalam satu menit.",
+          "Lakukan pairing. Pada LG atau Samsung, setujui permintaan Croom dengan remote bawaan TV, dalam satu menit. Pada Fire TV, centang Always allow from this computer, lalu Allow. Untuk Sony atau Google TV, ketik di meja kode yang ditampilkan TV. Roku TV tidak meminta apa pun.",
           "Ketuk Change TV dan buka Connection settings. Periksa TV MAC address dan Room Pi input, yaitu HDMI 1 kecuali Anda mengubahnya, lalu ketuk Save connection.",
         ],
       },
@@ -531,7 +564,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Menyalakan TV sebelum rapat" },
       {
         type: "p",
-        text: "Untuk menyalakan TV, ruangan selalu mengirim pesan Wake-on-LAN lebih dulu, itulah sebabnya alamat MAC penting. Secara bawaan ruangan menyalakan TV saat perangkat lunaknya mulai berjalan dan sebelum setiap kali bergabung. Pada TV LG, ruangan juga berpindah ke input Pi ruangan sebelum bergabung, bahkan dari siaran TV atau sebuah aplikasi. Proses bergabung menunggu TV sampai 15 detik, lalu lanjut tanpa TV. TV yang dimatikan dari meja tetap mati sampai seseorang menyalakannya atau proses bergabung berikutnya dimulai.",
+        text: "LG atau Samsung dinyalakan dengan pesan Wake-on-LAN, itulah sebabnya alamat MAC-nya penting. Empat jenis lainnya juga diperintahkan menyala lewat koneksinya sendiri, dan itu berfungsi selama TV tetap berada di jaringan saat standby. Secara bawaan ruangan menyalakan TV saat perangkat lunaknya mulai berjalan dan sebelum setiap kali bergabung. Sebelum bergabung, ruangan juga memindahkan TV ke input Pi ruangan, bahkan dari siaran TV atau sebuah aplikasi, kecuali pada Samsung. Proses bergabung menunggu TV sampai 15 detik, lalu lanjut tanpa TV. TV yang dimatikan dari meja tetap mati sampai seseorang menyalakannya atau proses bergabung berikutnya dimulai.",
       },
       { type: "h2", text: "Remote" },
       {
@@ -543,14 +576,18 @@ export const GUIDES_ID: Guide[] = [
         type: "p",
         text: "Di bawah tombol-tombol itu ada tiga mode. Pointer mengubah d-pad menjadi trackpad untuk kursor TV itu sendiri, di LG. Room Pi mouse menggerakkan mouse virtual di Pi di belakang TV, untuk mengeklik dialog di TV saat panggilan. Full-screen touchpad memberikan seluruh layar meja untuk salah satunya. Satu jari menggerakkan, satu ketukan mengeklik, dua jari menggulir, dan tekan tahan lalu geser untuk menyeret.",
       },
-      { type: "h2", text: "Yang tidak bisa dilaporkan Samsung" },
+      { type: "h2", text: "Yang tidak bisa dilaporkan sebagian TV" },
       {
         type: "p",
         text: "Kontrol Samsung memakai koneksi lokal, tanpa akun SmartThings. Lewat koneksi itu TV tidak melaporkan secara andal input yang sedang dipakai, volumenya, atau apakah suaranya dibisukan. Jadi Input membuka menu sumber di TV, bukan berpindah langsung, Mute menyalakan atau mematikan suara secara bergantian, dan ruangan tidak bisa memilih sendiri input HDMI sebelum bergabung. Pointer disembunyikan pada TV Samsung.",
       },
       {
+        type: "p",
+        text: "Hanya LG yang punya pointer untuk kursor TV itu sendiri. Roku TV dan Fire TV tidak melaporkan volumenya atau apakah suaranya dibisukan; tombol volume tetap berfungsi. Fire TV atau Google TV tidak bisa memberi tahu input mana yang sedang ditampilkannya, jadi ruangan memindahkannya setiap kali bergabung. Jika Pi ruangan tidak muncul, coba soket berikutnya di Connection settings.",
+      },
+      {
         type: "warning",
-        text: "Terus terang soal pengujian: remote, pairing, dan touchpad diverifikasi dengan TV simulasi dan mouse simulasi, belum pada TV LG sungguhan yang tersambung ke Pi ruangan. Samsung S90HD masih memerlukan uji penerimaan pada TV fisiknya.",
+        text: "Terus terang soal pengujian: tidak satu pun dari keenamnya pernah dijalankan dengan TV sungguhan oleh proyek ini. Remote, pairing, dan touchpad diverifikasi dengan TV simulasi dan mouse simulasi. Setiap ruangan memastikan sendiri TV-nya saat pertama kali dipakai.",
       },
     ],
     faq: [
@@ -571,7 +608,7 @@ export const GUIDES_ID: Guide[] = [
         a: "Siapa pun di jaringan yang bisa membuka halaman ruangan: seperti bagian lain halaman itu, remote tidak meminta login. Tempatkan ruangan di jaringan yang Anda percayai.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "meeting-room-dashboard-raspberry-pi",
@@ -586,7 +623,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Yang ditampilkannya" },
       {
         type: "p",
-        text: "Dasbor menampilkan semua ruangan dalam satu tampilan: perangkat ruangan mana yang online, statusnya, dan rapatnya. Halaman Provisioning membuat token pendaftaran yang diperlukan setiap ruangan. Hanya perangkat ruangan di belakang TV yang melapor ke sana; layar meja dan papan pintu tidak muncul. Ruangan tetap bisa bergabung ke panggilan saat dasbor mati. Ruangan hanya tampil Offline sampai dasbor kembali.",
+        text: "Dasbor menampilkan semua ruangan dalam satu tampilan: perangkat ruangan mana yang online, statusnya, dan rapatnya. Di bawah setiap ruangan, dasbor mencantumkan layar meja dan papan pintu ruangan itu, sebagaimana dilaporkan ruangan. Halaman Provisioning membuat token pendaftaran yang diperlukan setiap ruangan. Ruangan tetap bisa bergabung ke panggilan saat dasbor mati. Ruangan hanya tampil Offline sampai dasbor kembali.",
       },
       { type: "h2", text: "Yang Anda perlukan" },
       {
@@ -638,7 +675,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         type: "p",
-        text: "Satu token menautkan satu perangkat ke satu ruangan dan hanya berlaku sekali. Jika sebuah perangkat diinstal ulang, buat token baru untuknya. Untuk ruangan yang sudah berjalan, alamat dasbor dan token juga ada di layar meja, di Settings, lalu AI & dashboard.",
+        text: "Satu token hanya berlaku sekali, dan selama 24 jam. Ruangan menukarnya dengan kunci miliknya sendiri, yang disimpannya di perangkat dan sejak itu dipakainya untuk membuktikan identitasnya. Jika sebuah perangkat diinstal ulang, buat token baru untuknya. Untuk ruangan yang sudah berjalan, alamat dasbor dan token juga ada di layar meja, di Settings, lalu AI & dashboard.",
       },
       { type: "h2", text: "Backup" },
       {
@@ -652,7 +689,16 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "HTTP biasa di jaringan kantor" },
       {
         type: "warning",
-        text: "Dasbor memakai HTTP biasa, tanpa TLS. Dasbor ditujukan untuk jaringan kantor: tidak ada yang bisa dijangkau dari internet kecuali Anda meneruskan port, dan proses penyiapan tidak pernah meminta Anda melakukannya. HTTPS belum dibuat.",
+        text: "Dasbor memakai HTTP biasa, tanpa TLS. Dasbor ditujukan untuk jaringan kantor: tidak ada yang bisa dijangkau dari internet kecuali Anda meneruskan port, dan proses penyiapan tidak pernah meminta Anda melakukannya. HTTPS tidak tersedia secara bawaan.",
+      },
+      { type: "h2", text: "Di belakang single sign-on, atau di Kubernetes" },
+      {
+        type: "p",
+        text: "Reverse proxy milik Anda sendiri bisa menaruh TLS dan login organisasi Anda di depan dasbor. Ini gerbang kedua: orang login ke proxy, lalu ke dasbor itu sendiri. Panduannya ada di deploy/dashboard/single-sign-on.md dalam repositori, dan kedua contohnya hanya dijalankan dengan simulasi.",
+      },
+      {
+        type: "p",
+        text: "Organisasi yang menjalankan Kubernetes bisa menginstal dasbor dengan chart Helm di deploy/kubernetes/croom-dashboard, sebagai pengganti Docker Compose. Terus terang, chart itu sudah di-render dan dicek terhadap skema Kubernetes, dan belum pernah diinstal di cluster sungguhan.",
       },
     ],
     faq: [
@@ -670,10 +716,10 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Apa pengaruh pembaruan pada database?",
-        a: "Tidak ada migrasi database. Dasbor membuat tabel yang belum ada saat mulai dan tidak pernah mengubah tabel yang sudah ada, jadi perubahan pada tabel yang sudah ada adalah langkah manual di database.",
+        a: "Setiap kali mulai, dasbor lebih dulu memperbarui tabel yang dibuat versi lama, tanpa menghapus satu baris pun, lalu membuat tabel yang belum ada. Setelah pembaruan dari versi tanpa kunci perangkat, setiap ruangan mendaftar ulang satu kali, dengan token baru; pengguna, ruangan, dan riwayatnya tetap ada.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "room-camera-tv-for-teams-webex-laptop",
@@ -698,6 +744,7 @@ export const GUIDES_ID: Guide[] = [
       {
         type: "list",
         items: [
+          "Raspberry Pi sebagai komputer ruangan. PC tidak punya header GPIO untuk relay, jadi tidak punya switch laptop.",
           "Switch berbagi USB ATEN US234: MeetUp di salah satu port perangkatnya, Pi ruangan di port komputer 1, dan kabel ke meja di port komputer 2.",
           "Relay di GPIO 17 Pi ruangan (pin header 11), disambungkan ke kedua kontak tombol remote US234. Ruangan menekan tombol itu lewat relay, dan tombol itu tetap bisa ditekan dengan tangan.",
           "Kabel HDMI dari meja ke satu input TV tersendiri, untuk gambar dari laptop.",
@@ -759,6 +806,6 @@ export const GUIDES_ID: Guide[] = [
         a: "Ketuk TV di meja dan gunakan Input untuk memilih input laptop. Ruangan tidak bisa memindahkannya untuk Anda jika Laptop input belum diatur, jika TV tidak menjawab, atau pada TV Samsung.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
 ];

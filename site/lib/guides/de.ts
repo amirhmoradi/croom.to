@@ -14,18 +14,18 @@ export const GUIDES_DE: Guide[] = [
     title: "So machst du aus einem Raspberry Pi ein Konferenzraumsystem",
     metaTitle: "Raspberry Pi als Konferenzraumsystem einrichten",
     description:
-      "Mach aus einem Raspberry Pi hinter dem Fernseher ein Konferenzraumsystem: Karte beschreiben, installieren, Testmeeting, dann Tischbildschirm und Türschild.",
+      "Mach aus einem Raspberry Pi ein Konferenzraumsystem: ein Befehl, die Adresse auf dem Fernseher, ein erstes Meeting, dann Tischbildschirm und Türschild.",
     intro:
-      "Croom ist Open-Source-Software, die aus einem Raspberry Pi hinter dem Fernseher des Raums ein Konferenzraumsystem für Zoom und Google Meet macht. Diese Anleitung führt einen Raum vom leeren Pi bis zum ersten Beitritt. Plane etwa 45 Minuten ein; die meiste Zeit davon wartest du auf Downloads.",
+      "Croom macht aus einem Raspberry Pi hinter dem Fernseher des Raums ein Konferenzraumsystem für Zoom und Google Meet. Fang mit dem Schnellstart an: ein Raum, ein Befehl. Bei mehreren Räumen bekommt jeder Raum eine vorbereitete Konfiguration; das steht weiter unten.",
     body: [
       { type: "h2", text: "Was du brauchst" },
       {
         type: "list",
         items: [
-          "Einen Raspberry Pi 4 (4 GB) oder Pi 5, das offizielle Netzteil und eine microSD-Karte mit 32 GB.",
+          "Einen Raspberry Pi 4 (4 GB) oder Pi 5, das offizielle Netzteil und eine microSD-Karte mit 32 GB. An seine Stelle kann ein PC treten, mit Debian 13 oder Ubuntu 24.04 LTS, ohne Desktop installiert: Diese Installation ist nur in Containern geprüft, noch nicht auf echter PC-Hardware.",
           "Ein HDMI-Kabel zum Fernseher des Raums sowie eine USB-Kamera und eine Freisprecheinrichtung. Croom wurde an der Logitech MeetUp entwickelt; jede USB-Kamera und Freisprecheinrichtung nimmt an Meetings teil.",
-          "Eine feste Adresse für den Pi auf deinem Router (eine DHCP-Reservierung), damit die anderen Bildschirme ihn immer finden.",
-          "Das Croom-Dashboard, das bereits im Büronetzwerk läuft: Die Konfiguration des Raums fragt nach seiner Adresse und einem Token.",
+          "Dein Handy oder deinen Laptop, im selben Netzwerk wie der Raumcomputer.",
+          "Für das erste Meeting eines von beiden: ein Google-Konto für den Raum, um Google Meet beizutreten, oder die Schlüssel einer Meeting-SDK-App von Zoom, um Zoom beizutreten.",
         ],
       },
       { type: "h2", text: "Raspberry Pi OS auf die Karte schreiben" },
@@ -38,10 +38,47 @@ export const GUIDES_DE: Guide[] = [
           "Öffne „Preferences“ (Einstellungen), dann „Raspberry Pi Configuration“, dann „System“, und schalte „Auto Login“ (automatische Anmeldung) ein, damit der Raum nach einem Stromausfall von selbst zurückkommt.",
         ],
       },
-      { type: "h2", text: "Der Installationsbefehl" },
+      { type: "h2", text: "Schnellstart: ein Raum" },
       {
         type: "p",
-        text: "Öffne ein Terminal auf dem Pi oder verbinde dich per SSH, als der Desktop-Benutzer. Hol die Software und leg die Konfigurationsdatei des Raums an:",
+        text: "Öffne ein Terminal auf dem Raumcomputer oder verbinde dich per SSH, als dessen üblicher Benutzer. Du musst keine Datei bearbeiten:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Das dauert einige Minuten: Der Befehl lädt die Raumsoftware und einen Browser herunter. Ohne Namen wird der Raum nach dem Rechner benannt. Um ihm einen Namen zu geben, gib der ersten Zeile stattdessen dieses Ende:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Board room\"",
+      },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Nach dem Neustart zeigt der Fernseher „Set up this room“ (Diesen Raum einrichten) und groß die Adresse der Raumseite, daneben dieselbe Adresse als QR-Code.",
+          "Öffne die Adresse auf deinem Handy oder Laptop, oder richte die Kamera deines Handys auf den Code. Bei einem neuen Raum zeigt die Raumseite „Get started“ (Loslegen).",
+          "Für Google Meet tippst du auf „Sign in to Google“ (Bei Google anmelden). Beim ersten Mal wählst du eine PIN mit 4 bis 8 Ziffern. Googles Anmeldeseite öffnet sich auf dem Fernseher, dein Handy wird zum Touchpad dafür, und „Type on the TV“ (Auf dem Fernseher tippen) blendet eine Tastatur ein. Melde dich mit dem Google-Konto des Raums an, dann tippe auf „Done“ (Fertig).",
+          "Für Zoom tippst du auf „Add Zoom keys“ (Zoom-Schlüssel hinzufügen), dann auf „Type the keys“ (Schlüssel eintippen). Gib den SDK-Schlüssel und das SDK-Secret ein, tippe auf „Save the keys“ (Schlüssel speichern), dann auf „Restart now“ (Jetzt neu starten).",
+          "Füg unter „Join with a link“ (Mit einem Link beitreten) einen Link ein oder tippe eine Zoom-Meeting-ID oder einen Meet-Code ein, und tippe auf „Join“ (Beitreten). Der Fernseher zeigt das Meeting, und dein Handy dessen Bedienelemente.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Nach dem ersten Meeting des Raums kehrt der Fernseher zu seinem Bildschirmschoner zurück, und „Get started“ verschwindet von der Raumseite. Ein Kalender, die Fernsehersteuerung, ein Tischbildschirm, ein Türschild und das Dashboard lassen sich jeweils später hinzufügen: Alles steht unter „Options“ (Optionen), dann „Settings“ (Einstellungen).",
+      },
+      {
+        type: "warning",
+        text: "Ehrlich gesagt: Das Projekt hat den Schnellstart noch nicht auf echter Hardware ausprobiert. Er läuft bei jeder Änderung in einem Container mit Debian 13, bis zur Adresse auf dem Fernseher und „Get started“ auf der Raumseite.",
+      },
+      { type: "h2", text: "Mehrere Räume: eine vorbereitete Konfiguration" },
+      {
+        type: "p",
+        text: "Für mehrere Räume richtest du zuerst das Croom-Dashboard ein: Die Konfiguration jedes Raums fragt nach seiner Adresse und einem Token. Gib jedem Pi eine feste Adresse auf deinem Router (eine DHCP-Reservierung), damit die anderen Bildschirme ihn immer finden. Dann holst du in einem Terminal auf dem Pi, als der Desktop-Benutzer, die Software und legst die Konfigurationsdatei des Raums an:",
       },
       {
         type: "code",
@@ -59,19 +96,9 @@ export const GUIDES_DE: Guide[] = [
         type: "p",
         text: "Der Installer braucht 10 bis 20 Minuten. Führ ihn mit sudo aus dem Konto des Desktop-Benutzers aus, denn der Dienst läuft als dieser Benutzer. Sobald der Dienst gestartet ist, füllt der Bildschirmschoner des Raums den Fernseher, mit dem Namen des Raums, seinem Status und der Uhrzeit.",
       },
-      { type: "h2", text: "Der erste Beitritt" },
-      {
-        type: "steps",
-        items: [
-          "Öffne auf einem Laptop oder Handy im Büronetzwerk http://croom-room-1.local:8080 oder die IP-Adresse des Pi mit :8080.",
-          "Tippe auf „Options“ (Optionen), dann auf „Settings“. Beim ersten Mal sollst du eine PIN mit 4 bis 8 Ziffern wählen. Bewahr sie auf: Sie öffnet jede Einstellung des Raums.",
-          "Tippe eine Zoom-Meeting-ID, einen Meet-Code oder einen Link in das Feld und drück „Join“ (Beitreten).",
-          "Der Fernseher zeigt das Meeting. Drück „Leave“ (Verlassen), dann „Tap again to leave“ (Zum Verlassen noch einmal tippen), und der Fernseher kehrt zum Bildschirmschoner zurück.",
-        ],
-      },
       {
         type: "p",
-        text: "Ehrlich gesagt: Dieser erste Beitritt wird vielleicht abgewiesen. Zoom lehnt den Raum als automatisierten Gast ab, bis seine Zoom-Zugangsdaten auf dem Gerät liegen, und für Google Meet muss der Raum einmal als sein eigener Google-Workspace-Nutzer angemeldet werden. Für beides gibt es eine eigene Anleitung, ebenso für Google Kalender.",
+        text: "Öffne dann auf einem Laptop oder Handy im Büronetzwerk http://croom-room-1.local:8080 oder die IP-Adresse des Pi mit :8080. Tippe auf „Options“, dann auf „Settings“: Beim ersten Mal sollst du eine PIN mit 4 bis 8 Ziffern wählen, die jede Einstellung des Raums öffnet. Ehrlich gesagt: Ein erster Beitritt wird vielleicht abgewiesen. Zoom lehnt den Raum als automatisierten Gast ab, bis seine Zoom-Schlüssel auf dem Gerät liegen, und für Google Meet muss der Raum einmal als sein eigener Google-Workspace-Nutzer angemeldet werden. Für beides gibt es eine eigene Anleitung, ebenso für Google Kalender.",
       },
       { type: "h2", text: "Tischbildschirm und Türschild auf das Gerät richten" },
       {
@@ -94,7 +121,7 @@ export const GUIDES_DE: Guide[] = [
     faq: [
       {
         q: "Welchen Raspberry Pi und welches System braucht es?",
-        a: "Einen Raspberry Pi 4 mit 4 GB oder einen Pi 5, mit Raspberry Pi OS 64-bit mit Desktop, Bookworm oder Trixie. Der Installer akzeptiert auch x86-64-Rechner mit Ubuntu 22.04 oder 24.04.",
+        a: "Einen Raspberry Pi 4 mit 4 GB oder einen Pi 5, mit Raspberry Pi OS 64-bit mit Desktop, Bookworm oder Trixie. Oder einen PC (x86-64) mit Debian 13 oder Ubuntu 24.04 LTS, ohne Desktop installiert: Diese Installation ist nur in Containern geprüft, und ein PC hat keinen Laptop-Umschalter.",
       },
       {
         q: "Tritt der Raum Meetings von selbst bei?",
@@ -105,7 +132,7 @@ export const GUIDES_DE: Guide[] = [
         a: "Noch nicht. Der Raum tritt Zoom und Google Meet bei. Für andere Meetings kann Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch leihen, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "connect-meeting-room-google-calendar",
@@ -190,7 +217,7 @@ export const GUIDES_DE: Guide[] = [
     faq: [
       {
         q: "Funktioniert das ohne Google Workspace?",
-        a: "Nein. Jeder Raum ist eine Raumressource in der Admin-Konsole von Google Workspace, braucht also Google Workspace. Microsoft-365-Kalender werden noch nicht unterstützt.",
+        a: "Diese Anleitung braucht es: Jeder Raum ist eine Raumressource in der Admin-Konsole von Google Workspace. Stattdessen kann ein Raum ein Microsoft-365-Raumpostfach lesen. Er zeigt dann die Buchungen und tritt ihnen bei, kann aber nicht an seinen eigenen Bildschirmen buchen, und dieser Weg ist nur an einer Simulation getestet. Die Schritte stehen in docs/reference.md im Repository.",
       },
       {
         q: "Was kann der Schlüssel?",
@@ -205,7 +232,7 @@ export const GUIDES_DE: Guide[] = [
         a: "Der Raum wurde dem Termin nicht hinzugefügt, der Raum hat ihn abgelehnt, weil die Zeit schon belegt war, oder der Termin liegt mehr als 7 Tage in der Zukunft. Abgesagte Buchungen werden nie angezeigt.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "conference-room-join-google-meet",
@@ -431,7 +458,7 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Buchen an der Tür" },
       {
         type: "p",
-        text: "Zum Buchen muss der Raum mit Google Kalender verbunden sein, und sein Kalender muss so freigegeben sein, dass der Raum Termine ändern darf. Am Schild braucht niemand eine Anmeldung oder eine PIN.",
+        text: "Zum Buchen muss der Raum mit Google Kalender verbunden sein, und sein Kalender muss so freigegeben sein, dass der Raum Termine ändern darf. Ein Raum, der einen Microsoft-365-Kalender liest, zeigt seine Buchungen, und dort, wo sonst die Schaltflächen wären, steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Am Schild braucht niemand eine Anmeldung oder eine PIN.",
       },
       {
         type: "steps",
@@ -493,25 +520,31 @@ export const GUIDES_DE: Guide[] = [
         a: "Nein. Er muss nur das Raumgerät auf Port 8080 erreichen, über unverschlüsseltes HTTP. Mit Google spricht das Raumgerät.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "control-lg-samsung-tv-from-meeting-table",
     topic: "tv-control",
-    title: "So steuerst du einen Fernseher von LG oder Samsung vom Besprechungstisch aus",
-    metaTitle: "LG- oder Samsung-Fernseher vom Besprechungstisch steuern",
+    title: "So steuerst du den Fernseher des Raums vom Besprechungstisch aus",
+    metaTitle: "Den Fernseher des Raums vom Besprechungstisch aus steuern",
     description:
-      "Koppel einen LG-webOS- oder Samsung-Tizen-Fernseher vom Tischbildschirm aus mit dem Raum: „Find TVs“, Aufwecken vor dem Meeting, Fernbedienung, Touchpad.",
+      "Koppel den Fernseher des Raums vom Tischbildschirm aus: LG, Samsung, Sony, Roku TV, Fire TV oder Google TV. „Find TVs“, Aufwecken, Fernbedienung, Touchpad.",
     intro:
-      "Ein Croom-Raum steuert seinen Fernseher über das Netzwerk. Vom Tischbildschirm aus findest du den Fernseher, koppelst ihn einmal und bekommst Ein/Aus, Eingang, Lautstärke, eine vollständige Fernbedienung und ein Touchpad. Die Steuerung funktioniert mit Fernsehern mit LG webOS und Samsung Tizen; jeder andere HDMI-Bildschirm zeigt das Meeting trotzdem.",
+      "Ein Croom-Raum steuert seinen Fernseher über das Netzwerk. Vom Tischbildschirm aus findest du den Fernseher, koppelst ihn einmal und bekommst Ein/Aus, Eingang, Lautstärke, eine vollständige Fernbedienung und ein Touchpad. Sechs Arten von Fernsehern lassen sich steuern; jeder andere HDMI-Bildschirm zeigt das Meeting trotzdem.",
     body: [
+      { type: "h2", text: "Welche Fernseher, und was der Tisch mit jedem tun kann" },
+      { type: "visual", name: "tv-brands" },
       { type: "h2", text: "Was an jedem Fernseher eingeschaltet sein muss" },
       {
         type: "list",
         items: [
           "LG webOS: „LG Connect Apps“ ein, und „Mobile TV On“ ein (manche Fernseher nennen es „Turn on via Wi-Fi“), sofern nicht „Quick Start+“ eingeschaltet ist. Such unter „Settings“ (Einstellungen), „General“ (Allgemein), „Devices“ (Geräte); neuere webOS-Versionen haben sie meist unter „TV Management“ (TV-Verwaltung) oder „External Devices“ (Externe Geräte).",
           "Samsung Tizen: „Power On with Mobile“ (Mit Mobilgerät einschalten) ein, in den Netzwerkeinstellungen des Fernsehers. Wenn der Fernseher immer wieder fragt, ob er Croom zulassen soll, stell „Access Notification“ (Zugriffsbenachrichtigung) im „Device Connection Manager“ (Geräteverbindungsmanager) auf „First Time Only“ (Nur beim ersten Mal).",
-          "Beide: Fernseher und Raum-Pi im selben lokalen Netzwerk, und die Adresse des Fernsehers auf dem Router reserviert, damit sie gleich bleibt.",
+          "Sony Bravia: „IP control“ (IP-Steuerung), mit „Authentication“ (Authentifizierung) auf „Normal and Pre-Shared Key“, und „Remote start“ (Fernstart).",
+          "Roku TV: „Control by mobile apps“ (Steuerung durch mobile Apps) auf „Enabled“ (Aktiviert), und „Fast TV start“ (Schneller TV-Start).",
+          "Fire TV: „ADB debugging“ (ADB-Debugging), unter „Settings“, „My Fire TV“, „Developer options“ (Entwickleroptionen).",
+          "Google TV: nichts am Fernseher. Aber der Raum braucht eine Bibliothek, die er noch nicht installiert: Bis dahin antwortet die Auswahl eines Google TV, dass die Bibliothek nicht installiert ist.",
+          "Alle: Fernseher und Raum-Pi im selben lokalen Netzwerk, und die Adresse des Fernsehers auf dem Router reserviert, damit sie gleich bleibt.",
         ],
       },
       { type: "h2", text: "„Find TVs“ und das Koppeln" },
@@ -519,9 +552,9 @@ export const GUIDES_DE: Guide[] = [
         type: "steps",
         items: [
           "Schalte den Fernseher ein und halte seine eigene Fernbedienung bereit.",
-          "Tippe auf dem Tischbildschirm auf „Options“ (Optionen), dann „TV“, dann „Find TVs“ (Fernseher suchen). Nach ein paar Sekunden werden die LG- und Samsung-Fernseher im Netzwerk aufgelistet.",
+          "Tippe auf dem Tischbildschirm auf „Options“ (Optionen), dann „TV“, dann „Find TVs“ (Fernseher suchen). Nach ein paar Sekunden werden die Fernseher aufgelistet, die sich im Netzwerk unterscheiden lassen.",
           "Tippe neben dem Fernseher des Raums auf „Connect“ (Verbinden). Der Raum speichert die Marke, die Adresse und die MAC-Adresse, die er ermitteln konnte, und beginnt mit dem Koppeln.",
-          "Bestätige die Croom-Anfrage auf dem Fernseher mit dessen eigener Fernbedienung, innerhalb einer Minute.",
+          "Koppel ihn. Bei einem LG oder einem Samsung bestätigst du die Croom-Anfrage mit der eigenen Fernbedienung des Fernsehers, innerhalb einer Minute. Bei einem Fire TV setzt du ein Häkchen bei „Always allow from this computer“ (Von diesem Computer immer erlauben), dann wählst du „Allow“ (Erlauben). Bei einem Sony oder einem Google TV tippst du am Tisch den Code ein, den der Fernseher zeigt. Ein Roku TV fragt nichts.",
           "Tippe auf „Change TV“ (Fernseher ändern) und öffne „Connection settings“ (Verbindungseinstellungen). Prüfe „TV MAC address“ (MAC-Adresse des Fernsehers) und „Room Pi input“ (Eingang des Raum-Pi), der HDMI 1 ist, sofern du ihn nicht änderst, dann tippe auf „Save connection“ (Verbindung speichern).",
         ],
       },
@@ -532,7 +565,7 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Den Fernseher vor einem Meeting aufwecken" },
       {
         type: "p",
-        text: "Um einen Fernseher einzuschalten, sendet der Raum immer zuerst eine Wake-on-LAN-Nachricht; deshalb ist die MAC-Adresse wichtig. Standardmäßig weckt der Raum den Fernseher, wenn seine Software startet, und vor jedem Beitritt. Bei einem LG-Fernseher schaltet er vor einem Beitritt außerdem auf den Eingang des Raum-Pi um, auch aus dem laufenden Fernsehprogramm oder einer App heraus. Ein Beitritt wartet bis zu 15 Sekunden auf den Fernseher und geht dann ohne ihn weiter. Ein Fernseher, der vom Tisch aus ausgeschaltet wurde, bleibt aus, bis ihn jemand einschaltet oder der nächste Beitritt beginnt.",
+        text: "Ein LG oder ein Samsung wird mit einer Wake-on-LAN-Nachricht geweckt; deshalb ist seine MAC-Adresse wichtig. Die anderen vier bekommen den Einschaltbefehl außerdem über ihre eigene Verbindung, und das funktioniert, solange der Fernseher im Standby im Netzwerk bleibt. Standardmäßig weckt der Raum den Fernseher, wenn seine Software startet, und vor jedem Beitritt. Vor einem Beitritt schaltet er den Fernseher außerdem auf den Eingang des Raum-Pi um, auch aus dem laufenden Fernsehprogramm oder einer App heraus, außer bei einem Samsung. Ein Beitritt wartet bis zu 15 Sekunden auf den Fernseher und geht dann ohne ihn weiter. Ein Fernseher, der vom Tisch aus ausgeschaltet wurde, bleibt aus, bis ihn jemand einschaltet oder der nächste Beitritt beginnt.",
       },
       { type: "h2", text: "Die Fernbedienung" },
       {
@@ -544,14 +577,18 @@ export const GUIDES_DE: Guide[] = [
         type: "p",
         text: "Unter den Tasten gibt es drei Modi. „Pointer“ (Zeiger) macht aus dem Steuerkreuz ein Trackpad für den eigenen Cursor des Fernsehers, bei LG. „Room Pi mouse“ (Maus des Raum-Pi) bewegt eine virtuelle Maus auf dem Pi hinter dem Fernseher, um während eines Meetings einen Dialog auf dem Fernseher anzuklicken. „Full-screen touchpad“ (Touchpad im Vollbild) gibt einem der beiden den ganzen Tischbildschirm. Ein Finger bewegt, ein Tippen klickt, zwei Finger scrollen, und gedrückt halten und dann bewegen zieht.",
       },
-      { type: "h2", text: "Was Samsung nicht melden kann" },
+      { type: "h2", text: "Was manche Fernseher nicht melden können" },
       {
         type: "p",
         text: "Die Samsung-Steuerung nutzt eine lokale Verbindung, ohne SmartThings-Konto. Darüber meldet der Fernseher nicht zuverlässig, welcher Eingang gerade aktiv ist, wie laut er ist oder ob er stummgeschaltet ist. Deshalb öffnet „Input“ das Quellenmenü des Fernsehers, statt direkt umzuschalten, „Mute“ schaltet den Ton um, und der Raum kann den HDMI-Eingang vor einem Beitritt nicht von selbst auswählen. „Pointer“ ist bei einem Samsung-Fernseher ausgeblendet.",
       },
       {
+        type: "p",
+        text: "Nur ein LG hat einen Zeiger für den eigenen Cursor des Fernsehers. Ein Roku TV und ein Fire TV melden weder ihre Lautstärke noch, ob sie stummgeschaltet sind; die Lautstärketasten funktionieren trotzdem. Ein Fire TV oder ein Google TV kann nicht sagen, welchen Eingang er zeigt, deshalb schaltet der Raum ihn bei jedem Beitritt um. Erscheint der Raum-Pi nicht, probier unter „Connection settings“ den nächsten Anschluss aus.",
+      },
+      {
         type: "warning",
-        text: "Ehrlich gesagt, zum Stand der Tests: Fernbedienung, Koppeln und Touchpad sind an einem simulierten Fernseher und einer simulierten Maus geprüft, noch nicht an einem echten LG-Fernseher hinter einem Raum-Pi. Für den Samsung S90HD steht der Abnahmetest am echten Fernseher noch aus.",
+        text: "Ehrlich gesagt, zum Stand der Tests: Keinen der sechs hat dieses Projekt an einem echten Fernseher laufen lassen. Fernbedienung, Koppeln und Touchpad sind an simulierten Fernsehern und einer simulierten Maus geprüft. Ein Raum bestätigt seinen eigenen Fernseher, wenn er zum ersten Mal benutzt wird.",
       },
     ],
     faq: [
@@ -572,7 +609,7 @@ export const GUIDES_DE: Guide[] = [
         a: "Jeder im Netzwerk, der die Raumseite öffnen kann: Wie der Rest der Seite verlangt die Fernbedienung keine Anmeldung. Stell Räume in ein Netzwerk, dem du vertraust.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "meeting-room-dashboard-raspberry-pi",
@@ -587,7 +624,7 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Was es zeigt" },
       {
         type: "p",
-        text: "Das Dashboard zeigt alle Räume auf einen Blick: welche Raumgeräte online sind, ihren Status und ihre Meetings. Seine Seite „Provisioning“ erzeugt das Registrierungstoken, das jeder Raum braucht. Nur das Raumgerät hinter dem Fernseher berichtet dorthin; Tischbildschirme und Türschilder erscheinen nicht. Räume treten weiter Meetings bei, während das Dashboard aus ist. Sie werden nur als „Offline“ angezeigt, bis es wieder da ist.",
+        text: "Das Dashboard zeigt alle Räume auf einen Blick: welche Raumgeräte online sind, ihren Status und ihre Meetings. Unter jedem Raum führt es die Tischbildschirme und Türschilder des Raums auf, so wie der Raum sie meldet. Seine Seite „Provisioning“ erzeugt das Registrierungstoken, das jeder Raum braucht. Räume treten weiter Meetings bei, während das Dashboard aus ist. Sie werden nur als „Offline“ angezeigt, bis es wieder da ist.",
       },
       { type: "h2", text: "Was du brauchst" },
       {
@@ -639,7 +676,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         type: "p",
-        text: "Ein Token verknüpft ein Gerät mit einem Raum und funktioniert einmal. Wird ein Gerät neu installiert, erzeuge ein neues Token dafür. Bei einem Raum, der schon läuft, findest du die Adresse des Dashboards und das Token auch auf dem Tischbildschirm, unter „Settings“, dann „AI & dashboard“.",
+        text: "Ein Token funktioniert einmal, und 24 Stunden lang. Der Raum tauscht es gegen einen eigenen Schlüssel, den er auf dem Gerät behält und mit dem er sich von da an ausweist. Wird ein Gerät neu installiert, erzeuge ein neues Token dafür. Bei einem Raum, der schon läuft, findest du die Adresse des Dashboards und das Token auch auf dem Tischbildschirm, unter „Settings“, dann „AI & dashboard“.",
       },
       { type: "h2", text: "Backups" },
       {
@@ -653,7 +690,16 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Unverschlüsseltes HTTP im Büronetzwerk" },
       {
         type: "warning",
-        text: "Das Dashboard spricht unverschlüsseltes HTTP, ohne TLS. Es ist für das Büronetzwerk gedacht: Aus dem Internet ist nichts erreichbar, solange du keinen Port weiterleitest, und das verlangt die Einrichtung nie von dir. HTTPS ist nicht gebaut.",
+        text: "Das Dashboard spricht unverschlüsseltes HTTP, ohne TLS. Es ist für das Büronetzwerk gedacht: Aus dem Internet ist nichts erreichbar, solange du keinen Port weiterleitest, und das verlangt die Einrichtung nie von dir. HTTPS ist nicht eingebaut.",
+      },
+      { type: "h2", text: "Hinter Single Sign-on oder auf Kubernetes" },
+      {
+        type: "p",
+        text: "Ein eigener Reverse Proxy kann TLS und die Anmeldung deiner Organisation vor das Dashboard setzen. Das ist ein zweites Tor: Man meldet sich am Proxy an, dann am Dashboard selbst. Die Anleitung dazu ist deploy/dashboard/single-sign-on.md im Repository, und ihre beiden Beispiele sind nur an Simulationen gelaufen.",
+      },
+      {
+        type: "p",
+        text: "Eine Organisation, die Kubernetes betreibt, kann das Dashboard statt mit Docker Compose mit dem Helm-Chart in deploy/kubernetes/croom-dashboard installieren. Ehrlich gesagt: Das Chart wurde gerendert und gegen die Kubernetes-Schemas geprüft, aber noch nie auf einem echten Cluster installiert.",
       },
     ],
     faq: [
@@ -671,10 +717,10 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         q: "Was macht ein Update mit der Datenbank?",
-        a: "Es gibt keine Datenbankmigrationen. Das Dashboard legt beim Start fehlende Tabellen an und verändert bestehende nie; eine Änderung an einer bestehenden Tabelle ist also ein manueller Schritt in der Datenbank.",
+        a: "Bei jedem Start aktualisiert das Dashboard zuerst die Tabellen, die eine ältere Version angelegt hat, ohne eine Zeile zu löschen, und legt dann die fehlenden Tabellen an. Nach einem Update von einer Version ohne Geräteschlüssel registriert sich jeder Raum einmal neu, mit einem neuen Token; Nutzer, Räume und ihr Verlauf bleiben erhalten.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "room-camera-tv-for-teams-webex-laptop",
@@ -699,6 +745,7 @@ export const GUIDES_DE: Guide[] = [
       {
         type: "list",
         items: [
+          "Ein Raspberry Pi als Raumcomputer. Ein PC hat keine GPIO-Stiftleiste für das Relais, also hat er keinen Laptop-Umschalter.",
           "Ein USB-Umschalter ATEN US234: die MeetUp an einem seiner Geräteanschlüsse, der Raum-Pi an Computeranschluss 1 und ein Kabel zum Tisch an Computeranschluss 2.",
           "Ein Relais an GPIO 17 des Raum-Pi (Pin 11 der Stiftleiste), verdrahtet über die beiden Kontakte des Ferntasters des US234. Der Raum drückt den Taster über das Relais, und der Taster lässt sich weiter von Hand drücken.",
           "Ein HDMI-Kabel vom Tisch zu einem eigenen Eingang am Fernseher, für das Bild des Laptops.",
@@ -760,6 +807,6 @@ export const GUIDES_DE: Guide[] = [
         a: "Tippe am Tisch auf „TV“ und wähle mit „Input“ (Eingang) den Eingang des Laptops. Der Raum kann ihn nicht für dich umschalten, wenn kein „Laptop input“ festgelegt ist, wenn der Fernseher nicht antwortet oder bei einem Samsung-Fernseher.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
 ];

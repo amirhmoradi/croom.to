@@ -7,13 +7,13 @@ const TOPICS: GuideTopic[] = [
   "pi-room", "google-calendar", "google-meet", "zoom", "door-sign", "tv-control", "dashboard", "laptop-mode",
 ];
 
-/** Every text of a guide a reader sees, command blocks apart. */
+/** Every text of a guide a reader sees, command blocks and pictures apart. */
 const prose = (g: Guide) => [
   g.title,
   g.metaTitle,
   g.description,
   g.intro,
-  ...g.body.flatMap((b) => (b.type === "code" ? [] : "text" in b ? [b.text] : b.items)),
+  ...g.body.flatMap((b) => (b.type === "code" || b.type === "visual" ? [] : "text" in b ? [b.text] : b.items)),
   ...g.faq.flatMap((f) => [f.q, f.a]),
 ];
 
@@ -22,9 +22,47 @@ describe("guides (content pages)", () => {
     expect(GUIDES.en.map((g) => g.topic).sort()).toEqual([...TOPICS].sort());
   });
 
+  // What the product gained, in the guides that a newcomer reads first (docs/quick-start.md and docs/reference.md).
+  test("English: the room guide starts with the one-command quick start, and names a PC as verified in containers only", () => {
+    const g = GUIDES.en.find((x) => x.topic === "pi-room")!;
+    const all = [...prose(g), ...g.body.flatMap((b) => (b.type === "code" ? [b.text] : []))].join("\n");
+    expect(all).toContain("installer/install.sh | sudo bash\nsudo reboot");
+    expect(all).toContain("Debian 13 or Ubuntu 24.04 LTS");
+    expect(all).toContain("verified in containers only");
+    expect(all).toContain("has not yet tried the quick start on real hardware");
+    expect(all).not.toContain("22.04");
+    const quick = g.body.findIndex((b) => b.type === "h2" && b.text.startsWith("Quick start"));
+    const fleet = g.body.findIndex((b) => b.type === "h2" && b.text.startsWith("Several rooms"));
+    expect(quick).toBeGreaterThan(0);
+    expect(fleet).toBeGreaterThan(quick);
+  });
+
+  test("English: the TV guide covers the six brands and says none was run against a real TV", () => {
+    const g = GUIDES.en.find((x) => x.topic === "tv-control")!;
+    const all = prose(g).join("\n");
+    for (const brand of ["LG", "Samsung", "Sony", "Roku", "Fire TV", "Google TV"]) expect(all, brand).toContain(brand);
+    expect(all).toContain("none of the six has been run against a real TV by this project");
+    expect(all).toContain("a library that it does not install yet");
+    expect(g.body.some((b) => b.type === "visual" && b.name === "tv-brands")).toBe(true);
+    // The guide's address is the one other sites link to: it stays.
+    expect(g.slug).toBe("control-lg-samsung-tv-from-meeting-table");
+  });
+
   for (const lang of LANG_CODES) {
     describe(lang, () => {
       const guides = GUIDES[lang];
+
+      // A translation is the English guide, block for block: the same pictures and commands at the same places.
+      test("the same blocks, in the same order, as English; commands and pictures are not translated", () => {
+        for (const g of guides) {
+          const ref = GUIDES.en.find((x) => x.topic === g.topic)!;
+          expect(g.body.map((b) => b.type), g.slug).toEqual(ref.body.map((b) => b.type));
+          expect(g.body.map((b) => ("items" in b ? b.items.length : 1)), g.slug).toEqual(ref.body.map((b) => ("items" in b ? b.items.length : 1)));
+          expect(g.body.flatMap((b) => (b.type === "visual" ? [b.name] : [])), g.slug).toEqual(ref.body.flatMap((b) => (b.type === "visual" ? [b.name] : [])));
+          expect(g.faq.length, g.slug).toBe(ref.faq.length);
+          expect(g.updated, g.slug).toBe(ref.updated);
+        }
+      });
 
       test("ASCII slugs, unique; one guide per topic", () => {
         expect(guides.length).toBeGreaterThanOrEqual(1);
