@@ -2,18 +2,51 @@
 
 Everything the room software does, setting by setting: the pieces and how they fit, how a room is set up and
 configured, **Settings** on the table screen, software updates, the TV, the dashboard, and the decisions and
-known limitations behind them. The [README](../README.md) is the short version; the guides in
-[docs/guides](../docs/guides) walk through each setup step by step.
+known limitations behind them. The [README](../README.md) is the short version, and its
+[Documentation](../README.md#documentation) section says which document answers which question; the guides in
+[docs/guides](../docs/guides) walk through each setup step by step. What has been run on real hardware, and what only
+against stand-ins, is in one table: [What is verified, and what is not](#what-is-verified-and-what-is-not).
+
+## Contents
+
+- [How the pieces fit](#how-the-pieces-fit)
+- [Use a room, and look after one](#use-a-room-and-look-after-one)
+- **Set a room up**
+  - [Set up a room](#set-up-a-room): one room or several, the commands, the installer's options, updating
+  - [A room's first run](#a-rooms-first-run): the quick start's room, the address on the TV, **Get started**
+  - [A PC as the room computer](#a-pc-as-the-room-computer)
+  - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
+- **Run a room**
+  - [Configure a room](#configure-a-room): every section of `config.yaml`, and the room's files
+  - [Settings on the table screen](#settings-on-the-table-screen): [the PIN](#the-pin), [the pages](#the-pages),
+    [the root helper](#the-root-helper), [software updates](#software-updates),
+    [devices that check in](#devices-that-check-in), [Wi-Fi](#wi-fi-with-the-safety-net),
+    [Sign in to Google](#sign-in-to-google-on-the-tv),
+    [Meet's participants from Google's API](#who-is-in-a-google-meet-call-from-googles-api),
+    [Auto framing and counting people](#auto-framing-and-counting-the-people-in-the-room),
+    [capturing Meet's page](#capture-google-meets-page), [Mic level](#mic-level),
+    [the door sign as device owner](#the-door-sign-as-the-panels-device-owner),
+    [the hands-on checklist](#hands-on-checklist)
+  - [Select the room TV from the table](#select-the-room-tv-from-the-table) and [TV brands](#tv-brands)
+- **Run a fleet**
+  - [Run the dashboard](#run-the-dashboard): [rooms and the dashboard](#rooms-and-the-dashboard),
+    [Kubernetes](#the-dashboard-on-kubernetes), [single sign-on](#single-sign-on-in-front-of-the-dashboard)
+  - [Upgrade a room to room settings](#upgrade-a-room-to-room-settings): once, for a room installed before **Settings** existed
+- **Change Croom**
+  - [Develop and test](#develop-and-test)
+  - [Implementation notes](#implementation-notes): [specs and plans](#specs-and-plans),
+    [decisions](#decisions-worth-knowing-before-changing-things),
+    [what is verified](#what-is-verified-and-what-is-not), [known limitations](#known-limitations)
 
 ## How the pieces fit
 
 | Piece | Where it runs | What it does |
 |---|---|---|
-| Room device, the `croom` agent | A Raspberry Pi behind the TV, one per room, with no keyboard or mouse (or a PC: [A PC as the room computer](#a-pc-as-the-room-computer)) | Owns the one browser page on the TV: the screensaver between meetings, the meeting when Join is pressed. Reads the room's calendar (Google Calendar, or a [Microsoft 365 room mailbox](#read-a-microsoft-365-room-calendar)), serves the room page, the door sign and the TV page, reports to the dashboard. For an LG webOS TV it also pairs with the TV, keeps it on, and carries the table's remote and touchpad to it and to a virtual mouse on the Pi itself. A root helper beside it, `croom-admin`, does the few privileged jobs the room page's **Settings** asks for (the config, the keys, restarts, updates, Wi-Fi). |
-| Room page `http://<device>:8080/` | Any browser on the office network: a tablet on the table, or a Raspberry Pi with the touch display set up by `installer/install-kiosk.sh --url http://<device>:8080/` | An idle screen (today's bookings, Join now, **Use now** and **Book room** to book the room in its calendar for an in-person meeting and **End now** for the meeting in progress, whether it was booked at the room's screens or in Google Calendar (the room declines one it was invited to, or shortens one in its own calendar, and shows itself free at once), a box to type a Zoom meeting ID, a Meet code (`abc-defg-hij`, with or without its dashes) or a link, with its own on-screen keyboard, and an **Options** button for **Camera framing**, **Mic level**, the **Screensaver**, the **Door sign**, the **TV** remote, the keyboard's **Key click** and **Settings**, behind a PIN) and a meeting screen that appears on its own during a call. It draws only what the platform offers the room right now, as the platform has it, as a control deck: the meeting's card on the left (the time in the call in large type, how many people are in it, the chat that waits, whether the room is host, and **Leave** at its foot), and on the right Mute, Turn camera off, Raise hand and **Reactions** as tiles, a second set of **Captions**, the view (**Gallery view** or **Speaker view**), **Hide self view**, **Participants**, **Chat** and **Host** (only while the room is host or co-host), and at the foot a dock of the room's volume, **Camera** for presets and nudges and **Upcoming meetings**, with **Magnify**, **Touchpad** and **TV** in the top bar; the dock's **Mic** button, on the volume's line, opens **Mic level**, as **Options** does outside a call. A muted microphone and a camera that is off turn their tile red, with **Muted** or **Camera off** at its corner, while its words go on saying what a tap does. **Magnify** makes the TV's picture larger, to read a shared screen, in Zoom and Meet alike: a pad stands for the whole picture and a box on it for the part the TV shows (tap to magnify a spot, drag the box, pinch, or step from 1× to 4×; **Whole picture** puts it back), and the button says by how much while the TV is magnified. A Google Meet call offers Mute, Turn camera off, Raise hand and Captions, and no more (Leave, **TV** and the rest of the screen are as ever). A call on a platform that reports no controls at all keeps Mute, Turn camera off and Leave, and **TV**, which is the room's own and never depends on the platform. A line under the meeting's title says what the meeting has disclosed of itself (recorded, transcribed; two lines at most, cut short with an ellipsis), and a Zoom dialog that waits for a tap shows as a card above the controls with Zoom's own buttons. **Participants**, **Chat** (read only) and **Host** are screens of their own, each with **Back**, and each returns to the meeting screen after two idle minutes; Leave, Remove and End meeting for everyone ask for a second tap. Every button on the meeting screen has a [Lucide](https://lucide.dev) icon before its label (the buttons of a Zoom dialog's card excepted: their words are Zoom's), and so do Join, Options and the menu buttons. Every screen fits the table Pi's 10.1-inch display without the page scrolling (the bookings boxes scroll inside themselves; the kiosk runs Chromium at 1.5 times scale, 1280 by 800); an options screen left alone returns to the idle screen after ten minutes. The on-screen keyboard has three layers like an iPad's (letters, **123** for numbers and the symbols a link or a passcode needs, and **#+=**); Shift gives one capital and a double tap locks it; every key acts the moment a finger lands, so two thumbs typing fast lose nothing; a pressed letter shows a larger copy above its key; and each key clicks softly until **Key click off** is chosen under **Options**, then **Keyboard**. The TV remote opens from **Options**, then **TV** on the idle screen and from **TV** in the top bar on the meeting screen, beside **Touchpad**, which opens the full-screen touchpad on the room Pi's mouse in one tap; **Back** returns to the screen that opened it, and left alone it returns by itself after ten minutes (two on the meeting screen). It fits one screen: **Power** (a second tap turns the TV off), **Input** with the room Pi's input marked Croom, Home, Menu, volume and mute, channel up and down, a round d-pad with OK, Back, Exit, Info and Guide, the number keys with Go, the playback and colour keys, and **Forget TV**; in the remote's place a room with no TV set up shows **Find TVs** and how to set one up, a TV not yet paired shows **Pair** (and **Find TVs**), and a TV that no longer accepts the table shows **Forget TV** and **Pair**; under any of those cards **Full-screen touchpad** stays, so a room with no TV still has the room Pi's mouse. Under the keys, **Pointer** turns the d-pad into a trackpad for the TV's cursor, **Room Pi mouse** moves the mouse of the Pi behind the TV (a virtual mouse that the Pi's desktop takes like a USB mouse, so its pointer should appear on the TV; the first use in a room confirms it) and **Full-screen touchpad** gives the whole table screen to either, with a switch between them and **Done**, and returns to the TV screen on **Done** or after ten idle minutes. The TV hides its pointer, on the screensaver and in a meeting alike, but while the touchpad is driving the room Pi's mouse and for five seconds after. It also parks the pointer in the screen's bottom-right corner (only the tip of the arrow is left there) as the room Pi's desktop starts, as the TV's browser starts and each time the screensaver has loaded, because the desktop shown before the browser is up has a pointer of its own and Chromium hides the page's pointer only once the mouse moves; the first touchpad move after that starts from the corner. One finger moves, a tap clicks, two fingers scroll, a two-finger tap right-clicks the Pi, and press and hold, then move, drags. A blue border on the pad means a hold is armed: after a short rest the next move drags, a touch that moves sooner is a move for good, and after a rest a nudge under 8 pixels does nothing. When the link to the device drops, the pad says **Reconnecting…** and the page tries again after 1 second, then 2, then every 5 seconds. |
+| Room device, the `croom` agent | A Raspberry Pi behind the TV, one per room, with no keyboard or mouse (or a PC: [A PC as the room computer](#a-pc-as-the-room-computer)) | Owns the one browser page on the TV: the screensaver between meetings, the meeting when Join is pressed. Reads the room's calendar (Google Calendar, or a [Microsoft 365 room mailbox](#read-a-microsoft-365-room-calendar)), serves the room page, the door sign and the TV page, reports to the dashboard. For a TV of one of six brands ([TV brands](#tv-brands)) it also pairs with the TV, keeps it on, and carries the table's remote to it; the touchpad moves an LG's own pointer, and on every room a virtual mouse on the Pi itself. A root helper beside it, `croom-admin`, does the few privileged jobs the room page's **Settings** asks for (the config, the keys, restarts, updates, Wi-Fi). |
+| Room page `http://<device>:8080/` | Any browser on the office network: a tablet on the table, or a Raspberry Pi with the touch display set up by `installer/install-kiosk.sh --url http://<device>:8080/` | An idle screen (today's bookings, Join now, **Use now** and **Book room** to book the room in its calendar for an in-person meeting and **End now** for the meeting in progress, whether it was booked at the room's screens or in Google Calendar (the room declines one it was invited to, or shortens one in its own calendar, and shows itself free at once), a box to type a Zoom meeting ID, a Meet code (`abc-defg-hij`, with or without its dashes) or a link, with its own on-screen keyboard, and an **Options** button for **Camera framing**, **Mic level**, the **Screensaver**, the **Door sign**, the **TV** remote, the keyboard's **Key click** and **Settings**, behind a PIN) and a meeting screen that appears on its own during a call. It draws only what the platform offers the room right now, as the platform has it, as a control deck: the meeting's card on the left (the time in the call in large type, how many people are in it, the chat that waits, whether the room is host, and **Leave** at its foot), and on the right Mute, Turn camera off, Raise hand and **Reactions** as tiles, a second set of **Captions**, the view (**Gallery view** or **Speaker view**), **Hide self view**, **Participants**, **Chat** and **Host** (only while the room is host or co-host), and at the foot a dock of the room's volume, **Camera** for presets and nudges and **Upcoming meetings**, with **Magnify**, **Touchpad** and **TV** in the top bar; the dock's **Mic** button, on the volume's line, opens **Mic level**, as **Options** does outside a call. A muted microphone and a camera that is off turn their tile red, with **Muted** or **Camera off** at its corner, while its words go on saying what a tap does. **Magnify** makes the TV's picture larger, to read a shared screen, in Zoom and Meet alike: a pad stands for the whole picture and a box on it for the part the TV shows (tap to magnify a spot, drag the box, pinch, or step from 1× to 4×; **Whole picture** puts it back), and the button says by how much while the TV is magnified. A Google Meet call offers Mute, Turn camera off, Raise hand, **Reactions** and **Captions**, **Layout** (Auto, Tiled, Spotlight or Sidebar), **Hide self view**, **Participants** (with **Pin**), **Chat** (read, and send a message) and, while the room has Meet's host controls, **Host** (**Mute everyone**, **End call for everyone** and Meet's host switches; Admit, Deny and Remove on Participants), each drawn only while Meet draws its own button for it; Meet has no recording, lock, Ask all to unmute or mute for one person here (Leave, **TV** and the rest of the screen are as ever). A call on a platform that reports no controls at all keeps Mute, Turn camera off and Leave, and **TV**, which is the room's own and never depends on the platform. A line under the meeting's title says what the meeting has disclosed of itself (recorded, transcribed; two lines at most, cut short with an ellipsis), and a Zoom or Meet dialog that waits for a tap shows as a card above the controls with the platform's own buttons. **Participants**, **Chat** (read only on Zoom; on Meet the room can also send a message) and **Host** are screens of their own, each with **Back**, and each returns to the meeting screen after two idle minutes; Leave, Remove and End meeting for everyone (and, on Meet, Mute everyone) ask for a second tap. Every button on the meeting screen has a [Lucide](https://lucide.dev) icon before its label (the buttons of a Zoom dialog's card excepted: their words are Zoom's), and so do Join, Options and the menu buttons. Every screen fits the table Pi's 10.1-inch display without the page scrolling (the bookings boxes scroll inside themselves; the kiosk runs Chromium at 1.5 times scale, 1280 by 800); an options screen left alone returns to the idle screen after ten minutes. The on-screen keyboard has three layers like an iPad's (letters, **123** for numbers and the symbols a link or a passcode needs, and **#+=**); Shift gives one capital and a double tap locks it; every key acts the moment a finger lands, so two thumbs typing fast lose nothing; a pressed letter shows a larger copy above its key; and each key clicks softly until **Key click off** is chosen under **Options**, then **Keyboard**. The TV remote opens from **Options**, then **TV** on the idle screen and from **TV** in the top bar on the meeting screen, beside **Touchpad**, which opens the full-screen touchpad on the room Pi's mouse in one tap; **Back** returns to the screen that opened it, and left alone it returns by itself after ten minutes (two on the meeting screen). It fits one screen: **Power** (a second tap turns the TV off), **Input** with the room Pi's input marked Croom, Home, Menu, volume and mute, channel up and down, a round d-pad with OK, Back, Exit, Info and Guide, the number keys with Go, the playback and colour keys, and **Forget TV**; in the remote's place a room with no TV set up shows **Find TVs** and how to set one up, a TV not yet paired shows **Pair** (and **Find TVs**), and a TV that no longer accepts the table shows **Forget TV** and **Pair**; under any of those cards **Full-screen touchpad** stays, so a room with no TV still has the room Pi's mouse. Under the keys, **Pointer** turns the d-pad into a trackpad for the TV's cursor, **Room Pi mouse** moves the mouse of the Pi behind the TV (a virtual mouse that the Pi's desktop takes like a USB mouse, so its pointer should appear on the TV; the first use in a room confirms it) and **Full-screen touchpad** gives the whole table screen to either, with a switch between them and **Done**, and returns to the TV screen on **Done** or after ten idle minutes. The TV hides its pointer, on the screensaver and in a meeting alike, but while the touchpad is driving the room Pi's mouse and for five seconds after. It also parks the pointer in the screen's bottom-right corner (only the tip of the arrow is left there) as the room Pi's desktop starts, as the TV's browser starts and each time the screensaver has loaded, because the desktop shown before the browser is up has a pointer of its own and Chromium hides the page's pointer only once the mouse moves; the first touchpad move after that starts from the corner. One finger moves, a tap clicks, two fingers scroll, a two-finger tap right-clicks the Pi, and press and hold, then move, drags. A blue border on the pad means a hold is armed: after a short rest the next move drags, a touch that moves sooner is a move for good, and after a rest a nudge under 8 pixels does nothing. When the link to the device drops, the pad says **Reconnecting…** and the page tries again after 1 second, then 2, then every 5 seconds. |
 | Door sign `http://<device>:8080/sign` | A small screen by the door, PoE or Wi-Fi | The room's name, the organization's name beside the logo, the time and date, and today's next bookings, over a photograph of Austin under a navy overlay (nine backgrounds, chosen on the room page under **Options**, then **Door sign**). The status is a coloured rail down the left edge, a solid chip under the room's name and a ring round the booking in progress: green when free, amber ten minutes before a booking, red while in use or booked. **This week** shows the next seven days. **Use now** (while the room is free) and **Book** under the status book the room in its Google calendar for an in-person meeting: a name and a length in steps of 15 minutes, from this minute or from an open start time of today or the six days after it; a booking of the room's own that has not started has **Cancel** in Today. On an SMT1019 wall panel the Door Sign app (`android/door-sign`) shows the page and lights the panel's bar in the same colour (off while the sign is not connected). A strip of football scores for Texas, Michigan, Texas A&M and Missouri can run along the bottom (off by default; the device reads ESPN's public schedule feed for it). |
 | TV page `http://<device>:8080/tv` | The room's TV, in the device's own browser | The screensaver between meetings: Information (name, status, next booking, clock), Quiet, Brand, or the bouncing Croom logo. Chosen on the room page under **Options**, then **Screensaver**, and remembered; while someone frames the camera (**Options**, then **Camera framing**) it shows the camera instead. On a room's first run it says where the room page is, in large type, in place of all that ([A room's first run](#a-rooms-first-run)). |
-| Dashboard, `src/croom-dashboard` | A fourth Raspberry Pi (or any 64-bit Docker host) on the office network, from `deploy/dashboard/` | Fleet overview, device status, enrollment tokens on the Provisioning page. |
+| Dashboard, `src/croom-dashboard` | A Raspberry Pi of its own (or any 64-bit Docker host) on the office network, from `deploy/dashboard/` | Fleet overview, each room's status and its table screens and door signs, enrollment tokens on the Provisioning page ([Run the dashboard](#run-the-dashboard)). A room works without one. |
 
 Neither screen is cabled to the Pi: each only needs a browser, power and the
 network. The device joins nothing by itself; someone presses Join now.
@@ -36,11 +69,11 @@ no calendar and no file to edit. What such a room does when it first starts is u
 Follow the five guides in this order:
 
 1. [Set up the Croom dashboard](../docs/guides/croom-dashboard.pdf): a
-   fourth Raspberry Pi on the office network runs the dashboard under Docker;
+   Raspberry Pi of its own on the office network runs the dashboard under Docker;
    one install command, a fixed address, nightly backups.
 2. [Set up a Croom room](../docs/guides/croom-room-setup.pdf): prepare
    the Pi, create the room on the dashboard, install with the room's config,
-   first run, point the table screen and the door sign at the device and, for an LG TV, pair it and use its remote and touchpad.
+   first run, point the table screen and the door sign at the device and, for a TV of a supported brand ([TV brands](#tv-brands)), pair it and use its remote and touchpad.
    For a Raspberry Pi table screen, clone the repository on it and run `sudo bash installer/install-kiosk.sh --url http://<device>:8080/`: the room page opens full screen at every login, a Room controls icon on its desktop reopens it, and the table Pi's agent asks the room to let it join (tap **Allow** under **Options**, then **Settings**, then **Software**). From then on **Settings** updates the table Pi with the TV Pi: its agent runs the install-kiosk setup of the new version and reboots it, which is what puts a new kiosk command, and its 1.5 times scale, into effect (nothing relaunches the browser). A table Pi set up before room settings has no agent: once, pull the repository on the table Pi too, run the install-kiosk command again and reboot it ([Upgrade a room to room settings](#upgrade-a-room-to-room-settings)). The TV Pi gets a Start Croom icon on its desktop (over VNC) that starts the service if it ever stops.
 3. [Connect Croom rooms to Google Calendar](../docs/guides/croom-google-calendar.pdf):
    room resources in Google Workspace, one service account and key, share each
@@ -75,7 +108,7 @@ sudo bash installer/install.sh --config ~/room.yaml --credentials ~/google-servi
 sudo systemctl start croom
 /opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml
 /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml
-/opt/croom/venv/bin/croom --check-tv -c /etc/croom/config.yaml     # as the desktop user: the TV's key is private to it; with no TV set up it lists the LG TVs on the network
+/opt/croom/venv/bin/croom --check-tv -c /etc/croom/config.yaml     # as the desktop user: the TV's key is private to it; with no TV set up it lists the TVs it finds on the network
 /opt/croom/venv/bin/croom --check-laptop -c /etc/croom/config.yaml   # the laptop switch's pin and where the MeetUp is; --switch moves it once; service stopped first (croom holds the pin)
 sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --sign-in-meet -c /etc/croom/config.yaml   # once per room, service stopped
 sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet https://meet.google.com/abc-defg-hij -c /etc/croom/config.yaml   # service stopped first
@@ -89,7 +122,10 @@ installer writes one for a single room, named by `--name NAME` or after the mach
 account key as `/etc/croom/google-service-account.json` and
 `--zoom-credentials FILE` the Zoom credentials as
 `/etc/croom/zoom-credentials.json`, both readable only by the service user;
-`--enable-ui` and `--no-service` are the original installer's options;
+`--enable-ui` enables `croom-ui.service`, the first prototype's Qt touch UI, which is
+untested and is not the table screen (on a Raspberry Pi the installer also enables it
+by itself when it finds a `/dev/input/touchscreen*` device; on a PC the option is refused);
+`--no-service` is accepted and changes nothing;
 `--user NAME` names the account the room runs as when the installer is run as
 root without `sudo`; the
 `CROOM_REPO` environment variable overrides the pip source, which defaults to
@@ -171,118 +207,6 @@ started** on the room page (at 1280 by 800 and at a phone's width), the `.local`
 installer keeping the room as it is. **Not verified**: any of it on a Raspberry Pi or on real PC hardware, on a real
 TV, and a first call through it. What a container cannot show is listed under
 [What was verified, and how](#what-was-verified-and-how).
-
-## Read a Microsoft 365 room calendar
-
-A room can read the bookings of a Microsoft 365 room mailbox in place of a Google calendar. It reads through Microsoft Graph as an
-application of its own (the client credentials grant, with no user signed in): the room mailbox's calendar for the week, every
-occurrence of a recurring meeting, checked every 15 seconds like a Google calendar.
-
-**What a Microsoft 365 room does, and does not.** It shows the room mailbox's bookings on the room page, the door sign and the TV,
-and **Join now** joins a booking that has a Zoom or Google Meet link (a Zoom or Meet link typed into the invitation wins over the
-Teams meeting Outlook attaches). A booking that has only a Teams or Webex link is shown as a booking and is not offered to join:
-the room joins Zoom and Google Meet. The room reads this calendar and does not book in it. **Use now**, **Book room**, **End now**,
-the booking Laptop mode makes and the release of a booking nobody came to need Google Calendar, so a Microsoft 365 room has none
-of them: the room page and the door sign say "Book this room in Outlook: booking here needs Google Calendar." where the buttons
-would be, and people book the room in Outlook. While Microsoft cannot be reached the room keeps the last bookings it read and
-says "Calendar offline since" with the time; unlike a Google room it keeps them in memory only, so a room that restarts while
-Microsoft is out of reach has no bookings to show until it answers.
-
-**This is verified against a stand-in for Microsoft Graph only, never against a real tenant.** The tests answer the room with the
-shapes Microsoft documents; nobody has yet run a room against Microsoft 365. Run **Check**, then **Calendar** after setting a room
-up, and read the first days' bookings against Outlook.
-
-### 1. Register the application (Microsoft Entra admin center)
-
-Microsoft's own steps, with the portal's current labels, are in
-[Register an application](https://learn.microsoft.com/entra/identity-platform/quickstart-register-app). In short:
-
-1. **Identity**, then **Applications**, then **App registrations**, then **New registration**. Name it (for example "Croom rooms"),
-   choose **Accounts in this organizational directory only** (one tenant), leave the redirect URI empty, and **Register**.
-2. On the app's **Overview**, copy the **Application (client) ID** and the **Directory (tenant) ID**.
-3. **Certificates & secrets**, then **New client secret**. Copy the secret's **Value** at once: it is shown only then. (The
-   **Secret ID** beside it is not the secret; Settings refuses it.) A secret expires on the date chosen here, and the calendar
-   stops being read that day: the journal and the check then name Microsoft's refusal, `AADSTS7000222`, "the client secret has
-   expired". Make a new one and save it in Settings before then.
-4. Do **not** add the Microsoft Graph application permission `Calendars.Read` under **API permissions**. Granted there, it lets the
-   application read every mailbox's calendar in the organization. The permission is given for the room mailboxes only, in the next
-   step.
-
-### 2. Let the application read the room mailboxes, and no others (Exchange Online PowerShell)
-
-Microsoft's way to give an application a Graph permission on some mailboxes only is
-[RBAC for Applications in Exchange Online](https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac), which
-replaces application access policies. It takes a member of the **Organization Management** role group (in Entra, the Exchange
-Administrator role). After `Connect-ExchangeOnline`:
-
-```powershell
-# The application as Exchange knows it. Both IDs are from Entra's Enterprise applications page (not from App registrations,
-# whose Object ID is a different one).
-New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName "Croom rooms"
-
-# Mark the room mailboxes Croom reads, and make a scope of them.
-Set-Mailbox -Identity room1@example.com -CustomAttribute1 "CroomRoom"
-New-ManagementScope -Name "Croom rooms" -RecipientRestrictionFilter "CustomAttribute1 -eq 'CroomRoom'"
-
-# Read-only access to the calendars of those mailboxes.
-New-ManagementRoleAssignment -App <Application ID> -Role "Application Calendars.Read" -CustomResourceScope "Croom rooms"
-
-# Prove it: InScope is True for a room, and False for anybody else's mailbox.
-Test-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com
-Test-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com
-```
-
-The role is `Application Calendars.Read`: the room needs each booking's invitation text to find its Zoom or Meet link and passcode,
-which the narrower `Calendars.ReadBasic` leaves out, and it never writes. Microsoft says a change to an application's permissions
-can take from 30 minutes to 2 hours to apply. A grant made here adds to any made in Entra, so the scope holds only while the
-application has no `Calendars.Read` there (step 1.4). An organization that still uses an application access policy
-(`New-ApplicationAccessPolicy`) to restrict a `Calendars.Read` granted in Entra can keep it: the room asks Graph the same way.
-
-### 3. Keep the invitation in the room's calendar (Exchange Online PowerShell)
-
-A room mailbox, as Exchange makes it, deletes the text of each invitation and replaces its subject with the organizer's name. The
-room then shows "Ben" for every meeting Ben books and finds no Zoom or Meet link to join. To keep both:
-
-```powershell
-Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false
-```
-
-Private meetings: a room mailbox clears the private mark of an invitation unless `-RemovePrivateProperty $false` is set. A booking
-that still carries the mark is shown as "Private meeting" on the room's screens.
-
-### 4. Put the values on the room (Settings, then Calendar)
-
-On the table screen, or from a laptop's browser at `http://<device>:8080/` (easier for pasting): **Options**, then **Settings**,
-then **Calendar**.
-
-| Setting | What goes in it |
-|---|---|
-| **Calendar** | **Microsoft 365**. The page then shows the Microsoft 365 settings in place of Google's. |
-| **Directory (tenant) ID** | From the app registration's Overview (`calendar.microsoft_tenant_id`). The tenant's own ID or domain: `common` is refused. |
-| **Application (client) ID** | From the same page (`calendar.microsoft_client_id`). |
-| **Room mailbox** | The room mailbox's address, such as `room1@example.com` (`calendar.microsoft_room_mailbox`). |
-| **Client secret** | **Type the secret** (paste the secret's Value), or **Upload** or **From USB stick** a file that holds `{"client_secret": "the Value"}`. It is saved as `/etc/croom/microsoft-credentials.json`, readable by the room's user only (mode 600), and `calendar.microsoft_credentials_path` is pointed at it. The secret is never written to `config.yaml`, never logged, and never shown again: the page says "Client secret, saved <date>". |
-
-**Save**, then **Restart now**. Then **Check**, then **Calendar** (or `croom --check-calendar -c /etc/croom/config.yaml`): it signs
-in, names the room mailbox, lists the next seven days' bookings with the link each has ("Teams link (the room does not join
-Teams)" for a Teams meeting) and ends with "Bookings: the room reads this calendar and does not book in it." It exits 0 when the
-calendar is read. When it is not, it says why: the tenant, the client ID or the secret refused (with Microsoft's `AADSTS` code),
-or "Room mailbox … not found or not open to this application", which is step 2.
-
-By hand, the same in `/etc/croom/config.yaml`:
-
-```yaml
-calendar:
-  providers: [microsoft]
-  microsoft_tenant_id: 0a1b2c3d-0000-0000-0000-000000000000
-  microsoft_client_id: 9f8e7d6c-0000-0000-0000-000000000000
-  microsoft_room_mailbox: room1@example.com
-  microsoft_credentials_path: /etc/croom/microsoft-credentials.json
-```
-
-The room sends its token to `graph.microsoft.com` only, asks for a new one five minutes before the old one runs out or when Graph
-refuses it, and waits as long as Graph asks when Graph is busy (HTTP 429 with `Retry-After`). National clouds (US Government,
-China) have other addresses and are not supported.
 
 ## A PC as the room computer
 
@@ -395,6 +319,170 @@ sound over HDMI; the virtual mouse and keyboard, which need `/dev/uinput`; a rea
 Google**; a software update from **Settings**; and what the PC does after a power cut or when it sleeps (the installer
 changes no power setting: set the PC's firmware to start when power returns).
 
+## Read a Microsoft 365 room calendar
+
+A room can read the bookings of a Microsoft 365 room mailbox in place of a Google calendar. It reads through Microsoft Graph as an
+application of its own (the client credentials grant, with no user signed in): the room mailbox's calendar for the week, every
+occurrence of a recurring meeting, checked every 15 seconds like a Google calendar.
+
+**What a Microsoft 365 room does, and does not.** It shows the room mailbox's bookings on the room page, the door sign and the TV,
+and **Join now** joins a booking that has a Zoom or Google Meet link (a Zoom or Meet link typed into the invitation wins over the
+Teams meeting Outlook attaches). A booking that has only a Teams or Webex link is shown as a booking and is not offered to join:
+the room joins Zoom and Google Meet. The room reads this calendar and does not book in it. **Use now**, **Book room**, **End now**,
+the booking Laptop mode makes and the release of a booking nobody came to need Google Calendar, so a Microsoft 365 room has none
+of them: the room page and the door sign say "Book this room in Outlook: booking here needs Google Calendar." under today's
+bookings, show no booking buttons, and people book the room in Outlook. While Microsoft cannot be reached the room keeps the last bookings it read and
+says "Calendar offline since" with the time; unlike a Google room it keeps them in memory only, so a room that restarts while
+Microsoft is out of reach has no bookings to show until it answers.
+
+**This is verified against a stand-in for Microsoft Graph only, never against a real tenant.** The tests answer the room with the
+shapes Microsoft documents; nobody has yet run a room against Microsoft 365. Run **Check**, then **Calendar** after setting a room
+up, and read the first days' bookings against Outlook.
+
+### 1. Register the application (Microsoft Entra admin center)
+
+Microsoft's own steps, with the portal's current labels, are in
+[Register an application](https://learn.microsoft.com/entra/identity-platform/quickstart-register-app). In short:
+
+1. **Identity**, then **Applications**, then **App registrations**, then **New registration**. Name it (for example "Croom rooms"),
+   choose **Accounts in this organizational directory only** (one tenant), leave the redirect URI empty, and **Register**.
+2. On the app's **Overview**, copy the **Application (client) ID** and the **Directory (tenant) ID**.
+3. **Certificates & secrets**, then **New client secret**. Copy the secret's **Value** at once: it is shown only then. (The
+   **Secret ID** beside it is not the secret; Settings refuses it.) A secret expires on the date chosen here, and the calendar
+   stops being read that day: the journal and the check then name Microsoft's refusal, `AADSTS7000222`, "the client secret has
+   expired". Make a new one and save it in Settings before then.
+4. Do **not** add the Microsoft Graph application permission `Calendars.Read` under **API permissions**. Granted there, it lets the
+   application read every mailbox's calendar in the organization. The permission is given for the room mailboxes only, in the next
+   step.
+
+### 2. Let the application read the room mailboxes, and no others (Exchange Online PowerShell)
+
+Microsoft's way to give an application a Graph permission on some mailboxes only is
+[RBAC for Applications in Exchange Online](https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac), which
+replaces application access policies. It takes a member of the **Organization Management** role group (in Entra, the Exchange
+Administrator role). After `Connect-ExchangeOnline`:
+
+```powershell
+# The application as Exchange knows it. Both IDs are from Entra's Enterprise applications page (not from App registrations,
+# whose Object ID is a different one).
+New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName "Croom rooms"
+
+# Mark the room mailboxes Croom reads, and make a scope of them.
+Set-Mailbox -Identity room1@example.com -CustomAttribute1 "CroomRoom"
+New-ManagementScope -Name "Croom rooms" -RecipientRestrictionFilter "CustomAttribute1 -eq 'CroomRoom'"
+
+# Read-only access to the calendars of those mailboxes.
+New-ManagementRoleAssignment -App <Application ID> -Role "Application Calendars.Read" -CustomResourceScope "Croom rooms"
+
+# Prove it: InScope is True for a room, and False for anybody else's mailbox.
+Test-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com
+Test-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com
+```
+
+The role is `Application Calendars.Read`: the room needs each booking's invitation text to find its Zoom or Meet link and passcode,
+which the narrower `Calendars.ReadBasic` leaves out, and it never writes. Microsoft says a change to an application's permissions
+can take from 30 minutes to 2 hours to apply. A grant made here adds to any made in Entra, so the scope holds only while the
+application has no `Calendars.Read` there (step 1.4). An organization that still uses an application access policy
+(`New-ApplicationAccessPolicy`) to restrict a `Calendars.Read` granted in Entra can keep it: the room asks Graph the same way.
+
+### 3. Keep the invitation in the room's calendar (Exchange Online PowerShell)
+
+A room mailbox, as Exchange makes it, deletes the text of each invitation and replaces its subject with the organizer's name. The
+room then shows "Ben" for every meeting Ben books and finds no Zoom or Meet link to join. To keep both:
+
+```powershell
+Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false
+```
+
+Private meetings: a room mailbox clears the private mark of an invitation unless `-RemovePrivateProperty $false` is set. A booking
+that still carries the mark is shown as "Private meeting" on the room's screens.
+
+### 4. Put the values on the room (Settings, then Calendar)
+
+On the table screen, or from a laptop's browser at `http://<device>:8080/` (easier for pasting): **Options**, then **Settings**,
+then **Calendar**.
+
+| Setting | What goes in it |
+|---|---|
+| **Calendar** | **Microsoft 365**. The page then shows the Microsoft 365 settings in place of Google's. |
+| **Directory (tenant) ID** | From the app registration's Overview (`calendar.microsoft_tenant_id`). The tenant's own ID or domain: `common` is refused. |
+| **Application (client) ID** | From the same page (`calendar.microsoft_client_id`). |
+| **Room mailbox** | The room mailbox's address, such as `room1@example.com` (`calendar.microsoft_room_mailbox`). |
+| **Client secret** | **Type the secret** (paste the secret's Value), or **Upload** or **From USB stick** a file that holds `{"client_secret": "the Value"}`. It is saved as `/etc/croom/microsoft-credentials.json`, readable by the room's user only (mode 600), and `calendar.microsoft_credentials_path` is pointed at it. The secret is never written to `config.yaml`, never logged, and never shown again: the page says "Client secret, saved <date>". |
+
+**Save**, then **Restart now**. Then **Check**, then **Calendar** (or `croom --check-calendar -c /etc/croom/config.yaml`): it signs
+in, names the room mailbox, lists the next seven days' bookings with the link each has ("Teams link (the room does not join
+Teams)" for a Teams meeting) and ends with "Bookings: the room reads this calendar and does not book in it." It exits 0 when the
+calendar is read. When it is not, it says why: the tenant, the client ID or the secret refused (with Microsoft's `AADSTS` code),
+or "Room mailbox … not found or not open to this application", which is step 2.
+
+By hand, the same in `/etc/croom/config.yaml`:
+
+```yaml
+calendar:
+  providers: [microsoft]
+  microsoft_tenant_id: 0a1b2c3d-0000-0000-0000-000000000000
+  microsoft_client_id: 9f8e7d6c-0000-0000-0000-000000000000
+  microsoft_room_mailbox: room1@example.com
+  microsoft_credentials_path: /etc/croom/microsoft-credentials.json
+```
+
+The room sends its token to `graph.microsoft.com` only, asks for a new one five minutes before the old one runs out or when Graph
+refuses it, and waits as long as Graph asks when Graph is busy (HTTP 429 with `Retry-After`). National clouds (US Government,
+China) have other addresses and are not supported.
+
+## Configure a room
+
+`deploy/rooms/` holds one config per room with placeholders, and its README
+lists the values to replace. Once the room runs, **Settings** on the table screen
+edits the same file, `/etc/croom/config.yaml`, through the root helper: every
+value is checked first, the five versions before are kept as `config.yaml.1` to
+`config.yaml.5`, and a comment in a hand-written file is lost at the first save
+(this table holds the explanations). The sections that matter:
+
+| Section | Keys | Notes |
+|---|---|---|
+| `room` | `name`, `location`, `timezone`, `company` | The name is shown on the page, the sign and the dashboard. `company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: ""`) shows the logo alone. |
+| Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone). Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it. The photographs are in `src/croom/control/static/backgrounds/`, with their authors and licences in `CREDITS.md`. |
+| Door sign settings (not in the config file) | `sign_scores` | The schools whose football scores run along the bottom of the sign, any of `texas`, `michigan`, `texas_am` and `missouri`; empty, the default, is off. Chosen under **Options**, **Door sign**, **Football scores** and kept in `control-settings.json`. While any is on, the agent reads each school's schedule from ESPN's public feed (`site.api.espn.com`, no account or key) every ten minutes, so the device needs outbound HTTPS to it. |
+| `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain` | Which links the room can join; joins are limited to those platforms' hostnames. `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet`, `teams` and `zoom`, with a warning in the journal (`teams` is in that list from the first prototype: its join code is untested and not supported, and the configs the installer and `deploy/rooms/` write name Zoom and Google Meet only). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
+| `meeting.dialogs` | `acknowledge`, `ask_everything` | What the agent does with a dialog Zoom or Google Meet draws over the TV (the stock config and `deploy/rooms/` write the defaults out). A dialog whose title or words contain a phrase of `acknowledge` (any case), and which has one button besides any that leaves or ends the meeting, has that button pressed at once and its sentence is kept under the meeting's title (Zoom's recording notice, **Leave Meeting** and **OK**, is answered with OK), except that a notice which only says a state changed (`has been muted`, `has been unmuted`, `recording has stopped`) refreshes the state and discloses nothing, and that a button which leaves or ends the meeting (the whole word `Leave`, `End`, `Exit` or `Quit` in its label, in any case) is never pressed for the room, whatever the words say, so a dialog with no other button waits; every other dialog waits for a tap on the room page, and `ask_everything: true` (default `false`) makes every dialog wait for a tap. Every dialog Zoom or Meet draws is written to the journal (`journalctl -u croom`) with its title, words and buttons and what was done with it, whether or not the agent runs with `-v`, so a new one can be judged and added to the list. The default `acknowledge` list is `is being recorded`, `is being transcribed`, `AI Companion`, `Zoom AI is on`, `has been muted`, `has been unmuted`, `recording has started`, `recording has stopped` and `others may see your video differently` (Google Meet's notice as the room joins; Meet's boxes are answered by the same policy, and it is pressed with no line under the title: it is a tip, not a disclosure). **Upgrading:** a room whose `acknowledge` is exactly the first eight phrases (installed or saved from mid-October 2026 on, and not edited) is given `others may see your video differently` as the agent starts, in memory (the file is not written); a room whose list was edited must add it under **Settings**, **Meetings**, **Dialogs the room answers**, or Meet's notice waits on the table for a tap. A mistake under `dialogs:` or `controls:` costs only its own setting, with a warning in the journal: a value that is not a list (`acknowledge: no`, which YAML reads as false) is replaced by its default; an `ask_everything` that is not true or false is read as false (the words yes, no, on and off, in quotes, are read as they say); an unknown key is ignored; a section that is not a set of settings gives the defaults. Without a warning: a bare word is a one-item list, a setting with nothing after it takes its default, and `acknowledge: []` acknowledges nothing, so every dialog waits. A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force. Inside any other section an unknown key makes the agent set the whole file aside: none of the file's settings take effect and the agent runs on its built-in defaults (the one line it prints about it is block-buffered and reaches the journal only when the service stops); an unknown key at the top of the file, outside every section, is ignored without a word. |
+| `meeting.controls` | `reactions` | The reactions the **Reactions** button offers, by the names Zoom's picker gives them: `Thumbs Up`, `Clap`, `Heart`, `Joy`, `Open Mouth` and `Tada` by default (shown on the table as Thumbs up, Clap, Heart, Laugh, Wow and Celebrate); `reactions: []` offers none, and the **Reactions** button is not drawn. |
+| `calendar` | `providers: [google]`, `google_credentials_path`, `google_calendar_id`, `sync_interval_seconds`, `booking_start`, `booking_end`; for Microsoft 365, `providers: [microsoft]`, `microsoft_tenant_id`, `microsoft_client_id`, `microsoft_room_mailbox`, `microsoft_credentials_path` | The first provider named is the one the room reads. For a Microsoft 365 room mailbox see [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar): the room reads it and does not book in it, and the booking settings here are Google's. The room's calendar address looks like `c_1885...@resource.calendar.google.com`. A placeholder or a missing key logs one line and the room works with pasted links only. `booking_start` and `booking_end` (`"08:00"` and `"18:00"` unless set, on the quarter hour) are the hours the door sign and the room page offer start times in; the room books its calendar from them only when the calendar is shared with the service account with **Make changes to events**. What is booked there is kept in `bookings.json` under the data directory and sent to Google, and the last calendar read in `calendar-cache.json`, so the room books and shows its day while Google is out of reach. **Settings**, then **Calendar** saves the key (to `/etc/croom/google-service-account.json`, and `google_credentials_path` with it) and the address; the booking hours saved there apply at once, with no restart. |
+| `control` | `enabled`, `host`, `port`, `screensaver`, `camera_presets`, `camera_auto_framing`, `occupancy`, `release_empty_minutes`, `door_sign_camera_password`, `door_sign_camera_sound`, `door_sign_camera_people` | The room page, sign and TV page on port 8080, open on the LAN by design (but for the camera's live picture, `/api/camera/view`, which goes to the allowed touch Pi only). `screensaver` is the TV's style until someone picks another on the room page (`info`, `quiet`, `brand` or `bounce`); the choice is kept in `control-settings.json` under the data directory. `camera_presets` is the three preset names the Camera screens show (default `Wide`, `Table`, `Whiteboard`); the saved Home and presets are kept in the same file, and so is the keyboard's click, `key_click` (on until someone turns it off under **Options**, then **Keyboard**): the page sets it through `/api/settings` and finds it in every `/api/status`. The preset names saved under **Settings**, then **Devices** apply at once; `enabled`, `host` and `port` are refused there, since the room page, Settings included, would no longer be found. `camera_auto_framing` (`off`, `call_start`, `dynamic` or `track`), `occupancy` (`false`) and `release_empty_minutes` (0) are **Settings**, then **AI & dashboard** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)). `door_sign_camera_password` (blank: no camera), `door_sign_camera_sound` and `door_sign_camera_people` (both `false`) are **Settings**, then **Devices**: the door signs' camera for UniFi Protect, which the room hands to joined door signs in the check-in answer. |
+| `audio` | `output_device`, `input_device` | `input_device` is the microphone **Mic level** drives, chosen the same way (`auto`, or the first source whose name contains the text, which then becomes PipeWire's default source); the level chosen is `mic_level` in `control-settings.json`. `output_device` is the speaker the meeting screen's Sound row drives: `auto` means PipeWire's default output; otherwise the first output whose name contains this text (`HDMI`, `MeetUp`), so `audio.output_device: HDMI` sends the room's sound to the TV. With no match the room page says No speaker found. With a name set, the chosen output also becomes PipeWire's default sink, so the call plays there too (WirePlumber remembers it: to go back, name the other speaker rather than `auto`), and the original audio service, which reads the same key as a PyAudio device id, matches no device to a name like `HDMI` and falls through harmlessly (a room device has no PyAudio). |
+| `video` | `device`, `ptz_travel_seconds` | The camera the Camera screens drive (`auto`: the first video node with zoom or pan controls; with none, the room page says No controllable camera found) and how long it is driven to reach an end stop when homing (8 s). |
+| `tv` | `enabled`, `brand`, `host`, `mac`, `pi_input`, `laptop_input`, `keep_on` | Optional manual defaults; selecting a TV on the table overrides these connection settings. `brand` is `lg` (default), `samsung`, `sony`, `roku`, `firetv` or `androidtv`; what differs for each is under [TV brands](#tv-brands). For an LG webOS TV configured manually, control starts when `enabled` is `true` (the room files in `deploy/rooms/` carry the block with `enabled: false`). The TV needs **LG Connect Apps** switched on in its settings, and **Mobile TV On** too unless Quick Start+ is on (the room guide's The TV section says where). `host` is the TV's address, which **Options**, then **TV**, then **Find TVs** lists on the table; `mac` is the TV's MAC address, which every Turn on needs (the wake-up message goes out first, so a missing or malformed one stops it even with Quick Start+), and a `mac` of digits only, such as `001122334455` or `10:20:30:40:50:59`, is a number to YAML and must be quoted. `pi_input` is the TV input the room Pi is on (the default, `HDMI_1`, is a guess). `laptop_input` is the TV input a laptop at the table is on, chosen under **Options**, then **TV**, as **Laptop input**; empty (the default) leaves the TV alone in Laptop mode. `keep_on` (default `true`) wakes the TV when the agent starts, before every join and after an unexpected off, and before every join it also switches the TV to `pi_input`, live TV and apps included, and leaves a TV whose state is not known alone; a manual **Off** from the table holds until a manual **On** or the next join (`held_off` lives in memory only, so a restart forgets it). For legacy LG configurations, the key the TV hands out at pairing is kept in `tv-client-key` under the data directory, mode 600, never in the config. Selected TVs and Samsung configurations use a separate key per brand and address. `croom --check-tv` checks the TV from a terminal. |
+| `laptop` | `enabled`, `gpio_pin`, `active_low`, `press_ms`, `usb_id`, `switch_wait_s` | On a Raspberry Pi only (a PC has no GPIO header for the relay). Laptop mode: the room's Logitech MeetUp lent to a laptop at the table through an ATEN US234 USB switch whose remote button a relay on the pin presses (`enabled` is `false` by default; `gpio_pin` is 17, which is header pin 11; `active_low` is `false`, set it for a relay that closes on a low level; `press_ms` is how long the button is held, 200; `switch_wait_s` is how long a press is given to move the MeetUp, 10 seconds). Where the MeetUp is is read from the Pi's USB: `usb_id` is its vendor and product id, `046d:0866` by default (`lsusb` shows it). `croom --check-laptop -c /etc/croom/config.yaml` shows the pin, the GPIO chip and where the MeetUp is now, and with `--switch` moves it once; stop croom first, which holds the pin. From the table, **Settings**, then **Laptop switch** has **Test the switch**, which presses through the running service, moves the MeetUp over and back and says what it saw (refused in a meeting, and while the switch is off in the settings). The wiring is in `docs/superpowers/specs/2026-10-27-laptop-switch-design.md`. |
+| `ai` | `enabled`, `backend` and a switch per feature | From the first prototype. Nothing in the room software acts on it, and no page of **Settings** shows it: the settings on **AI & dashboard** are `control.camera_auto_framing`, `control.occupancy` and `control.release_empty_minutes`, above. |
+| `dashboard` | `enabled`, `url`, `enrollment_token`, `heartbeat_interval_seconds` | A room with `enabled: false`, or with no `url`, reports to no dashboard and works the same. The token comes from the dashboard's Provisioning page and works once: the room exchanges it for its own device key, which it keeps with its id in `dashboard-state.json` under the data directory, mode 600, never in the config and never in the log. A new token is needed only to enrol again: a reinstalled room, one removed from the dashboard, or one enrolled before device keys. |
+| Room settings files (not in the config file) | `settings-pin.json`, `devices.json`, `door-sign/` | Under the data directory: the Settings PIN, hashed (scrypt with a random salt), mode 600; the table Pis and door signs that joined the room or were refused, with their tokens hashed, mode 600; and the door sign releases the TV Pi downloaded, the two newest. The root helper keeps its own record (restarts, updates, Wi-Fi changes, the release kept before) in `/var/lib/croom-admin`, root's alone. |
+
+Never commit a real token or key.
+
+### The room's files
+
+Where a room device keeps things. The data directory is `/var/lib/croom` (the installer makes it and gives it to the
+room's user); the room software falls back to `~/.local/share/croom` when it cannot write there, and `data_dir` in the
+config names another.
+
+| Path | What it is |
+|---|---|
+| `/etc/croom/config.yaml` | The room's config (owner the room's user, mode 640), with `config.yaml.1` to `.5`, the five versions before, and `config.yaml.good`, the one the room last started with. |
+| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json` | The Google service-account key, the Zoom keys and the Microsoft 365 client secret, each readable by the room's user only (mode 600). |
+| `/opt/croom/releases/<commit>/venv`, `/opt/croom/venv` | The room software's releases (root's, the two newest) and the link to the running one. `/opt/croom/browsers` holds the meeting browser. |
+| `/var/lib/croom/first-run` | The mark of a room on its first run ([A room's first run](#a-rooms-first-run)). |
+| `/var/lib/croom/meet-profile/` | The TV browser's profile, with the room's Google sign-in. |
+| `/var/lib/croom/control-settings.json` | What is chosen on the room page outside the PIN: the screensaver, the door sign's look, the key click, the camera's home, presets and picture settings, the mic level. |
+| `/var/lib/croom/settings-pin.json`, `devices.json`, `door-sign/` | The Settings PIN, hashed; the table Pis and door signs that joined or were refused; the door sign releases downloaded. |
+| `/var/lib/croom/tv-settings.json`, `tv-<hash>-key`, `tv-client-key` | The TV selected at the table, and the pairing keys: one file per brand and address, and the older LG key. |
+| `/var/lib/croom/bookings.json`, `ended-early.json`, `calendar-cache.json` | Bookings made at the room's screens and what is still to send to Google, meetings ended early there, and the last calendar read. |
+| `/var/lib/croom/laptop.json` | Laptop mode: who has the camera and until when, so that a restart gives it back on time. |
+| `/var/lib/croom/dashboard-state.json` | The room's id and device key for the dashboard, mode 600. |
+| `/var/lib/croom/meet-capture-<UTC time>.zip` | Captures of Google Meet's page, the newest three. |
+| `/var/lib/croom-admin/` | The root helper's own record, root's alone (mode 700). `/run/croom-admin.sock` is its socket. |
+| `croom.service`, `croom-admin.service` | The room software and its root helper, under `/etc/systemd/system`. |
+
 ## Settings on the table screen
 
 **Options**, then **Settings** holds every room setting that used to take SSH: the
@@ -428,11 +516,11 @@ an uploaded key cross the LAN unencrypted; HTTPS on the Pis is a separate projec
 |---|---|
 | **Room** | The room's name, location, company (the name beside the logo on the door sign) and time zone, from the system's list of zones. |
 | **Calendar** | Which calendar the room reads, **Google Calendar**, **Microsoft 365** or none: the page shows the chosen one's settings. For Microsoft 365, the tenant and client IDs, the room mailbox and the client secret ([Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)). For Google: the room calendar's address; the Google service-account key, by **Upload** (from a laptop) or **From USB stick** (a `.json` file at the top of a stick plugged into the TV Pi), shown afterwards only as "Key for <client_email>, saved <date>"; the booking hours. A file that is not what it is uploaded as is refused, naming what it is. |
-| **Meetings** | The platforms, camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); **Sign in to Google** and the account the room is signed in as. |
-| **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names. |
+| **Meetings** | The platforms (the list also offers Teams and Webex: their join code is the first prototype's, untested and not supported), camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
+| **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names; and, for door signs that serve their camera to UniFi Protect, the **Door sign camera password**, **Door sign camera sound** and **Door sign camera people detection** ([android/door-sign/README.md](../android/door-sign/README.md)). |
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
 | **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says why there is no switch, in place of all that. |
-| **AI & dashboard** | The AI switches and backend; the dashboard on or off, its address and the enrollment token. |
+| **AI & dashboard** | **Auto framing**, **Count the people in the room** and **Release a booking nobody came to after (minutes)** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); the dashboard on or off, its address and the enrollment token ([Rooms and the dashboard](#rooms-and-the-dashboard)). The config's `ai:` section, from the first prototype, is on no page: nothing acts on it. |
 | **Network** | A card per device (TV Pi, each table Pi and door sign that joined): Wi-Fi or Ethernet, the network, the signal, the address; **Change Wi-Fi** (a list to pick from, **Look again**, **Hidden network**, a password field, **Join**) and **Forget** for a saved network. |
 | **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys** and **Dashboard**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
 | **Logs** | The room software's log (`journalctl -u croom`, read by the root helper), newest first, 200 lines at a time with **Load more**; **All** or **Warnings and errors**. Under systemd the agent now gives each line its level, which the filter needs; lines written before this release stay at info in the journal, though the page still shows the level their text says. The installer keeps the journal across restarts (`/etc/systemd/journald.conf.d/90-croom.conf`, at most 200 MB: Raspberry Pi OS keeps it in memory only); a TV Pi installed before that keeps it once someone runs `sudo bash installer/install.sh` again, or the lines in that file are written by hand and `sudo systemctl restart systemd-journald` run. During a Zoom call, what Zoom's page prints as errors and warnings is written too, each line once (`croom.meeting.zoom_page`, whether or not the agent runs with `-v`). |
@@ -442,7 +530,7 @@ an uploaded key cross the LAN unencrypted; HTTPS on the Pis is a separate projec
 **Saving.** Every field is checked before anything is written; a refused value says
 why beside it and nothing is saved. A value a hand-written config already holds and
 the check refuses blocks every save, from any page, until it is put right on its own
-page, which the message names ("AI & dashboard: AI backend: choose one of the list").
+page, which the message names ("AI & dashboard: Auto framing: choose one of the list").
 A setting the room applies at once (the booking hours, the camera preset names) says
 **Saved**; any other says **Saved: applies after a restart**, and the page shows
 **Restart now**. Restart, reboot, update, Wi-Fi changes and the Google sign-in are
@@ -531,7 +619,8 @@ works.
 
 The table Pi and the door sign check in with the TV Pi every 5 seconds
 (`POST /api/devices/checkin`) and take their jobs from the answer: nothing listens on
-them. A new device makes its own id and token and appears under **Devices waiting to
+them for that. (A door sign whose room has a **Door sign camera password** also serves its
+camera to UniFi Protect, on ONVIF TCP 8000, RTSP TCP 8554 and WS-Discovery UDP 3702.) A new device makes its own id and token and appears under **Devices waiting to
 join**; **Allow** lets that id with that token in (the TV Pi keeps only the token's
 hash, in `devices.json`), and every later check-in must carry it. **Refuse** removes
 it and remembers the id, so it is turned away from then on; **Forget**, on a joined
@@ -619,10 +708,42 @@ ask again for 5 minutes, and the list comes from Meet's page. The API gives name
 acted on by name at the moment of the press: two people with the same name are refused ("Two people in the call are called ...").
 Leave the setting blank to turn it off.
 
+### Auto framing, and counting the people in the room
+
+**Settings**, then **AI & dashboard** holds three settings for what the room does with its camera's picture. All three
+are off until someone chooses them, and each applies at once, with no restart.
+
+- **Auto framing** (`control.camera_auto_framing`) frames the people in the room by itself during calls, as **Frame
+  people** does on a tap. **Off** (`off`). **At the start of calls** (`call_start`): once, 8 seconds after a call
+  connects with the room's camera on. **Throughout calls** (`dynamic`): after that the picture is looked at every 3
+  seconds, and framed again when someone has come into it or reached its edge (for about 9 seconds) or has left it
+  (for about 15), never sooner than 20 seconds after the last framing. **Throughout calls, following people (AI HAT)**
+  (`track`): the same and, in a room with the AI HAT and a camera that says where it points (a Logitech Rally does, a
+  MeetUp does not), the camera turns to keep the people in the middle as they move; the meeting screen's **Camera**
+  then has **Tracking on** or **Tracking off** for that call (`POST /api/camera/tracking` with `{"on": true}`). A room
+  without both is given **Throughout calls**. Moving the camera by hand pauses Auto framing until **Frame people** is
+  tapped.
+- **What finds the people.** On a Raspberry Pi with the AI HAT (a Hailo-8 or 8L), the HAT finds bodies and faces. It
+  needs the HAT's driver (`/dev/hailo0`) and Raspberry Pi's model
+  (`/usr/share/hailo-models/yolov5s_personface_h8l.hef`, from Raspberry Pi OS's `hailo-all` package): the Croom
+  installer installs neither. Without the HAT, or when it fails, faces are found on the Pi's own processor with the
+  YuNet model that comes with the room software, which is slower and loses a face that turns away.
+- **Count the people in the room** (`control.occupancy`): the camera looks at the room once a minute, in and out of
+  calls, and its light comes on for each look. Only the number is kept, never a picture. `/api/status` carries it as
+  `occupancy` (`enabled`, `count`, `at`), and a room enrolled with a dashboard sends it there (the dashboard's Average
+  and Peak Occupancy). There is no look in Laptop mode or while the room's camera is off in a call: the count is then
+  not known, never 0. Tell the people who use the room.
+- **Release a booking nobody came to after (minutes)** (`control.release_empty_minutes`, 0 to 60; 0 never releases):
+  it needs the count. A booking in progress with the room empty at every look for that many minutes is ended as **End
+  now** ends it, so the room shows free and can be booked. Anyone seen once, or a call joined, keeps the booking for
+  good. It needs Google Calendar, as **End now** does. Use it only where the camera's home shows every seat.
+
+The tests run all of this against stand-ins for the camera, the AI HAT and the calendar (`tests/unit/devices`).
+
 ### Capture Google Meet's page
 
-The Google Meet controls (spec 2026-10-30) are built against what Meet really draws,
-learned from a capture made in a room. Settings closes when a meeting starts, so the
+The Google Meet controls (spec 2026-10-30) look for Meet's English labels as the plan
+words them: a capture made in a room is what confirms or corrects them. Settings closes when a meeting starts, so the
 capture is armed beforehand: **Settings**, then **Check**, then **Capture the next
 Google Meet call**, with **Screenshots** (on: the screenshots are not redacted, so turn
 it off when the screen shows anything that must not leave the room) and the delay, **1**,
@@ -674,7 +795,8 @@ The Door Sign app, set once per panel as its **device owner** (a factory reset, 
 release APK over USB, `adb shell dpm set-device-owner to.croom.doorsign/.AdminReceiver`),
 checks in like the table Pi: **Reboot**, **Change Wi-Fi** and **Update** then work from
 **Settings** with nobody at the panel, and the panel runs the sign in Android's
-lock-task kiosk. Without it the sign and its light bar work as before, and its card
+lock-task kiosk. A device-owner panel can also serve its front camera to UniFi Protect, once the
+room has a **Door sign camera password** (**Settings**, then **Devices**). Without it the sign and its light bar work as before, and its card
 says what it cannot do. [android/door-sign/README.md](../android/door-sign/README.md)
 has the setup, the release key, how a release is published and the panel's checklist.
 
@@ -704,116 +826,6 @@ What the fakes in the tests cannot prove, to try once on a real room:
   load` and WPA3 (`sae`).
 - **Laptop switch:** **Test the switch** moves the MeetUp over and back.
 - **The door sign:** the checklist in `android/door-sign/README.md`.
-
-## Upgrade a room to room settings
-
-A room set up before room settings is moved to them once, by hand, device by device:
-the TV Pi first (the others check in with it), then the table Pi, then the door sign
-panel. Do it outside meeting hours. Before the first room: `room-settings` is merged
-into `main` and pushed, because the installer and the table Pi's agent install `main`
-from GitHub; and, for the door sign, the release key exists and the release
-`door-sign-2` (the app's `versionCode`) is published with its `app-release.apk`, as
-`android/door-sign/README.md` says under "Releases and the signing key".
-
-**1. The TV Pi**, over SSH as the desktop user (about 20 minutes, the room down
-throughout):
-
-```bash
-sudo systemctl stop croom
-cd ~/croom.to && git checkout main && git pull
-sudo bash installer/install.sh          # no --config: the room's config and keys are kept
-sudo reboot
-```
-
-If the installer stops with an error, `sudo systemctl start croom` brings the room back
-on its old version (the link still names it); fix what it said and run it again.
-
-The installer moves the old `/opt/croom/venv` into `/opt/croom/releases/<its commit>`
-(root's) and makes `/opt/croom/venv` a link to it, builds the newest `main` beside it
-(10 to 20 minutes), switches the link and keeps the old release as the one to switch
-back to; installs and starts `croom-admin.service` and makes `/var/lib/croom-admin`;
-rewrites the units; keeps the room's config as `/etc/croom/config.yaml.good` (the one the
-restart watch puts back); and sets the keyboard layout to US, which the reboot applies
-(with croom on the new release). Croom is stopped first so that it does not run half on the
-old code and half on the new while the link moves. Afterwards, on the table screen:
-**Options**, then **Settings**: choose the room's PIN. **Software** shows the TV Pi on
-the newest version, and no **Switch back** to the version before this one: it has no
-Settings and no helper that starts, so it is not offered (only the installer brings
-them back).
-
-**2. The table Pi**, over SSH or at its desktop (about 5 minutes):
-
-```bash
-cd ~/croom.to && git checkout main && git pull
-sudo bash installer/install-kiosk.sh --url http://<TV Pi address>:8080/
-sudo reboot
-```
-
-This installs the agent (`/opt/croom-kiosk`, `croom-kiosk-agent.service`). After the
-reboot, on the table screen: **Options**, then **Settings**, then **Software**, and
-**Allow** beside the Touch Pi under **Devices waiting to join**. From then on
-**Settings** updates and reboots it.
-
-**3. The door sign panel**, at the panel with a laptop that has `adb` and the release
-APK, per panel (about 30 minutes). The APK is `app-release.apk` from the `door-sign-2`
-release on GitHub (the repository's Releases), or one built with the room's release key
-as "Build a release" in `android/door-sign/README.md` says
-([its section](../android/door-sign/README.md#build-a-release); the plain Build section makes
-a debug APK, which a panel that updates itself from Settings does not take). The one-time cost: the factory reset erases
-everything on the panel (its Wi-Fi, the app's room address and PIN, any other app), so
-note the room address and the Wi-Fi password first, and the door shows nothing until it
-is done. Then:
-
-1. Android Settings, then System, then Reset options, then **Erase all data**. Go
-   through the first-start screens without a Google account, join the Wi-Fi (or plug in
-   Ethernet), and turn on USB debugging (About tablet, tap Build number seven times;
-   then System, Developer options, USB debugging).
-2. Over USB:
-
-   ```bash
-   adb install -r app-release.apk
-   adb shell dpm set-device-owner to.croom.doorsign/.AdminReceiver
-   adb shell cmd package set-home-activity to.croom.doorsign/.MainActivity
-   adb shell setprop persist.sys.bootapp to.croom.doorsign/to.croom.doorsign.MainActivity
-   adb shell am start -n to.croom.doorsign/.MainActivity
-   ```
-
-   `dpm` answers `Success: Device owner set to package to.croom.doorsign`; if it says
-   the panel has accounts or users, the reset was not complete.
-3. In the app's setup, the room's address (`<TV Pi address>:8080`) and a PIN of its own.
-4. On the table screen, **Settings**, then **Software**: **Allow** beside the door sign.
-
-A panel left on its old app keeps working as a sign; it just does not check in, so
-**Settings** cannot reboot, update or move it.
-
-## Configure a room
-
-`deploy/rooms/` holds one config per room with placeholders, and its README
-lists the values to replace. Once the room runs, **Settings** on the table screen
-edits the same file, `/etc/croom/config.yaml`, through the root helper: every
-value is checked first, the five versions before are kept as `config.yaml.1` to
-`config.yaml.5`, and a comment in a hand-written file is lost at the first save
-(this table holds the explanations). The sections that matter:
-
-| Section | Keys | Notes |
-|---|---|---|
-| `room` | `name`, `location`, `timezone`, `company` | The name is shown on the page, the sign and the dashboard. `company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: ""`) shows the logo alone. |
-| Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone). Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it. The photographs are in `src/croom/control/static/backgrounds/`, with their authors and licences in `CREDITS.md`. |
-| Door sign settings (not in the config file) | `sign_scores` | The schools whose football scores run along the bottom of the sign, any of `texas`, `michigan`, `texas_am` and `missouri`; empty, the default, is off. Chosen under **Options**, **Door sign**, **Football scores** and kept in `control-settings.json`. While any is on, the agent reads each school's schedule from ESPN's public feed (`site.api.espn.com`, no account or key) every ten minutes, so the device needs outbound HTTPS to it. |
-| `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain` | Which links the room can join; joins are limited to those platforms' hostnames. `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet`, `teams` and `zoom`, with a warning in the journal. Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
-| `meeting.dialogs` | `acknowledge`, `ask_everything` | What the agent does with a dialog Zoom or Google Meet draws over the TV (the stock config and `deploy/rooms/` write the defaults out). A dialog whose title or words contain a phrase of `acknowledge` (any case), and which has one button besides any that leaves or ends the meeting, has that button pressed at once and its sentence is kept under the meeting's title (Zoom's recording notice, **Leave Meeting** and **OK**, is answered with OK), except that a notice which only says a state changed (`has been muted`, `has been unmuted`, `recording has stopped`) refreshes the state and discloses nothing, and that a button which leaves or ends the meeting (the whole word `Leave`, `End`, `Exit` or `Quit` in its label, in any case) is never pressed for the room, whatever the words say, so a dialog with no other button waits; every other dialog waits for a tap on the room page, and `ask_everything: true` (default `false`) makes every dialog wait for a tap. Every dialog Zoom or Meet draws is written to the journal (`journalctl -u croom`) with its title, words and buttons and what was done with it, whether or not the agent runs with `-v`, so a new one can be judged and added to the list. The default `acknowledge` list is `is being recorded`, `is being transcribed`, `AI Companion`, `Zoom AI is on`, `has been muted`, `has been unmuted`, `recording has started`, `recording has stopped` and `others may see your video differently` (Google Meet's notice as the room joins; Meet's boxes are answered by the same policy, and it is pressed with no line under the title: it is a tip, not a disclosure). **Upgrading:** a room whose `acknowledge` is exactly the first eight phrases (installed or saved from mid-October 2026 on, and not edited) is given `others may see your video differently` as the agent starts, in memory (the file is not written); a room whose list was edited must add it under **Settings**, **Meetings**, **Dialogs the room answers**, or Meet's notice waits on the table for a tap. A mistake under `dialogs:` or `controls:` costs only its own setting, with a warning in the journal: a value that is not a list (`acknowledge: no`, which YAML reads as false) is replaced by its default; an `ask_everything` that is not true or false is read as false (the words yes, no, on and off, in quotes, are read as they say); an unknown key is ignored; a section that is not a set of settings gives the defaults. Without a warning: a bare word is a one-item list, a setting with nothing after it takes its default, and `acknowledge: []` acknowledges nothing, so every dialog waits. A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force. Inside any other section an unknown key makes the agent set the whole file aside: none of the file's settings take effect and the agent runs on its built-in defaults (the one line it prints about it is block-buffered and reaches the journal only when the service stops); an unknown key at the top of the file, outside every section, is ignored without a word. |
-| `meeting.controls` | `reactions` | The reactions the **Reactions** button offers, by the names Zoom's picker gives them: `Thumbs Up`, `Clap`, `Heart`, `Joy`, `Open Mouth` and `Tada` by default (shown on the table as Thumbs up, Clap, Heart, Laugh, Wow and Celebrate); `reactions: []` offers none, and the **Reactions** button is not drawn. |
-| `calendar` | `providers: [google]`, `google_credentials_path`, `google_calendar_id`, `sync_interval_seconds`, `booking_start`, `booking_end`; for Microsoft 365, `providers: [microsoft]`, `microsoft_tenant_id`, `microsoft_client_id`, `microsoft_room_mailbox`, `microsoft_credentials_path` | The first provider named is the one the room reads. For a Microsoft 365 room mailbox see [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar): the room reads it and does not book in it, and the booking settings here are Google's. The room's calendar address looks like `c_1885...@resource.calendar.google.com`. A placeholder or a missing key logs one line and the room works with pasted links only. `booking_start` and `booking_end` (`"08:00"` and `"18:00"` unless set, on the quarter hour) are the hours the door sign and the room page offer start times in; the room books its calendar from them only when the calendar is shared with the service account with **Make changes to events**. What is booked there is kept in `bookings.json` under the data directory and sent to Google, and the last calendar read in `calendar-cache.json`, so the room books and shows its day while Google is out of reach. **Settings**, then **Calendar** saves the key (to `/etc/croom/google-service-account.json`, and `google_credentials_path` with it) and the address; the booking hours saved there apply at once, with no restart. |
-| `control` | `enabled`, `host`, `port`, `screensaver`, `camera_presets` | The room page, sign and TV page on port 8080, open on the LAN by design (but for the camera's live picture, `/api/camera/view`, which goes to the allowed touch Pi only). `screensaver` is the TV's style until someone picks another on the room page (`info`, `quiet`, `brand` or `bounce`); the choice is kept in `control-settings.json` under the data directory. `camera_presets` is the three preset names the Camera screens show (default `Wide`, `Table`, `Whiteboard`); the saved Home and presets are kept in the same file, and so is the keyboard's click, `key_click` (on until someone turns it off under **Options**, then **Keyboard**): the page sets it through `/api/settings` and finds it in every `/api/status`. The preset names saved under **Settings**, then **Devices** apply at once; `enabled`, `host` and `port` are refused there, since the room page, Settings included, would no longer be found. |
-| `audio` | `output_device`, `input_device` | `input_device` is the microphone **Mic level** drives, chosen the same way (`auto`, or the first source whose name contains the text, which then becomes PipeWire's default source); the level chosen is `mic_level` in `control-settings.json`. `output_device` is the speaker the meeting screen's Sound row drives: `auto` means PipeWire's default output; otherwise the first output whose name contains this text (`HDMI`, `MeetUp`), so `audio.output_device: HDMI` sends the room's sound to the TV. With no match the room page says No speaker found. With a name set, the chosen output also becomes PipeWire's default sink, so the call plays there too (WirePlumber remembers it: to go back, name the other speaker rather than `auto`), and the original audio service, which reads the same key as a PyAudio device id, matches no device to a name like `HDMI` and falls through harmlessly (a room device has no PyAudio). |
-| `video` | `device`, `ptz_travel_seconds` | The camera the Camera screens drive (`auto`: the first video node with zoom or pan controls; with none, the room page says No controllable camera found) and how long it is driven to reach an end stop when homing (8 s). |
-| `tv` | `enabled`, `brand`, `host`, `mac`, `pi_input`, `laptop_input`, `keep_on` | Optional manual defaults; selecting a TV on the table overrides these connection settings. `brand` is `lg` (default), `samsung`, `sony`, `roku`, `firetv` or `androidtv`; what differs for each is under [TV brands](#tv-brands). For an LG webOS TV configured manually, control starts when `enabled` is `true` (the room files in `deploy/rooms/` carry the block with `enabled: false`). The TV needs **LG Connect Apps** switched on in its settings, and **Mobile TV On** too unless Quick Start+ is on (the room guide's The TV section says where). `host` is the TV's address, which **Options**, then **TV**, then **Find TVs** lists on the table; `mac` is the TV's MAC address, which every Turn on needs (the wake-up message goes out first, so a missing or malformed one stops it even with Quick Start+), and a `mac` of digits only, such as `001122334455` or `10:20:30:40:50:59`, is a number to YAML and must be quoted. `pi_input` is the TV input the room Pi is on (the default, `HDMI_1`, is a guess). `laptop_input` is the TV input a laptop at the table is on, chosen under **Options**, then **TV**, as **Laptop input**; empty (the default) leaves the TV alone in Laptop mode. `keep_on` (default `true`) wakes the TV when the agent starts, before every join and after an unexpected off, and before every join it also switches the TV to `pi_input`, live TV and apps included, and leaves a TV whose state is not known alone; a manual **Off** from the table holds until a manual **On** or the next join (`held_off` lives in memory only, so a restart forgets it). For legacy LG configurations, the key the TV hands out at pairing is kept in `tv-client-key` under the data directory, mode 600, never in the config. Selected TVs and Samsung configurations use a separate key per brand and address. `croom --check-tv` checks the TV from a terminal. |
-| `laptop` | `enabled`, `gpio_pin`, `active_low`, `press_ms`, `usb_id`, `switch_wait_s` | On a Raspberry Pi only (a PC has no GPIO header for the relay). Laptop mode: the room's Logitech MeetUp lent to a laptop at the table through an ATEN US234 USB switch whose remote button a relay on the pin presses (`enabled` is `false` by default; `gpio_pin` is 17, which is header pin 11; `active_low` is `false`, set it for a relay that closes on a low level; `press_ms` is how long the button is held, 200; `switch_wait_s` is how long a press is given to move the MeetUp, 10 seconds). Where the MeetUp is is read from the Pi's USB: `usb_id` is its vendor and product id, `046d:0866` by default (`lsusb` shows it). `croom --check-laptop -c /etc/croom/config.yaml` shows the pin, the GPIO chip and where the MeetUp is now, and with `--switch` moves it once; stop croom first, which holds the pin. From the table, **Settings**, then **Laptop switch** has **Test the switch**, which presses through the running service, moves the MeetUp over and back and says what it saw (refused in a meeting, and while the switch is off in the settings). The wiring is in `docs/superpowers/specs/2026-10-27-laptop-switch-design.md`. |
-| `ai` | `enabled`, `backend` and a switch per feature | The AI features, on **Settings**, then **AI & dashboard**: `backend` is `auto`, `hailo`, `coral`, `intel`, `nvidia` or `cpu`. |
-| `dashboard` | `url`, `enrollment_token`, `heartbeat_interval_seconds` | The token comes from the dashboard's Provisioning page and works once: the room exchanges it for its own device key, which it keeps with its id in `dashboard-state.json` under the data directory, mode 600, never in the config and never in the log. A new token is needed only to enrol again: a reinstalled room, one removed from the dashboard, or one enrolled before device keys. |
-| Room settings files (not in the config file) | `settings-pin.json`, `devices.json`, `door-sign/` | Under the data directory: the Settings PIN, hashed (scrypt with a random salt), mode 600; the table Pis and door signs that joined the room or were refused, with their tokens hashed, mode 600; and the door sign releases the TV Pi downloaded, the two newest. The root helper keeps its own record (restarts, updates, Wi-Fi changes, the release kept before) in `/var/lib/croom-admin`, root's alone. |
-
-Never commit a real token or key.
 
 ## Select the room TV from the table
 
@@ -846,7 +858,6 @@ is unavailable. TV-pointer mode is hidden; **Room Pi mouse** and
 wake and use **First Time Only** in Device Connection Manager if approval
 prompts repeat. See [Samsung wake settings](https://www.samsung.com/us/support/troubleshoot/TSG10002365/)
 and the [Samsung protocol reference](https://github.com/xchwarze/samsung-tv-ws-api).
-The S90HD still needs a physical-TV acceptance test after deployment.
 
 The picker uses `POST /api/tv/select` with a host from the server's recent
 discovery results, then saves and pairs that TV. `POST /api/tv/settings` changes
@@ -898,7 +909,11 @@ apart on the network; any of them can also be written into `config.yaml` as
   library is not installed.
 - **Not covered.** Hisense TVs that run VIDAA, and Philips TVs that do not run
   Google TV.
-- **What is verified.** The Sony, Roku and Fire TV adapters are tested against
+- **What is verified.** All six are tested against stand-ins, and none is yet
+  confirmed on a real TV by this project. The LG adapter, the pairing and the
+  touchpad are tested against a fake TV and a fake virtual mouse, not yet on an
+  LG C6 behind a room Pi, and the Samsung adapter against a fake TV: the S90HD
+  still needs a test on the TV itself. The Sony, Roku and Fire TV adapters are tested against
   stand-ins for each TV on a local socket, built from the makers' published
   protocols and from what
   [pybravia](https://github.com/Drafteed/pybravia),
@@ -911,6 +926,8 @@ apart on the network; any of them can also be written into `config.yaml` as
 
 ## Run the dashboard
 
+A dashboard is for several rooms: it shows every room at a glance, and it is
+where a room is given the token it enrols with. A room works without one.
 In production the dashboard runs on its own Raspberry Pi, or any 64-bit Docker
 host, from `deploy/dashboard/`: Postgres and the dashboard image built from
 this repo, under Docker Compose. One command installs it and later updates it:
@@ -922,7 +939,11 @@ sudo bash installer/install-dashboard.sh --admin-email you@example.com
 It installs Docker, clones this repository into `/opt/croom-dashboard`, writes the
 secrets once to `deploy/dashboard/.env` there (mode 600, never committed),
 builds and starts the stack on ports 3001 and 80, and adds a nightly `pg_dump`
-to `/var/backups/croom-dashboard`. The first admin comes from `ADMIN_EMAIL` and
+to `/var/backups/croom-dashboard`. `--address HOST` names the machine as the
+rooms will see it, for `BASE_URL` and `WS_URL` in that file (without it, the
+machine's first IPv4 address); the file is written on the first run only, so
+`--admin-email` and `--address` change nothing on a later one. The machine needs
+a 64-bit system and 2 GB of memory or more (4 GB builds faster). The first admin comes from `ADMIN_EMAIL` and
 `ADMIN_PASSWORD` in that file and is created only when missing. At every
 start the backend first upgrades the tables an older dashboard made (the steps
 in `src/croom-dashboard/backend/src/migrations.ts`, which delete no row), then
@@ -1099,6 +1120,87 @@ Both examples were run in Docker on one machine, in front of the real backend,
 with a scripted room, a self-signed certificate and a stand-in identity
 provider: the guide says what that showed and what it left unverified.
 
+## Upgrade a room to room settings
+
+A room set up before room settings is moved to them once, by hand, device by device:
+the TV Pi first (the others check in with it), then the table Pi, then the door sign
+panel. Do it outside meeting hours. Before the first room: `room-settings` is merged
+into `main` and pushed, because the installer and the table Pi's agent install `main`
+from GitHub; and, for the door sign, the release key exists and the release
+`door-sign-<versionCode>`, for the app's current `versionCode`, is published with its `app-release.apk`, as
+`android/door-sign/README.md` says under "Releases and the signing key".
+
+**1. The TV Pi**, over SSH as the desktop user (about 20 minutes, the room down
+throughout):
+
+```bash
+sudo systemctl stop croom
+cd ~/croom.to && git checkout main && git pull
+sudo bash installer/install.sh          # no --config: the room's config and keys are kept
+sudo reboot
+```
+
+If the installer stops with an error, `sudo systemctl start croom` brings the room back
+on its old version (the link still names it); fix what it said and run it again.
+
+The installer moves the old `/opt/croom/venv` into `/opt/croom/releases/<its commit>`
+(root's) and makes `/opt/croom/venv` a link to it, builds the newest `main` beside it
+(10 to 20 minutes), switches the link and keeps the old release as the one to switch
+back to; installs and starts `croom-admin.service` and makes `/var/lib/croom-admin`;
+rewrites the units; keeps the room's config as `/etc/croom/config.yaml.good` (the one the
+restart watch puts back); and sets the keyboard layout to US, which the reboot applies
+(with croom on the new release). Croom is stopped first so that it does not run half on the
+old code and half on the new while the link moves. Afterwards, on the table screen:
+**Options**, then **Settings**: choose the room's PIN. **Software** shows the TV Pi on
+the newest version, and no **Switch back** to the version before this one: it has no
+Settings and no helper that starts, so it is not offered (only the installer brings
+them back).
+
+**2. The table Pi**, over SSH or at its desktop (about 5 minutes):
+
+```bash
+cd ~/croom.to && git checkout main && git pull
+sudo bash installer/install-kiosk.sh --url http://<TV Pi address>:8080/
+sudo reboot
+```
+
+This installs the agent (`/opt/croom-kiosk`, `croom-kiosk-agent.service`). After the
+reboot, on the table screen: **Options**, then **Settings**, then **Software**, and
+**Allow** beside the Touch Pi under **Devices waiting to join**. From then on
+**Settings** updates and reboots it.
+
+**3. The door sign panel**, at the panel with a laptop that has `adb` and the release
+APK, per panel (about 30 minutes). The APK is `app-release.apk` from the newest `door-sign-…`
+release on GitHub (the repository's Releases), or one built with the room's release key
+as "Build a release" in `android/door-sign/README.md` says
+([its section](../android/door-sign/README.md#build-a-release); the plain Build section makes
+a debug APK, which a panel that updates itself from Settings does not take). The one-time cost: the factory reset erases
+everything on the panel (its Wi-Fi, the app's room address and PIN, any other app), so
+note the room address and the Wi-Fi password first, and the door shows nothing until it
+is done. Then:
+
+1. Android Settings, then System, then Reset options, then **Erase all data**. Go
+   through the first-start screens without a Google account, join the Wi-Fi (or plug in
+   Ethernet), and turn on USB debugging (About tablet, tap Build number seven times;
+   then System, Developer options, USB debugging).
+2. Over USB:
+
+   ```bash
+   adb install -r app-release.apk
+   adb shell dpm set-device-owner to.croom.doorsign/.AdminReceiver
+   adb shell cmd package set-home-activity to.croom.doorsign/.MainActivity
+   adb shell setprop persist.sys.bootapp to.croom.doorsign/to.croom.doorsign.MainActivity
+   adb shell am start -n to.croom.doorsign/.MainActivity
+   ```
+
+   `dpm` answers `Success: Device owner set to package to.croom.doorsign`; if it says
+   the panel has accounts or users, the reset was not complete.
+3. In the app's setup, the room's address (`<TV Pi address>:8080`) and a PIN of its own.
+4. On the table screen, **Settings**, then **Software**: **Allow** beside the door sign.
+
+A panel left on its old app keeps working as a sign; it just does not check in, so
+**Settings** cannot reboot, update or move it.
+
 ## Develop and test
 
 ```bash
@@ -1110,21 +1212,42 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 
 The PC install is checked for real in a container, never on a machine you keep (the script refuses to run outside one):
 `docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh`, with `ubuntu:24.04` for
-Ubuntu and `kiosk` after the script's name for the table screen; each takes about five minutes.
+Ubuntu, and `kiosk` after the script's name for the table screen or `quick` for the quick start; each takes about five minutes.
 
-The suite still carries tests from the project's first prototype that fail because they were written for
-code that never ran, and the deselected test stalls; leave them. `tests/known_failures.txt` lists every test that is
-known to fail, with the reason: those are reported as expected failures, and any other failure fails the run. Everything
-the room software added since lives under `tests/unit/control`, `tests/unit/calendar`,
-`tests/unit/deploy`, `tests/unit/installer`, `tests/unit/settings`,
-`tests/unit/admin`, `tests/unit/kiosk_agent` and `tests/unit/docs` and must
-pass (the door sign app has its own, `./gradlew testDebugUnitTest` in
-`android/door-sign`). The browser tests drive the room page and the sign in the venv's
-Chromium; the docs tests render the PDFs. The Zoom web SDK version is pinned once, as
+[CONTRIBUTING.md](../CONTRIBUTING.md) has the contributor's path: the commands for each part, the rules, and what CI
+runs. The essentials:
+
+- **No test may run a privileged command.** The room software restarts services, reboots and changes Wi-Fi through
+  `sudo`, `systemctl` and `nmcli`, and every test fakes them. Before running the suite on a machine you keep, put
+  refusing stand-ins for those commands first on `PATH`, as `.github/workflows/ci.yml` does.
+- **Which tests must pass.** The suite still carries tests from the project's first prototype that fail because they
+  were written for code that never ran, and the deselected test stalls; leave them. `tests/known_failures.txt` lists
+  every test that is known to fail, with the reason: those are reported as expected failures, and any other failure
+  fails the run. Everything the room software added since lives under `tests/unit/control`, `tests/unit/calendar`,
+  `tests/unit/deploy`, `tests/unit/installer`, `tests/unit/settings`,
+  `tests/unit/admin`, `tests/unit/kiosk_agent` and `tests/unit/docs` (and `tv`, `meeting`, `devices`, `laptop`, `scores`
+  and `core` beside them) and must
+  pass (the door sign app has its own, `./gradlew testDebugUnitTest` in
+  `android/door-sign`). The browser tests drive the room page and the sign in the venv's
+  Chromium; the docs tests render the PDFs.
+- **The documentation is tested.** `tests/unit/docs` holds this reference, the guides and `deploy/` to the code:
+  sentences, numbers, routes and file names, and every relative link and `#anchor` in the repository's Markdown
+  (`test_links.py`). Change a documented behaviour and its sentence together.
+- **The whole suite takes over an hour in one process.** CI runs it as five shards: the room page's browser tests
+  (`-n 4`, with `pytest-xdist`), the rest of `tests/unit/control`, `tests/unit/tv`, `tests/unit/meeting`, and everything
+  else. CI also lints (ruff, `bash -n` and shellcheck on the installers), runs the room software on Python 3.11, runs
+  the installers for real in four containers (**PC install**: the room computer on Debian 13 and Ubuntu 24.04, the table
+  screen on Debian 13, and the quick start on Debian 13), tests and builds the dashboard against a real PostgreSQL, and
+  runs the door sign app's unit tests. The website has its own workflow, `site.yml`.
+
+The Zoom web SDK version is pinned once, as
 `SDK_VERSION` in `src/croom/meeting/providers/zoom_sdk_site.py`; bump it there when Zoom
-retires that version from its CDN.
+retires that version from its CDN. Rendering a guide or running the browser tests can leave a `core` file in the
+repository's root: delete it, and never commit it.
 
 ## Implementation notes
+
+### Specs and plans
 
 Each piece was designed in a spec, built from a plan test-first, and reviewed
 by a fresh reviewer before merging. The spec holds the why and the contracts,
@@ -1142,7 +1265,7 @@ the plan holds the how, step by step with the code.
 | The TV screensaver and the one page on the TV: `TvDisplay` owns the browser, providers borrow its page, the `/tv` page with four styles, `/api/screensaver`, the picker on the room page | [spec](../docs/superpowers/specs/2026-10-07-tv-screensaver-and-one-page-design.md) | [plan](../docs/superpowers/plans/2026-10-07-tv-screensaver-and-one-page.md) |
 | Sound and camera from the room page: volume through PipeWire, MeetUp framing with timed presets, the idle camera preview on the TV | [spec](../docs/superpowers/specs/2026-10-08-sound-and-camera-controls-design.md) | [plan](../docs/superpowers/plans/2026-10-08-sound-and-camera-controls.md) |
 | The room page in two modes: an idle screen and a meeting screen behind one view switch, Options with Camera framing and Screensaver, Back on every sub-screen, the ten-minute return to the idle screen, the kiosk at 1.5 times scale, a placeholder location counted as none | [spec](../docs/superpowers/specs/2026-10-12-room-page-modes-design.md) | [plan](../docs/superpowers/plans/2026-10-12-room-page-modes.md) |
-| Meeting controls, live state and dialogs: what a participant or host can do from the table on Zoom (hand, reactions, captions, view, self view, participants, chat, host controls) and the four controls Google Meet's shortcuts allow, the state as the platform has it, Zoom's dialogs acknowledged by policy or answered from the table (`ask_everything`), a Lucide icon before the label of every button but the dialog card's (whose labels are Zoom's own words), `/api/meeting/control`, `/api/meeting/dialog`, `/api/meeting/chat/seen` and `/api/meeting/diagnostics` | [spec](../docs/superpowers/specs/2026-10-13-meeting-controls-and-dialogs-design.md) | [plan](../docs/superpowers/plans/2026-10-13-meeting-controls-and-dialogs.md) |
+| Meeting controls, live state and dialogs: what a participant or host can do from the table on Zoom (hand, reactions, captions, view, self view, participants, chat, host controls) and the four controls Google Meet's shortcuts allow (Meet's other controls came later, in Phase B below), the state as the platform has it, Zoom's dialogs acknowledged by policy or answered from the table (`ask_everything`), a Lucide icon before the label of every button but the dialog card's (whose labels are Zoom's own words), `/api/meeting/control`, `/api/meeting/dialog`, `/api/meeting/chat/seen` and `/api/meeting/diagnostics` | [spec](../docs/superpowers/specs/2026-10-13-meeting-controls-and-dialogs-design.md) | [plan](../docs/superpowers/plans/2026-10-13-meeting-controls-and-dialogs.md) |
 | The TV remote and the touchpad: the LG C6 over webOS with pairing from the table, Wake-on-LAN and keep-on, every remote key from the table, the d-pad disc as a trackpad for the TV's cursor, a virtual mouse on the room Pi, a full-screen touchpad and `croom --check-tv` | [spec](../docs/superpowers/specs/2026-10-13-tv-remote-and-touchpad-design.md) | [plan](../docs/superpowers/plans/2026-10-13-tv-remote-and-touchpad.md) |
 | The door sign redesigned: the status as a rail, a solid chip and a ring on the current booking, photographs of Austin under a navy overlay (nine backgrounds, eight photographs and plain, chosen on the room page), the company name, a week view, optional football scores for four schools (off by default) | [spec](../docs/superpowers/specs/2026-10-13-door-sign-design.md) | [plan](../docs/superpowers/plans/2026-10-13-door-sign.md) |
 | Book the room from its screens: Book and Use now on the door sign and the room page, End now on the room page only (for meetings booked in Google too: declined as the room's guest, kept in `ended-early.json`), Cancel, the bookings kept on the device and sent to Google with the room's tag, the calendar kept for a restart without Google, double bookings flagged, `croom --check-calendar` proving the room can book | [spec](../docs/superpowers/specs/2026-10-25-room-booking-design.md) | built without a separate plan |
@@ -1154,18 +1277,19 @@ the plan holds the how, step by step with the code.
 | The camera's live picture on the touch Pi (drag to move it, pinch to zoom), Frame people, and the MeetUp's own presets if it has them | [spec](../docs/superpowers/specs/2026-11-01-camera-view-design.md) | [plan](../docs/superpowers/plans/2026-11-01-camera-view.md) |
 | The door sign's camera in UniFi Protect: each door sign an ONVIF camera (H.264 1280 × 720 at 15 fps, RTSP on 8554, ONVIF on 8000, WS-Discovery), adopted with user `camera` and the room's **Door sign camera password** (Settings › Devices), which the room hands to joined door signs in the check-in answer | [spec](../docs/superpowers/specs/2026-11-06-door-sign-camera-design.md) | [plan](../docs/superpowers/plans/2026-11-06-door-sign-camera.md) |
 | The door sign camera's sound: the panel's microphone as AAC (16 kHz mono, 32 kbit/s) beside the picture, only while the room's **Door sign camera sound** (Settings › Devices, off by default) is on; the microphone permission follows the switch | [spec](../docs/superpowers/specs/2026-11-10-door-sign-camera-sound-design.md) | — |
-| The door sign camera's people detection: the panel finds people in its own picture (EfficientDet-Lite0 on TensorFlow Lite, only while something moves) and tells Protect when someone is there, as ONVIF motion over a PullPoint subscription, only while the room's **Door sign camera people detection** (Settings › Devices, off by default) is on; if it can't tell people it tells Protect more, never less | [spec](../docs/superpowers/specs/2026-11-22-door-sign-camera-people-design.md) | — |
+| The door sign camera's people detection: the panel finds people in its own picture (EfficientDet-Lite0 on TensorFlow Lite, only while something moves) and tells Protect when someone is there, as ONVIF motion over a PullPoint subscription, only while the room's **Door sign camera people detection** (Settings › Devices, off by default) is on; if it can't tell people it tells Protect more, never less. Built, not yet tried on a panel or against a Protect console | [spec](../docs/superpowers/specs/2026-11-22-door-sign-camera-people-design.md) | — |
 | In a meeting: **Magnify** in the top bar makes the TV's picture larger to read a shared screen (the TV Pi's browser enlarges Zoom's or Meet's page; a pad on the touch Pi moves the part shown, pinch or step buttons zoom, up to 4×); a muted microphone and a camera that is off turn their tiles red with **Muted** / **Camera off**; Zoom's "This meeting is being recorded" notice, **Leave Meeting** and **OK**, is answered for the room | [spec](../docs/superpowers/specs/2026-11-22-magnify-recording-notice-and-state-tiles-design.md) | — |
 | A Microsoft 365 room mailbox as the room's calendar: read through Microsoft Graph as an application (client credentials), the week from `calendarView` with every page and every occurrence, the client secret in a file of its own from **Settings**, the last bookings kept when a read fails, Teams bookings shown and not joined, no booking from the room's screens; after an outside fork's design, verified against a stand-in only | [spec](../docs/superpowers/specs/2026-11-29-microsoft-365-calendar-design.md) | — |
 | Rooms prove themselves to the dashboard: a device key for every room, handed out once at enrolment and kept as a hash; enrolment tokens that work once; the WebSocket authenticated within 10 seconds and every message recorded for the room that authenticated; no start without a real `JWT_SECRET`; the room's status, name and location from the dashboard, each acknowledged by the room; the database upgraded at start, and rooms from before enrolling again once. The design is Matt Hanley's, from the fork [Inflection-Space-Systems/croom.to](https://github.com/Inflection-Space-Systems/croom.to) | [spec](../docs/superpowers/specs/2026-11-29-dashboard-device-authentication-design.md) | built without a separate plan |
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
 
-Decisions worth knowing before changing things:
+### Decisions worth knowing before changing things
 
-- Internal names stay `croom`; only what a person sees says Croom.
 - The room page and sign are open on the LAN by design; joins are restricted to the configured platforms' hostnames and every POST must be JSON. The meeting screen's Sound row and the Camera screens call `/api/audio/volume` and `/api/camera/{move,zoom,home,presets/<slot>,setup,preview}`, and **Mic level** `/api/audio/mic` (`{level}` or `{step}`, open like the volume), and `/api/status` carries their `audio`, `mic` and `camera` blocks. The door sign reads `/api/status` (which carries `room.company`, `settings` with `sign_background` and `sign_scores` (and the room page's `key_click`) and, only while a school is on, `scores`: a list with one entry per school, its `last` and `next` null until the first read), `/api/calendar/events` and, when **This week** is tapped, `/api/calendar/week` (the next seven days, today first, each `{date, label, events}` by the device's local day); `POST /api/settings` changes `sign_background`, `sign_scores` and `key_click`, and refuses a bad value with words.
 - The camera's live picture and Frame people (the touch Pi's camera screen). `GET /api/camera/view` is a WebSocket and the one route not open on the LAN: it is refused (403) unless the socket's own peer address (never a header) is that of an allowed touch Pi (Settings, then **Devices**) that checked in within the last 30 seconds, and an open socket is closed once that stops being so (refused or forgotten in Settings, or no longer checking in; looked at every 10 seconds) or once the touch Pi stops answering its pings (about 15 seconds). It sends one JPEG per binary message (640 by 360, about ten a second, always the newest: a slow reader skips the ones between) and `{"state": ...}` text messages at the start and at each change (`off`, `starting`, `on`, `camera_off`, `laptop`, `failed`); the TV's Chromium runs its tap on the camera (shared through `getUserMedia`, never opened outside Chromium) only while a socket is open, outside Laptop mode and, in a call, while the room's camera is on. `POST /api/camera/frame` (JSON, as every POST) frames the people in the room once from one picture (up to 1280 by 720, in the camera's own shape): it answers the `camera` block with `framed` (how many people) and `turned` (false without Set up: it only zoomed), or a 409 in words ("Already framing", "Moving…", "The camera is on the laptop", "Your camera is off in the call"). `/api/status` carries `camera.framing` (true while Frame people runs) and `camera.view` (`{"allowed": ...}`: whether the device asking may open the picture).
+- Booking at the room's screens: `GET /api/bookings/slots` (`?date=YYYY-MM-DD`: that day's open start times), `POST /api/bookings` (**Book**: `start`, `minutes`, `title` and `source`), `POST /api/bookings/now` (**Use now**), `POST /api/bookings/{key}/cancel` and `POST /api/bookings/{key}/end` (**End now**, answered only with `"source": "room page"`, a 403 otherwise, so that nobody in the hallway ends a meeting). They are open on the LAN as the page is, every POST is JSON, and a room with no Google calendar answers 503 in words.
+- The camera's picture settings and Tracking: `POST /api/camera/picture` with `{"name": "brightness", "value": 140}` changes one picture setting of a camera that has it (`brightness`, `contrast`, `saturation`, `sharpness`, `backlight_compensation`, `white_balance_automatic`, `white_balance_temperature`) and keeps it for the room, and `{"reset": true}` puts each back to the camera's default: **Picture** and **Reset picture** on the **Camera framing** screen. `POST /api/camera/tracking` with `{"on": true}` or `false` is the meeting screen's **Tracking**, for the call that is on ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); a 409 in words outside a call or in a room that cannot follow people.
 - A room's first run ([A room's first run](#a-rooms-first-run)): `GET /api/setup` and `POST /api/setup/dismiss` are open on the LAN as the status is, and `/api/status` carries `setup.first_run`. The mark is `first-run` in the data directory; the room software only ever removes it.
 - **Settings** is the one part of the room page behind a PIN. Open: `GET /api/settings/pin` (`{set, locked_minutes, unlocked}`), `POST /api/settings/pin/set` (only while no PIN is set), `POST /api/settings/unlock` (`{pin}`, answering `{token, expires_in}`) and `POST /api/settings/lock`. Every other `/api/settings/...` route but `/api/settings` itself (the door sign's look and the key click, open as before) needs the token in an `X-Croom-Unlock` header and answers 401 `{"error": "Enter the PIN", "locked": false}` without a good one, or 423 with the minutes left during a lock-out: `pin/change`; `config/{page}` (GET the values and the fields, POST `{"values": {path: value}}`, a 400 with `errors` by path for a refused one); `restart` (GET the undo record, POST Restart now); `credentials` (GET what each key is), `credentials/{google|zoom}` (multipart, field `file`, 64 KB at most), `credentials/{kind}/usb` (`{path}`), `credentials/zoom/typed` and `usb-files`; `laptop/test`; `google/sign-in` and its `/done`, `/cancel` and `/state`; `checks/{name}`; `logs?level=&before=`; `software`, `software/update` (`{device, commit}`, or a door sign's `version_code`), `software/update-all`, `software/rollback` and `reboot` (`{device}`); `devices`, `devices/{id}/allow|refuse|forget` and `devices/{id}/jobs`; `network` and `network/{device}/scan|connect|forget`. Every POST is JSON (the key upload excepted) and a refusal is words, `{"error": …}`; restart, reboot, update, Wi-Fi changes and the sign-in are a 409 "Leave the meeting first" in a meeting, and a privileged route is a 503 "Not available on this device" without the helper. The devices' own routes take no PIN: `POST /api/devices/checkin` (a device's id and kind, and its token in `X-Croom-Device-Token`), `GET /api/devices/apk/{versionCode}` (a joined door sign's id and token) and `GET /api/devices/seen-since` (answered only to the TV Pi itself, for the helper's Wi-Fi check).
 - Mute and Camera keep their own routes and send the state their button names, `POST /api/meeting/mute` with `{"muted": true}` and `POST /api/meeting/camera` with `{"on": false}`: the agent sets that state (a microphone or camera that is as asked is left alone), so a tap made a moment after the host muted the room, or after the camera went off at the TV, ends as the person asked and does not flip it back; a body that names no state still toggles, as the routes always did, and both answer with the meeting block as well as the state. The meeting screen's other controls are one route: `POST /api/meeting/control` with `{"name": ..., "value": ...}`; a Zoom dialog that waits for a tap is answered with `POST /api/meeting/dialog` (`{"id": ..., "button": ...}`) and the chat the table has read is reported with `POST /api/meeting/chat/seen`. All three answer `{"meeting": ...}`, the block `/api/status` carries, so the table draws from one shape; a control the platform cannot carry out is a 409 with its words, an unknown name included. `GET /api/meeting/diagnostics` is the support route for pinning a platform's real wording from a device: during a call it lists what the platform's page shows (on a Zoom call the footer's buttons, the Reactions picker's and View menu's items, every dialog met and the SDK version; on a Meet call the labels the page draws), and on a Zoom call it briefly opens the Reactions and View menus on the TV, so it is never polled. `/api/status` is unauthenticated on the LAN, as the whole page is, and now carries the participants' names, the last twenty chat messages and the words of a waiting dialog, as it already carried the meeting link (its passcode too, when the link has one); `/api/meeting/diagnostics` is open the same way and lists more of the meeting (the whole roster with its flags, the words of every dialog met).
@@ -1173,7 +1297,7 @@ Decisions worth knowing before changing things:
 - Brand assets (logo, Lexend, its OFL licence) are bundled under `src/croom/control/static` and in each guide folder, so nothing loads from the internet.
 - Icons are [Lucide](https://lucide.dev) (ISC licence, lucide-react 0.303.0), in one sprite, `src/croom/control/static/icons.svg`, with the licence text beside it in `LICENSES.md`; the room guide draws the same symbols inline.
 - Nothing joins or leaves by itself; Join now opens ten minutes before a booking.
-- The TV remote and the touchpad call `/api/tv/control`, `/api/tv/pair`, `/api/tv/pair/code`, `/api/tv/forget` and `/api/tv/discover` (every POST must be JSON, as elsewhere), and `/api/status` carries the `tv` block they draw from (`configured`, `paired`, `refused`, `prompting`, `on`, `reachable`, `name`, `volume`, `muted`, `input`, `inputs`, `app`, `channel`, `keep_on`, `held_off`, `host` and `pi_input`); `prompting` is true while the TV shows its pairing prompt for the key the table keeps (the agent has waited at it longer than a TV that does not answer takes: the TV has forgotten the table), and the page's status line then says to **Forget TV**, then **Pair**. The touchpad's events travel over one WebSocket, `/ws/pointer`, as JSON messages like `{"target": "tv", "type": "move", "dx": 3, "dy": -2}` (targets `tv` and `pi`; types `move`, `tap`, `right`, `scroll`, `down` and `up`); a `keys` message (`{"target": "pi", "type": "keys", "text": "abc"}`, or `"key": "Enter"` and the like) types on the room Pi through a virtual keyboard beside the virtual mouse, with US key codes, and only while **Sign in to Google** is open; the TV's cursor takes none. The cursor is not a control: it takes no turn behind the controls, which go one at a time (a Turn on waits up to 23 seconds for the TV). Like the rest of the page, the pointer takes no sign-in, so anyone on the network who can open the page can drive the TV and the Pi's mouse; a page from another site is refused the pointer. The TV is reached over LG's webOS socket (`aiowebostv`) after a one-time pairing. To turn a TV on the agent sends a Wake-on-LAN message first, whatever the TV keeps (`wakeonlan`, a limited broadcast from the default-route interface: the Pi and the TV must share that network), so a missing or malformed `mac` stops a Turn on, a join's wake and the re-wake alike; a TV that is fully off is woken by that message alone, which needs Mobile TV On, and a TV that keeps its socket in standby (Quick Start+) is then told to turn on over it, so it needs no Mobile TV On. The room Pi's mouse is a virtual device on `/dev/uinput` (`evdev`), made in a thread as the TV's browser starts (to park its pointer) or when the first pointer socket opens, so that the desktop has it before the first touch, and kept until the agent stops; the desktop's autostart (`~/.config/labwc/autostart`, written by the installer) runs `python -m croom.tv.park_pointer` to park it before the agent is up (the Pi's desktop takes it like a USB mouse, so its own pointer should appear on the TV from then on; the first use in a room confirms it); the installer's udev rule gives `/dev/uinput` to the `input` group, loads the `uinput` module at boot and puts the desktop user in that group, and `evdev` has no wheel, so `python3-dev`, `gcc` and `libc6-dev` must be on the device before the agent is installed or updated.
+- The TV remote and the touchpad call `/api/tv/control`, `/api/tv/pair`, `/api/tv/pair/code`, `/api/tv/forget` and `/api/tv/discover` (every POST must be JSON, as elsewhere), and `/api/status` carries the `tv` block they draw from (`configured`, `paired`, `refused`, `prompting`, `on`, `reachable`, `name`, `volume`, `muted`, `input`, `inputs`, `app`, `channel`, `keep_on`, `held_off`, `host` and `pi_input`); `prompting` is true while the TV shows its pairing prompt for the key the table keeps (the agent has waited at it longer than a TV that does not answer takes: the TV has forgotten the table), and the page's status line then says to **Forget TV**, then **Pair**. The touchpad's events travel over one WebSocket, `/ws/pointer`, as JSON messages like `{"target": "tv", "type": "move", "dx": 3, "dy": -2}` (targets `tv` and `pi`; types `move`, `tap`, `right`, `scroll`, `down` and `up`); a `keys` message (`{"target": "pi", "type": "keys", "text": "abc"}`, or `"key": "Enter"` and the like) types on the room Pi through a virtual keyboard beside the virtual mouse, with US key codes, and only while **Sign in to Google** is open; the TV's cursor takes none. The cursor is not a control: it takes no turn behind the controls, which go one at a time (a Turn on waits up to 23 seconds for the TV). Like the rest of the page, the pointer takes no sign-in, so anyone on the network who can open the page can drive the TV and the Pi's mouse; a page from another site is refused the pointer. An LG is reached over webOS's socket (`aiowebostv`) after a one-time pairing; each other brand has an adapter of its own under `src/croom/tv/` ([TV brands](#tv-brands)), and what follows about waking is an LG's. To turn a TV on the agent sends a Wake-on-LAN message first, whatever the TV keeps (`wakeonlan`, a limited broadcast from the default-route interface: the Pi and the TV must share that network), so a missing or malformed `mac` stops a Turn on, a join's wake and the re-wake alike; a TV that is fully off is woken by that message alone, which needs Mobile TV On, and a TV that keeps its socket in standby (Quick Start+) is then told to turn on over it, so it needs no Mobile TV On. The room Pi's mouse is a virtual device on `/dev/uinput` (`evdev`), made in a thread as the TV's browser starts (to park its pointer) or when the first pointer socket opens, so that the desktop has it before the first touch, and kept until the agent stops; the desktop's autostart (`~/.config/labwc/autostart`, written by the installer) runs `python -m croom.tv.park_pointer` to park it before the agent is up (the Pi's desktop takes it like a USB mouse, so its own pointer should appear on the TV from then on; the first use in a room confirms it); the installer's udev rule gives `/dev/uinput` to the `input` group, loads the `uinput` module at boot and puts the desktop user in that group, and `evdev` has no wheel, so `python3-dev`, `gcc` and `libc6-dev` must be on the device before the agent is installed or updated.
 - Laptop mode calls `POST /api/laptop`, `{"to": "laptop", "minutes"?: n}` to lend the MeetUp to the laptop at the table (the TV switches to `tv.laptop_input`, and a booking holds the time unless the room has no Google calendar, when there is no end and no booking) or `{"to": "room"}` to take it back, and answers with the `laptop` status block, or a 409 in words when it cannot be done (every POST must be JSON, as elsewhere). `/api/status` carries that block as `laptop` (`enabled`, `available`, `holder`, `until`, `made_booking`, `switching` and `problem`); `holder` is `room` or `laptop` only. Join (`POST /api/meeting/join`) is refused with a 409 while the laptop has the MeetUp.
 - The table Pi's kiosk browser hides the Pi's own on-screen keyboard, so the room page carries its own, opened with `?keyboard=1`; the TV Pi's desktop launcher gets sudo for exactly `systemctl start|restart croom` and nothing else (`/etc/sudoers.d/croom`).
 - The room page's keyboard acts on each touch as it lands, one pointer event per finger and never on the click a browser adds after a lift (it adds one for the first finger only), so two thumbs typing fast lose nothing. It builds the rows of a layer once and changes their labels in place, so no key under a finger is ever replaced, and it hides only for a tap elsewhere, its own hide key, Join or a change of screen. Its click is a 1.2 kHz tick that fades out in 4 ms, made by the browser's audio (no sound file, so it plays through the table Pi's audio output), with a short buzz where the device has a motor; the choice is the room's `key_click` setting, kept with the screensaver's in `control-settings.json` and served at `/api/settings`, on until someone turns it off.
@@ -1184,7 +1308,32 @@ Decisions worth knowing before changing things:
 - The MeetUp reports no pan or tilt position, so presets are timed moves from a home found against the end stops: Set up on the room page is **Find the stops**, nudge to the view, **Save as Home**, then save the presets. The camera homes at service start once a home is saved, on Home, and before a recall that finds its position unknown; the position is tracked in seconds of travel and recalls move only the difference, so Home and a recall take seconds and the page says Moving… meanwhile. Volume goes through PipeWire's own tools (`pw-dump`, `wpctl`), never through the original audio service.
 - The room page is two modes, not one column: the idle screen shows how to join and what is booked, the meeting screen shows the call's controls; everything else is a screen behind Options or a button, with Back, so every screen fits without the page scrolling (the bookings boxes scroll inside themselves). A room config that still has `location: "REPLACE_WITH_LOCATION"` shows the room's name alone.
 
-Known limitations, mostly inherited from the first prototype:
+### What is verified, and what is not
+
+One table for the whole project. "Stand-in" means a program the tests run in place of the real thing, built from its
+published protocol or from recordings of it. Each row's last column leads to the detail.
+
+| Part | Where it stands | Detail |
+|---|---|---|
+| The room software on a Raspberry Pi: the room page, the door sign, the TV page, Google Calendar, Google Meet as a signed-in room, Zoom meetings on your own account | Run in real conference rooms, in the fork this work came from. | [Thanks, in the README](../README.md#thanks-and-acknowledgements) |
+| Zoom meetings hosted by another account | Not yet verified against a live outside-hosted meeting. It needs Zoom's review of your SDK app. | [Known limitations](#known-limitations) |
+| TV control, all six brands | Tested against stand-ins for each TV. None is yet confirmed on a real TV by this project. | [TV brands](#tv-brands) |
+| **Settings**: saving and the undo, software updates and rollback, Wi-Fi with the safety net, the laptop switch's test, the door sign as device owner | Tested against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android. The hands-on checklist is still to be run on a room's Pis and a panel. | [Hands-on checklist](#hands-on-checklist) |
+| Auto framing, the AI HAT, counting people, releasing an empty booking | Tested against stand-ins for the camera, the AI HAT and the calendar. | [Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room) |
+| The door sign's camera in UniFi Protect | Its people detection is built and not yet tried on a panel or against a Protect console. What was tried of the picture and the sound is in their specs. | [Specs and plans](#specs-and-plans) |
+| The quick start: the install with no config, the first-run screen, **Get started** | Run in a Debian 13 container at every change. Not yet on a Raspberry Pi or on real PC hardware, and no first call through it. | [A room's first run](#a-rooms-first-run) |
+| A PC as the room computer or the table screen | Verified in containers only (Debian 13 and Ubuntu 24.04). Never yet on real PC hardware. | [What was verified, and how](#what-was-verified-and-how) |
+| A Microsoft 365 room calendar | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
+| The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
+| A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
+| The dashboard's Helm chart | Rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas. Never installed on a real cluster. | [The dashboard on Kubernetes](#the-dashboard-on-kubernetes) |
+| Single sign-on in front of the dashboard | Two examples run in Docker on one machine, against stand-ins. Never in front of a real installation. | [Single sign-on in front of the dashboard](#single-sign-on-in-front-of-the-dashboard) |
+| The football scores on the door sign | The parser was checked against live answers from a development machine. A Pi's network, the postseason and the off-season have not been seen. | [Known limitations](#known-limitations) |
+| Microsoft Teams, Webex, the first prototype's AI modules and Qt touch UI | Not supported. The code is from the first prototype and is untested. | [Known limitations](#known-limitations) |
+
+### Known limitations
+
+Mostly inherited from the first prototype, or work not yet done:
 
 - Stopping the meeting service can hang while closing the headed Chromium; the service unit's restart covers it.
 - A Zoom meeting's passcode is read from the link, from the booking's invitation text, or typed in the **Passcode** field that appears on the room page for a bare meeting ID or a link without one; a join that fails because Zoom wanted one keeps its link on the "Couldn't join" card, with the field and a **Join again** button. A passcode may be letters, digits and `@ - _ *`, up to 32 characters. A failed Meet join logs what Meet showed and saves a screenshot under `/tmp`; `croom --check-meet URL -c CONFIG` reports the same from a terminal.
