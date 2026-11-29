@@ -109,6 +109,12 @@ for command in systemctl udevadm modprobe; do
     chmod +x "$STUB_DIR/$command"
 done
 export PATH="$STUB_DIR:$PATH" DEBIAN_FRONTEND=noninteractive
+# Where the check runs may have a mirror of Ubuntu's archive nearer than Ubuntu's own (GitHub's runners do). UBUNTU_MIRROR names
+# it; the image's sources are pointed there before anything asks apt. This is the check's doing and not the installer's: a day on
+# which archive.ubuntu.com does not answer would otherwise fail every change, whatever the change.
+if [[ -n "${UBUNTU_MIRROR:-}" && -f /etc/apt/sources.list.d/ubuntu.sources ]]; then
+    sed -i -E "s#https?://(archive|security)\.ubuntu\.com/ubuntu/?#${UBUNTU_MIRROR%/}/#g" /etc/apt/sources.list.d/ubuntu.sources
+fi
 useradd --create-home --shell /bin/bash "$ROOM_USER"
 # The room software as pip installs it, without the website, the apps and anyone's virtual environment
 (cd /src && cp -a pyproject.toml README.md LICENSE installer deploy tools "$SOURCE/" && mkdir -p "$SOURCE/src" && cp -a src/croom "$SOURCE/src/")
