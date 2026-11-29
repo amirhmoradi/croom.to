@@ -36,6 +36,10 @@ DEFAULT_REPO="git+https://github.com/amirhmoradi/croom.to.git"
 # the running one. They are root's (the root helper runs from them, and updates them), readable by all; the tests name their own user.
 RELEASE_OWNER="${RELEASE_OWNER:-root:root}"
 ROOM_CONFIG=""
+# The quick start (docs/quick-start.md): with no --config on a machine that has no config yet, the installer writes one for a single
+# room, named after the machine or by --name, and leaves the mark of a room on its first run (mark_first_run)
+ROOM_NAME=""
+FRESH_CONFIG=""     # "yes" once create_config has written the room's first config itself
 CREDENTIALS_FILE=""
 ZOOM_CREDENTIALS_FILE=""
 # Where the touchpad's virtual mouse is given to the input group, and where the module that makes it is set to load at boot
@@ -53,6 +57,12 @@ LIGHTDM_CONF_DIR="${LIGHTDM_CONF_DIR:-/etc/lightdm/lightdm.conf.d}"
 DISPLAY_MANAGER_FILE="${DISPLAY_MANAGER_FILE:-/etc/X11/default-display-manager}"
 DISPLAY_MANAGER_UNIT="${DISPLAY_MANAGER_UNIT:-/etc/systemd/system/display-manager.service}"
 APPARMOR_DIR="${APPARMOR_DIR:-/etc/apparmor.d}"
+# Read from a pipe (curl ... | sudo bash), bash names no source file at the script's top level: known here, once, because inside a
+# function it names one again
+FROM_PIPE=""
+if [[ -z "${BASH_SOURCE[0]:-}" ]]; then
+    FROM_PIPE="yes"
+fi
 # "pi" or "pc", set by check_platform; and how far a PC's install has come, for the words said if it stops (pc_install_stopped)
 ROOM_COMPUTER=""
 PC_STAGE=""
@@ -351,6 +361,7 @@ main_pc() {
     create_directories
     install_croom
     create_config
+    mark_first_run
     keep_good_config
     install_credentials
     install_zoom_credentials
@@ -748,8 +759,41 @@ install_croom() {
     log "Croom installed: $(cat "$INSTALL_DIR/VERSION")"
 }
 
+# What is wrong with a room's name given with --name, in words; nothing when it can be the room's name (the Room page of Settings
+# takes the same: one line, 80 characters at most)
+room_name_problem() {
+    local name="$1"
+    if [[ -z "${name//[[:space:]]/}" ]]; then
+        echo "--name needs the room's name, for example: --name \"Board room\""
+    elif [[ "$name" == *[[:cntrl:]]* ]]; then
+        echo "The room's name is one line of plain text"
+    elif (( ${#name} > 80 )); then
+        echo "The room's name can be 80 characters at most"
+    fi
+}
+
+# The name of a room nobody named: this machine's own (its hostname, as the network knows it), or Conference Room when it has none
+default_room_name() {
+    local name
+    name=$(hostname 2>/dev/null || true)
+    name=${name%%.*}
+    if [[ -n "$(room_name_problem "$name")" ]]; then
+        name="Conference Room"
+    fi
+    echo "$name"
+}
+
+# A text as a YAML string in double quotes: a backslash and a double quote are the two characters that need their backslash there
+yaml_quoted() {
+    local text="$1"
+    text=${text//\\/\\\\}
+    text=${text//\"/\\\"}
+    printf '"%s"' "$text"
+}
+
 # Create default configuration
 create_config() {
+    local name
     log "Creating configuration..."
     mkdir -p "$CONFIG_DIR"
 
@@ -763,15 +807,26 @@ create_config() {
 
     if [[ -f "$CONFIG_DIR/config.yaml" ]]; then
         log "Configuration already exists, skipping"
+        if [[ -n "$ROOM_NAME" ]]; then
+            warn "This room has a config already, so --name changed nothing: change its name on the room page, under Options, Settings, Room"
+        fi
         return
     fi
 
-    cat > "$CONFIG_DIR/config.yaml" << 'EOF'
-# Croom room configuration (croom)
+    # The quick start (docs/quick-start.md): a single room that needs no file edited. It is named after the machine, or by --name;
+    # it reports to no dashboard and reads no calendar until someone sets one up on the room page; and it has the folder its
+    # Google sign-in is kept in, so that Sign in to Google (Settings, Meetings) works from the room's first start.
+    name=$(echo "${ROOM_NAME:-$(default_room_name)}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+    {
+        cat << 'EOF'
+# Croom room configuration (croom), as the installer writes it for a single room. Every setting here can be changed on the
+# room page, under Options, then Settings.
 version: 2
 
 room:
-  name: "Conference Room"
+EOF
+        printf '  name: %s\n' "$(yaml_quoted "$name")"
+        cat << 'EOF'
   location: ""
   timezone: "UTC"
   # The organization's name beside the logo on the door sign; "" shows the logo alone.
@@ -786,6 +841,8 @@ meeting:
   auto_leave: true
   camera_default_on: true
   mic_default_on: true
+  # Where the room's Google sign-in is kept (Settings, Meetings, Sign in to Google): Google Meet is joined signed in.
+  google_profile_dir: /var/lib/croom/meet-profile
   # Dialogs Zoom draws over the TV: a notice with one button whose words match a phrase here is acknowledged at once and its words
   # shown on the table; every other dialog waits for a tap on the table. ask_everything: true makes them all wait.
   dialogs:
@@ -804,10 +861,9 @@ meeting:
   controls:
     reactions: ["Thumbs Up", "Clap", "Heart", "Joy", "Open Mouth", "Tada"]
 
+# A single room reads no calendar. To add one: Settings, Calendar (Google Calendar, or a Microsoft 365 room mailbox).
 calendar:
-  providers:
-    - google
-    - microsoft
+  providers: []
   sync_interval_seconds: 60
 
 ai:
@@ -846,8 +902,9 @@ control:
   host: "0.0.0.0"
   port: 8080
 
+# A single room reports to no dashboard. To add one: Settings, AI & dashboard.
 dashboard:
-  enabled: true
+  enabled: false
   url: ""
   enrollment_token: ""
   heartbeat_interval_seconds: 30
@@ -864,11 +921,26 @@ security:
   ssh_enabled: true
   require_encryption: true
 EOF
+    } > "$CONFIG_DIR/config.yaml"
 
     chown "$CROOM_USER:$CROOM_USER" "$CONFIG_DIR/config.yaml"
     chmod 640 "$CONFIG_DIR/config.yaml"
+    FRESH_CONFIG="yes"
 
-    log "Configuration created at $CONFIG_DIR/config.yaml"
+    log "Configuration created at $CONFIG_DIR/config.yaml for a single room named $name"
+}
+
+# A room whose config the installer has just written itself has not been set up yet. The mark of it is an empty file, first-run,
+# in the data directory: while it is there the TV says where the room page is and the room page shows Get started. The room
+# software removes it, for good, when the room joins its first call or someone hides the list. It is never written for a room that
+# has a config already (an update, a second run) or that was given one with --config.
+mark_first_run() {
+    [[ "$FRESH_CONFIG" == "yes" ]] || return 0
+    mkdir -p "$DATA_DIR"
+    : > "$DATA_DIR/first-run"
+    chown "$CROOM_USER:$CROOM_USER" "$DATA_DIR/first-run" 2>/dev/null || true
+    chmod 644 "$DATA_DIR/first-run"
+    log "This room is on its first run: its TV will say where to open the room page"
 }
 
 # The config the room starts with, kept as config.yaml.good: the root helper puts it back when the room does not start with a change
@@ -1053,6 +1125,8 @@ print_completion() {
         echo "1. Start service: sudo systemctl start croom"
         echo "2. Check status: sudo systemctl status croom"
         echo "3. View logs: sudo journalctl -u croom -f"
+    elif [[ "$FRESH_CONFIG" == "yes" ]]; then
+        print_quick_start_steps "this device"
     else
         echo "Next steps:"
         echo "1. Edit configuration: sudo nano $CONFIG_DIR/config.yaml"
@@ -1083,10 +1157,31 @@ print_completion() {
     echo ""
 }
 
+# What a room the installer wrote the config for is told (the quick start): no file to edit, one reboot, and the TV says the rest
+print_quick_start_steps() {
+    echo "Next steps:"
+    echo "1. Reboot $1: sudo reboot. The room starts by itself, and the TV says where to open the room page."
+    echo "2. Open that address on a phone or laptop on the same network, and follow Get started there:"
+    echo "   Sign in to Google to join Google Meet, or add Zoom keys to join Zoom. The rest is optional."
+    echo "3. If the TV shows nothing after a few minutes: sudo systemctl status croom, and sudo journalctl -u croom -f for its log."
+    echo ""
+    echo "This room reports to no dashboard and reads no calendar. Both, and everything else, are on the room page under"
+    echo "Options > Settings. The quick start has the whole path: docs/quick-start.md in the Croom repository."
+}
+
 # What a PC is told when its install is done: it has no desktop yet, so the room starts with the reboot that brings one
 print_pc_completion() {
     echo "Room page: http://$(hostname):8080/  (or use this PC's IP address), once the room has started"
     echo ""
+    if [[ "$FRESH_CONFIG" == "yes" ]]; then
+        print_quick_start_steps "this PC"
+        echo ""
+        echo "After the reboot $CROOM_USER is signed in by itself to a bare desktop (labwc) on the TV, at 1920x1080 and 60 Hz."
+        echo "A PC has no laptop switch (it is wired to a Raspberry Pi's GPIO header) and no Start Croom desktop icon: if the service"
+        echo "ever stops, sudo systemctl start croom over SSH starts it."
+        echo ""
+        return 0
+    fi
     echo "Next steps:"
     if [[ -z "$ROOM_CONFIG" ]]; then
         echo "- Edit the configuration: sudo nano $CONFIG_DIR/config.yaml (or do it later on the room page, under Options > Settings)"
@@ -1187,6 +1282,7 @@ main() {
     install_dependencies
     install_croom
     create_config
+    mark_first_run
     keep_good_config
     install_credentials
     install_zoom_credentials
@@ -1221,6 +1317,13 @@ run_installer() {
                 fi
                 shift 2
                 ;;
+            --name)
+                ROOM_NAME="${2:-}"
+                if [[ -n "$(room_name_problem "$ROOM_NAME")" ]]; then
+                    error "$(room_name_problem "$ROOM_NAME")"
+                fi
+                shift 2
+                ;;
             --user)
                 CROOM_USER="${2:-}"
                 if [[ -z "$CROOM_USER" ]]; then
@@ -1237,9 +1340,18 @@ run_installer() {
                 shift
                 ;;
             --help)
-                echo "Usage: $0 [options]"
+                if [[ "$FROM_PIPE" == "yes" ]]; then
+                    echo "Usage: curl -fsSL <this script's address> | sudo bash -s -- [options]"
+                else
+                    echo "Usage: $0 [options]"
+                fi
+                echo ""
+                echo "With no options, on a machine that has no room config yet, this sets up a single room that needs no file edited:"
+                echo "named after the machine, with no dashboard and no calendar. After one reboot the TV says where to open the room"
+                echo "page (docs/quick-start.md). On a room that is installed already it updates the software and keeps the config."
                 echo ""
                 echo "Options:"
+                echo "  --name NAME     The room's name, for an install without --config (default: this machine's name)"
                 echo "  --config FILE   Install a prepared room config as /etc/croom/config.yaml"
                 echo "  --credentials FILE  Install a Google service account key as /etc/croom/google-service-account.json"
                 echo "  --zoom-credentials FILE  Install Zoom Meeting SDK credentials as /etc/croom/zoom-credentials.json"
@@ -1270,9 +1382,14 @@ run_installer() {
                 ;;
         esac
     done
+    if [[ -n "$ROOM_NAME" && -n "$ROOM_CONFIG" ]]; then
+        error "--name names the room in the config the installer writes; with --config the room's name is the file's own (room: name:). Use one of the two."
+    fi
     main
 }
 
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+# Run when executed (bash installer/install.sh) and when read from a pipe (curl ... | sudo bash: bash then names no source file, and
+# without this case the whole script was read and nothing was run); not when sourced by the tests.
+if [[ "$FROM_PIPE" == "yes" || "${BASH_SOURCE[0]}" == "${0}" ]]; then
     run_installer "$@"
 fi
