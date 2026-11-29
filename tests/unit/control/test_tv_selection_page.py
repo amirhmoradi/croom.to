@@ -268,7 +268,7 @@ def test_a_fire_tv_is_named_in_the_list_and_its_prompt_is_explained_in_its_own_w
             tv.shown.update(FIRE_TV_STATUS)
             waiting.append(route)
         page.route("**/api/tv/select", select)
-        assert "Find LG, Samsung and Fire TVs on this network" in page.locator("#tv-not-set-up").inner_text()
+        assert "The table controls LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets." in page.locator("#tv-not-set-up").inner_text()
         row = discover(page)
         assert row.locator(".tv-who").inner_text().startswith("Fire TV")
         row.get_by_role("button", name="Connect", exact=True).click()

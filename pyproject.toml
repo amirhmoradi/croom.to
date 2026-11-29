@@ -58,6 +58,9 @@ ui = [
 coral = [
     "tflite-runtime>=2.14.0",
 ]
+googletv = [
+    "androidtvremote2>=0.3",
+]
 dev = [
     "pytest>=7.4.0",
     "pytest-asyncio>=0.21.0",

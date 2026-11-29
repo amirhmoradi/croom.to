@@ -1,4 +1,4 @@
-// The TV view's remote on the table (spec 2026-10-13 TV remote and touchpad, section 5): the page's own part for the TVs the room controls (LG, Samsung, Fire TV), with the modes that
+// The TV view's remote on the table (spec 2026-10-13 TV remote and touchpad, section 5): the page's own part for the TVs the room controls (croom.tv.brands), with the modes that
 // turn its d-pad into a trackpad. app.js draws the rest of the page and shares it through window.croomPage (as devices.js does): the model, the
 // requests, the buttons, the render and view hooks. touchpad.js reads the fingers for the trackpad and for the full-screen surface.
 (function () {
@@ -38,7 +38,7 @@
   const TV_PAIR_WAIT = "Accept the request on the TV with its own remote. The table waits a minute for it.";
   // A Fire TV asks to allow debugging, and forgets the answer unless its box is ticked: the table would then be refused at every start.
   const TV_PAIR_WAIT_FIRE = "On the TV, tick Always allow from this computer, then choose Allow. The table waits a minute for it.";
-  const TV_BRANDS = { lg: "LG TV", samsung: "Samsung TV", firetv: "Fire TV" };   // what a TV that gives no name is called in the list
+  const TV_BRANDS = { lg: "LG TV", samsung: "Samsung TV", firetv: "Fire TV", roku: "Roku TV", sony: "Sony TV", androidtv: "Google TV" };   // what a TV that gives no name is called in the list
   // The words for the wait at the TV's prompt, by the brand of the TV being paired: the one just picked in the list, else the room's.
   // A TV that is paired by a code shows it on its screen: the wait is for the code to be typed here, not for a tap at the TV.
   const TV_PAIR_WAIT_CODE = "The TV shows a code. Type it here. The table waits a minute for it.";
