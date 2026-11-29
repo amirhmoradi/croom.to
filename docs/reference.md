@@ -959,6 +959,76 @@ status and meeting events (see Rooms and the dashboard above). Under WSL2, turn 
 networking or forward ports 3000 and 3001 so the Pis can reach the dashboard.
 Restart the Vite dev server after changing `tailwind.config.js`.
 
+### The dashboard on Kubernetes
+
+An organisation that runs Kubernetes can install the dashboard with the Helm
+chart in `deploy/kubernetes/croom-dashboard` instead. Docker Compose on one
+machine stays the default, and is what the dashboard guide covers. **The chart
+has been rendered and checked against the Kubernetes schemas; it has never
+been installed on a real cluster.** Its
+[README](../deploy/kubernetes/croom-dashboard/README.md) has the steps, every
+value, and exactly what was run. What the chart holds to:
+
+- **No image is published.** You build it from `deploy/dashboard/Dockerfile`
+  and push it to your own registry; the chart refuses to render without
+  `image.repository` and `image.tag`.
+- **One replica.** The backend keeps the rooms' connections in its memory, so
+  it cannot run as two: `replicaCount` above 1 is refused with a message, and
+  the Deployment's strategy is `Recreate`. An upgrade is a short stop, after
+  which the rooms reconnect by themselves.
+- **No secret has a default.** `JWT_SECRET`, `DB_PASSWORD` and
+  `ADMIN_PASSWORD` come from a Secret you name (`secrets.existingSecret`,
+  recommended) or from three values you give; the chart never makes one up.
+- **The database** is your own PostgreSQL (`database.host`), or a small
+  bundled one (`postgresql.enabled`, one pod and one volume, not meant for
+  production).
+- **An optional Ingress with TLS.** With it the chart sets `TRUST_PROXY=1`,
+  for the one ingress controller in front; set `trustProxy` when more, or
+  other, proxies stand there. The rate limits count per client address: a
+  wrong number makes every browser and room share one counter, or lets a
+  client choose its address. The controller must keep the rooms' WebSocket at
+  `/ws` open; the README has the annotations.
+- **The pods** run as a non-root user with a read-only root filesystem and no
+  capabilities; the probes ask `/health`.
+- **Backups** are off unless `backup.enabled` adds the nightly `pg_dump`
+  CronJob that does what the timer does under Docker Compose. Without it,
+  nothing backs the database up.
+- **Upgrades.** The backend upgrades its database when it starts (`migrations.ts`,
+  as under Docker Compose), so `helm upgrade` needs no extra step, and
+  `helm rollback` does not roll the database back: take a backup before an
+  upgrade that names a database change.
+
+### Single sign-on in front of the dashboard
+
+A reverse proxy that signs people in with your identity provider (Authelia,
+oauth2-proxy, Authentik, a cloud access proxy) can stand in front of the
+dashboard. [deploy/dashboard/single-sign-on.md](../deploy/dashboard/single-sign-on.md)
+is the guide, with two worked examples in `deploy/dashboard/sso/`: Traefik
+with Authelia, and oauth2-proxy. The rule it turns on:
+
+- **Two requests skip the sign-in, and nothing else does:**
+  `POST /api/provisioning/enroll` and `GET /ws`. Only rooms make them, and a
+  room cannot sign in. The enrolment token protects the first and the room's
+  device key the second, as they do without a proxy.
+- **It is a second gate, not one sign-in.** The dashboard does not read the
+  identity a proxy passes on: people sign in to the proxy, then to the
+  dashboard itself. What the gate adds is your identity provider's second
+  factor and offboarding in front of everything, and TLS.
+- **The dashboard's settings change with it**: `BASE_URL` and `WS_URL` to the
+  new `https` address, `TRUST_PROXY=1` for the one proxy, and the dashboard's
+  own two ports moved to `127.0.0.1`, or anyone can go around the gate.
+  `CORS_ORIGIN` stays unset.
+- **Every room enrols again, once**, because a room keeps its id and key for
+  one dashboard address.
+- **The proxy must leave the `Authorization` header alone**: the dashboard's
+  own sign-in travels in it.
+- **The room devices' own pages on port 8080 are a separate thing**, and this
+  does not protect them.
+
+Both examples were run in Docker on one machine, in front of the real backend,
+with a scripted room, a self-signed certificate and a stand-in identity
+provider: the guide says what that showed and what it left unverified.
+
 ## Develop and test
 
 ```bash
@@ -1019,6 +1089,7 @@ the plan holds the how, step by step with the code.
 | A Microsoft 365 room mailbox as the room's calendar: read through Microsoft Graph as an application (client credentials), the week from `calendarView` with every page and every occurrence, the client secret in a file of its own from **Settings**, the last bookings kept when a read fails, Teams bookings shown and not joined, no booking from the room's screens; after an outside fork's design, verified against a stand-in only | [spec](../docs/superpowers/specs/2026-11-29-microsoft-365-calendar-design.md) | — |
 | Rooms prove themselves to the dashboard: a device key for every room, handed out once at enrolment and kept as a hash; enrolment tokens that work once; the WebSocket authenticated within 10 seconds and every message recorded for the room that authenticated; no start without a real `JWT_SECRET`; the room's status, name and location from the dashboard, each acknowledged by the room; the database upgraded at start, and rooms from before enrolling again once. The design is Matt Hanley's, from the fork [Inflection-Space-Systems/croom.to](https://github.com/Inflection-Space-Systems/croom.to) | [spec](../docs/superpowers/specs/2026-11-29-dashboard-device-authentication-design.md) | built without a separate plan |
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
+| The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
 
 Decisions worth knowing before changing things:
 
@@ -1056,4 +1127,6 @@ Known limitations, mostly inherited from the first prototype:
 - The browser path and boot-ordering fixes in the installer are verified by tests of the generated unit files, not yet on a Pi.
 - The football scores come from a public ESPN feed that ESPN does not document for this use: what it lists, and whether it keeps working, is ESPN's to change (the fetcher is one file, `src/croom/scores/espn.py`). While it cannot be reached the strip keeps the last answer it read, which may be days old. The parser was checked against live answers from a development machine; a Pi's network, the postseason and the off-season have not been seen yet. A room name goes down to 1.3 rem and no further. Room names over about 150 characters (five lines of the smallest type on a 7-inch 800 by 480 sign) run off the sign; use a shorter name.
 - The dashboard speaks plain HTTP on the office network, with no TLS: a room's token and device key cross it unencrypted, as the dashboard's sign-in does. Device keys, the database upgrade and the acknowledged commands are verified with the real backend, a real PostgreSQL and the real room client on one machine, not yet between a dashboard Pi and a room's Pis.
+- The dashboard's Helm chart (`deploy/kubernetes/croom-dashboard`) has been rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas, and the image was run in Docker under the chart's restrictions; it has never been installed on a real cluster.
+- Single sign-on in front of the dashboard is a second gate, not one sign-in: the dashboard does not read a proxy's identity headers, and people still sign in to the dashboard itself. The two worked examples were run in Docker on one machine against stand-ins (a scripted room, a self-signed certificate, a stand-in identity provider, no second factor), never in front of a real installation. Moving the dashboard to a new address makes every room enrol again, and the Provisioning page then makes a new entry for the room instead of keeping the one it had.
 - Joining Zoom meetings hosted by other accounts needs the SDK app approved by Zoom's review, which takes weeks, and relies on a ZAK fetched through the Server-to-Server app; this is not yet verified against a live outside-hosted meeting. If Zoom refuses after the approval, the fallback is the SDK app's own OAuth authorization.

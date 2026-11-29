@@ -177,7 +177,8 @@ the client's address on in `X-Forwarded-For`. It must be exact:
 - **Too low**, and every browser and every room counts as the proxy's one
   address: they share one counter, and ten mistyped passwords by anyone lock
   the sign-in for everyone for 15 minutes.
-- **Too high**, and a client can write any address it likes into
+- **Too high**, and behind a proxy that adds to the header a client sent
+  instead of replacing it, a client can write any address it likes into
   `X-Forwarded-For` and never reach a limit.
 
 The chart sets `TRUST_PROXY=1` when it makes the Ingress (one ingress
