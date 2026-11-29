@@ -44,7 +44,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 - Sony Bravia: Stand-in only.
 - Roku TV: Stand-in only.
 - Fire TV: Stand-in only.
-- Google TV: Not yet. Needs a library that rooms do not install yet.
+- Google TV: Stand-in only.
 
 - Works: Has run in real rooms.
 - Partly: Works, with a limit.
