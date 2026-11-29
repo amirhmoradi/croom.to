@@ -831,7 +831,7 @@ class ControlService(Service):
         except OSError as e:
             logger.warning(f"Could not save the screensaver choice to {self._store.path}: {e}")
         self._screensaver = style
-        logger.info(f"Screensaver style set to {style}")
+        logger.info(f"Screensaver style set to {logged(style)}")
         return web.json_response(self._screensaver_payload())
 
     # ------------------------------------------------------------------
@@ -1249,7 +1249,7 @@ class ControlService(Service):
                 raise _BadBody('Send a JSON object with the "name" of the control, and its "value" when it has one')
             async with self._tv_busy:
                 if self._page_has_gone(request):
-                    logger.debug(f"The TV control {name!r} was dropped: the page that asked for it has gone")
+                    logger.debug(f"The TV control {logged(name)!r} was dropped: the page that asked for it has gone")
                     raise _PageGone()
                 return await self._tv.control(name, data.get("value"))
 
@@ -2357,7 +2357,7 @@ class ControlService(Service):
         except AdminError as e:
             return self._error_response(str(e), 409)
         if action == "connect":
-            logger.info(f"Wi-Fi change of the TV Pi to {args['ssid']!r} asked for from Settings")
+            logger.info(f"Wi-Fi change of the TV Pi to {logged(args['ssid'])!r} asked for from Settings")
         return web.json_response({key: value for key, value in answer.items() if key != "ok"})
 
     # --- Meetings: Sign in to Google on the TV (spec 2026-10-29, sections 3 and 8)
@@ -3001,9 +3001,9 @@ class ControlService(Service):
             if isinstance(e, MeetingControlError) or words == NOT_IN_A_MEETING:
                 # The platform's own words (Zoom's refusal, a button not ready, a name the bridge does not know), or the meeting that ended as
                 # the tap came in: for the person at the table, and no fault of the agent's.
-                logger.info(f"The {what} control was not carried out: {words}")
+                logger.info(f"The {logged(what)} control was not carried out: {logged(words)}")
                 return self._error_response(words, 409)
-            logger.warning(f"Could not carry out {what}: {words}", exc_info=True)
+            logger.warning(f"Could not carry out {logged(what)}: {logged(words)}", exc_info=True)
             return self._error_response(f"Could not carry out {what}: {words}", 409)
         return web.json_response({"meeting": self._meeting_block()})
 

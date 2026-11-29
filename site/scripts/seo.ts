@@ -8,7 +8,6 @@
 // gen-headers.mjs does not hash it.
 
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { AUTHOR, BRAND, CREDITS, REPO_URL, SITE_URL } from "../lib/brand";
@@ -81,8 +80,11 @@ const ld = (data: object) =>
 
 async function inject(file: string, data: object) {
   const path = join(OUT, file);
-  if (!existsSync(path)) throw new Error(`seo: ${file} not found`);
-  const html = await readFile(path, "utf8");
+  // Read it, and let a file that is not there be the error: asking first and reading after would be two looks at a file that
+  // could change between them.
+  const html = await readFile(path, "utf8").catch(() => {
+    throw new Error(`seo: ${file} not found`);
+  });
   if (!html.includes("</head>")) throw new Error(`seo: no </head> in ${file}`);
   await writeFile(path, html.replace("</head>", `${ld(data)}</head>`));
 }
@@ -263,8 +265,8 @@ console.log("seo: JSON-LD injected (home, hardware, why, privacy, contact, roadm
 // canonical and no hreflang alternates, which would pass it off as the home page.
 for (const file of ["404.html", "_not-found.html"]) {
   const path = join(OUT, file);
-  if (!existsSync(path)) continue;
-  const html = await readFile(path, "utf8");
+  const html = await readFile(path, "utf8").catch(() => null);      // an export without this page has nothing to tidy
+  if (html === null) continue;
   await writeFile(path, html.replace(/<link rel="(?:canonical|alternate)"[^>]*\/?>/g, ""));
 }
 

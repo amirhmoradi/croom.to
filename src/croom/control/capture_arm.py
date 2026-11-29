@@ -11,6 +11,7 @@ import logging
 import time
 from typing import Any, Awaitable, Callable, Dict, Optional
 
+from croom.core.logs import logged
 from croom.meeting.providers.base import MeetingState
 
 logger = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ class CaptureArm:
             self._listening = True
         if self._in_meet_call():
             self._start_timer()
-        logger.info(f"The capture of Google Meet is armed: {after_minutes} min into the next Meet call, for two hours")
+        logger.info(f"The capture of Google Meet is armed: {logged(after_minutes)} min into the next Meet call, for two hours")
 
     def cancel(self) -> None:
         self.until = None
