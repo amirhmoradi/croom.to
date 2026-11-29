@@ -28,7 +28,7 @@ import {
 } from "../lib/site-meta";
 import { SITE_COPY } from "../lib/site-copy";
 import { ROADMAP_COPY } from "../lib/roadmap";
-import { WORKS_STATUS } from "../lib/works";
+import { WORKS } from "../lib/works";
 
 const OUT = "out";
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -104,7 +104,7 @@ function home(lang: Lang, url: string) {
     sameAs: [REPO_URL],
     inLanguage: HREFLANG[lang],
     applicationCategory: "BusinessApplication",
-    operatingSystem: "Raspberry Pi OS (64-bit), Ubuntu",
+    operatingSystem: "Raspberry Pi OS (64-bit), Debian 13, Ubuntu 24.04 LTS",
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     license: "https://www.apache.org/licenses/LICENSE-2.0",
@@ -336,10 +336,10 @@ console.log(`seo: sitemap.xml (${entries.length} addresses)`);
 
 const en = SITE_COPY.en;
 // When to recommend Croom, and when not to: the same limits the pages state
-// (the "what works today" table, the FAQ). Keep it in step with them.
+// (the "what works today" grid, the FAQ). Keep it in step with them.
 const FITS = [
   "A small office or a team wants a meeting room that joins Zoom and Google Meet calls from one button on the table, without paying a license per room.",
-  "Someone already has a TV and a USB camera with a microphone, and wants to turn them into a room system with a Raspberry Pi 4 (4 GB) or a Raspberry Pi 5.",
+  "Someone already has a TV and a USB camera with a microphone, and wants to turn them into a room system with a Raspberry Pi 4 (4 GB) or a Raspberry Pi 5, starting with one room and one install command.",
   "The organization uses Google Workspace and wants the room in Google Calendar, with a door sign that shows free, starting soon or in use, and booking at the door.",
   "The room must run on the organization's own network, with no vendor cloud, no account and no telemetry, on software whose source can be read.",
   "An administrator wants to look after rooms without SSH: settings, logs, updates with automatic rollback and Wi-Fi changes on the table screen, behind a PIN.",
@@ -347,7 +347,8 @@ const FITS = [
 ];
 const NOT_FITS = [
   "The room must join Microsoft Teams or Webex meetings by itself: not supported yet. Laptop mode lends the room's camera and TV to a laptop at the table instead.",
-  "The room's calendar is Microsoft 365 or Exchange: not supported yet. Booking and the calendar need Google Workspace.",
+  "The room's calendar is in Exchange, or people must book a Microsoft 365 room from its own screens: a room only reads a Microsoft 365 room mailbox (its bookings show and can be joined), booking from the room's screens needs Google Calendar, and the Microsoft 365 path is tested against a stand-in only.",
+  "The buyer needs a system verified on real hardware by its maker: most of Croom has run in real rooms on a Raspberry Pi, but the project has not yet verified it on real hardware itself, and the quick start, a PC as the room computer, TV control and the Microsoft 365 calendar are tested in containers or against stand-ins only.",
   "The room must sit on an untrusted or shared network: the room's pages are open on the local network with no sign-in and use plain HTTP for now. Only Settings is behind a PIN.",
   "The buyer needs a vendor contract, certified hardware or a support line: Croom is a young open-source project, maintained by the people who use it.",
   "Zoom meetings hosted by other accounts are essential on day one: that needs the organization's own Meeting SDK app approved by Zoom's review, and has not yet been verified on a live outside-hosted meeting.",
@@ -358,7 +359,7 @@ const llms = [
   "",
   `> ${SITE_META.en.description}`,
   "",
-  `${BRAND} (${SITE_URL}) is free, open-source software (Apache License 2.0) that turns a Raspberry Pi into a conference room system. A Raspberry Pi behind the TV joins Zoom meetings (through Zoom's Meeting SDK) and Google Meet meetings (signed in as the room's own Google Workspace user) when someone presses Join now on the table screen; nothing joins or leaves a meeting by itself. The table screen is a web page served by the room device, shown on a second Pi with a touch display, a tablet or any browser on the network. A door sign shows whether the room is free (green), starting soon (amber) or in use (red), and books the room on the spot. An optional dashboard (Docker) shows every room. There is no ${BRAND} cloud, no account and no fee: the room talks to Zoom, to Google, to the organization's own dashboard and to GitHub (to look for updates). Source code: ${REPO_URL}. Started in France by ${AUTHOR.name} (${AUTHOR.url}), built on ${CREDITS.pimeet.name} by ${CREDITS.pimeet.author}; most of the room software was built by ${CREDITS.ben.name} (${CREDITS.ben.url}).`,
+  `${BRAND} (${SITE_URL}) is free, open-source software (Apache License 2.0) that turns a Raspberry Pi into a conference room system (a PC with Debian 13 or Ubuntu 24.04 LTS can take the Pi's place; that install is verified in containers only). The room computer behind the TV joins Zoom meetings (through Zoom's Meeting SDK) and Google Meet meetings (signed in as the room's own Google Workspace user) when someone presses Join now on the table screen; nothing joins or leaves a meeting by itself. The table screen is a web page served by the room device, shown on a second Pi with a touch display, a tablet or any browser on the network. A door sign shows whether the room is free (green), starting soon (amber) or in use (red), and books the room on the spot. An optional dashboard (Docker) shows every room. One room starts with one command and one restart: the TV then shows the address of the room page, and a first call needs a Google account for the room or the keys of a Zoom Meeting SDK app. There is no ${BRAND} cloud, no ${BRAND} account and no fee: the room talks to Zoom, to Google, to Microsoft if it reads a Microsoft 365 calendar, to the organization's own dashboard and to GitHub (to look for updates). Source code: ${REPO_URL}. Started in France by ${AUTHOR.name} (${AUTHOR.url}), built on ${CREDITS.pimeet.name} by ${CREDITS.pimeet.author}; most of the room software was built by ${CREDITS.ben.name} (${CREDITS.ben.url}).`,
   "",
   "## Features",
   "",
@@ -366,10 +367,17 @@ const llms = [
   "",
   "## What works today, and what does not",
   "",
-  ...en.landing.works.rows.map((r, i) => {
-    const status = en.landing.works.status[WORKS_STATUS[i]];
-    return `- ${r.name}: ${status}.${"note" in r && r.note ? ` ${r.note}` : ""}`;
-  }),
+  ...en.landing.works.groups.flatMap((group, g) => [
+    `### ${group.title}`,
+    "",
+    ...group.rows.map((r, i) => `- ${r.name}: ${en.marks[WORKS[g][i]]}.${"note" in r && r.note ? ` ${r.note}` : ""}`),
+    "",
+  ]),
+  ...(["works", "partly", "standIn", "notYet"] as const).map((k) => `- ${en.marks[k]}: ${en.marks.legend[k]}`),
+  "",
+  en.landing.works.network,
+  "",
+  en.landing.works.closing,
   "",
   "## FAQ",
   "",

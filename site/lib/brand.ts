@@ -29,3 +29,10 @@ export const UPSTREAM = { name: "Cachety", url: "https://cachety.com" } as const
 
 /** Status colors of the door sign. For the product motif only, never for text on paper. */
 export const STATUS = { free: "#1fa971", soon: "#e8a013", busy: "#e5484d" } as const;
+
+/** The quick start's two lines, typed on the room computer (docs/quick-start.md in the repository). */
+export const INSTALL_COMMAND =
+  "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot";
+
+/** What a room talks to besides your own network: names, the same in every language. */
+export const TALKS_TO = ["Zoom", "Google", "Microsoft 365", "GitHub"] as const;

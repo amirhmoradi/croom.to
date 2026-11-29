@@ -22,7 +22,7 @@ export const META_NL: LocaleMeta = {
   hardware: {
     title: "Hardware voor een Croom-ruimte: wat je moet kopen | Croom",
     description:
-      "Waar een Croom-ruimte uit bestaat: Raspberry Pi, camera, tv, tafelscherm en deurbord. De referentieruimte, wat nog meer werkt, en het minimum.",
+      "Wat een Croom-ruimte nodig heeft: een Raspberry Pi of pc, een camera en een tv. Wat één ruimte vraagt, wat meerdere toevoegen, en welke tv's de tafel bedient.",
   },
   why: {
     title: "Waarom Croom bestaat | Croom",
