@@ -74,10 +74,10 @@ croom = "croom.core.agent:main"
 croom-ui = "croom_ui.main:main"
 
 [project.urls]
-Homepage = "https://github.com/your-org/croom"
-Documentation = "https://github.com/your-org/croom/tree/main/docs"
-Repository = "https://github.com/your-org/croom.git"
-Issues = "https://github.com/your-org/croom/issues"
+Homepage = "https://croom.to"
+Documentation = "https://github.com/amirhmoradi/croom.to/blob/main/docs/reference.md"
+Repository = "https://github.com/amirhmoradi/croom.to.git"
+Issues = "https://github.com/amirhmoradi/croom.to/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

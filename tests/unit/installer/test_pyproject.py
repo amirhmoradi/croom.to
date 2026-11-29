@@ -67,3 +67,11 @@ def test_the_generated_packages_ask_for_the_python_pyproject_does_and_no_build_t
     assert "python3 (>= 3.11)" in COMMON_DEPENDS
     assert [entry for entry in COMMON_DEPENDS if entry.startswith("python3 (")] == ["python3 (>= 3.11)"]
     assert not {"python3-dev", "gcc", "libc6-dev"} & set(COMMON_DEPENDS)
+
+
+def test_the_projects_links_lead_to_the_project_and_not_to_a_placeholder():
+    """The first prototype shipped with `your-org` in these, and an installer line that pointed there failed (issue #10)."""
+    urls = pyproject()["project"]["urls"]
+    assert urls["Homepage"] == "https://croom.to"
+    assert all("your-org" not in url for url in urls.values())
+    assert urls["Repository"] == "https://github.com/amirhmoradi/croom.to.git" and urls["Issues"].endswith("/croom.to/issues")
