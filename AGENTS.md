@@ -1,7 +1,7 @@
 # Notes for coding agents (and new contributors)
 
 Croom is a conference room system on a Raspberry Pi (a PC can take the Pi's place). Read `README.md` first, then `docs/reference.md` for anything
-about how a room behaves.
+about how a room behaves. `CONTRIBUTING.md` has the contributor's path and what CI runs.
 
 ## What is what
 
@@ -13,7 +13,8 @@ about how a room behaves.
 - `src/croom-dashboard/` is the fleet dashboard (Node.js backend, React frontend).
 - `android/door-sign/` is the door sign app (Java). `tools/kiosk_agent/` is the table Pi's agent (standard library only).
 - `site/` is the website (Next.js static export, Bun). It has its own `AGENTS.md`: read it before touching the site.
-- `docs/` holds the reference, the guides and the design specs, and also the published website (see `site/README.md`).
+- `docs/` holds the reference, the quick start, the guides and the design specs, and also the published website (see
+  `site/README.md`). `docs/prd/` and `docs/roadmap/` are the first prototype's planning documents, kept as history.
 
 ## Commands
 
@@ -37,8 +38,9 @@ the same locally when you need all of it.
    through `sudo`, `systemctl` and `nmcli`. Every test fakes them. A test that reaches the real thing can restart the
    machine it runs on. When in doubt, put refusing stand-ins for those commands first on `PATH`, as CI does.
 2. **The documentation is tested.** `tests/unit/docs` holds `docs/reference.md`, the guides and `deploy/` to the code:
-   sentences, numbers, routes, file names. Change a documented behavior and its sentence together, and expect to
-   update a test needle.
+   sentences, numbers, routes, file names, and every relative link (`test_links.py`). Change a documented behavior and
+   its sentence together, and expect to update a test needle. A guide is an `index.html`, its PDF and, for the manuals
+   and the employee guide, a Markdown copy under `docs/guides/confluence/`: change all three.
 3. **`tests/known_failures.txt` is the only list of tolerated failures.** Do not add to it to make a change pass.
    Delete a line when its test passes.
 4. **The name is Croom**, in text and in identifiers. One old name remains on purpose: `sign.js` accepts
