@@ -23,11 +23,17 @@ install it; they are design choices or work not yet done, not secrets:
 
 - **The room's pages are open on the local network.** The table screen, the door sign and the TV page need no
   sign-in, by design. Anyone who can reach the room device on port 8080 can join, leave and control a meeting, drive
-  the room's touchpad, and read the meeting's title, link, participants and recent chat from `/api/status`.
+  the room's touchpad, and read the meeting's title, link, participants and recent chat from `/api/status`. One route
+  is not open: the camera's live picture goes only to a table screen that was allowed in Settings.
 - **Only Settings is behind a PIN**, 4 to 8 digits, stored hashed (scrypt) on the device. The first person to open
   Settings chooses it.
 - **Plain HTTP.** The room's pages and the dashboard do not use TLS yet, so the PIN, an uploaded key and the
-  dashboard's sign-in cross the network unencrypted.
+  dashboard's sign-in cross the network unencrypted. A reverse proxy can put TLS and your organisation's sign-in in
+  front of the dashboard ([deploy/dashboard/single-sign-on.md](deploy/dashboard/single-sign-on.md)); it does not
+  protect the room devices' own pages.
+- **Keys are files on the room device**, readable by the room's user only: the Google service-account key, the Zoom
+  credentials, the Microsoft 365 client secret, the TV's pairing key and the room's key for the dashboard. They are
+  not encrypted on the disk: whoever has the SD card has them.
 - **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
   that commit is on `main`. Commits are not signed.
 - **A room proves itself to the dashboard with its own key**, handed out once when it enrols and kept by the dashboard
