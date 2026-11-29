@@ -5,9 +5,6 @@ __next.__PAGE__.txt
 __next._full.txt
 __next._tree.txt
 _headers
-_next/static/54fdec67ab851f88/_buildManifest.js
-_next/static/54fdec67ab851f88/_clientMiddlewareManifest.js
-_next/static/54fdec67ab851f88/_ssgManifest.js
 _next/static/chunks/06bxggtfrih0j.js
 _next/static/chunks/0cz1d0mv5g_q7.js
 _next/static/chunks/0j3yqjgn0c6r7.js
@@ -21,6 +18,9 @@ _next/static/chunks/39_j1bdzreq0m.js
 _next/static/chunks/3e50t0uiwtjkm.js
 _next/static/chunks/3lab4eqzaxd3_.js
 _next/static/chunks/turbopack-2u1d16houkiyo.js
+_next/static/d9ec8f7dc577f440/_buildManifest.js
+_next/static/d9ec8f7dc577f440/_clientMiddlewareManifest.js
+_next/static/d9ec8f7dc577f440/_ssgManifest.js
 _next/static/media/cairo-arabic-wght-normal.05doa6ujdstih.woff2
 _next/static/media/favicon.3d8mjz3u9cuu5.ico
 _next/static/media/lexend-latin-ext-wght-normal.1csgj84o01rj_.woff2
