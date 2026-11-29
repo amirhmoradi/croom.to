@@ -128,6 +128,10 @@ class CECController:
         except asyncio.TimeoutError:
             logger.error("CEC command timeout")
             return None
+        except FileNotFoundError:
+            # No cec-client on this machine (a PC's install has none): not an error, and initialize() says so once, as a warning
+            logger.debug(f"CEC command not found: {args[0]}")
+            return None
         except Exception as e:
             logger.error(f"CEC command error: {e}")
             return None
