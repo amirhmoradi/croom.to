@@ -128,7 +128,8 @@ async def test_an_uploaded_google_key_is_saved_by_the_helper_and_the_calendar_po
 
 
 async def test_what_the_page_is_told_of_the_keys_names_the_client_email_only(client, admin, unlocked):
-    assert await (await client.get("/api/settings/credentials", headers=unlocked)).json() == {"google": None, "zoom": None}
+    assert await (await client.get("/api/settings/credentials", headers=unlocked)).json() == {"google": None, "zoom": None,
+                                                                                              "microsoft": None}
     await client.post("/api/settings/credentials/google", data=upload(GOOGLE_KEY), headers=unlocked)
     response = await client.get("/api/settings/credentials", headers=unlocked)
     text = await response.text()
@@ -159,7 +160,8 @@ async def test_a_key_of_the_wrong_kind_is_refused_naming_what_it_is_and_nothing_
 
 async def test_an_unknown_kind_of_key_is_refused(client, admin, unlocked):
     response = await client.post("/api/settings/credentials/calendar", data=upload(GOOGLE_KEY), headers=unlocked)
-    assert response.status == 404 and "Google service-account key or Zoom SDK keys" in (await response.json())["error"]
+    assert response.status == 404
+    assert "Google service-account key, Zoom SDK keys or a Microsoft 365 client secret" in (await response.json())["error"]
     response = await client.post("/api/settings/credentials/ssh/usb", json={"path": "/x"}, headers=unlocked)
     assert response.status == 404
     assert admin.calls == []

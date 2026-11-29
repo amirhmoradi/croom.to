@@ -533,6 +533,7 @@ class ControlService(Service):
         app.router.add_post("/api/settings/restart", self._handle_restart)
         app.router.add_get("/api/settings/credentials", self._handle_credentials)
         app.router.add_post("/api/settings/credentials/zoom/typed", self._handle_zoom_typed)
+        app.router.add_post("/api/settings/credentials/microsoft/typed", self._handle_microsoft_typed)
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
         app.router.add_get("/api/settings/usb-files", self._handle_usb_files)
@@ -713,7 +714,8 @@ class ControlService(Service):
 
     def _calendar_status(self) -> Dict[str, Any]:
         if self._calendar is None:
-            return {"connected": False, "provider": None, "current": None, "next": None, "booking": None}
+            return {"connected": False, "provider": None, "current": None, "next": None, "booking": None, "read_only": False,
+                    "offline_since": None}
         provider = self._calendar.provider
         current = self._calendar.get_current_meeting()
         now = datetime.now(timezone.utc)
@@ -724,7 +726,19 @@ class ControlService(Service):
             "current": self._event_dict(current) if current is not None else None,
             "next": self._event_dict(upcoming) if upcoming is not None else None,
             "booking": self._bookings.state() if self._bookings is not None else None,
+            # A calendar the room reads and does not book in (Microsoft 365, spec 2026-11-29): the screens say that booking needs
+            # Google Calendar, and, while it cannot be read, since when the bookings they show are from
+            "read_only": self._read_only_calendar,
+            "offline_since": self._calendar_offline_since(),
         }
+
+    @property
+    def _read_only_calendar(self) -> bool:
+        return self._calendar is not None and getattr(self._calendar, "read_only", False) is True
+
+    def _calendar_offline_since(self) -> Optional[str]:
+        since = getattr(self._calendar, "offline_since", None)
+        return since.isoformat() if isinstance(since, datetime) else None
 
     def _meeting_block(self) -> Dict[str, Any]:
         """The `meeting` block of /api/status: where the meeting stands, and the model the table draws from (spec 2026-10-13, section 3).
@@ -1629,12 +1643,13 @@ class ControlService(Service):
     # --- the key files (spec 2026-10-29, section 4)
 
     def _credential_kind(self, request: web.Request) -> Optional[web.Response]:
-        """404 for a kind of key the room has no use for; None for google or zoom."""
+        """404 for a kind of key the room has no use for; None for google, zoom or microsoft."""
         kind = request.match_info.get("kind", "")
         try:
             self._credentials.kind(kind)
         except KeyError:
-            return self._error_response(f"There is no key {kind}: the room takes a Google service-account key or Zoom SDK keys", 404)
+            return self._error_response(f"There is no key {kind}: the room takes a Google service-account key, Zoom SDK keys or a "
+                                        "Microsoft 365 client secret", 404)
         return None
 
     def _require_multipart(self, request: web.Request) -> Optional[web.Response]:
@@ -1659,7 +1674,8 @@ class ControlService(Service):
         return web.json_response(answer)
 
     async def _handle_credentials(self, request: web.Request) -> web.Response:
-        """What the room's key files are: {"google": {"summary", "saved_at", "path"} | {"path", "problem"} | null, "zoom": ...}. Read from
+        """What the room's key files are: {"google": {"summary", "saved_at", "path"} | {"path", "problem"} | null, "zoom": ...,
+        "microsoft": ...}. Read from
         the files the config names (the room software's own), never with what is in them; no helper needed."""
         refused = self._require_unlock(request)
         if refused is not None:
@@ -1727,6 +1743,17 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_zoom(data.get("key"), data.get("secret")))
+
+    async def _handle_microsoft_typed(self, request: web.Request) -> web.Response:
+        """{"secret"}: the Microsoft 365 app registration's client secret typed at the page, saved as the Microsoft credentials file
+        (spec 2026-11-29). It is never logged, and never read back."""
+        refused = self._settings_refusal(request, post=True)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None:
+            return self._error_response("Send a JSON object", 400)
+        return await self._credential_answer(self._credentials.save_typed_microsoft(data.get("secret")))
 
     async def _handle_usb_files(self, request: web.Request) -> web.Response:
         """The key files on the USB sticks plugged into the TV Pi: {"files": [{"path", "name", "stick", "size"}]}."""
@@ -2733,10 +2760,16 @@ class ControlService(Service):
         return getattr(self._calendar, "bookings", None) if self._calendar is not None else None
 
     NO_BOOKINGS = "Booking needs the room's Google Calendar, and none is set up"
+    # A room that reads a Microsoft 365 calendar (spec 2026-11-29): its screens offer no booking, and a request for one is told why
+    READ_ONLY_BOOKINGS = "Booking at the room's screens needs Google Calendar: this room reads a Microsoft 365 calendar, so book it in Outlook"
+
+    @property
+    def _no_bookings(self) -> str:
+        return self.READ_ONLY_BOOKINGS if self._read_only_calendar else self.NO_BOOKINGS
 
     async def _handle_booking_slots(self, request: web.Request) -> web.Response:
         if self._bookings is None:
-            return self._error_response(self.NO_BOOKINGS, 503)
+            return self._error_response(self._no_bookings, 503)
         days = self._bookings.days()
         try:
             day = date.fromisoformat(request.query["date"]) if "date" in request.query else days[0]
@@ -2752,7 +2785,7 @@ class ControlService(Service):
         if rejection is not None:
             return None, rejection
         if self._bookings is None:
-            return None, self._error_response(self.NO_BOOKINGS, 503)
+            return None, self._error_response(self._no_bookings, 503)
         data = await self._read_object(request)
         if data is None:
             return None, self._error_response("Send a JSON object", 400)
@@ -2802,7 +2835,7 @@ class ControlService(Service):
         if rejection is not None:
             return rejection
         if self._bookings is None:
-            return self._error_response(self.NO_BOOKINGS, 503)
+            return self._error_response(self._no_bookings, 503)
         data = await self._read_object(request)
         if change == "end" and (data or {}).get("source") != "room page":
             # A meeting in progress is ended at the room's own touch screen, not from the hallway (spec 2026-10-25).

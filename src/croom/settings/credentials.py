@@ -1,6 +1,8 @@
 """
 The room's key files from the Settings pages (spec 2026-10-29, section 4): the Google service-account key the calendar reads and the Zoom
-SDK keys, uploaded from a laptop, read from a USB stick plugged into the TV Pi, or (Zoom) typed.
+SDK keys, uploaded from a laptop, read from a USB stick plugged into the TV Pi, or (Zoom) typed. A room that reads a Microsoft 365 room
+mailbox has a third (spec 2026-11-29): the app registration's client secret, typed, or as a file {"client_secret": "..."}; it is kept out
+of config.yaml like the others.
 
 The root helper checks a key and saves it under /etc/croom for the room's user only (its save_credential job, which uses `summary` here
 for the check); the config's path is then set to it through the ConfigEditor, and the room reads it when the room software restarts.
@@ -12,6 +14,7 @@ This module is imported by the root helper as well: it stays with the standard l
 
 import json
 import os
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, Optional
@@ -24,6 +27,10 @@ from croom.settings.schema import SettingError
 
 MAX_KEY_FILE = 64 * 1024          # a key file is a few KB
 MAX_TYPED = 200                   # a typed SDK key or secret
+MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 credentials file (croom.calendar.providers.microsoft reads it)
+# The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
+SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+ANY_KEY = "The key must be a Google service-account key, Zoom credentials or a Microsoft 365 client secret"
 
 
 @dataclass(frozen=True)
@@ -39,6 +46,7 @@ class Kind:
 KINDS: Dict[str, Kind] = {
     "google": Kind("google", "calendar.google_credentials_path", "calendar", "google-service-account.json", "Google service-account key"),
     "zoom": Kind("zoom", "meeting.zoom_credentials_path", "meetings", "zoom-credentials.json", "Zoom SDK keys"),
+    "microsoft": Kind("microsoft", "calendar.microsoft_credentials_path", "calendar", "microsoft-credentials.json", "Microsoft 365 client secret"),
 }
 
 
@@ -67,6 +75,8 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a Zoom credentials file"
     if "installed" in data or "web" in data:
         return "a Google OAuth client file"
+    if MICROSOFT_SECRET in data:
+        return "a Microsoft 365 client secret"
     return None
 
 
@@ -98,14 +108,37 @@ def _zoom_summary(data: Dict[str, Any]) -> str:
     return "Zoom Meeting SDK keys"
 
 
+def _microsoft_secret(value: Any) -> str:
+    """A client secret as the room keeps it; CredentialError, in words that never repeat it, when it is not one."""
+    text = value.strip() if isinstance(value, str) else ""
+    if not text:
+        raise CredentialError('This file has no client_secret: a Microsoft 365 credentials file is {"client_secret": "the secret\'s Value"}')
+    if len(text) > MAX_TYPED or any(ch.isspace() for ch in text):
+        raise CredentialError(f"The client secret is one word of at most {MAX_TYPED} characters, as the app registration shows its Value")
+    if SECRET_ID.fullmatch(text):
+        raise CredentialError("This is the secret's ID, not the secret: copy the Value shown beside it when the secret was made")
+    return text
+
+
+def _microsoft_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "a Microsoft 365 client secret":
+        raise CredentialError(f"This is {what}, not a Microsoft 365 client secret")
+    _microsoft_secret(data.get(MICROSOFT_SECRET))
+    return "Client secret"
+
+
+_SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary}
+
+
 def summary(kind: str, data: Any) -> str:
     """What a key file of `kind` is, in words that hold nothing secret ("Key for room@….iam.gserviceaccount.com"); CredentialError,
     naming what it is instead, when it is not that kind of key."""
     if kind not in KINDS:
-        raise CredentialError("The key must be a Google service-account key or Zoom credentials")
+        raise CredentialError(ANY_KEY)
     if not isinstance(data, dict):
         raise CredentialError("This is not a JSON file: a key file is the .json file the console downloads")
-    return _google_summary(data) if kind == "google" else _zoom_summary(data)
+    return _SUMMARIES[kind](data)
 
 
 def parse(content: str) -> Dict[str, Any]:
@@ -137,6 +170,16 @@ def typed_zoom(key: Any, secret: Any, current: Optional[Dict[str, Any]] = None) 
     if isinstance(current, dict) and all(not _blank(current, name) for name in ZOOM_S2S_KEYS):
         data.update({name: current[name].strip() for name in ZOOM_S2S_KEYS})
     return json.dumps(data, indent=2) + "\n"
+
+
+def typed_microsoft(secret: Any) -> str:
+    """The Microsoft 365 credentials file for a client secret typed (or pasted) at the page."""
+    try:
+        text = _microsoft_secret(secret)
+    except CredentialError as e:
+        words = "The client secret can't be blank" if not (isinstance(secret, str) and secret.strip()) else str(e)
+        raise SettingError(words, {"secret": words}) from None
+    return json.dumps({MICROSOFT_SECRET: text}, indent=2) + "\n"
 
 
 def read_key(path: str) -> Optional[Dict[str, Any]]:
@@ -199,7 +242,8 @@ class Credentials:
         return self._editor.values(kind.page).get(kind.setting)
 
     def status(self) -> Dict[str, Optional[Dict[str, Any]]]:
-        """{"google": what its file is, or None, "zoom": …}: never what is in them. SettingError when the config can't be read."""
+        """{"google": what its file is, or None, "zoom": …, "microsoft": …}: never what is in them. SettingError when the config can't be
+        read."""
         return {key: describe(key, self._path_of(kind)) for key, kind in KINDS.items()}
 
     async def usb_files(self) -> Dict[str, Any]:
@@ -240,3 +284,7 @@ class Credentials:
         path = self._path_of(KINDS["zoom"])
         current = read_key(path.strip()) if isinstance(path, str) and os.path.isabs(path.strip()) else None
         return await self.save("zoom", typed_zoom(key, secret, current))
+
+    async def save_typed_microsoft(self, secret: Any) -> Dict[str, Any]:
+        """The app registration's client secret typed at the page, saved as the Microsoft 365 credentials file."""
+        return await self.save("microsoft", typed_microsoft(secret))

@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import yaml
 
 from croom.core.config import Config
+from croom.settings.credentials import ANY_KEY
 from croom.settings.credentials import KINDS as CREDENTIAL_KINDS
 from croom.settings.credentials import CredentialError
 from croom.settings.credentials import parse as parse_credential
@@ -452,12 +453,12 @@ class Jobs:
         return data if isinstance(data, dict) else None
 
     def save_credential(self, args: Dict[str, Any]) -> Dict[str, Any]:
-        """A Google service-account key or the Zoom credentials, checked to be what they are uploaded as, saved under the config folder
-        for the room's user only (mode 600). The answer says what was saved, never the key."""
+        """A Google service-account key, the Zoom credentials or a Microsoft 365 client secret, checked to be what they are uploaded as,
+        saved under the config folder for the room's user only (mode 600). The answer says what was saved, never the key."""
         _only(args, "kind", "content")
         kind = args.get("kind")
         if not isinstance(kind, str) or kind not in CREDENTIAL_FILES:
-            raise JobError("The key must be a Google service-account key or Zoom credentials")
+            raise JobError(ANY_KEY)
         content = _text(args, "content", MAX_CREDENTIAL)
         try:
             summary = credential_summary(kind, parse_credential(content))
