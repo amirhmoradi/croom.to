@@ -1361,7 +1361,7 @@ run_installer() {
                 echo "  --zoom-credentials FILE  Install Zoom Meeting SDK credentials as /etc/croom/zoom-credentials.json"
                 echo "  --user NAME     The account the room runs as, when this is run as root without sudo (default: the user who ran sudo)"
                 echo "  --enable-ui     Enable Touch UI service (a Raspberry Pi only)"
-                echo "  --no-service    Don't create systemd services"
+                echo "  --no-service    Accepted for old scripts; it does nothing (the services are always created)"
                 echo "  --help          Show this help"
                 echo ""
                 echo "Environment:"

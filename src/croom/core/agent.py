@@ -400,7 +400,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--check-tv",
-        help="Check that the room's LG TV answers (or, with no TV configured, list the LG TVs on the network) and exit",
+        help="Check that the room's TV answers (or, with no TV configured, list the TVs on the network that the room can control) and exit",
         action="store_true"
     )
     parser.add_argument(
