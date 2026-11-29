@@ -110,11 +110,11 @@ class TestMeetingServiceStart:
     """What start does with the platforms a config names (the whole-branch review): a mistake in the setting costs the setting, never the agent."""
 
     @pytest.mark.parametrize("platforms, asked", [
-        (False, ["google_meet", "teams", "zoom"]),        # `platforms: no`: the defaults (it was a TypeError here, which stopped every service, and the agent with them)
+        (False, ["google_meet", "zoom"]),                 # `platforms: no`: the defaults (it was a TypeError here, which stopped every service, and the agent with them)
         ("zoom", ["zoom"]),                               # `platforms: zoom`: the one platform (it iterated z, o, o, m)
         (["zoom", "google_meet"], ["zoom", "google_meet"]),
         ([], []),                                         # none is a choice
-        (None, ["google_meet", "teams", "zoom"]),         # `platforms:` with nothing after it
+        (None, ["google_meet", "zoom"]),                  # `platforms:` with nothing after it
     ])
     async def test_start_builds_a_provider_for_each_platform_the_setting_names(self, monkeypatch, caplog, platforms, asked):
         import croom.meeting.service as service_module
@@ -125,6 +125,21 @@ class TestMeetingServiceStart:
         await service.start()
         assert built == asked and service.get_available_platforms() == []
         assert [r for r in caplog.records if "No meeting providers available" in r.getMessage()]
+        assert not [r for r in caplog.records if "not supported" in r.getMessage()]
+
+    async def test_start_says_in_the_journal_that_a_platform_named_by_hand_is_not_supported_and_still_builds_it(self, monkeypatch, caplog):
+        """Teams and Webex are the first prototype's code. A config may name them by hand: the room does as the file says, and the
+        journal says what that is worth."""
+        import croom.meeting.service as service_module
+
+        built = []
+        monkeypatch.setattr(service_module, "build_provider", lambda platform, config, display=None: built.append(platform))
+        caplog.set_level("WARNING", logger="croom.meeting.service")
+        await MeetingService(Config.from_dict({"meeting": {"platforms": ["zoom", "teams", "webex"]}}), display=MagicMock()).start()
+        assert built == ["zoom", "teams", "webex"]
+        warned = [r.getMessage() for r in caplog.records if "not supported" in r.getMessage()]
+        assert len(warned) == 2 and "meeting.platforms names teams" in warned[0] and "meeting.platforms names webex" in warned[1]
+        assert all("Take it off in Settings, Meetings" in words for words in warned)
 
 
 class TestMeetingPlatformDetection:

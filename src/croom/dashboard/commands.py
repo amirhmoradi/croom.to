@@ -6,8 +6,8 @@ through the Settings pages' own editor (croom.settings.config_edit.ConfigEditor)
 /etc/croom/config.yaml by the root helper, the same "applies after a restart". So what the dashboard set is what the table screen's
 Settings shows, and neither can write what the other would refuse.
 
-The room's time zone is not among them: `room.timezone` is kept in the config, but nothing in the room reads it (the clocks follow the
-Pi's own time zone), so the dashboard would be told "saved" for a change that changes nothing.
+The room's time zone is not among them. It is the room computer's own, which Settings on the room page shows and sets through the
+root helper (croom.settings.zone): the dashboard is given the room's name and location, and no way to change the machine under it.
 
 There is no command that runs a program, restarts or reboots the room, or updates its software, and DashboardClient answers a command
 it has no handler for with a refusal.

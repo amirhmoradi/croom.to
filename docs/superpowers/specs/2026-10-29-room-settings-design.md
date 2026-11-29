@@ -40,9 +40,9 @@ left sit in its top bar. The same pages work in a laptop browser at the room's a
 
 | Page | Contents |
 |---|---|
-| **Room** | Name, location, company, time zone (a list of the system's zones) |
+| **Room** | Name, location, company, time zone (a list of the system's zones; the room computer's own, see the last note of this spec) |
 | **Calendar** | Room calendar address; Google service-account key (Upload, From USB stick; shows "Key for <client_email>, saved <date>"); booking hours (start, end) |
-| **Meetings** | Platforms (Zoom, Google Meet, Teams, Webex); camera on at join; microphone on at join; kiosk; dialogs answered by the room (list); reactions (list); Zoom SDK keys (Upload, From USB stick, or typed: key and secret); **Sign in to Google** and the account the room is signed in as |
+| **Meetings** | Platforms (Zoom, Google Meet; Teams and Webex were offered until November 2026, see the last note of this spec); camera on at join; microphone on at join; kiosk; dialogs answered by the room (list); reactions (list); Zoom SDK keys (Upload, From USB stick, or typed: key and secret); **Sign in to Google** and the account the room is signed in as |
 | **Devices** | Speaker (the system's speakers, or Automatic); microphone (likewise); camera (the system's cameras, or Automatic); camera travel time; camera preset names |
 | **TV** | Opens Options › TV (unchanged) |
 | **Laptop switch** | On or off; GPIO pin; switches when the pin goes low; press length; USB id of the camera; wait for a move; **Test the switch** |
@@ -99,6 +99,7 @@ request per connection, one JSON answer. It never runs a shell; every job checks
 | `usb_files` / `read_usb_file {path}` | `*.json` under `/media/*/*` only |
 | `restart` | `systemctl restart croom`, then the health watch (section 4) |
 | `reboot` | `systemctl reboot` |
+| `set_timezone {timezone}` | `timedatectl set-timezone`, for one of the machine's zones by name (added November 2026) |
 | `journal {lines, level, before}` | `journalctl -u croom -o json` |
 | `wifi_status` / `wifi_scan` / `wifi_connect {ssid, password}` / `wifi_forget {ssid}` | NetworkManager (`nmcli`), with the fallback of section 7 |
 | `update {commit}` / `update_status` / `rollback` | section 6 |
@@ -220,3 +221,10 @@ Built on `room-settings` in twelve tasks; the plan's deviations, and the rulings
   Jobs a panel cannot do (not the device owner) are reported by the panel and not offered.
 - **Moving a room from the release before** is by hand, once: the installer again on the TV Pi, `install-kiosk.sh` again on the table Pi,
   and a factory reset with the device owner command on each door sign panel (README, "Upgrade a room to room settings").
+- **The time zone and the platforms (November 2026).** `room.timezone` was written to the config and read by nothing: the room's clocks
+  have always followed the room computer's own zone. The Room page now shows that zone (from `/etc/localtime`, or `/etc/timezone`) and
+  a change is set by the helper's `set_timezone`, before any change to the file is written, for the room software from its next start;
+  the config's line is not read or checked, and Settings does not write it (`croom.settings.zone`). The Meetings page offers Zoom and Google Meet, the
+  platforms the room joins: Teams and Webex are no longer a choice, nor in the default list of a config that names no platforms. One
+  that a config written by hand names is still accepted, is said in the journal at each start, and is shown on the page, marked not
+  supported, so that it can be taken off.

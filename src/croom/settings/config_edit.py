@@ -6,17 +6,22 @@ the schema, applies the changes to the file's own mapping (so the settings no pa
 sends it to the root helper's `write_config`, which checks it again, keeps the last five versions and renames the new one into place.
 The settings the room applies at once (booking hours, camera preset names) are handed to the hooks the control service registers;
 the others wait for the room software to restart.
+
+The room computer's time zone is the one setting that is not in the file (croom.settings.zone): its value is the machine's own, and a
+save that changes it asks the root helper's `set_timezone`, before the file is written, so that a helper that refuses leaves nothing
+half done. The room software reads the new zone when it next starts.
 """
 
 import asyncio
 import copy
 import logging
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 import yaml
 
 from croom.core.config import Config
+from croom.settings import zone
 from croom.settings.schema import (BY_PATH, PAGES, SettingError, check_config, get_path, set_path, settings_of, validate)
 
 logger = logging.getLogger(__name__)
@@ -37,9 +42,10 @@ class ConfigEditor:
     """The Settings pages' hold on config.yaml. `admin` is the root helper's client (croom.admin.client.AdminClient); its AdminError and
     AdminUnavailable pass through `save` for the caller to answer."""
 
-    def __init__(self, config_path, admin):
+    def __init__(self, config_path, admin, system_zone: Optional[Callable[[], Optional[str]]] = None):
         self.path = Path(config_path)
         self._admin = admin
+        self._system_zone = system_zone or (lambda: zone.system_zone())   # the machine's time zone by name, or None when it does not say
         self._hooks: List[Tuple[Tuple[str, ...], Hook]] = []
         self._lock = asyncio.Lock()
         self._pending_restart = False   # a change saved since this process started that applies only after a restart
@@ -91,7 +97,14 @@ class ConfigEditor:
     def values(self, page: str) -> Dict[str, Any]:
         """A page's settings as the config file has them now. A secret is never read back: it is "" (fields() says whether it is set)."""
         data = self._read()
-        return {s.path: ("" if s.kind == "secret" else self._value(data, s.path)) for s in self._page(page)}
+        return {s.path: self._shown(data, s) for s in self._page(page)}
+
+    def _shown(self, data: Dict[str, Any], s) -> Any:
+        if s.kind == "secret":
+            return ""
+        if s.system:
+            return self._system_zone() or ""    # "" where the machine does not say: the page shows no zone, and choosing one sets it
+        return self._value(data, s.path)
 
     def fields(self, page: str) -> List[Dict[str, Any]]:
         """A page's settings as its form draws them; a secret says whether one is set."""
@@ -130,12 +143,21 @@ class ConfigEditor:
             raise SettingError("Send the settings as a mapping of path to value")
         errors: Dict[str, str] = {}
         checked: Dict[str, Any] = {}
+        machine: Dict[str, Any] = {}       # the machine's own settings that change (the time zone): the helper sets them, not the file
         for path, value in changes.items():
             if path not in allowed:
                 errors[str(path)] = "This is not a setting of this page"
                 continue
             if BY_PATH[path].kind == "secret" and value in ("", None):
                 continue           # the field left blank: the secret stays as it is
+            if BY_PATH[path].system:
+                if value == (self._system_zone() or ""):
+                    continue       # as the machine has it (none included, where it names none): nothing to set
+                try:
+                    machine[path] = validate(path, value)
+                except SettingError as e:
+                    errors[path] = str(e)
+                continue
             try:
                 checked[path] = validate(path, value)
             except SettingError as e:
@@ -147,16 +169,22 @@ class ConfigEditor:
             data = self._read()
             current = copy.deepcopy(data)
             changed = [path for path, value in checked.items() if self._value(data, path) != value]
-            if not changed:
+            if not changed and not machine:
                 return {"saved": [], "restart": False, "pending_restart": self._pending_restart}
-            for path in changed:
-                set_path(data, path, checked[path])
-            check_config(data, current)
-            text = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, default_flow_style=False)
-            await self._admin.call("write_config", yaml=text)
-            restart = any(not BY_PATH[path].live for path in changed)
-            if not self._apply(data, changed):
+            if changed:
+                for path in changed:
+                    set_path(data, path, checked[path])
+                check_config(data, current)        # before anything is set: a file that would be refused changes nothing at all
+            for path, value in machine.items():
+                await self._admin.call("set_timezone", timezone=value)
+                self._pending_restart = True       # in force for the room software from its next start, whatever happens below
+            if changed:
+                text = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, default_flow_style=False)
+                await self._admin.call("write_config", yaml=text)
+            restart = bool(machine) or any(not BY_PATH[path].live for path in changed)
+            if changed and not self._apply(data, changed):
                 restart = True
+            changed = changed + list(machine)
         self._pending_restart = self._pending_restart or restart
         logger.info(f"Settings saved: {', '.join(changed)}" + (" (apply after a restart)" if restart else ""))
         return {"saved": changed, "restart": restart, "pending_restart": self._pending_restart}

@@ -62,6 +62,8 @@ def test_the_room_page_has_name_location_company_and_the_systems_time_zones():
     assert zones == sorted(zoneinfo.available_timezones()) and "Europe/London" in zones
     entry = BY_PATH["room.timezone"].describe()
     assert entry["kind"] == "choice" and {"value": "America/New_York", "label": "America/New York"} in entry["choices"]
+    assert entry["help"] == "The room computer's own: the times on the TV and the booking hours follow it" and entry["live"] is False
+    assert [s.path for s in SCHEMA if s.system] == ["room.timezone"]       # the one setting that is the machine's and not the file's
 
 
 def test_a_described_setting_carries_what_the_form_needs():
@@ -248,9 +250,9 @@ def admin(config_file):
 
 
 def test_values_come_from_the_file_with_the_defaults_for_what_it_leaves_out(config_file, admin):
-    editor = ConfigEditor(config_file, admin)
+    editor = ConfigEditor(config_file, admin, system_zone=lambda: "Europe/Paris")
     assert editor.values("room") == {"room.name": "Conference A", "room.location": "", "room.company": "",
-                                     "room.timezone": "America/Chicago"}
+                                     "room.timezone": "Europe/Paris"}      # the machine's zone, not the line the file has
     calendar = editor.values("calendar")
     assert calendar["calendar.booking_start"] == "08:00" and calendar["calendar.booking_end"] == "17:00"   # 17:00 unquoted is 1020 to YAML
 
@@ -273,7 +275,7 @@ def test_an_unknown_page_is_a_key_error(config_file, admin):
 
 
 async def test_save_sends_the_whole_file_with_the_change_and_keeps_what_no_page_shows(config_file, admin):
-    editor = ConfigEditor(config_file, admin)
+    editor = ConfigEditor(config_file, admin, system_zone=lambda: "America/Chicago")
     answer = await editor.save("room", {"room.name": "  Boardroom ", "room.timezone": "America/Chicago"})
     assert answer == {"saved": ["room.name"], "restart": True, "pending_restart": True}   # the time zone did not change
     [(job, args)] = admin.calls
@@ -283,6 +285,71 @@ async def test_save_sends_the_whole_file_with_the_change_and_keeps_what_no_page_
     assert sent["tv"] == {"enabled": True, "host": "10.0.0.40"} and sent["dashboard"] == {"enrollment_token": "s3cret"}
     assert sent["calendar"]["booking_end"] == 1020          # untouched, as the file had it
     assert list(sent) == ["room", "calendar", "tv", "dashboard"]    # in the file's order
+
+
+# --- the time zone: the machine's own, read from it and set through the helper (croom.settings.zone)
+
+
+def test_the_machines_zone_is_read_from_its_localtime_link_or_from_the_file_that_names_it(tmp_path):
+    from croom.settings.zone import is_zone, system_zone
+    link, named = tmp_path / "localtime", tmp_path / "timezone"
+    assert system_zone(link, named) is None                                # a machine that does not say
+    named.write_text("Asia/Tokyo\n")
+    assert system_zone(link, named) == "Asia/Tokyo"                        # Debian's /etc/timezone
+    link.symlink_to("/usr/share/zoneinfo/America/Argentina/Buenos_Aires")
+    assert system_zone(link, named) == "America/Argentina/Buenos_Aires"    # systemd's link, which timedatectl writes: it wins
+    link.unlink()
+    link.symlink_to("../usr/share/zoneinfo/Europe/Paris")                  # relative, as systemd writes it
+    assert system_zone(link, named) == "Europe/Paris"
+    link.unlink()
+    link.write_bytes(b"TZif2")                                              # a copied zone file has no name
+    named.write_text("Mars/Olympus\n")
+    assert system_zone(link, named) is None
+    assert is_zone("Etc/GMT+1") and is_zone("UTC") and not is_zone("Mars/Olympus") and not is_zone("-h") and not is_zone(None)
+    assert all(is_zone(name) for name in zoneinfo.available_timezones())   # every zone Settings offers is one the helper takes
+
+
+def test_the_room_page_shows_no_zone_where_the_machine_names_none_and_the_files_line_is_not_read(config_file, admin):
+    editor = ConfigEditor(config_file, admin, system_zone=lambda: None)
+    assert editor.values("room")["room.timezone"] == ""
+    assert yaml.safe_load(config_file.read_text())["room"]["timezone"] == "America/Chicago"     # an older file's line: not shown, not read
+    assert config_errors({"room": {"timezone": "Mars/Olympus"}}) == {}     # nor checked: it must never block a save
+
+
+async def test_a_new_time_zone_is_set_by_the_helper_and_not_written_to_the_file(config_file, admin):
+    before = config_file.read_text()
+    editor = ConfigEditor(config_file, admin, system_zone=lambda: "Europe/Paris")
+    answer = await editor.save("room", {"room.name": "Conference A", "room.timezone": "America/Chicago"})
+    assert answer == {"saved": ["room.timezone"], "restart": True, "pending_restart": True}
+    assert admin.calls == [("set_timezone", {"timezone": "America/Chicago"})]
+    assert config_file.read_text() == before
+
+
+async def test_a_new_name_and_a_new_time_zone_are_both_saved_the_zone_first(config_file, admin):
+    editor = ConfigEditor(config_file, admin, system_zone=lambda: None)    # a machine that names no zone: choosing one sets it
+    assert await editor.save("room", {"room.name": "Boardroom", "room.timezone": ""}) == {
+        "saved": ["room.name"], "restart": True, "pending_restart": True}  # the blank the page showed, sent back: nothing to set
+    assert [job for job, _ in admin.calls] == ["write_config"]
+    admin.calls.clear()
+    answer = await editor.save("room", {"room.name": "Atrium", "room.timezone": "Asia/Tokyo"})
+    assert answer == {"saved": ["room.name", "room.timezone"], "restart": True, "pending_restart": True}
+    assert [job for job, _ in admin.calls] == ["set_timezone", "write_config"]
+    assert "timezone: America/Chicago" in config_file.read_text() and "Asia/Tokyo" not in config_file.read_text()
+
+
+async def test_a_zone_that_is_not_one_or_a_helper_that_refuses_saves_nothing(config_file, admin):
+    before = config_file.read_text()
+    editor = ConfigEditor(config_file, admin, system_zone=lambda: "Europe/Paris")
+    with pytest.raises(SettingError) as raised:
+        await editor.save("room", {"room.name": "Boardroom", "room.timezone": "Mars/Olympus"})
+    assert raised.value.errors == {"room.timezone": "Time zone: choose one of the list"} and admin.calls == []
+    with pytest.raises(SettingError, match="can't be blank"):              # the file would be refused: the zone is not set either
+        await editor.save("room", {"room.name": "", "room.timezone": "Asia/Tokyo"})
+    assert admin.calls == []
+    admin.refuse = "unknown job set_timezone"                              # a helper from before this job, not yet restarted
+    with pytest.raises(AdminError, match="unknown job"):
+        await editor.save("room", {"room.name": "Boardroom", "room.timezone": "Asia/Tokyo"})
+    assert config_file.read_text() == before and editor.pending_restart is False
 
 
 async def test_a_save_that_changes_nothing_writes_nothing(config_file, admin):
@@ -373,11 +440,22 @@ async def test_saves_are_one_at_a_time(config_file, admin):
 # --- every value the room accepts, the schema accepts (a hand-written one must never block every save)
 
 
-def test_every_meeting_platform_the_room_builds_is_a_choice():
-    from croom.core.config import DEFAULT_PLATFORMS
+def test_every_meeting_platform_the_room_builds_is_accepted_and_only_the_supported_ones_are_offered():
+    """The Meetings page offers what the room joins: Zoom and Google Meet. Teams and Webex, which a file written by hand may name, are
+    accepted (or every save of every page would be refused over them) and described apart, for the page to show where the file has one."""
+    from croom.core.config import DEFAULT_PLATFORMS, UNSUPPORTED_PLATFORMS
     from croom.meeting.providers import get_all_providers
     assert validate("meeting.platforms", list(get_all_providers())) == list(get_all_providers())
     assert validate("meeting.platforms", DEFAULT_PLATFORMS) == DEFAULT_PLATFORMS
+    entry = BY_PATH["meeting.platforms"].describe()
+    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet"]
+    assert entry["kept"] == [{"value": "teams", "label": "Teams (not supported)"}, {"value": "webex", "label": "Webex (not supported)"}]
+    assert tuple(c["value"] for c in entry["kept"]) == UNSUPPORTED_PLATFORMS
+    assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"])
+    assert set(get_all_providers()) == {c["value"] for c in entry["choices"] + entry["kept"]}
+    assert entry["max_items"] == 4 and "does not join Teams or Webex" in entry["help"]
+    assert config_errors({"meeting": {"platforms": ["zoom", "teams"]}}) == {}
+    assert "kept" not in BY_PATH["meeting.controls.reactions"].describe()
 
 
 def test_every_default_of_the_config_passes_its_setting():

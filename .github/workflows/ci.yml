@@ -132,7 +132,7 @@ jobs:
       - name: Refuse privileged commands during the tests
         run: |
           mkdir -p "$RUNNER_TEMP/refuse"
-          for command in sudo shutdown reboot poweroff halt systemctl apt-get nmcli; do
+          for command in sudo shutdown reboot poweroff halt systemctl apt-get nmcli timedatectl; do
             printf '#!/bin/sh\necho "refused during tests: %s $*" >&2\nexit 97\n' "$command" > "$RUNNER_TEMP/refuse/$command"
             chmod +x "$RUNNER_TEMP/refuse/$command"
           done

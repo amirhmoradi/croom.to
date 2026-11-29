@@ -41,7 +41,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]  # this checkout's croom and tests, ahead of any installed copy
 
-ZONE_NAME = "America/Chicago"  # the rooms' time zone (deploy/rooms/room-N.yaml)
+ZONE_NAME = "America/Chicago"  # the rooms' time zone (their Pis' own: a config holds none)
 os.environ["TZ"] = ZONE_NAME   # the stubs read local time; so does the browser, through its context
 time.tzset()
 

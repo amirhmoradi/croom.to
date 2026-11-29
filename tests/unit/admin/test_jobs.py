@@ -104,7 +104,7 @@ def mode(path):
 def test_the_table_lists_this_tasks_jobs_and_nothing_else(machine):
     jobs, *_ = machine
     assert set(jobs.table) == {"write_config", "save_credential", "usb_files", "read_usb_file", "restart", "restart_status", "reboot",
-                               "version", "journal", "update", "update_status", "rollback", "wifi_status", "wifi_scan", "wifi_connect",
+                               "set_timezone", "version", "journal", "update", "update_status", "rollback", "wifi_status", "wifi_scan", "wifi_connect",
                                "wifi_forget"}
 
 
@@ -633,6 +633,42 @@ def test_a_reboot_systemctl_refuses_is_logged(machine, caplog):
     runner.codes["systemctl reboot"] = 1
     assert jobs.table["reboot"]({}) == {"rebooting": True}
     assert "did not reboot" in caplog.text
+
+
+# --- the time zone
+
+
+def test_set_timezone_hands_one_of_the_machines_zones_to_timedatectl(machine):
+    jobs, runner, *_ = machine
+    assert jobs.table["set_timezone"]({"timezone": "America/Chicago"}) == {"timezone": "America/Chicago"}
+    assert runner.calls == [["timedatectl", "set-timezone", "America/Chicago"]]
+
+
+@pytest.mark.parametrize("name", ["Mars/Olympus", "", None, 7, ["Europe/Paris"], "-h", "--help", "../../etc/passwd", "Europe/Paris; reboot",
+                                  "Europe/Paris\n", " Europe/Paris", "europe/paris", "x" * 65])
+def test_set_timezone_refuses_what_is_not_a_zone_and_runs_nothing(machine, name):
+    """The name goes to a command that root runs: only a zone this machine knows, by the form a zone's name has, ever does."""
+    jobs, runner, *_ = machine
+    with pytest.raises(JobError, match="not a time zone this computer knows"):
+        jobs.table["set_timezone"]({"timezone": name})
+    assert runner.calls == []
+
+
+def test_set_timezone_takes_no_other_argument_and_says_why_timedatectl_failed(machine):
+    jobs, runner, *_ = machine
+    with pytest.raises(JobError, match="does not take ntp"):
+        jobs.table["set_timezone"]({"timezone": "Europe/Paris", "ntp": True})
+    with pytest.raises(JobError, match="not a time zone"):
+        jobs.table["set_timezone"]({})
+    assert runner.calls == []
+    runner.codes["timedatectl set-timezone Europe/Paris"] = 1
+    runner.outputs["timedatectl set-timezone"] = "Failed to connect to bus:\n No such file or directory\n"
+    with pytest.raises(JobError, match="The time zone could not be set: Failed to connect to bus: No such file or directory"):
+        jobs.table["set_timezone"]({"timezone": "Europe/Paris"})
+    runner.codes["timedatectl set-timezone Europe/Paris"] = 127
+    runner.outputs.clear()
+    with pytest.raises(JobError, match="The time zone could not be set: timedatectl said 127"):
+        jobs.table["set_timezone"]({"timezone": "Europe/Paris"})
 
 
 class BlockingRunner(FakeRunner):

@@ -52,6 +52,8 @@ class RoomConfig:
     """Room-specific configuration."""
     name: str = "Conference Room"
     location: str = ""   # what people call the place; "" shows the room's name alone
+    # Not read: the room's clocks follow the room computer's own time zone, which Settings, Room shows and sets
+    # (croom.settings.zone). The field stays so that a config that has the line still loads.
     timezone: str = "UTC"
     company: str = DEFAULT_COMPANY   # the organization's name beside the logo on the door sign; "" shows the logo alone
 
@@ -71,8 +73,11 @@ DEFAULT_ACKNOWLEDGE = ["is being recorded", "is being transcribed", "AI Companio
 OLD_ACKNOWLEDGE = DEFAULT_ACKNOWLEDGE[:8]
 # Zoom 6.5.0's reaction picker has no emoji: its items are named, and the table offers them by those names.
 DEFAULT_REACTIONS = ["Thumbs Up", "Clap", "Heart", "Joy", "Open Mouth", "Tada"]
-# The platforms a room joins when its config does not say.
-DEFAULT_PLATFORMS = ["google_meet", "teams", "zoom"]
+# The platforms a room joins when its config does not say: the two it supports.
+DEFAULT_PLATFORMS = ["google_meet", "zoom"]
+# Platforms whose join code is the first prototype's: untested and not supported. A config written by hand may still name one (the
+# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one.
+UNSUPPORTED_PLATFORMS = ("teams", "webex")
 
 
 def _listed(value: Any, defaults: List[str], where: str = "a list setting") -> Any:

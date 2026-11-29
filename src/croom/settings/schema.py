@@ -7,6 +7,9 @@ its kind, the values it takes, and whether the room applies it at once (live) or
 config has it, and the settings that would lock Settings out of the room (the room page turned off, or moved to another port or
 address) are refused, since no page offers them.
 
+One setting is the machine's own and not a line of the file (`system`): the room computer's time zone, which the pages read from the
+system and set through the root helper (croom.settings.zone).
+
 The kinds: text, number, switch, choice, list, time, secret (shown as set or not, never read back), credential (a key file's path,
 which the credential pages set), signin (the Google profile folder: the Meetings page shows the sign-in, and offers the room's folder
 when there is none) and single (a list of which the room uses the first: the page offers one choice, and a list of that one is written;
@@ -21,6 +24,8 @@ import re
 import zoneinfo
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
+
+from croom.core.config import UNSUPPORTED_PLATFORMS
 
 KINDS = ("text", "number", "switch", "choice", "list", "time", "secret", "credential", "signin", "single")
 PAGES = ("room", "calendar", "meetings", "devices", "laptop", "ai")
@@ -62,6 +67,8 @@ class Setting:
     pattern_words: str = ""        # what the pattern asks for, in words
     free: bool = False             # a choice that takes any one line of text: the room's devices, offered as they are found (see devices.py)
     when: Optional[Tuple[str, str]] = None   # (path, value): shown only while that setting of the same page has that value
+    kept: Sequence[Tuple[str, str]] = ()     # a list's (value, label) pairs that are not offered, and are kept where the file has them
+    system: bool = False                     # the machine's own, not config.yaml's: read from the system and set by the root helper
 
     def options(self) -> List[Tuple[str, str]]:
         choices = self.choices() if callable(self.choices) else self.choices
@@ -82,6 +89,8 @@ class Setting:
             entry["max_length"] = self.max_length
         if self.kind == "list":
             entry["max_items"] = self.max_items
+        if self.kept:
+            entry["kept"] = [{"value": value, "label": label} for value, label in self.kept]
         if self.required:
             entry["required"] = True
         if self.free:
@@ -96,7 +105,11 @@ def time_zones() -> List[Tuple[str, str]]:
     return [(name, name.replace("_", " ")) for name in sorted(zoneinfo.available_timezones())]
 
 
-PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"), ("teams", "Teams"), ("webex", "Webex"))
+PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"))   # what the room joins, and so what the Meetings page offers
+# What a config written by hand may also name (croom.core.config.UNSUPPORTED_PLATFORMS): kept as it is, and shown on the page only
+# where the file has it, so that it can be taken off
+OLD_PLATFORMS = (("teams", "Teams (not supported)"), ("webex", "Webex (not supported)"))
+assert tuple(value for value, _ in OLD_PLATFORMS) == UNSUPPORTED_PLATFORMS
 AUTO_FRAMING = (("off", "Off"), ("call_start", "At the start of calls"), ("dynamic", "Throughout calls"),
                 ("track", "Throughout calls, following people (AI HAT)"))   # as RightSight's modes
 AUTOMATIC = (("auto", "Automatic"),)   # the devices' choice before the room's own are added (croom.settings.devices)
@@ -117,7 +130,9 @@ SCHEMA: List[Setting] = [
             help="On the door sign, the room page and the TV"),
     Setting("room.location", "Location", "room", "text", max_length=80, help="What people call the place, under the name"),
     Setting("room.company", "Company", "room", "text", max_length=80, help="Beside the logo on the door sign; blank shows the logo alone"),
-    Setting("room.timezone", "Time zone", "room", "choice", choices=time_zones),
+    # The room computer's own time zone (croom.settings.zone): not a line of config.yaml
+    Setting("room.timezone", "Time zone", "room", "choice", choices=time_zones, system=True,
+            help="The room computer's own: the times on the TV and the booking hours follow it"),
     # Calendar: the Google settings while the calendar is Google's, the Microsoft 365 ones while it is Microsoft's (spec 2026-11-29)
     Setting("calendar.providers", "Calendar", "calendar", "single", choices=CALENDARS,
             help="Where the room's bookings are read from. Use now, Book room and End now at the room's screens need Google Calendar: "
@@ -139,7 +154,8 @@ SCHEMA: List[Setting] = [
     Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True, when=GOOGLE,
             help="The time a booking made there ends by"),
     # Meetings
-    Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, required=True, max_items=len(PLATFORMS)),
+    Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, kept=OLD_PLATFORMS, required=True,
+            max_items=len(PLATFORMS) + len(OLD_PLATFORMS), help="The meetings the room joins. It does not join Teams or Webex"),
     Setting("meeting.camera_default_on", "Camera on at join", "meetings", "switch"),
     Setting("meeting.mic_default_on", "Microphone on at join", "meetings", "switch"),
     Setting("meeting.kiosk", "Kiosk", "meetings", "switch", help="The TV's browser fills the screen with no window around it"),
@@ -269,7 +285,7 @@ def _list(s: Setting, value: Any) -> List[str]:
         value = [value]
     if not isinstance(value, (list, tuple)):
         raise SettingError(f"{s.label} must be a list")
-    allowed = {v for v, _ in s.options()} if s.choices is not None else None
+    allowed = {v for v, _ in s.options()} | {v for v, _ in s.kept} if s.choices is not None else None
     items: List[str] = []
     for item in value:
         text = _text(s, item, f"Each of {s.label.lower()}")
@@ -381,6 +397,8 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
     the room page's port and address may not change from it."""
     errors: Dict[str, str] = {}
     for s in SCHEMA:
+        if s.system:        # the machine's own: whatever an older file says under its name is not read
+            continue
         value = get_path(data, s.path, None)
         if value is None:   # not in the file, or a blank line: the room's default
             continue

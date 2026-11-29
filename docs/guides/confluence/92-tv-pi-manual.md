@@ -262,9 +262,9 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | --- | --- | --- | --- |
 | room.name | Conference Room | Room | Shown on every screen and the dashboard; the Meet and Zoom name falls back to it. |
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
-| room.timezone | UTC (room files America/Chicago) | Room | Kept in the config only: nothing reads it. The Pi's own time zone (Localisation) drives every clock and event time. |
+| Time zone (not in the config) | The Pi's own | Room | The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (`timedatectl set-timezone`), for the room software from its next start; a `room.timezone` line in an older config is not read. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |
-| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings also lists Teams and Webex: their join code is the first prototype's, untested and not supported. |
+| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom and Google Meet. Teams or Webex is shown there, marked not supported, only where the config names it: their join code is the first prototype's, untested. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
@@ -325,9 +325,9 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 
 | Page | What it changes on the TV Pi |
 | --- | --- |
-| Room | Name, location, company, time zone. |
+| Room | Name, location, company, and the Pi's own time zone. |
 | Calendar | Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick), booking hours (live). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. |
-| Meetings | Platforms (the list also offers Teams and Webex, which are not supported), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
+| Meetings | Platforms (Zoom and Google Meet), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
 | Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
 | Laptop switch | On or off, GPIO pin, active low, press length, USB id, wait; **Test the switch**. |
@@ -900,7 +900,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | "Calendar offline since …" | Google unreachable. | Check the network; bookings are kept and sent later. |
 | "Double-booked with …" | Booked here while offline; a clash in Google. | Move or cancel one in Google Calendar. |
 | A booking is missing | Room not added, room declined, more than 7 days ahead, or cancelled. | Fix the event in Google. |
-| Bookings at the wrong time | The OS time zone. | Set Localisation; restart croom. |
+| Bookings at the wrong time | The Pi's time zone. | Choose it in **Settings**, **Room**; restart croom. |
 | Join now missing | No joinable video link. | Add a Meet or Zoom link to the event. |
 | Google: "Key creation is not allowed" | Organisation policy. | Turn off "Disable service account key creation" for the project. |
 | "Microsoft 365 calendar not configured: …" / "Could not sign in to Microsoft 365: …" | A missing or wrong tenant ID, client ID, room mailbox or client secret. | Put them right in Settings › Calendar; restart; run Check › Calendar. The steps are in the reference. |
