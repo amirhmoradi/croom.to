@@ -9,13 +9,13 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS on the room's pages",
     body: "Today the room's pages use plain HTTP, so rooms belong on a network you trust. With HTTPS on the devices, the table screen and the door sign would be protected on a shared network too.",
   },
+  "real-hardware": {
+    title: "Checked on real hardware",
+    body: "The quick start, a PC as the room computer, TV control and the Microsoft 365 calendar are tested in containers or against stand-ins only. The next step is to confirm each of them in a real room.",
+  },
   "zoom-outside-hosts": {
     title: "Zoom meetings hosted by other accounts, checked on a live meeting",
     body: "The way in is built: your own Meeting SDK app, approved by Zoom's review. It has not yet been verified against a live meeting hosted by an outside account.",
-  },
-  "tv-real-sets": {
-    title: "TV control confirmed on real LG and Samsung sets",
-    body: "TV control has been tested against stand-in TVs so far. The next step is to confirm it on real LG webOS and Samsung Tizen sets.",
   },
   "sd-card-image": {
     title: "A ready-made SD card image",
@@ -26,8 +26,8 @@ const ITEMS: Record<RoadmapId, Text> = {
     body: "Joining Teams and Webex meetings from the room itself. Today, Laptop mode covers those calls.",
   },
   "microsoft-365-calendar": {
-    title: "Microsoft 365 calendar",
-    body: "Reading and booking a room from a Microsoft 365 calendar, as a room does today with Google Calendar.",
+    title: "Booking in a Microsoft 365 calendar",
+    body: "A room reads a Microsoft 365 room calendar today. Booking it from the room's screens still needs Google Calendar.",
   },
   "screens-in-more-languages": {
     title: "The room's screens in more languages",
@@ -39,14 +39,14 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "packaged-installer": {
     title: "A packaged installer",
-    body: "Installing Croom as a package, instead of copying the repository and running a script.",
+    body: "Installing Croom as a system package, instead of running the install script.",
   },
 };
 
 const COPY: RoadmapCopy = {
   nav: "Roadmap",
   title: "What's coming",
-  lead: "What we are working on next, the ideas we are considering, and what a room already does. To be honest, there are no dates: Croom is built by the people who use it.",
+  lead: "What is next, what we are considering, and what a room already does. To be honest, there are no dates: Croom is built by the people who use it.",
   next: "Next",
   idea: "Ideas we are considering",
   shipped: "What a room does today",

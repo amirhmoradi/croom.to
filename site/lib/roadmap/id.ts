@@ -5,13 +5,13 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS di halaman ruangan",
     body: "Saat ini halaman ruangan memakai HTTP biasa, jadi ruangan sebaiknya berada di jaringan yang Anda percayai. Dengan HTTPS di perangkat, layar meja dan papan pintu juga akan terlindungi di jaringan bersama.",
   },
+  "real-hardware": {
+    title: "Dicek pada perangkat keras sungguhan",
+    body: "Langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, dan kalender Microsoft 365 hanya diuji di container atau dengan simulasi. Langkah berikutnya adalah memastikan masing-masing di ruangan sungguhan.",
+  },
   "zoom-outside-hosts": {
     title: "Rapat Zoom yang diselenggarakan akun lain, dicek pada rapat sungguhan",
     body: "Jalurnya sudah dibuat: aplikasi Meeting SDK Anda sendiri, yang disetujui lewat tinjauan Zoom. Jalur ini belum diverifikasi pada rapat sungguhan yang diselenggarakan akun luar.",
-  },
-  "tv-real-sets": {
-    title: "Kontrol TV dipastikan pada TV LG dan Samsung sungguhan",
-    body: "Sejauh ini kontrol TV baru diuji dengan TV simulasi. Langkah berikutnya adalah memastikannya pada TV LG webOS dan Samsung Tizen sungguhan.",
   },
   "sd-card-image": {
     title: "Image kartu SD siap pakai",
@@ -22,8 +22,8 @@ const ITEMS: Record<RoadmapId, Text> = {
     body: "Bergabung ke rapat Teams dan Webex dari ruangan itu sendiri. Saat ini, panggilan itu ditangani Laptop mode.",
   },
   "microsoft-365-calendar": {
-    title: "Kalender Microsoft 365",
-    body: "Membaca dan memesan ruangan dari kalender Microsoft 365, seperti yang dilakukan ruangan saat ini dengan Google Calendar.",
+    title: "Memesan di kalender Microsoft 365",
+    body: "Saat ini ruangan sudah membaca kalender ruangan Microsoft 365. Memesannya dari layar ruangan masih memerlukan Google Calendar.",
   },
   "screens-in-more-languages": {
     title: "Layar ruangan dalam lebih banyak bahasa",
@@ -35,14 +35,14 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "packaged-installer": {
     title: "Installer dalam bentuk paket",
-    body: "Menginstal Croom sebagai paket, tanpa perlu menyalin repositori dan menjalankan skrip.",
+    body: "Menginstal Croom sebagai paket sistem, tanpa perlu menjalankan skrip instalasi.",
   },
 };
 
 const COPY: RoadmapCopy = {
   nav: "Rencana",
   title: "Yang akan datang",
-  lead: "Apa yang sedang kami kerjakan berikutnya, ide yang sedang kami pertimbangkan, dan apa yang sudah dilakukan sebuah ruangan. Terus terang, tidak ada tanggal: Croom dibuat oleh orang-orang yang memakainya.",
+  lead: "Apa yang berikutnya, apa yang sedang kami pertimbangkan, dan apa yang sudah dilakukan sebuah ruangan. Terus terang, tidak ada tanggal: Croom dibuat oleh orang-orang yang memakainya.",
   next: "Berikutnya",
   idea: "Ide yang sedang dipertimbangkan",
   shipped: "Yang dilakukan ruangan hari ini",

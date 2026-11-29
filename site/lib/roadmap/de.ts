@@ -5,13 +5,13 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS auf den Seiten des Raums",
     body: "Heute nutzen die Seiten des Raums unverschlüsseltes HTTP, deshalb gehören Räume in ein Netzwerk, dem du vertraust. Mit HTTPS auf den Geräten wären Tischbildschirm und Türschild auch in einem geteilten Netzwerk geschützt.",
   },
+  "real-hardware": {
+    title: "Auf echter Hardware geprüft",
+    body: "Der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung und der Microsoft-365-Kalender sind nur in Containern oder an Simulationen getestet. Der nächste Schritt ist, jedes davon in einem echten Raum zu bestätigen.",
+  },
   "zoom-outside-hosts": {
     title: "Zoom-Meetings anderer Konten, an einem echten Meeting geprüft",
     body: "Der Weg dorthin ist gebaut: deine eigene Meeting-SDK-App, von Zooms Prüfung freigegeben. Er ist noch nicht an einem echten Meeting geprüft, das ein fremdes Konto hostet.",
-  },
-  "tv-real-sets": {
-    title: "Fernsehersteuerung an echten LG- und Samsung-Geräten bestätigt",
-    body: "Die Fernsehersteuerung wurde bisher an simulierten Fernsehern getestet. Der nächste Schritt ist, sie an echten Geräten mit LG webOS und Samsung Tizen zu bestätigen.",
   },
   "sd-card-image": {
     title: "Ein fertiges SD-Karten-Image",
@@ -22,8 +22,8 @@ const ITEMS: Record<RoadmapId, Text> = {
     body: "Meetings in Teams und Webex direkt vom Raum aus beitreten. Heute deckt Laptop mode (Laptop-Modus) diese Meetings ab.",
   },
   "microsoft-365-calendar": {
-    title: "Microsoft-365-Kalender",
-    body: "Einen Raum über einen Microsoft-365-Kalender lesen und buchen, so wie es ein Raum heute mit Google Kalender tut.",
+    title: "Buchen in einem Microsoft-365-Kalender",
+    body: "Ein Raum liest heute einen Microsoft-365-Raumkalender. Das Buchen an den Bildschirmen des Raums braucht weiterhin Google Kalender.",
   },
   "screens-in-more-languages": {
     title: "Die Bildschirme des Raums in weiteren Sprachen",
@@ -35,14 +35,14 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "packaged-installer": {
     title: "Ein Installer als Paket",
-    body: "Croom als Paket installieren, statt das Repository zu kopieren und ein Skript auszuführen.",
+    body: "Croom als Systempaket installieren, statt das Installationsskript auszuführen.",
   },
 };
 
 const COPY: RoadmapCopy = {
   nav: "Roadmap",
   title: "Was kommt",
-  lead: "Woran wir als Nächstes arbeiten, welche Ideen wir prüfen und was ein Raum schon kann. Ehrlich gesagt: Termine gibt es keine. Croom wird von den Menschen gebaut, die es nutzen.",
+  lead: "Was als Nächstes kommt, was wir prüfen und was ein Raum schon kann. Ehrlich gesagt: Termine gibt es keine. Croom wird von den Menschen gebaut, die es nutzen.",
   next: "Als Nächstes",
   idea: "Ideen, die wir prüfen",
   shipped: "Was ein Raum heute kann",

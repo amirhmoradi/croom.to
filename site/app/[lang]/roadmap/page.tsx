@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContentPage from "@/components/ContentPage";
-import { ChevronIcon } from "@/components/icons";
+import { ChevronIcon, CircleCheckIcon, ClockIcon, LightbulbIcon } from "@/components/icons";
 import { REPO_URL } from "@/lib/brand";
 import { pageMetadata } from "@/lib/page-metadata";
 import { ROADMAP, ROADMAP_COPY, type RoadmapStatus } from "@/lib/roadmap";
@@ -24,6 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const ORDER: RoadmapStatus[] = ["next", "idea", "shipped"];
 
+/** Each list has its own sign as well as its color: a clock for what is next, a bulb for an idea, a check for what is there. */
+const LOOK = {
+  next: { Icon: ClockIcon, tone: "text-link", card: "border-link/30 bg-link/5" },
+  idea: { Icon: LightbulbIcon, tone: "text-amber-800", card: "border-line bg-sheet" },
+  shipped: { Icon: CircleCheckIcon, tone: "text-green-800", card: "border-green-700/25 bg-green-700/5" },
+} as const;
+
 export default async function RoadmapPage({ params }: Props) {
   const { lang } = await params;
   const c = ROADMAP_COPY[lang];
@@ -36,21 +43,18 @@ export default async function RoadmapPage({ params }: Props) {
       <div className="mt-10 flex flex-col gap-10">
         {ORDER.map((status) => {
           const items = ROADMAP.filter((i) => i.status === status);
+          const { Icon, tone, card } = LOOK[status];
           return (
             <section key={status} aria-labelledby={`roadmap-${status}`}>
-              <h2 id={`roadmap-${status}`} className="text-2xl font-bold tracking-tight">
+              <h2 id={`roadmap-${status}`} className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
+                <Icon className={`h-6 w-6 shrink-0 ${tone}`} />
                 {c[status]}
               </h2>
-              <ul className="mt-4 flex flex-col gap-3">
+              <ul className={`mt-4 grid gap-3 ${status === "next" ? "" : "sm:grid-cols-2"}`}>
                 {items.map((item) => (
-                  <li
-                    key={item.id}
-                    className={`rounded-2xl border p-5 ${
-                      status === "next" ? "border-link/30 bg-link/5" : status === "shipped" ? "border-green-700/25 bg-green-700/5" : "border-line bg-sheet"
-                    }`}
-                  >
-                    <h3 className="text-lg font-semibold text-pretty">{item.text[lang].title}</h3>
-                    <p className="mt-1.5 leading-relaxed text-pretty text-ink-2">{item.text[lang].body}</p>
+                  <li key={item.id} className={`rounded-2xl border p-5 ${card}`}>
+                    <h3 className="font-semibold text-pretty">{item.text[lang].title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-pretty text-ink-2">{item.text[lang].body}</p>
                   </li>
                 ))}
               </ul>
