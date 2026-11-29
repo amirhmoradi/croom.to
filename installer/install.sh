@@ -815,8 +815,9 @@ create_config() {
 
     # The quick start (docs/quick-start.md): a single room that needs no file edited. It is named after the machine, or by --name;
     # it reports to no dashboard and reads no calendar until someone sets one up on the room page; and it has the folder its
-    # Google sign-in is kept in, so that Sign in to Google (Settings, Meetings) works from the room's first start.
-    name=$(echo "${ROOM_NAME:-$(default_room_name)}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+    # Google sign-in is kept in, so that Sign in to Google (Settings, Meetings) works from the room's first start. Zoom keys given
+    # with --zoom-credentials are the room's from that start too: the config names the file install_zoom_credentials puts them in.
+    name=$(printf '%s\n' "${ROOM_NAME:-$(default_room_name)}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
     {
         cat << 'EOF'
 # Croom room configuration (croom), as the installer writes it for a single room. Every setting here can be changed on the
@@ -843,6 +844,12 @@ meeting:
   mic_default_on: true
   # Where the room's Google sign-in is kept (Settings, Meetings, Sign in to Google): Google Meet is joined signed in.
   google_profile_dir: /var/lib/croom/meet-profile
+EOF
+        if [[ -n "$ZOOM_CREDENTIALS_FILE" ]]; then
+            printf '  # The Zoom Meeting SDK keys given to the installer (--zoom-credentials): Zoom is joined with them.\n'
+            printf '  zoom_credentials_path: %s\n' "$(yaml_quoted "$CONFIG_DIR/zoom-credentials.json")"
+        fi
+        cat << 'EOF'
   # Dialogs Zoom draws over the TV: a notice with one button whose words match a phrase here is acknowledged at once and its words
   # shown on the table; every other dialog waits for a tap on the table. ask_everything: true makes them all wait.
   dialogs:
@@ -1177,20 +1184,17 @@ print_pc_completion() {
         print_quick_start_steps "this PC"
         echo ""
         echo "After the reboot $CROOM_USER is signed in by itself to a bare desktop (labwc) on the TV, at 1920x1080 and 60 Hz."
-        echo "A PC has no laptop switch (it is wired to a Raspberry Pi's GPIO header) and no Start Croom desktop icon: if the service"
-        echo "ever stops, sudo systemctl start croom over SSH starts it."
+    else
+        echo "Next steps:"
+        if [[ -z "$ROOM_CONFIG" ]]; then
+            echo "- Edit the configuration: sudo nano $CONFIG_DIR/config.yaml (or do it later on the room page, under Options > Settings)"
+        fi
+        echo "- Reboot this PC: sudo reboot. $CROOM_USER is then signed in by itself to a bare desktop (labwc) on the TV, at 1920x1080 and"
+        echo "  60 Hz, and the room software starts with it."
+        echo "- Check it: sudo systemctl status croom, and sudo journalctl -u croom -f for its log"
+        echo "- Everything else is on the room page, under Options > Settings: the keys, the Google sign-in, the TV, checks and updates."
         echo ""
-        return 0
     fi
-    echo "Next steps:"
-    if [[ -z "$ROOM_CONFIG" ]]; then
-        echo "- Edit the configuration: sudo nano $CONFIG_DIR/config.yaml (or do it later on the room page, under Options > Settings)"
-    fi
-    echo "- Reboot this PC: sudo reboot. $CROOM_USER is then signed in by itself to a bare desktop (labwc) on the TV, at 1920x1080 and"
-    echo "  60 Hz, and the room software starts with it."
-    echo "- Check it: sudo systemctl status croom, and sudo journalctl -u croom -f for its log"
-    echo "- Everything else is on the room page, under Options > Settings: the keys, the Google sign-in, the TV, checks and updates."
-    echo ""
     echo "A PC has no laptop switch (it is wired to a Raspberry Pi's GPIO header) and no Start Croom desktop icon: if the service"
     echo "ever stops, sudo systemctl start croom over SSH starts it."
     if [[ -n "$CREDENTIALS_FILE" ]]; then

@@ -124,8 +124,9 @@ machine: the first part of its hostname, or **Conference Room** when it has none
 because the file names its own room. In that config `dashboard.enabled` is `false`, `calendar.providers` is empty (no
 calendar), `tv.enabled` is `false`, the platforms are Zoom and Google Meet, and `meeting.google_profile_dir` is
 `/var/lib/croom/meet-profile`, so that **Sign in to Google** works from the room's first start, with no folder to choose
-and no restart. Every value can be changed under **Settings**. A room that starts with this config writes nothing about
-a dashboard or a calendar in its log.
+and no restart. Zoom keys given to the installer with `--zoom-credentials FILE` are the room's from that start too: the
+config names the file they are installed as (`/etc/croom/zoom-credentials.json`). Every value can be changed under
+**Settings**. A room that starts with this config writes nothing about a dashboard or a calendar in its log.
 
 **The mark.** The installer leaves an empty file, `first-run`, in the data directory (`/var/lib/croom/first-run`),
 owned by the room's user. While it is there:

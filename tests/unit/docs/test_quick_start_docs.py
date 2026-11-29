@@ -86,6 +86,9 @@ def test_the_config_described_is_the_one_the_installer_writes():
     assert "`meeting.google_profile_dir` is `/var/lib/croom/meet-profile`" in FIRST_RUN and "google_profile_dir: /var/lib/croom/meet-profile" in stock
     assert service.DEFAULT_GOOGLE_PROFILE == "/var/lib/croom/meet-profile"
     assert "the platforms are Zoom and Google Meet" in FIRST_RUN and "platforms:\n    - zoom\n    - google_meet" in stock
+    assert "Zoom keys given to the installer with `--zoom-credentials FILE` are the room's from that start too" in FIRST_RUN
+    assert "(`/etc/croom/zoom-credentials.json`)" in FIRST_RUN and 'CONFIG_DIR="/etc/croom"' in INSTALL
+    assert 'zoom_credentials_path: %s' in stock and '"$CONFIG_DIR/zoom-credentials.json"' in stock
     assert "one room, no dashboard, no calendar, no TV control" in QUICK_FLAT
     assert "Running it again later updates the software and keeps your settings." in QUICK_FLAT
     assert 'log "Configuration already exists, skipping"' in INSTALL

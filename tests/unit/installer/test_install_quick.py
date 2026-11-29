@@ -130,7 +130,7 @@ def test_a_machine_with_no_name_gives_a_conference_room(tmp_path):
 
 
 @pytest.mark.parametrize("name", ["Board room", 'Salle "Zoé" & co: #1', "back\\slash's", "{braces}, [brackets] and a - dash", "yes", "0123", "~",
-                                  "Größe 100% $HOME `id` $(id)", "x" * 80])
+                                  "Größe 100% $HOME `id` $(id)", "x" * 80, "-n", "-e \\t", "%s %d"])
 def test_a_name_is_written_as_it_was_given_whatever_it_holds(tmp_path, name):
     """A YAML string in double quotes: quotes, a backslash, a colon, a hash, a word YAML reads as true or a number, and what a shell
     would expand all come back as the letters that were typed."""
@@ -171,6 +171,24 @@ def test_the_room_has_the_folder_its_google_sign_in_is_kept_in(tmp_path):
     assert Config.from_dict(config_of(tmp_path)).meeting.google_profile_dir == DEFAULT_GOOGLE_PROFILE == "/var/lib/croom/meet-profile"
     text = SCRIPT.read_text()
     assert 'mkdir -p "$DATA_DIR/meet-profile"' in text and 'DATA_DIR="/var/lib/croom"' in text
+
+
+def test_zoom_keys_given_to_the_installer_are_the_rooms_from_its_first_start(tmp_path):
+    """--zoom-credentials with no --config: the keys file is installed, and the config the installer writes names it. (It did not
+    before: the file sat in /etc/croom and the room went on without it.)"""
+    from croom.meeting.zoom_auth import zoom_not_configured_reason
+    keys = tmp_path / "my-zoom.json"
+    keys.write_text('{"sdk_client_id": "sdkid", "sdk_client_secret": "sdksecret"}')
+    write_config(tmp_path, before=f"ZOOM_CREDENTIALS_FILE={keys}; mkdir -p $CONFIG_DIR; install_zoom_credentials;")
+    config = Config.from_dict(config_of(tmp_path))
+    assert config.meeting.zoom_credentials_path == str(tmp_path / "etc" / "zoom-credentials.json")
+    assert zoom_not_configured_reason(config.meeting.zoom_credentials_path) is None      # the room joins Zoom through the SDK with them
+    assert config.meeting.google_profile_dir == "/var/lib/croom/meet-profile" and config.meeting.dialogs.ask_everything is False   # the rest of the section is whole
+
+
+def test_without_zoom_keys_the_config_names_no_keys_file(tmp_path):
+    write_config(tmp_path)
+    assert "zoom_credentials_path" not in (tmp_path / "etc" / "config.yaml").read_text()
 
 
 def test_settings_takes_every_value_of_the_config_so_that_its_pages_can_save(tmp_path):
@@ -264,6 +282,9 @@ def test_a_pcs_quick_start_ends_the_same_way():
     assert "After the reboot room is signed in by itself to a bare desktop (labwc) on the TV" in result.stdout
     assert "A PC has no laptop switch" in result.stdout
     assert "Edit the configuration" not in result.stdout and "nano" not in result.stdout
+    assert "Check Zoom" not in result.stdout
+    with_keys = run_bash(f"source {SCRIPT}; hostname() {{ echo room; }}; FRESH_CONFIG=yes; ROOM_COMPUTER=pc; CROOM_USER=room; ZOOM_CREDENTIALS_FILE=/tmp/zoom.json; print_completion")
+    assert "Check Zoom: /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml" in with_keys.stdout   # keys given to a quick start are still checked by name
 
 
 def test_a_second_run_and_an_install_with_a_config_end_as_they_did():
