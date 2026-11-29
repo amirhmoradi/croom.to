@@ -176,9 +176,9 @@ export const SITE_FA: SiteCopy = {
     ],
     guidesTitle: "راهنماها",
     guidesAll: "همهٔ راهنماها",
-    originTitle: "در فرانسه شروع شد و جلوی چشم همه ساخته می‌شود",
+    originTitle: "در فرانسه و جلوی چشم همه ساخته می‌شود",
     originBody: "Croom از اینجا شروع شد که دیگر اتاق جلسه را از شرکت‌هایی که خودِ جلسه را می‌فروشند اجاره نکنیم. کسانی آن را می‌سازند که خودشان از آن استفاده می‌کنند.",
-    originBy: "شروع‌شده به دست",
+    originBy: "ساختهٔ",
     supportTitle: "کمک کنید بهتر شود",
     supportBody: "Croom را با تلویزیون، دوربین یا پنلی امتحان کرده‌اید که ما امتحان نکرده‌ایم؟ به ما بگویید چه شد.",
     supportIssue: "ثبت یک issue",
@@ -307,10 +307,10 @@ export const SITE_FA: SiteCopy = {
         ],
       },
       {
-        title: "از کجا آمده است",
+        title: "چه کسی آن را می‌سازد",
         paras: [
-          "Croom از دل PiMeet بیرون آمد، کار Peter Mansour، که اولین بار نشان داد یک Raspberry Pi می‌تواند اتاق جلسه را بگرداند. Amir Moradi پروژهٔ Croom را در فرانسه شروع کرد.",
-          "بیشترِ کارهایی که یک اتاق امروز می‌کند را Ben ساخته است، در همان حال که Croom را در اتاق‌های جلسهٔ واقعی به کار می‌برد. Croom را کسانی می‌سازند که از آن استفاده می‌کنند. یک اتاق راه بیندازید، و شما هم یکی از آن‌ها هستید.",
+          "Croom را Amir Moradi در فرانسه و جلوی چشم همه می‌سازد: هر تغییری عمومی است، و هر گفت‌وگویی هم.",
+          "Croom بر کار دیگران بنا شده است، و در مخزن از آن‌ها سپاسگزاری شده است. یک اتاق راه بیندازید، به ما بگویید چه شد، و شما هم به ساختنش کمک می‌کنید.",
         ],
       },
     ],
@@ -459,12 +459,11 @@ export const SITE_FA: SiteCopy = {
     tagline: "اتاق جلسه‌ای که روی Raspberry Pi کار می‌کند. رایگان و متن‌باز.",
     /** One line that explains the name. */
     name: "Croom: اتاق جلسه‌ای که مال خودتان است",
-    startedBy: "شروع‌شده در فرانسه به دست",
-    builtOn: "بر پایهٔ",
-    by: "از",
-    roomSoftware: "نرم‌افزار اتاق از",
+    builtBy: "ساخته‌شده در فرانسه به دست",
     icons: "آیکون‌ها",
     typeface: "فونت",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "سپاسگزاری",
     source: "کد منبع",
     /** Followed by a link to Cachety. */
     licenseSite: "کد سایت با مجوز AGPL-3.0، برگرفته از",

@@ -172,9 +172,9 @@ export const SITE_JA: SiteCopy = {
     ],
     guidesTitle: "ガイド",
     guidesAll: "ガイド一覧",
-    originTitle: "フランスで始まり、公開の場で作られています",
+    originTitle: "フランスで、公開の場で作られています",
     originBody: "Croom は、ミーティングを売る会社から会議室まで借り続けるのをやめるために始まりました。使う人たち自身が作っています。",
-    originBy: "創始者：",
+    originBy: "開発：",
     supportTitle: "より良くするために力を貸してください",
     supportBody: "私たちがまだ試していないテレビ、カメラ、パネルで Croom を動かしてみましたか？結果を教えてください。",
     supportIssue: "Issue を作成する",
@@ -303,10 +303,10 @@ export const SITE_JA: SiteCopy = {
         ],
       },
       {
-        title: "Croom の成り立ち",
+        title: "誰が作っているのか",
         paras: [
-          "Croom は、Peter Mansour の PiMeet から生まれました。Raspberry Pi で会議室を動かせることを最初に示したのが PiMeet です。Amir Moradi が、フランスで Croom を始めました。",
-          "会議室がいまできることの大部分は、Ben が実際の会議室で Croom を運用しながら作りました。Croom は、使う人たち自身が作っています。会議室をセットアップすれば、あなたもそのひとりです。",
+          "Croom は、Amir Moradi がフランスで、公開の場で作っています。変更はすべて公開され、議論もすべて公開されています。",
+          "Croom は、ほかの人たちの仕事の上に成り立っています。その人たちへの謝辞は、リポジトリにあります。会議室をセットアップして、結果を教えてください。あなたも Croom を作るひとりになります。",
         ],
       },
     ],
@@ -455,12 +455,11 @@ export const SITE_JA: SiteCopy = {
     tagline: "Raspberry Pi で動く会議室。無料のオープンソースです。",
     /** One line that explains the name. */
     name: "Croom：自分で持てる会議室（conference room）",
-    startedBy: "フランス発。創始者：",
-    builtOn: "ベース：",
-    by: "· 作者：",
-    roomSoftware: "会議室ソフトウェアの開発：",
+    builtBy: "フランスで開発：",
     icons: "アイコン",
     typeface: "書体",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "謝辞",
     source: "ソースコード",
     /** Followed by a link to Cachety. */
     licenseSite: "サイトのコードは AGPL-3.0、ベースは",
