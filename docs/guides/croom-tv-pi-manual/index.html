@@ -372,6 +372,7 @@ sudo reboot</pre>
       <tr><td>Devices</td><td>Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live).</td></tr>
       <tr><td>TV</td><td>Opens <span class="ui">Options › TV</span>: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input).</td></tr>
       <tr><td>Laptop switch</td><td>On or off, GPIO pin, active low, press length, USB id, wait; <span class="ui">Test the switch</span>.</td></tr>
+      <tr><td>Door sign pictures</td><td>The room's own photographs for the door sign, kept in <span class="chip">/var/lib/croom/sign-pictures/</span>: add (from a laptop or a phone), put one on the sign, remove. Live; no root helper.</td></tr>
       <tr><td>AI &amp; dashboard</td><td>Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token.</td></tr>
       <tr><td>Network</td><td>Each device's Wi-Fi or Ethernet, network, signal, address; <span class="ui">Change Wi-Fi</span> with a 90-second safety net; <span class="ui">Forget</span>.</td></tr>
       <tr><td>Check</td><td>Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard (each up to 60 s); <span class="ui">Capture the next Google Meet call</span>.</td></tr>
@@ -389,7 +390,7 @@ sudo reboot</pre>
 
   <div class="keep">
   <h3 class="sub">The table's own choices: control-settings.json</h3>
-  <p>Kept in <span class="chip">/var/lib/croom/control-settings.json</span> (mode 600), not in config.yaml: <span class="chip">screensaver</span> (info, quiet, brand, bounce), <span class="chip">key_click</span>, <span class="chip">sign_background</span>, <span class="chip">sign_scores</span>, <span class="chip">camera</span> (home and presets) and <span class="chip">mic_level</span>. If the file can't be written the choice is held in memory until the next restart, with the log line "Could not save the room settings to …".</p>
+  <p>Kept in <span class="chip">/var/lib/croom/control-settings.json</span> (mode 600), not in config.yaml: <span class="chip">screensaver</span> (info, quiet, brand, bounce), <span class="chip">key_click</span>, <span class="chip">sign_background</span>, <span class="chip">sign_scores</span>, <span class="chip">camera</span> (home and presets) and <span class="chip">mic_level</span>. If the file can't be written the choice is held in memory until the next restart, with the log line "Could not save the room settings to …". <span class="chip">sign_background</span> is one of the built-in backgrounds or the key of one of the room's own pictures (<span class="chip">own-</span> and 16 hex digits); a key whose picture is gone reads as <span class="chip">skyline</span>.</p>
   </div>
 </section>
 
@@ -981,6 +982,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>…/laptop.json</td><td>600</td><td>Laptop mode state</td></tr>
       <tr><td>…/dashboard-state.json</td><td>600</td><td>The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI &amp; dashboard and restart; no need to delete it</td></tr>
       <tr><td>…/door-sign/, meet-capture-*.zip</td><td></td><td>Door sign APKs (two newest); Meet captures (three newest)</td></tr>
+      <tr><td>…/sign-pictures/</td><td>room user, files 644</td><td>The room's own photographs for the door sign, twelve at most: <span class="chip">own-&lt;16 hex&gt;.jpg</span> and its <span class="chip">-small.jpg</span>, each made by the room from an upload. One deleted by hand is gone from the room at its next start</td></tr>
       <tr><td>/var/lib/croom-admin/admin-state.json</td><td>root, 600</td><td>Helper's record: restarts, updates, previous release, Wi-Fi changes</td></tr>
       <tr><td>/run/croom-admin.sock</td><td>root:group, 660</td><td>Helper socket</td></tr>
       <tr><td>/etc/systemd/system/croom*.service</td><td>root</td><td>Units</td></tr>
@@ -1023,6 +1025,8 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>GET /api/status</td><td>Open</td><td>Everything the screens show; never errors</td></tr>
       <tr><td>GET /api/setup · POST /api/setup/dismiss</td><td>Open</td><td>A room's first run: where the room page is, Get started, and hiding it</td></tr>
       <tr><td>GET, POST /api/screensaver · /api/settings</td><td>Open</td><td>The table's own choices: screensaver, key click, door sign look</td></tr>
+      <tr><td>GET /api/sign/pictures/{key}.jpg · {key}-small.jpg</td><td>Open</td><td>The room's own photographs for the door sign, as JPEG; any other name is 404</td></tr>
+      <tr><td>GET, POST /api/settings/sign-pictures · POST /api/settings/sign-pictures/{key}/remove</td><td>PIN token</td><td>List, add (a form upload, 20 MB at most) and remove the room's own photographs</td></tr>
       <tr><td>GET /api/calendar/events · /week</td><td>Open</td><td>Today; seven days</td></tr>
       <tr><td>/api/bookings, /now, /{key}/end, /{key}/cancel, /slots</td><td>Open</td><td>Booking; End now only from the room page</td></tr>
       <tr><td>POST /api/meeting/join · leave · mute · camera · control · dialog</td><td>Open</td><td>Calls from the table</td></tr>
@@ -1037,7 +1041,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>GET /api/devices/busy · seen-since</td><td>Loopback only</td><td>Used by the root helper</td></tr>
     </tbody>
   </table>
-  <p>Every POST must be <span class="chip">Content-Type: application/json</span> (else 415), except key uploads (multipart). Errors are <span class="chip">{"error": "…"}</span>.</p>
+  <p>Every POST must be <span class="chip">Content-Type: application/json</span> (else 415), except key uploads and a door sign picture's upload (multipart). Errors are <span class="chip">{"error": "…"}</span>.</p>
 
   <h3 class="sub">Timings</h3>
   <table class="plain">
