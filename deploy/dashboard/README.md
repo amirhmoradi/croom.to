@@ -67,6 +67,17 @@ number of proxies, or their addresses as Express's "trust proxy" takes them)
 to `.env` and apply it with `sudo docker compose up -d`; without it every
 client counts as the proxy's one address.
 
+Single sign-on: to put your organisation's sign-in in front of the dashboard
+with a reverse proxy, read `single-sign-on.md` in this directory first. Two
+requests, which only rooms make, must skip that sign-in
+(`POST /api/provisioning/enroll` and `GET /ws`), and the dashboard keeps its
+own sign-in behind it. `sso/` has two worked examples.
+
+Kubernetes: `deploy/kubernetes/croom-dashboard` is a Helm chart for the same
+image, for an organisation that already runs a cluster. It has been rendered
+and checked against the Kubernetes schemas, and never installed on a real
+cluster. This directory, under Docker Compose, stays the default.
+
 Other websites: a page from another origin cannot read the API from a browser.
 The web app comes from the backend's own origin and needs nothing set. Only if
 a page of yours on another origin must call the API, list its origin in `.env`
