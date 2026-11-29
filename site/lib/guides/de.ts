@@ -498,6 +498,7 @@ export const GUIDES_DE: Guide[] = [
         type: "list",
         items: [
           "„Door sign background“ (Hintergrund des Türschilds): acht Fotos von Austin, Texas, unter einem marineblauen Schleier, oder „Plain“ (Schlicht), das nur das Marineblau lässt.",
+          "„Your pictures“ (Deine Bilder): eigene Fotos, sobald der Raum welche hat. Du fügst sie unter „Settings“, dann „Door sign pictures“ (Türschild-Bilder) hinzu, hinter der PIN, auf einem Laptop oder Handy im Büronetzwerk: JPEG, PNG oder WebP, höchstens zwölf. Bisher ist das mit Bilddateien in einem Desktop-Browser gelaufen, noch nicht auf einem Raspberry Pi, einem Wandpanel oder einem Handy.",
           "„Football scores“ (Football-Ergebnisse): ein Streifen am unteren Rand für Texas, Michigan, Texas A&M und Missouri, alle standardmäßig aus. Solange eines eingeschaltet ist, liest das Raumgerät den öffentlichen Spielplan-Feed von ESPN.",
         ],
       },

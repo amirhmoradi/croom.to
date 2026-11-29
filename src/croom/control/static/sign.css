@@ -72,6 +72,15 @@ body[data-photo] .sign::after {
   background: linear-gradient(90deg, rgba(0, 22, 54, 0.94) 0%, rgba(0, 22, 54, 0.84) 45%, rgba(0, 22, 54, 0.55) 100%),
               linear-gradient(180deg, rgba(0, 22, 54, 0.6) 0%, rgba(0, 22, 54, 0) 40%, rgba(0, 22, 54, 0.55) 100%);
 }
+/* A picture of the room's own (body[data-own], spec 2026-11-29 door sign photos). The photographs above were each measured for the
+   contrast of every word; nobody measures a picture a room adds, so the sign must read over any picture, a white one included. Over
+   white, 55 % at the right edge leaves one word a hair under 4.5 to 1 on a tall sign; 62 % leaves every word 16 % or more to spare.
+   The picture is cropped from its centre. */
+body[data-photo][data-own] .sign::before { background-position: center; }
+body[data-photo][data-own] .sign::after {
+  background: linear-gradient(90deg, rgba(0, 22, 54, 0.94) 0%, rgba(0, 22, 54, 0.84) 45%, rgba(0, 22, 54, 0.62) 100%),
+              linear-gradient(180deg, rgba(0, 22, 54, 0.6) 0%, rgba(0, 22, 54, 0) 40%, rgba(0, 22, 54, 0.55) 100%);
+}
 body[data-photo] .event, body[data-photo] .day { background: rgba(0, 22, 54, 0.55); backdrop-filter: blur(2px); }
 
 /* A narrow sign wraps: the clock and date drop to a line of their own, on the right, and the company name keeps its words

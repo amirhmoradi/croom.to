@@ -331,6 +331,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 | Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
 | Laptop switch | On or off, GPIO pin, active low, press length, USB id, wait; **Test the switch**. |
+| Door sign pictures | The room's own photographs for the door sign, kept in `/var/lib/croom/sign-pictures/`: add (from a laptop or a phone), put one on the sign, remove. Live; no root helper. |
 | AI & dashboard | Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token. |
 | Network | Each device's Wi-Fi or Ethernet, network, signal, address; **Change Wi-Fi** with a 90-second safety net; **Forget**. |
 | Check | Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard (each up to 60 s); **Capture the next Google Meet call**. |
@@ -348,7 +349,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 
 ### The table's own choices: control-settings.json
 
-Kept in `/var/lib/croom/control-settings.json` (mode 600), not in config.yaml: `screensaver` (info, quiet, brand, bounce), `key_click`, `sign_background`, `sign_scores`, `camera` (home and presets) and `mic_level`. If the file can't be written the choice is held in memory until the next restart, with the log line "Could not save the room settings to …".
+Kept in `/var/lib/croom/control-settings.json` (mode 600), not in config.yaml: `screensaver` (info, quiet, brand, bounce), `key_click`, `sign_background`, `sign_scores`, `camera` (home and presets) and `mic_level`. If the file can't be written the choice is held in memory until the next restart, with the log line "Could not save the room settings to …". `sign_background` is one of the built-in backgrounds or the key of one of the room's own pictures (`own-` and 16 hex digits); a key whose picture is gone reads as `skyline`.
 
 ## Google Calendar and bookings
 
@@ -944,6 +945,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | …/laptop.json | 600 | Laptop mode state |
 | …/dashboard-state.json | 600 | The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI & dashboard and restart; no need to delete it |
 | …/door-sign/, meet-capture-*.zip |  | Door sign APKs (two newest); Meet captures (three newest) |
+| …/sign-pictures/ | room user, files 600 | The room's own photographs for the door sign, twelve at most: `own-<16 hex>.jpg` and its `-small.jpg`, each made by the room from an upload. One deleted by hand is gone from the room at its next start |
 | /var/lib/croom-admin/admin-state.json | root, 600 | Helper's record: restarts, updates, previous release, Wi-Fi changes |
 | /run/croom-admin.sock | root:group, 660 | Helper socket |
 | /etc/systemd/system/croom*.service | root | Units |
@@ -982,6 +984,8 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | GET /api/status | Open | Everything the screens show; never errors |
 | GET /api/setup · POST /api/setup/dismiss | Open | A room's first run: where the room page is, Get started, and hiding it |
 | GET, POST /api/screensaver · /api/settings | Open | The table's own choices: screensaver, key click, door sign look |
+| GET /api/sign/pictures/{key}.jpg · {key}-small.jpg | Open | The room's own photographs for the door sign, as JPEG; any other name is 404 |
+| GET, POST /api/settings/sign-pictures · POST /api/settings/sign-pictures/{key}/remove | PIN token | List, add (a form upload, 20 MB at most) and remove the room's own photographs |
 | GET /api/calendar/events · /week | Open | Today; seven days |
 | /api/bookings, /now, /{key}/end, /{key}/cancel, /slots | Open | Booking; End now only from the room page |
 | POST /api/meeting/join · leave · mute · camera · control · dialog | Open | Calls from the table |
@@ -995,7 +999,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | POST /api/devices/checkin · GET /api/devices/apk/{code} | Device token | Touch Pi and door sign check-in; door sign APKs |
 | GET /api/devices/busy · seen-since | Loopback only | Used by the root helper |
 
-Every POST must be `Content-Type: application/json` (else 415), except key uploads (multipart). Errors are `{"error": "…"}`.
+Every POST must be `Content-Type: application/json` (else 415), except key uploads and a door sign picture's upload (multipart). Errors are `{"error": "…"}`.
 
 ### Timings
 

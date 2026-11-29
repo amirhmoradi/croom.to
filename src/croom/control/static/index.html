@@ -219,6 +219,9 @@
     <section class="door-section">
       <p id="sign-picker-label" class="kicker">Door sign background</p>
       <div id="sign-picker" class="picker" role="group" aria-labelledby="sign-picker-label"></div>
+      <!-- The room's own pictures (spec 2026-11-29 door sign photos), added under Settings, Door sign pictures: absent while it has none -->
+      <p id="own-picker-label" class="kicker" hidden>Your pictures</p>
+      <div id="own-picker" class="picker own-picker" role="group" aria-labelledby="own-picker-label" hidden></div>
       <p id="scores-picker-label" class="kicker">Football scores</p>
       <div id="scores-picker" class="picker" role="group" aria-labelledby="scores-picker-label"></div>
     </section>
@@ -583,6 +586,7 @@
 <script src="/static/settings-software.js"></script>
 <script src="/static/settings-devices.js"></script>
 <script src="/static/settings-network.js"></script>
+<script src="/static/settings-pictures.js"></script>
 <script src="/static/setup.js"></script>
 </body>
 </html>

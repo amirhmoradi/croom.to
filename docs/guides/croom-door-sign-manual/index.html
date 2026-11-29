@@ -177,6 +177,7 @@
   <p>Chosen on the touch Pi under <span class="ui">Options › Door sign</span> (no PIN needed) and stored in <span class="chip">/var/lib/croom/control-settings.json</span>.</p>
   <ul>
     <li><strong>Backgrounds:</strong> Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. A photo that hasn't loaded in 20 seconds falls back to plain navy.</li>
+    <li><strong>Your own photographs:</strong> added on the TV Pi's room page under <span class="ui">Settings › Door sign pictures</span> (behind the PIN; from a laptop or a phone), twelve at most, and then offered under <span class="ui">Your pictures</span> on <span class="ui">Options › Door sign</span>. The sign loads one from <span class="chip">/api/sign/pictures/</span> on the TV Pi, lays a slightly heavier navy overlay over it (62 % at the right edge, where the built-in photographs have 55 %) so that the words read over any picture, and crops it from its centre. The app needs no new version for this: it shows the room's page. Removing the picture that is on the sign puts the sign back to Austin skyline at its next poll. Not yet tried on a panel.</li>
     <li><strong>Scores:</strong> Texas, Michigan, Texas A&amp;M, Missouri, all off by default. The TV Pi fetches them from ESPN every 10 minutes; with several on, the strip rotates every 8 seconds.</li>
   </ul>
   </div>
@@ -572,7 +573,7 @@ X-Croom-Device-Token: &lt;token&gt;
       <tr><td><span class="chip">dpm set-device-owner</span> fails: accounts or users exist</td><td>Not freshly reset, or a Google account was added.</td><td>Factory reset; skip adding an account.</td></tr>
       <tr><td>Book and Use now missing</td><td>No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. Or the room reads a Microsoft 365 calendar: the note under Today says to book in Outlook, and that is how it works.</td><td>Share the room calendar with the service account with <span class="ui">Make changes to events</span>; check with <span class="chip">croom --check-calendar -c /etc/croom/config.yaml</span>.</td></tr>
       <tr><td>"Calendar offline since…", "Not in Google Calendar yet", "Double-booked with…"</td><td>Google unreachable; bookings are queued.</td><td>They sync by themselves. Resolve double bookings in Google Calendar.</td></tr>
-      <tr><td>Plain navy background</td><td>Plain chosen, or the photo failed to load within 20 s.</td><td>Pick another under Options › Door sign.</td></tr>
+      <tr><td>Plain navy background</td><td>Plain chosen, or the photo failed to load within 20 s (one of the room's own whose file was deleted by hand on the TV Pi does this until the room restarts).</td><td>Pick another under Options › Door sign.</td></tr>
       <tr><td>Forgotten PIN</td><td>—</td><td>See Section 05.</td></tr>
     </tbody>
   </table>
@@ -598,7 +599,7 @@ X-Croom-Device-Token: &lt;token&gt;
       <tr><td>Start-up property</td><td>persist.sys.bootapp</td></tr>
       <tr><td>Panel's own launcher</td><td>com.android.launcher3/.uioverrides.QuickstepLauncher</td></tr>
       <tr><td>Releases</td><td>Tag door-sign-&lt;versionCode&gt;, asset app-release.apk, repo amirhmoradi/croom.to</td></tr>
-      <tr><td>On the TV Pi</td><td>/var/lib/croom/devices.json, /var/lib/croom/door-sign/, /var/lib/croom/control-settings.json, /etc/croom/config.yaml</td></tr>
+      <tr><td>On the TV Pi</td><td>/var/lib/croom/devices.json, /var/lib/croom/door-sign/, /var/lib/croom/sign-pictures/, /var/lib/croom/control-settings.json, /etc/croom/config.yaml</td></tr>
       <tr><td>Timings</td><td>Online if seen within 20 s · job resent after 15 s · update watch 5 min · Wi-Fi safety net 90 s</td></tr>
       <tr><td>Booking limits</td><td>15-minute steps, 4 h maximum, 7 days ahead, 08:00 to 18:00 by default, 60-character names</td></tr>
     </tbody>

@@ -395,6 +395,13 @@ body.keyboard-open .schedule { display: none; }
 .door-section .kicker:not(:first-child) { margin-top: 28px; }
 .picker .button { min-height: 48px; padding: 0 18px; }
 .picker .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+/* The room's own pictures on the door sign screen (spec 2026-11-29 door sign photos): a small picture each, eight to a row at 1280 px,
+   so twelve are two rows; the one on the sign has the blue ring the pressed buttons above have as their fill. */
+.own-picture { width: 132px; height: 82px; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: rgba(255, 255, 255, 0.06); cursor: pointer; }
+.own-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.own-picture[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 4px var(--blue-600); }
+.own-picture:disabled { opacity: 0.6; cursor: default; }
+.own-picker[hidden], #own-picker-label[hidden] { display: none; }
 /* Options > Keyboard (spec 2026-10-13, 3.3): the group sits right under the menu's buttons, not at the foot of the screen. */
 .view[data-view="options"] { grid-template-rows: auto auto 1fr; }
 .keyboard-section { align-self: start; margin-top: 12px; }
@@ -918,7 +925,7 @@ body[data-laptop="on"] .link { display: none; }
 .settings-title { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 1.6rem; font-weight: 600; overflow-wrap: anywhere; }
 .settings-time { margin: 0; color: var(--periwinkle-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #settings-lock { min-height: 64px; }
-.menu.settings-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }   /* the twelve pages, four by three */
+.menu.settings-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }   /* the thirteen pages, four to a row */
 .settings-menu .button.menu-item { min-height: 112px; font-size: 1.2rem; }
 .menu.settings-menu[hidden], .settings-page[hidden] { display: none; }
 .settings-page { width: 100%; min-height: 0; }
@@ -987,6 +994,26 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 .tool-bar .button { min-height: 60px; padding: 0 18px; }
 .tool-bar .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); }
 .tool-note { margin: 0; color: var(--periwinkle-300); }
+/* Settings > Door sign pictures (settings-pictures.js): what is taken, Add pictures with the count and the answer beside it, then the
+   pictures as tiles, six to a row, each a button that puts it on the sign with Remove under it. Twelve tiles are two rows, which fit
+   1280 by 800 under the bar. */
+.pictures-page { gap: 12px; }
+.pictures-bar { align-items: center; gap: 10px 18px; }
+.pictures-count { margin: 0; color: var(--periwinkle-300); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pictures-message { margin: 0; flex: 1 1 16rem; min-width: 0; max-width: none; overflow-wrap: anywhere; }
+.pictures-message.ok { color: #fff; }
+.pictures-elsewhere[hidden] { display: none; }
+.pictures-refusals:empty { display: none; }
+.pictures-refusals p { margin: 0; max-width: none; overflow-wrap: anywhere; }
+.pictures-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.pictures-none { grid-column: 1 / -1; font-size: 1.2rem; }
+.picture-tile { display: grid; gap: 6px; min-width: 0; }
+.picture-use { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: rgba(255, 255, 255, 0.06); cursor: pointer; }
+.picture-use img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picture-use[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 4px var(--blue-600); }
+.picture-use:disabled { opacity: 0.6; cursor: default; }
+.picture-mark { position: absolute; left: 6px; bottom: 6px; padding: 2px 10px; border-radius: 999px; background: var(--blue-600); color: #fff; font-size: 0.85rem; font-weight: 600; }
+.button.picture-remove { min-height: 44px; padding: 0 10px; font-size: 0.95rem; }
 .check-verdict { margin: 0; min-height: 1.5em; font-weight: 600; overflow-wrap: anywhere; }
 .check-verdict.failed { color: #FFD7D5; }
 .tool-output {
@@ -1110,8 +1137,10 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 .settings-actions .message.ok { color: #fff; }   /* Saved, Restarting: the page's pale red is for refusals */
 @media (max-width: 1023px) {
   .menu.settings-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pictures-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* a tablet stood up: Door sign pictures' tiles, four to a row */
 }
 @media (max-width: 640px) {
+  .pictures-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* a phone, where pictures are added from: two to a row */
   .pin { grid-template-columns: minmax(0, 1fr); }
   .pin-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .menu.settings-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }

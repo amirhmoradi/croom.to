@@ -496,6 +496,7 @@ export const GUIDES_PT: Guide[] = [
         type: "list",
         items: [
           "Door sign background (fundo da placa): oito fotografias de Austin, no Texas, sob uma camada azul-marinho, ou Plain, que deixa só o azul-marinho.",
+          "Your pictures (suas imagens): fotografias suas, assim que a sala tiver alguma. Você as adiciona em Settings, depois Door sign pictures, atrás do PIN, em um notebook ou celular na rede do escritório: JPEG, PNG ou WebP, no máximo doze. Até agora, isso rodou com arquivos de imagem em um navegador de computador, ainda não em um Raspberry Pi, um painel de parede ou um celular.",
           "Football scores (placares de futebol americano): uma faixa na parte de baixo para Texas, Michigan, Texas A&M e Missouri, todos desativados por padrão. Enquanto algum estiver ativado, o aparelho da sala lê o feed público de calendário de jogos da ESPN.",
         ],
       },

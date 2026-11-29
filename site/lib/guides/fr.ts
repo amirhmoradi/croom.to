@@ -497,6 +497,7 @@ export const GUIDES_FR: Guide[] = [
         type: "list",
         items: [
           "« Door sign background » (fond de l’afficheur) : huit photographies d’Austin, au Texas, sous un voile bleu marine, ou « Plain », qui laisse le bleu marine seul.",
+          "« Your pictures » (vos images) : vos propres photographies, dès que la salle en a. Vous les ajoutez sous « Settings », puis « Door sign pictures », derrière le code PIN, sur un ordinateur portable ou un téléphone connecté au réseau du bureau : JPEG, PNG ou WebP, douze au plus. Pour l’instant, cela a tourné avec des fichiers d’images dans un navigateur d’ordinateur, pas encore sur un Raspberry Pi, un panneau mural ou un téléphone.",
           "« Football scores » (scores de football américain) : un bandeau en bas de l’écran pour Texas, Michigan, Texas A&M et Missouri, tous désactivés par défaut. Tant que l’un d’eux est activé, l’appareil de la salle lit le flux public de calendrier d’ESPN.",
         ],
       },

@@ -1331,11 +1331,14 @@
     el("screen-picker").replaceChildren(...buttons);
   }
 
-  // The door sign's two groups: one button per background (the one in use is pressed) and one switch per school (pressed when its
-  // score is on). A school's switch sends the whole list, in the service's order, with that school turned on or off.
+  // The door sign's groups: one button per background (the one in use is pressed), one small picture per picture of the room's own
+  // (spec 2026-11-29 door sign photos: the status lists their keys, and the group is absent while the room has none), and one switch
+  // per school (pressed when its score is on). A school's switch sends the whole list, in the service's order, with that school
+  // turned on or off.
   function renderDoorSign() {
     // Rebuilt only when a choice or availability changes, as the screensaver's picker is, so a tap is never lost to a re-render.
-    const key = JSON.stringify([model.settings, model.busy]);
+    const own = (model.status && model.status.sign_pictures) || [];
+    const key = JSON.stringify([model.settings, model.busy, own]);
     if (key === lastDoorSignKey) return;
     lastDoorSignKey = key;
     const settings = model.settings || {};
@@ -1344,6 +1347,23 @@
     el("sign-picker").replaceChildren(...SIGN_BACKGROUNDS.map(([value, label]) => {
       const current = settings.sign_background === value;
       return pressed(button(label, current ? "primary" : "quiet", () => setSettings({ sign_background: value }), false), current);
+    }));
+    el("own-picker-label").hidden = el("own-picker").hidden = !own.length;
+    el("own-picker").replaceChildren(...own.map((value, n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "own-picture";
+      b.dataset.key = value;
+      b.disabled = model.busy;
+      b.setAttribute("aria-label", "Your picture " + (n + 1));
+      keepFocus(b);
+      const image = document.createElement("img");
+      image.alt = "";
+      image.decoding = "async";
+      image.src = "/api/sign/pictures/" + value + "-small.jpg";
+      b.append(image);
+      b.addEventListener("click", () => setSettings({ sign_background: value }));
+      return pressed(b, settings.sign_background === value);
     }));
     el("scores-picker").replaceChildren(...SIGN_SCHOOLS.map(([value, label]) => {
       const on = schools.includes(value);

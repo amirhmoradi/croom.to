@@ -497,6 +497,7 @@ export const GUIDES_NL: Guide[] = [
         type: "list",
         items: [
           "Door sign background: acht foto's van Austin, Texas onder een marineblauwe laag, of Plain, waarbij alleen het marineblauw overblijft.",
+          "Your pictures: je eigen foto's, zodra de ruimte er heeft. Je voegt ze toe onder Settings, dan Door sign pictures, achter de pincode, op een laptop of telefoon op het kantoornetwerk: JPEG, PNG of WebP, hooguit twaalf. Tot nu toe is dit uitgevoerd met afbeeldingsbestanden in een browser op een computer, nog niet op een Raspberry Pi, een wandpaneel of een telefoon.",
           "Football scores: een strook langs de onderkant voor Texas, Michigan, Texas A&M en Missouri, die standaard allemaal uit staan. Zolang er één aan staat, leest het apparaat van de ruimte de openbare feed met het wedstrijdschema van ESPN.",
         ],
       },
