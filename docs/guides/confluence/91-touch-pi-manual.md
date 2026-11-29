@@ -90,7 +90,7 @@ A status card with a kicker, a headline and a line under it, for example **Room 
 | TV Remote | Top bar, when a TV is set up and paired | Opens the TV remote. |
 | Options | Top bar, when no call is on | Opens Options. |
 
-A room that reads a Microsoft 365 calendar has no **Book room**, **Use now** or **End now**. Under Today it says "Book this room in Outlook: booking here needs Google Calendar."
+A Microsoft 365 room has these buttons once its application may write to the room mailbox (the reference, "Read a Microsoft 365 room calendar", step 5). One that may only read its calendar has no **Book room**, **Use now** or **End now**, and under Today it says "Book this room in Outlook: booking here is not set up."
 
 ### Join with a link
 
@@ -102,7 +102,7 @@ If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the m
 
 ### The Today list
 
-Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry **Cancel** (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached. A Microsoft 365 room says "Calendar offline since 10:42 AM." while Microsoft can't be reached, and keeps the last bookings it read.
+Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry **Cancel** (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached. A Microsoft 365 room that books says the same, with "Outlook" for "Google Calendar"; one that only reads its calendar says "Calendar offline since 10:42 AM." while Microsoft can't be reached, and keeps the last bookings it read.
 
 ### Get started, on a room's first run
 
@@ -314,7 +314,7 @@ To point the touch Pi at a new TV Pi address, re-run the installer with the new 
 | Page | What it holds |
 | --- | --- |
 | Room | Name (required, up to 80 characters), location, company (shown on the door sign; blank shows the logo alone), time zone. |
-| Calendar | Which calendar the room reads: Google Calendar, Microsoft 365 or No calendar. For Google: the room calendar address; the service-account key, by **Upload** or **From USB stick** (a `.json` at the top of a stick in the **TV Pi**), then shown only as "Key for …, saved …"; booking hours. For Microsoft 365: Directory (tenant) ID, Application (client) ID, Room mailbox, and the Client secret by **Type the secret**, **Upload** or **From USB stick**. |
+| Calendar | Which calendar the room reads: Google Calendar, Microsoft 365 or No calendar, and the booking hours for either. For Google: the room calendar address; the service-account key, by **Upload** or **From USB stick** (a `.json` at the top of a stick in the **TV Pi**), then shown only as "Key for …, saved …". For Microsoft 365: Directory (tenant) ID, Application (client) ID, Room mailbox, and the Client secret by **Type the secret**, **Upload** or **From USB stick**. |
 | Meetings | Platforms, camera and mic on at join, kiosk mode, the dialogs the room answers, ask about every dialog, reactions, Zoom SDK keys (upload, USB or **Type the keys**), Meet participants domain, **Sign in to Google**. |
 | Devices | Speaker, microphone and camera on the TV Pi (or Automatic), camera travel time (1 to 60 s), the three camera preset names, the door sign camera password (UniFi Protect adopts the door signs' cameras with user `camera` and it; applies at once), Door sign camera sound (off: on, the door signs send their microphones to Protect too; applies at once; check the consent law first), and Door sign camera people detection (off: on, the door signs tell Protect when someone is in their picture, as motion; applies at once; adopt the cameras again in Protect). |
 | TV | Opens **Options › TV**; its Back returns to Settings. |
@@ -344,7 +344,7 @@ The agent checks in with the TV Pi every 5 seconds, and each answer can carry on
 >
 > The agent, updates and the Wi-Fi safety net are covered by automated tests that use stand-ins for Git, systemd and NetworkManager. **They have not yet been proven on real Pis.** Try the first update and the first Wi-Fi change with someone at the table, outside meeting hours.
 >
-> Two more limits of the same kind. TV control is tested against stand-ins for each TV; none of the six brands is yet confirmed on a real TV by this project. A Microsoft 365 calendar is verified against a stand-in for Microsoft Graph only, never against a real tenant.
+> Two more limits of the same kind. TV control is tested against stand-ins for each TV; none of the six brands is yet confirmed on a real TV by this project. A Microsoft 365 calendar, the reading of it and the booking in it, is verified against a stand-in for Microsoft Graph only, never against a real tenant.
 
 ### The Touch Pi card
 
@@ -650,7 +650,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | "Wake unavailable · Add a MAC address in Change TV" | No TV MAC address saved. | **Change TV › TV MAC address › Save connection**. |
 | "No speaker found" / "No microphone found" / "No controllable camera found" | The TV Pi does not see the device. | Check the USB cables on the TV Pi, reboot it, then **Settings › Devices**. |
 | "Reading the list from Meet" | Meet's people panel is still opening on the TV. | Wait a moment with the screen open. |
-| "Calendar offline since …" | The TV Pi can't reach Google, or Microsoft for a Microsoft 365 room. | A Google room's bookings sync later. Check the TV Pi's internet and `croom --check-calendar`. |
+| "Calendar offline since …" | The TV Pi can't reach Google, or Microsoft for a Microsoft 365 room. | Bookings made at the room sync later. Check the TV Pi's internet and `croom --check-calendar`. |
 
 ## Reference
 

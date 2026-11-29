@@ -41,7 +41,7 @@ The door sign tells people in the hall whether the room is free, who has it and 
 
 - **End a meeting early.** End now is only on the table's touch screen; the server refuses it from the sign.
 - **Cancel bookings made in Google Calendar.** Those are changed in Google.
-- **Book a room whose calendar is Microsoft 365.** The room only reads that calendar. The sign shows the bookings, has no Use now, Book or Cancel, and says "Book this room in Outlook: booking here needs Google Calendar." under Today.
+- **Book a room whose Microsoft 365 calendar the room may only read.** A Microsoft 365 room is booked from the sign as a Google room is once its application may write to the room mailbox (the reference, "Read a Microsoft 365 room calendar", step 5). Until then the sign shows the bookings, has no Use now, Book or Cancel, and says "Book this room in Outlook: booking here is not set up." under Today.
 - **Work without the TV Pi.** It shows "Sign not connected" with the bar off.
 - **Start or join a call.** Calls are run from the table.
 
@@ -105,8 +105,8 @@ On a short screen (560 px high or less) the soon chip shortens to "Starts in 8 m
 
 ### Today and This week
 
-- **Today** shows up to three bookings that have not ended: time, title, and the platform, "Double-booked with …" or "Not in Google Calendar yet". The booking in progress is ringed in the status colour.
-- **Notes under the list:** "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync." On a Microsoft 365 room: "Book this room in Outlook: booking here needs Google Calendar.", and while Microsoft can't be reached "Calendar offline since 10:42 AM." without "Bookings made here will sync."
+- **Today** shows up to three bookings that have not ended: time, title, and the platform, "Double-booked with …" or "Not in Google Calendar yet" ("Not in Outlook yet" on a Microsoft 365 room). The booking in progress is ringed in the status colour.
+- **Notes under the list:** "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync." On a Microsoft 365 room that does not book (its application may only read the room mailbox): "Book this room in Outlook: booking here is not set up.", and while Microsoft can't be reached "Calendar offline since 10:42 AM." without "Bookings made here will sync." A Microsoft 365 room that books says what a Google room says.
 - **This week** opens seven days, today first, with "Nothing booked" or "+N more" where needed. **Back**, or 30 seconds without a tap, returns to Today.
 
 ### Use now
@@ -524,7 +524,7 @@ X-Croom-Device-Token: <token>
 - **Limits.** 15-minute steps, 4 hours maximum, 7 days ahead, names up to 60 characters.
 - **Booking hours.** `calendar.booking_start` and `calendar.booking_end` in `/etc/croom/config.yaml`, default 08:00 to 18:00, on the quarter hour. Changed through Settings they apply at once; after editing the file by hand, restart croom.
 - **Offline.** Bookings are queued in `bookings.json` and the last calendar is kept in `calendar-cache.json`, both in `/var/lib/croom`. They sync when Google is back.
-- **Microsoft 365.** A room that reads a Microsoft 365 calendar books nothing: a booking request is answered 503 "Booking at the room's screens needs Google Calendar: this room reads a Microsoft 365 calendar, so book it in Outlook".
+- **Microsoft 365.** A Microsoft 365 room whose application may only read the room mailbox books nothing: a booking request is answered 503 "Booking at the room's screens is not set up: the room may only read its Microsoft 365 calendar, so book it in Outlook". One whose application may write is booked through the same routes as a Google room.
 
 ## Troubleshooting
 
@@ -552,7 +552,7 @@ Start with two checks from a computer on the panel's network: open `http://<TV P
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` from adb | Installed app signed with a different key (other computer's debug key, or debug vs release). | Old-style panel: `adb uninstall to.croom.doorsign`, install, redo home app and setup. Device owner: factory reset. |
 | `adb devices` shows unauthorized | The USB debugging prompt hasn't been accepted. | Accept it on the panel and tick Always allow. |
 | `dpm set-device-owner` fails: accounts or users exist | Not freshly reset, or a Google account was added. | Factory reset; skip adding an account. |
-| Book and Use now missing | No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. Or the room reads a Microsoft 365 calendar: the note under Today says to book in Outlook, and that is how it works. | Share the room calendar with the service account with **Make changes to events**; check with `croom --check-calendar -c /etc/croom/config.yaml`. |
+| Book and Use now missing | No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. Or the room may only read its Microsoft 365 calendar: the note under Today says to book in Outlook, until the application is given the permission to write (the reference, "Read a Microsoft 365 room calendar", step 5). | Share the room calendar with the service account with **Make changes to events**; check with `croom --check-calendar -c /etc/croom/config.yaml`. |
 | "Calendar offline since…", "Not in Google Calendar yet", "Double-booked with…" | Google unreachable; bookings are queued. | They sync by themselves. Resolve double bookings in Google Calendar. |
 | Plain navy background | Plain chosen, or the photo failed to load within 20 s. | Pick another under Options › Door sign. |
 | Forgotten PIN | — | See "On-panel setup and the PIN". |
