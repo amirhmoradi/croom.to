@@ -26,6 +26,8 @@ from croom.core.config import Config
 from croom.core.service import Service
 from croom.meeting.providers.base import MeetingState
 from croom.dashboard.client import (
+    DEVICES_CHECK_SECONDS,
+    DEVICES_REFRESH_SECONDS,
     ENROL_AGAIN_HELP,
     MAX_HEARTBEAT_INTERVAL,
     MIN_HEARTBEAT_INTERVAL,
@@ -56,8 +58,10 @@ INVALID_CREDENTIALS = (
 class FakeDashboard:
     """Minimal stand-in for the dashboard backend."""
 
-    def __init__(self, known_devices=None, enroll_status=200, auth_behaviour="normal", before_keys=False):
+    def __init__(self, known_devices=None, enroll_status=200, auth_behaviour="normal", before_keys=False, accepts=("room_devices",)):
         self.keys = dict(known_devices or {})      # device id -> its key (the real backend keeps the key's hash)
+        # What auth_success names as taken beyond the first protocol's messages; None: a dashboard from before it named any
+        self.accepts = accepts
         self.keyless = set()                       # devices the dashboard has with no key: enrolled before device keys
         self.before_keys = before_keys             # True: a dashboard from before device keys, which takes a room by its id
         self.enroll_status = enroll_status
@@ -131,10 +135,10 @@ class FakeDashboard:
                     await ws.send_json({"type": "auth_error", "payload": {"code": "invalid_credentials", "message": INVALID_CREDENTIALS}})
                     await ws.close(code=1008)
                 else:
-                    await ws.send_json({
-                        "type": "auth_success",
-                        "payload": {"deviceId": device_id, "config": {"roomName": "Lab"}},
-                    })
+                    payload = {"deviceId": device_id, "config": {"roomName": "Lab"}}
+                    if self.accepts is not None:
+                        payload["accepts"] = list(self.accepts)
+                    await ws.send_json({"type": "auth_success", "payload": payload})
         return ws
 
     def auths(self):
@@ -152,6 +156,9 @@ class FakeDashboard:
 
     def count(self, msg_type: str) -> int:
         return sum(1 for m in self.messages if m["type"] == msg_type)
+
+    def payloads(self, msg_type: str) -> list:
+        return [m["payload"] for m in self.messages if m["type"] == msg_type]
 
     async def wait_for(self, msg_type: str, count: int = 1, timeout: float = 5.0) -> None:
         loop = asyncio.get_running_loop()
@@ -692,6 +699,150 @@ class TestCommands:
             await fake.wait_for("command_result", count=2)
             results = [m["payload"] for m in fake.messages if m["type"] == "command_result"]
             assert results[-1] == {"requestId": "slow", "success": True, "data": {"done": True}}
+            await client.stop()
+
+
+class Devices:
+    """The room's own devices as the client is given them: the payload of a room_devices message, as things are now."""
+
+    def __init__(self):
+        self.devices = [{"id": "touch-0123456789abcdef", "kind": "touch", "name": "table", "state": "joined", "online": True,
+                         "seenSecondsAgo": 0, "version": "a" * 40, "versionName": "", "cannot": [], "update": None}]
+        self.asked = 0
+        self.fail = None
+
+    def __call__(self):
+        self.asked += 1
+        if self.fail is not None:
+            raise self.fail
+        for device in self.devices:
+            device["seenSecondsAgo"] += 1          # time goes by between two looks, and nothing else does
+        return {"devices": [dict(device) for device in self.devices], "refused": 0, "more": 0}
+
+
+class TestRoomDevices:
+    """The room tells the dashboard of its own devices: once authenticated, when the list changes, and now and then as a refresh;
+    and only a dashboard that said it takes the list (spec 2026-11-29 room devices on the dashboard)."""
+
+    async def started(self, fake, tmp_path, devices, **overrides):
+        client = make_client(fake, tmp_path, **{"devices_check_interval": 0.02, "devices_refresh_interval": 60, **overrides})
+        client.report_devices(devices)
+        await client.start()
+        await fake.wait_for("status")
+        return client
+
+    async def test_the_list_is_sent_once_authenticated_and_again_only_when_it_changes(self, tmp_path):
+        async with FakeDashboard() as fake:
+            devices = Devices()
+            client = await self.started(fake, tmp_path, devices)
+            await fake.wait_for("room_devices")
+            assert [m["type"] for m in fake.messages[:3]] == ["auth", "status", "room_devices"]
+            # the list as its source gave it, and nothing that names the room: the dashboard takes that from the connection
+            assert fake.payloads("room_devices")[0] == {"devices": [dict(devices.devices[0], seenSecondsAgo=1)], "refused": 0, "more": 0}
+
+            await fake.wait_until(lambda: devices.asked >= 6)       # looked at again and again, with only the ages moving
+            assert fake.count("room_devices") == 1
+
+            devices.devices[0]["online"] = False                    # the table screen stops checking in
+            await fake.wait_for("room_devices", count=2)
+            assert fake.payloads("room_devices")[1]["devices"][0]["online"] is False
+            devices.devices.append(dict(devices.devices[0], id="sign-0123456789abcdef", kind="sign", state="waiting"))
+            await fake.wait_for("room_devices", count=3)
+            devices.devices.clear()                                 # both forgotten at the room
+            await fake.wait_for("room_devices", count=4)
+            assert fake.payloads("room_devices")[3] == {"devices": [], "refused": 0, "more": 0}
+            asked = devices.asked
+            await fake.wait_until(lambda: devices.asked >= asked + 5)
+            assert fake.count("room_devices") == 4
+            await client.stop()
+
+    async def test_an_unchanged_list_is_sent_again_as_a_refresh(self, tmp_path):
+        async with FakeDashboard() as fake:
+            devices = Devices()
+            client = await self.started(fake, tmp_path, devices, devices_refresh_interval=0.15)
+            await fake.wait_for("room_devices", count=3)
+            ages = [m["devices"][0]["seenSecondsAgo"] for m in fake.payloads("room_devices")[:3]]
+            assert ages == sorted(ages) and len(set(ages)) == 3     # each refresh carries the ages as they are then
+            assert devices.asked > 3 * 3                            # looked at far more often than sent
+            await client.stop()
+
+    async def test_it_is_never_sent_more_often_than_the_room_looks(self, tmp_path):
+        assert (DEVICES_CHECK_SECONDS, DEVICES_REFRESH_SECONDS) == (15.0, 300.0)
+        async with FakeDashboard() as fake:
+            devices = Devices()
+            client = await self.started(fake, tmp_path, devices, devices_check_interval=30)
+            assert DashboardClient(config={})._devices_check == DEVICES_CHECK_SECONDS
+            await fake.wait_for("room_devices")
+            devices.devices[0]["version"] = "b" * 40                # a change, the moment after the list went out
+            await fake.wait_for("heartbeat", count=fake.count("heartbeat") + 3)
+            assert (fake.count("room_devices"), devices.asked) == (1, 1)
+            await client.stop()
+
+    @pytest.mark.parametrize("fake", [
+        dict(accepts=None),                       # a dashboard with device keys, from before it took the list
+        dict(accepts=[]),
+        dict(accepts=["something_else", 7]),
+        dict(accepts="room_devices"),             # not a list of names: not a dashboard that said so
+        dict(before_keys=True),                   # a dashboard from before device keys
+    ])
+    async def test_a_dashboard_that_does_not_say_it_takes_the_list_is_not_sent_it(self, tmp_path, caplog, fake):
+        caplog.set_level(logging.INFO)
+        async with FakeDashboard(**fake) as fake:
+            devices = Devices()
+            client = await self.started(fake, tmp_path, devices)
+            await fake.wait_for("heartbeat", count=3)
+            assert fake.count("room_devices") == 0 and devices.asked == 0
+            assert {m["type"] for m in fake.messages} == {"auth", "status", "heartbeat"}     # all an older dashboard ever heard
+            assert caplog.text.count("This dashboard does not take the room's list of its own devices") == 1
+            assert client.is_connected
+            await client.stop()
+
+    async def test_a_room_with_no_devices_to_tell_of_sends_nothing(self, tmp_path):
+        async with FakeDashboard() as fake:
+            client = make_client(fake, tmp_path)        # its room page is off: nothing checks in with it
+            await client.start()
+            await fake.wait_for("heartbeat", count=3)
+            assert fake.count("room_devices") == 0
+            await client.stop()
+
+    async def test_the_list_is_sent_again_on_every_new_connection(self, tmp_path):
+        async with FakeDashboard() as fake:
+            devices = Devices()
+            client = await self.started(fake, tmp_path, devices)
+            await fake.wait_for("room_devices")
+            await fake.sockets[-1].close()
+            await fake.wait_for("auth", count=2)
+            await fake.wait_for("room_devices", count=2)            # unchanged, and still the first thing the new connection says
+            types = [m["type"] for m in fake.messages]
+            second = len(types) - 1 - types[::-1].index("auth")
+            assert types[second:second + 3] == ["auth", "status", "room_devices"]
+            await client.stop()
+            asked = devices.asked
+            await asyncio.sleep(0.1)
+            assert devices.asked == asked                           # stopped: the room is not asked for its devices any more
+
+    async def test_a_list_that_cannot_be_read_is_said_once_and_the_room_stays_connected(self, tmp_path, caplog):
+        async with FakeDashboard() as fake:
+            devices = Devices()
+            devices.fail = OSError("devices.json")
+            client = await self.started(fake, tmp_path, devices)
+            await fake.wait_until(lambda: devices.asked >= 4)
+            assert fake.count("room_devices") == 0 and client.is_connected
+            assert caplog.text.count("The room's own devices could not be listed for the dashboard: OSError: devices.json") == 1
+            devices.fail = None
+            await fake.wait_for("room_devices")
+            await client.stop()
+
+    async def test_the_dashboards_refusal_of_a_list_is_logged_and_the_session_goes_on(self, tmp_path, caplog):
+        async with FakeDashboard() as fake:
+            devices = Devices()
+            client = await self.started(fake, tmp_path, devices)
+            await fake.wait_for("room_devices")
+            await fake.sockets[-1].send_json({"type": "error", "payload": {"message": "Invalid room_devices message"}})
+            devices.devices[0]["version"] = "b" * 40
+            await fake.wait_for("room_devices", count=2)
+            assert "Dashboard error: Invalid room_devices message" in caplog.text
+            assert client.is_connected
             await client.stop()
 
 

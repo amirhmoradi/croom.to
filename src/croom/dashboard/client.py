@@ -18,6 +18,12 @@ then (the id alone in auth, and in every message), so a dashboard that has not
 been updated yet still takes it, and rooms and dashboard can be updated in
 either order. A dashboard with device keys refuses it, in words the room logs
 and shows (Settings › Check › Dashboard): it enrols again with a new token.
+
+The room also tells the dashboard of its own devices, the table screen and the
+door signs (docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md):
+`room_devices`, sent once authenticated, again when the list changes, and every
+5 minutes as a refresh. Only a dashboard that names the message in
+auth_success's "accepts" is sent it, so an older dashboard hears nothing new.
 """
 
 import asyncio
@@ -40,6 +46,8 @@ import aiohttp
 
 from croom.core.config import Config
 from croom.core.service import Service
+from croom.dashboard.devices import MESSAGE as ROOM_DEVICES_MESSAGE
+from croom.dashboard.devices import unchanging
 from croom.meeting.providers.base import MeetingState
 from croom.platform.capabilities import Capabilities
 from croom.platform.detector import PlatformInfo
@@ -53,6 +61,10 @@ MIN_HEARTBEAT_INTERVAL = 5.0
 AUTH_TIMEOUT_SECONDS = 15.0
 INITIAL_BACKOFF_SECONDS = 5.0
 MAX_BACKOFF_SECONDS = 60.0
+# The room's own devices (croom.dashboard.devices): how often the room looks whether the list changed, which is also the most often
+# it sends it (the dashboard takes one in 5 seconds from a connection), and how often it sends it again unchanged
+DEVICES_CHECK_SECONDS = 15.0
+DEVICES_REFRESH_SECONDS = 300.0
 UNKNOWN_DEVICE_MESSAGE = "Unknown device"   # what a dashboard from before device keys says of an id it does not have
 ENROLL_PATH = "/api/provisioning/enroll"
 WEBSOCKET_PATH = "/ws"
@@ -99,6 +111,7 @@ class MessageType(Enum):
     STATUS = "status"
     METRICS = "metrics"
     MEETING_EVENT = "meeting_event"
+    ROOM_DEVICES = ROOM_DEVICES_MESSAGE     # only to a dashboard that names it in auth_success's "accepts"
     # Dashboard -> Device
     AUTH_SUCCESS = "auth_success"
     AUTH_ERROR = "auth_error"
@@ -199,6 +212,8 @@ class DashboardClient(Service):
                 - state_file: Path of the enrollment state file (default ./dashboard-state.json)
                 - initial_backoff / max_backoff: Reconnect delays in seconds (default 5 / 60)
                 - auth_timeout: Seconds to wait for the dashboard's reply to auth (default 15)
+                - devices_check_interval / devices_refresh_interval: Seconds between two looks at the room's own devices, and
+                  between two sends of an unchanged list (default 15 / 300)
             meeting: The meeting service, whose calls go to the dashboard's meeting stats (None: no calls are reported)
         """
         super().__init__("dashboard")
@@ -212,6 +227,8 @@ class DashboardClient(Service):
         self._initial_backoff = float(self.config.get("initial_backoff", INITIAL_BACKOFF_SECONDS))
         self._max_backoff = float(self.config.get("max_backoff", MAX_BACKOFF_SECONDS))
         self._auth_timeout = float(self.config.get("auth_timeout", AUTH_TIMEOUT_SECONDS))
+        self._devices_check = float(self.config.get("devices_check_interval", DEVICES_CHECK_SECONDS))
+        self._devices_refresh = float(self.config.get("devices_refresh_interval", DEVICES_REFRESH_SECONDS))
 
         self._device_id: Optional[str] = None
         self._device_key: Optional[str] = None           # the room's proof of who it is: never logged, never in a message but auth
@@ -228,6 +245,9 @@ class DashboardClient(Service):
         self._ws: Optional[aiohttp.ClientWebSocketResponse] = None
         self._connection_task: Optional[asyncio.Task] = None
         self._heartbeat_task: Optional[asyncio.Task] = None
+        self._devices_source: Optional[Callable[[], Dict[str, Any]]] = None    # the room's own devices, as a room_devices payload
+        self._devices_task: Optional[asyncio.Task] = None
+        self._accepts: frozenset = frozenset()          # the messages beyond the first protocol's that this dashboard said it takes
 
         self._command_handlers: Dict[str, Callable] = {}
         self._command_tasks: set = set()
@@ -356,6 +376,8 @@ class DashboardClient(Service):
         self._running = False
         await self._cancel(self._heartbeat_task)
         self._heartbeat_task = None
+        await self._cancel(self._devices_task)
+        self._devices_task = None
         if self.is_connected:
             await self.send_status("offline")
         await self._cancel(self._connection_task)
@@ -525,6 +547,8 @@ class DashboardClient(Service):
                 self._ws = None
                 await self._cancel(self._heartbeat_task)
                 self._heartbeat_task = None
+                await self._cancel(self._devices_task)
+                self._devices_task = None
                 for task in list(self._command_tasks):    # a command that was still running has nobody to answer
                     await self._cancel(task)
                 self._connection_state = ConnectionState.DISCONNECTED
@@ -599,6 +623,16 @@ class DashboardClient(Service):
         )
         await self._cancel(self._heartbeat_task)
         self._heartbeat_task = asyncio.create_task(self._heartbeat_loop())
+        # What this dashboard takes beyond the first protocol's messages. One from before it said so takes none of them
+        accepts = payload.get("accepts")
+        self._accepts = frozenset(name for name in accepts if isinstance(name, str)) if isinstance(accepts, list) else frozenset()
+        await self._cancel(self._devices_task)
+        self._devices_task = None
+        if self._devices_source is not None:
+            if ROOM_DEVICES_MESSAGE in self._accepts:
+                self._devices_task = asyncio.create_task(self._devices_loop())
+            else:
+                logger.info("This dashboard does not take the room's list of its own devices (it is from before it did): none is sent")
 
     def _on_auth_error(self, code: str, message: str) -> None:
         """The dashboard refused the room's id and key. They are kept (the state file is not deleted on a dashboard's say-so): the
@@ -652,6 +686,32 @@ class DashboardClient(Service):
                 if not self.is_connected:
                     break
                 await self._send(MessageType.HEARTBEAT, self._named({}))
+        except asyncio.CancelledError:
+            pass
+
+    async def _devices_loop(self) -> None:
+        """Tell the dashboard of the room's own devices: now, then whenever the list has changed (looked at every
+        DEVICES_CHECK_SECONDS, so never sent more often than that), and every DEVICES_REFRESH_SECONDS when it has not. A list that
+        could not be sent is tried again at the next look."""
+        loop = asyncio.get_running_loop()
+        sent: Optional[str] = None
+        sent_at = 0.0
+        failed = False
+        try:
+            while self._running and self.is_connected:
+                payload, what = None, None
+                try:
+                    payload = self._devices_source()
+                    what = unchanging(payload)      # the list without its ages: what a change is a change of
+                    failed = False
+                except Exception as e:
+                    if not failed:      # once, not at every look
+                        logger.error(f"The room's own devices could not be listed for the dashboard: {type(e).__name__}: {e}")
+                    failed = True
+                if what is not None and (what != sent or loop.time() - sent_at >= self._devices_refresh):
+                    if await self._send(MessageType.ROOM_DEVICES, self._named(payload)):
+                        sent, sent_at = what, loop.time()
+                await asyncio.sleep(self._devices_check)
         except asyncio.CancelledError:
             pass
 
@@ -721,6 +781,12 @@ class DashboardClient(Service):
         answers a dict for the dashboard, or raises CommandError with the words of its refusal."""
         self._command_handlers[command] = handler
         logger.debug(f"Registered command handler: {command}")
+
+    def report_devices(self, source: Callable[[], Dict[str, Any]]) -> None:
+        """Give the client the room's own devices to tell the dashboard of: `source` answers the payload of a room_devices
+        message as things are now (croom.dashboard.devices.room_devices). It is asked every DEVICES_CHECK_SECONDS while the room
+        is connected to a dashboard that takes the message."""
+        self._devices_source = source
 
     def on_connected(self, callback: Callable) -> None:
         """Register a callback for a successful authentication."""

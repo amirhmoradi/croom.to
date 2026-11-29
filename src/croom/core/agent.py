@@ -233,6 +233,13 @@ class CroomAgent:
             from croom.dashboard.commands import register_room_commands
             control = self.service_manager.get_service("control")
             register_room_commands(dashboard, editor=getattr(control, "config_editor", None), meeting=meeting)
+            # The room's own devices on the dashboard (spec 2026-11-29 room devices on the dashboard): the table screen and the door
+            # signs check in with the room page, so the list is its registry's, the one Settings › Software shows. A room whose
+            # room page is off has none to tell of
+            registry = getattr(control, "registry", None)
+            if registry is not None:
+                from croom.dashboard.devices import room_devices
+                dashboard.report_devices(lambda: room_devices(registry))
 
     def _register_scores(self, settings_store) -> Optional[Service]:
         """Register the door sign's football scoreboard (spec 2026-10-13, section 2.5) and return it; None when it cannot be had.
