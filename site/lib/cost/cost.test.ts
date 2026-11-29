@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COST_COPY, count, figures, money, percent, total } from ".";
+import { COST_COPY, count, figures, gap, money, percent, total } from ".";
 import {
   BAR_KIT, CHECKED, CROOM_PARTS, DEFAULTS, LIMITS, SOURCES, TEAMS_BASIC_ROOMS, TEAMS_ROOMS_PRO_YEAR, ZOOM_ROOMS_YEAR, clamp, costs, scenarios, sum,
 } from "./data";
@@ -84,6 +84,14 @@ describe("the figures", () => {
 });
 
 describe("the figures in words", () => {
+  test("a saving is the difference of the two totals a reader sees, to the dollar", () => {
+    const by = Object.fromEntries(costs(10, 5, "full").map((l) => [l.id, l.total!]));
+    expect(total(by.croom, "en")).toBe("$14,147");
+    expect(total(by["zoom-rooms"], "en")).toBe("$57,928");
+    expect(gap(by["zoom-rooms"], by.croom)).toBe(57928 - 14147);
+    expect(total(gap(by["zoom-rooms"], by.croom), "en")).toBe("$43,781");
+  });
+
   test("US dollars, named outside English, with cents only where there are some", () => {
     expect(money(12.95, "fr").replace(/\s/g, " ")).toBe("12,95 USD");
     expect(total(57928, "de").replace(/\s/g, " ")).toBe("57.928 USD");

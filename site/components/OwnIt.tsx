@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckIcon, ChevronIcon } from "@/components/icons";
-import { COST_COPY, count, total } from "@/lib/cost";
+import { COST_COPY, count, gap, total } from "@/lib/cost";
 import { DEFAULTS, costs } from "@/lib/cost/data";
 import type { Lang } from "@/lib/site-meta";
 import { SOVEREIGNTY_COPY } from "@/lib/sovereignty";
@@ -26,7 +26,7 @@ export default function OwnIt({ lang }: { lang: Lang }) {
     <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
       <section aria-labelledby="savings" className={card} data-home="savings">
         <h2 id="savings" className="text-2xl font-bold tracking-tight">{cost.home.title}</h2>
-        <p className="mt-2 text-lg text-pretty">{cost.calc.headline(usd(dearest.total! - croom.total!), dearest.name)}</p>
+        <p className="mt-2 text-lg text-pretty">{cost.calc.headline(usd(gap(dearest.total!, croom.total!)), dearest.name)}</p>
         <ul className="mt-5 flex flex-col gap-3">
           {lines.map((l) => (
             <li key={l.id}>
