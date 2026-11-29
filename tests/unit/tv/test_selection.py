@@ -143,7 +143,7 @@ async def test_second_selection_is_rejected_while_the_first_waits_for_pairing(ro
 
 async def test_a_fire_tv_can_be_selected_and_a_brand_the_room_does_not_know_cannot(room, tmp_path):
     tv = TvService.from_config(room)
-    with pytest.raises(TvError, match="Choose an LG, Samsung, Fire TV, Roku TV or Sony from Find TVs"):
+    with pytest.raises(TvError, match="Choose an LG, Samsung, Fire TV, Roku TV, Sony or Google TV from Find TVs"):
         await tv.select({"host": "10.0.0.43", "brand": "betamax", "mac": ""})
     assert not tv.status()["configured"]
     try:

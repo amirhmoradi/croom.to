@@ -5,10 +5,12 @@ MAC discovery prefers the local neighbor table, which identifies the active inte
 
 A Fire TV answers the search every casting device answers (DIAL), so it is told by its description: made by Amazon, or a
 model that begins AFT, as all of Amazon's do. A Roku answers a search of its own and says in its device information whether
-it is a TV; a stick or a box is not listed. A Sony Bravia announces its REST API as a service of its own.
+it is a TV; a stick or a box is not listed. A Sony Bravia announces its REST API as a service of its own. A Google TV or
+Android TV is a casting device that no other brand's test claimed and that listens where Google's remote app connects.
 """
 
 import asyncio
+import contextlib
 import ipaddress
 import json
 import logging
@@ -55,25 +57,32 @@ MAC_TIMEOUT_S = 1.0
 MAX_DESCRIPTION_BYTES = 65536           # and is read as far as this
 MAX_TVS = 64                            # more answers than this from different addresses are not a network of TVs
 
+ANDROID_TV_PORT = 6466                  # where a Google TV or Android TV takes its remote's connection
+PROBE_TIMEOUT_S = 1.0                   # a TV on the network takes a connection in a few milliseconds
+
 Answer = Callable[[bytes, str], None]                      # a datagram that came back, and the address it came from
 Send = Callable[[bytes, Answer, float], Awaitable[None]]   # put the search out, hand each answer on, end after the window
 Fetch = Callable[[str], Awaitable[str]]                    # the page at an address, as text
 MacResolver = Callable[[str], Awaitable[str]]
+Probe = Callable[[str, int], Awaitable[bool]]              # whether something takes a connection at this address and port
 
 
 async def discover_tvs(
     timeout: float = 3.0, send: Optional[Send] = None, fetch: Optional[Fetch] = None,
-    mac_resolver: Optional[MacResolver] = None,
+    mac_resolver: Optional[MacResolver] = None, probe: Optional[Probe] = None,
 ) -> List[Dict[str, str]]:
     """Return {host, name, location, brand, mac}, deduplicated by the answering IP.
 
     LG's dedicated service remains discoverable without its description; Samsung
     and Fire TV candidates require a description identifying their maker. An unknown
     MAC is "". Searches and per-device probes run concurrently with bounded waits.
-    Injecting send/fetch disables the real MAC lookup unless explicitly supplied.
+    Injecting send/fetch disables the real MAC lookup, and the look at a
+    casting device's remote port, unless explicitly supplied.
     """
     if mac_resolver is None and send is None and fetch is None:
         mac_resolver = resolve_mac
+    if probe is None and send is None and fetch is None:
+        probe = listens
     send, fetch = send or _multicast, fetch or _get
     found: Dict[str, Dict[str, str]] = {}        # per host: the brands its answers could mean, each with its description
 
@@ -99,7 +108,7 @@ async def discover_tvs(
     if all(error is not None for error in errors):
         raise errors[0]
     candidates = await asyncio.gather(*(
-        _device(fetch, host, answers, mac_resolver) for host, answers in found.items()
+        _device(fetch, host, answers, mac_resolver, probe) for host, answers in found.items()
     ))
     tvs = [tv for tv in candidates if tv is not None]
     tvs.sort(key=lambda tv: (not tv["name"], tv["name"].casefold(), _address_key(tv["host"])))
@@ -152,7 +161,7 @@ def _is_brand(brand: str, manufacturer: str, model: str) -> bool:
 
 
 async def _device(
-    fetch: Fetch, host: str, answers: Dict[str, str], mac_resolver: Optional[MacResolver],
+    fetch: Fetch, host: str, answers: Dict[str, str], mac_resolver: Optional[MacResolver], probe: Optional[Probe] = None,
 ) -> Optional[Dict[str, str]]:
     """The TV at this address, when what answered is one: by LG's dedicated service, which wins whatever else the TV
     advertises (an LG also answers the searches the others are found by), else by the first description that names a maker
@@ -195,6 +204,17 @@ async def _device(
             if _is_brand(candidate, manufacturer, model):
                 brand, name, location = candidate, found_name, answers[candidate]
                 break
+    if not brand and probe is not None and answers.get("firetv"):
+        # A casting device that is none of the above: a Google TV or Android TV when it has the remote's port open. Its
+        # description names any of a dozen makers, so the port decides, and the description only names the TV.
+        found_name, manufacturer, model = await described(answers["firetv"])
+        if manufacturer or model or found_name:
+            try:
+                is_one = await asyncio.wait_for(probe(host, ANDROID_TV_PORT), PROBE_TIMEOUT_S + 0.5)
+            except Exception:  # noqa: BLE001 - a look that fails is a device that is not one
+                is_one = False
+            if is_one:
+                brand, name, location = "androidtv", found_name, answers["firetv"]
     if not brand:
         return None
 
@@ -288,6 +308,18 @@ async def resolve_mac(host: str) -> str:
                 pass
             await process.wait()
     return ""
+
+
+async def listens(host: str, port: int) -> bool:
+    """The real probe: whether a TCP connection to this address and port is taken, within PROBE_TIMEOUT_S. Nothing is sent."""
+    try:
+        _, writer = await asyncio.wait_for(asyncio.open_connection(host, port), PROBE_TIMEOUT_S)
+    except (OSError, asyncio.TimeoutError):
+        return False
+    writer.close()
+    with contextlib.suppress(Exception):
+        await writer.wait_closed()
+    return True
 
 
 def _address_key(host: str) -> Tuple[int, Union[int, str]]:
