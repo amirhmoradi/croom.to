@@ -159,7 +159,8 @@
   // addresses are asked for when the first run is first seen and every ten seconds after: a cable plugged in later, or an address
   // the network gives late, shows without a reload. An address is the agent's text, written as text; its scheme is drawn dimmer.
   const SETUP_EVERY_MS = 10000;
-  const LONG_ADDRESS = 30;   // an address longer than this (a long .local name, an unusual port) steps down a size
+  const SMALLEST_TYPE = 0.45;   // an address steps down to this share of its type to stay on one line; a longer one breaks
+  const QUIET = 4;              // the light modules round a QR code, which a reader needs
   const NO_ADDRESS = "This device has no network address yet. Connect it to your network: the address will show here.";
   let setupAskedAt = 0;
   const onFirstRun = () => Boolean(!model.offline && model.status && model.status.setup && model.status.setup.first_run
@@ -183,6 +184,47 @@
     node.replaceChildren(lead, scheme, (at < 0 ? address : address.slice(at + 3)).replace(/\/$/, ""));
   }
 
+  // An address is one line: its type steps down, in proportion, until it is, and comes back when there is room again (a shorter
+  // address, a larger window). One too long even for the smallest type is set in that type and breaks where it must.
+  function fitLine(node) {
+    node.classList.remove("wrap");
+    node.style.fontSize = "";
+    if (node.hidden || !node.clientWidth || node.scrollWidth <= node.clientWidth) return;
+    const share = node.clientWidth / node.scrollWidth;
+    const size = parseFloat(getComputedStyle(node).fontSize);
+    if (share < SMALLEST_TYPE) {
+      node.style.fontSize = (size * SMALLEST_TYPE) + "px";
+      node.classList.add("wrap");
+      return;
+    }
+    node.style.fontSize = (size * share * 0.99) + "px";
+  }
+  function fitAddresses() {
+    if (el("first-run").hidden) return;
+    if (!el("first-run-url").classList.contains("none")) fitLine(el("first-run-url"));
+    fitLine(el("first-run-name"));
+  }
+  window.addEventListener("resize", fitAddresses);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAddresses);   // the page's own type is wider than the one drawn before it came
+
+  // The QR code the agent made of the address (rows of "1" and "0"): dark on white, each module a whole number of pixels.
+  function drawCode(rows) {
+    const figure = el("first-run-scan");
+    const ok = Array.isArray(rows) && rows.length > 0 && rows.every((row) => typeof row === "string" && row.length === rows.length);
+    figure.hidden = !ok;
+    if (!ok) return;
+    const canvas = el("first-run-qr");
+    const scale = 12;
+    canvas.width = canvas.height = (rows.length + 2 * QUIET) * scale;
+    const pen = canvas.getContext("2d");
+    pen.fillStyle = "#fff";
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.fillStyle = "#000";
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) if (row[x] === "1") pen.fillRect((x + QUIET) * scale, (y + QUIET) * scale, scale, scale);
+    });
+  }
+
   function renderFirstRun(on) {
     if (on) document.body.dataset.firstRun = "on"; else delete document.body.dataset.firstRun;
     el("first-run").hidden = !on;
@@ -192,16 +234,17 @@
     const found = (model.setup && model.setup.addresses) || {};
     const url = el("first-run-url");
     const name = el("first-run-name");
-    const key = JSON.stringify([found.url || null, found.name_url || null, Boolean(model.setup)]);
-    if (url.dataset.key === key) return;   // drawn already: nothing on the screen is replaced while it has not changed
+    const key = JSON.stringify([found.url || null, found.name_url || null, Boolean(model.setup), found.qr || null]);
+    if (url.dataset.key === key) { fitAddresses(); return; }   // drawn already: nothing on the screen is replaced while it has not changed
     url.dataset.key = key;
     el("first-run-lead").hidden = !found.url;
     url.classList.toggle("none", !found.url);
-    url.classList.toggle("long", Boolean(found.url) && found.url.length > LONG_ADDRESS);
     if (found.url) writeAddress(url, "", found.url);
-    else url.textContent = model.setup ? NO_ADDRESS : "";
+    else { url.style.fontSize = ""; url.textContent = model.setup ? NO_ADDRESS : ""; }
     name.hidden = !found.name_url;
     if (found.name_url) writeAddress(name, "or ", found.name_url);
+    drawCode(found.url ? found.qr : null);
+    fitAddresses();
   }
 
   function render() {

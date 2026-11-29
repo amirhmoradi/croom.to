@@ -27,6 +27,7 @@ from aiohttp import WSCloseCode, WSMsgType, web
 from croom.admin.client import NOT_AVAILABLE, AdminClient, AdminError, AdminUnavailable
 from croom.calendar.bookings import BookingError
 from croom.control.addresses import room_addresses
+from croom.control.qr import matrix as qr_matrix
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, Config
@@ -876,8 +877,9 @@ class ControlService(Service):
         logger.info(f"The room's first run is over: {why}")
 
     async def _room_addresses(self) -> Dict[str, Any]:
-        """Where a person finds the room page ({"url", "name_url"}), looked up off the loop and kept for ADDRESSES_KEPT_S: the
-        device's address can change (a cable plugged in after the room started), and the TV asks every ten seconds."""
+        """Where a person finds the room page ({"url", "name_url", "qr"}), looked up off the loop and kept for ADDRESSES_KEPT_S: the
+        device's address can change (a cable plugged in after the room started), and the TV asks every ten seconds. `qr` is the QR
+        code of `url` for a phone's camera (croom.control.qr: rows of "1" and "0"), or None with no address."""
         now = asyncio.get_running_loop().time()
         if self._addresses_seen is not None and now - self._addresses_seen[0] < ADDRESSES_KEPT_S:
             return self._addresses_seen[1]
@@ -886,7 +888,12 @@ class ControlService(Service):
         except Exception as e:  # noqa: BLE001 - the screen is drawn with no address, and says how to find one
             logger.warning(f"Could not work out this device's address: {type(e).__name__}: {e}")
             found = {}
-        answer = {"url": found.get("url") or None, "name_url": found.get("name_url") or None}
+        answer = {"url": found.get("url") or None, "name_url": found.get("name_url") or None, "qr": None}
+        if answer["url"]:
+            try:
+                answer["qr"] = qr_matrix(answer["url"])
+            except ValueError as e:   # an address longer than the code holds: the TV shows it in type alone
+                logger.debug(f"No QR code for {logged(answer['url'])}: {e}")
         self._addresses_seen = (now, answer)
         return answer
 

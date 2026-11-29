@@ -512,8 +512,8 @@ assert yaml.safe_load(open("/etc/croom/config.yaml"))["room"]["name"] == "Board 
     curl -fs --max-time 5 http://127.0.0.1:8080/api/setup > /opt/croom-check/setup.json
     on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"], d["room"]["name"], d["calendar"]["connected"], d["platforms"]')" == "(True, 'Board room', False, ['zoom', 'google_meet'])" ]]; }
     check "the room says it is on its first run, under its name, with no calendar and both platforms" on_its_first_run
-    where_the_page_is() { [[ "$(json_of /opt/croom-check/setup.json 'd["addresses"]')" == "{'url': 'http://$address:8080/', 'name_url': None}" ]] || { cat /opt/croom-check/setup.json; return 1; }; }
-    check "the room gives its own address and port ($address:8080), and no .local name on a system without Avahi" where_the_page_is
+    where_the_page_is() { [[ "$(json_of /opt/croom-check/setup.json 'd["addresses"]["url"], d["addresses"]["name_url"], len(d["addresses"]["qr"])')" == "('http://$address:8080/', None, 25)" ]] || { cat /opt/croom-check/setup.json; return 1; }; }
+    check "the room gives its own address and port ($address:8080) with its QR code, and no .local name on a system without Avahi" where_the_page_is
     nothing_is_set_up() { [[ "$(json_of /opt/croom-check/setup.json 'd["items"]')" == "{'pin': False, 'google': False, 'zoom': False, 'calendar': False, 'tv': False}" ]] || { cat /opt/croom-check/setup.json; return 1; }; }
     check "Get started reads the room: no PIN, not signed in to Google, no Zoom keys, no calendar, no TV" nothing_is_set_up
     # The two pages, in the room's own meeting browser without a window: what a phone and the TV draw from this room
@@ -531,6 +531,11 @@ with sync_playwright() as p:
     shown = tv.inner_text("#first-run-url")
     assert shown == f"http://{address}:8080", shown
     assert tv.inner_text("#first-run-room") == "Board room" and not tv.is_visible("#headline") and not tv.is_visible("#first-run-name")
+    # The QR code beside it, read by OpenCV's own reader from a picture of what the page drew
+    import cv2, numpy
+    code = cv2.imdecode(numpy.frombuffer(tv.locator("#first-run-qr").screenshot(), numpy.uint8), cv2.IMREAD_GRAYSCALE)
+    scanned = cv2.QRCodeDetector().detectAndDecode(code)[0]
+    assert scanned == f"http://{address}:8080/", scanned
     assert tv.evaluate("document.documentElement.scrollWidth <= innerWidth && document.getElementById('first-run').getBoundingClientRect().bottom <= innerHeight")
     if report:
         tv.screenshot(path=f"{report}/first-run-tv.png")
@@ -551,7 +556,7 @@ with sync_playwright() as p:
     browser.close()
 PYTHON
     }
-    check "the TV page says where the room page is, in place of the status, and the room page shows Get started (1280 by 800, and a phone)" the_pages_show_it
+    check "the TV page says where the room page is, in type and as a QR code that reads back, and the room page shows Get started (1280 by 800, and a phone)" the_pages_show_it
     screenshot_the_tv first-run-desktop
 
     say "A join before anything is set up says what the room lacks (a Meet code nobody has: Google is asked once)"

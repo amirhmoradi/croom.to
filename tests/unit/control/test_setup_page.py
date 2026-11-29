@@ -5,6 +5,7 @@ neither, and asks the room nothing more than it did. Driven as test_page.py and 
 
 import json
 
+import numpy
 import pytest
 import yaml
 
@@ -16,6 +17,7 @@ from tests.unit.control.test_settings_page import enter, pins_of, view, wait_tit
 from tests.unit.settings.test_credentials import ZOOM
 
 playwright = pytest.importorskip("playwright.sync_api")
+cv2 = pytest.importorskip("cv2")
 
 HOME = {"url": "http://192.168.1.20:8080/", "name_url": "http://raspberrypi.local:8080/"}
 ROWS = [("google", "Sign in to Google", "Needed to join Google Meet", "Not signed in"),
@@ -54,6 +56,14 @@ def rows(page):
         b.querySelector('.setup-title').innerText, b.querySelector('.setup-why').innerText, b.querySelector('.setup-state').innerText, b.dataset.done])""")
 
 
+def scanned(page):
+    """What a phone's camera reads from the code on the TV: OpenCV's reader, on a picture of the code as the page drew it."""
+    shot = page.locator("#first-run-qr").screenshot()
+    picture = cv2.imdecode(numpy.frombuffer(shot, numpy.uint8), cv2.IMREAD_GRAYSCALE)
+    text, _, _ = cv2.QRCodeDetector().detectAndDecode(picture)
+    return text
+
+
 def inside_the_screen(page, selector):
     """Whether every element the selector finds that is shown lies inside the window, with nothing of the page scrolling sideways."""
     return page.evaluate("""(selector) => document.documentElement.scrollWidth <= innerWidth
@@ -86,6 +96,11 @@ def test_on_a_rooms_first_run_the_tv_says_where_the_room_page_is_in_large_type(b
         assert size >= large, size                                                                    # read from across the room
         assert page.locator("#first-run-url").evaluate("e => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)") < 1.5   # on one line
         assert inside_the_screen(page, "#first-run, #first-run *, .top *")
+        # The same address as a QR code beside it, which a reader that had no part in making it reads back
+        assert page.locator("#first-run-scan").is_visible() and "scan it with a phone's camera" in page.locator("#first-run-scan figcaption").inner_text()
+        assert scanned(page) == "http://192.168.1.20:8080/"
+        side = page.locator("#first-run-qr").bounding_box()
+        assert abs(side["width"] - side["height"]) < 1 and side["width"] >= 0.2 * width, side          # square, and large enough to scan from the table
         assert page.locator("button, a, input").count() == 0                                          # the TV has nothing to press
         assert errors == []
         page.close()
@@ -93,14 +108,48 @@ def test_on_a_rooms_first_run_the_tv_says_where_the_room_page_is_in_large_type(b
 
 @pytest.mark.parametrize("width, height", [(1280, 720), (1920, 1080), (1024, 600)])
 def test_a_long_address_steps_down_and_stays_on_the_tv(browser, width, height):  # noqa: F811
-    long = {"url": "http://conference-room-twelve-east.example-office.internal:18080/",
+    long = {"url": "http://conference-room-twelve.office.internal:18080/",
             "name_url": "http://conference-room-twelve-east-wing-second-floor.local:18080/"}
     with first_run(addresses=long, room_name="Conference Room Twelve, East Wing, Second Floor") as server:
         page = open_tv(browser, server, width, height)
         page.wait_for_function("document.getElementById('first-run-url').innerText !== ''", timeout=5000)
         assert page.locator("#first-run-url").inner_text() == long["url"].rstrip("/")
-        assert "long" in page.locator("#first-run-url").get_attribute("class")
+        shape = page.locator("#first-run-url").evaluate("""e => [e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
+            parseFloat(getComputedStyle(e).fontSize), e.scrollWidth <= e.clientWidth]""")
+        assert shape[0] < 1.5 and shape[2], shape                                                     # still one line, and none of it cut off
+        assert 0.024 * width <= shape[1] < 0.056 * width, shape                                       # in smaller type than a short address, and still read from the table
         assert inside_the_screen(page, "#first-run, #first-run *, .top *"), (width, height)
+        assert scanned(page) == long["url"]
+        page.close()
+
+
+def test_an_everyday_address_at_its_longest_keeps_to_one_line_beside_the_code(browser):  # noqa: F811
+    """Fifteen digits and a port: the type steps down a little rather than break the address in two."""
+    with first_run(addresses={"url": "http://192.168.100.200:8080/", "name_url": None}) as server:
+        page = open_tv(browser, server)
+        page.wait_for_function("document.getElementById('first-run-url').innerText !== ''", timeout=5000)
+        shape = page.locator("#first-run-url").evaluate("""e => [e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
+            parseFloat(getComputedStyle(e).fontSize), e.scrollWidth <= e.clientWidth]""")
+        assert shape[0] < 1.5 and shape[2] and shape[1] >= 40, shape
+        assert inside_the_screen(page, "#first-run, #first-run *")
+        assert scanned(page) == "http://192.168.100.200:8080/"
+        page.set_viewport_size({"width": 1920, "height": 1080})                                       # a larger screen: the type is fitted again
+        page.wait_for_function("parseFloat(getComputedStyle(document.getElementById('first-run-url')).fontSize) >= 60", timeout=5000)
+        assert inside_the_screen(page, "#first-run, #first-run *")
+        page.close()
+
+
+def test_an_address_too_long_for_any_type_breaks_instead_and_has_no_code(browser):  # noqa: F811
+    endless = {"url": "http://" + "a-very-long-name-for-one-room." * 4 + "example.com:8080/", "name_url": None}
+    with first_run(addresses=endless) as server:
+        page = open_tv(browser, server)
+        page.wait_for_function("document.getElementById('first-run-url').innerText !== ''", timeout=5000)
+        shape = page.locator("#first-run-url").evaluate("""e => [e.classList.contains('wrap'), e.scrollWidth <= e.clientWidth,
+            parseFloat(getComputedStyle(e).fontSize), e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)]""")
+        assert shape[0] and shape[1] and 30 <= shape[2] <= 34 and shape[3] > 1.5, shape               # in the smallest type, on several lines, none of it cut off
+        assert page.locator("#first-run-url").inner_text() == endless["url"].rstrip("/")
+        assert page.locator("#first-run-scan").is_hidden()                                           # longer than a code here holds: the words alone
+        assert inside_the_screen(page, "#first-run, #first-run-words *")
         page.close()
 
 
@@ -110,10 +159,12 @@ def test_a_device_with_no_address_yet_says_so_and_shows_the_address_when_it_has_
         page.wait_for_function("document.getElementById('first-run-url').innerText !== ''", timeout=5000)
         assert page.locator("#first-run-url").inner_text() == "This device has no network address yet. Connect it to your network: the address will show here."
         assert page.locator("#first-run-lead").is_hidden() and page.locator("#first-run-name").is_hidden()
+        assert page.locator("#first-run-scan").is_hidden()                                           # no address, no code
         assert inside_the_screen(page, "#first-run, #first-run *")
         server.addresses = {"url": "http://192.168.1.20:8080/", "name_url": None}                  # the cable is plugged in
         page.wait_for_function("document.getElementById('first-run-url').innerText === 'http://192.168.1.20:8080'", timeout=15000)   # asked again every ten seconds
         assert page.locator("#first-run-lead").is_visible() and page.locator("#first-run-name").is_hidden()   # no .local name on this system: none is shown
+        assert scanned(page) == "http://192.168.1.20:8080/"
         page.close()
 
 
