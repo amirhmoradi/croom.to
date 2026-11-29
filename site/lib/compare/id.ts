@@ -7,23 +7,25 @@ import type { Comparison } from "./types";
 // No price is quoted: only the kind of cost the vendor's page states.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-11-29";
 
 // Croom's own cells, word for word the same on every page, as in English.
-const CROOM_WHAT = "Perangkat lunak open source (Apache License 2.0) yang Anda instal di Raspberry Pi di belakang TV.";
-const CROOM_FEE = "Tanpa lisensi, tanpa akun, tanpa biaya.";
-const CROOM_HARDWARE = "Raspberry Pi 4 (4 GB) atau Pi 5, kamera USB dan speakerphone apa pun, layar HDMI apa pun.";
+const CROOM_WHAT = "Perangkat lunak open source (Apache License 2.0) yang Anda instal di Raspberry Pi atau PC di belakang TV.";
+const CROOM_FEE = "Tanpa lisensi, tanpa akun Croom, tanpa biaya.";
+const CROOM_HARDWARE =
+  "Raspberry Pi 4 (4 GB) atau Pi 5, atau sebuah PC, yang instalasinya hanya diverifikasi di container. Kamera USB dan speakerphone apa pun, layar HDMI apa pun.";
 const CROOM_ZOOM =
   "Bergabung lewat Meeting SDK milik Zoom. Rapat di akun Zoom Anda sendiri berfungsi. Rapat yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui lewat tinjauan Zoom.";
 const CROOM_MEET =
   "Ruangan bergabung dalam keadaan login sebagai pengguna Google Workspace miliknya sendiri, dengan bisukan, kamera, subtitel, tata letak, chat, dan tindakan host dari meja.";
 const CROOM_LAPTOP =
   "Tidak didukung. Sebagai gantinya, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.";
-const CROOM_CALENDAR = "Hanya Google Calendar, lewat kalender resource Google Workspace.";
+const CROOM_CALENDAR =
+  "Google Calendar, dengan pemesanan dari layar ruangan. Kotak surat ruangan Microsoft 365 hanya dibaca, dan itu hanya diuji dengan simulasi.";
 const CROOM_MANAGEMENT =
   "Dasbor yang Anda hosting sendiri. Halaman ruangan terbuka bagi siapa pun di jaringan lokal lewat HTTP biasa; hanya Settings yang dilindungi PIN.";
 const CROOM_SUPPORT =
-  "Tidak ada. Proyek komunitas yang masih muda, tanpa dukungan vendor, tanpa sertifikasi, dan tanpa garansi.";
+  "Tidak ada. Proyek komunitas yang masih muda, tanpa dukungan vendor, tanpa sertifikasi, dan tanpa garansi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.";
 const CROOM_SERVERS =
   "Tanpa server, akun, atau telemetri Croom. Ruangan berhubungan dengan Zoom, Google, dasbor Anda sendiri, dan GitHub.";
 const NO_PLAIN_HTTP =
@@ -107,39 +109,9 @@ export const COMPARISONS_ID: Comparison[] = [
         other: "Ruangan ditambahkan dan dikelola di portal web Zoom, di bawah akun Zoom Anda.",
       },
     ],
-    body: [
-      { type: "h2", text: "Apa itu masing-masing" },
-      {
-        type: "p",
-        text: "Zoom Rooms adalah perangkat lunak dari Zoom yang menjalankan layar, kamera, dan pengontrol sebuah ruang rapat. Panduan penyiapan Zoom menyatakan setiap ruangan memerlukan appliance Zoom Rooms, iPad, atau komputer macOS atau Windows, ditambah sebuah pengontrol kecuali layarnya perangkat sentuh. Ruangan ditambahkan dan dikelola di portal web Zoom. Croom adalah agen open source untuk Raspberry Pi di belakang TV. Croom menampilkan screensaver di antara rapat, membaca Google Calendar ruangan, dan bergabung saat seseorang menekan Join now di layar meja. Tidak ada cloud Croom dan tidak ada akun.",
-      },
-      { type: "h2", text: "Perbedaan yang sesungguhnya" },
-      {
-        type: "p",
-        text: "Yang pertama adalah jangkauan. Paket Zoom Rooms mencantumkan bergabung ke rapat Microsoft Teams, Google Meet, dan Webex selain rapat Zoom sendiri, serta integrasi kalender dengan Microsoft 365, Exchange, dan Google. Croom hanya bergabung ke Zoom dan Google Meet, dan hanya membaca Google Calendar, jadi memerlukan Google Workspace. Untuk panggilan Teams atau Webex, Laptop mode menyerahkan kamera, speakerphone, dan TV ruangan ke laptop di meja.",
-      },
-      {
-        type: "p",
-        text: "Yang kedua adalah cara bergabung ke Zoom itu sendiri. Croom memakai Meeting SDK milik Zoom. Rapat di akun Zoom Anda sendiri berfungsi. Rapat yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui lewat tinjauan Zoom, satu pengguna Zoom gratis per ruangan, dan sebuah aplikasi Server-to-Server, dan jalur itu belum diverifikasi pada rapat sungguhan yang diselenggarakan pihak luar. Terus terang, jika sebagian besar panggilan Zoom Anda diselenggarakan klien atau mitra, itu hambatan nyata saat ini.",
-      },
-      {
-        type: "p",
-        text: "Yang ketiga adalah kematangan. Zoom Rooms adalah produk komersial dengan perangkat keras bersertifikat dan pengelolaan terpusat. Croom adalah proyek yang masih muda. Halaman ruangannya terbuka di jaringan lokal lewat HTTP biasa, hanya Settings yang dilindungi PIN, dan kontrol TV-nya sejauh ini baru diuji dengan TV simulasi.",
-      },
-      { type: "h2", text: "Jenis biaya masing-masing" },
-      {
-        type: "p",
-        text: "Zoom Rooms memerlukan lisensi untuk setiap ruangan, ditagih bulanan atau tahunan, di luar perangkat keras ruangan. Croom tidak punya biaya lisensi. Anda membeli Raspberry Pi, kamera USB dan speakerphone, sebuah layar, dan, jika mau, layar sentuh untuk meja dan panel untuk pintu. Anda juga membayar dengan waktu: Anda yang menginstalnya, memperbaruinya, dan memperbaikinya saat rusak.",
-      },
-      { type: "h2", text: "Siapa sebaiknya memilih yang mana" },
-      {
-        type: "p",
-        text: "Pilih Zoom Rooms jika ruangan harus berfungsi bagi siapa pun yang masuk, di platform besar mana pun, dengan vendor di belakangnya. Pilih Croom jika Anda punya beberapa ruangan, Google Workspace, rapat yang sebagian besar di akun Zoom Anda sendiri atau di Meet, dan seseorang di tim yang terbiasa dengan Raspberry Pi dan baris perintah.",
-      },
-    ],
     chooseOther: [
       "Rapat Anda sering diselenggarakan organisasi lain di Zoom, Teams, atau Webex, dan ruangan harus bergabung dari undangan kalender.",
-      "Kalender ruangan Anda ada di Microsoft 365 atau Exchange.",
+      "Kalender ruangan Anda ada di Microsoft 365 atau Exchange. Croom hanya membaca kotak surat ruangan Microsoft 365, dan belum pernah dicoba dengan yang sungguhan.",
       "Anda menginginkan perangkat keras bersertifikat, vendor di belakang produknya, dan pengelolaan terpusat untuk banyak ruangan.",
       NO_PLAIN_HTTP,
       "Tidak ada orang di tim yang mau menginstal dan merawat perangkat lunak di Raspberry Pi.",
@@ -229,7 +201,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Google Workspace",
-        croom: "Wajib: satu kalender resource untuk ruangan dan satu pengguna Google Workspace untuk setiap ruangan.",
+        croom: "Diperlukan untuk Google Meet dan untuk memesan: satu pengguna Google Workspace untuk setiap ruangan, dan satu kalender resource.",
         other: "Wajib. Lisensi ditetapkan dan perangkat dikelola di konsol Google Admin.",
       },
       {
@@ -267,36 +239,6 @@ export const COMPARISONS_ID: Comparison[] = [
         edge: "other",
       },
     ],
-    body: [
-      { type: "h2", text: "Apa itu masing-masing" },
-      {
-        type: "p",
-        text: "Google menggambarkan Meet hardware sebagai perangkat ruang rapat dari para mitranya yang menghadirkan Google Meet ke ruangan berukuran apa pun. Perangkatnya tersedia berupa kit, video bar, dan board. Masing-masing didaftarkan ke Google Workspace Anda, diberi lisensi dan kalender di konsol Google Admin, lalu orang bergabung ke rapat dari perangkat itu lewat Calendar. Croom adalah agen open source untuk Raspberry Pi di belakang TV. Croom membaca Google Calendar ruangan dengan akun layanan, menampilkan screensaver di antara rapat, dan bergabung saat seseorang menekan Join now di layar meja.",
-      },
-      { type: "h2", text: "Perbedaan yang sesungguhnya" },
-      {
-        type: "p",
-        text: "Keduanya memerlukan Google Workspace. Bedanya ada pada cara ruangan masuk ke rapat. Perangkat Meet hardware adalah perangkat Google yang berlisensi. Croom tidak punya status seperti itu: Meet menolak tamu otomatis, jadi setiap ruangan Croom bergabung dalam keadaan login sebagai pengguna Google Workspace miliknya sendiri, dari profil browser yang login satu kali di TV.",
-      },
-      {
-        type: "p",
-        text: "Jangkauan Meet hardware juga lebih jauh. Halaman bantuan Google menyatakan perangkatnya bergabung ke rapat Zoom, Webex, dan Microsoft Teams lewat interoperabilitas bawaan yang aktif secara default, dengan beberapa fitur yang tidak tersedia pada panggilan itu. Croom hanya bergabung ke Zoom dan Google Meet. Teams dan Webex tidak didukung; sebagai gantinya Laptop mode meminjamkan ruangan ke laptop. Untuk Zoom, rapat di akun Anda sendiri berfungsi, tetapi rapat yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang lolos tinjauan Zoom.",
-      },
-      {
-        type: "p",
-        text: "Terus terang, Croom adalah proyek yang masih muda. Halaman ruangannya terbuka di jaringan lokal lewat HTTP biasa, hanya Settings yang dilindungi PIN. Tidak ada dukungan vendor, tidak ada sertifikasi, dan tidak ada garansi, dan kontrol TV-nya sejauh ini baru diuji dengan TV simulasi.",
-      },
-      { type: "h2", text: "Jenis biaya masing-masing" },
-      {
-        type: "p",
-        text: "Meet hardware berarti membeli perangkat dari mitra dan lisensi Meet hardware untuknya. Google menyatakan lisensi itu dijual untuk masa satu tahun, sebagai tambahan atas langganan Google Workspace Anda, dan bahwa dalam jumlah kecil lisensi bisa dibeli langsung di konsol Admin dan dalam jumlah lebih besar lewat reseller. Croom tidak punya biaya lisensi. Anda membeli Raspberry Pi, kamera USB dan speakerphone, dan sebuah layar, dan Anda memberi setiap ruangan satu pengguna Google Workspace. Anda juga membayar dengan waktu: Anda sendiri yang menginstal, memperbarui, dan memperbaikinya.",
-      },
-      { type: "h2", text: "Siapa sebaiknya memilih yang mana" },
-      {
-        type: "p",
-        text: "Pilih Meet hardware jika ruangan harus dikelola terpusat, bergabung ke platform apa pun yang disebut undangan, dan menjaganya tetap berfungsi menjadi tugas pihak lain. Pilih Croom jika Anda punya beberapa ruangan di jaringan yang Anda percayai, rapat di Google Meet atau akun Zoom Anda sendiri, dan punya seseorang yang terbiasa dengan Raspberry Pi.",
-      },
-    ],
     chooseOther: [
       "Anda menginginkan produk ruangan milik Google sendiri, yang didaftarkan dan dikelola di konsol Google Admin.",
       "Ruangan harus bergabung ke rapat Teams atau Webex, atau rapat Zoom yang diselenggarakan organisasi lain.",
@@ -322,7 +264,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Apakah Croom berfungsi tanpa Google Workspace?",
-        a: "Tidak. Croom membaca kalender resource Google Workspace untuk ruangan, dan setiap ruangan bergabung ke Google Meet sebagai pengguna Google Workspace miliknya sendiri. Kalender Microsoft 365 tidak didukung.",
+        a: "Sebagian. Ruangan bergabung ke Zoom dengan kunci sebuah aplikasi Zoom Meeting SDK, dan bisa membaca kalender ruangan Microsoft 365. Bergabung ke Google Meet dan memesan dari layar ruangan memerlukan Google: satu pengguna Google Workspace dan satu kalender resource untuk setiap ruangan.",
       },
       {
         q: "Apakah Croom perangkat Google Meet resmi?",
@@ -365,7 +307,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Microsoft Teams Rooms adalah sistem ruangan Microsoft untuk rapat Teams, dijalankan di perangkat Windows atau Android bersertifikat dengan lisensi Teams Rooms. Croom adalah perangkat lunak open source gratis untuk Raspberry Pi yang bergabung ke Zoom dan Google Meet. Jawaban singkatnya: jika rapat Anda di Teams, Croom saat ini tidak bisa menggantikan Teams Room.",
     verdict:
-      "Bagi organisasi pengguna Microsoft 365, Teams Rooms adalah alat yang tepat. Teams Rooms bergabung ke rapat Teams secara native, membaca kalender ruangan Exchange, dan bisa bergabung ke rapat Zoom, Webex, dan Google Meet sebagai tamu. Croom tidak mendukung Teams maupun kalender Microsoft 365. Croom hanya masuk akal jika organisasinya memakai Google Workspace, rapat di Zoom atau Meet, dan bersedia merawat sendiri sebuah proyek open source yang masih muda.",
+      "Bagi organisasi pengguna Microsoft 365, Teams Rooms adalah alat yang tepat. Teams Rooms bergabung ke rapat Teams secara native, membaca kalender ruangan Exchange, dan bisa bergabung ke rapat Zoom, Webex, dan Google Meet sebagai tamu. Croom tidak bergabung ke Teams, dan hanya membaca kalender ruangan Microsoft 365: Croom tidak bisa memesan di kalender itu. Croom hanya masuk akal jika organisasinya memakai Google Workspace, rapat di Zoom atau Meet, dan bersedia merawat sendiri sebuah proyek open source yang masih muda.",
     table: [
       {
         criterion: "Apa itu",
@@ -406,7 +348,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Kalender",
-        croom: "Hanya Google Calendar, lewat kalender resource Google Workspace. Kalender Microsoft 365 tidak didukung.",
+        croom: CROOM_CALENDAR,
         other: "Kotak surat ruangan Exchange Online pada akun resource ruangan. Exchange Server memerlukan konfigurasi hybrid.",
       },
       {
@@ -427,39 +369,9 @@ export const COMPARISONS_ID: Comparison[] = [
         other: "Perangkat login ke Microsoft 365 dengan akun resource-nya dan memerlukan akses jaringan ke layanan Microsoft.",
       },
     ],
-    body: [
-      { type: "h2", text: "Apa itu masing-masing" },
-      {
-        type: "p",
-        text: "Microsoft Teams Rooms adalah aplikasi Teams untuk ruangan bersama. Microsoft mendefinisikan sistem Teams Rooms sebagai modul komputasi Windows dengan konsol sentuh, perangkat Android dengan konsol, atau Surface Hub. Setiap perangkat login dengan akun resource yang memiliki kotak surat Exchange, dan akun itu pula yang diundang orang untuk memesan ruangan. Croom adalah agen open source untuk Raspberry Pi di belakang TV. Croom membaca Google Calendar ruangan, menampilkan screensaver di antara rapat, dan bergabung ke rapat Zoom atau Google Meet saat seseorang menekan Join now di layar meja.",
-      },
-      { type: "h2", text: "Perbedaan yang sesungguhnya" },
-      {
-        type: "p",
-        text: "Keduanya hidup di dunia yang berbeda. Teams Rooms adalah bagian dari Microsoft 365: rapat Teams, kalender Exchange, Teams admin center. Croom adalah bagian dari Google Workspace: Google Calendar dan Google Meet, ditambah Zoom. Croom tidak bergabung ke rapat Teams dan tidak membaca kalender Microsoft 365. Jalan keluarnya adalah Laptop mode, yang meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja dan memblokir kalender ruangan selama waktu itu.",
-      },
-      {
-        type: "p",
-        text: "Teams Rooms juga lintas platform. Dokumentasi Microsoft menjelaskan Direct Guest Join untuk rapat Webex, Zoom, dan Google Meet, hingga 720p di satu layar, dan jalur SIP dengan lisensi Pro. Croom bergabung ke Zoom lewat Meeting SDK milik Zoom, dan rapat yang diselenggarakan akun Zoom lain memerlukan aplikasi Meeting SDK Anda sendiri yang lolos tinjauan Zoom.",
-      },
-      {
-        type: "p",
-        text: "Terus terang soal sisanya: Croom adalah proyek yang masih muda tanpa dukungan vendor, tanpa sertifikasi, dan tanpa garansi. Halaman ruangannya terbuka di jaringan lokal lewat HTTP biasa, hanya Settings yang dilindungi PIN, dan kontrol TV-nya sejauh ini baru diuji dengan TV simulasi.",
-      },
-      { type: "h2", text: "Jenis biaya masing-masing" },
-      {
-        type: "p",
-        text: "Teams Rooms berarti membeli sistem bersertifikat dan menetapkan lisensi Teams Rooms kepadanya. Microsoft menyatakan Basic tersedia tanpa biaya tambahan untuk hingga 25 ruangan, dan bahwa Pro adalah lisensi berbayar per ruangan yang menambah fitur seperti layar ganda, pengelolaan jarak jauh, dan analitik perangkat. Croom tidak punya biaya lisensi. Anda membeli Raspberry Pi, kamera USB dan speakerphone, dan sebuah layar, Anda memerlukan Google Workspace, dan Anda meluangkan waktu sendiri untuk menginstal dan merawatnya.",
-      },
-      { type: "h2", text: "Siapa sebaiknya memilih yang mana" },
-      {
-        type: "p",
-        text: "Jika organisasi Anda memakai Microsoft 365 dan rapat di Teams, pilih Teams Rooms. Di sana Croom bukan alternatif. Jika Anda memakai Google Workspace, rapat di Google Meet atau akun Zoom Anda sendiri, dan hanya sesekali menerima undangan Teams, Croom dengan Laptop mode bisa mencukupi untuk ruangan kecil.",
-      },
-    ],
     chooseOther: [
       "Organisasi Anda rapat di Microsoft Teams. Croom tidak bergabung ke rapat Teams.",
-      "Kalender ruangan Anda ada di Exchange atau Microsoft 365. Croom hanya membaca Google Calendar.",
+      "Kalender ruangan Anda ada di Exchange atau Microsoft 365. Croom hanya membaca kotak surat ruangan Microsoft 365, dan belum pernah dicoba dengan yang sungguhan.",
       "Anda menginginkan perangkat keras bersertifikat dan pengelolaan terpusat, dengan Conditional Access dan analitik perangkat pada lisensi Pro.",
       "Anda punya hingga 25 ruangan dan lisensi Basic mencakup kebutuhan Anda tanpa biaya lisensi tambahan.",
       "Ruangan juga harus bergabung ke rapat Webex, atau rapat Zoom yang diselenggarakan organisasi lain.",
@@ -485,7 +397,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Apakah Croom berfungsi dengan kalender Microsoft 365?",
-        a: "Tidak. Croom membaca kalender resource Google Workspace. Dukungan kalender Microsoft 365 tidak tersedia saat ini.",
+        a: "Sebagian. Ruangan bisa membaca kotak surat ruangan Microsoft 365: ruangan menampilkan pemesanannya dan bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Ruangan tidak memesan di kalender itu, dan pemesanan yang hanya punya tautan Teams ditampilkan tetapi tidak diikuti. Ini hanya diuji dengan simulasi, belum dengan tenant sungguhan.",
       },
     ],
     sources: [
@@ -545,7 +457,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Perangkat keras",
-        croom: "Raspberry Pi 4 (4 GB) atau Pi 5 dan kamera USB serta speakerphone apa pun. Dibangun dengan Logitech MeetUp.",
+        croom: "Raspberry Pi 4 (4 GB) atau Pi 5, atau sebuah PC, yang instalasinya hanya diverifikasi di container. Kamera USB dan speakerphone apa pun. Dibangun dengan Logitech MeetUp.",
         other: "Codec, kamera, dan pengontrol buatan Cisco sendiri. Lembar data Room Kit EQ menggambarkan kamera multi-lensa dan unit komputasi untuk ruangan besar.",
       },
       {
@@ -593,36 +505,6 @@ export const COMPARISONS_ID: Comparison[] = [
         croom: CROOM_SUPPORT,
         other: "Garansi terbatas satu tahun pada kit yang lembar datanya kami baca, dan Cisco Support.",
         edge: "other",
-      },
-    ],
-    body: [
-      { type: "h2", text: "Apa itu masing-masing" },
-      {
-        type: "p",
-        text: "Cisco Room Kit adalah satu paket perangkat keras Cisco. Lembar data Room Kit Pro G2 mencantumkan codec, kamera, dan pengontrol sentuh Room Navigator. Perangkatnya menjalankan RoomOS dan dikelola di Control Hub, dasbor cloud Cisco. Lembar data Room Kit EQ menyatakan perangkat itu bisa terdaftar di cloud Webex atau secara on-premises. Croom adalah agen open source untuk Raspberry Pi di belakang TV, dengan kamera USB dan speakerphone. Croom membaca Google Calendar ruangan, menampilkan screensaver di antara rapat, dan bergabung saat seseorang menekan Join now di layar meja.",
-      },
-      { type: "h2", text: "Perbedaan yang sesungguhnya" },
-      {
-        type: "p",
-        text: "Mulai dari platform. Perangkat Cisco bergabung ke Webex secara native, dan halaman bantuan Cisco menjelaskan cara bergabung ke Microsoft Teams dan Google Meet lewat WebRTC dan ke Zoom dengan empat cara berbeda. Beberapa model bisa menjalankan Microsoft Teams Rooms atau Zoom Rooms sebagai antarmuka ruangan itu sendiri. Croom hanya bergabung ke Zoom dan Google Meet. Webex dan Teams tidak didukung; sebagai gantinya Laptop mode menyerahkan kamera, speakerphone, dan TV ruangan ke laptop. Di Zoom, rapat yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang lolos tinjauan Zoom.",
-      },
-      {
-        type: "p",
-        text: "Lalu keamanan dan pengelolaan. Lembar data Cisco mencantumkan administrasi lewat HTTPS dan SSH, media terenkripsi, dan enkripsi end-to-end untuk rapat Webex. Halaman ruangan Croom terbuka di jaringan lokal lewat HTTP biasa, dan hanya Settings yang dilindungi PIN. HTTPS di perangkat belum dibuat. Dasbor Croom adalah sesuatu yang Anda hosting sendiri.",
-      },
-      {
-        type: "p",
-        text: "Terus terang, ini bukan pertandingan antara dua pihak yang setara. Cisco menjual perangkat keras hasil rekayasa dengan garansi dan organisasi dukungan. Croom adalah proyek yang masih muda tanpa dukungan vendor, tanpa sertifikasi, dan tanpa garansi, dan kontrol TV-nya sejauh ini baru diuji dengan TV simulasi.",
-      },
-      { type: "h2", text: "Jenis biaya masing-masing" },
-      {
-        type: "p",
-        text: "Dengan Cisco Anda membeli kitnya. Lembar data mencantumkan beberapa opsi perangkat lunak sebagai dipesan terpisah, dan bantuan Cisco menyatakan pengalaman Zoom dalam mode login juga memerlukan langganan Zoom Rooms. Ketentuan lisensi atau langganan lainnya adalah pertanyaan untuk Cisco atau reseller. Dengan Croom tidak ada biaya lisensi. Anda membeli Raspberry Pi, kamera USB dan speakerphone, dan sebuah layar, Anda memerlukan Google Workspace, dan Anda meluangkan waktu sendiri untuk instalasi dan perawatan.",
-      },
-      { type: "h2", text: "Siapa sebaiknya memilih yang mana" },
-      {
-        type: "p",
-        text: "Pilih Cisco untuk ruang direksi, untuk organisasi pengguna Webex atau Teams, dan di mana pun IT memerlukan pengelolaan terenkripsi dan kontrak. Pilih Croom untuk ruangan kecil di jaringan tepercaya, di organisasi pengguna Google Workspace yang rapat di Google Meet atau akun Zoom-nya sendiri dan punya seseorang yang senang mengurus Raspberry Pi.",
       },
     ],
     chooseOther: [
@@ -725,7 +607,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Perangkat keras",
-        croom: "Komponen pilihan Anda: Raspberry Pi 4 (4 GB) atau Pi 5, kamera USB dan speakerphone apa pun, layar HDMI apa pun.",
+        croom: "Komponen pilihan Anda: Raspberry Pi 4 (4 GB) atau Pi 5, atau sebuah PC, yang instalasinya hanya diverifikasi di container. Kamera USB dan speakerphone apa pun, layar HDMI apa pun.",
         other: "Perangkat buatan Neat sendiri. Neat Bar digambarkan sebagai perangkat ruang rapat untuk ruang berukuran kecil hingga sedang.",
       },
       {
@@ -768,36 +650,6 @@ export const COMPARISONS_ID: Comparison[] = [
         other: "Neat Open dikonfigurasi lewat Neat Pulse. Perangkat Zoom, Teams, dan Google Meet memakai lisensi dan alat admin platform tersebut.",
       },
     ],
-    body: [
-      { type: "h2", text: "Apa itu masing-masing" },
-      {
-        type: "p",
-        text: "Neat membuat perangkat keras untuk ruang rapat: bar, board, dan pengontrol sentuh Neat Pad. Neat menyatakan perangkatnya bersertifikat untuk Google Meet, Microsoft Teams, dan Zoom, dan perangkat itu menjalankan perangkat lunak ruangan milik platform tersebut. Neat Open adalah pilihan lain untuk ruangan yang tidak terikat pada satu platform video. Croom hanyalah perangkat lunak. Croom berjalan di Raspberry Pi di belakang TV dengan kamera USB dan speakerphone, membaca Google Calendar ruangan, dan bergabung ke rapat Zoom atau Google Meet saat seseorang menekan Join now di layar meja.",
-      },
-      { type: "h2", text: "Perbedaan yang sesungguhnya" },
-      {
-        type: "p",
-        text: "Perangkat Neat adalah satu produk dari satu perusahaan. Croom adalah sekumpulan komponen: Pi, kamera, speakerphone, TV, mungkin Pi kedua dengan layar sentuh untuk meja dan panel di dekat pintu. Anda yang memilih dan merangkainya. Kontrol kamera Croom dibangun dengan Logitech MeetUp, dan kontrol TV-nya untuk TV LG dan Samsung sejauh ini baru diuji dengan TV simulasi.",
-      },
-      {
-        type: "p",
-        text: "Platformnya juga berbeda. Perangkat Neat bisa menjalankan Microsoft Teams Rooms, Zoom Rooms, atau Google Meet. Croom hanya bergabung ke Zoom dan Google Meet, memerlukan Google Workspace, dan tidak mendukung Teams atau Webex. Untuk rapat Zoom yang diselenggarakan akun lain, organisasi Anda memerlukan aplikasi Meeting SDK sendiri yang disetujui lewat tinjauan Zoom.",
-      },
-      {
-        type: "p",
-        text: "Terus terang, Croom adalah proyek yang masih muda. Halaman ruangannya terbuka di jaringan lokal lewat HTTP biasa, hanya Settings yang dilindungi PIN, dan tidak ada dukungan vendor, tidak ada sertifikasi, dan tidak ada garansi. Neat menjual perangkatnya dengan garansi dan layanan pengelolaan, Neat Pulse.",
-      },
-      { type: "h2", text: "Jenis biaya masing-masing" },
-      {
-        type: "p",
-        text: "Dengan Neat Anda membeli perangkatnya, dan panduan lisensi Neat menyatakan lisensi platform masih ditambahkan di atasnya: satu lisensi Zoom Rooms per ruang, Teams Rooms Basic atau Pro, atau lisensi Google Meet hardware. Neat Pulse punya paket Starter gratis dan paket berbayar dengan dukungan lebih. Neat Open tidak memerlukan langganan berbayar. Dengan Croom tidak ada biaya lisensi. Anda membeli komponennya, dan Anda meluangkan waktu sendiri untuk menginstal, memperbarui, dan memperbaiki ruangan.",
-      },
-      { type: "h2", text: "Siapa sebaiknya memilih yang mana" },
-      {
-        type: "p",
-        text: "Pilih Neat jika Anda ingin memasang satu perangkat, login, dan punya garansi. Pilih Croom jika Anda suka merakit sesuatu, organisasi Anda memakai Google Workspace, rapat Anda di Google Meet atau akun Zoom Anda sendiri, dan ruangan yang sesekali butuh perhatian bisa diterima.",
-      },
-    ],
     chooseOther: [
       "Anda menginginkan perangkat jadi bergaransi, bukan sekumpulan komponen.",
       "Organisasi Anda rapat di Microsoft Teams dan menginginkan perangkat Teams Rooms.",
@@ -823,7 +675,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Bagaimana Croom diinstal?",
-        a: "Dari terminal di Raspberry Pi OS: Anda meng-clone repositori, menyalin dan mengedit file konfigurasi ruangan, dan menjalankan installer. Setelah itu pengaturan, pembaruan, dan pengembalian ke versi sebelumnya ada di layar meja, dilindungi PIN. Jika terminal terdengar asing, perangkat jadi adalah jalur yang lebih baik.",
+        a: "Dari terminal di komputer ruangan: satu perintah, lalu restart. TV lalu menampilkan alamat halaman ruangan, dan sisanya dikerjakan dari ponsel atau layar meja, dilindungi PIN. Jika terminal terdengar asing, perangkat jadi adalah jalur yang lebih baik.",
       },
       {
         q: "Bisakah Croom bergabung ke rapat Microsoft Teams seperti perangkat Neat yang menjalankan Teams Rooms?",

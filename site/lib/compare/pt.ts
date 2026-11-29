@@ -8,20 +8,20 @@ import type { Comparison } from "./types";
 // Cada afirmação sobre o Croom vem da documentação do próprio produto.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-11-29";
 
 // O que o Croom é e faz, dito do mesmo jeito em todos os comparativos.
 const C = {
-  what: "Software de código aberto (Apache License 2.0) que você instala em um Raspberry Pi atrás da TV.",
-  fee: "Sem licença, sem conta, sem taxa.",
-  hardware: "Raspberry Pi 4 (4 GB) ou Pi 5, qualquer câmera e viva-voz USB, qualquer tela HDMI.",
+  what: "Software de código aberto (Apache License 2.0) que você instala em um Raspberry Pi ou em um PC atrás da TV.",
+  fee: "Sem licença, sem conta do Croom, sem taxa.",
+  hardware: "Um Raspberry Pi 4 (4 GB) ou Pi 5, ou um PC, cuja instalação é verificada só em contêineres. Qualquer câmera e viva-voz USB, qualquer tela HDMI.",
   zoom: "Entrada pelo Meeting SDK do Zoom. As reuniões da sua própria conta Zoom funcionam. As reuniões organizadas por outra conta exigem o seu próprio app do Meeting SDK aprovado na revisão do Zoom.",
   meet: "A sala entra logada como o seu próprio usuário do Google Workspace, com microfone, câmera, legendas, layout, chat e ações do anfitrião pela mesa.",
   laptop: "Sem suporte. Em vez disso, o Laptop mode empresta a câmera, o viva-voz e a TV da sala a um notebook na mesa.",
-  calendar: "Só o Google Agenda, por meio de uma agenda de recurso do Google Workspace.",
+  calendar: "Google Agenda, com reserva pelas telas da sala. Uma caixa de correio de sala do Microsoft 365 é apenas lida, e isso foi testado só com um simulador.",
   management:
     "Um painel de controle que você mesmo hospeda. As páginas da sala ficam abertas a qualquer pessoa na rede local, em HTTP simples; só Settings fica protegido por um PIN.",
-  none: "Não há. Um projeto comunitário jovem, sem suporte de fornecedor, sem certificação e sem garantia.",
+  none: "Não há. Um projeto comunitário jovem, sem suporte de fornecedor, sem certificação e sem garantia. O projeto ainda não verificou o Croom por conta própria em hardware real.",
   servers: "Sem servidores, conta ou telemetria do Croom. A sala fala com o Zoom, o Google, o seu próprio painel de controle e o GitHub.",
 };
 
@@ -103,39 +103,9 @@ export const COMPARISONS_PT: Comparison[] = [
         other: "As salas são adicionadas e administradas no portal web do Zoom, na sua conta Zoom.",
       },
     ],
-    body: [
-      { type: "h2", text: "O que é cada um" },
-      {
-        type: "p",
-        text: "O Zoom Rooms é um software do Zoom que controla a tela, a câmera e o controlador de uma sala de reunião. O guia de configuração do Zoom diz que cada sala precisa de um appliance do Zoom Rooms, de um iPad ou de um computador macOS ou Windows, além de um controlador, a menos que a tela seja um dispositivo sensível ao toque. As salas são adicionadas e gerenciadas no portal web do Zoom. O Croom é um agente de código aberto para um Raspberry Pi atrás da TV. Ele mostra um protetor de tela entre as reuniões, lê a agenda Google da sala e entra quando alguém toca em Join now na tela da mesa. Não existe nuvem do Croom nem conta.",
-      },
-      { type: "h2", text: "As diferenças de verdade" },
-      {
-        type: "p",
-        text: "A primeira é o alcance. O plano Zoom Rooms lista a entrada em reuniões do Microsoft Teams, do Google Meet e do Webex, além das do próprio Zoom, e a integração de agenda com Microsoft 365, Exchange e Google. O Croom só entra em reuniões do Zoom e do Google Meet e só lê o Google Agenda, por isso precisa do Google Workspace. Para uma chamada do Teams ou do Webex, o Laptop mode passa a câmera, o viva-voz e a TV da sala para um notebook na mesa.",
-      },
-      {
-        type: "p",
-        text: "A segunda é a forma de entrar no próprio Zoom. O Croom usa o Meeting SDK do Zoom. As reuniões da sua própria conta Zoom funcionam. As reuniões organizadas por outra conta exigem o seu próprio app do Meeting SDK aprovado na revisão do Zoom, um usuário gratuito do Zoom por sala e um app Server-to-Server, e esse caminho ainda não foi verificado em uma reunião real organizada por uma conta externa. Sendo honestos, se a maioria das suas chamadas do Zoom é organizada por clientes ou parceiros, esse é um obstáculo real hoje.",
-      },
-      {
-        type: "p",
-        text: "A terceira é a maturidade. O Zoom Rooms é um produto comercial com hardware certificado e gerenciamento central. O Croom é um projeto jovem. As páginas da sala ficam abertas na rede local em HTTP simples, com apenas Settings protegido por um PIN, e o controle da TV foi testado até agora com TVs simuladas.",
-      },
-      { type: "h2", text: "Que tipo de custo cada um tem" },
-      {
-        type: "p",
-        text: "O Zoom Rooms exige uma licença para cada sala, cobrada por mês ou por ano, além do hardware da sala. O Croom não tem taxa de licença. Você compra o Raspberry Pi, uma câmera e um viva-voz USB, uma tela e, se quiser, uma tela sensível ao toque para a mesa e um painel para a porta. Você também paga em tempo: é você quem instala, quem atualiza e quem conserta quando algo quebra.",
-      },
-      { type: "h2", text: "Quem deve escolher qual" },
-      {
-        type: "p",
-        text: "Escolha o Zoom Rooms se a sala precisa funcionar para qualquer pessoa que entre nela, em qualquer grande plataforma, com um fornecedor por trás. Escolha o Croom se você tem poucas salas, o Google Workspace, reuniões principalmente na sua própria conta Zoom ou no Meet, e alguém na equipe que se sente à vontade com um Raspberry Pi e uma linha de comando.",
-      },
-    ],
     chooseOther: [
       "As suas reuniões costumam ser organizadas por outras organizações no Zoom, no Teams ou no Webex, e a sala precisa entrar nelas a partir do convite da agenda.",
-      "As agendas das suas salas estão no Microsoft 365 ou no Exchange.",
+      "As agendas das suas salas estão no Microsoft 365 ou no Exchange. O Croom só lê uma caixa de correio de sala do Microsoft 365, e ainda não foi experimentado com uma real.",
       "Você quer hardware certificado, um fornecedor por trás do produto e gerenciamento central para muitas salas.",
       "A sua política de segurança não permite controles de sala servidos em HTTP simples, sem login.",
       "Ninguém na equipe quer instalar e manter software em um Raspberry Pi.",
@@ -225,7 +195,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         criterion: "Google Workspace",
-        croom: "Obrigatório: uma agenda de recurso para a sala e um usuário do Google Workspace para cada sala.",
+        croom: "Necessário para o Google Meet e para as reservas: um usuário do Google Workspace para cada sala e uma agenda de recurso.",
         other: "Obrigatório. As licenças são atribuídas e os dispositivos são gerenciados no Admin Console do Google.",
       },
       {
@@ -263,36 +233,6 @@ export const COMPARISONS_PT: Comparison[] = [
         edge: "other",
       },
     ],
-    body: [
-      { type: "h2", text: "O que é cada um" },
-      {
-        type: "p",
-        text: "O Google descreve o Meet hardware como dispositivos para salas de reunião, dos seus parceiros, que levam o Google Meet a salas de qualquer tamanho. Os dispositivos vêm como kits, barras de vídeo e quadros. Cada um é registrado no seu Google Workspace, recebe uma licença e uma agenda no Admin Console do Google, e então as pessoas entram em reuniões por ele pelo Agenda. O Croom é um agente de código aberto para um Raspberry Pi atrás da TV. Ele lê a agenda Google da sala com uma conta de serviço, mostra um protetor de tela entre as reuniões e entra quando alguém toca em Join now na tela da mesa.",
-      },
-      { type: "h2", text: "As diferenças de verdade" },
-      {
-        type: "p",
-        text: "Os dois exigem o Google Workspace. A diferença está em como a sala entra em uma reunião. Um dispositivo Meet hardware é um dispositivo licenciado do Google. O Croom não tem esse status: o Meet recusa convidados automatizados, então cada sala Croom entra logada como o seu próprio usuário do Google Workspace, a partir de um perfil de navegador em que o login é feito uma vez, na TV.",
-      },
-      {
-        type: "p",
-        text: "O Meet hardware também vai mais longe. As páginas de ajuda do Google dizem que os dispositivos entram em reuniões do Zoom, do Webex e do Microsoft Teams por uma interoperabilidade integrada, ativada por padrão, com alguns recursos ausentes nessas chamadas. O Croom só entra em reuniões do Zoom e do Google Meet. Teams e Webex não têm suporte; em vez disso, o Laptop mode empresta a sala a um notebook. No Zoom, as reuniões da sua própria conta funcionam, mas as reuniões organizadas por outra conta exigem que o seu próprio app do Meeting SDK passe pela revisão do Zoom.",
-      },
-      {
-        type: "p",
-        text: "Sendo honestos, o Croom é um projeto jovem. As páginas da sala ficam abertas na rede local em HTTP simples, com apenas Settings protegido por um PIN. Não há suporte de fornecedor, certificação nem garantia, e o controle da TV foi testado até agora com TVs simuladas.",
-      },
-      { type: "h2", text: "Que tipo de custo cada um tem" },
-      {
-        type: "p",
-        text: "Meet hardware significa comprar um dispositivo de um parceiro e uma licença do Meet hardware para ele. O Google diz que a licença é vendida por um período de um ano, além da sua assinatura do Google Workspace, e que uma pequena quantidade pode ser comprada direto no Admin Console e quantidades maiores por meio de um revendedor. O Croom não tem taxa de licença. Você compra o Raspberry Pi, uma câmera e um viva-voz USB e uma tela, e dá a cada sala um usuário do Google Workspace. Você também paga em tempo: é você mesmo quem instala, atualiza e conserta.",
-      },
-      { type: "h2", text: "Quem deve escolher qual" },
-      {
-        type: "p",
-        text: "Escolha o Meet hardware se as salas precisam ser gerenciadas de forma central, entrar em qualquer plataforma que o convite indicar e ser trabalho de outra pessoa mantê-las funcionando. Escolha o Croom se você tem poucas salas em uma rede em que confia, se reúne no Google Meet ou na sua própria conta Zoom e tem alguém que se sente à vontade com um Raspberry Pi.",
-      },
-    ],
     chooseOther: [
       "Você quer o produto de sala do próprio Google, registrado e gerenciado no Admin Console do Google.",
       "A sala precisa entrar em reuniões do Teams ou do Webex, ou em reuniões do Zoom organizadas por outras organizações.",
@@ -318,7 +258,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "O Croom funciona sem o Google Workspace?",
-        a: "Não. O Croom lê uma agenda de recurso do Google Workspace para a sala, e cada sala entra no Google Meet como o seu próprio usuário do Google Workspace. As agendas do Microsoft 365 não têm suporte.",
+        a: "Em parte. Uma sala entra no Zoom com as chaves de um app do Meeting SDK do Zoom, e consegue ler uma agenda de sala do Microsoft 365. Entrar no Google Meet e reservar pelas telas da sala exigem o Google: um usuário do Google Workspace e uma agenda de recurso para cada sala.",
       },
       {
         q: "O Croom é um dispositivo oficial do Google Meet?",
@@ -361,7 +301,7 @@ export const COMPARISONS_PT: Comparison[] = [
     intro:
       "O Microsoft Teams Rooms é o sistema de sala da Microsoft para reuniões do Teams, executado em dispositivos Windows ou Android certificados, com uma licença do Teams Rooms. O Croom é um software gratuito e de código aberto para um Raspberry Pi que entra em reuniões do Zoom e do Google Meet. A resposta curta: se as suas reuniões são no Teams, o Croom não consegue substituir uma Teams Room hoje.",
     verdict:
-      "Para uma organização que usa o Microsoft 365, o Teams Rooms é a ferramenta certa. Ele entra em reuniões do Teams de forma nativa, lê as agendas de sala do Exchange e pode entrar como convidado em reuniões do Zoom, do Webex e do Google Meet. O Croom não oferece suporte ao Teams nem às agendas do Microsoft 365. O Croom só faz sentido onde a organização usa o Google Workspace, se reúne no Zoom ou no Meet e está disposta a manter ela mesma um projeto jovem de código aberto.",
+      "Para uma organização que usa o Microsoft 365, o Teams Rooms é a ferramenta certa. Ele entra em reuniões do Teams de forma nativa, lê as agendas de sala do Exchange e pode entrar como convidado em reuniões do Zoom, do Webex e do Google Meet. O Croom não entra em reuniões do Teams e só lê uma agenda de sala do Microsoft 365: ele não consegue reservar nela. O Croom só faz sentido onde a organização usa o Google Workspace, se reúne no Zoom ou no Meet e está disposta a manter ela mesma um projeto jovem de código aberto.",
     table: [
       {
         criterion: "O que é",
@@ -402,7 +342,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         criterion: "Agenda",
-        croom: "Só o Google Agenda, por meio de uma agenda de recurso do Google Workspace. As agendas do Microsoft 365 não têm suporte.",
+        croom: C.calendar,
         other: "Uma caixa de correio de sala do Exchange Online na conta de recurso da sala. O Exchange Server exige uma configuração híbrida.",
       },
       {
@@ -423,39 +363,9 @@ export const COMPARISONS_PT: Comparison[] = [
         other: "O dispositivo faz login no Microsoft 365 com a conta de recurso dele e precisa de acesso de rede aos serviços da Microsoft.",
       },
     ],
-    body: [
-      { type: "h2", text: "O que é cada um" },
-      {
-        type: "p",
-        text: "O Microsoft Teams Rooms é o aplicativo do Teams para uma sala compartilhada. A Microsoft define um sistema Teams Rooms como um módulo de computação Windows com um console sensível ao toque, um dispositivo Android com um console ou um Surface Hub. Cada dispositivo faz login com uma conta de recurso que tem uma caixa de correio do Exchange, e é também ela que as pessoas convidam para reservar a sala. O Croom é um agente de código aberto para um Raspberry Pi atrás da TV. Ele lê a agenda Google da sala, mostra um protetor de tela entre as reuniões e entra em uma reunião do Zoom ou do Google Meet quando alguém toca em Join now na tela da mesa.",
-      },
-      { type: "h2", text: "As diferenças de verdade" },
-      {
-        type: "p",
-        text: "Os dois vivem em mundos diferentes. O Teams Rooms pertence ao Microsoft 365: reuniões do Teams, agendas do Exchange, o centro de administração do Teams. O Croom pertence ao Google Workspace: Google Agenda e Google Meet, além do Zoom. O Croom não entra em reuniões do Teams e não lê agendas do Microsoft 365. A saída dele é o Laptop mode, que empresta a câmera, o viva-voz e a TV da sala a um notebook na mesa e bloqueia a agenda da sala durante esse tempo.",
-      },
-      {
-        type: "p",
-        text: "O Teams Rooms também atravessa plataformas. A documentação da Microsoft descreve o Direct Guest Join para reuniões do Webex, do Zoom e do Google Meet, em até 720p em uma tela, e um caminho por SIP com a licença Pro. O Croom entra no Zoom pelo Meeting SDK do Zoom, e as reuniões organizadas por outra conta Zoom exigem que o seu próprio app do Meeting SDK passe pela revisão do Zoom.",
-      },
-      {
-        type: "p",
-        text: "Sendo honestos sobre o resto: o Croom é um projeto jovem, sem suporte de fornecedor, sem certificação e sem garantia. As páginas da sala ficam abertas na rede local em HTTP simples, com apenas Settings protegido por um PIN, e o controle da TV foi testado até agora com TVs simuladas.",
-      },
-      { type: "h2", text: "Que tipo de custo cada um tem" },
-      {
-        type: "p",
-        text: "Teams Rooms significa comprar um sistema certificado e atribuir a ele uma licença do Teams Rooms. A Microsoft diz que a Basic vem sem custo adicional para até 25 salas, e que a Pro é uma licença paga por sala que acrescenta recursos como duas telas, gerenciamento remoto e análises dos dispositivos. O Croom não tem taxa de licença. Você compra o Raspberry Pi, uma câmera e um viva-voz USB e uma tela, precisa do Google Workspace e gasta o seu próprio tempo instalando e mantendo tudo.",
-      },
-      { type: "h2", text: "Quem deve escolher qual" },
-      {
-        type: "p",
-        text: "Se a sua organização usa o Microsoft 365 e se reúne no Teams, escolha o Teams Rooms. O Croom não é uma alternativa nesse caso. Se você usa o Google Workspace, se reúne no Google Meet ou na sua própria conta Zoom e só de vez em quando recebe um convite do Teams, o Croom com o Laptop mode pode atender uma sala pequena.",
-      },
-    ],
     chooseOther: [
       "A sua organização se reúne no Microsoft Teams. O Croom não entra em reuniões do Teams.",
-      "As agendas das suas salas estão no Exchange ou no Microsoft 365. O Croom só lê o Google Agenda.",
+      "As agendas das suas salas estão no Exchange ou no Microsoft 365. O Croom só lê uma caixa de correio de sala do Microsoft 365, e ainda não foi experimentado com uma real.",
       "Você quer hardware certificado e gerenciamento central, com Acesso Condicional e análises dos dispositivos na licença Pro.",
       "Você tem até 25 salas e a licença Basic cobre o que você precisa, sem custo adicional de licença.",
       "A sala também precisa entrar em reuniões do Webex, ou em reuniões do Zoom organizadas por outras organizações.",
@@ -481,7 +391,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "O Croom funciona com agendas do Microsoft 365?",
-        a: "Não. O Croom lê uma agenda de recurso do Google Workspace. O suporte a agendas do Microsoft 365 não está disponível hoje.",
+        a: "Em parte. Uma sala consegue ler uma caixa de correio de sala do Microsoft 365: ela mostra as reservas e entra nas que têm um link do Zoom ou do Google Meet. Ela não reserva nessa agenda, e uma reserva só com um link do Teams aparece, mas a sala não entra nela. Isso foi testado só com um simulador, ainda não com um locatário (tenant) real.",
       },
     ],
     sources: [
@@ -541,7 +451,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         criterion: "Hardware",
-        croom: "Raspberry Pi 4 (4 GB) ou Pi 5 e qualquer câmera e viva-voz USB. Desenvolvido com base na Logitech MeetUp.",
+        croom: "Um Raspberry Pi 4 (4 GB) ou Pi 5, ou um PC, cuja instalação é verificada só em contêineres. Qualquer câmera e viva-voz USB. Desenvolvido com base na Logitech MeetUp.",
         other: "Codecs, câmeras e controladores da própria Cisco. A ficha técnica do Room Kit EQ descreve uma câmera com várias lentes e uma unidade de computação para salas grandes.",
       },
       {
@@ -589,36 +499,6 @@ export const COMPARISONS_PT: Comparison[] = [
         croom: C.none,
         other: "Uma garantia limitada de um ano nos kits cujas fichas técnicas lemos, e o Cisco Support.",
         edge: "other",
-      },
-    ],
-    body: [
-      { type: "h2", text: "O que é cada um" },
-      {
-        type: "p",
-        text: "Um Cisco Room Kit é um conjunto de hardware da Cisco. A ficha técnica do Room Kit Pro G2 lista um codec, uma câmera e um controlador sensível ao toque Room Navigator. Os dispositivos rodam o RoomOS e são gerenciados no Control Hub, o painel de controle em nuvem da Cisco. A ficha técnica do Room Kit EQ diz que esse dispositivo pode se registrar na nuvem Webex ou localmente (on-premises). O Croom é um agente de código aberto para um Raspberry Pi atrás da TV, com uma câmera e um viva-voz USB. Ele lê a agenda Google da sala, mostra um protetor de tela entre as reuniões e entra quando alguém toca em Join now na tela da mesa.",
-      },
-      { type: "h2", text: "As diferenças de verdade" },
-      {
-        type: "p",
-        text: "Comece pelas plataformas. Os dispositivos da Cisco entram no Webex de forma nativa, e as páginas de ajuda da Cisco descrevem a entrada no Microsoft Teams e no Google Meet por WebRTC, e no Zoom de quatro formas diferentes. Alguns modelos podem rodar o Microsoft Teams Rooms ou o Zoom Rooms como a interface da própria sala. O Croom só entra em reuniões do Zoom e do Google Meet. Webex e Teams não têm suporte; em vez disso, o Laptop mode passa a câmera, o viva-voz e a TV da sala para um notebook. No Zoom, as reuniões organizadas por outra conta exigem que o seu próprio app do Meeting SDK passe pela revisão do Zoom.",
-      },
-      {
-        type: "p",
-        text: "Depois, segurança e gerenciamento. As fichas técnicas da Cisco listam administração por HTTPS e SSH, mídia criptografada e criptografia de ponta a ponta para reuniões do Webex. As páginas da sala do Croom ficam abertas na rede local em HTTP simples, e só Settings fica protegido por um PIN. O HTTPS nos aparelhos não foi desenvolvido. O painel de controle do Croom é algo que você mesmo hospeda.",
-      },
-      {
-        type: "p",
-        text: "Sendo honestos, esta não é uma disputa entre iguais. A Cisco vende hardware projetado por engenheiros, com garantia e uma organização de suporte. O Croom é um projeto jovem, sem suporte de fornecedor, sem certificação e sem garantia, e o controle da TV foi testado até agora com TVs simuladas.",
-      },
-      { type: "h2", text: "Que tipo de custo cada um tem" },
-      {
-        type: "p",
-        text: "Com a Cisco, você compra o kit. As fichas técnicas listam algumas opções de software como pedidas separadamente, e a ajuda da Cisco diz que a experiência logada do Zoom também exige uma assinatura do Zoom Rooms. Quaisquer outros termos de licença ou de assinatura são uma pergunta para a Cisco ou para um revendedor. Com o Croom, não há taxa de licença. Você compra um Raspberry Pi, uma câmera e um viva-voz USB e uma tela, precisa do Google Workspace e gasta o seu próprio tempo com a instalação e a manutenção.",
-      },
-      { type: "h2", text: "Quem deve escolher qual" },
-      {
-        type: "p",
-        text: "Escolha a Cisco para salas de diretoria, para organizações que usam o Webex ou o Teams e onde quer que a TI precise de gerenciamento criptografado e de um contrato. Escolha o Croom para uma sala pequena em uma rede confiável, em uma organização que usa o Google Workspace, se reúne no Google Meet ou na própria conta Zoom e tem alguém que cuida de um Raspberry Pi com gosto.",
       },
     ],
     chooseOther: [
@@ -721,7 +601,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         criterion: "Hardware",
-        croom: "Peças que você escolhe: Raspberry Pi 4 (4 GB) ou Pi 5, qualquer câmera e viva-voz USB, qualquer tela HDMI.",
+        croom: "Peças que você escolhe: um Raspberry Pi 4 (4 GB) ou Pi 5, ou um PC, cuja instalação é verificada só em contêineres. Qualquer câmera e viva-voz USB, qualquer tela HDMI.",
         other: "Dispositivos da própria Neat. O Neat Bar é descrito como um dispositivo de sala de reunião para espaços pequenos e médios.",
       },
       {
@@ -764,36 +644,6 @@ export const COMPARISONS_PT: Comparison[] = [
         other: "O Neat Open é configurado pelo Neat Pulse. Os dispositivos para Zoom, Teams e Google Meet usam a licença e as ferramentas de administração da respectiva plataforma.",
       },
     ],
-    body: [
-      { type: "h2", text: "O que é cada um" },
-      {
-        type: "p",
-        text: "A Neat faz o hardware para uma sala de reunião: barras, quadros e o controlador sensível ao toque Neat Pad. A Neat diz que os seus dispositivos são certificados para Google Meet, Microsoft Teams e Zoom, e eles rodam o software de sala dessa plataforma. O Neat Open é mais uma opção, para salas que não estão presas a uma única plataforma de vídeo. O Croom é só software. Ele roda em um Raspberry Pi atrás da TV, com uma câmera e um viva-voz USB, lê a agenda Google da sala e entra em uma reunião do Zoom ou do Google Meet quando alguém toca em Join now na tela da mesa.",
-      },
-      { type: "h2", text: "As diferenças de verdade" },
-      {
-        type: "p",
-        text: "Um dispositivo Neat é um único produto de uma única empresa. O Croom é um conjunto de peças: um Pi, uma câmera, um viva-voz, uma TV, talvez um segundo Pi com tela sensível ao toque para a mesa e um painel ao lado da porta. É você quem escolhe as peças e quem as monta. Os controles de câmera do Croom foram desenvolvidos com base na Logitech MeetUp, e o controle de TVs LG e Samsung foi testado até agora com TVs simuladas.",
-      },
-      {
-        type: "p",
-        text: "As plataformas também são diferentes. Um dispositivo Neat pode rodar o Microsoft Teams Rooms, o Zoom Rooms ou o Google Meet. O Croom só entra em reuniões do Zoom e do Google Meet, precisa do Google Workspace e não oferece suporte ao Teams nem ao Webex. Para reuniões do Zoom organizadas por outra conta, a sua organização precisa do seu próprio app do Meeting SDK aprovado na revisão do Zoom.",
-      },
-      {
-        type: "p",
-        text: "Sendo honestos, o Croom é um projeto jovem. As páginas da sala ficam abertas na rede local em HTTP simples, com apenas Settings protegido por um PIN, e não há suporte de fornecedor, certificação nem garantia. A Neat vende os seus dispositivos com garantia e com um serviço de gerenciamento, o Neat Pulse.",
-      },
-      { type: "h2", text: "Que tipo de custo cada um tem" },
-      {
-        type: "p",
-        text: "Com a Neat, você compra o dispositivo, e o guia de licenciamento da Neat diz que a licença da plataforma se soma a isso: uma licença do Zoom Rooms por espaço, o Teams Rooms Basic ou Pro, ou uma licença do Google Meet hardware. O Neat Pulse tem um plano gratuito Starter e planos pagos com mais suporte. O Neat Open não exige assinatura paga. Com o Croom, não há taxa de licença. Você compra as peças e gasta o seu próprio tempo instalando, atualizando e consertando a sala.",
-      },
-      { type: "h2", text: "Quem deve escolher qual" },
-      {
-        type: "p",
-        text: "Escolha a Neat se você quer fixar um único dispositivo, fazer o login nele e ter uma garantia. Escolha o Croom se você gosta de montar coisas, a sua organização usa o Google Workspace, as suas reuniões são no Google Meet ou na sua própria conta Zoom, e uma sala que precisa de atenção de vez em quando é aceitável.",
-      },
-    ],
     chooseOther: [
       "Você quer um dispositivo pronto, com garantia, em vez de um kit de peças.",
       "A sua organização se reúne no Microsoft Teams e quer um dispositivo Teams Rooms.",
@@ -819,7 +669,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "Como o Croom é instalado?",
-        a: "Por um terminal no Raspberry Pi OS: você clona o repositório, copia e edita um arquivo de configuração da sala e roda o instalador. Depois disso, as configurações, as atualizações e a reversão ficam na tela da mesa, protegidas por um PIN. Se você não tem familiaridade com um terminal, um dispositivo pronto é o melhor caminho.",
+        a: "Por um terminal no computador da sala: um único comando e depois uma reinicialização. A TV mostra então o endereço da página da sala, e o resto é feito por um celular ou pela tela da mesa, com a proteção de um PIN. Se você não tem familiaridade com um terminal, um dispositivo pronto é o melhor caminho.",
       },
       {
         q: "O Croom consegue entrar em reuniões do Microsoft Teams como um dispositivo Neat rodando o Teams Rooms?",
