@@ -67,7 +67,7 @@ export default async function GuidePage({ params }: Props) {
         <p className="mt-5 text-pretty text-xl text-ink-2"><Prose text={g.intro} /></p>
 
         <div className="mt-10">
-          <GuideBody blocks={g.body} />
+          <GuideBody blocks={g.body} copy={copy} />
         </div>
 
         <aside className="mt-12 flex flex-col items-start gap-3 rounded-2xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">

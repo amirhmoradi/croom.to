@@ -15,7 +15,7 @@ import { GUIDES_AR } from "./ar";
 import { GUIDES_FA } from "./fa";
 import { GUIDES_ID } from "./id";
 
-export type { Guide, GuideBlock, GuideSet, GuideTopic } from "./types";
+export type { Guide, GuideBlock, GuideSet, GuideTopic, GuideVisual } from "./types";
 
 /**
  * English is the source; every language has its own file, a translation of

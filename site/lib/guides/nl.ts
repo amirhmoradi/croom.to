@@ -13,18 +13,18 @@ export const GUIDES_NL: Guide[] = [
     title: "Zo maak je van een Raspberry Pi een systeem voor je vergaderruimte",
     metaTitle: "Van een Raspberry Pi een vergaderruimtesysteem maken",
     description:
-      "Maak van een Raspberry Pi achter de tv een vergaderruimtesysteem: kaart schrijven, installeren, een testgesprek, en schermen voor tafel en deur.",
+      "Maak van een Raspberry Pi achter de tv een vergaderruimtesysteem: één opdracht, het adres op de tv, een eerste gesprek, dan schermen voor tafel en deur.",
     intro:
-      "Croom is opensourcesoftware die van een Raspberry Pi achter de tv van de ruimte een systeem voor vergaderruimtes maakt, voor Zoom en Google Meet. Deze handleiding brengt één ruimte van een lege Pi naar de eerste deelname. Reken op ongeveer 45 minuten, waarvan het meeste wachten op downloads is.",
+      "Croom maakt van een Raspberry Pi achter de tv van de ruimte een systeem voor vergaderruimtes, voor Zoom en Google Meet. Begin met de snelle start: één ruimte, één opdracht. Voor meerdere ruimtes krijgt elke ruimte een voorbereide configuratie; die staat verderop.",
     body: [
       { type: "h2", text: "Wat je nodig hebt" },
       {
         type: "list",
         items: [
-          "Een Raspberry Pi 4 (4 GB) of Pi 5, de officiële voeding en een microSD-kaart van 32 GB.",
+          "Een Raspberry Pi 4 (4 GB) of Pi 5, de officiële voeding en een microSD-kaart van 32 GB. Een pc kan zijn plaats innemen, met Debian 13 of Ubuntu 24.04 LTS, geïnstalleerd zonder desktop: die installatie is alleen geverifieerd in containers, nog niet op echte pc-hardware.",
           "Een HDMI-kabel naar de tv van de ruimte, en een USB-camera en speakerphone. Croom is gebouwd op de Logitech MeetUp; elke USB-camera en speakerphone neemt deel aan vergaderingen.",
-          "Een vast adres voor de Pi op je router (een DHCP-reservering), zodat de andere schermen hem altijd kunnen vinden.",
-          "Het Croom-dashboard, dat al op het kantoornetwerk draait: de configuratie van de ruimte vraagt om het adres ervan en om een token.",
+          "Je telefoon of laptop, op hetzelfde netwerk als de computer van de ruimte.",
+          "Voor het eerste gesprek een van deze twee: een Google-account voor de ruimte, om deel te nemen aan Google Meet, of de sleutels van een Zoom Meeting SDK-app, om deel te nemen aan Zoom.",
         ],
       },
       { type: "h2", text: "Raspberry Pi OS op de kaart zetten" },
@@ -37,10 +37,47 @@ export const GUIDES_NL: Guide[] = [
           "Open Preferences, dan Raspberry Pi Configuration, dan System, en zet Auto Login aan, zodat de ruimte na een stroomstoring vanzelf terugkomt.",
         ],
       },
-      { type: "h2", text: "De installatieopdracht" },
+      { type: "h2", text: "Snelle start: één ruimte" },
       {
         type: "p",
-        text: "Open een terminal op de Pi, of maak verbinding via SSH, als de gebruiker van het bureaublad. Haal de software op en maak het configuratiebestand van de ruimte:",
+        text: "Open een terminal op de computer van de ruimte, of maak verbinding via SSH, als de gewone gebruiker ervan. Er is geen bestand om te bewerken:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Dat duurt een paar minuten: de opdracht downloadt de software van de ruimte en een browser. Zonder naam krijgt de ruimte de naam van de machine. Wil je haar een naam geven, geef de eerste regel dan dit einde:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Board room\"",
+      },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Na de herstart toont de tv Set up this room (deze ruimte instellen) en het adres van de pagina van de ruimte in grote letters, met daarnaast hetzelfde adres als QR-code.",
+          "Open het adres op je telefoon of laptop, of richt de camera van je telefoon op de code. Bij een nieuwe ruimte toont de pagina van de ruimte Get started (aan de slag).",
+          "Voor Google Meet tik je op Sign in to Google (aanmelden bij Google). De eerste keer kies je een pincode van 4 tot 8 cijfers. De aanmeldpagina van Google opent op de tv, je telefoon wordt er een touchpad voor, en Type on the TV toont een toetsenbord. Meld je aan als het Google-account van de ruimte en tik dan op Done.",
+          "Voor Zoom tik je op Add Zoom keys en dan op Type the keys. Voer de SDK-sleutel en het SDK-geheim in, tik op Save the keys en dan op Restart now.",
+          "Plak onder Join with a link een link, of typ een Zoom-vergader-ID of een Meet-code, en tik op Join (deelnemen). De tv toont de vergadering, en je telefoon de bediening ervan.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Na het eerste gesprek van de ruimte keert de tv terug naar de screensaver en verdwijnt Get started van de pagina van de ruimte. Een agenda, de bediening van de tv, een tafelscherm, een deurbord en het dashboard kun je elk later toevoegen: alles staat onder Options (opties), dan Settings (instellingen).",
+      },
+      {
+        type: "warning",
+        text: "Eerlijk is eerlijk: het project heeft de snelle start nog niet op echte hardware geprobeerd. Hij wordt bij elke wijziging uitgevoerd in een Debian 13-container, tot en met het adres op de tv en Get started op de pagina van de ruimte.",
+      },
+      { type: "h2", text: "Meerdere ruimtes: een voorbereide configuratie" },
+      {
+        type: "p",
+        text: "Voor meerdere ruimtes richt je eerst het Croom-dashboard in: de configuratie van elke ruimte vraagt om het adres ervan en om een token. Geef elke Pi een vast adres op je router (een DHCP-reservering), zodat de andere schermen hem altijd kunnen vinden. Haal daarna, in een terminal op de Pi als de gebruiker van het bureaublad, de software op en maak het configuratiebestand van de ruimte:",
       },
       {
         type: "code",
@@ -58,19 +95,9 @@ export const GUIDES_NL: Guide[] = [
         type: "p",
         text: "Het installatieprogramma heeft 10 tot 20 minuten nodig. Voer het uit met sudo vanuit het account van de bureaubladgebruiker, want de service draait als die gebruiker. Zodra de service is gestart, vult de screensaver van de ruimte de tv met de naam van de ruimte, de status en de tijd.",
       },
-      { type: "h2", text: "De eerste deelname" },
-      {
-        type: "steps",
-        items: [
-          "Open op een laptop of telefoon op het kantoornetwerk http://croom-room-1.local:8080, of het IP-adres van de Pi met :8080 erachter.",
-          "Tik op Options (opties) en dan op Settings. De eerste keer vraagt het scherm je om een pincode van 4 tot 8 cijfers te kiezen. Bewaar die goed: je opent er elke instelling van de ruimte mee.",
-          "Typ een Zoom-vergader-ID, een Meet-code of een link in het vak en druk op Join (deelnemen).",
-          "De tv toont de vergadering. Druk op Leave (verlaten) en dan op Tap again to leave (tik nogmaals om te verlaten), en de tv keert terug naar de screensaver.",
-        ],
-      },
       {
         type: "p",
-        text: "Eerlijk is eerlijk: die eerste deelname kan worden geweigerd. Zoom weigert de ruimte als geautomatiseerde gast zolang de inloggegevens voor Zoom niet op het apparaat staan, en voor Google Meet moet de ruimte één keer zijn aangemeld als haar eigen Google Workspace-gebruiker. Voor beide is er een eigen handleiding, net als voor Google Agenda.",
+        text: "Open daarna op een laptop of telefoon op het kantoornetwerk http://croom-room-1.local:8080, of het IP-adres van de Pi met :8080 erachter. Tik op Options en dan op Settings: de eerste keer vraagt het scherm je om een pincode van 4 tot 8 cijfers te kiezen, waarmee je elke instelling van de ruimte opent. Eerlijk is eerlijk: een eerste deelname kan worden geweigerd. Zoom weigert de ruimte als geautomatiseerde gast zolang de Zoom-sleutels niet op het apparaat staan, en voor Google Meet moet de ruimte één keer zijn aangemeld als haar eigen Google Workspace-gebruiker. Voor beide is er een eigen handleiding, net als voor Google Agenda.",
       },
       { type: "h2", text: "Een tafelscherm en een deurbord met het apparaat verbinden" },
       {
@@ -93,7 +120,7 @@ export const GUIDES_NL: Guide[] = [
     faq: [
       {
         q: "Welke Raspberry Pi en welk systeem zijn er nodig?",
-        a: "Een Raspberry Pi 4 met 4 GB of een Pi 5, met Raspberry Pi OS 64-bit met desktop, Bookworm of Trixie. Het installatieprogramma accepteert ook x86-64-machines met Ubuntu 22.04 of 24.04.",
+        a: "Een Raspberry Pi 4 met 4 GB of een Pi 5, met Raspberry Pi OS 64-bit met desktop, Bookworm of Trixie. Of een pc (x86-64) met Debian 13 of Ubuntu 24.04 LTS, geïnstalleerd zonder desktop: die installatie is alleen geverifieerd in containers, en een pc heeft geen laptopswitch.",
       },
       {
         q: "Neemt de ruimte vanzelf deel aan vergaderingen?",
@@ -104,7 +131,7 @@ export const GUIDES_NL: Guide[] = [
         a: "Nog niet. De ruimte neemt deel aan Zoom en Google Meet. Voor andere gesprekken kan Laptop mode de camera en de tv van de ruimte uitlenen aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "connect-meeting-room-google-calendar",
@@ -189,7 +216,7 @@ export const GUIDES_NL: Guide[] = [
     faq: [
       {
         q: "Werkt dit zonder Google Workspace?",
-        a: "Nee. Elke ruimte is een resource in de Beheerdersconsole van Google Workspace, dus Google Workspace is nodig. Agenda's van Microsoft 365 worden nog niet ondersteund.",
+        a: "Voor deze handleiding is het nodig: elke ruimte is een resource in de Beheerdersconsole van Google Workspace. Een ruimte kan in plaats daarvan een ruimtepostvak van Microsoft 365 lezen. Ze toont dan de reserveringen en neemt eraan deel, maar ze kan niet reserveren vanaf haar eigen schermen, en die route is alleen getest met een nabootsing. De stappen staan in docs/reference.md in de repository.",
       },
       {
         q: "Wat kan de sleutel?",
@@ -204,7 +231,7 @@ export const GUIDES_NL: Guide[] = [
         a: "De ruimte is niet aan de afspraak toegevoegd, de ruimte heeft de afspraak geweigerd omdat dat tijdstip al bezet was, of de afspraak ligt meer dan 7 dagen in de toekomst. Geannuleerde reserveringen worden nooit getoond.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "conference-room-join-google-meet",
@@ -430,7 +457,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Reserveren bij de deur" },
       {
         type: "p",
-        text: "Om te reserveren moet de ruimte gekoppeld zijn aan Google Agenda, met de agenda zo gedeeld dat de ruimte afspraken mag wijzigen. Niemand heeft bij het bord een login of een pincode nodig.",
+        text: "Om te reserveren moet de ruimte gekoppeld zijn aan Google Agenda, met de agenda zo gedeeld dat de ruimte afspraken mag wijzigen. Een ruimte die een Microsoft 365-agenda leest, toont haar reserveringen, en zegt Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Niemand heeft bij het bord een login of een pincode nodig.",
       },
       {
         type: "steps",
@@ -492,25 +519,31 @@ export const GUIDES_NL: Guide[] = [
         a: "Nee. Het hoeft alleen het apparaat van de ruimte te bereiken op poort 8080, over gewoon HTTP. Het is het apparaat van de ruimte dat met Google praat.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "control-lg-samsung-tv-from-meeting-table",
     topic: "tv-control",
-    title: "Zo bedien je een LG- of Samsung-tv vanaf de vergadertafel",
-    metaTitle: "Een LG- of Samsung-tv bedienen vanaf de vergadertafel",
+    title: "Zo bedien je de tv van de ruimte vanaf de vergadertafel",
+    metaTitle: "De tv van de ruimte bedienen vanaf de vergadertafel",
     description:
-      "Koppel een LG webOS- of Samsung Tizen-tv aan de ruimte vanaf het tafelscherm: Find TVs, de tv wekken voor een vergadering, afstandsbediening en touchpad.",
+      "Koppel de tv van de ruimte vanaf het tafelscherm: LG, Samsung, Sony, Roku TV, Fire TV of Google TV. Find TVs, de tv wekken, afstandsbediening, touchpad.",
     intro:
-      "Een Croom-ruimte bedient haar tv via het netwerk. Vanaf het tafelscherm zoek je de tv, koppel je hem één keer, en krijg je aan/uit, ingang, volume, een volledige afstandsbediening en een touchpad. De bediening werkt met tv's met LG webOS en Samsung Tizen; elk ander HDMI-scherm toont nog steeds de vergadering.",
+      "Een Croom-ruimte bedient haar tv via het netwerk. Vanaf het tafelscherm zoek je de tv, koppel je hem één keer, en krijg je aan/uit, ingang, volume, een volledige afstandsbediening en een touchpad. Zes soorten tv's kun je bedienen; elk ander HDMI-scherm toont nog steeds de vergadering.",
     body: [
+      { type: "h2", text: "Welke tv's, en wat de tafel met elk ervan kan doen" },
+      { type: "visual", name: "tv-brands" },
       { type: "h2", text: "Wat op elke tv aan moet staan" },
       {
         type: "list",
         items: [
           "LG webOS: LG Connect Apps aan, en Mobile TV On (op sommige tv's heet het Turn on via Wi-Fi), tenzij Quick Start+ aan staat. Kijk onder Settings, General, Devices; bij recente webOS-versies staan ze meestal onder TV Management of External Devices.",
           "Samsung Tizen: Power On with Mobile aan, in de netwerkinstellingen van de tv. Blijft de tv vragen of Croom toegang mag krijgen, zet dan Access Notification op First Time Only onder Device Connection Manager.",
-          "Beide: de tv en de Pi van de ruimte op hetzelfde lokale netwerk, en het adres van de tv gereserveerd op de router, zodat het hetzelfde blijft.",
+          "Sony Bravia: IP control, met Authentication op Normal and Pre-Shared Key, en Remote start.",
+          "Roku TV: Control by mobile apps op Enabled, en Fast TV start.",
+          "Fire TV: ADB debugging, onder Settings, My Fire TV, Developer options.",
+          "Google TV: niets op de tv. Maar de ruimte heeft een bibliotheek nodig die ze nog niet installeert: tot het zover is, antwoordt de ruimte bij het kiezen van een Google TV dat de bibliotheek niet is geïnstalleerd.",
+          "Allemaal: de tv en de Pi van de ruimte op hetzelfde lokale netwerk, en het adres van de tv gereserveerd op de router, zodat het hetzelfde blijft.",
         ],
       },
       { type: "h2", text: "Find TVs en koppelen" },
@@ -518,9 +551,9 @@ export const GUIDES_NL: Guide[] = [
         type: "steps",
         items: [
           "Zet de tv aan en houd de eigen afstandsbediening van de tv bij de hand.",
-          "Tik op het tafelscherm op Options (opties), dan TV, dan Find TVs (tv's zoeken). Na een paar seconden staan de LG- en Samsung-tv's op het netwerk in de lijst.",
+          "Tik op het tafelscherm op Options (opties), dan TV, dan Find TVs (tv's zoeken). Na een paar seconden staan de tv's die de ruimte op het netwerk kan herkennen in de lijst.",
           "Tik op Connect naast de tv van de ruimte. De ruimte slaat het merk, het adres en het MAC-adres dat ze kon vinden op, en begint met koppelen.",
-          "Accepteer binnen een minuut het verzoek van Croom op de tv, met de eigen afstandsbediening van de tv.",
+          "Koppel de tv. Bij een LG of een Samsung accepteer je binnen een minuut het verzoek van Croom, met de eigen afstandsbediening van de tv. Bij een Fire TV vink je Always allow from this computer aan en kies je daarna Allow. Bij een Sony of een Google TV typ je aan tafel de code die de tv toont. Een Roku TV vraagt niets.",
           "Tik op Change TV en open Connection settings. Controleer TV MAC address en Room Pi input, dat HDMI 1 is tenzij je het wijzigt, en tik dan op Save connection.",
         ],
       },
@@ -531,7 +564,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "De tv wekken voor een vergadering" },
       {
         type: "p",
-        text: "Om een tv aan te zetten stuurt de ruimte altijd eerst een Wake-on-LAN-bericht, en daarom is het MAC-adres belangrijk. Standaard wekt de ruimte de tv wanneer de software start en voor elke deelname. Op een LG-tv schakelt ze voor een deelname ook naar de ingang van de Pi van de ruimte, zelfs vanaf live-tv of een app. Een deelname wacht maximaal 15 seconden op de tv en gaat dan zonder de tv door. Een tv die vanaf de tafel is uitgezet, blijft uit totdat iemand hem aanzet of de volgende deelname begint.",
+        text: "Een LG of een Samsung wordt gewekt met een Wake-on-LAN-bericht, en daarom is het MAC-adres ervan belangrijk. De andere vier krijgen ook via hun eigen verbinding de opdracht om aan te gaan, en dat werkt zolang de tv in stand-by op het netwerk blijft. Standaard wekt de ruimte de tv wanneer de software start en voor elke deelname. Voor een deelname schakelt ze de tv ook naar de ingang van de Pi van de ruimte, zelfs vanaf live-tv of een app, behalve bij een Samsung. Een deelname wacht maximaal 15 seconden op de tv en gaat dan zonder de tv door. Een tv die vanaf de tafel is uitgezet, blijft uit totdat iemand hem aanzet of de volgende deelname begint.",
       },
       { type: "h2", text: "De afstandsbediening" },
       {
@@ -543,14 +576,18 @@ export const GUIDES_NL: Guide[] = [
         type: "p",
         text: "Onder de toetsen staan drie standen. Pointer maakt van de pijltjestoets een trackpad voor de eigen cursor van de tv, bij LG. Room Pi mouse beweegt een virtuele muis op de Pi achter de tv, om tijdens een gesprek op een dialoogvenster op de tv te klikken. Full-screen touchpad geeft het hele tafelscherm aan een van beide. Eén vinger beweegt, een tik klikt, twee vingers scrollen, en ingedrukt houden en dan bewegen sleept.",
       },
-      { type: "h2", text: "Wat Samsung niet kan melden" },
+      { type: "h2", text: "Wat sommige tv's niet kunnen melden" },
       {
         type: "p",
         text: "De bediening van Samsung gebruikt een lokale verbinding, zonder SmartThings-account. Via die verbinding meldt de tv niet betrouwbaar wat de huidige ingang is, hoe hoog het volume is en of het geluid is gedempt. Daarom opent Input het bronmenu van de tv in plaats van rechtstreeks te schakelen, zet Mute het geluid afwisselend uit en aan, en kan de ruimte voor een deelname niet zelf de HDMI-ingang kiezen. Pointer is verborgen bij een Samsung-tv.",
       },
       {
+        type: "p",
+        text: "Alleen een LG heeft een aanwijzer voor de eigen cursor van de tv. Een Roku TV en een Fire TV melden hun volume niet, en ook niet of het geluid is gedempt; de volumetoetsen werken wel. Een Fire TV of een Google TV kan niet zeggen welke ingang hij toont, dus de ruimte schakelt hem bij elke deelname om. Verschijnt de Pi van de ruimte niet, probeer dan de volgende aansluiting onder Connection settings.",
+      },
+      {
         type: "warning",
-        text: "Eerlijk is eerlijk over het testen: de afstandsbediening, het koppelen en de touchpad zijn geverifieerd met een nagebootste tv en een nagebootste muis, nog niet op een echte LG-tv achter de Pi van een ruimte. De Samsung S90HD heeft nog een acceptatietest op de fysieke tv nodig.",
+        text: "Eerlijk is eerlijk over het testen: geen van de zes is door dit project met een echte tv getest. De afstandsbediening, het koppelen en de touchpad zijn geverifieerd met nagebootste tv's en een nagebootste muis. Een ruimte bevestigt haar eigen tv bij het eerste gebruik.",
       },
     ],
     faq: [
@@ -571,7 +608,7 @@ export const GUIDES_NL: Guide[] = [
         a: "Iedereen op het netwerk die de pagina van de ruimte kan openen: net als de rest van de pagina vraagt de afstandsbediening geen aanmelding. Zet ruimtes op een netwerk dat je vertrouwt.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "meeting-room-dashboard-raspberry-pi",
@@ -586,7 +623,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Wat het toont" },
       {
         type: "p",
-        text: "Het dashboard toont alle ruimtes in één oogopslag: welke apparaten van ruimtes online zijn, hun status en hun vergaderingen. Op de pagina Provisioning maak je het registratietoken dat elke ruimte nodig heeft. Alleen het apparaat van de ruimte achter de tv meldt zich daar; tafelschermen en deurborden verschijnen er niet. Ruimtes blijven deelnemen aan gesprekken terwijl het dashboard uit staat. Ze staan alleen op Offline totdat het terug is.",
+        text: "Het dashboard toont alle ruimtes in één oogopslag: welke apparaten van ruimtes online zijn, hun status en hun vergaderingen. Onder elke ruimte staan de tafelschermen en deurborden van die ruimte, zoals de ruimte ze meldt. Op de pagina Provisioning maak je het registratietoken dat elke ruimte nodig heeft. Ruimtes blijven deelnemen aan gesprekken terwijl het dashboard uit staat. Ze staan alleen op Offline totdat het terug is.",
       },
       { type: "h2", text: "Wat je nodig hebt" },
       {
@@ -638,7 +675,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         type: "p",
-        text: "Een token koppelt één apparaat aan één ruimte en werkt één keer. Wordt een apparaat opnieuw geïnstalleerd, maak er dan een nieuw token voor. Bij een ruimte die al draait, staan het adres van het dashboard en het token ook op het tafelscherm, onder Settings, dan AI & dashboard.",
+        text: "Een token werkt één keer, en 24 uur lang. De ruimte ruilt het in voor een eigen sleutel, die ze op het apparaat bewaart en waarmee ze voortaan aantoont wie ze is. Wordt een apparaat opnieuw geïnstalleerd, maak er dan een nieuw token voor. Bij een ruimte die al draait, staan het adres van het dashboard en het token ook op het tafelscherm, onder Settings, dan AI & dashboard.",
       },
       { type: "h2", text: "Back-ups" },
       {
@@ -652,7 +689,16 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Gewoon HTTP op het kantoornetwerk" },
       {
         type: "warning",
-        text: "Het dashboard gebruikt gewoon HTTP, zonder TLS. Het is bedoeld voor het kantoornetwerk: niets is vanaf internet bereikbaar, tenzij je een poort doorstuurt, en de installatie vraagt je dat nooit. HTTPS is niet gebouwd.",
+        text: "Het dashboard gebruikt gewoon HTTP, zonder TLS. Het is bedoeld voor het kantoornetwerk: niets is vanaf internet bereikbaar, tenzij je een poort doorstuurt, en de installatie vraagt je dat nooit. HTTPS is niet ingebouwd.",
+      },
+      { type: "h2", text: "Achter single sign-on, of op Kubernetes" },
+      {
+        type: "p",
+        text: "Een eigen reverse proxy kan TLS en de aanmelding van je organisatie voor het dashboard zetten. Het is een tweede deur: mensen melden zich aan bij de proxy, en daarna bij het dashboard zelf. De handleiding daarvoor is deploy/dashboard/single-sign-on.md in de repository, en de twee voorbeelden erin zijn alleen met nabootsingen uitgevoerd.",
+      },
+      {
+        type: "p",
+        text: "Een organisatie die Kubernetes gebruikt, kan het dashboard installeren met de Helm-chart in deploy/kubernetes/croom-dashboard, in plaats van met Docker Compose. Eerlijk is eerlijk: de chart is gerenderd en gecontroleerd aan de hand van de Kubernetes-schema's, en nooit op een echt cluster geïnstalleerd.",
       },
     ],
     faq: [
@@ -670,10 +716,10 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         q: "Wat doet een update met de database?",
-        a: "Er zijn geen databasemigraties. Het dashboard maakt ontbrekende tabellen aan bij de start en wijzigt bestaande tabellen nooit, dus een wijziging in een bestaande tabel is een handmatige stap in de database.",
+        a: "Bij elke start werkt het dashboard eerst de tabellen bij die een oudere versie heeft gemaakt, zonder een rij te verwijderen, en maakt het daarna de ontbrekende tabellen aan. Na een update vanaf een versie zonder apparaatsleutels registreert elke ruimte zich één keer opnieuw, met een nieuw token; gebruikers, ruimtes en hun geschiedenis blijven bewaard.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "room-camera-tv-for-teams-webex-laptop",
@@ -698,6 +744,7 @@ export const GUIDES_NL: Guide[] = [
       {
         type: "list",
         items: [
+          "Een Raspberry Pi als computer van de ruimte. Een pc heeft geen GPIO-header voor het relais, en dus geen laptopswitch.",
           "Een ATEN US234 USB-deelswitch: de MeetUp op een van de apparaatpoorten, de Pi van de ruimte op computerpoort 1, en een kabel naar de tafel op computerpoort 2.",
           "Een relais op GPIO 17 van de Pi van de ruimte (pin 11 van de header), aangesloten over de twee contacten van de afstandsknop van de US234. De ruimte drukt via het relais op de knop, en de handknop blijft werken.",
           "Een HDMI-kabel van de tafel naar een eigen ingang van de tv, voor het beeld van de laptop.",
@@ -759,6 +806,6 @@ export const GUIDES_NL: Guide[] = [
         a: "Tik op de tafel op TV en kies met Input de ingang van de laptop. De ruimte kan niet voor je schakelen als er geen Laptop input is ingesteld, als de tv niet antwoordt, of bij een Samsung-tv.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
 ];

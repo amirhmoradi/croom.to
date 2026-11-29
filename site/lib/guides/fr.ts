@@ -13,18 +13,18 @@ export const GUIDES_FR: Guide[] = [
     title: "Comment transformer un Raspberry Pi en système de salle de réunion",
     metaTitle: "Transformer un Raspberry Pi en système de salle de réunion",
     description:
-      "Faites d’un Raspberry Pi derrière le téléviseur un système de salle de réunion : carte SD, installation, appel d’essai, écrans de table et de porte.",
+      "Faites d’un Raspberry Pi un système de salle de réunion : une commande, l’adresse sur le téléviseur, un premier appel, les écrans de table et de porte.",
     intro:
-      "Croom est un logiciel open source qui transforme un Raspberry Pi, placé derrière le téléviseur de la salle, en système de salle de réunion pour Zoom et Google Meet. Ce guide mène une salle d’un Pi vide à sa première réunion. Comptez environ 45 minutes, passées surtout à attendre des téléchargements.",
+      "Croom transforme un Raspberry Pi, placé derrière le téléviseur de la salle, en système de salle de réunion pour Zoom et Google Meet. Commencez par le démarrage rapide : une salle, une commande. Pour plusieurs salles, chaque salle reçoit une configuration préparée, décrite plus bas.",
     body: [
       { type: "h2", text: "Ce qu’il vous faut" },
       {
         type: "list",
         items: [
-          "Un Raspberry Pi 4 (4 Go) ou un Pi 5, l’alimentation officielle et une carte microSD de 32 Go.",
+          "Un Raspberry Pi 4 (4 Go) ou un Pi 5, l’alimentation officielle et une carte microSD de 32 Go. Un PC peut le remplacer, sous Debian 13 ou Ubuntu 24.04 LTS installé sans bureau : cette installation est vérifiée dans des conteneurs seulement, pas encore sur du vrai matériel PC.",
           "Un câble HDMI vers le téléviseur de la salle, ainsi qu’une caméra et un haut-parleur de conférence USB. Croom est développé avec la Logitech MeetUp ; toute caméra USB et tout haut-parleur de conférence USB permettent de rejoindre les réunions.",
-          "Une adresse fixe pour le Pi sur votre routeur (une réservation DHCP), pour que les autres écrans le retrouvent toujours.",
-          "Le tableau de bord Croom déjà en service sur le réseau du bureau : la configuration de la salle demande son adresse et un jeton.",
+          "Votre téléphone ou votre ordinateur portable, sur le même réseau que l’ordinateur de la salle.",
+          "Pour le premier appel, l’un des deux : un compte Google pour la salle, pour rejoindre Google Meet, ou les clés d’une application Zoom Meeting SDK, pour rejoindre Zoom.",
         ],
       },
       { type: "h2", text: "Écrire Raspberry Pi OS sur la carte" },
@@ -37,10 +37,47 @@ export const GUIDES_FR: Guide[] = [
           "Ouvrez « Preferences » (Préférences), puis « Raspberry Pi Configuration », puis « System », et activez « Auto Login » (connexion automatique), pour que la salle redémarre toute seule après une coupure de courant.",
         ],
       },
-      { type: "h2", text: "La commande d’installation" },
+      { type: "h2", text: "Démarrage rapide : une salle" },
       {
         type: "p",
-        text: "Ouvrez un terminal sur le Pi, ou connectez-vous en SSH, avec le compte utilisateur du bureau. Récupérez le logiciel et créez le fichier de configuration de la salle :",
+        text: "Ouvrez un terminal sur l’ordinateur de la salle, ou connectez-vous en SSH, avec son compte utilisateur habituel. Il n’y a aucun fichier à modifier :",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Comptez plusieurs minutes : la commande télécharge le logiciel de la salle et un navigateur. Sans nom, la salle prend le nom de la machine. Pour lui en donner un, terminez plutôt la première ligne ainsi :",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Board room\"",
+      },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Après le redémarrage, le téléviseur affiche « Set up this room » (configurer cette salle) et l’adresse de la page de la salle en gros caractères, avec, à côté, la même adresse sous forme de code QR.",
+          "Ouvrez l’adresse sur votre téléphone ou votre ordinateur portable, ou visez le code avec l’appareil photo de votre téléphone. Sur une nouvelle salle, la page de la salle affiche « Get started » (pour commencer).",
+          "Pour Google Meet, touchez « Sign in to Google » (se connecter à Google). La première fois, vous choisissez un code PIN de 4 à 8 chiffres. La page de connexion de Google s’ouvre sur le téléviseur, votre téléphone lui sert de pavé tactile, et « Type on the TV » (écrire sur le téléviseur) fait apparaître un clavier. Connectez-vous avec le compte Google de la salle, puis touchez « Done » (terminé).",
+          "Pour Zoom, touchez « Add Zoom keys » (ajouter les clés Zoom), puis « Type the keys » (saisir les clés). Saisissez la clé SDK et le secret SDK, touchez « Save the keys » (enregistrer les clés), puis « Restart now » (redémarrer maintenant).",
+          "Sous « Join with a link » (rejoindre avec un lien), collez un lien ou saisissez un identifiant de réunion Zoom ou un code Meet, puis touchez « Join » (rejoindre). Le téléviseur affiche la réunion, et votre téléphone ses commandes.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Après le premier appel de la salle, le téléviseur revient à son écran de veille et « Get started » disparaît de la page de la salle. Un agenda, le contrôle du téléviseur, un écran de table, un afficheur de porte et le tableau de bord peuvent chacun s’ajouter plus tard : tout se trouve sous « Options », puis « Settings » (les réglages).",
+      },
+      {
+        type: "warning",
+        text: "Soyons honnêtes : le projet n’a pas encore essayé le démarrage rapide sur du vrai matériel. Il est exécuté dans un conteneur Debian 13 à chaque modification, jusqu’à l’adresse sur le téléviseur et « Get started » sur la page de la salle.",
+      },
+      { type: "h2", text: "Plusieurs salles : une configuration préparée" },
+      {
+        type: "p",
+        text: "Pour un parc de salles, installez d’abord le tableau de bord Croom : la configuration de chaque salle demande son adresse et un jeton. Donnez à chaque Pi une adresse fixe sur votre routeur (une réservation DHCP), pour que les autres écrans le retrouvent toujours. Ensuite, dans un terminal sur le Pi, avec le compte utilisateur du bureau, récupérez le logiciel et créez le fichier de configuration de la salle :",
       },
       {
         type: "code",
@@ -58,19 +95,9 @@ export const GUIDES_FR: Guide[] = [
         type: "p",
         text: "L’installateur prend 10 à 20 minutes. Lancez-le avec sudo depuis le compte de l’utilisateur du bureau, car le service tourne sous cet utilisateur. Une fois le service démarré, l’écran de veille de la salle remplit le téléviseur avec le nom de la salle, son état et l’heure.",
       },
-      { type: "h2", text: "La première réunion" },
-      {
-        type: "steps",
-        items: [
-          "Sur un ordinateur portable ou un téléphone connecté au réseau du bureau, ouvrez http://croom-room-1.local:8080, ou l’adresse IP du Pi suivie de « :8080 ».",
-          "Touchez « Options », puis « Settings ». La première fois, il vous est demandé de choisir un code PIN de 4 à 8 chiffres. Conservez-le : il ouvre tous les réglages de la salle.",
-          "Saisissez un identifiant de réunion Zoom, un code Meet ou un lien dans le champ, puis appuyez sur « Join » (rejoindre).",
-          "Le téléviseur affiche la réunion. Appuyez sur « Leave » (quitter), puis sur « Tap again to leave » (touchez de nouveau pour quitter), et le téléviseur revient à l’écran de veille.",
-        ],
-      },
       {
         type: "p",
-        text: "Soyons honnêtes : cette première tentative peut être refusée. Zoom refuse la salle en tant qu’invité automatisé tant que ses identifiants Zoom ne sont pas sur l’appareil, et Google Meet demande que la salle soit connectée une fois avec son propre utilisateur Google Workspace. Chacun a son guide, tout comme Google Agenda.",
+        text: "Ouvrez ensuite http://croom-room-1.local:8080, ou l’adresse IP du Pi suivie de « :8080 », sur un ordinateur portable ou un téléphone connecté au réseau du bureau. Touchez « Options », puis « Settings » : la première fois, il vous est demandé de choisir un code PIN de 4 à 8 chiffres, qui ouvre tous les réglages de la salle. Soyons honnêtes : une première tentative peut être refusée. Zoom refuse la salle en tant qu’invité automatisé tant que ses clés Zoom ne sont pas sur l’appareil, et Google Meet demande que la salle soit connectée une fois avec son propre utilisateur Google Workspace. Chacun a son guide, tout comme Google Agenda.",
       },
       { type: "h2", text: "Relier un écran de table et un afficheur de porte à l’appareil" },
       {
@@ -93,7 +120,7 @@ export const GUIDES_FR: Guide[] = [
     faq: [
       {
         q: "De quel Raspberry Pi et de quel système a-t-il besoin ?",
-        a: "Un Raspberry Pi 4 avec 4 Go ou un Pi 5, sous Raspberry Pi OS 64 bits avec bureau, Bookworm ou Trixie. L’installateur accepte aussi les machines x86-64 sous Ubuntu 22.04 ou 24.04.",
+        a: "Un Raspberry Pi 4 avec 4 Go ou un Pi 5, sous Raspberry Pi OS 64 bits avec bureau, Bookworm ou Trixie. Ou un PC (x86-64) sous Debian 13 ou Ubuntu 24.04 LTS, installé sans bureau : cette installation est vérifiée dans des conteneurs seulement, et un PC n’a pas de commutateur pour Laptop mode.",
       },
       {
         q: "La salle rejoint-elle les réunions toute seule ?",
@@ -104,7 +131,7 @@ export const GUIDES_FR: Guide[] = [
         a: "Pas encore. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "connect-meeting-room-google-calendar",
@@ -189,7 +216,7 @@ export const GUIDES_FR: Guide[] = [
     faq: [
       {
         q: "Est-ce que cela fonctionne sans Google Workspace ?",
-        a: "Non. Chaque salle est une ressource de type salle dans la console d’administration Google Workspace : il faut donc Google Workspace. Les calendriers Microsoft 365 ne sont pas encore pris en charge.",
+        a: "Ce guide en a besoin : chaque salle est une ressource de type salle dans la console d’administration Google Workspace. À la place, une salle peut lire une boîte aux lettres de salle Microsoft 365. Elle affiche alors les réservations et permet de les rejoindre, mais elle ne peut pas réserver depuis ses propres écrans, et cette voie est testée sur un simulateur seulement. Les étapes figurent dans docs/reference.md dans le dépôt.",
       },
       {
         q: "Que peut faire la clé ?",
@@ -204,7 +231,7 @@ export const GUIDES_FR: Guide[] = [
         a: "La salle n’a pas été ajoutée à l’événement, la salle l’a refusé parce que ce créneau était déjà pris, ou il a lieu dans plus de 7 jours. Les réservations annulées ne s’affichent jamais.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "conference-room-join-google-meet",
@@ -430,7 +457,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Réserver à la porte" },
       {
         type: "p",
-        text: "La réservation demande que la salle soit reliée à Google Agenda, avec son agenda partagé de façon que la salle puisse modifier les événements. Personne n’a besoin d’identifiant ni de code PIN sur l’afficheur.",
+        text: "La réservation demande que la salle soit reliée à Google Agenda, avec son agenda partagé de façon que la salle puisse modifier les événements. Une salle qui lit un calendrier Microsoft 365 affiche ses réservations, et indique « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. Personne n’a besoin d’identifiant ni de code PIN sur l’afficheur.",
       },
       {
         type: "steps",
@@ -492,25 +519,31 @@ export const GUIDES_FR: Guide[] = [
         a: "Non. Il lui suffit de joindre l’appareil de la salle sur le port 8080, en HTTP non chiffré. C’est l’appareil de la salle qui parle à Google.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "control-lg-samsung-tv-from-meeting-table",
     topic: "tv-control",
-    title: "Comment commander un téléviseur LG ou Samsung depuis la table de réunion",
-    metaTitle: "Commander un téléviseur LG ou Samsung depuis la table",
+    title: "Comment commander le téléviseur de la salle depuis la table de réunion",
+    metaTitle: "Commander le téléviseur de la salle depuis la table",
     description:
-      "Appairez un téléviseur LG webOS ou Samsung Tizen avec la salle depuis l’écran de table : Find TVs, réveil avant une réunion, télécommande et pavé tactile.",
+      "Appairez le téléviseur de la salle depuis l’écran de table : LG, Samsung, Sony, Roku TV, Fire TV, Google TV. Find TVs, réveil, télécommande, pavé tactile.",
     intro:
-      "Une salle Croom commande son téléviseur par le réseau. Depuis l’écran de table, vous trouvez le téléviseur, vous l’appairez une fois, et vous disposez de l’alimentation, de l’entrée, du volume, d’une télécommande complète et d’un pavé tactile. Le contrôle fonctionne avec les téléviseurs LG webOS et Samsung Tizen ; tout autre écran HDMI affiche quand même la réunion.",
+      "Une salle Croom commande son téléviseur par le réseau. Depuis l’écran de table, vous trouvez le téléviseur, vous l’appairez une fois, et vous disposez de l’alimentation, de l’entrée, du volume, d’une télécommande complète et d’un pavé tactile. Six types de téléviseurs peuvent être commandés ; tout autre écran HDMI affiche quand même la réunion.",
     body: [
+      { type: "h2", text: "Quels téléviseurs, et ce que la table peut faire avec chacun" },
+      { type: "visual", name: "tv-brands" },
       { type: "h2", text: "Ce qu’il faut activer sur chaque téléviseur" },
       {
         type: "list",
         items: [
           "LG webOS : « LG Connect Apps » activé, ainsi que « Mobile TV On » (appelé « Turn on via Wi-Fi » sur certains téléviseurs), sauf si « Quick Start+ » est activé. Cherchez dans « Settings », « General », « Devices » ; les versions récentes de webOS les placent en général sous « TV Management » ou « External Devices ».",
           "Samsung Tizen : « Power On with Mobile » activé, dans les réglages réseau du téléviseur. Si le téléviseur demande sans cesse d’autoriser Croom, réglez « Access Notification » sur « First Time Only » dans « Device Connection Manager ».",
-          "Pour les deux : le téléviseur et le Pi de la salle sur le même réseau local, et l’adresse du téléviseur réservée sur le routeur pour qu’elle ne change pas.",
+          "Sony Bravia : « IP control » activé, avec « Authentication » réglé sur « Normal and Pre-Shared Key », ainsi que « Remote start ».",
+          "Roku TV : « Control by mobile apps » réglé sur « Enabled », ainsi que « Fast TV start ».",
+          "Fire TV : « ADB debugging », dans « Settings », « My Fire TV », « Developer options ».",
+          "Google TV : rien sur le téléviseur. Mais la salle a besoin d’une bibliothèque qu’elle n’installe pas encore : d’ici là, sélectionner un Google TV répond que la bibliothèque n’est pas installée.",
+          "Pour tous : le téléviseur et le Pi de la salle sur le même réseau local, et l’adresse du téléviseur réservée sur le routeur pour qu’elle ne change pas.",
         ],
       },
       { type: "h2", text: "« Find TVs » et l’appairage" },
@@ -518,9 +551,9 @@ export const GUIDES_FR: Guide[] = [
         type: "steps",
         items: [
           "Allumez le téléviseur et gardez sa propre télécommande à portée de main.",
-          "Sur l’écran de table, touchez « Options », puis « TV », puis « Find TVs » (trouver les téléviseurs). Les téléviseurs LG et Samsung présents sur le réseau sont listés au bout de quelques secondes.",
+          "Sur l’écran de table, touchez « Options », puis « TV », puis « Find TVs » (trouver les téléviseurs). Les téléviseurs que la salle sait reconnaître sur le réseau sont listés au bout de quelques secondes.",
           "Touchez « Connect » à côté du téléviseur de la salle. La salle enregistre sa marque, son adresse et l’adresse MAC qu’elle a pu découvrir, puis lance l’appairage.",
-          "Acceptez la demande de Croom sur le téléviseur avec la télécommande du téléviseur, dans la minute.",
+          "Appairez-le. Sur un LG ou un Samsung, acceptez la demande de Croom avec la télécommande du téléviseur, dans la minute. Sur un Fire TV, cochez « Always allow from this computer » (toujours autoriser depuis cet ordinateur), puis « Allow » (autoriser). Pour un Sony ou un Google TV, saisissez sur la table le code qu’affiche le téléviseur. Un Roku TV ne demande rien.",
           "Touchez « Change TV » et ouvrez « Connection settings ». Vérifiez « TV MAC address » et « Room Pi input », qui vaut HDMI 1 sauf si vous le changez, puis touchez « Save connection ».",
         ],
       },
@@ -531,7 +564,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Réveiller le téléviseur avant une réunion" },
       {
         type: "p",
-        text: "Pour allumer un téléviseur, la salle envoie toujours d’abord un message Wake-on-LAN : c’est pourquoi l’adresse MAC compte. Par défaut, la salle réveille le téléviseur au démarrage de son logiciel et avant de rejoindre chaque réunion. Sur un téléviseur LG, elle bascule aussi sur l’entrée du Pi de la salle avant de rejoindre, même depuis la télévision en direct ou une application. Au moment de rejoindre, la salle attend le téléviseur jusqu’à 15 secondes, puis continue sans lui. Un téléviseur éteint depuis la table reste éteint jusqu’à ce que quelqu’un l’allume ou que la salle rejoigne la réunion suivante.",
+        text: "Un LG ou un Samsung est réveillé par un message Wake-on-LAN : c’est pourquoi son adresse MAC compte. Les quatre autres reçoivent aussi l’ordre de s’allumer par leur propre connexion, ce qui fonctionne tant que le téléviseur, en veille, reste sur le réseau. Par défaut, la salle réveille le téléviseur au démarrage de son logiciel et avant de rejoindre chaque réunion. Avant de rejoindre, elle bascule aussi le téléviseur sur l’entrée du Pi de la salle, même depuis la télévision en direct ou une application, sauf sur un Samsung. Au moment de rejoindre, la salle attend le téléviseur jusqu’à 15 secondes, puis continue sans lui. Un téléviseur éteint depuis la table reste éteint jusqu’à ce que quelqu’un l’allume ou que la salle rejoigne la réunion suivante.",
       },
       { type: "h2", text: "La télécommande" },
       {
@@ -543,14 +576,18 @@ export const GUIDES_FR: Guide[] = [
         type: "p",
         text: "Sous les touches se trouvent trois modes. « Pointer » transforme le pavé directionnel en pavé tactile pour le curseur du téléviseur lui-même, sur LG. « Room Pi mouse » déplace une souris virtuelle sur le Pi placé derrière le téléviseur, pour cliquer dans une boîte de dialogue sur le téléviseur pendant un appel. « Full-screen touchpad » donne tout l’écran de table à l’un ou à l’autre. Un doigt déplace, un toucher clique, deux doigts font défiler, et un appui long suivi d’un mouvement fait glisser.",
       },
-      { type: "h2", text: "Ce que Samsung ne peut pas indiquer" },
+      { type: "h2", text: "Ce que certains téléviseurs ne peuvent pas indiquer" },
       {
         type: "p",
         text: "Le contrôle Samsung utilise une connexion locale, sans compte SmartThings. Par cette connexion, le téléviseur n’indique pas de façon fiable son entrée actuelle, son volume ni si le son est coupé. « Input » ouvre donc le menu des sources du téléviseur au lieu de basculer directement, « Mute » inverse l’état du son, et la salle ne peut pas sélectionner elle-même l’entrée HDMI avant de rejoindre une réunion. « Pointer » est masqué sur un téléviseur Samsung.",
       },
       {
+        type: "p",
+        text: "Seul un LG a un pointeur pour le curseur du téléviseur lui-même. Un Roku TV et un Fire TV n’indiquent ni leur volume ni si le son est coupé ; les touches de volume fonctionnent quand même. Un Fire TV ou un Google TV ne peut pas dire quelle entrée il affiche : la salle le bascule donc chaque fois qu’elle rejoint une réunion. Si le Pi de la salle n’apparaît pas, essayez la prise suivante sous « Connection settings ».",
+      },
+      {
         type: "warning",
-        text: "Soyons honnêtes sur les tests : la télécommande, l’appairage et le pavé tactile sont vérifiés sur un téléviseur simulé et une souris simulée, pas encore sur un vrai téléviseur LG derrière un Pi de salle. Le Samsung S90HD attend encore un test de recette sur le téléviseur physique.",
+        text: "Soyons honnêtes sur les tests : aucun des six n’a été essayé sur un vrai téléviseur par ce projet. La télécommande, l’appairage et le pavé tactile sont vérifiés sur des téléviseurs simulés et une souris simulée. Une salle confirme son propre téléviseur à la première utilisation.",
       },
     ],
     faq: [
@@ -571,7 +608,7 @@ export const GUIDES_FR: Guide[] = [
         a: "Toute personne sur le réseau qui peut ouvrir la page de la salle : comme le reste de la page, la télécommande ne demande aucune identification. Placez les salles sur un réseau de confiance.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "meeting-room-dashboard-raspberry-pi",
@@ -586,7 +623,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Ce qu’il montre" },
       {
         type: "p",
-        text: "Le tableau de bord montre toutes les salles d’un coup d’œil : quels appareils de salle sont en ligne, leur état et leurs réunions. Sa page Provisioning crée le jeton d’inscription dont chaque salle a besoin. Seul l’appareil de la salle, derrière le téléviseur, y rend compte ; les écrans de table et les afficheurs de porte n’y apparaissent pas. Les salles continuent de rejoindre les appels quand le tableau de bord est éteint. Elles s’affichent seulement comme « Offline » (hors ligne) jusqu’à son retour.",
+        text: "Le tableau de bord montre toutes les salles d’un coup d’œil : quels appareils de salle sont en ligne, leur état et leurs réunions. Sous chaque salle, il liste ses écrans de table et ses afficheurs de porte, tels que la salle les déclare. Sa page Provisioning crée le jeton d’inscription dont chaque salle a besoin. Les salles continuent de rejoindre les appels quand le tableau de bord est éteint. Elles s’affichent seulement comme « Offline » (hors ligne) jusqu’à son retour.",
       },
       { type: "h2", text: "Ce qu’il vous faut" },
       {
@@ -638,7 +675,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         type: "p",
-        text: "Un jeton lie un appareil à une salle et ne sert qu’une fois. Si un appareil est réinstallé, créez-lui un nouveau jeton. Pour une salle déjà en service, l’adresse du tableau de bord et le jeton se trouvent aussi sur l’écran de table, sous « Settings », puis « AI & dashboard ».",
+        text: "Un jeton ne sert qu’une fois, et pendant 24 heures. La salle l’échange contre une clé qui lui est propre, qu’elle conserve sur l’appareil et avec laquelle elle prouve ensuite son identité. Si un appareil est réinstallé, créez-lui un nouveau jeton. Pour une salle déjà en service, l’adresse du tableau de bord et le jeton se trouvent aussi sur l’écran de table, sous « Settings », puis « AI & dashboard ».",
       },
       { type: "h2", text: "Les sauvegardes" },
       {
@@ -652,7 +689,16 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "HTTP non chiffré sur le réseau du bureau" },
       {
         type: "warning",
-        text: "Le tableau de bord communique en HTTP non chiffré, sans TLS. Il est fait pour le réseau du bureau : rien n’est accessible depuis Internet, sauf si vous redirigez un port, ce que l’installation ne vous demande jamais. Le HTTPS n’est pas développé.",
+        text: "Le tableau de bord communique en HTTP non chiffré, sans TLS. Il est fait pour le réseau du bureau : rien n’est accessible depuis Internet, sauf si vous redirigez un port, ce que l’installation ne vous demande jamais. Le HTTPS n’est pas intégré.",
+      },
+      { type: "h2", text: "Derrière une authentification unique, ou sur Kubernetes" },
+      {
+        type: "p",
+        text: "Un proxy inverse à vous peut placer TLS et l’authentification de votre organisation devant le tableau de bord. C’est une seconde porte : on se connecte au proxy, puis au tableau de bord lui-même. Le guide se trouve dans deploy/dashboard/single-sign-on.md dans le dépôt, et ses deux exemples n’ont été exécutés que sur des simulateurs.",
+      },
+      {
+        type: "p",
+        text: "Une organisation qui utilise Kubernetes peut installer le tableau de bord avec le chart Helm de deploy/kubernetes/croom-dashboard, au lieu de Docker Compose. Soyons honnêtes : le chart a été rendu et vérifié par rapport aux schémas de Kubernetes, et n’a jamais été installé sur un vrai cluster.",
       },
     ],
     faq: [
@@ -670,10 +716,10 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "Que fait une mise à jour à la base de données ?",
-        a: "Il n’y a pas de migrations de base de données. Le tableau de bord crée les tables manquantes au démarrage et ne modifie jamais les tables existantes : un changement dans une table existante est donc une opération manuelle sur la base.",
+        a: "À chaque démarrage, le tableau de bord met d’abord à niveau les tables créées par une version plus ancienne, sans supprimer aucune ligne, puis crée les tables manquantes. Après une mise à jour depuis une version sans clés d’appareil, chaque salle s’inscrit de nouveau une fois, avec un nouveau jeton ; les utilisateurs, les salles et leur historique sont conservés.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "room-camera-tv-for-teams-webex-laptop",
@@ -698,6 +744,7 @@ export const GUIDES_FR: Guide[] = [
       {
         type: "list",
         items: [
+          "Un Raspberry Pi comme ordinateur de la salle. Un PC n’a pas de connecteur GPIO pour le relais : il n’a donc pas de commutateur pour Laptop mode.",
           "Un commutateur de partage USB ATEN US234 : la MeetUp sur l’un de ses ports pour périphériques, le Pi de la salle sur le port ordinateur 1, et un câble vers la table sur le port ordinateur 2.",
           "Un relais sur le GPIO 17 du Pi de la salle (broche 11 du connecteur), câblé entre les deux contacts du bouton déporté de l’US234. La salle appuie sur le bouton par l’intermédiaire du relais, et le bouton manuel continue de fonctionner.",
           "Un câble HDMI allant de la table à une entrée du téléviseur qui lui est réservée, pour l’image de l’ordinateur portable.",
@@ -759,6 +806,6 @@ export const GUIDES_FR: Guide[] = [
         a: "Touchez « TV » sur la table et utilisez « Input » pour choisir l’entrée de l’ordinateur portable. La salle ne peut pas la changer pour vous quand aucune « Laptop input » n’est définie, quand le téléviseur ne répond pas, ou sur un téléviseur Samsung.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
 ];

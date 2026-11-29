@@ -1,8 +1,11 @@
 import type { GuideBlock } from "@/lib/guides";
+import DeviceFrame from "@/components/DeviceFrame";
 import Prose from "@/components/Prose";
+import TvGrid from "@/components/TvGrid";
+import type { SiteCopy } from "@/lib/site-copy";
 
-/** Renders the blocks of a guide or a comparison. Plain text: React escapes everything. */
-export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
+/** Renders the blocks of a guide. Plain text: React escapes everything. The pictures take their words from the site's copy. */
+export default function GuideBody({ blocks, copy }: { blocks: GuideBlock[]; copy: SiteCopy }) {
   return (
     <div className="flex flex-col gap-5 text-lg leading-relaxed text-ink">
       {blocks.map((b, i) => {
@@ -54,6 +57,13 @@ export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
               <p key={i} className="rounded-2xl border border-amber-600/40 bg-amber-500/10 px-5 py-4 text-base text-pretty text-amber-900">
                 <Prose text={b.text} />
               </p>
+            );
+          case "visual":
+            if (b.name === "tv-brands") return <TvGrid key={i} copy={copy} />;
+            return b.name === "first-run-tv" ? (
+              <DeviceFrame key={i} kind="tv" screen="firstRun" alt={copy.landing.startTvAlt} className="mx-auto w-full max-w-xl" />
+            ) : (
+              <DeviceFrame key={i} kind="phone" screen="getStarted" alt={copy.landing.startPhoneAlt} className="mx-auto w-full max-w-[15rem]" />
             );
           case "code":
             // A command to type: monospace, and left to right in every

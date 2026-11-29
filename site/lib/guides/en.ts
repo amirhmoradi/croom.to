@@ -12,18 +12,18 @@ export const GUIDES_EN: Guide[] = [
     title: "How to turn a Raspberry Pi into a conference room system",
     metaTitle: "Turn a Raspberry Pi into a Conference Room System",
     description:
-      "Turn a Raspberry Pi behind the TV into a conference room system: flash the card, run the install command, join a test call, add the table and door screens.",
+      "Turn a Raspberry Pi behind the TV into a conference room system: one install command, the address on the TV, a first call, then the table and door screens.",
     intro:
-      "Croom is open-source software that turns a Raspberry Pi behind the room's TV into a conference room system for Zoom and Google Meet. This guide takes one room from an empty Pi to its first join. Plan about 45 minutes, most of it waiting for downloads.",
+      "Croom turns a Raspberry Pi behind the room's TV into a conference room system for Zoom and Google Meet. Start with the quick start: one room, one command. For several rooms, each room gets a prepared config, further down.",
     body: [
       { type: "h2", text: "What you need" },
       {
         type: "list",
         items: [
-          "A Raspberry Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card.",
+          "A Raspberry Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card. A PC can take its place, with Debian 13 or Ubuntu 24.04 LTS installed without a desktop: that install is verified in containers only, not yet on real PC hardware.",
           "An HDMI cable to the room's TV, and a USB camera and speakerphone. Croom is built on the Logitech MeetUp; any USB camera and speakerphone joins meetings.",
-          "A fixed address for the Pi on your router (a DHCP reservation), so the other screens can always find it.",
-          "The Croom dashboard already running on the office network: the room's config asks for its address and a token.",
+          "Your phone or laptop, on the same network as the room computer.",
+          "For the first call, one of two: a Google account for the room, to join Google Meet, or the keys of a Zoom Meeting SDK app, to join Zoom.",
         ],
       },
       { type: "h2", text: "Flash Raspberry Pi OS" },
@@ -36,10 +36,47 @@ export const GUIDES_EN: Guide[] = [
           "Open Preferences, then Raspberry Pi Configuration, then System, and set Auto Login to on, so the room comes back by itself after a power cut.",
         ],
       },
-      { type: "h2", text: "The install command" },
+      { type: "h2", text: "Quick start: one room" },
       {
         type: "p",
-        text: "Open a terminal on the Pi, or connect over SSH, as the desktop user. Get the software and make the room's config file:",
+        text: "Open a terminal on the room computer, or connect over SSH, as its usual user. There is no file to edit:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "It takes several minutes: it downloads the room software and a browser. Without a name, the room is named after the machine. To name it, give the first line this ending instead:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Board room\"",
+      },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "After the restart, the TV shows Set up this room and the address of the room page in large type, with the same address as a QR code beside it.",
+          "Open the address on your phone or laptop, or point your phone's camera at the code. On a new room, the room page shows Get started.",
+          "For Google Meet, tap Sign in to Google. The first time, you choose a PIN of 4 to 8 digits. Google's sign-in page opens on the TV, your phone becomes a touchpad for it, and Type on the TV brings up a keyboard. Sign in as the room's Google account, then tap Done.",
+          "For Zoom, tap Add Zoom keys, then Type the keys. Enter the SDK key and the SDK secret, tap Save the keys, then Restart now.",
+          "Under Join with a link, paste a link or type a Zoom meeting ID or a Meet code, and tap Join. The TV shows the meeting, and your phone its controls.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "After the room's first call, the TV goes back to its screensaver and Get started leaves the room page. A calendar, TV control, a table screen, a door sign and the dashboard can each be added later: everything is under Options, then Settings.",
+      },
+      {
+        type: "warning",
+        text: "To be honest, the project has not yet tried the quick start on real hardware. It is run in a Debian 13 container at every change, up to the address on the TV and Get started on the room page.",
+      },
+      { type: "h2", text: "Several rooms: a prepared config" },
+      {
+        type: "p",
+        text: "For a fleet, set up the Croom dashboard first: each room's config asks for its address and a token. Give each Pi a fixed address on your router (a DHCP reservation), so the other screens can always find it. Then, in a terminal on the Pi as the desktop user, get the software and make the room's config file:",
       },
       {
         type: "code",
@@ -57,19 +94,9 @@ export const GUIDES_EN: Guide[] = [
         type: "p",
         text: "The installer takes 10 to 20 minutes. Run it with sudo from the desktop user's account, because the service runs as that user. Once the service has started, the room's screensaver fills the TV with the room's name, its status and the time.",
       },
-      { type: "h2", text: "The first join" },
-      {
-        type: "steps",
-        items: [
-          "On a laptop or phone on the office network, open http://croom-room-1.local:8080, or the Pi's IP address with :8080.",
-          "Tap Options, then Settings. The first time, it asks you to choose a PIN of 4 to 8 digits. Keep it: it opens every setting of the room.",
-          "Type a Zoom meeting ID, a Meet code or a link into the box and press Join.",
-          "The TV shows the meeting. Press Leave, then Tap again to leave, and the TV returns to the screensaver.",
-        ],
-      },
       {
         type: "p",
-        text: "To be honest, that first join may be turned away. Zoom refuses the room as an automated guest until its Zoom credentials are on the device, and Google Meet needs the room signed in once as its own Google Workspace user. Each has its own guide, as does Google Calendar.",
+        text: "Then open http://croom-room-1.local:8080, or the Pi's IP address with :8080, on a laptop or phone on the office network. Tap Options, then Settings: the first time, it asks you to choose a PIN of 4 to 8 digits, which opens every setting of the room. To be honest, a first join may be turned away. Zoom refuses the room as an automated guest until its Zoom keys are on the device, and Google Meet needs the room signed in once as its own Google Workspace user. Each has its own guide, as does Google Calendar.",
       },
       { type: "h2", text: "Point a table screen and a door sign at the device" },
       {
@@ -92,7 +119,7 @@ export const GUIDES_EN: Guide[] = [
     faq: [
       {
         q: "Which Raspberry Pi and system does it need?",
-        a: "A Raspberry Pi 4 with 4 GB or a Pi 5, running Raspberry Pi OS 64-bit with desktop, Bookworm or Trixie. The installer also accepts x86-64 machines with Ubuntu 22.04 or 24.04.",
+        a: "A Raspberry Pi 4 with 4 GB or a Pi 5, running Raspberry Pi OS 64-bit with desktop, Bookworm or Trixie. Or a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS, installed without a desktop: that install is verified in containers only, and a PC has no laptop switch.",
       },
       {
         q: "Does the room join meetings by itself?",
@@ -103,7 +130,7 @@ export const GUIDES_EN: Guide[] = [
         a: "Not yet. The room joins Zoom and Google Meet. For other calls, Laptop mode can lend the room's camera and TV to a laptop at the table, in rooms fitted with its USB switch.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "connect-meeting-room-google-calendar",
@@ -188,7 +215,7 @@ export const GUIDES_EN: Guide[] = [
     faq: [
       {
         q: "Does this work without Google Workspace?",
-        a: "No. Each room is a room resource in the Google Workspace Admin console, so it needs Google Workspace. Microsoft 365 calendars are not supported yet.",
+        a: "This guide needs it: each room is a room resource in the Google Workspace Admin console. A room can read a Microsoft 365 room mailbox instead. It then shows and joins the bookings, but it cannot book from its own screens, and that path is tested against a stand-in only. The steps are in docs/reference.md in the repository.",
       },
       {
         q: "What can the key do?",
@@ -203,7 +230,7 @@ export const GUIDES_EN: Guide[] = [
         a: "The room was not added to the event, the room declined it because that time was already taken, or it is more than 7 days away. Canceled bookings never show.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "conference-room-join-google-meet",
@@ -429,7 +456,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Booking at the door" },
       {
         type: "p",
-        text: "Booking needs the room connected to Google Calendar, with its calendar shared so the room can make changes to events. Nobody needs a login or a PIN at the sign.",
+        text: "Booking needs the room connected to Google Calendar, with its calendar shared so the room can make changes to events. A room that reads a Microsoft 365 calendar shows its bookings, and says Book this room in Outlook where the buttons would be. Nobody needs a login or a PIN at the sign.",
       },
       {
         type: "steps",
@@ -491,25 +518,31 @@ export const GUIDES_EN: Guide[] = [
         a: "No. It only needs to reach the room device on port 8080, over plain HTTP. The room device is the one that talks to Google.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "control-lg-samsung-tv-from-meeting-table",
     topic: "tv-control",
-    title: "How to control an LG or Samsung TV from the meeting table",
-    metaTitle: "Control an LG or Samsung TV from the Meeting Table",
+    title: "How to control the room's TV from the meeting table",
+    metaTitle: "Control the Room's TV from the Meeting Table",
     description:
-      "Pair an LG webOS or Samsung Tizen TV with the room from the table screen: Find TVs, waking the TV before a meeting, a full remote and a touchpad.",
+      "Pair the room's TV from the table screen: LG, Samsung, Sony, Roku TV, Fire TV or Google TV. Find TVs, waking the TV before a meeting, a remote, a touchpad.",
     intro:
-      "A Croom room controls its TV over the network. From the table screen you find the TV, pair it once, and get power, input, volume, a full remote and a touchpad. Control works with LG webOS and Samsung Tizen TVs; any other HDMI screen still shows the meeting.",
+      "A Croom room controls its TV over the network. From the table screen you find the TV, pair it once, and get power, input, volume, a full remote and a touchpad. Six kinds of TV can be controlled; any other HDMI screen still shows the meeting.",
     body: [
+      { type: "h2", text: "Which TVs, and what the table can do with each" },
+      { type: "visual", name: "tv-brands" },
       { type: "h2", text: "What each TV needs switched on" },
       {
         type: "list",
         items: [
           "LG webOS: LG Connect Apps on, and Mobile TV On (some TVs call it Turn on via Wi-Fi) unless Quick Start+ is on. Look under Settings, General, Devices; recent webOS versions usually have them under TV Management or External Devices.",
           "Samsung Tizen: Power On with Mobile on, in the TV's network settings. If the TV keeps asking to allow Croom, set Access Notification to First Time Only under Device Connection Manager.",
-          "Both: the TV and the room Pi on the same local network, and the TV's address reserved on the router so it stays the same.",
+          "Sony Bravia: IP control, with Authentication set to Normal and Pre-Shared Key, and Remote start.",
+          "Roku TV: Control by mobile apps set to Enabled, and Fast TV start.",
+          "Fire TV: ADB debugging, under Settings, My Fire TV, Developer options.",
+          "Google TV: nothing on the TV. But the room needs a library that it does not install yet: until it does, selecting a Google TV answers that the library is not installed.",
+          "All of them: the TV and the room Pi on the same local network, and the TV's address reserved on the router so it stays the same.",
         ],
       },
       { type: "h2", text: "Find TVs and pairing" },
@@ -517,9 +550,9 @@ export const GUIDES_EN: Guide[] = [
         type: "steps",
         items: [
           "Turn the TV on and keep its own remote at hand.",
-          "On the table screen tap Options, then TV, then Find TVs. The LG and Samsung TVs on the network are listed after a few seconds.",
+          "On the table screen tap Options, then TV, then Find TVs. The TVs it can tell apart on the network are listed after a few seconds.",
           "Tap Connect beside the room's TV. The room saves its brand, its address and the MAC address it could discover, and starts pairing.",
-          "Accept the Croom request on the TV with the TV's own remote, within a minute.",
+          "Pair it. On an LG or a Samsung, accept the Croom request with the TV's own remote, within a minute. On a Fire TV, tick Always allow from this computer, then Allow. For a Sony or a Google TV, type at the table the code the TV shows. A Roku TV asks nothing.",
           "Tap Change TV and open Connection settings. Check TV MAC address and Room Pi input, which is HDMI 1 unless you change it, then tap Save connection.",
         ],
       },
@@ -530,7 +563,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Waking the TV before a meeting" },
       {
         type: "p",
-        text: "To turn a TV on, the room always sends a Wake-on-LAN message first, which is why the MAC address matters. By default the room wakes the TV when its software starts and before every join. On an LG TV it also switches to the room Pi's input before a join, even from live TV or an app. A join waits up to 15 seconds for the TV, then goes ahead without it. A TV turned off from the table stays off until someone turns it on or the next join begins.",
+        text: "An LG or a Samsung is woken with a Wake-on-LAN message, which is why its MAC address matters. The other four are also told to turn on over their own connection, which works while the TV stays on the network in standby. By default the room wakes the TV when its software starts and before every join. Before a join it also switches the TV to the room Pi's input, even from live TV or an app, except on a Samsung. A join waits up to 15 seconds for the TV, then goes ahead without it. A TV turned off from the table stays off until someone turns it on or the next join begins.",
       },
       { type: "h2", text: "The remote" },
       {
@@ -542,14 +575,18 @@ export const GUIDES_EN: Guide[] = [
         type: "p",
         text: "Under the keys are three modes. Pointer turns the d-pad into a trackpad for the TV's own cursor, on LG. Room Pi mouse moves a virtual mouse on the Pi behind the TV, to click a dialog on the TV during a call. Full-screen touchpad gives the whole table screen to either. One finger moves, a tap clicks, two fingers scroll, and press and hold, then move, drags.",
       },
-      { type: "h2", text: "What Samsung cannot report" },
+      { type: "h2", text: "What some TVs cannot report" },
       {
         type: "p",
         text: "Samsung control uses a local connection, with no SmartThings account. Through it the TV does not reliably report its current input, its volume or whether it is muted. So Input opens the TV's source menu instead of switching directly, Mute toggles the sound, and the room cannot select the HDMI input by itself before a join. Pointer is hidden on a Samsung TV.",
       },
       {
+        type: "p",
+        text: "Only an LG has a pointer for the TV's own cursor. A Roku TV and a Fire TV do not report their volume or whether they are muted; the volume keys still work. A Fire TV or a Google TV cannot say which input it shows, so the room switches it at every join. If the room Pi does not appear, try the next socket under Connection settings.",
+      },
+      {
         type: "warning",
-        text: "To be honest about testing: the remote, the pairing and the touchpad are verified against a stand-in TV and a stand-in mouse, not yet on a real LG TV behind a room Pi. The Samsung S90HD still needs an acceptance test on the physical TV.",
+        text: "To be honest about testing: none of the six has been run against a real TV by this project. The remote, the pairing and the touchpad are verified against stand-in TVs and a stand-in mouse. A room confirms its own TV the first time it is used.",
       },
     ],
     faq: [
@@ -570,7 +607,7 @@ export const GUIDES_EN: Guide[] = [
         a: "Anyone on the network who can open the room page: like the rest of the page, the remote takes no sign-in. Put rooms on a network you trust.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "meeting-room-dashboard-raspberry-pi",
@@ -585,7 +622,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "What it shows" },
       {
         type: "p",
-        text: "The dashboard shows every room at a glance: which room devices are online, their status and their meetings. Its Provisioning page makes the enrollment token each room needs. Only the room device behind the TV reports there; table screens and door signs do not appear. Rooms keep joining calls while the dashboard is off. They only show Offline until it is back.",
+        text: "The dashboard shows every room at a glance: which room devices are online, their status and their meetings. Under each room it lists the room's table screens and door signs, as the room reports them. Its Provisioning page makes the enrollment token each room needs. Rooms keep joining calls while the dashboard is off. They only show Offline until it is back.",
       },
       { type: "h2", text: "What you need" },
       {
@@ -637,7 +674,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "p",
-        text: "A token links one device to one room and works once. If a device is reinstalled, create a new token for it. For a room that already runs, the dashboard's address and the token are also on the table screen, under Settings, then AI & dashboard.",
+        text: "A token works once, and for 24 hours. The room exchanges it for a key of its own, which it keeps on the device and proves itself with from then on. If a device is reinstalled, create a new token for it. For a room that already runs, the dashboard's address and the token are also on the table screen, under Settings, then AI & dashboard.",
       },
       { type: "h2", text: "Backups" },
       {
@@ -651,7 +688,16 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Plain HTTP on the office network" },
       {
         type: "warning",
-        text: "The dashboard speaks plain HTTP, with no TLS. It is meant for the office network: nothing is reachable from the internet unless you forward a port, which the setup never asks you to do. HTTPS is not built.",
+        text: "The dashboard speaks plain HTTP, with no TLS. It is meant for the office network: nothing is reachable from the internet unless you forward a port, which the setup never asks you to do. HTTPS is not built in.",
+      },
+      { type: "h2", text: "Behind single sign-on, or on Kubernetes" },
+      {
+        type: "p",
+        text: "A reverse proxy of your own can put TLS and your organization's sign-in in front of the dashboard. It is a second gate: people sign in to the proxy, then to the dashboard itself. deploy/dashboard/single-sign-on.md in the repository is the guide, and its two examples were run against stand-ins only.",
+      },
+      {
+        type: "p",
+        text: "An organization that runs Kubernetes can install the dashboard with the Helm chart in deploy/kubernetes/croom-dashboard instead of Docker Compose. To be honest, the chart has been rendered and checked against the Kubernetes schemas, and never installed on a real cluster.",
       },
     ],
     faq: [
@@ -669,10 +715,10 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         q: "What does an update do to the database?",
-        a: "There are no database migrations. The dashboard creates missing tables at start and never alters existing ones, so a change to an existing table is a manual database step.",
+        a: "At every start, the dashboard first upgrades the tables an older version made, without deleting a row, then creates the tables that are missing. After an update from a version without device keys, every room enrolls again once, with a new token; users, rooms and their history are kept.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "room-camera-tv-for-teams-webex-laptop",
@@ -697,6 +743,7 @@ export const GUIDES_EN: Guide[] = [
       {
         type: "list",
         items: [
+          "A Raspberry Pi as the room computer. A PC has no GPIO header for the relay, so it has no laptop switch.",
           "An ATEN US234 USB sharing switch: the MeetUp on one of its device ports, the room Pi on computer port 1, and a cable to the table on computer port 2.",
           "A relay on the room Pi's GPIO 17 (header pin 11), wired across the two contacts of the US234's remote button. The room presses the button through the relay, and the hand button keeps working.",
           "An HDMI cable from the table to a TV input of its own, for the laptop's picture.",
@@ -758,6 +805,6 @@ export const GUIDES_EN: Guide[] = [
         a: "Tap TV on the table and use Input to pick the laptop's input. The room cannot switch it for you when no Laptop input is set, when the TV does not answer, or on a Samsung TV.",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
 ];

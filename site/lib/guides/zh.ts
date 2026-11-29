@@ -12,18 +12,18 @@ export const GUIDES_ZH: Guide[] = [
     title: "如何把 Raspberry Pi 变成会议室系统",
     metaTitle: "把 Raspberry Pi 变成会议室系统",
     description:
-      "把电视后面的一台 Raspberry Pi 变成会议室系统：烧录存储卡、运行安装命令、加入一场测试会议，再接上桌上屏幕和门口的屏幕。",
+      "把电视后面的一台 Raspberry Pi 变成会议室系统：一条安装命令、电视上显示的地址、第一场会议，然后是桌上屏幕和门口的屏幕。",
     intro:
-      "Croom 是一款开源软件，能把会议室电视后面的 Raspberry Pi 变成支持 Zoom 和 Google Meet 的会议室系统。本指南带您把一间会议室从一台空白的 Pi 做到第一次入会。请预留大约 45 分钟，其中大部分时间是在等下载。",
+      "Croom 能把会议室电视后面的 Raspberry Pi 变成支持 Zoom 和 Google Meet 的会议室系统。请从快速上手开始：一间会议室，一条命令。如果有多间会议室，每间会议室各用一份事先准备好的配置文件，见下文。",
     body: [
       { type: "h2", text: "需要准备什么" },
       {
         type: "list",
         items: [
-          "一台 Raspberry Pi 4（4 GB）或 Pi 5、官方电源，以及一张 32 GB 的 microSD 卡。",
+          "一台 Raspberry Pi 4（4 GB）或 Pi 5、官方电源，以及一张 32 GB 的 microSD 卡。也可以用一台 PC 代替它，装上 Debian 13 或 Ubuntu 24.04 LTS，安装时不带桌面：这种安装仅在容器中验证过，尚未在真实的 PC 硬件上验证。",
           "一根连接会议室电视的 HDMI 线，以及一个 USB 摄像头和全向麦克风扬声器。Croom 是基于 Logitech MeetUp 开发的；任何 USB 摄像头和全向麦克风扬声器都能入会。",
-          "在路由器上给 Pi 设一个固定地址（DHCP 保留），这样其他屏幕总能找到它。",
-          "办公室网络上已经运行着 Croom 管理面板：会议室的配置文件需要填它的地址和一个令牌。",
+          "您的手机或笔记本电脑，与会议室主机在同一个网络上。",
+          "第一场会议需要以下两者之一：会议室用的一个 Google 账号，用于加入 Google Meet；或者一个 Zoom Meeting SDK 应用的密钥，用于加入 Zoom。",
         ],
       },
       { type: "h2", text: "烧录 Raspberry Pi OS" },
@@ -36,10 +36,47 @@ export const GUIDES_ZH: Guide[] = [
           "依次打开 Preferences（首选项）、Raspberry Pi Configuration、System，把 Auto Login（自动登录）设为开启，这样断电后会议室能自己恢复。",
         ],
       },
-      { type: "h2", text: "安装命令" },
+      { type: "h2", text: "快速上手：一间会议室" },
       {
         type: "p",
-        text: "以桌面用户的身份，在 Pi 上打开终端，或者通过 SSH 连接。获取软件并创建会议室的配置文件：",
+        text: "以平时使用的用户身份，在会议室主机上打开终端，或者通过 SSH 连接。没有文件要编辑：",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "这需要几分钟：它会下载会议室软件和一个浏览器。如果不指定名称，会议室就以这台机器的名称命名。要给它起名，请把第一行的结尾换成这样：",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Board room\"",
+      },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "重启之后，电视上显示 Set up this room（设置这间会议室），并用大字显示会议室页面的地址，旁边是同一个地址的二维码。",
+          "在手机或笔记本电脑上打开这个地址，或者用手机摄像头对准二维码。如果是新会议室，会议室页面上会显示 Get started（开始使用）。",
+          "要用 Google Meet，点 Sign in to Google（登录 Google）。第一次操作时，您要设一个 4 到 8 位数字的 PIN 码。Google 的登录页面会在电视上打开，您的手机变成它的触控板，点 Type on the TV（在电视上输入）会调出键盘。用会议室的 Google 账号登录，然后点 Done（完成）。",
+          "要用 Zoom，点 Add Zoom keys（添加 Zoom 密钥），再点 Type the keys（输入密钥）。输入 SDK key 和 SDK secret，点 Save the keys（保存密钥），再点 Restart now（立即重启）。",
+          "在 Join with a link（通过链接加入）下面，粘贴链接，或者输入 Zoom 会议 ID 或 Meet 会议代码，然后点 Join。电视上显示会议，您的手机上显示会议控制。",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "会议室开过第一场会议后，电视回到屏保，Get started 也从会议室页面上消失。日历、电视控制、桌上屏幕、门牌和管理面板，都可以以后再加：全部都在 Options（选项）下的 Settings（设置）中。",
+      },
+      {
+        type: "warning",
+        text: "实话实说，本项目还没有在真实硬件上试过这套快速上手流程。每次改动时，它都会在 Debian 13 容器里运行一遍，一直运行到电视上显示地址、会议室页面上出现 Get started 为止。",
+      },
+      { type: "h2", text: "多间会议室：事先准备好的配置" },
+      {
+        type: "p",
+        text: "如果要部署一批会议室，请先搭好 Croom 管理面板：每间会议室的配置文件都需要填它的地址和一个令牌。在路由器上给每台 Pi 设一个固定地址（DHCP 保留），这样其他屏幕总能找到它。然后以桌面用户的身份，在 Pi 的终端里获取软件并创建会议室的配置文件：",
       },
       {
         type: "code",
@@ -57,19 +94,9 @@ export const GUIDES_ZH: Guide[] = [
         type: "p",
         text: "安装程序需要 10 到 20 分钟。请在桌面用户的账号下用 sudo 运行它，因为服务是以该用户的身份运行的。服务启动后，会议室的屏保会铺满电视，显示会议室名称、状态和时间。",
       },
-      { type: "h2", text: "第一次入会" },
-      {
-        type: "steps",
-        items: [
-          "在办公室网络上的笔记本电脑或手机上，打开 http://croom-room-1.local:8080，或者 Pi 的 IP 地址加上 :8080。",
-          "点 Options（选项），再点 Settings（设置）。第一次打开时，它会让您设一个 4 到 8 位数字的 PIN 码。请记好：它能打开会议室的每一项设置。",
-          "在输入框里输入 Zoom 会议 ID、Meet 会议代码或链接，然后按 Join。",
-          "电视上显示会议。按 Leave，再按 Tap again to leave（再点一次以离开），电视就回到屏保。",
-        ],
-      },
       {
         type: "p",
-        text: "实话实说，第一次入会可能会被拒之门外。在设备上放好 Zoom 凭据之前，Zoom 会把会议室当作自动化访客拒绝；Google Meet 则需要会议室先以自己的 Google Workspace 用户身份登录一次。这两件事各有一篇指南，Google Calendar 也有。",
+        text: "然后在办公室网络上的笔记本电脑或手机上，打开 http://croom-room-1.local:8080，或者 Pi 的 IP 地址加上 :8080。点 Options（选项），再点 Settings（设置）：第一次打开时，它会让您设一个 4 到 8 位数字的 PIN 码，这个 PIN 码能打开会议室的每一项设置。实话实说，第一次入会可能会被拒之门外。在设备上放好 Zoom 密钥之前，Zoom 会把会议室当作自动化访客拒绝；Google Meet 则需要会议室先以自己的 Google Workspace 用户身份登录一次。这两件事各有一篇指南，Google Calendar 也有。",
       },
       { type: "h2", text: "把桌上屏幕和门牌指向主机" },
       {
@@ -92,7 +119,7 @@ export const GUIDES_ZH: Guide[] = [
     faq: [
       {
         q: "需要哪种 Raspberry Pi 和系统？",
-        a: "4 GB 的 Raspberry Pi 4 或 Pi 5，运行带桌面的 64 位 Raspberry Pi OS，Bookworm 或 Trixie 版本。安装程序也支持装有 Ubuntu 22.04 或 24.04 的 x86-64 电脑。",
+        a: "4 GB 的 Raspberry Pi 4 或 Pi 5，运行带桌面的 64 位 Raspberry Pi OS，Bookworm 或 Trixie 版本。或者一台装有 Debian 13 或 Ubuntu 24.04 LTS 的 PC（x86-64），安装时不带桌面：这种安装仅在容器中验证过，而且 PC 没有笔记本切换器。",
       },
       {
         q: "会议室会自己加入会议吗？",
@@ -103,7 +130,7 @@ export const GUIDES_ZH: Guide[] = [
         a: "暂时不能。会议室可以加入 Zoom 和 Google Meet。对于其他会议，在装有相应 USB 切换器的会议室里，Laptop mode（笔记本模式）可以把会议室的摄像头和电视借给桌上的笔记本电脑。",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "connect-meeting-room-google-calendar",
@@ -188,7 +215,7 @@ export const GUIDES_ZH: Guide[] = [
     faq: [
       {
         q: "没有 Google Workspace 能用吗？",
-        a: "不能。每间会议室都是 Google Workspace 管理控制台中的一个会议室资源，所以需要 Google Workspace。Microsoft 365 日历暂不支持。",
+        a: "本指南需要它：每间会议室都是 Google Workspace 管理控制台中的一个会议室资源。会议室也可以改为读取 Microsoft 365 的会议室邮箱。这样它能显示预订并加入会议，但无法在自己的屏幕上预订，而且这条途径仅用模拟程序测试过。具体步骤在代码仓库的 docs/reference.md 中。",
       },
       {
         q: "这个密钥能做什么？",
@@ -203,7 +230,7 @@ export const GUIDES_ZH: Guide[] = [
         a: "可能是活动里没有添加这间会议室，或者那个时间已被占用、会议室拒绝了邀请，或者活动在 7 天以后。已取消的预订从不显示。",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "conference-room-join-google-meet",
@@ -429,7 +456,7 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "在门口预订" },
       {
         type: "p",
-        text: "预订功能需要会议室已连接 Google Calendar，并且日历的共享权限允许会议室更改活动。在门牌上，任何人都不需要登录或输入 PIN 码。",
+        text: "预订功能需要会议室已连接 Google Calendar，并且日历的共享权限允许会议室更改活动。读取 Microsoft 365 日历的会议室会显示它的预订，并在原本放按钮的位置显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。在门牌上，任何人都不需要登录或输入 PIN 码。",
       },
       {
         type: "steps",
@@ -491,25 +518,31 @@ export const GUIDES_ZH: Guide[] = [
         a: "不需要。它只需要能通过明文 HTTP 访问会议室主机的 8080 端口。与 Google 通信的是会议室主机。",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "control-lg-samsung-tv-from-meeting-table",
     topic: "tv-control",
-    title: "如何在会议桌上控制 LG 或 Samsung 电视",
-    metaTitle: "在会议桌上控制 LG 或 Samsung 电视",
+    title: "如何在会议桌上控制会议室的电视",
+    metaTitle: "在会议桌上控制会议室的电视",
     description:
-      "在桌上屏幕上把 LG webOS 或 Samsung Tizen 电视与会议室配对：Find TVs、会议前唤醒电视、完整的遥控器和触控板。",
+      "在桌上屏幕上配对会议室的电视：LG、Samsung、Sony、Roku TV、Fire TV 或 Google TV。Find TVs、会议前唤醒电视、遥控器和触控板。",
     intro:
-      "Croom 会议室通过网络控制电视。在桌上屏幕上找到电视、配对一次，就能控制电源、输入源、音量，并使用完整的遥控器和触控板。控制功能支持 LG webOS 和 Samsung Tizen 电视；其他任何 HDMI 屏幕仍然可以显示会议。",
+      "Croom 会议室通过网络控制电视。在桌上屏幕上找到电视、配对一次，就能控制电源、输入源、音量，并使用完整的遥控器和触控板。有六种电视可以控制；其他任何 HDMI 屏幕仍然可以显示会议。",
     body: [
+      { type: "h2", text: "支持哪些电视，以及桌上对每种电视能做什么" },
+      { type: "visual", name: "tv-brands" },
       { type: "h2", text: "每种电视需要打开哪些选项" },
       {
         type: "list",
         items: [
           "LG webOS：打开 LG Connect Apps；除非已开启 Quick Start+，否则还要打开 Mobile TV On（有些电视叫 Turn on via Wi-Fi）。请在 Settings、General、Devices 下查找；较新的 webOS 版本通常把它们放在 TV Management 或 External Devices 下。",
           "Samsung Tizen：在电视的网络设置中打开 Power On with Mobile。如果电视反复询问是否允许 Croom，请在 Device Connection Manager 下把 Access Notification 设为 First Time Only。",
-          "两者都需要：电视和会议室的 Pi 在同一个本地网络上，并在路由器上保留电视的地址，使它保持不变。",
+          "Sony Bravia：打开 IP control，把 Authentication 设为 Normal and Pre-Shared Key，并打开 Remote start。",
+          "Roku TV：把 Control by mobile apps 设为 Enabled，并打开 Fast TV start。",
+          "Fire TV：打开 ADB debugging，它在 Settings、My Fire TV、Developer options 下。",
+          "Google TV：电视上什么都不用设置。但会议室需要一个它目前还不会安装的库：在装上这个库之前，选择 Google TV 时会提示该库尚未安装。",
+          "所有电视都需要：电视和会议室的 Pi 在同一个本地网络上，并在路由器上保留电视的地址，使它保持不变。",
         ],
       },
       { type: "h2", text: "Find TVs 与配对" },
@@ -517,9 +550,9 @@ export const GUIDES_ZH: Guide[] = [
         type: "steps",
         items: [
           "打开电视，并把电视自带的遥控器放在手边。",
-          "在桌上屏幕上点 Options（选项），再点 TV，再点 Find TVs（查找电视）。几秒钟后会列出网络上的 LG 和 Samsung 电视。",
+          "在桌上屏幕上点 Options（选项），再点 TV，再点 Find TVs（查找电视）。几秒钟后会列出它在网络上能辨认出的电视。",
           "点会议室电视旁边的 Connect（连接）。会议室会保存它的品牌、地址和能发现的 MAC 地址，并开始配对。",
-          "在一分钟内，用电视自带的遥控器在电视上接受 Croom 的请求。",
+          "进行配对。LG 或 Samsung 电视：在一分钟内，用电视自带的遥控器接受 Croom 的请求。Fire TV：勾选 Always allow from this computer（始终允许这台电脑），再点 Allow（允许）。Sony 或 Google TV：在桌上输入电视显示的代码。Roku TV 什么都不问。",
           "点 Change TV，打开 Connection settings（连接设置）。检查 TV MAC address 和 Room Pi input，后者默认是 HDMI 1，除非您改过；然后点 Save connection（保存连接）。",
         ],
       },
@@ -530,7 +563,7 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "会议前唤醒电视" },
       {
         type: "p",
-        text: "要打开电视，会议室总是先发送一条 Wake-on-LAN（网络唤醒）消息，这就是 MAC 地址重要的原因。默认情况下，会议室会在软件启动时和每次入会前唤醒电视。在 LG 电视上，它还会在入会前切换到会议室 Pi 的输入源，即使电视正在播放电视节目或运行某个应用。入会时最多等电视 15 秒，之后不管电视是否就绪都会继续。从桌上关掉的电视会保持关闭，直到有人把它打开，或者下一次入会开始。",
+        text: "LG 或 Samsung 电视用一条 Wake-on-LAN（网络唤醒）消息唤醒，这就是它的 MAC 地址重要的原因。其他四种电视还会通过各自的连接收到开机指令，只要电视在待机时仍连在网络上，这种方式就有效。默认情况下，会议室会在软件启动时和每次入会前唤醒电视。入会前，它还会把电视切换到会议室 Pi 的输入源，即使电视正在播放电视节目或运行某个应用；Samsung 电视除外。入会时最多等电视 15 秒，之后不管电视是否就绪都会继续。从桌上关掉的电视会保持关闭，直到有人把它打开，或者下一次入会开始。",
       },
       { type: "h2", text: "遥控器" },
       {
@@ -542,14 +575,18 @@ export const GUIDES_ZH: Guide[] = [
         type: "p",
         text: "按键下方有三种模式。Pointer 把方向键变成触控板，用来控制电视自己的光标，仅限 LG。Room Pi mouse 在电视后面的 Pi 上移动一个虚拟鼠标，用来在会议中点击电视上的对话框。Full-screen touchpad 把整个桌上屏幕都交给前两者之一使用。一根手指移动，轻点即点击，两根手指滚动，按住后移动则是拖拽。",
       },
-      { type: "h2", text: "Samsung 无法报告的信息" },
+      { type: "h2", text: "有些电视无法报告的信息" },
       {
         type: "p",
         text: "Samsung 的控制使用本地连接，不需要 SmartThings 账号。通过这种连接，电视无法可靠地报告当前的输入源、音量或是否静音。因此，Input 打开的是电视的信号源菜单，而不是直接切换；Mute 只是切换声音的开关状态；入会前，会议室也无法自己选中 HDMI 输入。在 Samsung 电视上，Pointer 是隐藏的。",
       },
       {
+        type: "p",
+        text: "只有 LG 电视有指针，可以用来控制电视自己的光标。Roku TV 和 Fire TV 不报告音量，也不报告是否静音；音量键仍然可用。Fire TV 或 Google TV 无法告知当前显示的是哪个输入源，所以会议室每次入会时都会切换一次。如果会议室 Pi 的画面没有出现，请在 Connection settings（连接设置）下试试下一个接口。",
+      },
+      {
         type: "warning",
-        text: "关于测试，实话实说：遥控器、配对和触控板，目前是用模拟程序代替电视和鼠标验证的，尚未在会议室 Pi 所连接的真实 LG 电视上验证。Samsung S90HD 仍需在实体电视上做一次验收测试。",
+        text: "关于测试，实话实说：这六种电视，本项目都没有在真电视上运行过。遥控器、配对和触控板，是用模拟程序代替电视和鼠标验证的。每间会议室要到第一次使用时，才能确认自己的电视。",
       },
     ],
     faq: [
@@ -570,7 +607,7 @@ export const GUIDES_ZH: Guide[] = [
         a: "网络上任何能打开会议室页面的人：和页面的其他部分一样，遥控器不需要登录。请把会议室放在您信任的网络上。",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "meeting-room-dashboard-raspberry-pi",
@@ -585,7 +622,7 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "它显示什么" },
       {
         type: "p",
-        text: "管理面板让所有会议室一目了然：哪些会议室主机在线、它们的状态和会议。它的 Provisioning 页面用来生成每间会议室所需的注册令牌。只有电视后面的会议室主机会向它报告；桌上屏幕和门牌不会出现在上面。管理面板关机时，会议室照常入会。它们只是在面板恢复之前显示为 Offline（离线）。",
+        text: "管理面板让所有会议室一目了然：哪些会议室主机在线、它们的状态和会议。在每间会议室下面，它按会议室报告的情况列出该会议室的桌上屏幕和门牌。它的 Provisioning 页面用来生成每间会议室所需的注册令牌。管理面板关机时，会议室照常入会。它们只是在面板恢复之前显示为 Offline（离线）。",
       },
       { type: "h2", text: "需要准备什么" },
       {
@@ -637,7 +674,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         type: "p",
-        text: "一个令牌把一台设备绑定到一间会议室，只能用一次。如果设备重装了，请为它新建一个令牌。对于已经在运行的会议室，管理面板的地址和令牌也在桌上屏幕上：进入 Settings，再进入 AI & dashboard。",
+        text: "一个令牌只能用一次，有效期为 24 小时。会议室用它换取一个自己的密钥，保存在设备上，此后就凭这个密钥证明自己的身份。如果设备重装了，请为它新建一个令牌。对于已经在运行的会议室，管理面板的地址和令牌也在桌上屏幕上：进入 Settings，再进入 AI & dashboard。",
       },
       { type: "h2", text: "备份" },
       {
@@ -651,7 +688,16 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "办公室网络上的明文 HTTP" },
       {
         type: "warning",
-        text: "管理面板使用明文 HTTP，没有 TLS。它是为办公室网络设计的：除非您做了端口转发，否则从互联网上访问不到任何东西，而安装过程从不要求您这样做。HTTPS 尚未开发。",
+        text: "管理面板使用明文 HTTP，没有 TLS。它是为办公室网络设计的：除非您做了端口转发，否则从互联网上访问不到任何东西，而安装过程从不要求您这样做。它没有内置 HTTPS。",
+      },
+      { type: "h2", text: "放在单点登录后面，或运行在 Kubernetes 上" },
+      {
+        type: "p",
+        text: "您可以用自己的反向代理，在管理面板前面加上 TLS 和贵组织的登录。它是第二道门：人们先登录代理，再登录管理面板本身。代码仓库中的 deploy/dashboard/single-sign-on.md 是这方面的指南，其中的两个示例仅用模拟程序运行过。",
+      },
+      {
+        type: "p",
+        text: "使用 Kubernetes 的组织，可以用 deploy/kubernetes/croom-dashboard 中的 Helm chart 安装管理面板，而不用 Docker Compose。实话实说，这份 chart 只做过渲染，并对照 Kubernetes 的 schema 检查过，从未在真实集群上安装过。",
       },
     ],
     faq: [
@@ -669,10 +715,10 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         q: "更新会对数据库做什么？",
-        a: "没有数据库迁移。管理面板在启动时创建缺失的表，从不修改已有的表，所以对已有表的改动需要手动在数据库中完成。",
+        a: "每次启动时，管理面板先升级旧版本创建的表，不删除任何一行数据，然后创建缺失的表。从没有设备密钥的版本更新之后，每间会议室都要用新的令牌重新注册一次；用户、会议室及其历史记录都会保留。",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
   {
     slug: "room-camera-tv-for-teams-webex-laptop",
@@ -697,6 +743,7 @@ export const GUIDES_ZH: Guide[] = [
       {
         type: "list",
         items: [
+          "用 Raspberry Pi 作会议室主机。PC 没有接继电器用的 GPIO 排针，所以没有笔记本切换器。",
           "一个 ATEN US234 USB 共享切换器：MeetUp 接在它的一个设备端口上，会议室的 Pi 接电脑端口 1，通往桌上的线接电脑端口 2。",
           "一个接在会议室 Pi 的 GPIO 17（排针第 11 脚）上的继电器，跨接在 US234 线控按钮的两个触点上。会议室通过继电器来按这个按钮，手动按钮仍然可用。",
           "一根从桌上连到电视的 HDMI 线，占用电视的一个独立输入，用来显示笔记本电脑的画面。",
@@ -758,6 +805,6 @@ export const GUIDES_ZH: Guide[] = [
         a: "在桌上点 TV，用 Input 选择笔记本电脑的输入。在没有设置 Laptop input、电视没有响应，或者使用 Samsung 电视的情况下，会议室无法替您切换。",
       },
     ],
-    updated: "2026-11-28",
+    updated: "2026-11-29",
   },
 ];
