@@ -1,0 +1,107 @@
+{{- include "croom-dashboard.validate" . }}
+{{- if .Values.backup.enabled }}
+{{- if not .Values.backup.persistence.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}-backup
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backup
+  annotations:
+    # helm uninstall leaves the backups where they are.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- with .Values.backup.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.backup.persistence.size | quote }}
+---
+{{- end }}
+# A nightly pg_dump into the claim (files/backup.sh), as deploy/dashboard/backup.sh
+# does under Docker Compose. The volume is one more copy in the same cluster:
+# copy the files somewhere else as well.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}-backup
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  {{- with .Values.backup.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            {{- include "croom-dashboard.labels" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # The image's "postgres" user; fsGroup lets it write the claim.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            fsGroup: 70
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: "{{ .Values.backup.image.repository }}:{{ .Values.backup.image.tag }}"
+              imagePullPolicy: {{ .Values.backup.image.pullPolicy }}
+              command: ["sh", "-c"]
+              args:
+                - |
+                  {{- .Files.Get "files/backup.sh" | nindent 18 }}
+              env:
+                - name: BACKUP_DIR
+                  value: /backups
+                - name: KEEP_DAYS
+                  value: {{ .Values.backup.keepDays | quote }}
+                - name: PGHOST
+                  value: {{ include "croom-dashboard.databaseHost" . | quote }}
+                - name: PGPORT
+                  value: {{ include "croom-dashboard.databasePort" . | quote }}
+                - name: PGDATABASE
+                  value: {{ .Values.database.name | quote }}
+                - name: PGUSER
+                  value: {{ .Values.database.user | quote }}
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "croom-dashboard.databaseSecretName" . }}
+                      key: {{ include "croom-dashboard.databaseSecretKey" . }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                {{- toYaml .Values.backup.resources | nindent 16 }}
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: {{ .Values.backup.persistence.existingClaim | default (printf "%s-backup" (include "croom-dashboard.fullname" .)) }}
+{{- end }}

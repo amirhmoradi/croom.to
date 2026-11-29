@@ -1,0 +1,39 @@
+{{- include "croom-dashboard.validate" . }}
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host | quote }}
+      {{- with .Values.ingress.tls.secretName }}
+      secretName: {{ . }}
+      {{- end }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          # Everything goes to the one backend: the web app, /api, and /ws, the
+          # rooms' WebSocket, which the controller must be allowed to keep open.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "croom-dashboard.fullname" . }}
+                port:
+                  name: http
+{{- end }}

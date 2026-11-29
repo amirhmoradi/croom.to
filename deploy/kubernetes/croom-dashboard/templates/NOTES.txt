@@ -1,0 +1,38 @@
+The Croom dashboard is installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+  Address:  {{ .Values.publicUrl }}
+  Sign in:  {{ .Values.admin.email }}, with ADMIN_PASSWORD from the Secret "{{ include "croom-dashboard.secretName" . }}"
+            (change it on the dashboard's Settings page afterwards)
+  Rooms:    dashboard.url is {{ .Values.publicUrl }} in each room's config; one token per room from the Provisioning page
+
+Watch it start:
+
+  kubectl --namespace {{ .Release.Namespace }} rollout status deployment/{{ include "croom-dashboard.fullname" . }}
+  kubectl --namespace {{ .Release.Namespace }} logs deployment/{{ include "croom-dashboard.fullname" . }}
+{{ if not .Values.ingress.enabled }}
+No Ingress was made (ingress.enabled is false). To look at the dashboard from your computer:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "croom-dashboard.fullname" . }} 3001:{{ .Values.service.port }}
+
+Rooms need an address they can reach: an Ingress, a Gateway route or a LoadBalancer Service of your own.
+{{- else }}
+TRUST_PROXY is "{{ include "croom-dashboard.trustProxy" . }}": the dashboard takes the clients' addresses from that many proxies in front
+(your ingress controller). If a load balancer or CDN that adds to X-Forwarded-For stands before the
+controller, see "Client addresses and TRUST_PROXY" in the chart's README.md.
+{{- end }}
+{{- if hasPrefix "http://" .Values.publicUrl }}
+
+publicUrl is plain HTTP: sign-ins, enrolment tokens and the rooms' keys cross the network unencrypted.
+{{- end }}
+{{- if .Values.postgresql.enabled }}
+
+The bundled PostgreSQL is one pod with one volume: no replication and no failover. It is meant for a
+trial or a small office, not for production.
+{{- end }}
+{{- if not .Values.backup.enabled }}
+
+No backup is set up (backup.enabled is false): the database's backups are yours to arrange.
+{{- end }}
+
+This chart has been rendered and checked against the Kubernetes schemas. It has never been installed
+on a real cluster by the Croom project: read the chart's README.md, and try it before you rely on it.

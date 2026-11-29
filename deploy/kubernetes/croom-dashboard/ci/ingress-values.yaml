@@ -1,0 +1,24 @@
+# A value set for rendering the chart in tests: an Ingress with TLS in front,
+# the annotations ingress-nginx takes for a long-lived WebSocket, and a database
+# whose password is in a Secret of its own.
+image:
+  repository: registry.example.com/croom/dashboard
+  tag: "2.0.0"
+publicUrl: https://dashboard.example.com
+admin:
+  email: admin@example.com
+secrets:
+  existingSecret: croom-dashboard-secrets
+database:
+  host: postgres.example.com
+  port: 6432
+  existingSecret: croom-db-app
+ingress:
+  enabled: true
+  className: nginx
+  host: dashboard.example.com
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  tls:
+    secretName: dashboard-example-com-tls
