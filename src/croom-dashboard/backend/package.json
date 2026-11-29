@@ -60,5 +60,5 @@
     "node": ">=18.0.0"
   },
   "author": "Croom Team",
-  "license": "MIT"
+  "license": "Apache-2.0"
 }
