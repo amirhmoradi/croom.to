@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { devicesApi, errorWords, metricsApi } from '../services/api';
 import { useAuthStore } from '../store/auth';
+import { RoomDevicesSection } from '../components/RoomDevices';
 
 const NO_ANSWER = 'The dashboard did not answer';
 
@@ -112,6 +113,11 @@ export default function DeviceDetail() {
           ) : (
             <p className="text-gray-400">No capabilities reported</p>
           )}
+        </div>
+
+        {/* The room's own devices: its table screens and door signs, as the room reports them. Read-only */}
+        <div className="lg:col-span-2">
+          <RoomDevicesSection list={device.roomDevices} roomOnline={online} />
         </div>
 
         {/* What the dashboard can ask of the room: its status, and its name and location */}

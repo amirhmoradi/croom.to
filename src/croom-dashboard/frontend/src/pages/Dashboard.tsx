@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { devicesApi, metricsApi } from '../services/api';
+import { RoomDevicesCount } from '../components/RoomDevices';
 
 export default function Dashboard() {
   const { data: statusSummary } = useQuery({
@@ -85,6 +86,9 @@ export default function Dashboard() {
               <tr className="text-left text-gray-400 border-b border-gray-700">
                 <th className="pb-3">Room</th>
                 <th className="pb-3">Status</th>
+                <th className="pb-3" title="The room's table screens and door signs, as the room reports them">
+                  Table screens and door signs
+                </th>
                 <th className="pb-3">Platform</th>
                 <th className="pb-3">Version</th>
                 <th className="pb-3">Last Seen</th>
@@ -102,6 +106,9 @@ export default function Dashboard() {
                   <td className="py-4">
                     <StatusBadge status={device.status} />
                   </td>
+                  <td className="py-4">
+                    <RoomDevicesCount summary={device.roomDevices} />
+                  </td>
                   <td className="py-4 text-gray-300">{device.platform}</td>
                   <td className="py-4 text-gray-300">{device.softwareVersion}</td>
                   <td className="py-4 text-gray-400">
@@ -111,7 +118,7 @@ export default function Dashboard() {
               ))}
               {(!devices?.devices || devices.devices.length === 0) && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-500">
+                  <td colSpan={6} className="py-8 text-center text-gray-500">
                     No devices registered yet
                   </td>
                 </tr>
