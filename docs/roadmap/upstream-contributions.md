@@ -1,16 +1,20 @@
 # Upstream Contributions Tracking
 
+> **A planning document from the project's first prototype, kept as history.** It does not describe what Croom
+> does today, and much of what it plans was never built or was built differently. For what a room does, read the
+> [reference](../reference.md); for what is supported, the [README](../../README.md#what-works-today).
+
 ## Overview
 
 This document tracks contributions to and from upstream repositories:
-- **Main Upstream:** [pmansour/croom](https://github.com/pmansour/croom)
+- **Main Upstream:** [pmansour/pimeet](https://github.com/pmansour/pimeet)
 - **Fork Reference:** [xaghy/croom](https://github.com/xaghy/croom)
 
 ---
 
 ## Pull Requests to Implement
 
-### From pmansour/croom
+### From pmansour/pimeet
 
 #### PR #15: Samsung Keymap File
 **Status:** Open (pending implementation)
@@ -212,7 +216,7 @@ Updates README for clarity and new setup process.
 
 ### For Upstream Contributions
 
-When contributing back to pmansour/croom:
+When contributing back to pmansour/pimeet:
 
 1. **Create focused PRs** - One feature/fix per PR
 2. **Follow existing style** - Match project conventions
@@ -245,7 +249,7 @@ Fixes #XX
 ## Upstream Communication
 
 ### Contact Information
-- **Repository Issues:** https://github.com/pmansour/croom/issues
+- **Repository Issues:** https://github.com/pmansour/pimeet/issues
 - **Help Group:** croom-help@googlegroups.com
 
 ### Planned Upstream Contributions

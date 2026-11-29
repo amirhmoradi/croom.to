@@ -1,5 +1,9 @@
 # PRD-002: Multi-Platform Meeting Support
 
+> **A planning document from the project's first prototype, kept as history.** It does not describe what Croom
+> does today, and much of what it plans was never built or was built differently. For what a room does, read the
+> [reference](../reference.md); for what is supported, the [README](../../README.md#what-works-today).
+
 ## Document Information
 | Field | Value |
 |-------|-------|
