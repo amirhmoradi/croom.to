@@ -357,7 +357,7 @@ async def test_with_no_tv_configured_the_tvs_on_the_network_are_listed(tmp_path)
     assert code == 1, text
     assert text.splitlines() == [
         "No TV is configured. On the table use Options > TV > Find TVs and select yours.",
-        "Looking for LG and Samsung TVs on the network (this takes a few seconds)...",
+        "Looking for TVs on the network (LG, Samsung and Fire TV; this takes a few seconds)...",
         "Found 2 TVs:",
         "  Boardroom TV  10.0.0.41",
         "  (no name)  10.0.0.50",
@@ -593,3 +593,44 @@ async def test_the_running_service_with_no_tv_or_no_key_or_switched_off(tmp_path
     assert code == 1 and "The TV is not paired with the room: pair it under Options > TV." in text
     code, text = look(service_for(tmp_path, enabled=False))
     assert code == 1 and "tv.enabled is false" in text
+
+
+# A Fire TV: woken over its own connection, and silent about the input it shows
+
+def fire_tv(host, key):
+    client = FakeTvClient(host, key)
+    client.tv_state.current_input = client.tv_state.current_app_id = None
+    return client
+
+
+async def test_a_fire_tv_needs_no_mac_address_and_is_said_to_be_switched_at_every_join(tmp_path):
+    config, service = room(tmp_path, fire_tv, brand="firetv", mac="", pi_input="HDMI_2")
+    code, text, _ = await run(config, service)
+    assert code == 0, text
+    assert "TV: 10.0.0.41, MAC not set" in text and "Warning" not in text
+    assert ("This TV does not report which input it shows: a meeting join switches it to the room Pi's input HDMI_2 "
+            "(tv.pi_input) each time.") in text
+    assert text.rstrip().endswith("Ready: the TV answers.")
+
+
+async def test_a_fire_tvs_mac_address_that_was_written_wrong_is_still_a_mistake(tmp_path):
+    config, service = room(tmp_path, fire_tv, brand="firetv", mac="AA:BB:CC")
+    code, text, _ = await run(config, service)
+    assert code == 0 and "Warning: 'AA:BB:CC' is not a MAC address" in text
+
+
+async def test_a_fire_tv_that_lists_no_inputs_or_not_the_room_pis_cannot_be_switched_and_the_check_warns(tmp_path):
+    def stick(host, key):
+        client = fire_tv(host, key)
+        client.tv_state.inputs = {}
+        return client
+    config, service = room(tmp_path, stick, brand="firetv", mac="")
+    code, text, _ = await run(config, service)
+    assert code == 0 and ("Warning: The TV lists no HDMI inputs, so a meeting join cannot switch it to the room Pi: choose the "
+                          "input with the TV's own remote.") in text
+    config, service = room(tmp_path, fire_tv, brand="firetv", mac="", pi_input="HDMI_4")
+    code, text, _ = await run(config, service)
+    assert code == 0 and "Warning: tv.pi_input is HDMI_4, which is not one of the TV's inputs (HDMI_1, HDMI_2)" in text
+    config, service = room(tmp_path, fire_tv, brand="firetv", mac="", keep_on=False)
+    code, text, _ = await run(config, service)
+    assert "This TV does not report which input it shows, and tv.keep_on is false, so a meeting join leaves it." in text

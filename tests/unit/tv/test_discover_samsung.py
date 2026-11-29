@@ -92,7 +92,7 @@ async def test_lg_and_samsung_searches_run_together_and_both_brands_are_named():
     async def send(request, on_answer, window):
         target = next(line[4:] for line in request.decode().splitlines() if line.startswith("ST: "))
         started.add(target)
-        if len(started) == 4:
+        if len(started) == len(discover.TARGETS):
             all_started.set()
         await asyncio.wait_for(all_started.wait(), 0.5)
         if target == discover.SEARCH_TARGET:
@@ -103,7 +103,7 @@ async def test_lg_and_samsung_searches_run_together_and_both_brands_are_named():
     found = await discover.discover_tvs(send=send, fetch=serving({
         LG_LOCATION: description(), LOCATION: samsung_description(), API: api_description(),
     }))
-    assert started == {discover.SEARCH_TARGET, REMOTE, AGENT, RENDERING}
+    assert started == {discover.SEARCH_TARGET, REMOTE, AGENT, RENDERING, discover.FIRE_TV_TARGET}
     assert [(tv["host"], tv["brand"]) for tv in found] == [(LG, "lg"), (SAMSUNG, "samsung")]
 
 

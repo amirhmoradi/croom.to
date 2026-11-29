@@ -26,6 +26,9 @@ def test_the_tv_and_touchpad_libraries_are_dependencies_and_evdev_only_where_lin
     requirements = {requirement.name: requirement for requirement in map(Requirement, pyproject()["project"]["dependencies"])}
     assert {"aiowebostv", "wakeonlan", "evdev"} <= set(requirements)
     assert requirements["aiowebostv"].marker is None and requirements["wakeonlan"].marker is None
+    # A Fire TV is let in by an RSA key the room signs with (croom.tv.adb). google-auth brings the library in today; the room
+    # asks for it by name, so that it is still there when google-auth stops.
+    assert "cryptography" in requirements and requirements["cryptography"].marker is None
     marker = requirements["evdev"].marker
     assert marker is not None and marker.evaluate({"sys_platform": "linux"}) and not marker.evaluate({"sys_platform": "darwin"})
     from packaging.version import Version

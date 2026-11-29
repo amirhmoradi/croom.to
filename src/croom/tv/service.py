@@ -1,5 +1,5 @@
 """
-The TV service (spec 2026-10-13 TV remote and touchpad, section 3): holds the pairing with the room's LG or Samsung TV,
+The TV service (spec 2026-10-13 TV remote and touchpad, section 3): holds the pairing with the room's TV (croom.tv.brands),
 keeps one connection to it, and keeps a model of what the TV shows (power, volume, input, app, channel) for the room
 page. It carries out what the table asks of the TV, wakes the TV with Wake-on-LAN, and keeps it on unless the table
 turned it off. Every call to the TV goes through an injected client, and the wake through an injected waker, so the
@@ -18,7 +18,8 @@ from typing import Any, Awaitable, Callable, Dict, Optional
 from croom.core.config import TvConfig
 from croom.core.logs import logged
 from croom.core.service import Service
-from croom.tv.client import ClientFactory, TvClient
+from croom.tv.brands import BRANDS, PAIR_ERRORS, UNKNOWN
+from croom.tv.client import ClientFactory, TvClient, adapter_class
 from croom.tv.errors import TvError, TvTimeout
 from croom.tv.keystore import KeyStore
 from croom.tv.names import one_line
@@ -138,7 +139,7 @@ def _power_says_on(power_state: Any) -> Optional[bool]:
 def _declined(error: BaseException) -> bool:
     """The adapter's pairing error: the TV showed its prompt and it was declined, or the TV would not register this
     client. Told by the class name (any class in the error's ancestry), so that the library is not imported here."""
-    return any(cls.__name__ in ("WebOsTvPairError", "SamsungPairError") for cls in type(error).__mro__)
+    return any(cls.__name__ in PAIR_ERRORS for cls in type(error).__mro__)
 
 
 def _first(obj: Any, *names: str) -> Any:
@@ -243,7 +244,7 @@ class TvService(Service):
     @classmethod
     def from_config(cls, config) -> "TvService":
         from croom.tv.client import real_client_factory
-        from croom.tv.wake import wake
+        from croom.tv.wake import wake_for
         from croom.tv.selection import key_path, selected_config
         from croom.control.settings import SettingsStore
 
@@ -260,15 +261,24 @@ class TvService(Service):
             else:
                 config.tv = selected
                 path = key_path(directory, selected)
+        # Both read the brand as it is when they are called: a TV of another brand can be selected on the table at any time.
         factory = lambda host, key: real_client_factory(host, key, config.tv.brand)
-        return cls(config.tv, KeyStore(path), factory, wake, settings_store=store)
+        waker = lambda mac: wake_for(config.tv.brand, mac)
+        return cls(config.tv, KeyStore(path), factory, waker, settings_store=store)
+
+    def _brand(self):
+        """The brand's entry in the table (croom.tv.brands). A brand the room does not know, written into the config by hand,
+        is treated as the least a TV can do: its client cannot be made, and the table is told so when it is tried."""
+        return BRANDS.get(self._config.brand) or UNKNOWN
 
     def capabilities(self) -> Dict[str, Any]:
-        supported = self._config.brand == "lg"
-        capabilities: Dict[str, Any] = {"pointer": supported, "direct_inputs": supported, "mute_state": supported}
-        if self._config.brand == "samsung":
-            from croom.tv.samsung import SamsungClient
-            capabilities["supported_keys"] = sorted(SamsungClient.supported_keys)
+        capabilities = self._brand().capabilities()
+        try:
+            adapter = adapter_class(self._config.brand)
+        except TvError:
+            adapter = None
+        if adapter is not None:
+            capabilities["supported_keys"] = sorted(adapter.supported_keys)
         return capabilities
 
     def _save_selection(self, selected: TvConfig) -> None:
@@ -376,7 +386,7 @@ class TvService(Service):
         shown["inputs"] = list(shown["inputs"])
         shown["reachable"] = self._answering()
         shown["on"] = shown["on"] and shown["reachable"]
-        if self._config.brand == "samsung":
+        if not self._brand().power_always_known:
             state = getattr(self._client, "tv_state", None)
             shown["power_known"] = getattr(state, "is_on", None) is not None
         paired = self._keys.read() is not None
@@ -558,9 +568,8 @@ class TvService(Service):
             self._held_off = False               # the person wants the TV on: nothing holds it off any more
             self._cancel_wake()                  # and a wake that was waiting its turn is this one now
             if not await self.ensure_on(manual=True) and not self._answering():
-                setting = "Power On with Mobile" if self._config.brand == "samsung" else "Mobile TV On"
-                raise TvError(f"The TV at {self._config.host} did not turn on: check that Wake-on-LAN is enabled on it "
-                              f"({setting}) and check its MAC address under Options › TV › Connection settings")
+                raise TvError(f"The TV at {self._config.host} did not turn on: {self._brand().wake_setting} "
+                              "and check its MAC address under Options › TV › Connection settings")
             client = self._client
             if client is not None and self._answering():
                 await self._read_back(client, "power")
@@ -761,7 +770,10 @@ class TvService(Service):
                 raise
             logger.warning(f"The TV cannot be woken: {e}")
             return False
-        logger.info(f"Sent Wake-on-LAN to the TV ({self._config.mac}); waiting for it to answer")
+        if self._config.mac or self._brand().wake_needs_mac:
+            logger.info(f"Sent Wake-on-LAN to the TV ({self._config.mac}); waiting for it to answer")
+        else:
+            logger.info("The TV has no MAC address to send Wake-on-LAN to: waiting for it to answer on its own connection")
         sent = loop.time()
         while True:
             if not self._can_wait():                 # stopped, or the TV can no longer be asked, while it was being waited for
@@ -845,7 +857,9 @@ class TvService(Service):
         nor an app) is left alone, and one the input list cannot be matched for is on the room Pi when the app it runs is the
         Pi's (shows_the_pi). A TV that refuses is logged and the join goes on. The switch and the reads after it are held to
         `deadline` (a time on the loop's clock), as the steps of the wake are."""
-        await self._show(self._config.pi_input, "the room Pi's input", deadline)
+        # A TV that cannot say which input it shows is switched every time: leaving it alone would be hoping.
+        await self._show(self._config.pi_input, "the room Pi's input", deadline,
+                         unknown_switches=not self._brand().input_feedback)
 
     async def _show(self, input_id: str, what: str, deadline: Optional[float] = None, unknown_switches: bool = False) -> bool:
         """The TV switched to `input_id` unless it shows it already; `what` names the input in the log. A TV that says too little

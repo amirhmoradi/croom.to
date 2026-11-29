@@ -243,3 +243,39 @@ def test_mac_addresses_can_be_entered_with_the_kiosk_keyboard(browser, location)
         assert page.locator("body").get_attribute("data-view") == "tv"
         assert field.input_value() == "aa:12:bb"
         assert fits(page)
+
+
+FIRE_TV = {"host": "10.0.0.60", "name": "", "brand": "firetv", "mac": "", "location": "http://10.0.0.60:60000/upnp/dev/dd.xml"}
+FIRE_TV_STATUS = {
+    "brand": "firetv", "mac": "", "name": "Boardroom Fire TV", "host": FIRE_TV["host"],
+    "capabilities": {"pointer": False, "direct_inputs": True, "mute_state": False, "input_feedback": False,
+                     "supported_keys": ["HOME", "ENTER", "BACK", "MUTE", "VOLUMEUP", "VOLUMEDOWN", "POWER"]},
+    "volume": None, "muted": None, "input": None, "inputs": [{"id": "HDMI_1", "label": "HDMI 1"}, {"id": "HDMI_2", "label": "HDMI 2"}],
+    "app": None,
+}
+
+
+def test_a_fire_tv_is_named_in_the_list_and_its_prompt_is_explained_in_its_own_words(browser):
+    """A TV that gives no name is called by its brand, and the wait says what a Fire TV's prompt needs: its box ticked, or the
+    TV forgets the table at its next start."""
+    tv = RemoteTv(configured=False, paired=False)
+    with PageServer(tv=tv, discover=StubSearch([FIRE_TV])) as server:
+        page = tv_page(browser, server)
+        waiting = []
+
+        def select(route):
+            tv.configured, tv.paired = True, False
+            tv.shown.update(FIRE_TV_STATUS)
+            waiting.append(route)
+        page.route("**/api/tv/select", select)
+        assert "Find LG, Samsung and Fire TVs on this network" in page.locator("#tv-not-set-up").inner_text()
+        row = discover(page)
+        assert row.locator(".tv-who").inner_text().startswith("Fire TV")
+        row.get_by_role("button", name="Connect", exact=True).click()
+        page.wait_for_selector("#tv-pair-cancel", state="visible", timeout=5000)
+        assert page.locator("#tv-pairing-text").inner_text() == (
+            "On the TV, tick Always allow from this computer, then choose Allow. The table waits a minute for it.")
+        tv.paired = True
+        waiting.pop().fulfill(json={"tv": tv.status()})
+        page.wait_for_selector("#tv-remote", state="visible", timeout=5000)
+        assert fits(page)

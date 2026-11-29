@@ -46,6 +46,7 @@ dependencies = [
     "google-auth-httplib2>=0.1.1",
     "aiowebostv>=0.9",
     "wakeonlan>=3.0",
+    "cryptography>=38.0.3",
     "evdev>=1.6.0; sys_platform == 'linux'",
     "gpiod>=2.1; sys_platform == 'linux'",
 ]
