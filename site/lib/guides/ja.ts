@@ -496,6 +496,7 @@ export const GUIDES_JA: Guide[] = [
         type: "list",
         items: [
           "Door sign background：ネイビーのオーバーレイをかけた、テキサス州オースティンの写真8枚。または Plain を選ぶと、ネイビーだけになります。",
+          "Your pictures：会議室に独自の写真を追加してあれば、ここに並びます。写真は、オフィスのネットワークにあるノートパソコンかスマートフォンで、Settings、Door sign pictures の順に開いて追加します。PIN が必要です。JPEG、PNG、WebP に対応し、12枚までです。これまでのところ、パソコンのブラウザで画像ファイルを使って動かした段階で、Raspberry Pi、壁掛けパネル、スマートフォンではまだ確認していません。",
           "Football scores：画面の下に沿って表示される帯で、Texas、Michigan、Texas A&M、Missouri があり、どれも初期設定ではオフです。1つでもオンになっているあいだは、ルーム端末が ESPN の公開スケジュールフィードを読み取ります。",
         ],
       },

@@ -496,6 +496,7 @@ export const GUIDES_EN: Guide[] = [
         type: "list",
         items: [
           "Door sign background: eight photographs of Austin, Texas under a navy overlay, or Plain, which leaves the navy on its own.",
+          "Your pictures: photographs of your own, once the room has some. You add them under Settings, then Door sign pictures, behind the PIN, on a laptop or phone on the office network: JPEG, PNG or WebP, twelve at most. So far this has run with picture files in a desktop browser, not yet on a Raspberry Pi, a wall panel or a phone.",
           "Football scores: a strip along the bottom for Texas, Michigan, Texas A&M and Missouri, all off by default. While any is on, the room device reads ESPN's public schedule feed.",
         ],
       },

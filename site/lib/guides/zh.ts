@@ -496,6 +496,7 @@ export const GUIDES_ZH: Guide[] = [
         type: "list",
         items: [
           "Door sign background（门牌背景）：八张得克萨斯州奥斯汀的照片，上面覆盖一层深蓝色；或者选 Plain（纯色），只保留深蓝色。",
+          "Your pictures（您的图片）：会议室有了自己的照片之后，就会显示在这里。照片要在办公室网络上的笔记本电脑或手机上添加：点 Settings，再点 Door sign pictures，需要 PIN 码；支持 JPEG、PNG 和 WebP，最多十二张。目前只在电脑的浏览器里用图片文件运行过，尚未在 Raspberry Pi、壁挂面板或手机上验证。",
           "Football scores（橄榄球比分）：屏幕底部的一条比分栏，可显示 Texas、Michigan、Texas A&M 和 Missouri 的比分，默认全部关闭。只要打开其中任何一个，会议室主机就会读取 ESPN 的公开赛程数据源。",
         ],
       },
