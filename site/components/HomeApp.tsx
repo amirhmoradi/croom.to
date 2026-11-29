@@ -5,13 +5,10 @@ import { LangProvider } from "@/lib/i18n";
 import { GUIDES, setupGuidePath } from "@/lib/guides";
 import { LANG_CODES, type Lang } from "@/lib/site-meta";
 
-// A server component: only the guides' titles and summaries go into the page,
-// not their full text (which would weigh down the page's JavaScript).
+// A server component: only the guides' titles go into the page, not their
+// full text (which would weigh down the page's JavaScript).
 const TEASERS = Object.fromEntries(
-  LANG_CODES.map((l) => [
-    l,
-    GUIDES[l].map(({ slug, title, description }) => ({ slug, title, description })),
-  ])
+  LANG_CODES.map((l) => [l, GUIDES[l].map(({ slug, title }) => ({ slug, title }))])
 ) as Record<Lang, GuideTeaser[]>;
 
 /** Where "Set up a room" leads in each language: the guide on the topic "pi-room". */

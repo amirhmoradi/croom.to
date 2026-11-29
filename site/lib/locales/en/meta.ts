@@ -26,7 +26,7 @@ export const META_EN: LocaleMeta = {
   hardware: {
     title: "Hardware for a Croom room: what you need to buy | Croom",
     description:
-      "What a Croom room is made of: a Raspberry Pi, a camera, a TV, a table screen and a door sign. The reference room, what else works, and the minimum.",
+      "What a Croom room needs: a Raspberry Pi or a PC, a camera and a TV. What one room takes, what several rooms add, and which TVs the table can control.",
   },
   why: {
     title: "Why Croom exists | Croom",

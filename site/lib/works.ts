@@ -1,17 +1,46 @@
 /**
- * The state of each row of "What works today, and what does not", in the
- * order of landing.works.rows (lib/locales/<lang>/site.ts). A fact about the
- * product, not a text: it is the same in every language, so it lives here.
+ * The state of each row of "What works today, and what does not", group by
+ * group, in the order of landing.works.groups (lib/locales/<lang>/site.ts).
+ * A fact about the product, not a text: it is the same in every language, so
+ * it lives here.
+ *
+ *   works    has run in real rooms;
+ *   partly   works, with a limit the row's note names;
+ *   standIn  built, and tested in a container or against a stand-in only;
+ *   notYet   not built, or not supported.
  */
-export const WORKS_STATUS = [
-  "works", // Zoom meetings on your own account
-  "condition", // Zoom meetings hosted by another account
-  "works", // Google Meet
-  "works", // Google Calendar booking
-  "condition", // LG and Samsung TV control
-  "notYet", // Microsoft Teams and Webex
-  "notYet", // Microsoft 365 calendar
-  "notYet", // HTTPS on the room's pages
-] as const;
+export type WorksStatus = "works" | "partly" | "standIn" | "notYet";
 
-export type WorksStatus = (typeof WORKS_STATUS)[number];
+export const WORKS: readonly (readonly WorksStatus[])[] = [
+  // Meetings
+  [
+    "works", // Zoom, on your own account
+    "partly", // Zoom, hosted by another account
+    "works", // Google Meet
+    "notYet", // Microsoft Teams
+    "notYet", // Webex
+  ],
+  // Calendars
+  [
+    "works", // Google Calendar
+    "standIn", // Microsoft 365 (read only)
+    "works", // No calendar
+  ],
+  // Room computers
+  [
+    "works", // Raspberry Pi 5
+    "works", // Raspberry Pi 4 (4 GB)
+    "standIn", // PC with Debian 13 or Ubuntu 24.04 LTS
+  ],
+  // TV control from the table
+  [
+    "standIn", // LG webOS
+    "standIn", // Samsung Tizen
+    "standIn", // Sony Bravia
+    "standIn", // Roku TV
+    "standIn", // Fire TV
+    "notYet", // Google TV: its library is not installed on a room yet
+  ],
+];
+
+export const WORKS_STATUSES: readonly WorksStatus[] = ["works", "partly", "standIn", "notYet"];

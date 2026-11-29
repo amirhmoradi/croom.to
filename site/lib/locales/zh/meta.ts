@@ -22,7 +22,7 @@ export const META_ZH: LocaleMeta = {
   hardware: {
     title: "Croom 会议室硬件：需要买什么 | Croom",
     description:
-      "Croom 会议室由什么组成：一台 Raspberry Pi、摄像头、电视、桌上屏幕和门牌。参考会议室的配置、还能用什么，以及最低配置。",
+      "Croom 会议室需要什么：一台 Raspberry Pi 或 PC、一个摄像头和一台电视。一间会议室要准备什么，多间会议室再加什么，以及桌上能控制哪些电视。",
   },
   why: {
     title: "为什么会有 Croom | Croom",

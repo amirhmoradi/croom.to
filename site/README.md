@@ -31,7 +31,8 @@ install one with `bunx playwright-core install chromium`.
 ```sh
 CHROMIUM_EXE=/path/to/chrome bun run test:e2e
 CHROMIUM_EXE=/path/to/chrome bun run og           # the share images, public/og/<lang>.png
-CHROMIUM_EXE=/path/to/chrome bun run images       # the screenshots and the icons, from the repository's own files
+CHROMIUM_EXE=/path/to/chrome bun run images       # four screenshots and the icons, from the repository's own files
+../.venv/bin/python scripts/first_run_screens.py  # the two screenshots of a room's first run, from the room's own pages
 CHROMIUM_EXE=/path/to/chrome bun run screenshot /tmp/shots   # full-page pictures of the built site
 ```
 
@@ -40,12 +41,36 @@ CHROMIUM_EXE=/path/to/chrome bun run screenshot /tmp/shots   # full-page picture
 | Folder | What is in it |
 |---|---|
 | `app/` | The pages. `app/page.tsx` is the English home page at `/`; everything else is under `app/[lang]/`. |
-| `components/` | The navigation, the footer, the home page, the device frames, the contact form. |
+| `components/` | The navigation, the footer, the home page, the device frames, the contact form, and the pictures that stand in for text (below). |
 | `lib/locales/<lang>/` | Every word of the site: `site.ts` (the pages) and `meta.ts` (titles and descriptions). |
+| `lib/works.ts`, `lib/tv-brands.ts`, `lib/compare/marks.ts` | Facts that are the same in every language: what works today, what each TV brand does, the marks of the comparison tables. |
 | `lib/roadmap/<lang>.ts` | The roadmap page's text. |
 | `lib/guides/`, `lib/compare/` | The guides and the comparisons, one file per language. |
 | `scripts/` | What runs after the build, and the tools that draw pictures. |
 | `public/` | Files copied as they are: icons, share images, screenshots, `CNAME`, `_headers`. |
+
+## Pictures in place of text
+
+The site shows what it can instead of describing it. Each of these is a component with no text of its own: the
+words come from the locale files, so each is translated with the rest, and each mirrors in Arabic and Persian.
+
+| Component | What it shows | Where |
+|---|---|---|
+| `QuickStart.tsx` | One room in three steps: the command, the TV's first-run screen, the room page on a phone. | Home |
+| `RoomDiagram.tsx` | What a room is made of: the room computer, what is plugged into it, what reaches it over the network. | Home |
+| `CompatGrid.tsx` | What works today: meetings, calendars, room computers and TVs, each with a mark. | Home |
+| `TvGrid.tsx` | The six kinds of TV and what the table can do with each. | Hardware, the TV guide |
+| `Needs.tsx` | What one room needs, and what several rooms add. | Hardware |
+| `Mark.tsx` | The marks themselves: works, partly, stand-in only, not yet, yes, no. Each has its own shape and its word, so none relies on color. | All of the above, and the comparison tables |
+
+A mark is a claim. `lib/works.ts`, `lib/tv-brands.ts` and `lib/compare/marks.ts` hold them, and the repository's
+`docs/reference.md` and `README.md` are what they must agree with: change a mark when the reference changes, and
+never mark as working what the reference says was only tested against a stand-in.
+
+The screenshots in `public/screens` are the product's own pages. `bun run images` makes four of them from the
+pictures in `deploy/zoom-marketplace`. `scripts/first_run_screens.py` makes the other two (the TV of a new room, and
+**Get started** on a phone) by running the room's pages with the stand-in services their own tests use. It needs
+the repository's Python environment and its Chromium, and it makes no real device or privileged call.
 
 ## Translating
 

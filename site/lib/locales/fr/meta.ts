@@ -22,7 +22,7 @@ export const META_FR: LocaleMeta = {
   hardware: {
     title: "Matériel d’une salle Croom : ce qu’il faut acheter | Croom",
     description:
-      "De quoi est faite une salle Croom : Raspberry Pi, caméra, téléviseur, écran de table, afficheur de porte. La salle de référence, les variantes, le minimum.",
+      "Ce qu’il faut à une salle Croom : Raspberry Pi ou PC, caméra, téléviseur. Ce qu’ajoutent plusieurs salles, et les téléviseurs que la table commande.",
   },
   why: {
     title: "Pourquoi Croom existe | Croom",

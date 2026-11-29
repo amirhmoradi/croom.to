@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { INQUIRY_TYPES } from "./contact";
 import { SITE_COPY } from "./site-copy";
 import { LANG_CODES } from "./site-meta";
-import { WORKS_STATUS } from "./works";
+import { TV_BRANDS } from "./tv-brands";
+import { WORKS, WORKS_STATUSES } from "./works";
 
 /** The structure of an object: keys and lengths of lists, without the values. */
 function shape(v: unknown): unknown {
@@ -55,47 +56,94 @@ describe("the site's words (parity between every language)", () => {
 });
 
 describe("home page", () => {
-  test("the same number of blocks in every language: 4 pills, 4 promises, 3 steps, 8 features, 8 questions", () => {
+  test("the same number of blocks in every language: 4 pills, 4 things to have, 3 steps, 2 ways to a first call, 4 promises, 8 features, 4 questions", () => {
     for (const l of LANG_CODES) {
       const c = SITE_COPY[l];
       expect(c.hero.pills, l).toHaveLength(4);
+      expect(c.landing.needs, l).toHaveLength(4);
+      expect(c.landing.start, l).toHaveLength(3);
+      expect(c.landing.firstCall, l).toHaveLength(2);
       expect(c.landing.trust, l).toHaveLength(4);
-      expect(c.landing.how, l).toHaveLength(3);
       expect(c.landing.features, l).toHaveLength(8);
-      expect(c.landing.faq, l).toHaveLength(8);
-      expect(new Set(c.landing.faq.map((f) => f.q)).size, l).toBe(8);
+      expect(c.landing.faq, l).toHaveLength(4);
+      expect(new Set(c.landing.faq.map((f) => f.q)).size, l).toBe(4);
     }
   });
 
-  test("what works today: one row per state, and the three states have a name", () => {
+  test("what works today: one row per state in every group, and every mark has a name and a meaning", () => {
     for (const l of LANG_CODES) {
-      const w = SITE_COPY[l].landing.works;
-      expect(w.rows, l).toHaveLength(WORKS_STATUS.length);
-      for (const s of new Set(WORKS_STATUS)) expect(w.status[s].trim().length, l).toBeGreaterThan(0);
+      const c = SITE_COPY[l];
+      expect(c.landing.works.groups.map((g) => g.rows.length), l).toEqual(WORKS.map((g) => g.length));
+      for (const s of WORKS_STATUSES) {
+        expect(c.marks[s].trim().length, l).toBeGreaterThan(0);
+        expect(c.marks.legend[s].trim().length, l).toBeGreaterThan(0);
+      }
+      for (const s of ["yes", "no"] as const) expect(c.marks[s].trim().length, l).toBeGreaterThan(0);
     }
   });
+
+  /** The names of the rows that carry a state, in English. */
+  const rowsIn = (state: string) =>
+    SITE_COPY.en.landing.works.groups.flatMap((g, i) => g.rows.filter((_, j) => WORKS[i][j] === state).map((r) => r.name)).join(" | ");
 
   // The candour the page promises: what does not work is said, by name.
-  test("English: the limits are on the page (Teams, Webex, Microsoft 365, HTTPS, stand-in TVs)", () => {
-    const rows = SITE_COPY.en.landing.works.rows;
-    const notYet = rows.filter((_, i) => WORKS_STATUS[i] === "notYet").map((r) => r.name).join(" ");
-    for (const word of ["Teams", "Webex", "Microsoft 365", "HTTPS"]) expect(notYet).toContain(word);
-    expect(rows[4].note).toContain("stand-in TVs");
-    expect(SITE_COPY.en.landing.works.closing).toContain("To be honest");
+  test("English: the limits are on the page (Teams, Webex, HTTPS, and what is only tested against a stand-in)", () => {
+    const w = SITE_COPY.en.landing.works;
+    for (const word of ["Teams", "Webex", "Google TV"]) expect(rowsIn("notYet")).toContain(word);
+    for (const word of ["Microsoft 365", "PC with Debian 13 or Ubuntu 24.04 LTS", "LG", "Samsung", "Sony", "Roku", "Fire TV"]) {
+      expect(rowsIn("standIn")).toContain(word);
+    }
+    expect(rowsIn("works")).not.toContain("Microsoft");
+    expect(rowsIn("partly")).toContain("hosted by another account");
+    // A Microsoft 365 calendar is read, not booked in.
+    expect(w.groups[1].rows[1].note).toContain("Booking from the room's screens needs Google Calendar");
+    for (const word of ["plain HTTP", "HTTPS is not built yet", "PIN", "network you trust"]) expect(w.network).toContain(word);
+    expect(w.closing).toContain("To be honest");
+    // What the repository's README says of itself, where a visitor sees it.
+    expect(w.closing).toContain("has not yet verified it on real hardware itself");
+    expect(SITE_COPY.en.landing.startNote).toContain("has not yet tried the quick start on real hardware");
+    expect(SITE_COPY.en.marks.legend.standIn).toContain("Not yet tried on the real thing");
+  });
+
+  test("English: a first call needs a Google account or Zoom keys, and the page says so beside the quick start", () => {
+    const l = SITE_COPY.en.landing;
+    expect(l.firstCall.join(" ")).toContain("Google account");
+    expect(l.firstCall.join(" ")).toContain("Zoom Meeting SDK app");
+    expect(l.faq[1].a).toContain("None with Croom");
   });
 
   test("English: the given text, word for word", () => {
     const c = SITE_COPY.en;
     expect(c.hero.title).toBe("The meeting room that runs on a Raspberry Pi");
-    expect(c.hero.pills).toEqual(["Free and open source", "No account", "Runs on your network", "Zoom and Google Meet"]);
+    expect(c.hero.pills).toEqual(["Free and open source", "No Croom account", "Runs on your network", "Zoom and Google Meet"]);
     expect(c.hero.chips).toEqual({ free: "Free", soon: "Starting soon", busy: "In use" });
+    expect(c.landing.startTitle).toBe("One room in three steps");
+    expect(c.landing.start.map((s) => s.title)).toEqual(["Run one command", "Read the address on the TV", "Open it on your phone"]);
     expect(c.landing.trustTitle).toBe("Nothing sits between your room and its meetings");
-    expect(c.landing.how.map((s) => s.title)).toEqual(["Book the room", "Press Join now", "Run the meeting from the table"]);
     expect(c.landing.faq[0]).toEqual({
       q: "Is Croom really free?",
-      a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware: a Raspberry Pi, a camera, and the screens you choose. There is no account, no subscription and no paid tier.",
+      a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware. There is no Croom account, no subscription and no paid tier.",
     });
     expect(c.footer.name).toBe("Croom: a conference room you own");
+  });
+});
+
+describe("TV brands", () => {
+  test("six kinds of TV, each cell with a mark that has a name in every language", () => {
+    expect(TV_BRANDS.map((t) => t.name)).toEqual(["LG webOS", "Samsung Tizen", "Sony Bravia", "Roku TV", "Fire TV", "Google TV"]);
+    for (const l of LANG_CODES) {
+      const m = SITE_COPY[l].marks;
+      for (const tv of TV_BRANDS) for (const k of ["on", "input", "volume", "pointer"] as const) expect(m[tv[k]].trim().length, `${l} ${tv.id}`).toBeGreaterThan(0);
+    }
+  });
+
+  // docs/reference.md, "TV brands": only an LG has a pointer, a Samsung's Input opens its own menu, a Google TV's library is not installed.
+  test("what the reference says of each brand", () => {
+    const by = Object.fromEntries(TV_BRANDS.map((t) => [t.id, t]));
+    expect(TV_BRANDS.filter((t) => t.pointer === "yes").map((t) => t.id)).toEqual(["lg"]);
+    expect(by.samsung.input).toBe("partly");
+    expect([by.androidtv.on, by.androidtv.input, by.androidtv.volume, by.androidtv.pointer]).toEqual(["notYet", "notYet", "notYet", "notYet"]);
+    expect(SITE_COPY.en.tvGrid.tested).toContain("None of the six has been run against a real TV by this project");
   });
 });
 
@@ -110,20 +158,30 @@ describe("the voice (English, the source)", () => {
     for (const t of all) expect(t).not.toMatch(/[$€£]\s?\d|\d\s?(dollars|euros|USD|EUR)/i);
   });
 
-  test("why Croom exists: 350 to 450 words", () => {
+  test("why Croom exists: 250 to 350 words", () => {
     const w = SITE_COPY.en.why;
     const words = [w.lead, ...w.sections.flatMap((s) => [s.title, ...s.paras])].join(" ").split(/\s+/).length;
-    expect(words).toBeGreaterThanOrEqual(350);
-    expect(words).toBeLessThanOrEqual(450);
+    expect(words).toBeGreaterThanOrEqual(250);
+    expect(words).toBeLessThanOrEqual(350);
   });
 });
 
 describe("pages", () => {
-  test("hardware: seven parts in every language, and the minimum has four things", () => {
+  test("hardware: seven parts in every language; one room needs four things, and several rooms add four", () => {
     for (const l of LANG_CODES) {
       expect(SITE_COPY[l].hardware.rows, l).toHaveLength(7);
-      expect(SITE_COPY[l].hardware.minItems, l).toHaveLength(4);
+      expect(SITE_COPY[l].hardware.one.items, l).toHaveLength(4);
+      expect(SITE_COPY[l].hardware.fleet.items, l).toHaveLength(4);
     }
+  });
+
+  test("hardware (English): a PC is Debian 13 or Ubuntu 24.04 LTS, verified in containers only, and has no laptop switch", () => {
+    const rows = SITE_COPY.en.hardware.rows;
+    expect(rows[0].other).toContain("Debian 13 or Ubuntu 24.04 LTS");
+    expect(rows[0].other).toContain("Verified in containers only, not yet on real PC hardware");
+    expect(rows[6].reference).toContain("A PC has no laptop switch");
+    expect(rows[5].other).toContain("never been installed on a real cluster");
+    expect(texts(SITE_COPY.en).join(" ")).not.toContain("22.04");
   });
 
   test("privacy: says what the site does not do and what a room talks to (English)", () => {

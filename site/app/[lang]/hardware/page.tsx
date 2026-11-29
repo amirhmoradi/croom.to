@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContentPage from "@/components/ContentPage";
+import Needs from "@/components/Needs";
+import TvGrid from "@/components/TvGrid";
 import { ChevronIcon } from "@/components/icons";
 import { setupGuidePath } from "@/lib/guides";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -29,6 +31,15 @@ export default async function HardwarePage({ params }: Props) {
     <ContentPage lang={lang} current="hardware" links={links}>
       <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">{h.title}</h1>
       <p className="mt-5 text-pretty text-xl text-ink-2">{h.lead}</p>
+
+      <section aria-labelledby="need" className="mt-10">
+        <h2 id="need" className="text-2xl font-bold tracking-tight">
+          {h.needTitle}
+        </h2>
+        <div className="mt-5">
+          <Needs copy={c} />
+        </div>
+      </section>
 
       <section aria-labelledby="reference" className="mt-12">
         <h2 id="reference" className="text-2xl font-bold tracking-tight">
@@ -72,6 +83,16 @@ export default async function HardwarePage({ params }: Props) {
         </div>
       </section>
 
+      <section aria-labelledby="tvs" className="mt-12">
+        <h2 id="tvs" className="text-2xl font-bold tracking-tight">
+          {h.tvTitle}
+        </h2>
+        <p className="mt-3 text-lg leading-relaxed text-pretty">{h.tvLead}</p>
+        <div className="mt-5">
+          <TvGrid copy={c} />
+        </div>
+      </section>
+
       <section aria-labelledby="cost" className="mt-12">
         <h2 id="cost" className="text-2xl font-bold tracking-tight">
           {h.costTitle}
@@ -81,22 +102,6 @@ export default async function HardwarePage({ params }: Props) {
             {t}
           </p>
         ))}
-      </section>
-
-      <section aria-labelledby="minimum" className="mt-12 rounded-2xl border border-green-700/25 bg-green-700/5 p-6">
-        <h2 id="minimum" className="text-2xl font-bold tracking-tight">
-          {h.minTitle}
-        </h2>
-        <p className="mt-3 text-lg leading-relaxed text-pretty">{h.minLead}</p>
-        <ul className="mt-4 flex flex-col gap-2.5">
-          {h.minItems.map((t) => (
-            <li key={t} className="flex gap-3 text-lg leading-relaxed">
-              <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-green-700" aria-hidden />
-              <span className="text-pretty">{t}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-pretty text-ink-2">{h.minNote}</p>
       </section>
 
       <div className="mt-12 flex border-t border-line pt-8">

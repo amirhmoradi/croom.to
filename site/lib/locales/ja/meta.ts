@@ -22,7 +22,7 @@ export const META_JA: LocaleMeta = {
   hardware: {
     title: "Croom の会議室に必要なハードウェア | Croom",
     description:
-      "Croom の会議室を構成するもの：Raspberry Pi、カメラ、テレビ、テーブルの画面、ドアサイン。基準の会議室、ほかに使えるもの、最小構成を紹介します。",
+      "Croom の会議室に必要なもの：Raspberry Pi または PC、カメラ、テレビ。会議室1つに必要なもの、複数の会議室で加わるもの、テーブルから操作できるテレビを紹介します。",
   },
   why: {
     title: "Croom がある理由 | Croom",

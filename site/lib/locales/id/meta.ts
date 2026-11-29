@@ -22,7 +22,7 @@ export const META_ID: LocaleMeta = {
   hardware: {
     title: "Perangkat keras ruangan Croom: yang perlu dibeli | Croom",
     description:
-      "Isi sebuah ruangan Croom: Raspberry Pi, kamera, TV, layar meja, dan papan pintu. Ruangan acuan, apa lagi yang bisa dipakai, dan kebutuhan minimum.",
+      "Yang diperlukan ruangan Croom: Raspberry Pi atau PC, kamera, dan TV. Isi satu ruangan, tambahan untuk beberapa ruangan, dan TV yang bisa dikendalikan meja.",
   },
   why: {
     title: "Mengapa Croom ada | Croom",

@@ -239,7 +239,10 @@ describe.skipIf(!built)("sitemap.xml, llms.txt, robots.txt and the host's files"
     expect(llms.startsWith("# Croom\n")).toBe(true);
     expect(llms).toContain(SITE_META.en.description);
     expect(llms).toContain("## What works today, and what does not");
-    expect(llms).toContain("Microsoft Teams and Webex: Not yet.");
+    expect(llms).toContain("- Microsoft Teams: Not yet.");
+    expect(llms).toContain("- Webex: Not yet.");
+    expect(llms).toContain("- Microsoft 365: Stand-in only.");
+    expect(llms).toContain("has not yet verified it on real hardware itself");
     for (const g of GUIDES.en) expect(llms, g.slug).toContain(`${SITE_URL}${guidePath("en", g.slug)}`);
     for (const c of COMPARISONS.en) expect(llms, c.slug).toContain(`${SITE_URL}${comparePath("en", c.slug)}`);
   });
