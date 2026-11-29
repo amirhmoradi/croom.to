@@ -7,7 +7,7 @@
 [![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-5%20|%204-red.svg)](https://www.raspberrypi.com/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Website](https://croom.to) · [Set up a room](#set-up-a-room) · [Documentation](#documentation) · [Reference](docs/reference.md) · [Thanks](#thanks-and-acknowledgements) · [Contributing](CONTRIBUTING.md)
+[Website](https://croom.to) · [Quick start](#quick-start-one-room) · [Set up a room](#set-up-a-room) · [Documentation](#documentation) · [Reference](docs/reference.md) · [Thanks](#thanks-and-acknowledgements) · [Contributing](CONTRIBUTING.md)
 
 | The table screen | In a meeting |
 |---|---|
@@ -58,6 +58,23 @@ The full list of what is verified on real hardware and what is verified only aga
 
 You need a Raspberry Pi 4 (4 GB) or 5 with Raspberry Pi OS (64-bit, desktop, Bookworm or Trixie), a TV on its HDMI port, and a USB camera with a microphone and speaker. A PC can take the Pi's place: see [A PC instead of a Raspberry Pi](#a-pc-instead-of-a-raspberry-pi).
 
+### Quick start: one room
+
+To try Croom in one room, you need no dashboard, no table screen, no door sign and no file to edit. On the room computer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash
+sudo reboot
+```
+
+After the reboot the TV shows the address of the room page in large type. Open it on your phone or laptop and follow **Get started** there. The first call needs one of two things: the room signed in to a Google account, to join Google Meet, or Zoom Meeting SDK keys, to join Zoom. A calendar, TV control, a table screen, a door sign and the dashboard can each be added later.
+
+**[The quick start](docs/quick-start.md)** has every step on one page: what you need, what you see, the first call, and what to add next. The quick start itself has not been tried on real hardware by the project yet: it is run in a Debian 13 container at every change.
+
+### Several rooms
+
+For a fleet, each room gets a prepared config, and a dashboard watches them all:
+
 ```bash
 git clone https://github.com/amirhmoradi/croom.to.git && cd croom.to
 cp deploy/rooms/room-1.yaml ~/room.yaml        # then replace the values marked REPLACE
@@ -103,6 +120,7 @@ Croom runs on what you already have, but this is the room it has been built and 
 
 ## Documentation
 
+- **[Quick start](docs/quick-start.md)**: one room, one command, and the first call, on one page.
 - **[Reference](docs/reference.md)**: every screen, setting, route, file and decision, and the known limitations.
 - **For the people who use a room**: [Book the conference room and run your meeting from the table](docs/guides/croom-employee-guide.pdf).
 - **For whoever looks after the rooms**: the technical manuals for the [table Pi](docs/guides/croom-touch-pi-manual.pdf), the [TV Pi](docs/guides/croom-tv-pi-manual.pdf) and the [door sign](docs/guides/croom-door-sign-manual.pdf), each with a troubleshooting table.
