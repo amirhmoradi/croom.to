@@ -42,6 +42,7 @@ Croom is young, and it says so. This is where each part stands.
 | **Zoom** | Joins through Zoom's Meeting SDK, with mute, camera, raise hand, reactions, captions, gallery and speaker view, participants, chat and host controls from the table. Meetings on your own Zoom account work today. Meetings hosted by another account need your SDK app approved by Zoom's review, and that route is not yet verified against a live outside-hosted meeting. |
 | **Google Meet** | Joins signed in as the room's own Google Workspace user. Mute, camera, raise hand, captions, layout, reactions, participants, chat and host actions from the table. |
 | **Google Calendar** | Reads the room's calendar, and books, cancels and ends meetings from the room's screens. Keeps working from its own copy while Google is out of reach. |
+| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph, and joins the ones with a Zoom or Google Meet link. Read only: booking from the room's screens needs Google Calendar. Tested against a stand-in for Microsoft Graph, not yet against a real tenant ([setup](docs/reference.md#read-a-microsoft-365-room-calendar)). |
 | **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested. Use a laptop for these calls: [Laptop mode](docs/reference.md#configure-a-room) lends the room's camera and the TV to a laptop at the table. |
 | **TV control** | LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets, found and paired from the table: power, input, volume, a full remote, and a touchpad on the room's screen. Built and tested against stand-in TVs; a room confirms it on first use. What each brand does is in the [reference](docs/reference.md#tv-brands). |
 | **Camera and sound** | Pan, tilt, zoom, presets, a live picture on the table, and **Frame people**, for cameras with V4L2 controls such as the Logitech MeetUp. Speaker volume and microphone level through PipeWire. |
@@ -148,6 +149,11 @@ Croom also stands on:
 
 - **[PiMeet](https://github.com/pmansour/pimeet)** by Peter Mansour, which first showed that a Raspberry Pi could be
   a meeting-room appliance, and from which this project grew;
+- **John MacFadyen** ([johnmacfadyen](https://github.com/johnmacfadyen)), whose fork read a Microsoft 365 room mailbox
+  through Microsoft Graph and tried Teams in a real room. Croom's
+  [Microsoft 365 calendar](docs/reference.md#read-a-microsoft-365-room-calendar) follows his design, built again on
+  today's code, and what he found on Teams' pre-join screen is kept as
+  [research](docs/superpowers/research/2026-11-29-teams-join-findings.md);
 - **Raphaël Tiphonet** ([Raphitpt](https://github.com/Raphitpt)), whose fork first controlled a Fire TV over ADB and
   woke the TV before a meeting; Croom's Fire TV support follows his commands for power and for choosing an input;
 - the projects whose reading of real TVs the TV adapters are built from:
