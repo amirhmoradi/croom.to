@@ -211,6 +211,32 @@ describe('authentication', () => {
     expect(device.row.status).toBe('offline');
   });
 
+  it('does not leave a room online that hung up while it was being let in', async () => {
+    const device = enrolled();
+    // The database takes its time to record "online"; the room is gone before it has.
+    let recorded = () => {};
+    let asked = () => {};
+    const waiting = new Promise<void>((resolve) => (recorded = resolve));
+    const reached = new Promise<void>((resolve) => (asked = resolve));
+    const update = device.row.update.bind(device.row);
+    device.row.update = async (values) => {
+      asked();
+      await waiting;
+      return update(values);
+    };
+    const room = await connect();
+    room.send('auth', { deviceId: device.row.id, deviceKey: device.key });
+    await reached;
+    room.ws.terminate();
+    await room.closed;
+    await settle();
+    recorded();
+    await settle();
+    expect(gateway.getConnectedCount()).toBe(0);
+    expect(gateway.isConnected(device.row.id)).toBe(false);
+    expect(device.row.status).toBe('offline');
+  });
+
   it('lets the newest connection of a room hold it, and the one it replaced does not take the room offline', async () => {
     const device = enrolled();
     const first = await authenticated(device);
