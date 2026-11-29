@@ -6,11 +6,11 @@
 
 *The TV Pi runs the room; every other device is a window onto it*
 
-One TV Pi per room. It owns the single browser page on the TV, reads the room's Google Calendar, joins Google Meet and Zoom when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If `croom` stops, both screens say they can't reach the room.
+One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, or a Microsoft 365 room mailbox), joins Google Meet and Zoom when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If `croom` stops, both screens say they can't reach the room.
 
 - **Touch Pi** (on the table): Shows the room page **/**: Join, bookings, Options, Settings, touchpad.
 - **TV Pi · croom** (behind the TV): Meetings, calendar, TV control, camera, sound, Settings, updates.
-- **TV and MeetUp** (in the room): LG or Samsung TV on HDMI; Logitech MeetUp camera and speakerphone on USB.
+- **TV and MeetUp** (in the room): A TV of one of six brands on HDMI; Logitech MeetUp camera and speakerphone on USB.
 - Link: HTTP :8080 page, API, touchpad
 - Link: HDMI, USB network to the TV
 
@@ -21,7 +21,7 @@ One TV Pi per room. It owns the single browser page on the TV, reads the room's 
 - Link: HTTPS out only
 
 - **8080**: Port for every page and API, plain HTTP on the LAN
-- **60 s**: Calendar poll interval
+- **15 s**: Calendar poll interval
 - **2 min**: Watch after a restart before a saved change is undone
 - **3 min**: Watch after an update before it is undone
 
@@ -33,20 +33,20 @@ systemd
 │     └── Playwright → Chromium (bundled build in /opt/croom/browsers), one kiosk page on the TV,
 │                              profile /var/lib/croom/meet-profile
 ├── croom-admin.service  (root)  python -m croom.admin --owner <user> --group <group>, socket /run/croom-admin.sock
-└── croom-ui.service     (written, normally not enabled: upstream Qt touch UI, untested in this fork)
+└── croom-ui.service     (written, normally not enabled: the first prototype's Qt touch UI, untested)
 ```
 
 | Service inside croom | What it does in a Croom room |
 | --- | --- |
 | tv | Pairs with and controls the TV over the network; wakes it and switches its input before every join. Always registered. |
 | meeting | Owns the TV's Chromium (screensaver page `/tv` between calls) and the Google Meet and Zoom providers. |
-| calendar | Polls the room's Google calendar and keeps room bookings. |
+| calendar | Reads the room's calendar every 15 seconds (Google Calendar, or a Microsoft 365 room mailbox) and keeps the bookings made at the room's screens. |
 | devices | Camera pan, tilt, zoom and presets; speaker volume; microphone level. |
 | laptop | Laptop mode, only when `laptop.enabled` is true. |
 | control | The web server on 8080: room page, door sign, TV page, API, Settings, device check-in. |
-| dashboard | Enrolment and heartbeat to the Croom dashboard, when enabled. |
+| dashboard | Enrols with a one-time token, then keeps a connection open with the room's own device key: heartbeat, status, meeting events and the list of the room's table screens and door signs. The dashboard can read the room's status and set its name and location, nothing else. Only when enabled and given an address. |
 | scores | Door sign football scores from ESPN, idle until a school is switched on. |
-| video, audio, display, ai | Upstream services. Video only lists cameras and leaves the camera free for Meet and Zoom; display probes HDMI-CEC once and then does nothing; audio does nothing useful; ai is off in room configs. |
+| video, audio, display | First-prototype services. Video only lists cameras and leaves the camera free for Meet and Zoom; display probes HDMI-CEC once and then does nothing; audio does nothing useful. |
 
 ### What the TV Pi can and cannot do
 
@@ -64,7 +64,7 @@ systemd
 
 - **Join or leave by itself.** No auto-join, no auto-leave.
 - **Control the TV over HDMI-CEC.** TV control is over the network.
-- **Lock its pages.** Everything on 8080 is open to the LAN; only Settings has a PIN.
+- **Lock its pages.** Everything on 8080 is open to the LAN but the camera's live picture; only Settings has a PIN.
 - **Refresh its installer pieces on update.** Units, udev rules, sudoers and apt packages need the installer.
 
 ## Hardware and connections
@@ -78,9 +78,9 @@ systemd
 | A PC instead | The room computer can be a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS, installed without a desktop: the installer checks it first, then gives it a bare desktop of its own for the TV. **Verified in containers only, not yet on real PC hardware**, and with no laptop switch. This manual describes a Pi; what differs on a PC is in the reference (`docs/reference.md`, A PC as the room computer). |
 | Desktop | Auto-login desktop user, normally `pi`. labwc on current Raspberry Pi OS, with an X display at `:0`; the service waits for `/tmp/.X11-unix/X0`. |
 | Network | Wi-Fi or Ethernet, with a fixed address (DHCP reservation). The TV must be on the same network segment as the Pi's default-route interface: Wake-on-LAN is a broadcast and TV discovery is multicast. |
-| TV | One HDMI cable from the Pi to the TV input named in `tv.pi_input` (default `HDMI_1`). Rooms use LG C6 OLEDs (webOS); the Samsung S90HD is also supported. |
+| TV | One HDMI cable from the Pi to the TV input named in `tv.pi_input` (default `HDMI_1`). Rooms use LG C6 OLEDs (webOS). Samsung, Sony Bravia, Roku TV, Fire TV and Google TV sets can also be controlled (`tv.brand`: lg, samsung, sony, roku, firetv, androidtv). |
 | Camera and speakerphone | Logitech MeetUp on USB (id `046d:0866`): camera, speakerphone and motorised pan, tilt and zoom in one unit. |
-| Laptop switch (optional) | ATEN US234 USB sharing switch and an Adafruit relay (product 4409) on the Pi's header. See Section 09. |
+| Laptop switch (optional) | ATEN US234 USB sharing switch and an Adafruit relay (product 4409) on the Pi's header. See Laptop mode. |
 
 > **NOT RECORDED**
 >
@@ -96,23 +96,27 @@ systemd
 | --- | --- | --- |
 | LG webOS (C6) | **LG Connect Apps** on. **Mobile TV On** ("Turn on via Wi-Fi") on, unless **Quick Start+** is on. | aiowebostv over ws/wss, ports 3000/3001 (the library's defaults). One pairing prompt, accepted with the TV's remote. Power, inputs, volume and mute read back, apps, channels, every remote key, the TV's own pointer. |
 | Samsung Tizen (S90HD) | **Power On with Mobile** on. If the prompt keeps coming back, set **Device Connection Manager › Access Notification** to **First Time Only**. | Local secure WebSocket on 8002, REST on https 8002, http 8001 for the MAC. No SmartThings account. No input, volume or mute readback; Input opens the source menu; no TV pointer; no automatic HDMI switch before a join. |
-| Both | A fixed address for the TV (reserve it on the router) and its MAC address. | Wake-on-LAN is always sent first, so the MAC is needed for every Turn on, even with Quick Start+. |
+| Sony Bravia | **IP control** with Authentication set to **Normal and Pre-Shared Key**, and **Remote start**. | Its REST API over HTTP on port 80. Pairing: the TV shows a four-digit code, typed at the table. Power, volume, mute and input read back. No TV pointer and no app list. |
+| Roku TV | **Control by mobile apps** set to Enabled, and **Fast TV start**. | Roku's control protocol, plain HTTP on port 8060. Nothing to accept. No volume or mute readback; no TV pointer. |
+| Fire TV | **ADB debugging**, under Settings, My Fire TV, Developer options. | ADB on port 5555. Pairing: on the TV tick **Always allow from this computer**, then **Allow**. No volume or mute readback, and it cannot say which input it shows; no TV pointer. |
+| Google TV, Android TV | Nothing. | The Android TV Remote protocol on ports 6466 and 6467. Pairing: the TV shows a six-character code, typed at the table. It cannot say which input it shows; no TV pointer. Needs the optional library androidtvremote2 (the `croom[googletv]` extra), which the installer does not install. |
+| Every TV | A fixed address (reserve it on the router). For an LG or Samsung, also its MAC address. | An LG or Samsung is turned on by Wake-on-LAN alone, so its MAC is needed for every Turn on, even with Quick Start+. The other four are also told to turn on over their own connection while they stay on the network in standby, so a missing MAC stops nothing. |
 
 > **NOT HDMI-CEC**
 >
-> HDMI-CEC does not turn the TV on or off or switch its input. Upstream's CEC service still starts and probes cec-client and /dev/cec0 once, but nothing calls it. All TV control is over the network. The old tv-lifecycle.service and tv-on.sh scripts in the repo are not installed and should not be used.
+> HDMI-CEC does not turn the TV on or off or switch its input. The first prototype's CEC service still starts and probes cec-client and /dev/cec0 once, but nothing calls it. All TV control is over the network. The old tv-lifecycle.service and tv-on.sh scripts in the repo are not installed and should not be used.
 
 ### Network
 
 - **In:** TCP 8080 from the touch Pi, door sign and laptops on the LAN; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.
-- **Out:** the TV (LG 3000/3001, Samsung 8002), Google, Zoom, GitHub, the dashboard on 3001, and ESPN for door sign scores. The full list is in Section 13.
+- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, and ESPN for door sign scores. The full list is under Reference.
 - **Never to the other screens.** The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.
 
 ## Installing a TV Pi
 
 *One installer run takes a blank card to a working room*
 
-Prepare the card, get a dashboard token, run `installer/install.sh` with the room's config and keys, then finish the room from the touch Pi. The installer itself takes 10 to 20 minutes.
+Prepare the card, get a dashboard token, run `installer/install.sh` with the room's config and keys, then finish the room from the touch Pi. The installer itself takes 10 to 20 minutes. For a single room with no config file and no dashboard, follow `docs/quick-start.md` instead: the installer writes the config itself, and step 2 is not needed.
 
 > **BEFORE YOU BEGIN**
 >
@@ -136,7 +140,7 @@ Prepare the card, get a dashboard token, run `installer/install.sh` with the roo
 ### 2 · Get the room's dashboard token
 
 1. On the dashboard open **Provisioning**, type the room's name and press **Generate Token**.
-2. Copy the token. It works once: a reinstall needs a new one.
+2. Copy the token. It works once, and for 24 hours: the room exchanges it for its own device key. A reinstall needs a new one.
 
 ### 3 · Run the installer
 
@@ -160,16 +164,18 @@ rm ~/google-service-account.json ~/zoom-credentials.json
 
 | Installer option | Effect |
 | --- | --- |
-| **--config FILE** | Copied to `/etc/croom/config.yaml` (room user, mode 640). Without it an existing config is kept, or a stock one written. |
+| **--config FILE** | Copied to `/etc/croom/config.yaml` (room user, mode 640). Without it an existing config is kept. On a machine with none, the installer writes one for a single room, with no dashboard and no calendar, and marks the room as on its first run (`docs/quick-start.md`). |
+| **--name NAME** | The room's name in the config the installer writes (default: the machine's name). One line, 80 characters at most. Refused together with `--config`. |
 | **--credentials FILE** | Google key to `/etc/croom/google-service-account.json`, mode 600. |
 | **--zoom-credentials FILE** | Zoom keys to `/etc/croom/zoom-credentials.json`, mode 600. |
-| **--enable-ui** | Enables the upstream Qt touch UI. Not used in Croom rooms. |
+| **--user NAME** | The account the room runs as, when the installer is run as root without sudo. |
+| **--enable-ui** | Enables the first prototype's Qt touch UI. Not used in Croom rooms. |
 | **--no-service** | Parsed but **not honoured**. |
 | **CROOM_REPO=…** | Environment variable overriding the pip source (default `git+https://github.com/amirhmoradi/croom.to.git`, branch main). Builds a release named `local-<epoch>`. |
 
 > **GOOD TO KNOW**
 >
-> The installer must run under `sudo` from the desktop user: `$SUDO_USER` becomes the service user. It refuses to run as root directly. The finishing text prints the exact `--check-calendar`, `--check-zoom` and `--sign-in-meet` commands for this Pi.
+> The installer must run under `sudo` from the desktop user: `$SUDO_USER` becomes the service user. Run as root without sudo, it needs `--user NAME` for the room's account; otherwise it stops. The finishing text prints the exact `--check-calendar`, `--check-zoom` and `--sign-in-meet` commands for this Pi.
 
 ### What the installer does, in order
 
@@ -179,12 +185,15 @@ rm ~/google-service-account.json ~/zoom-credentials.json
 | **User groups** | Adds the user to `video, audio, input, dialout, gpio`. |
 | **Virtual mouse** | `/etc/udev/rules.d/99-croom-uinput.rules` and `/etc/modules-load.d/croom-uinput.conf`; loads `uinput`. |
 | **US keyboard** | `/etc/default/keyboard` and `~/.config/labwc/environment`. Sign in to Google types US key codes; the default GB layout turns `@` into `"`. Applies after a reboot. |
-| **Folders** | `/opt/croom`, `/etc/croom`, `/var/lib/croom`, `/var/lib/croom/meet-profile` (700), `/opt/croom/browsers`, `/var/lib/croom-admin` (root, 700). |
-| **Packages** | python3, venv, python3-dev, gcc, libc6-dev (to build evdev), chromium, pulseaudio, libpulse0, v4l-utils, libcamera-apps, cec-utils, git, curl, wget, and Qt packages (may warn). |
+| **Pointer parking** | `~/.config/labwc/autostart` runs `python -m croom.tv.park_pointer` as the desktop starts. |
+| **TV picture** | `~/.config/kanshi/config` sets 1920x1080 at 60 Hz; a file that was there is kept once as `config.before-croom`. Applies after a reboot. |
+| **Journal** | `/etc/systemd/journald.conf.d/90-croom.conf` keeps the log across restarts, in at most 200 MB. |
+| **Folders** | `/opt/croom`, `/etc/croom`, `/var/lib/croom`, `/var/lib/croom/meet-profile` (700), `/opt/croom/browsers`, `/opt/croom/models`, `/var/log/croom`, `/var/lib/croom-admin` (root, 700). |
+| **Packages** | python3, pip, venv, python3-dev, gcc, libc6-dev (to build evdev), chromium, pulseaudio, libpulse0, v4l-utils, libcamera-apps, cec-utils, git, curl, wget, and Qt packages (may warn). |
 | **The software** | Builds `/opt/croom/releases/<commit>/venv` from main, points the `/opt/croom/venv` link at it, keeps two releases, then installs Playwright's Chromium into `/opt/croom/browsers`. |
-| **Config and keys** | Copies the config, saves `config.yaml.good`, installs the keys (mode 600). |
+| **Config and keys** | Copies the config or, with no `--config` on a machine with none, writes one and leaves the mark `/var/lib/croom/first-run`; saves `config.yaml.good`; installs the keys (mode 600). |
 | **Services** | Writes `croom.service`, `croom-admin.service`, `croom-ui.service`; enables croom; enables and starts croom-admin. |
-| **Desktop icon and sudoers** | **Start Croom** on the desktop, and `/etc/sudoers.d/croom` letting the user run `systemctl start|restart croom` without a password. |
+| **Desktop icon and sudoers** | **Start Croom** on the desktop, and `/etc/sudoers.d/croom` letting the user run `systemctl start\|restart croom` without a password. |
 
 ### The unit files it writes
 
@@ -220,11 +229,11 @@ RestartSec=5
 
 1. Open `http://<TV Pi>:8080/` on the touch Pi or a laptop. Use the IP address: many tablets do not resolve `.local` names. The room page appears.
 2. Open **Options › Settings** and choose a PIN of 4 to 8 digits. Record it in the office password manager.
-3. Set up the TV under **Options › TV › Find TVs** (Section 08). The TV shows the screensaver after pairing.
-4. Sign the room in to Google with **Settings › Meetings › Sign in to Google** (Section 06). The table shows "Signed in as …".
+3. Set up the TV under **Options › TV › Find TVs** (TV control, camera and audio). The TV shows the screensaver after pairing.
+4. Sign the room in to Google with **Settings › Meetings › Sign in to Google** (Google Meet). The table shows "Signed in as …".
 5. Set up the camera under **Options › Camera framing**: **Find the stops**, nudge, **Save as Home**, save presets.
 6. On the table Pi run `sudo bash installer/install-kiosk.sh --url http://<TV Pi>:8080/`, then tap **Allow** under **Settings › Software › Devices waiting to join**.
-7. Run each test under **Settings › Check**: Calendar, TV, Google sign-in, Zoom keys.
+7. Run each test under **Settings › Check**: Calendar, TV, Google sign-in, Zoom keys, and Dashboard when the room reports to one.
 
 *You should now see every check pass, the TV Pi's card under **Settings › Software** with its version, and the room online on the dashboard's Devices page.*
 
@@ -253,9 +262,9 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | --- | --- | --- | --- |
 | room.name | Conference Room | Room | Shown on every screen and the dashboard; the Meet and Zoom name falls back to it. |
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
-| room.timezone | UTC (room files America/Chicago) | Room | Also set the OS time zone (Localisation): it drives event times. |
+| room.timezone | UTC (room files America/Chicago) | Room | Kept in the config only: nothing reads it. The Pi's own time zone (Localisation) drives every clock and event time. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |
-| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. |
+| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings also lists Teams and Webex: their join code is the first prototype's, untested and not supported. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
@@ -264,23 +273,28 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | meeting.dialogs.acknowledge | 9 phrases | Meetings | One-button notices the room presses at once. |
 | meeting.dialogs.ask_everything | false | Meetings | Every dialog waits for a tap on the table. |
 | meeting.controls.reactions | Thumbs Up, Clap, Heart, Joy, Open Mouth, Tada | Meetings | `[]` hides Reactions. |
-| calendar.providers | room files [google] | — | Only the first is used. |
+| calendar.providers | room files [google] | Calendar | `google`, `microsoft`, or empty for no calendar. Only the first is used. |
 | calendar.google_credentials_path | "" | Calendar | `/etc/croom/google-service-account.json` |
 | calendar.google_calendar_id | "" | Calendar | `c_…@resource.calendar.google.com` |
-| calendar.sync_interval_seconds | 15 | — | How often the room reads Google Calendar: a meeting the room is added to in Google shows within this. An unedited 60 (the old default) is read as 15. |
+| calendar.sync_interval_seconds | 15 | — | How often the room reads its calendar: a meeting the room is added to shows within this. An unedited 60 (the old default) is read as 15. |
+| calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path | "" | Calendar | A Microsoft 365 room mailbox, read only (Google Calendar and bookings). The secret's file is `/etc/croom/microsoft-credentials.json`. |
 | calendar.booking_start, booking_end | 08:00, 18:00 | Calendar (live) | On the quarter hour; end after start. |
 | control.enabled, host, port | true, 0.0.0.0, 8080 | Refused | Settings refuses to change them. |
 | control.screensaver | info | — | First style only; the table's choice is kept in `control-settings.json`. |
 | control.camera_presets | Wide, Table, Whiteboard | Devices (live) | Names of preset slots 1 to 3. |
+| control.camera_auto_framing | off | AI & dashboard (live) | `off`, `call_start`, `dynamic` or `track` (TV control, camera and audio). |
+| control.occupancy | false | AI & dashboard (live) | The camera counts the people in the room once a minute. Only the number is kept. |
+| control.release_empty_minutes | 0 | AI & dashboard (live) | 0 to 60; 0 never releases. Ends a booking nobody came to. Needs the count and Google Calendar. |
+| control.door_sign_camera_password, door_sign_camera_sound, door_sign_camera_people | "", false, false | Devices (live) | For door signs that serve their camera to UniFi Protect. |
 | audio.output_device, input_device | auto | Devices | Part of a PipeWire device's name. |
 | video.device | auto | Devices | Or `/dev/videoN`. |
 | video.ptz_travel_seconds | 8 | Devices | 1 to 60 in Settings. |
 | tv.enabled, brand, host, mac | false, lg, "", "" | Options › TV | Find TVs saves a selection in `tv-settings.json` that overrides these. Put a MAC in quotes. |
 | tv.pi_input, laptop_input | HDMI_1, "" | TV connection settings | The laptop input must differ from the Pi's. |
 | tv.keep_on | true | — | Wake at start, before every join, and after an unexpected off. |
-| laptop.* | see Section 09 | Laptop switch | enabled, gpio_pin, active_low, press_ms, usb_id, switch_wait_s. |
-| ai.* | false in room files | AI & dashboard | Upstream; not used. |
-| dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds | true, "", "", 30 | AI & dashboard | URL `http://<dashboard>:3001`; the token works once; heartbeat 5 to 55 s. |
+| laptop.* | see Laptop mode | Laptop switch | enabled, gpio_pin, active_low, press_ms, usb_id, switch_wait_s. |
+| ai.* | false in room files | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
+| dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds | true, "", "", 30 | AI & dashboard | URL `http://<dashboard>:3001`. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With `enabled: false` or no URL the room reports to no dashboard. |
 | data_dir | "" | — | Overrides `/var/lib/croom`. |
 
 > **AN UNKNOWN KEY THROWS THE WHOLE FILE AWAY**
@@ -293,10 +307,11 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | --- | --- | --- | --- |
 | /etc/croom/google-service-account.json | The Google Cloud service-account key (calendar; also the Meet API). | Installer `--credentials`, or **Settings › Calendar**: Upload or From USB stick. | `croom --check-calendar`; **Check › Calendar** |
 | /etc/croom/zoom-credentials.json | Zoom SDK pair, plus the server-to-server values and room user. | Installer `--zoom-credentials`, or **Settings › Meetings**: upload, USB or Type the keys. | `croom --check-zoom`; **Check › Zoom keys** |
+| /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
 | Google session | Cookies in `/var/lib/croom/meet-profile`. | **Sign in to Google**, or `croom --sign-in-meet`. | **Check › Google sign-in** |
-| TV keys | `tv-client-key` or `tv-<hash>-key` in the data folder. | Pairing from the table. | `croom --check-tv` |
+| TV keys | `tv-client-key` or `tv-<hash>-key` in the data folder, one per brand and address. | Pairing from the table. | `croom --check-tv`; **Check › TV** |
 | Settings PIN | `settings-pin.json` (scrypt hash). | First Settings open. | — |
-| Dashboard | Token in config, then `dashboard-state.json`. | Config, or **Settings › AI & dashboard**. | Dashboard › Devices |
+| Dashboard | A one-time enrollment token in config; the room exchanges it for a device key kept in `dashboard-state.json`. | Config, or **Settings › AI & dashboard**. | **Check › Dashboard**; Dashboard › Devices |
 
 Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, and apply after a restart. A key on a USB stick must be a `.json` file at the top of the stick. To revoke: delete the service-account key in the Cloud console, suspend the room's Workspace user, or deactivate the Zoom apps.
 
@@ -306,26 +321,26 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 - **PIN:** 4 to 8 digits. Unlocked for 5 minutes after the last use; **Lock** ends it; a service restart locks every screen.
 - **Lockout:** 5 wrong PINs in a row lock every screen for 10 minutes. A restart clears it.
 - **Forgotten PIN:** `sudo rm /var/lib/croom/settings-pin.json` on the TV Pi. No restart needed; choose a new PIN on the next open.
-- **Saving:** shows **Saved**, or **Saved: applies after a restart** with **Restart now**. Live fields: booking hours and camera preset names.
+- **Saving:** shows **Saved**, or **Saved: applies after a restart** with **Restart now**. Live fields: booking hours, camera preset names, the door sign camera settings, Auto framing, Count the people in the room and the release minutes.
 
 | Page | What it changes on the TV Pi |
 | --- | --- |
 | Room | Name, location, company, time zone. |
-| Calendar | Room calendar address, Google key (Upload, From USB stick), booking hours (live). |
-| Meetings | Platforms, camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
-| Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live). |
+| Calendar | Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick), booking hours (live). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. |
+| Meetings | Platforms (the list also offers Teams and Webex, which are not supported), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
+| Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
 | Laptop switch | On or off, GPIO pin, active low, press length, USB id, wait; **Test the switch**. |
-| AI & dashboard | Upstream AI switches; dashboard on or off, address, enrolment token. |
+| AI & dashboard | Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token. |
 | Network | Each device's Wi-Fi or Ethernet, network, signal, address; **Change Wi-Fi** with a 90-second safety net; **Forget**. |
-| Check | Calendar, TV, Laptop switch, Google sign-in, Zoom keys (each up to 60 s); **Capture the next Google Meet call**. |
+| Check | Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard (each up to 60 s); **Capture the next Google Meet call**. |
 | Logs | The croom journal, newest first, 200 lines a page, All or Warnings and errors. |
 | Software | Each device's version and the newest; **Update**, **Reboot**, **Restart room software**, **Switch back to**, **Update all**; Devices waiting to join. |
 | Security | Change the PIN. |
 
 - **Refused in a meeting:** restart, reboot, update, Wi-Fi changes and Google sign-in answer "Leave the meeting first".
 - **Refused in Laptop mode:** restart, reboot, update and sign-in answer "The camera is on the laptop: press Back to room first".
-- **No helper:** pages that need the root helper say "Not available on this device" (Section 10).
+- **No helper:** pages that need the root helper say "Not available on this device" (Updates, rollback and reboot).
 
 > **NOT YET VERIFIED**
 >
@@ -337,7 +352,7 @@ Kept in `/var/lib/croom/control-settings.json` (mode 600), not in config.yaml: `
 
 ## Google Calendar and bookings
 
-*The room reads one Google calendar every minute and keeps booking when Google is away*
+*The room reads its calendar every 15 seconds and keeps booking when Google is away*
 
 A Google service account reads the room's resource calendar and writes bookings made at the touch Pi and door sign. The room keeps its last read and its own bookings on disk, so the screens work through an outage and sync when Google returns.
 
@@ -361,7 +376,7 @@ The check also writes and deletes a test event, "Croom booking check", dated 200
 
 ### How the room reads the calendar
 
-- **Every 60 seconds** it reads from one hour ago to seven days ahead, up to 100 events, from the one calendar in `google_calendar_id`.
+- **Every 15 seconds** (`calendar.sync_interval_seconds`) it reads from one hour ago to seven days ahead, up to 100 events, from the one calendar in `google_calendar_id`.
 - **Dropped:** cancelled events and events the room resource declined (double bookings).
 - **Which link wins:** the event's conference link, except that a typed Zoom, Teams or Webex link beats an automatically added Meet link.
 - **Zoom passcode:** from `pwd=` in the link, else from "Passcode:" or "Password:" in the location or description.
@@ -387,6 +402,10 @@ The check also writes and deletes a test event, "Croom booking check", dated 200
 > **GOOD TO KNOW**
 >
 > With the placeholder calendar address or a missing key, the screens still accept bookings, but they stay "Not in Google Calendar yet" forever. A calendar shared read-only does the same, with "The room's calendar does not take bookings from Croom: share it with the service account with Make changes to events."
+
+### A Microsoft 365 room mailbox instead
+
+**Settings › Calendar** offers Google Calendar, Microsoft 365 or no calendar. A Microsoft 365 room mailbox is read only: the screens show its bookings, and **Join now** joins the ones with a Zoom or Google Meet link. Use now, Book room and End now need Google Calendar, so the screens say "Book this room in Outlook: booking here needs Google Calendar." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings and exits 0 when the calendar is read. The last read is kept in memory only, so a room that restarts while Microsoft is out of reach shows no bookings until it answers. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Verified against a stand-in for Microsoft Graph only, never against a real tenant.
 
 ## Google Meet
 
@@ -446,7 +465,7 @@ Every Chromium on the room's profile runs with `--profile-directory=Default --al
 
 > **NOT YET VERIFIED**
 >
-> Meet's English button labels the room looks for are "not yet confirmed on a room Pi". On the first real calls, save `GET /api/meeting/diagnostics` (Section 11). A control whose button isn't found is hidden rather than pressed wrongly.
+> Meet's English button labels the room looks for are "not yet confirmed on a room Pi". On the first real calls, save `GET /api/meeting/diagnostics` (Logs, the croom command and checks). A control whose button isn't found is hidden rather than pressed wrongly.
 
 ### Participants from the Meet API (optional)
 
@@ -522,13 +541,13 @@ sudo -u pi /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml
 
 ### Pairing the TV
 
-1. Turn the TV on and have its remote ready. Check the settings in Section 02.
-2. On the touch Pi open **Options › TV** and tap **Find TVs**. LG and Samsung TVs on the network are listed after a few seconds.
-3. Select the room's TV (within 5 minutes of the search). Pairing starts and the TV shows a "Croom" prompt.
-4. Accept the prompt with the TV's remote within 60 seconds. The table shows the TV as paired; no restart is needed.
+1. Turn the TV on and have its remote ready. Check the settings in Hardware and connections.
+2. On the touch Pi open **Options › TV** and tap **Find TVs**. The TVs the room can control are listed after a few seconds: LG, Samsung, Sony, Roku TV, Fire TV and Google TV.
+3. Select the room's TV (within 5 minutes of the search). Pairing starts.
+4. Finish pairing within 60 seconds. On an LG or Samsung, accept **Croom** with the TV's remote. On a Sony type at the table the four-digit code the TV shows, and on a Google TV the six-character code. On a Fire TV tick **Always allow from this computer**, then **Allow**. A Roku TV asks nothing. The table shows the TV as paired; no restart is needed.
 5. Open the TV's connection settings and check the **MAC address**, the Pi's HDMI input and, if fitted, the **Laptop input**.
 
-The choice is saved in `/var/lib/croom/tv-settings.json`, which overrides the `tv:` section of config.yaml. The pairing key is `tv-<hash>-key` in the same folder. Never delete key files by hand: use **Forget TV**, then **Pair**.
+The choice is saved in `/var/lib/croom/tv-settings.json`, which overrides the `tv:` section of config.yaml. The pairing key is `tv-<hash>-key` in the same folder, one file per brand and address. Never delete key files by hand: use **Forget TV**, then **Pair**.
 
 ### Keeping the TV on
 
@@ -537,6 +556,7 @@ The choice is saved in `/var/lib/croom/tv-settings.json`, which overrides the `t
 - **Off from the table** (second tap) holds the TV off until a manual On or the next join. A restart forgets the hold.
 - **Turn on from the table** can take up to about 23 seconds.
 - **Reconnects** back off from 2 to 30 seconds. A TV that refused pairing is not retried until **Forget TV** and **Pair**.
+- **By brand.** An LG or Samsung is turned on by Wake-on-LAN alone; the other four are also told to turn on over their own connection. A Samsung's input cannot be chosen from the room (Input opens its source menu), so it is not switched before a join. A Fire TV or Google TV cannot say which input it shows, so it is switched to `tv.pi_input` at every join.
 
 ### The touchpad
 
@@ -555,7 +575,7 @@ sudo -u pi /opt/croom/venv/bin/croom --check-tv -c /etc/croom/config.yaml
 
 > **NOT YET VERIFIED**
 >
-> TV control of the LG C6 and the Samsung S90HD (remote, pairing, touchpad) has only been tested against a fake TV and a fake virtual mouse, not yet on a real TV behind a room Pi. The Samsung needs a physical acceptance test.
+> All six are tested against stand-ins, and none is yet confirmed on a real TV by this project. The LG adapter, the pairing and the touchpad are tested against a fake TV and a fake virtual mouse, not yet on an LG C6 behind a room Pi; the Samsung S90HD still needs a test on the TV itself. A Google TV also needs the library androidtvremote2, an optional extra (`croom[googletv]`) that the installer does not install: until it is there, selecting a Google TV answers that the library is not installed.
 
 ### Camera framing
 
@@ -569,10 +589,11 @@ The MeetUp reports no pan or tilt position, so the room estimates it in seconds 
 - **Drift.** If presets land wrong, find the stops again, save home, re-save presets, or adjust the travel time.
 - **Preview.** While someone uses Camera framing between meetings, the TV shows the camera for up to 180 seconds. Not during a call.
 - **The camera stays free for calls.** The room opens the camera only for control calls; Chromium owns the picture.
+- **Auto framing** (**Settings › AI & dashboard**, off by default) frames the people by itself in calls: `call_start` once as a call starts, `dynamic` throughout calls, `track` throughout calls while turning to follow people. `track` needs the AI HAT (a Hailo-8 or 8L, which the Croom installer does not set up) and a camera that says where it points, which a MeetUp does not: such a room is given `dynamic`. Without the HAT, faces are found on the Pi's own processor.
 
 > **GOOD TO KNOW**
 >
-> Frame people zooms out, finds the faces in one picture once the camera has stopped, then turns and zooms to the group, no further than 5× (the Rally's own 15× leaves a turn a degree out on the table). When the framed picture has no one in it, the camera goes back to the wide one and the touch Pi says "Lost everyone after the turn"; the journal has a warning with what it found and where it aimed. Coming in a later release: the live camera picture on the touch Pi, with drag to turn and pinch to zoom.
+> Frame people zooms out, finds the faces in one picture once the camera has stopped, then turns and zooms to the group, no further than 5× (the Rally's own 15× leaves a turn a degree out on the table). When the framed picture has no one in it, the camera goes back to the wide one and the touch Pi says "Lost everyone after the turn"; the journal has a warning with what it found and where it aimed. The touch Pi's camera screen shows the live camera picture: drag to turn, pinch to zoom.
 
 ### Sound
 
@@ -683,7 +704,7 @@ With no change waiting it leaves the room as it is ("down"). After a reboot or p
 
 ## Logs, the croom command and checks
 
-*The journal and five checks tell you what the room is doing*
+*The journal and the checks tell you what the room is doing*
 
 ### Logs and quick checks
 
@@ -705,7 +726,7 @@ df -h /var/lib/croom; ls -ld /var/lib/croom         # data folder writable?
 
 - **Level:** WARNING by default. Every Zoom and Meet dialog (title, words, buttons, what was done) is logged at INFO regardless.
 - **Priorities:** each line carries its syslog priority, so `-p warning` and Settings › Logs can filter.
-- **Only the journal.** `/var/log/croom` is created but unused.
+- **Only the journal.** `/var/log/croom` is created but unused. The installer keeps the journal across restarts (`/etc/systemd/journald.conf.d/90-croom.conf`, at most 200 MB).
 
 ### Verbose logging for a while (between meetings)
 
@@ -725,6 +746,7 @@ sudo systemctl daemon-reload && sudo systemctl restart croom
 | Laptop switch | Looks at the switch, never presses it, and says who has the MeetUp. |
 | Google sign-in | Reads the profile's cookies: "Signed in as …" or "Not signed in: the profile holds no Google session". |
 | Zoom keys | The same as `croom --check-zoom`. |
+| Dashboard | Says whether the room is connected to the dashboard and as which device, or why not and what to do. Opens no connection of its own. It has no `croom` command. |
 
 Each check stops after 60 seconds. Checks run side by side but not twice at once ("Already running"). None is refused during a meeting.
 
@@ -736,7 +758,7 @@ Run `/opt/croom/venv/bin/croom` as the service user (`sudo -u pi …`), never as
 | --- | --- | --- | --- |
 | croom -c CONFIG | Runs the agent, as the unit does. | The desktop session | 1 on failure |
 | -v, --debug | INFO or DEBUG logging. | — | — |
-| --check-calendar | Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. | Network; readable key | 0 ok, 1 not |
+| --check-calendar | Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings and says the room does not book in it. | Network; readable key | 0 ok, 1 not |
 | --check-zoom | Validates the credentials, mints a signature, gets a token and the room's ZAK. | Network | 0 ok (also with no room user), 1 not |
 | --check-tv | Looks at the configured TV through a new connection (never wakes, pairs or switches), or lists TVs found. | Service user (key is 600) | 0 answered, 1 not |
 | --check-laptop | Shows the pin, the GPIO chip and where the MeetUp is. | Service stopped | 0 pin usable, 1 not |
@@ -775,7 +797,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | "Room control page assets are missing." (or Door sign, TV page) | `index.html`, `sign.html` or `tv.html` not installed. | Update, or re-run the installer. |
 | Config changes ignored; the room runs on defaults | An unknown key inside a section discarded the whole file. | Remove unknown keys; compare with `config.yaml.good`; restart. |
 | A table choice (screensaver, background, scores) lost after restart | Data folder not writable (SD full or read-only, wrong owner); log "Could not save the room settings". | `df -h /var/lib/croom`; `ls -ld /var/lib/croom` must show the desktop user. |
-| Room offline on the dashboard | Dashboard unreachable; token used or invalid; log "Enrollment rejected by dashboard (…)" or "Dashboard does not know this device; clearing enrollment state". | `curl http://<dashboard>:3001/health`; check `dashboard.url`; new token from Provisioning in Settings › AI & dashboard; restart. |
+| Room offline on the dashboard | Dashboard unreachable; token used or expired; log "Enrollment rejected by dashboard (…)" or "The dashboard refused this room. It said: …". | Run **Settings › Check › Dashboard**: it says why and what to do. `curl http://<dashboard>:3001/health`; check `dashboard.url`; for a refusal, save a new token from Provisioning under Settings › AI & dashboard and restart. |
 
 ### Settings, PIN and the helper
 
@@ -799,7 +821,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | "The update to … was undone: the room did not start with it" | The new release didn't answer within 3 minutes. | The room is on the old release. Read `journalctl -u croom` for the failed start. |
 | Update failed during a build step | pip, GitHub or the network. | Read the card's lines and `journalctl -u croom-admin`; try again. |
 | "The update was cut off before it was finished" | Power cut or helper restart mid-build. | Nothing changed; update again. |
-| "This TV Pi can't update itself until its installer has been run once more" | The release needs installer changes. | Run the installer by hand (Section 10). |
+| "This TV Pi can't update itself until its installer has been run once more" | The release needs installer changes. | Run the installer by hand (Updates, rollback and reboot). |
 | "Can't check for updates right now" | api.github.com unreachable, or 60 requests an hour used. | Check the network to GitHub; try later. |
 | "Restart now first, then update" | A saved change waits for a restart. | Tap Restart now, then Update. |
 | Join refused: "The room is updating: it restarts in a few minutes" | An update is running. | Wait. |
@@ -842,11 +864,12 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Find TVs lists nothing / "The TV is not answering at …" | Inbound UDP blocked on the Pi; TV on another network or off; LG Connect Apps off; wrong address. | Allow inbound UDP; same subnet as the Pi's default route; turn on LG Connect Apps; reserve the TV's IP; `--check-tv`. |
+| Find TVs lists nothing / "The TV is not answering at …" | Inbound UDP blocked on the Pi; TV on another network or off; the TV's own setting off (Hardware and connections: LG Connect Apps on an LG); wrong address. | Allow inbound UDP; same subnet as the Pi's default route; turn the TV's setting on; reserve the TV's IP; `--check-tv`. |
 | "The TV at … did not turn on: check that Wake-on-LAN is enabled…"; joins go ahead with the TV dark | Missing, malformed or wrong MAC (Wi-Fi vs Ethernet); Mobile TV On and Quick Start+ both off. | Set the active interface's MAC in the TV's connection settings (in quotes in YAML); turn on Mobile TV On or Quick Start+. |
 | "The TV's MAC address is not set…" / "'…' is not a MAC address…" | As above. | As above. |
 | "The TV no longer accepts this table: Forget TV, then Pair" / TV keeps prompting | TV reset or its paired devices cleared. | Forget TV, then Pair; accept within 60 s. |
 | "Nobody accepted the prompt on the TV within 60 seconds" | Prompt not accepted. | Pair again with the remote ready. |
+| "The Google TV library is not installed on this device…" | androidtvremote2 is an optional extra that neither the installer nor an update installs. | A Google TV cannot be paired until the room software includes the library. |
 | `--check-tv`: "The TV is not paired with this device … found no TV key it can read…" | Run as the wrong user, or not paired. | `sudo -u pi /opt/croom/venv/bin/croom --check-tv -c /etc/croom/config.yaml` |
 | TV stays on the wrong input at join | `keep_on: false`; `pi_input` wrong; Samsung (no direct input); TV state unknown. | Set the right HDMI input; `--check-tv` warns. |
 | TV turns itself back on after its own remote turned it off | `keep_on` wakes it after 5 s. | Turn it off from the table, or set `keep_on: false`. |
@@ -880,6 +903,8 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Bookings at the wrong time | The OS time zone. | Set Localisation; restart croom. |
 | Join now missing | No joinable video link. | Add a Meet or Zoom link to the event. |
 | Google: "Key creation is not allowed" | Organisation policy. | Turn off "Disable service account key creation" for the project. |
+| "Microsoft 365 calendar not configured: …" / "Could not sign in to Microsoft 365: …" | A missing or wrong tenant ID, client ID, room mailbox or client secret. | Put them right in Settings › Calendar; restart; run Check › Calendar. The steps are in the reference. |
+| "Book this room in Outlook: booking here needs Google Calendar." | The room reads a Microsoft 365 calendar, which it does not book in. | Expected. Book the room in Outlook. |
 
 ### Laptop mode
 
@@ -903,24 +928,30 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/config.yaml | room user, 640 | Room config; `.1` to `.5` previous versions; `.good` last healthy start |
 | /etc/croom/google-service-account.json | room user, 600 | Google service-account key |
 | /etc/croom/zoom-credentials.json | room user, 600 | Zoom keys |
+| /etc/croom/microsoft-credentials.json | room user, 600 | Microsoft 365 client secret, only for a Microsoft 365 calendar |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
+| /opt/croom/releases/<commit>/ | root | A release: its venv and `VERSION` |
 | /opt/croom/VERSION | root, 644 | Running release's commit |
 | /opt/croom/browsers/ | room user | Playwright's Chromium |
 | /var/lib/croom/ | room user | Data folder (falls back to `~/.local/share/croom` if not writable) |
 | …/meet-profile/ | 700 | TV browser profile and Google session |
+| …/first-run | room user, 644 | Empty mark of a room not used yet: the TV shows where the room page is, and the room page shows Get started. Removed at the first call or when the list is hidden |
 | …/control-settings.json | 600 | Screensaver, door sign look, key click, camera home and presets, mic level |
 | …/settings-pin.json | 600 | Settings PIN hash; delete to reset |
 | …/devices.json | 600 | Joined and refused touch Pis and door signs |
-| …/tv-settings.json, tv-<hash>-key, tv-client-key | 600 | Chosen TV; pairing keys |
-| …/calendar-cache.json, bookings.json | 600 | Last calendar read; room bookings and their sync state |
+| …/tv-settings.json, tv-<hash>-key, tv-client-key | 600 | Chosen TV; pairing keys, one per brand and address |
+| …/calendar-cache.json, bookings.json, ended-early.json | 600 | Last calendar read; room bookings and their sync state; meetings ended early with End now |
 | …/laptop.json | 600 | Laptop mode state |
-| …/dashboard-state.json | 600 | Dashboard enrolment; delete, with a new token, to re-enrol |
+| …/dashboard-state.json | 600 | The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI & dashboard and restart; no need to delete it |
 | …/door-sign/, meet-capture-*.zip |  | Door sign APKs (two newest); Meet captures (three newest) |
 | /var/lib/croom-admin/admin-state.json | root, 600 | Helper's record: restarts, updates, previous release, Wi-Fi changes |
 | /run/croom-admin.sock | root:group, 660 | Helper socket |
 | /etc/systemd/system/croom*.service | root | Units |
-| /etc/sudoers.d/croom | root, 440 | `systemctl start|restart croom` for the desktop user |
+| /etc/sudoers.d/croom | root, 440 | `systemctl start\|restart croom` for the desktop user |
 | /etc/udev/rules.d/99-croom-uinput.rules, /etc/modules-load.d/croom-uinput.conf | root | Virtual mouse and keyboard |
+| /etc/systemd/journald.conf.d/90-croom.conf | root | Keeps the journal across restarts, at most 200 MB |
+| ~/.config/labwc/autostart, environment; ~/.config/kanshi/config | room user | Pointer parking, US keyboard, the TV's 1920x1080 picture at 60 Hz |
+| ~/Desktop/croom.desktop | room user, 755 | The Start Croom icon |
 | /etc/NetworkManager/system-connections/croom-*.nmconnection | root, 600 | Wi-Fi networks added from Settings |
 | /tmp/croom-meet-failure.png, croom-meet-check.png |  | Screenshots of a failed Meet join and of `--check-meet` |
 
@@ -934,12 +965,13 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | In, LAN UDP | any port | Replies from TVs during Find TVs: a firewall that blocks inbound UDP hides every TV |
 | Out, multicast | UDP 239.255.255.250:1900 | TV discovery (SSDP) |
 | Out, broadcast | UDP | Wake-on-LAN to the TV's MAC |
-| Out, TV | LG 3000/3001; Samsung 8002 (and 8001) | TV control |
-| Out, HTTPS | www.googleapis.com, oauth2.googleapis.com | Calendar API |
+| Out, TV | LG 3000/3001; Samsung 8002 (and 8001); Sony 80; Roku 8060; Fire TV 5555; Google TV 6466, 6467 | TV control |
+| Out, HTTPS | www.googleapis.com, oauth2.googleapis.com | Google Calendar API |
+| Out, HTTPS | login.microsoftonline.com, graph.microsoft.com | Microsoft 365 calendar, only when it is the room's calendar |
 | Out, HTTPS | meet.google.com, accounts.google.com, meet.googleapis.com | Google Meet; Meet participants API (only with `meeting.meet_api_domain`) |
 | Out, HTTPS | zoom.us, api.zoom.us, source.zoom.us | Zoom tokens, the room's ZAK, the SDK 6.5.0 scripts |
 | Out, HTTPS | api.github.com, github.com | Update check and builds; door sign releases |
-| Out, HTTP | <dashboard>:3001 | Dashboard enrolment and WebSocket heartbeat |
+| Out, HTTP | <dashboard>:3001 | Dashboard enrolment, then a WebSocket authenticated with the room's device key |
 | Out, HTTPS | site.api.espn.com | Door sign scores, only while a school is on |
 
 ### Important routes on port 8080
@@ -948,15 +980,18 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | --- | --- | --- |
 | GET / · /sign · /tv | Open | Room page, door sign, TV screensaver |
 | GET /api/status | Open | Everything the screens show; never errors |
+| GET /api/setup · POST /api/setup/dismiss | Open | A room's first run: where the room page is, Get started, and hiding it |
+| GET, POST /api/screensaver · /api/settings | Open | The table's own choices: screensaver, key click, door sign look |
 | GET /api/calendar/events · /week | Open | Today; seven days |
 | /api/bookings, /now, /{key}/end, /{key}/cancel, /slots | Open | Booking; End now only from the room page |
 | POST /api/meeting/join · leave · mute · camera · control · dialog | Open | Calls from the table |
 | GET /api/meeting/diagnostics | Open | What the meeting page shows, during a call |
-| /api/tv/discover · select · pair · forget · control · settings | Open | TV setup and remote |
-| /api/camera/*, /api/audio/volume, /api/audio/mic | Open | Camera, speaker, microphone |
+| /api/tv/discover · select · pair · pair/code · forget · control · settings | Open | TV setup and remote; `pair/code` takes the code a Sony or Google TV shows |
+| /api/camera/* (but `/api/camera/view`), /api/audio/volume, /api/audio/mic | Open | Camera, speaker, microphone |
+| WS /api/camera/view | An allowed touch Pi only (403 otherwise) | The camera's live picture |
 | POST /api/laptop | Open | `{"to":"laptop"}` or `{"to":"room"}` |
 | WS /ws/pointer | Same origin | Touchpad and typing on the TV |
-| POST /api/settings/unlock · /api/settings/… | PIN, then token | Unlock returns the `X-Croom-Unlock` token every Settings route needs |
+| POST /api/settings/unlock · /api/settings/… | PIN, then token | Unlock returns the `X-Croom-Unlock` token the Settings pages' routes need. `GET /api/settings/pin` and `POST /api/settings/pin/set` (choosing the first PIN) need none |
 | POST /api/devices/checkin · GET /api/devices/apk/{code} | Device token | Touch Pi and door sign check-in; door sign APKs |
 | GET /api/devices/busy · seen-since | Loopback only | Used by the root helper |
 
@@ -967,8 +1002,9 @@ Every POST must be `Content-Type: application/json` (else 415), except key uploa
 | What | Value |
 | --- | --- |
 | **Screens** | Status every 2 s (room page, TV page); device check-in every 5 s; online if seen within 20 s |
-| **Calendar** | Poll every 60 s; 10 s wait at the screen for a booking; Join now from 10 min before |
+| **Calendar** | Poll every 15 s; 10 s wait at the screen for a booking; Join now from 10 min before |
 | **Settings** | Unlock 5 min after last use; 5 wrong PINs lock 10 min; each check up to 60 s |
+| **Dashboard** | Heartbeat every 30 s (5 to 55); the room's devices sent when the list changes (looked at every 15 s) and every 5 min |
 | **Restart and update** | Restart watched 2 min (every 5 s); update watched 3 min; update waits up to 30 min for a meeting; build limit 40 min; GitHub cached 10 min |
 | **TV** | Wake up to 15 s, packet resent every 3 s; Turn on up to about 23 s; re-wake 5 s after an unexpected off; pairing 60 s (+5 s); reconnect 2 to 30 s; Find TVs results valid 5 min |
 | **TV browser** | Screensaver retry 2 to 10 s, warning after 30 s; crash relaunch back-off 10 s; pointer shown 5 s |
@@ -980,9 +1016,9 @@ Every POST must be `Content-Type: application/json` (else 415), except key uploa
 ### Repo material not to follow for the TV Pi
 
 - **scripts/ and services/** (`startup.sh`, `tv-on.sh`, `tv-standby.sh`, `tv-lifecycle.service`, `firstboot.service`…): from the earlier "minimeet" setup; not installed.
-- **Upstream guides:** `docs/guides/administrator-guide.md`, `deployment-guide.md`, `user-guide.md` are generic croom.to, not Croom. `packaging/debian` is unused.
-- **Unused code:** `croom.ai`, `croom.display` controls, `meeting/controls.py`, `quality.py`, the Teams and Webex providers, the Microsoft 365 calendar, `croom-ui`.
-- **Older text:** the setup guide's Brio and Jabra example; "Meet offers four controls"; `--check-tv` help saying "LG".
+- **Packaging:** `packaging/debian` is unused.
+- **Unused code:** `croom.ai`, `croom.display` controls, `meeting/controls.py`, `quality.py`, the Teams and Webex providers, `croom-ui`.
+- **Older text:** the setup guide's Brio and Jabra example; `--check-tv` help saying "LG".
 
 ### Source map
 
@@ -992,4 +1028,5 @@ Every POST must be `Content-Type: application/json` (else 415), except key uploa
 | src/croom/core/agent.py, config.py | Start-up, CLI options, every config key |
 | src/croom/control/, settings/, admin/ | Web server and pages; Settings; the root helper |
 | src/croom/meeting/, calendar/, tv/, laptop/, devices/ | Meetings, calendar, TV, Laptop mode, camera and sound |
+| src/croom/dashboard/client.py, scores/ | The dashboard connection; door sign scores |
 
