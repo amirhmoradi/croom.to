@@ -147,6 +147,21 @@ def detect_meeting_platform(url: str) -> MeetingPlatform:
     return MeetingPlatform.UNKNOWN
 
 
+# The links of each platform, as they are written in an invitation
+MEETING_URL_PATTERNS = [
+    # Google Meet
+    r'https?://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}',
+    # Microsoft Teams
+    r'https?://teams\.microsoft\.com/l/meetup-join/[^\s<>"]+',
+    r'https?://teams\.live\.com/meet/[^\s<>"]+',
+    # Zoom
+    r'https?://[\w.-]*zoom\.us/j/\d+[^\s<>"]*',
+    r'https?://[\w.-]*zoomgov\.com/j/\d+[^\s<>"]*',
+    # Webex
+    r'https?://[\w.-]*webex\.com/[\w./]+[^\s<>"]*',
+]
+
+
 def extract_meeting_url(text: str) -> Optional[str]:
     """
     Extract video meeting URL from text.
@@ -161,26 +176,29 @@ def extract_meeting_url(text: str) -> Optional[str]:
         return None
     text = html.unescape(text)  # descriptions arrive HTML-escaped (&amp; inside links)
 
-    # Patterns for various meeting platforms
-    patterns = [
-        # Google Meet
-        r'https?://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}',
-        # Microsoft Teams
-        r'https?://teams\.microsoft\.com/l/meetup-join/[^\s<>"]+',
-        r'https?://teams\.live\.com/meet/[^\s<>"]+',
-        # Zoom
-        r'https?://[\w.-]*zoom\.us/j/\d+[^\s<>"]*',
-        r'https?://[\w.-]*zoomgov\.com/j/\d+[^\s<>"]*',
-        # Webex
-        r'https?://[\w.-]*webex\.com/[\w./]+[^\s<>"]*',
-    ]
-
-    for pattern in patterns:
+    for pattern in MEETING_URL_PATTERNS:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             return match.group(0).rstrip('.,;:)>\'"')  # a link at the end of a sentence
 
     return None
+
+
+def extract_meeting_urls(text: str) -> List[str]:
+    """
+    Every video meeting URL in a text, in the order of extract_meeting_url's platforms (its first is extract_meeting_url's own), each
+    once: for a provider that chooses among them the one the room can join.
+    """
+    if not text:
+        return []
+    text = html.unescape(text)
+    found: List[str] = []
+    for pattern in MEETING_URL_PATTERNS:
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            url = match.group(0).rstrip('.,;:)>\'"')
+            if url not in found:
+                found.append(url)
+    return found
 
 
 # The characters Zoom allows in a passcode: letters, digits and @ - _ *

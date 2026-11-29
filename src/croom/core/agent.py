@@ -374,7 +374,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--check-calendar",
-        help="Check the room's Google Calendar setup, print the next bookings and exit",
+        help="Check the room's calendar setup (Google Calendar, or a Microsoft 365 room mailbox), print the next bookings and exit",
         action="store_true"
     )
     parser.add_argument(
