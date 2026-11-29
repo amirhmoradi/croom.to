@@ -15,7 +15,7 @@ function freshRoutes() {
     const models = require('../models');
     routes = {
       authRouter: require('../routes/auth').authRouter,
-      provisioningRouter: require('../routes/provisioning').provisioningRouter,
+      provisioningRouter: require('../routes/provisioning').createProvisioningRouter(),
       generateToken: require('../middleware/auth').generateToken,
       User: models.User,
       Device: models.Device,
@@ -165,8 +165,9 @@ describe('device enrolment', () => {
 
   it('does not count rooms that enrol', async () => {
     const routes = freshRoutes();
-    const device = { id: 'd1', name: 'device-1', status: 'provisioning', config: {}, update: jest.fn() };
+    const device = { id: 'd1', name: 'device-1', status: 'provisioning', config: {}, enrollmentExpiresAt: new Date(Date.now() + 3600 * 1000) };
     jest.spyOn(routes.Device, 'findOne').mockResolvedValue(device);
+    jest.spyOn(routes.Device, 'update').mockResolvedValue([1]); // the token was still there: this room used it up
     await withServer(api(routes), async (base) => {
       for (let n = 1; n <= ENROLMENT_ATTEMPTS + 20; n++) {
         const res = await post(`${base}/api/provisioning/enroll`, { token: `token-${n}`, deviceInfo: { name: `room-${n}` } });

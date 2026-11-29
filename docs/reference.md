@@ -736,10 +736,58 @@ It installs Docker, clones this repository into `/opt/croom-dashboard`, writes t
 secrets once to `deploy/dashboard/.env` there (mode 600, never committed),
 builds and starts the stack on ports 3001 and 80, and adds a nightly `pg_dump`
 to `/var/backups/croom-dashboard`. The first admin comes from `ADMIN_EMAIL` and
-`ADMIN_PASSWORD` in that file and is created only when missing. There are no
-database migrations: production creates missing tables at start-up and never
-alters existing ones. The dashboard guide covers the Pi; `deploy/dashboard/README.md`
+`ADMIN_PASSWORD` in that file and is created only when missing. At every
+start the backend first upgrades the tables an older dashboard made (the steps
+in `src/croom-dashboard/backend/src/migrations.ts`, which delete no row), then
+creates the tables that are missing. The dashboard guide covers the Pi; `deploy/dashboard/README.md`
 has the operator's commands.
+
+### Rooms and the dashboard
+
+A room is added with a token from the dashboard's Provisioning page. The token
+is 64 hex digits, shown once; it works once, and for 24 hours (168 at most,
+`expiresInHours`); the database keeps only its SHA-256. The room sends it to
+`POST /api/provisioning/enroll` and gets `deviceId` and `deviceKey` back: its
+own key, 64 hex digits, which the dashboard keeps only as a SHA-256 and never
+shows again. The token is used up in the same statement that stores the key's
+hash, so two rooms cannot enrol with one token.
+
+The room then keeps a WebSocket open at `/ws`. Every message is
+`{"type": ..., "payload": {...}}`. Within 10 seconds of connecting the room
+must send `auth` with `deviceId` and `deviceKey`, or the connection is closed;
+the key is compared in constant time with the stored hash. The answer is
+`auth_success`, or `auth_error` with a `code` (`enrol_again`,
+`invalid_credentials`, `auth_required`, `auth_timeout`) and a `message` in
+words, after which the dashboard closes the connection (close code 1008). From
+then on the connection is that room: `heartbeat`, `status`, `metrics` and
+`meeting_event` are recorded for the room that authenticated, and a `deviceId`
+inside a message is never read. A room silent for 60 seconds is dropped.
+
+The dashboard asks two things of a room, and each waits for the room's
+acknowledgement: `command` carries a `requestId`, and the room answers
+`command_result` with the same id, `success` and `data` or `error`.
+`POST /api/devices/{id}/command` with `{"command": "get_status"}` reads the
+room's status; `PUT /api/devices/{id}` with `roomName`, `location` or both
+sends `configure_room`, which the room saves through its own **Settings**
+(the same check, the same `config.yaml`), and the dashboard records the new
+name only after the room has said it saved it. A room's name and location
+apply on the room after its software restarts, as they do when changed on the
+table screen. With no acknowledgement within 10 seconds the answer is a 504
+"The room did not acknowledge within 10 seconds"; for a room that is offline,
+or that refuses, a 409 with the words. The room's time zone is not sent: the
+room's clocks follow the Pi's own time zone, and `room.timezone` in the config
+changes nothing on the room today. There is no shell, no reboot and no
+software update from the dashboard.
+
+Upgrading from a dashboard without device keys: update the dashboard first,
+then each room. Users, rooms and their history are kept. Every room that was
+already enrolled must enrol again, once, with a new token (Provisioning,
+**Rooms that must enrol again**, **Create token**), entered on the room under
+**Settings**, then **AI & dashboard**; there is no fallback to the old
+handshake, which sent the room's id and nothing to prove it. Until then the
+dashboard shows the room offline and refuses it with `enrol_again`, whose
+words the room logs and shows under **Settings**, then **Check**, then
+**Dashboard**.
 
 For development on this machine:
 
@@ -756,8 +804,9 @@ That file also needs `JWT_SECRET`, 32 characters or more (`openssl rand -hex 32`
 prints one): the backend does not start without a real one, here or in
 production, where the installer writes it.
 Use Provisioning to create one token per room.
-Devices enrol with `POST /api/provisioning/enroll` and then keep a WebSocket
-open for heartbeats, status and meeting events. Under WSL2, turn on mirrored
+Devices enrol with `POST /api/provisioning/enroll`, get their device key, and
+then keep a WebSocket open, authenticated with that key, for heartbeats,
+status and meeting events (see Rooms and the dashboard above). Under WSL2, turn on mirrored
 networking or forward ports 3000 and 3001 so the Pis can reach the dashboard.
 Restart the Vite dev server after changing `tailwind.config.js`.
 
@@ -850,5 +899,5 @@ Known limitations, mostly inherited from the first prototype:
 - Teams and Webex are not supported. A Microsoft 365 booking with a Teams link is shown and not offered to join; what an outside fork found when it tried Teams on a real room is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md), and nothing is built from it.
 - The browser path and boot-ordering fixes in the installer are verified by tests of the generated unit files, not yet on a Pi.
 - The football scores come from a public ESPN feed that ESPN does not document for this use: what it lists, and whether it keeps working, is ESPN's to change (the fetcher is one file, `src/croom/scores/espn.py`). While it cannot be reached the strip keeps the last answer it read, which may be days old. The parser was checked against live answers from a development machine; a Pi's network, the postseason and the off-season have not been seen yet. A room name goes down to 1.3 rem and no further. Room names over about 150 characters (five lines of the smallest type on a 7-inch 800 by 480 sign) run off the sign; use a shorter name.
-- The dashboard speaks plain HTTP on the office network, with no TLS, and has no database migrations; a model change that needs an altered table is a manual `psql` step in production.
+- The dashboard speaks plain HTTP on the office network, with no TLS: a room's token and device key cross it unencrypted, as the dashboard's sign-in does. Device keys, the database upgrade and the acknowledged commands are verified with the real backend, a real PostgreSQL and the real room client on one machine, not yet between a dashboard Pi and a room's Pis.
 - Joining Zoom meetings hosted by other accounts needs the SDK app approved by Zoom's review, which takes weeks, and relies on a ZAK fetched through the Server-to-Server app; this is not yet verified against a live outside-hosted meeting. If Zoom refuses after the approval, the fallback is the SDK app's own OAuth authorization.

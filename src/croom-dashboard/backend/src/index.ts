@@ -30,12 +30,11 @@ async function main() {
   logger.info('Database initialized');
   await ensureAdmin(User, process.env);
 
-  // Create the Express app (app.ts) and its HTTP server
-  const app = createApp();
+  // The devices' WebSocket, which the routes send commands through; then the Express app (app.ts) and its HTTP server
+  const wsServer = new WebSocketServer();
+  const app = createApp(process.env, wsServer);
   const server = createServer(app);
-
-  // Initialize WebSocket server for real-time device communication
-  const wsServer = new WebSocketServer(server);
+  wsServer.listen(server);
   logger.info('WebSocket server initialized');
 
   // Start server

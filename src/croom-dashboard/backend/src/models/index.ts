@@ -5,6 +5,7 @@
 import { Sequelize, DataTypes, Model, Optional } from 'sequelize';
 import { logger } from '../services/logger';
 import { syncOptions } from '../bootstrap';
+import { migrate, Row } from '../migrations';
 
 // Database connection
 const sequelize = new Sequelize({
@@ -29,7 +30,11 @@ interface DeviceAttributes {
   lastSeen: Date;
   capabilities: object;
   config: object;
-  enrollmentToken?: string | null;
+  /** SHA-256 of a token that waits to be used once, and when it stops working (services/deviceCredentials.ts). */
+  enrollmentTokenHash?: string | null;
+  enrollmentExpiresAt?: Date | null;
+  /** SHA-256 of the key the room got when it enrolled; null for a room that has not enrolled since keys exist. */
+  deviceKeyHash?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -48,7 +53,9 @@ export class Device extends Model<DeviceAttributes, DeviceCreationAttributes> im
   declare lastSeen: Date;
   declare capabilities: object;
   declare config: object;
-  declare enrollmentToken?: string | null;
+  declare enrollmentTokenHash?: string | null;
+  declare enrollmentExpiresAt?: Date | null;
+  declare deviceKeyHash?: string | null;
   declare readonly createdAt: Date;
   declare readonly updatedAt: Date;
 }
@@ -96,8 +103,16 @@ Device.init(
       type: DataTypes.JSONB,
       defaultValue: {},
     },
-    enrollmentToken: {
-      type: DataTypes.STRING(255),
+    enrollmentTokenHash: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    enrollmentExpiresAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    deviceKeyHash: {
+      type: DataTypes.STRING(64),
       allowNull: true,
     },
   },
@@ -232,10 +247,18 @@ export async function initDatabase(): Promise<void> {
     await sequelize.authenticate();
     logger.info('Database connection established');
 
-    // No migrations exist: production creates missing tables and never alters them.
+    // First the upgrades of tables an older dashboard made (migrations.ts), each in a transaction;
+    // then the models: production creates missing tables and never alters one that exists.
+    await migrate(
+      (work) => sequelize.transaction((transaction) => work({ query: async (sql) => (await sequelize.query(sql, { transaction }))[0] as Row[] })),
+      logger
+    );
     const options = syncOptions(process.env.NODE_ENV);
     await sequelize.sync(options);
     logger.info(options.alter ? 'Database synchronized (tables altered to match the models)' : 'Database tables created where missing');
+
+    // No connection outlives the backend: a room is online again when it authenticates.
+    await Device.update({ status: 'offline' }, { where: { status: 'online' } });
   } catch (error) {
     logger.error('Database initialization failed:', error);
     throw error;

@@ -30,7 +30,9 @@ install it; they are design choices or work not yet done, not secrets:
   dashboard's sign-in cross the network unencrypted.
 - **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
   that commit is on `main`. Commits are not signed.
-- **Devices are identified to the dashboard by their id alone.**
+- **A room proves itself to the dashboard with its own key**, handed out once when it enrols and kept by the dashboard
+  only as a hash (SHA-256). Over plain HTTP the key, like the token before it, can be read by someone who can watch
+  the network between the room and the dashboard.
 
 Reports that only restate one of these limits are welcome as issues, but are not treated as vulnerabilities. A way
 past the PIN, a way to run a command through the root helper that it should refuse, a way to reach a room's keys, or

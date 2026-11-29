@@ -14,14 +14,16 @@ import { logger } from './services/logger';
 import { serveWebApp, webAppDir } from './webapp';
 import { corsOptions, helmetOptions, trustProxy } from './security';
 import { generalLimiter } from './middleware/rateLimit';
-import { deviceRouter } from './routes/devices';
+import { createDeviceRouter } from './routes/devices';
 import { authRouter } from './routes/auth';
 import { metricsRouter } from './routes/metrics';
-import { provisioningRouter } from './routes/provisioning';
+import { createProvisioningRouter } from './routes/provisioning';
 import { errorHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
+import { DeviceGateway } from './websocket/server';
 
-export function createApp(env: NodeJS.ProcessEnv = process.env): Express {
+/** `gateway` is the devices' WebSocket, which commands to a room go through; the tests that need no room leave it out. */
+export function createApp(env: NodeJS.ProcessEnv = process.env, gateway?: DeviceGateway): Express {
   const app = express();
   app.set('trust proxy', trustProxy(env));
 
@@ -47,8 +49,8 @@ export function createApp(env: NodeJS.ProcessEnv = process.env): Express {
   const apiLimiter = generalLimiter();
   app.use('/api', apiLimiter);
   app.use('/api/auth', authRouter);
-  app.use('/api/provisioning', provisioningRouter); // Token-based auth
-  app.use('/api/devices', authMiddleware, deviceRouter);
+  app.use('/api/provisioning', createProvisioningRouter(gateway)); // Token-based auth
+  app.use('/api/devices', authMiddleware, createDeviceRouter(gateway));
   app.use('/api/metrics', authMiddleware, metricsRouter);
 
   // The built web app, when the image or the environment provides one.

@@ -4,7 +4,8 @@
  * A fresh dashboard needs someone who can sign in: the first admin comes from
  * ADMIN_EMAIL and ADMIN_PASSWORD and is created only when that user does not
  * exist yet, so a password changed in the app survives restarts. Production
- * creates missing tables and never alters existing ones; there are no migrations.
+ * creates missing tables and never alters existing ones through the models; a
+ * change to an existing table is a step in migrations.ts.
  */
 
 import bcrypt from 'bcrypt';
