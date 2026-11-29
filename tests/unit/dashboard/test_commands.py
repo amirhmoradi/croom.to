@@ -81,7 +81,7 @@ async def test_a_value_settings_would_refuse_is_refused_in_the_same_words(editor
 
 @pytest.mark.parametrize("params", [
     {}, None, "name", ["name"],
-    {"timezone": "Europe/Paris"},                       # not sent: nothing in the room reads it (see commands.py)
+    {"timezone": "Europe/Paris"},                       # not the dashboard's to set: it is the room computer's own (see commands.py)
     {"name": "A", "timezone": "Europe/Paris"},
     {"company": "Acme"},
     {"room.name": "A"},

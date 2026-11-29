@@ -38,6 +38,7 @@ from croom.settings.credentials import parse as parse_credential
 from croom.settings.credentials import summary as credential_summary
 from croom.settings.github import GitHub
 from croom.settings.schema import BY_PATH, SettingError, check_config
+from croom.settings.zone import is_zone
 
 logger = logging.getLogger(__name__)
 
@@ -363,6 +364,7 @@ class Jobs:
             "restart": self.restart,
             "restart_status": self.restart_status,
             "reboot": self.reboot,
+            "set_timezone": self.set_timezone,
             "version": self.version,
             "journal": self.journal,
             "update": self._updater.update,
@@ -876,6 +878,20 @@ class Jobs:
                 logger.error(f"The TV Pi did not reboot: {output.strip() or f'systemctl said {code}'}")
         except Exception:
             logger.exception("The reboot failed")
+
+    def set_timezone(self, args: Dict[str, Any]) -> Dict[str, Any]:
+        """Set the room computer's time zone (Settings > Room), as `timedatectl set-timezone` does: one of the zones this machine
+        knows, by its name, and nothing else. The room software reads the zone when it next starts."""
+        _only(args, "timezone")
+        name = args.get("timezone")
+        if not is_zone(name):
+            raise JobError("That is not a time zone this computer knows")
+        code, output = self._host.run(["timedatectl", "set-timezone", name])
+        if code != 0:
+            why = " ".join(output.split())[:200] or f"timedatectl said {code}"
+            raise JobError(f"The time zone could not be set: {why}")
+        logger.info(f"The time zone is now {name}")
+        return {"timezone": name}
 
     def version(self, args: Dict[str, Any]) -> Dict[str, Any]:
         """The commit this TV Pi runs, as the installer or an update wrote it in the running release (unknown when nothing did), when

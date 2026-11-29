@@ -9,11 +9,18 @@ import pytest
 from croom.meeting.providers.base import MeetingState
 from tests.unit.control.test_page import PageServer, browser, fits  # noqa: F401  (browser is a fixture)
 from tests.unit.control.test_settings_page import unlocked_page
+from tests.unit.settings.machine_zone import set_machine_zone
 from tests.unit.settings.test_schema import FakeAdmin
 
 playwright = pytest.importorskip("playwright.sync_api")
 
-CONFIG = "room:\n  name: Lab\n  location: 2nd floor\n  timezone: Europe/London\ntv:\n  host: 10.0.0.40\n"
+CONFIG = "room:\n  name: Lab\n  location: 2nd floor\n  timezone: America/Chicago\ntv:\n  host: 10.0.0.40\n"   # the zone line: an older file's, not read
+
+
+@pytest.fixture(autouse=True)
+def machine_zone(monkeypatch, tmp_path):
+    """The room computer's own time zone, which the Room page shows and sets."""
+    set_machine_zone(monkeypatch, tmp_path, "Europe/London")
 
 
 def room_server(tmp_path, admin=None):
@@ -48,8 +55,10 @@ def test_the_room_page_shows_the_config_and_saves_the_name_for_after_a_restart(b
         assert page.input_value("#setting-room-name") == "Lab"
         assert page.input_value("#setting-room-location") == "2nd floor"
         assert page.input_value("#setting-room-company") == ""
-        assert page.input_value("#setting-room-timezone") == "Europe/London"
+        assert page.input_value("#setting-room-timezone") == "Europe/London"         # the machine's zone, not the file's line
         assert page.locator("#setting-room-timezone option").count() > 300          # the system's zones
+        assert page.locator(".setting-row[data-path='room.timezone'] .setting-help").inner_text() == \
+            "The room computer's own: the times on the TV and the booking hours follow it"
         assert page.locator("#setting-room-name").get_attribute("data-keyboard") == "setting"
         assert not page.locator(".settings-restart").is_visible()
         assert fits(page)
@@ -63,6 +72,11 @@ def test_the_room_page_shows_the_config_and_saves_the_name_for_after_a_restart(b
         assert jobs(admin) == ["write_config"]
         page.click(".settings-save")                                                    # nothing changed since
         assert message(page) == "Nothing to save: nothing has changed"
+        page.select_option("#setting-room-timezone", "America/New_York")               # the helper sets it: the file is not written
+        page.click(".settings-save")
+        page.wait_for_function("document.querySelector('.settings-message').textContent === 'Saved: applies after a restart'", timeout=5000)
+        assert jobs(admin) == ["write_config", "set_timezone"] and admin.calls[-1] == ("set_timezone", {"timezone": "America/New_York"})
+        assert yaml.safe_load(config_file.read_text())["room"]["timezone"] == "America/Chicago"
         assert fits(page)
         assert errors == []
         page.close()
@@ -175,9 +189,11 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
 
         draw_form(page, "meetings")                                      # a list with choices, switches, free lists, a key file
         zoom = page.locator(".setting-choice[data-value='zoom']")
-        webex = page.locator(".setting-choice[data-value='webex']")
-        assert zoom.get_attribute("aria-pressed") == "true" and webex.get_attribute("aria-pressed") == "false"
-        webex.click()
+        meet = page.locator(".setting-choice[data-value='google_meet']")
+        assert zoom.get_attribute("aria-pressed") == "true" and meet.get_attribute("aria-pressed") == "true"
+        choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet"]      # what the room joins: no Teams, no Webex
+        meet.click()
         kiosk = page.locator("#setting-meeting-kiosk")
         assert kiosk.get_attribute("role") == "switch" and kiosk.get_attribute("aria-checked") == "true"
         kiosk.click()
@@ -189,7 +205,7 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
         assert page.locator(".setting-row[data-path='meeting.zoom_credentials_path'] .credential-summary").inner_text() == "Not set"
         assert save_and_wait(page) == "Saved: applies after a restart"
         meeting = yaml.safe_load(config_file.read_text())["meeting"]
-        assert meeting["platforms"] == ["zoom", "google_meet", "teams", "webex"] and meeting["kiosk"] is False
+        assert meeting["platforms"] == ["zoom"] and meeting["kiosk"] is False
         assert meeting["controls"]["reactions"] == ["Clap", "Heart", "Joy", "Open Mouth", "Tada", "Wave"]
         assert "dialogs" not in meeting and "zoom_credentials_path" not in meeting   # only what changed is written
 
@@ -221,6 +237,34 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
         assert data["control"]["camera_auto_framing"] == "dynamic" and data["dashboard"] == {"enrollment_token": "tok-123"}
         assert page.input_value("#setting-dashboard-enrollment-token") == ""
         assert "type a new one" in page.locator("#setting-dashboard-enrollment-token").get_attribute("placeholder")
+        assert errors == []
+        page.close()
+
+
+def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_names_it_and_can_be_taken_off(browser, tmp_path):  # noqa: F811
+    """Settings offered Teams and Webex, which the room does not join. A config written by hand may still name one: the page then
+    shows it, marked, so that saving the page does not drop it unseen and a tap takes it off for good."""
+    server, admin, config_file = room_server(tmp_path)
+    config_file.write_text(CONFIG + "meeting:\n  platforms: [zoom, teams]\n")
+    with server:
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        draw_form(page, "meetings")
+        choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Teams (not supported)"]
+        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "true"]
+        assert fits(page)
+        page.locator("#setting-meeting-kiosk").click()                   # another setting of the page saved: Teams stays in the file
+        assert save_and_wait(page) == "Saved: applies after a restart"
+        assert yaml.safe_load(config_file.read_text())["meeting"] == {"platforms": ["zoom", "teams"], "kiosk": False}
+        page.locator(".setting-choice[data-value='teams']").click()
+        assert save_and_wait(page) == "Saved: applies after a restart"
+        assert yaml.safe_load(config_file.read_text())["meeting"]["platforms"] == ["zoom"]
+        draw_form(page, "room")
+        draw_form(page, "meetings")                                      # drawn again: the choice is gone with the line in the file
+        page.wait_for_selector(".setting-row[data-path='meeting.platforms'] .setting-choice", timeout=5000)
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet"]
         assert errors == []
         page.close()
 

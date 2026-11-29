@@ -142,12 +142,14 @@
       return { node: select, read: () => select.value, focus: select };
     },
     // A list with choices is a button for each, pressed or not, in the choices' order; a free list is a line for each item, with
-    // Remove, and Add for another while there is room.
+    // Remove, and Add for another while there is room. A value the file has that is kept but no longer offered (field.kept: Teams,
+    // which the room does not join) has its button too, after the others, so that it can be taken off; once off and saved, it is gone.
     list: (field, value) => {
       const items = Array.isArray(value) ? value.slice() : [];
       if (field.choices) {
         const box = make("div", "setting-choices");
-        const buttons = field.choices.map((c) => {
+        const offered = field.choices.concat((field.kept || []).filter((c) => items.includes(c.value)));
+        const buttons = offered.map((c) => {
           const b = button(c.label, "quiet setting-choice");
           b.dataset.value = c.value;
           b.setAttribute("aria-pressed", String(items.includes(c.value)));

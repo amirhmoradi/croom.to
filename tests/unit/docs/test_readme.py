@@ -275,7 +275,10 @@ def test_readme_says_what_the_loader_does_with_the_platforms_and_with_a_section_
     text = README.read_text(encoding="utf-8")
     for needle in (
         "`platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, "
-        "`google_meet`, `teams` and `zoom`, with a warning in the journal",
+        "`google_meet` and `zoom`, with a warning in the journal. Those two are the platforms the room joins.",
+        "A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, "
+        "and says so in the journal at each start; no default names them",
+        "| **Meetings** | The platforms, Zoom and Google Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
         "A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force",
     ):
         assert needle in text, needle
@@ -287,7 +290,7 @@ def test_readme_says_what_the_loader_does_with_the_platforms_and_with_a_section_
         return load_config(str(tmp_path / "config.yaml")), [r.getMessage() for r in caplog.records]
 
     config, said = loaded("meeting:\n  platforms: no\n")
-    assert config.meeting.platforms == ["google_meet", "teams", "zoom"] and len(said) == 1 and "meeting.platforms should be a list, not False" in said[0]
+    assert config.meeting.platforms == ["google_meet", "zoom"] and len(said) == 1 and "meeting.platforms should be a list, not False" in said[0]
     config, said = loaded("meeting:\n  platforms: zoom\n")
     assert config.meeting.platforms == ["zoom"] and said == []
     capsys.readouterr()
@@ -567,7 +570,8 @@ def test_readme_describes_the_redesigned_door_sign():
         # the features row
         "the status as a rail, a solid chip and a ring on the current booking, photographs of Austin under a navy overlay (nine backgrounds, eight photographs and plain, chosen on the room page), the company name, a week view, optional football scores for four schools (off by default)",
         # the config table: the organization's name, and the two settings that are not in the config file
-        "| `room` | `name`, `location`, `timezone`, `company` |",
+        "| `room` | `name`, `location`, `company` |",
+        "A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets.",
         "`company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: \"\"`) shows the logo alone.",
         "| Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone).",
         "Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it.",

@@ -829,7 +829,6 @@ EOF
         printf '  name: %s\n' "$(yaml_quoted "$name")"
         cat << 'EOF'
   location: ""
-  timezone: "UTC"
   # The organization's name beside the logo on the door sign; "" shows the logo alone.
   company: ""
 
@@ -1100,10 +1099,14 @@ enable_services() {
         return 0
     fi
 
-    # Only enable UI service if touch display is detected
-    if compgen -G "/dev/input/touchscreen*" > /dev/null || [[ "$ENABLE_UI" == "yes" ]]; then
+    # The first prototype's Qt touch UI is enabled when it is asked for, and never because a touchscreen is plugged in: the table
+    # screen is the room page in a browser, and nothing in a room uses this service. One that an earlier install enabled (it did
+    # so by itself on a Pi with a touchscreen) is left as it is and named, with the command that turns it off.
+    if [[ "${ENABLE_UI:-}" == "yes" ]]; then
         systemctl enable croom-ui.service
         log "Touch UI service enabled"
+    elif systemctl is-enabled --quiet croom-ui.service 2>/dev/null; then
+        warn "croom-ui.service, the first prototype's Qt touch UI, is enabled from an earlier install and was left as it is. A room does not use it: turn it off with 'sudo systemctl disable --now croom-ui.service'"
     fi
 }
 

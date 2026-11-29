@@ -302,9 +302,9 @@ sudo reboot</pre>
     <tbody>
       <tr><td>room.name</td><td>Conference Room</td><td>Room</td><td>Shown on every screen and the dashboard; the Meet and Zoom name falls back to it.</td></tr>
       <tr><td>room.location</td><td>""</td><td>Room</td><td>A <span class="chip">REPLACE_…</span> placeholder counts as none.</td></tr>
-      <tr><td>room.timezone</td><td>UTC (room files America/Chicago)</td><td>Room</td><td>Kept in the config only: nothing reads it. The Pi's own time zone (Localisation) drives every clock and event time.</td></tr>
+      <tr><td>Time zone (not in the config)</td><td>The Pi's own</td><td>Room</td><td>The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (<span class="chip">timedatectl set-timezone</span>), for the room software from its next start; a <span class="chip">room.timezone</span> line in an older config is not read.</td></tr>
       <tr><td>room.company</td><td>(blank)</td><td>Room</td><td>Door sign; blank shows the logo alone.</td></tr>
-      <tr><td>meeting.platforms</td><td>room files [zoom, google_meet]</td><td>Meetings</td><td>Joins are limited to these platforms' hosts. Settings also lists Teams and Webex: their join code is the first prototype's, untested and not supported.</td></tr>
+      <tr><td>meeting.platforms</td><td>room files [zoom, google_meet]</td><td>Meetings</td><td>Joins are limited to these platforms' hosts. Settings offers Zoom and Google Meet. Teams or Webex is shown there, marked not supported, only where the config names it: their join code is the first prototype's, untested.</td></tr>
       <tr><td>meeting.camera_default_on, mic_default_on</td><td>true</td><td>Meetings</td><td>Camera and mic state at join.</td></tr>
       <tr><td>meeting.kiosk</td><td>true</td><td>Meetings</td><td>Full-screen TV browser with no tab strip.</td></tr>
       <tr><td>meeting.zoom_credentials_path</td><td>room files /etc/croom/zoom-credentials.json</td><td>Meetings</td><td>Without it Zoom falls back to its web client, which Zoom blocks.</td></tr>
@@ -366,9 +366,9 @@ sudo reboot</pre>
   <table>
     <thead><tr><th>Page</th><th>What it changes on the TV Pi</th></tr></thead>
     <tbody>
-      <tr><td>Room</td><td>Name, location, company, time zone.</td></tr>
+      <tr><td>Room</td><td>Name, location, company, and the Pi's own time zone.</td></tr>
       <tr><td>Calendar</td><td>Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick), booking hours (live). For Microsoft 365: tenant ID, client ID, room mailbox, client secret.</td></tr>
-      <tr><td>Meetings</td><td>Platforms (the list also offers Teams and Webex, which are not supported), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and <span class="ui">Sign in to Google</span>.</td></tr>
+      <tr><td>Meetings</td><td>Platforms (Zoom and Google Meet), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and <span class="ui">Sign in to Google</span>.</td></tr>
       <tr><td>Devices</td><td>Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live).</td></tr>
       <tr><td>TV</td><td>Opens <span class="ui">Options › TV</span>: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input).</td></tr>
       <tr><td>Laptop switch</td><td>On or off, GPIO pin, active low, press length, USB id, wait; <span class="ui">Test the switch</span>.</td></tr>
@@ -932,7 +932,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>"Calendar offline since …"</td><td>Google unreachable.</td><td>Check the network; bookings are kept and sent later.</td></tr>
       <tr><td>"Double-booked with …"</td><td>Booked here while offline; a clash in Google.</td><td>Move or cancel one in Google Calendar.</td></tr>
       <tr><td>A booking is missing</td><td>Room not added, room declined, more than 7 days ahead, or cancelled.</td><td>Fix the event in Google.</td></tr>
-      <tr><td>Bookings at the wrong time</td><td>The OS time zone.</td><td>Set Localisation; restart croom.</td></tr>
+      <tr><td>Bookings at the wrong time</td><td>The Pi's time zone.</td><td>Choose it in <span class="ui">Settings</span>, <span class="ui">Room</span>; restart croom.</td></tr>
       <tr><td>Join now missing</td><td>No joinable video link.</td><td>Add a Meet or Zoom link to the event.</td></tr>
       <tr><td>Google: "Key creation is not allowed"</td><td>Organisation policy.</td><td>Turn off "Disable service account key creation" for the project.</td></tr>
       <tr><td>"Microsoft 365 calendar not configured: …" / "Could not sign in to Microsoft 365: …"</td><td>A missing or wrong tenant ID, client ID, room mailbox or client secret.</td><td>Put them right in Settings › Calendar; restart; run Check › Calendar. The steps are in the reference.</td></tr>

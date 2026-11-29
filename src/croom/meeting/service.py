@@ -10,7 +10,7 @@ import logging
 from pathlib import Path
 from typing import Optional, Dict, Any, List, Callable, Awaitable
 
-from croom.core.config import Config
+from croom.core.config import UNSUPPORTED_PLATFORMS, Config
 from croom.core.service import Service
 from croom.meeting.providers.base import (
     MeetingControlError,
@@ -154,6 +154,9 @@ class MeetingService(Service):
             self._display.mouse = self.mouse
         built = {}
         for platform in self.config.meeting.platforms:
+            if platform in UNSUPPORTED_PLATFORMS:
+                logger.warning(f"meeting.platforms names {platform}: the room is not supported on it (its join code is the first "
+                               f"prototype's, untested). Take it off in Settings, Meetings")
             try:
                 provider = build_provider(platform, self.config, self._display)
             except Exception as e:  # noqa: BLE001 - a bad credentials file must not stop the other platforms

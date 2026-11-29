@@ -15,6 +15,7 @@ from croom.meeting.providers.base import MeetingState
 from croom.settings.pin import PinStore
 from tests.unit.control.test_service import StubMeeting, client_factory, make_service  # noqa: F401  (client_factory is a fixture)
 from tests.unit.devices.fake_v4l2 import FakeV4l2
+from tests.unit.settings.machine_zone import set_machine_zone
 from tests.unit.settings.test_schema import HAND_WRITTEN, FakeAdmin
 
 PIN = "1234"
@@ -56,6 +57,12 @@ async def client(client_factory, config_file, admin, pins, room):  # noqa: F811
     return await client_factory(service)
 
 
+@pytest.fixture(autouse=True)
+def machine_zone(monkeypatch, tmp_path):
+    """The room computer's time zone, which the Room page shows: not the line HAND_WRITTEN has (America/Chicago), which is not read."""
+    set_machine_zone(monkeypatch, tmp_path, "Asia/Tokyo")
+
+
 @pytest.fixture
 def unlocked(pins):
     return {"X-Croom-Unlock": pins.unlock(PIN)}
@@ -74,11 +81,24 @@ async def test_a_page_answers_its_values_and_fields(client, unlocked):
     assert response.status == 200
     body = await response.json()
     assert body["values"] == {"room.name": "Conference A", "room.location": "", "room.company": "",
-                              "room.timezone": "America/Chicago"}
+                              "room.timezone": "Asia/Tokyo"}        # the machine's, not the file's line
     assert [f["path"] for f in body["fields"]] == list(body["values"])
     zone = body["fields"][3]
     assert zone["kind"] == "choice" and {"value": "Europe/London", "label": "Europe/London"} in zone["choices"]
     assert body["pending_restart"] is False
+
+
+async def test_a_new_time_zone_goes_to_the_helper_and_waits_for_a_restart(client, unlocked, config_file, admin):
+    """The room computer's own zone: set by the root helper's set_timezone, never written to config.yaml."""
+    response = await client.post("/api/settings/config/room", json={"values": {"room.name": "Conference A", "room.timezone": "Europe/Paris"}},
+                                 headers=unlocked)
+    assert response.status == 200
+    assert await response.json() == {"saved": ["room.timezone"], "restart": True, "pending_restart": True}
+    assert admin.calls == [("set_timezone", {"timezone": "Europe/Paris"})] and config_file.read_text() == HAND_WRITTEN
+    admin.calls.clear()
+    response = await client.post("/api/settings/config/room", json={"values": {"room.timezone": "Asia/Tokyo"}}, headers=unlocked)
+    assert await response.json() == {"saved": [], "restart": False, "pending_restart": True}       # as the machine has it: nothing to set
+    assert admin.calls == []
 
 
 async def test_an_unknown_page_is_404(client, unlocked):

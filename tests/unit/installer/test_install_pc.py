@@ -319,6 +319,44 @@ def test_a_pc_enables_the_agent_and_the_helper_and_never_the_touch_ui(pc):
     assert pc.asked() == ["systemctl enable croom.service", "systemctl enable --now croom-admin.service"]
 
 
+BOTH_SERVICES = ["systemctl enable croom.service", "systemctl enable --now croom-admin.service"]
+IS_THE_TOUCH_UI_ON = "systemctl is-enabled --quiet croom-ui.service"
+
+
+def touch_ui_is(pc, enabled):
+    """The stand-in systemctl, answering `is-enabled` as a Pi whose touch UI service is on, or off, would."""
+    (pc.bin / "systemctl").write_text(
+        f'#!/bin/bash\necho "systemctl $*" >> "{pc.calls}"\n[[ "$1" == "is-enabled" ]] && exit {0 if enabled else 1}\nexit 0\n')
+
+
+def test_a_pi_enables_the_touch_ui_when_it_is_asked_for_and_never_by_itself(pc):
+    """The first prototype's Qt touch UI is not the table screen. The installer used to enable it by itself on a Pi where it found a
+    /dev/input/touchscreen* device: it now looks at no device, and enables the service for --enable-ui alone."""
+    touch_ui_is(pc, enabled=False)
+    result = pc.run("ROOM_COMPUTER=pi; enable_services")
+    assert result.returncode == 0, result.stderr
+    assert pc.asked() == BOTH_SERVICES + [IS_THE_TOUCH_UI_ON]
+    assert "croom-ui" not in result.stdout + result.stderr
+    pc.calls.write_text("")
+    result = pc.run("ROOM_COMPUTER=pi; ENABLE_UI=yes; enable_services")
+    assert result.returncode == 0, result.stderr
+    assert pc.asked() == BOTH_SERVICES + ["systemctl enable croom-ui.service"]
+    script = SCRIPT.read_text()
+    enable = script[script.index("enable_services() {"):]
+    assert "/dev/input" not in enable[:enable.index("\n}")] and "compgen" not in enable[:enable.index("\n}")]
+
+
+def test_a_touch_ui_an_earlier_install_enabled_is_left_as_it_is_and_named_with_the_way_to_turn_it_off(pc):
+    """The installer cannot tell a service it enabled by itself from one somebody asked for: it changes neither, and says how to."""
+    touch_ui_is(pc, enabled=True)
+    result = pc.run("ROOM_COMPUTER=pi; enable_services")
+    assert result.returncode == 0, result.stderr
+    assert pc.asked() == BOTH_SERVICES + [IS_THE_TOUCH_UI_ON]              # asked about, and neither enabled nor disabled
+    said = result.stdout + result.stderr
+    assert "is enabled from an earlier install and was left as it is" in said
+    assert "sudo systemctl disable --now croom-ui.service" in said
+
+
 def test_the_meeting_browsers_libraries_are_installed_on_a_pc_only(tmp_path):
     for kind, expected in (("pc", True), ("pi", False)):
         (tmp_path / kind).mkdir()

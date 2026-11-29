@@ -32,6 +32,7 @@ from croom.core.config import (
     DialogsConfig,
     DEFAULT_ACKNOWLEDGE,
     DEFAULT_PLATFORMS,
+    UNSUPPORTED_PLATFORMS,
     DEFAULT_REACTIONS,
 )
 
@@ -81,8 +82,8 @@ class TestMeetingConfig:
         """Test default meeting platforms."""
         config = MeetingConfig()
         assert "google_meet" in config.platforms
-        assert "teams" in config.platforms
         assert "zoom" in config.platforms
+        assert "teams" not in config.platforms and "webex" not in config.platforms    # the room does not join them
 
     def test_default_settings(self):
         """Test default meeting settings."""
@@ -598,10 +599,17 @@ class TestMeetingPlatformsAndEmptySections:
     setting, as under `dialogs:` and `controls:`, and never the agent."""
 
     def test_the_default_platforms_are_the_ones_the_room_files_start_from_and_are_copies(self):
-        assert DEFAULT_PLATFORMS == ["google_meet", "teams", "zoom"] == MeetingConfig().platforms
+        assert DEFAULT_PLATFORMS == ["google_meet", "zoom"] == MeetingConfig().platforms
         first, second = MeetingConfig(), MeetingConfig()
         first.platforms.append("webex")
-        assert second.platforms == DEFAULT_PLATFORMS and DEFAULT_PLATFORMS == ["google_meet", "teams", "zoom"]     # a config edits its own list, not the module's
+        assert second.platforms == DEFAULT_PLATFORMS and DEFAULT_PLATFORMS == ["google_meet", "zoom"]     # a config edits its own list, not the module's
+
+    def test_no_default_names_a_platform_the_room_is_not_supported_on_and_a_file_may_still_name_one(self):
+        """Teams was in the defaults from the first prototype: a config with no `platforms` line then tried Teams links with code
+        nobody had tested. A file that names it by hand is read as it is written."""
+        assert UNSUPPORTED_PLATFORMS == ("teams", "webex") and not set(UNSUPPORTED_PLATFORMS) & set(DEFAULT_PLATFORMS)
+        assert Config.from_dict({}).meeting.platforms == ["google_meet", "zoom"]
+        assert Config.from_dict({"meeting": {"platforms": ["zoom", "teams"]}}).meeting.platforms == ["zoom", "teams"]
 
     @pytest.mark.parametrize("value", [False, True, 0, 7, 1.5, {"a": "b"}])
     def test_platforms_that_are_not_a_list_are_the_defaults_with_a_warning_naming_the_key(self, value, caplog):
