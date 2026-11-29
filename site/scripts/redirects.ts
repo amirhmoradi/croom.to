@@ -59,13 +59,16 @@ if (import.meta.main) {
     const path = join(OUT, file);
     // "hardware/index.html" would also shadow a page exported as "hardware.html".
     const twin = file.endsWith("/index.html") ? join(OUT, `${dirname(file)}.html`) : null;
-    if (existsSync(path) || (twin && existsSync(twin))) {
-      throw new Error(`redirects: ${file} would replace a page of the export`);
-    }
+    const replaces = new Error(`redirects: ${file} would replace a page of the export`);
+    if (twin && existsSync(twin)) throw replaces;
     const target = join(OUT, `${to.split("#")[0].slice(1)}.html`);
     if (!existsSync(target)) throw new Error(`redirects: ${to} does not exist in the export (${target})`);
     await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, stub(to));
+    // "wx": the stub is written only where no file is. A page of the export at that address stops the build, and nothing
+    // can appear there between a look and the write, because the write is the look.
+    await writeFile(path, stub(to), { flag: "wx" }).catch((error: NodeJS.ErrnoException) => {
+      throw error.code === "EEXIST" ? replaces : error;
+    });
   }
   console.log(`redirects: ${OLD_URLS.length} old addresses → ${[...new Set(OLD_URLS.map((u) => u.to))].join(", ")}`);
 }
