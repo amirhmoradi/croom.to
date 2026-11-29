@@ -1,0 +1,18 @@
+# A value set for rendering the chart in tests: the bundled PostgreSQL, the
+# nightly backup, and a Secret made by the chart. The secrets are for the test
+# only: never use them.
+image:
+  repository: registry.example.com/croom/dashboard
+  tag: "2.0.0"
+publicUrl: http://dashboard.example.com
+admin:
+  email: admin@example.com
+secrets:
+  jwtSecret: for-the-chart-tests-only-0123456789abcdef
+  dbPassword: for-the-chart-tests-only-db
+  adminPassword: for-the-chart-tests-only-admin
+postgresql:
+  enabled: true
+backup:
+  enabled: true
+  timeZone: Europe/Paris

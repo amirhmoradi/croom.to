@@ -1,0 +1,26 @@
+{{- include "croom-dashboard.validate" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+  {{- with .Values.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  {{- if and .Values.service.externalTrafficPolicy (ne .Values.service.type "ClusterIP") }}
+  externalTrafficPolicy: {{ .Values.service.externalTrafficPolicy }}
+  {{- end }}
+  ports:
+    # The web app, the API and the rooms' WebSocket (/ws) share the one port.
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "croom-dashboard.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard

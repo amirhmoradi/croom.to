@@ -1,0 +1,164 @@
+{{- include "croom-dashboard.validate" . }}
+{{- $trustProxy := include "croom-dashboard.trustProxy" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+spec:
+  # One replica, never two at once: the rooms' connections live in the backend's
+  # memory (websocket/server.ts). Recreate stops the old pod before the new one
+  # starts, so an upgrade is a short stop, not two backends side by side.
+  replicas: {{ int .Values.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "croom-dashboard.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: dashboard
+  template:
+    metadata:
+      {{- if or (not .Values.secrets.existingSecret) .Values.podAnnotations }}
+      annotations:
+        {{- if not .Values.secrets.existingSecret }}
+        # A changed secret restarts the pod. A Secret you made yourself does not:
+        # after changing it, run kubectl rollout restart on this Deployment.
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      labels:
+        {{- include "croom-dashboard.labels" . | nindent 8 }}
+        app.kubernetes.io/component: dashboard
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      # The dashboard never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: wait-for-database
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["node", "-e"]
+          args:
+            - |
+              {{- .Files.Get "files/wait-for-database.js" | nindent 14 }}
+          env:
+            - name: DB_HOST
+              value: {{ include "croom-dashboard.databaseHost" . | quote }}
+            - name: DB_PORT
+              value: {{ include "croom-dashboard.databasePort" . | quote }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      containers:
+        - name: dashboard
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "3001"
+            - name: STATIC_DIR
+              value: /app/public
+            - name: DB_HOST
+              value: {{ include "croom-dashboard.databaseHost" . | quote }}
+            - name: DB_PORT
+              value: {{ include "croom-dashboard.databasePort" . | quote }}
+            - name: DB_NAME
+              value: {{ .Values.database.name | quote }}
+            - name: DB_USER
+              value: {{ .Values.database.user | quote }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.databaseSecretName" . }}
+                  key: {{ include "croom-dashboard.databaseSecretKey" . }}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.secretName" . }}
+                  key: JWT_SECRET
+            - name: ADMIN_EMAIL
+              value: {{ .Values.admin.email | quote }}
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.secretName" . }}
+                  key: ADMIN_PASSWORD
+            - name: BASE_URL
+              value: {{ .Values.publicUrl | quote }}
+            - name: WS_URL
+              value: {{ include "croom-dashboard.websocketUrl" . | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
+            {{- if $trustProxy }}
+            - name: TRUST_PROXY
+              value: {{ $trustProxy | quote }}
+            {{- end }}
+            {{- if .Values.corsOrigin }}
+            - name: CORS_ORIGIN
+              value: {{ .Values.corsOrigin | quote }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+          # /health answers once the backend listens, which it does only after it
+          # has reached the database, upgraded its tables and made the first admin.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

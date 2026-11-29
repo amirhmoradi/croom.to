@@ -1,0 +1,173 @@
+# Croom dashboard on Kubernetes. README.md beside this file explains each part.
+#
+# Four values have no default and the chart refuses to render without them:
+# image.repository, image.tag, publicUrl and admin.email. So do the secrets
+# (secrets.existingSecret, or the three values under secrets) and the database
+# (database.host, or postgresql.enabled).
+
+# 1, or 0 to stop the dashboard. More is refused: the backend keeps the rooms'
+# connections in its own memory, so it cannot run as more than one replica.
+replicaCount: 1
+
+image:
+  # No Croom dashboard image is published. Build one from
+  # deploy/dashboard/Dockerfile and push it to your registry (README.md).
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# The dashboard's address as browsers and rooms reach it, without a path or a
+# trailing slash: https://dashboard.example.com. It becomes BASE_URL and (with
+# ws or wss) WS_URL, which the Provisioning page and the enrolment answer show.
+publicUrl: ""
+
+admin:
+  # The first admin. The account is created at start only when it does not
+  # exist yet, with the ADMIN_PASSWORD of the Secret below.
+  email: ""
+
+secrets:
+  # Recommended: the name of a Secret you made, with the keys JWT_SECRET,
+  # DB_PASSWORD and ADMIN_PASSWORD (README.md shows the command).
+  existingSecret: ""
+  # Or let the chart make the Secret from these three. They then sit in your
+  # values file and in Helm's release history: keep both private. None has a
+  # default, and the chart never makes one up.
+  jwtSecret: ""       # 32 characters or more, e.g. the output of: openssl rand -hex 32
+  dbPassword: ""
+  adminPassword: ""
+
+database:
+  # An external PostgreSQL. Leave host empty when postgresql.enabled is true.
+  host: ""
+  port: 5432        # the external database's; the bundled one always listens on 5432
+  name: croom
+  user: croom
+  # Optional: read the password from another Secret (one a database operator
+  # made, say) instead of DB_PASSWORD in the Secret above.
+  existingSecret: ""
+  existingSecretKey: ""     # default: password
+
+# A small PostgreSQL beside the dashboard: one pod, one PersistentVolumeClaim,
+# no replication, no failover, no upgrade between major versions. For a trial or
+# a small office; use a database you look after (database.host) for production.
+postgresql:
+  enabled: false
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  persistence:
+    size: 5Gi
+    # Empty: the cluster's default StorageClass.
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  # Only the dashboard's and the backup's pods may reach the bundled database.
+  # It takes a network plugin that enforces NetworkPolicy to have any effect.
+  networkPolicy:
+    enabled: true
+
+# TRUST_PROXY: how many reverse proxies stand between the clients and the
+# dashboard's pod, or their addresses, as Express's "trust proxy" takes them
+# ("1", "2", "10.42.0.0/16"). Empty means 1 when ingress.enabled is true (the
+# ingress controller) and unset otherwise. "true" is refused, as the backend
+# refuses it. The rate limits count per client address: with the wrong number
+# every browser and room shares one counter, or a client can pick its address.
+trustProxy: ""
+
+# CORS_ORIGIN: other origins that may call the API from a browser, separated by
+# commas. The web app comes from the dashboard's own origin and needs none.
+corsOrigin: ""
+
+logLevel: info
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+  # For type NodePort or LoadBalancer without a proxy in front: "Local" keeps
+  # the clients' addresses, which the rate limits count.
+  externalTrafficPolicy: ""
+
+ingress:
+  enabled: false
+  className: ""
+  # The host name of publicUrl.
+  host: ""
+  # What your ingress controller needs to keep a room's WebSocket (/ws) open.
+  # The rooms send a ping every 20 seconds, so a 60 second idle timeout holds;
+  # raising it leaves room for a slow network. For ingress-nginx:
+  #   nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  annotations: {}
+  tls:
+    enabled: true
+    # A kubernetes.io/tls Secret for the host. Empty: the controller's default
+    # certificate, or the one cert-manager makes from an annotation above.
+    secretName: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+# The image runs as its "node" user, uid and gid 1000, and writes no file.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# A nightly pg_dump to a PersistentVolumeClaim, as deploy/dashboard/backup.sh
+# does under Docker Compose. Off by default: without it, backups are yours to
+# arrange (your database service's own, or a cluster backup tool).
+backup:
+  enabled: false
+  # Cron syntax, in the time zone of the cluster's controller manager (often
+  # UTC) unless timeZone names one, e.g. Europe/Paris.
+  schedule: "30 2 * * *"
+  timeZone: ""
+  keepDays: 14
+  # pg_dump must be as new as the database server: match the tag to an external
+  # database's major version.
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  persistence:
+    # An existing claim to write to; empty: the chart makes one, and keeps it
+    # when the release is uninstalled.
+    existingClaim: ""
+    size: 2Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

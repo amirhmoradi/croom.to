@@ -1,0 +1,19 @@
+apiVersion: v2
+name: croom-dashboard
+description: >-
+  The Croom fleet dashboard (web app, API and the rooms' WebSocket in one
+  process) on Kubernetes, with an external PostgreSQL or a small bundled one.
+  Rendered and schema-checked, never yet installed on a real cluster.
+type: application
+# The chart's own version; raise it with every change to the chart.
+version: 0.1.0
+# The backend's version (src/croom-dashboard/backend/package.json). The image
+# that runs is the one image.repository and image.tag name: none is published.
+appVersion: "2.0.0-dev"
+home: https://github.com/amirhmoradi/croom.to
+sources:
+  - https://github.com/amirhmoradi/croom.to
+keywords:
+  - croom
+  - conference-room
+  - dashboard

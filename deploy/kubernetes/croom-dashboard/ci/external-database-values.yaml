@@ -1,0 +1,12 @@
+# A value set for rendering the chart in tests: your own Secret, your own database.
+# Nothing here is real.
+image:
+  repository: registry.example.com/croom/dashboard
+  tag: "2.0.0"
+publicUrl: http://dashboard.example.com
+admin:
+  email: admin@example.com
+secrets:
+  existingSecret: croom-dashboard-secrets
+database:
+  host: postgres.example.com

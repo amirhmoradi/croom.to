@@ -1,0 +1,163 @@
+{{- include "croom-dashboard.validate" . }}
+{{- if .Values.postgresql.enabled }}
+# The small bundled PostgreSQL: one pod and one volume. No replication, no
+# failover, no upgrade between major versions. Not meant for production.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}-postgresql
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  # Headless: the name resolves to the one pod, inside the cluster only.
+  clusterIP: None
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: postgresql
+      protocol: TCP
+  selector:
+    {{- include "croom-dashboard.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}-postgresql
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  serviceName: {{ include "croom-dashboard.fullname" . }}-postgresql
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "croom-dashboard.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: database
+  template:
+    metadata:
+      labels:
+        {{- include "croom-dashboard.labels" . | nindent 8 }}
+        app.kubernetes.io/component: database
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # The image's "postgres" user is uid and gid 70; fsGroup lets it write the volume.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgresql
+          image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
+          imagePullPolicy: {{ .Values.postgresql.image.pullPolicy }}
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.database.name | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.database.user | quote }}
+            # Read once, when the volume is empty: a later change of the Secret
+            # does not change the password of a database that exists.
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.databaseSecretName" . }}
+                  key: {{ include "croom-dashboard.databaseSecretKey" . }}
+            # A directory of its own inside the volume, which PostgreSQL makes and owns.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: postgresql
+              containerPort: 5432
+              protocol: TCP
+          startupProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            {{- toYaml .Values.postgresql.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+  # The claim outlives the release: helm uninstall leaves the database's volume
+  # in place, and a later install with the same release name finds it again.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        {{- with .Values.postgresql.persistence.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.postgresql.persistence.size | quote }}
+{{- if .Values.postgresql.networkPolicy.enabled }}
+---
+# Only the dashboard and its backup job reach the bundled database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "croom-dashboard.fullname" . }}-postgresql
+  labels:
+    {{- include "croom-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "croom-dashboard.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: database
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "croom-dashboard.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: dashboard
+        - podSelector:
+            matchLabels:
+              {{- include "croom-dashboard.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: backup
+      ports:
+        - port: 5432
+          protocol: TCP
+{{- end }}
+{{- end }}
