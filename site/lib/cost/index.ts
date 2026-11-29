@@ -40,6 +40,12 @@ export function money(usd: number, lang: Lang): string {
 /** A total: to the dollar, which is as exact as a sum of list prices deserves. */
 export const total = (usd: number, lang: Lang) => money(Math.round(usd), lang);
 
+/**
+ * How much more `a` costs than `b`, as the page shows it: the difference of the two totals as they are written, to the dollar.
+ * (The difference of the exact sums can round to a dollar more or less than the two figures a reader sees side by side.)
+ */
+export const gap = (a: number, b: number) => Math.round(a) - Math.round(b);
+
 export const count = (n: number, lang: Lang) => new Intl.NumberFormat(DATE_LOCALE[lang]).format(n);
 
 export const percent = (ratio: number, lang: Lang) =>

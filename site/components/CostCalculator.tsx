@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { COST_COPY, count, percent, total } from "@/lib/cost";
+import { COST_COPY, count, gap, percent, total } from "@/lib/cost";
 import { DEFAULTS, LIMITS, clamp, costs, type Line } from "@/lib/cost/data";
 import type { Lang } from "@/lib/site-meta";
 
@@ -41,8 +41,8 @@ export default function CostCalculator({ lang }: { lang: Lang }) {
   const against = (l: Line) => {
     if (l.id === "croom") return "";
     if (l.total === null) return t.notPublished;
-    const gap = l.total - own.total!;
-    return gap >= 0 ? t.dearer(usd(gap), percent(gap / l.total, lang)) : t.cheaper(usd(-gap));
+    const more = gap(l.total, own.total!);
+    return more >= 0 ? t.dearer(usd(more), percent(more / l.total, lang)) : t.cheaper(usd(-more));
   };
 
   const field = "mt-1.5 w-full rounded-xl border border-line bg-sheet px-3 py-2.5 text-lg font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-link";
@@ -71,7 +71,7 @@ export default function CostCalculator({ lang }: { lang: Lang }) {
       </div>
 
       <p className="mt-6 text-pretty text-xl font-semibold" aria-live="polite" data-cost="headline">
-        {dearest.id === "croom" ? "" : t.headline(usd(dearest.total! - own.total!), dearest.name)}
+        {dearest.id === "croom" ? "" : t.headline(usd(gap(dearest.total!, own.total!)), dearest.name)}
       </p>
 
       <figure className="mt-6" aria-labelledby={`${id}-title`}>
