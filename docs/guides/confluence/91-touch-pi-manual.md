@@ -10,7 +10,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 
 - **Touch Pi** (on the table): Chromium kiosk shows **/?keyboard=1**; **croom-kiosk-agent** checks in and runs jobs.
 - **TV Pi · croom** (behind the TV): Serves the page, runs the call, calendar, camera, sound and TV, queues jobs.
-- **Google and GitHub** (outside): The room calendar; versions of **main**. The touch Pi fetches GitHub itself only during an update.
+- **Calendar and GitHub** (outside): The room calendar, Google's or Microsoft 365's; versions of **main**. The touch Pi fetches GitHub itself only during an update.
 - Link: HTTP :8080 page, APIs, touchpad, check-in
 - Link: HTTPS calendar, versions
 
@@ -27,13 +27,14 @@ The table screen is where people join calls, book the room, run the meeting and 
 - **Book the room**, use it now, end a booking made at the room, or cancel one that has not started.
 - **Drive the camera, sound and TV**: presets, mic level, volume, a TV remote and a touchpad.
 - **Change room Settings** behind a PIN, including the door sign and the touch Pi itself.
+- **Show the camera's live picture** on a touch Pi that was allowed in Settings: drag in it to turn the camera, pinch to zoom.
 
 **CANNOT**
 
 - **Work without the TV Pi.** The page, the call and every control live there. The top bar says "Can't reach the room".
 - **Show its own logs.** Settings › Logs shows only the TV Pi's journal; the touch Pi's are read over SSH.
-- **Appear on the fleet dashboard.** Only the TV Pi reports there.
-- **Show the camera's picture yet.** A live picture on the camera screen is coming in a later release.
+- **Talk to the fleet dashboard itself.** The TV Pi tells the dashboard of its table screens: name, joined or waiting, last check-in, version, and an update under way or failed. The dashboard only shows them. This was run with stand-ins only, not with a real touch Pi.
+- **Show the camera's picture anywhere else.** A laptop's or a tablet's browser gets the camera controls without the picture.
 
 ## Hardware and network
 
@@ -43,7 +44,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 | --- | --- |
 | Computer | A Raspberry Pi. **The model is not specified** in Croom's code or guides. As a baseline, use what the room setup guide lists for the TV Pi: a Pi 4 (4 GB) or Pi 5, the official power supply and a 32 GB microSD card. |
 | Operating system | Raspberry Pi OS (64-bit) with desktop, on the **labwc** (Wayland) desktop of current releases (Bookworm, Trixie). **Auto-login to the desktop must be on.** |
-| A PC instead | The same installer sets up a PC (x86-64) with Debian 13, installed without a desktop: it adds labwc, Chromium and the automatic sign-in itself, and there is no Room controls icon. **Verified in containers only, not yet on real PC hardware.** See the reference (`docs/reference.md`, The table screen on a PC). |
+| A PC instead | The same installer sets up a PC (x86-64) with Debian 13, installed without a desktop: it adds labwc, Chromium and the automatic sign-in itself, and there is no Room controls icon. The 1.5× scale has no setting: a 1920×1080 screen lays out at 1280×720, where the page may not fit. **Verified in containers only, not yet on real PC hardware.** See the reference (`docs/reference.md`, The table screen on a PC). |
 | Touch display | A 10.1-inch, 1920×1200 Forzola touch panel, with no vibration motor. **Its part number and connection (HDMI with USB touch, or DSI) are not specified.** |
 | Scale | Chromium runs at 1.5×, so the page lays out at 1280×800; buttons are about 11 mm tall. Every screen fits without page scrolling. |
 | Power | **Not specified.** Whatever powers it, after a power cut the Pi must boot to the desktop by itself so the kiosk restarts. |
@@ -57,8 +58,8 @@ The table screen is where people join calls, book the room, run the meeting and 
 | --- | --- | --- |
 | TV Pi | HTTP and WebSocket to `http://<TV Pi>:8080` | Always: the page, every API, the touchpad link `/ws/pointer`, and the agent's check-in every 5 s. |
 | GitHub | HTTPS 443, `git fetch` of `amirhmoradi/croom.to` | Only during an update. |
-| Apt mirrors | HTTP/HTTPS | Only during install, when Chromium, curl or git are missing. |
-| Google, TV, door sign, dashboard | None directly | The TV Pi talks to all of them; the touch Pi asks the TV Pi. |
+| Apt mirrors | HTTP/HTTPS | During install, and during an update if a package is missing. |
+| Calendar, TV, door sign, dashboard | None directly | The TV Pi talks to all of them; the touch Pi asks the TV Pi. |
 
 > **GOOD TO KNOW**
 >
@@ -68,11 +69,11 @@ The table screen is where people join calls, book the room, run the meeting and 
 
 *One screen at a time, every one with Back, and idle screens go home by themselves*
 
-A top bar runs across every screen: the room's name and location, the time and date, the meeting's state and time in call, "Next: 2:00 PM Weekly sync" from 10 minutes before a booking, and "Can't reach the room" when the TV Pi does not answer. Below it, one view at a time. Every button has an icon before its label.
+A top bar runs across every screen: the room's name and location, the time and date, the meeting's state and time in call, during a call "Next: 2:00 PM Weekly sync" from 10 minutes before the next booking, and "Can't reach the room" when the TV Pi does not answer. Below it, one view at a time. Every button has an icon before its label.
 
 - **Back everywhere.** Every screen below the idle screen has **Back**.
-- **Going home.** Options screens return to the idle screen after 10 minutes untouched. Meeting screens (Participants, Chat, Host, TV, Mic) return to the meeting after 2 minutes.
-- **Second taps.** Anything hard to undo asks "Tap again to …" and waits 5 seconds for the second tap.
+- **Going home.** Options screens return to the idle screen after 10 minutes untouched. Meeting screens (Participants, Chat, Host, Magnify, TV, Mic) return to the meeting after 2 minutes.
+- **Second taps.** Anything hard to undo asks "Tap again to …" and waits 5 seconds for the second tap (4 seconds for Cancel and in Settings).
 - **Mis-tap guard.** Taps are ignored for half a second after the layout shifts or a dialog appears.
 
 ### The idle screen
@@ -82,12 +83,14 @@ A status card with a kicker, a headline and a line under it, for example **Room 
 | Button | When it shows | What it does |
 | --- | --- | --- |
 | Join now | A booking with a video link | Joins the call. It opens 10 minutes before the start; until then it says "Join opens at 12:50 PM". |
-| Book room | A calendar is set up | Books a later slot (below). |
-| Use now | The room is free now | Claims the room from this minute (below). |
+| Book room | A Google calendar is set up | Books a later slot (below). |
+| Use now | A Google calendar is set up and the room is free now | Claims the room from this minute (below). |
 | End now | A meeting is in progress (booked at the room's screens or in Google Calendar) | Ends it on the second tap: shortened in Google, or declined by the room when people invited it. Only the table can end a meeting; the door sign cannot. |
 | Laptop | Laptop mode is turned on in Settings | Hands the camera, microphones and speaker to a laptop (below). |
 | TV Remote | Top bar, when a TV is set up and paired | Opens the TV remote. |
-| Options | Top bar, always (hidden while a laptop has the camera) | Opens Options. |
+| Options | Top bar, when no call is on | Opens Options. |
+
+A room that reads a Microsoft 365 calendar has no **Book room**, **Use now** or **End now**. Under Today it says "Book this room in Outlook: booking here needs Google Calendar."
 
 ### Join with a link
 
@@ -99,7 +102,11 @@ If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the m
 
 ### The Today list
 
-Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry **Cancel** (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached.
+Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry **Cancel** (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached. A Microsoft 365 room says "Calendar offline since 10:42 AM." while Microsoft can't be reached, and keeps the last bookings it read.
+
+### Get started, on a room's first run
+
+A room the installer wrote the config for starts on its first run. Its idle screen then shows **Get started** above Today: **Sign in to Google**, **Add Zoom keys**, **Choose a Settings PIN**, **Connect a calendar** and **Pair the TV**. Each row says where it stands and opens the screen that does it. A join that fails says first what the room lacks: the Google sign-in for Meet, or the Zoom keys. The list goes for good when the room joins its first call, or when **Hide this list** is tapped twice.
 
 ### Book room and Use now
 
@@ -116,12 +123,12 @@ Six items, no PIN needed except for Settings: **Camera framing**, **Mic level**,
 
 | Item | What it offers |
 | --- | --- |
-| Camera framing | Arrow pad (hold to move; the middle key is Home), **Zoom out** / **Zoom in**, three preset buttons (Wide, Table, Whiteboard by default), **Save** ("Tap a preset to save it here"), and **Set up**: **Find the stops**, then nudge to the view you want and **Save as Home**. The TV shows the camera's picture while this screen is open. "No controllable camera found" if the TV Pi has no camera it can turn. Coming in a later release: the camera's live picture here, with drag to turn and pinch to zoom. |
+| Camera framing | Arrow pad (hold to move; the middle key is Home), **Zoom out** / **Zoom in**, **Frame people** (it zooms and turns to the people it finds), three preset buttons (Wide, Table, Whiteboard by default), **Save** ("Tap a preset to save it here"), and **Set up**: **Find the stops**, then nudge to the view you want and **Save as Home**. Set up also has **Picture** (brightness, contrast and the like, with **Reset picture**) when the camera offers it. A camera that says where it points has **Set lowest**, **Set highest**, **Set leftmost** and **Set rightmost** in place of Find the stops. The TV shows the camera's picture while this screen is open. "No controllable camera found" if the TV Pi has no camera it can turn. On an allowed touch Pi the screen also shows the camera's live picture: drag in it to turn the camera, pinch to zoom. It says "Your camera is off in the call", "The camera is on the laptop" or "No picture from the camera" (with **Try again**) when there is none. |
 | Mic level | A slider from 0 to 150 (100 is normal) with **Quieter** / **Louder** in steps of 5. Kept, and applied at every join. "No microphone found" if there is none. |
 | Screensaver | What the TV shows when idle: Information, Quiet, Brand or Bounce. The TV changes at once. |
 | Door sign | **Door sign background**: Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. **Football scores**: Texas, Michigan, Texas A&M, Missouri, all off by default. |
 | TV | The TV remote and touchpad (below). |
-| Settings | Room Settings, behind the PIN (Section 05). |
+| Settings | Room Settings, behind the PIN (see Configuration and Settings). |
 | Keyboard | Turns the on-screen keyboard's click on or off for every screen of the room. |
 
 ### The meeting screen
@@ -133,7 +140,7 @@ Opens by itself during a call. It is laid out as a control deck.
 | Meeting card (left) | State (Joining, In the lobby, In a meeting, Leaving), time in call, "N people in the call", "N unread chat messages", "The room is host/co-host", and what the meeting disclosed (recorded, transcribed, AI Companion). **Leave** asks "Tap again to leave" within 5 seconds; a double tap on the glass does not count. |
 | Main tiles | **Mute** / **Unmute**, **Turn camera off** / **Turn camera on**, **Raise hand** / **Lower hand** (when the call offers it), **Reactions** (a row of choices for 10 seconds, with Cancel). A tile's words say what a tap does; a muted microphone and a camera that is off turn their tile red, with **Muted** or **Camera off** at its corner. |
 | Second row | **Captions on** / **off**; on Zoom **Gallery view** / **Speaker view**, on Meet **Layout** (Auto, Tiled, Spotlight, Sidebar); **Hide self view** / **Show self view**; **Participants (N)**; **Chat (N)**; **Host** when the room is host or co-host. |
-| Camera strip | **Frame people**, the saved presets (Wide, Table, Whiteboard by default), the arrows (hold to move; the middle key is Home) and **Zoom in** / **Zoom out**, with a line saying what the camera did. Not shown while the laptop has the camera or a dialog card is up. |
+| Camera strip | **Frame people**, **Tracking on** / **Tracking off** (only where the room can follow people: the AI HAT and a camera that says where it points), the saved presets (Wide, Table, Whiteboard by default), the arrows (hold to move; the middle key is Home) and **Zoom in** / **Zoom out**, with a line saying what the camera did. Not shown while the laptop has the camera or a dialog card is up. |
 | Dock | **Sound**: volume slider, **Quieter** / **Louder**, **Mute speaker**, and **Mic** for the mic level. **Camera**: presets and nudges. **Upcoming meetings**. |
 | Top bar | **Magnify**: the TV's picture made larger (below). **Touchpad**: a full-screen touchpad on the TV Pi's mouse. **TV**: the remote. |
 | Dialog card | A Zoom or Meet question that waits for a tap ("Zoom asks" / "Meet asks" when untitled), with the platform's own buttons. Questions the room is set to answer are answered by themselves: Zoom's "This meeting is being recorded" among them, whose **Leave Meeting** the room never presses. |
@@ -147,7 +154,7 @@ Opens by itself during a call. It is laid out as a control deck.
 
 ### Laptop mode
 
-Only when Laptop mode is turned on in Settings. During a booking, **Laptop** switches in one tap; in a free room it asks "Use a laptop for" a length, then **Switch to laptop** (this books the room when there is a calendar). The button says "Switching…". The laptop screen says "The camera, microphones and speaker are on the laptop until 2:00 PM", with **Back to room**. Meanwhile joins are refused and Options is hidden.
+Only when Laptop mode is turned on in Settings. During a booking, **Laptop** switches in one tap; in a free room it asks "Use a laptop for" a length, then **Switch to laptop** (this books the room when there is a calendar). The button says "Switching…". The laptop screen says "The camera, microphones and speaker are on the laptop until 2:00 PM", with **Back to room**. Meanwhile joins are refused, the link box is hidden, and Options has no Camera framing and no Mic level.
 
 ### TV remote and touchpad
 
@@ -155,8 +162,8 @@ Only when Laptop mode is turned on in Settings. During a booking, **Laptop** swi
 - **Keys.** **Power** (second tap to turn off), **Input** (the TV Pi's input is marked Croom), Home, Menu, Volume, Mute, Channel, a round pad with **OK**, Back, Exit, Info, Guide, digits with **Go**, playback and colour keys.
 - **Modes.** **Pointer** (the TV's own cursor, LG only), **Room Pi mouse** (a mouse on the TV Pi), and **Full-screen touchpad** with **TV** / **Room Pi** and **Done**.
 - **Gestures.** One finger moves; a quick tap clicks; two fingers scroll; a two-finger tap is a right-click on the Pi; press and hold, then move, drags (a blue border shows the hold is armed). A dropped link shows "Reconnecting…" and retries by itself.
-- **No TV yet.** "No TV is set up for this room": **Find TVs**, **Connect**, then accept on the TV within a minute. **Change TV** sets **TV MAC address**, **Room Pi input** and **Laptop input**, then **Save connection**.
-- **Samsung TVs.** Input opens the TV's source menu and there is no pointer mode; the Room Pi mouse and touchpad still work.
+- **No TV yet.** "No TV is set up for this room": **Find TVs**, then **Connect** beside the TV. Six kinds are known: LG, Samsung, Sony, Roku TV, Fire TV and Google TV. An LG or a Samsung asks you to accept the request with its own remote. A Fire TV asks you to tick Always allow from this computer, then Allow. A Sony shows a four-digit code and a Google TV a six-character code: type it in **Code on the TV** and tap **Send code**. A Roku TV asks nothing. The table waits a minute. **Change TV**, then **Connection settings**, sets **TV MAC address**, **Room Pi input** and, with Laptop mode on, **Laptop input**, then **Save connection**.
+- **Other brands than LG.** Only an LG has the Pointer mode. On a Samsung, Input opens the TV's source menu. The Room Pi mouse and the touchpad work with every brand. A Google TV needs a library the installer does not add yet: until it is there, selecting one says the Google TV library is not installed.
 
 ### The on-screen keyboard
 
@@ -188,12 +195,14 @@ The installer `installer/install-kiosk.sh` turns a Raspberry Pi OS desktop into 
 
 > **NEVER RUN INSTALL.SH ON THE TOUCH PI**
 >
-> installer/install.sh installs the full room software for the TV Pi. On a Pi with a touch screen it would also turn on an untested upstream touch interface. The touch Pi only ever gets install-kiosk.sh.
+> installer/install.sh installs the full room software for the TV Pi. On a Pi with a touch screen it would also turn on the first prototype's untested Qt touch interface. The touch Pi only ever gets install-kiosk.sh.
 
 ### 1 · Turn on auto-login
 
 1. On the touch Pi open **Raspberry Pi Configuration › System** and turn **Auto Login** on for the desktop user.
 2. Reboot. The Pi should come up on the desktop without asking for a password.
+
+A PC skips this step: the installer sets up the automatic sign-in itself.
 
 ### 2 · Run the installer
 
@@ -222,11 +231,13 @@ sudo reboot
 
 | Step | Result |
 | --- | --- |
-| **Packages** | Installs `chromium`, `curl` and `git` if missing. |
+| **Checks (a PC)** | A PC is checked before anything is changed: Debian 13, systemd running, no desktop of its own, and its packages installable. One it cannot set up is refused in words that end "Nothing was changed." |
+| **Packages** | Installs `chromium`, `curl` and `git` if missing. On a PC: LightDM, labwc, Xwayland, Chromium and what the agent runs, without the packages apt only recommends. It adds no NetworkManager: without it, Settings › Network cannot show or change that PC's Wi-Fi. |
 | **Kiosk launcher** | Writes `/usr/local/bin/croom-kiosk` holding the URL with `?keyboard=1`. |
 | **Autostart** | Adds `/usr/local/bin/croom-kiosk &` once to `~/.config/labwc/autostart`. |
-| **Desktop icon** | **Room controls** on the desktop, to reopen the kiosk. |
-| **Blanking off** | `raspi-config nonint do_blanking 1`. |
+| **Desktop icon** | **Room controls** on the desktop, to reopen the kiosk. Not on a PC: a reboot reopens it. |
+| **Sign-in (a PC)** | Writes `/etc/lightdm/lightdm.conf.d/50-croom-kiosk.conf`: LightDM signs the user in to labwc at boot. |
+| **Blanking off** | `raspi-config nonint do_blanking 1`, on a Raspberry Pi. On a PC the installer changes no blanking setting. |
 | **Touch as touch** | Sets `mouseEmulation="no"` on the panel's `<touch>` line in `~/.config/labwc/rc.xml` (Raspberry Pi's screen settings write `yes`, which makes a finger a mouse) and reloads labwc. |
 | **Agent** | A bare clone in `/opt/croom-kiosk/repo.git`, a sealed release of the clone's current commit in `/opt/croom-kiosk/releases/`, the links `current` and `good`, the state folder `/var/lib/croom-kiosk` with `config.json`, and the service `croom-kiosk-agent`, enabled and started. |
 
@@ -280,7 +291,7 @@ There is no `config.yaml` on the touch Pi. What it shows and how the room behave
 | Autostart | `~/.config/labwc/autostart` | The launcher line |
 | Wi-Fi profiles | `/etc/NetworkManager/system-connections/` | Those made from Settings are `croom-<uuid>.nmconnection` (root, 600) |
 
-To point the touch Pi at a new TV Pi address, re-run the installer with the new `--url` (Section 04). It rewrites both the launcher and the agent's config. Then reboot.
+To point the touch Pi at a new TV Pi address, re-run the installer with the new `--url` (see Installing a touch Pi). It rewrites both the launcher and the agent's config. Then reboot.
 
 ### On the TV Pi
 
@@ -303,16 +314,16 @@ To point the touch Pi at a new TV Pi address, re-run the installer with the new 
 | Page | What it holds |
 | --- | --- |
 | Room | Name (required, up to 80 characters), location, company (shown on the door sign; blank shows the logo alone), time zone. |
-| Calendar | Google calendar id; the service-account key, by **Upload** or **From USB stick** (a `.json` at the top of a stick in the **TV Pi**), then shown only as "Key for …, saved …"; booking hours. |
+| Calendar | Which calendar the room reads: Google Calendar, Microsoft 365 or No calendar. For Google: the room calendar address; the service-account key, by **Upload** or **From USB stick** (a `.json` at the top of a stick in the **TV Pi**), then shown only as "Key for …, saved …"; booking hours. For Microsoft 365: Directory (tenant) ID, Application (client) ID, Room mailbox, and the Client secret by **Type the secret**, **Upload** or **From USB stick**. |
 | Meetings | Platforms, camera and mic on at join, kiosk mode, the dialogs the room answers, ask about every dialog, reactions, Zoom SDK keys (upload, USB or **Type the keys**), Meet participants domain, **Sign in to Google**. |
 | Devices | Speaker, microphone and camera on the TV Pi (or Automatic), camera travel time (1 to 60 s), the three camera preset names, the door sign camera password (UniFi Protect adopts the door signs' cameras with user `camera` and it; applies at once), Door sign camera sound (off: on, the door signs send their microphones to Protect too; applies at once; check the consent law first), and Door sign camera people detection (off: on, the door signs tell Protect when someone is in their picture, as motion; applies at once; adopt the cameras again in Protect). |
 | TV | Opens **Options › TV**; its Back returns to Settings. |
-| Laptop switch | On or off, GPIO pin (BCM 0 to 27), press length (50 to 2000 ms), the camera's USB id, wait for a move (1 to 60 s), **Test the switch**. |
-| AI & dashboard | AI switches and backend; the fleet dashboard's on/off, URL and enrolment token. |
-| Network | A card per device (TV Pi, **Touch Pi**, door sign): Wi-Fi or Ethernet, network, signal, address, **Change Wi-Fi**, **Forget** (Section 06). |
-| Check | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**; and **Capture the next Google Meet call** for support. None checks the touch Pi. |
+| Laptop switch | On or off, GPIO pin (BCM 0 to 27), Switches when the pin goes low (for a relay that closes on a low level), press length (50 to 2000 ms), the camera's USB id, wait for a move (1 to 60 s), **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says it has no GPIO header for the switch's relay, and shows none of these. |
+| AI & dashboard | Auto framing (Off, At the start of calls, Throughout calls, or Throughout calls, following people (AI HAT)), Count the people in the room, and Release a booking nobody came to after (minutes) (0 to 60; 0 never releases). All three are off until chosen and apply at once. Then the dashboard on or off, its address and the Enrollment token. |
+| Network | A card per device (TV Pi, **Touch Pi**, door sign): Wi-Fi or Ethernet, network, signal, address, **Change Wi-Fi**, **Forget** (see Managing it from the room). |
+| Check | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys** and **Dashboard** (whether the room is connected to the dashboard, or why not); and **Capture the next Google Meet call** for support. None checks the touch Pi. |
 | Logs | The TV Pi's `croom` journal, newest first, 200 lines and **Load more**, with **All** / **Warnings and errors**. **Not the touch Pi's logs.** |
-| Software | A card for the TV Pi, one per joined device, **Update all**, and **Devices waiting to join** (Section 06). |
+| Software | A card for the TV Pi, one per joined device, **Update all**, and **Devices waiting to join** (see Managing it from the room). |
 | Security | Change the PIN. |
 
 ### Saving rules
@@ -332,6 +343,8 @@ The agent checks in with the TV Pi every 5 seconds, and each answer can carry on
 > **TESTED AGAINST STAND-INS**
 >
 > The agent, updates and the Wi-Fi safety net are covered by automated tests that use stand-ins for Git, systemd and NetworkManager. **They have not yet been proven on real Pis.** Try the first update and the first Wi-Fi change with someone at the table, outside meeting hours.
+>
+> Two more limits of the same kind. TV control is tested against stand-ins for each TV; none of the six brands is yet confirmed on a real TV by this project. A Microsoft 365 calendar is verified against a stand-in for Microsoft Graph only, never against a real tenant.
 
 ### The Touch Pi card
 
@@ -360,13 +373,13 @@ sudo systemctl restart croom-kiosk-agent
 | Job | What the touch Pi does | What the card reports |
 | --- | --- | --- |
 | Reboot | `sync`, then `systemctl reboot` | Rebooting, then Rebooted at the first check-in after |
-| Update | Fetches the chosen commit of main, sets it up, reboots onto it on trial | Fetching main from GitHub, Getting…, Setting up…, Restarting on…, Updated to … |
+| Update | Fetches the newest commit of main, sets it up, reboots onto it on trial | Fetching main from GitHub, Getting…, Setting up…, Restarting on…, Updated to … |
 | Wi-Fi scan | Lists up to 30 networks | Looking for networks |
 | Wi-Fi connect | Joins with a 90-second safety net | Joining a network, then Joined … |
 | Wi-Fi forget | Removes a saved network | Forgot … |
 
 - **Never during a call.** Reboot, update and Wi-Fi changes are refused: "Leave the meeting first".
-- **One at a time.** "The Touch Pi is busy: wait for it to finish".
+- **One at a time.** "The touch Pi is busy: wait for it to finish".
 - **Jobs live in the TV Pi's memory.** Restarting `croom` forgets a job not yet handed out.
 
 ### How an update runs
@@ -389,7 +402,7 @@ The screens reload themselves when the TV Pi comes back on a new version, so the
 
 1. In **Settings › Network**, on the Touch Pi card, tap **Change Wi-Fi**. A list of networks appears; **Look again** rescans and **Hidden network** lets you type a name.
 2. Choose a network, type the password and tap **Join**. The card shows "Joined X: checking that the touch Pi can do its job on it".
-3. For up to 90 seconds the touch Pi checks every 5 seconds that it can reach the room page on the new network.
+3. For up to 90 seconds the touch Pi checks every 5 seconds that it can reach the room page on the new network. A touch Pi that is also on Ethernet must reach the Wi-Fi's gateway too.
 4. Proven: the card says "Joined X" and older profiles for that network are removed. Not proven: it goes back to the old network and says why.
 
 - **Refused on purpose:** networks that ask for a user name (enterprise), WEP, a password on an open network, and forgetting the network it is on ("join another network first, or it would be cut off").
@@ -399,7 +412,7 @@ The screens reload themselves when the TV Pi comes back on a new version, so the
 
 ### Updating by hand
 
-When Settings can't reach the touch Pi, update it over SSH. Pull first (Section 04).
+When Settings can't reach the touch Pi, update it over SSH. Pull first (see Installing a touch Pi).
 
 ```
 cd ~/croom.to && git checkout main && git pull
@@ -438,24 +451,24 @@ chromium --kiosk --force-device-scale-factor=1.5 --noerrdialogs --disable-infoba
 
 - **Polling.** `GET /api/status` every 2 seconds; `GET /api/calendar/events` every 30 seconds. A failed status shows "Can't reach the room".
 - **No caching.** The page and its files are served with `Cache-Control: no-cache`.
-- **No reload by itself.** As far as the code shows, the page does not reload after the TV Pi is updated. To be sure the table runs the new screens, reboot the touch Pi from Settings.
-- **JSON only.** Every POST must be `Content-Type: application/json`, else 415.
+- **Reloads by itself.** Each status carries a short hash of the page's files. When it changes (the TV Pi was updated), the page reloads itself, so the touch Pi needs no reboot to show the new screens.
+- **JSON only.** Every POST must be `Content-Type: application/json`, else 415. A key file's upload from Settings is the one exception: it is a form.
 
 ### APIs the table uses
 
 | Group | Routes on the TV Pi, port 8080 |
 | --- | --- |
-| Room | GET /, /api/status, /api/calendar/events, /api/calendar/week |
+| Room | GET /, /api/status, /api/calendar/events, /api/setup; POST /api/setup/dismiss (the Get started list) |
 | Bookings | GET /api/bookings/slots; POST /api/bookings, /api/bookings/now, /api/bookings/{key}/end (only from the room page), /api/bookings/{key}/cancel |
 | Meeting | POST /api/meeting/join, /leave, /mute, /camera, /control, /dialog, /chat/seen |
 | Look and sound | /api/screensaver, /api/settings (key click, door sign background and scores), /api/audio/volume, /api/audio/mic |
-| Camera | POST /api/camera/move, /zoom, /home, /presets/{slot}, /setup, /preview |
-| TV and laptop | POST /api/tv/control, /pair, /select, /settings, /forget; GET /api/tv/discover; POST /api/laptop |
+| Camera | POST /api/camera/move, /zoom, /home, /presets/{slot}, /setup, /frame, /tracking, /picture, /preview; WebSocket /api/camera/view (the live picture, to an allowed touch Pi only) |
+| TV and laptop | POST /api/tv/control, /pair, /pair/code, /select, /settings, /forget; GET /api/tv/discover; POST /api/laptop |
 | Touchpad | WebSocket /ws/pointer, refused to pages of another origin |
 | Settings (PIN) | /api/settings/… with header X-Croom-Unlock; the PIN routes /api/settings/pin, /pin/set, /unlock, /lock |
 | Agent | POST /api/devices/checkin with header X-Croom-Device-Token |
 
-The everyday routes have no login: the room page is meant for the office LAN only. Only Settings is behind the PIN.
+The everyday routes have no login: the room page is meant for the office LAN only. Only Settings is behind the PIN, and the camera's live picture goes to an allowed touch Pi only.
 
 ### Check-in protocol
 
@@ -478,7 +491,9 @@ The touch Pi makes its own id and 256-bit token on first start; no token ever co
 | ~/croom.to/ | The git clone the installer ran from |
 | /usr/local/bin/croom-kiosk | The kiosk launcher (root, 755) |
 | ~/.config/labwc/autostart | Starts the launcher at login |
-| ~/Desktop/room-controls.desktop | The Room controls icon |
+| ~/Desktop/room-controls.desktop | The Room controls icon (a Raspberry Pi only) |
+| ~/.local/share/icons/croom.svg | The icon's picture (a Raspberry Pi only) |
+| /etc/lightdm/lightdm.conf.d/50-croom-kiosk.conf | A PC only: the automatic sign-in to labwc |
 | /etc/systemd/system/croom-kiosk-agent.service | The agent's unit |
 | /opt/croom-kiosk/repo.git | Bare clone, origin github.com/amirhmoradi/croom.to |
 | /opt/croom-kiosk/releases/<commit>/ | Sealed releases, each with a VERSION file |
@@ -487,7 +502,7 @@ The touch Pi makes its own id and 256-bit token on first start; no token ever co
 
 ### Security in brief
 
-- **An open room page.** On the LAN, anyone can open the room page, drive the call, the camera and the TV, and read `/api/status`, which includes the meeting link and recent chat. This is by design; keep the room on the office network.
+- **An open room page.** On the LAN, anyone can open the room page, drive the call, the camera and the TV, and read `/api/status`, which includes the meeting link and recent chat. This is by design; keep the room on the office network. Only the camera's live picture is kept to an allowed touch Pi.
 - **Plain HTTP.** The PIN, keys and Wi-Fi passwords cross the LAN unencrypted, including the Wi-Fi password sent to the touch Pi in a check-in answer.
 - **A narrow root agent.** It accepts only five jobs, checks every argument, never runs a shell, checks an update's commit on GitHub itself, and runs only root-owned releases no one else can write.
 
@@ -523,9 +538,9 @@ Chromium's own output is not saved anywhere by the installer.
 | --- | --- |
 | Checking in with <url> as <id>, version <short> | The agent has started. |
 | This touch Pi is <id>: it waits to join until Allow is tapped in Settings › Software | First start: a new identity. |
-| Waiting to join: tap Allow in Settings › Software on the room page | Allow it (Section 04). |
+| Waiting to join: tap Allow in Settings › Software on the room page | Allow it (see Installing a touch Pi). |
 | Can't reach the room at <url>: … | Network, address, or the TV Pi is down. |
-| The room refused the check-in (<status>): <words> | Refused, or a token mismatch (Section 09). |
+| The room refused the check-in (<status>): <words> | Refused, or a token mismatch (see Troubleshooting). |
 | Checking in with the room | Recovered after a problem. |
 | Updated to <short> / The update to … was undone (…) | The end of an update. |
 | No room address in /var/lib/croom-kiosk/config.json | Re-run the installer with `--url`. |
@@ -557,7 +572,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Desktop shown, no room page | Kiosk not started: auto-login off, autostart line missing, or the browser was closed. | Tap **Room controls** on the desktop. Check auto-login and that `~/.config/labwc/autostart` has the launcher line. Re-run the installer (pull first). |
+| Desktop shown, no room page | Kiosk not started: auto-login off, autostart line missing, or the browser was closed. | Tap **Room controls** on the desktop (on a PC, reboot). Check auto-login and that `~/.config/labwc/autostart` has the launcher line. Re-run the installer (pull first). |
 | The page takes minutes to appear after a boot | The launcher waits for the TV Pi to answer. | Normal while the TV Pi starts. If it happens every time, check the TV Pi and the network. |
 | Browser error page ("can't be reached") | The TV Pi was down for the whole wait, or its address changed. | Check `sudo systemctl status croom` on the TV Pi and its fixed address. Reboot the touch Pi. If the address changed, re-run the installer with the new `--url`. |
 | Top bar says "Can't reach the room" | Status requests fail: the TV Pi is down or restarting, or the network dropped. | Wait a moment after a restart. Run the curl check from the touch Pi; read `journalctl -u croom` on the TV Pi. |
@@ -565,9 +580,9 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | No on-screen keyboard | The URL lacks `?keyboard=1` (a tablet, or a browser opened by hand). | Re-run the installer, which adds it. |
 | Everything tiny or huge | An old launcher without the 1.5× scale. | Re-run the installer and reboot. |
 | Dragging a finger highlights text instead of scrolling; only the scroll bar scrolls | The panel's `<touch>` line in `~/.config/labwc/rc.xml` has `mouseEmulation="yes"`, so touches reach the browser as a mouse. | Update the touch Pi from **Settings › Software**, or re-run the installer. By hand: change it to `"no"`, then `kill -HUP $(pgrep -x labwc)`. |
-| Screen goes blank when idle | Blanking was not turned off. | `sudo raspi-config nonint do_blanking 1`, then reboot. |
+| Screen goes blank when idle | Blanking was not turned off. On a PC the installer does not change it. | On a Raspberry Pi, `sudo raspi-config nonint do_blanking 1`, then reboot. |
 | No key click | Key click is off, or the touch Pi has no audio output. | **Options › Key click on**; check the touch Pi's audio output. |
-| Screens did not change after the TV Pi was updated | The kiosk still has the old page loaded. | Reboot the touch Pi from **Settings › Software**. |
+| Screens did not change after the TV Pi was updated | The page reloads itself within seconds of the TV Pi coming back on a new version. | If it did not, check that the top bar does not say "Can't reach the room", then reboot the touch Pi from **Settings › Software**. |
 
 ### Joining and check-in
 
@@ -575,7 +590,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | --- | --- | --- |
 | Not listed under Devices waiting to join | Agent stopped, wrong address in config.json, TV Pi unreachable, refused before, or 10 already waiting. | `systemctl status croom-kiosk-agent` and its journal. Check `config.json`. "Too many devices are waiting to join": wait 10 minutes or deal with the others. |
 | "No room address in /var/lib/croom-kiosk/config.json" | Installed without the agent, or the file was deleted. | Re-run the installer with `--url`. |
-| "The room refused the check-in (403): This device was refused" | Someone tapped Refuse. | Delete `identity.json` and restart the agent (Section 06), then Allow. |
+| "The room refused the check-in (403): This device was refused" | Someone tapped Refuse. | Delete `identity.json` and restart the agent (see Managing it from the room), then Allow. |
 | "The room refused the check-in (403): This device's token is not the one it joined with" | The identity was replaced while the old id is still allowed. | In Settings › Software, **Forget** the old card; the Pi then waits to join: **Allow**. |
 | "Can't reach the room at <url>: …" | Network, TV Pi down, or wrong address. | Check the network, the TV Pi, and `config.json`. |
 | Card says "Not seen since …" | Touch Pi off, agent stopped, or network down. | Check power and network; `sudo systemctl restart croom-kiosk-agent`. Jobs wait until it returns. |
@@ -586,12 +601,12 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | --- | --- | --- |
 | "Version unknown", or "This touch Pi was not set up for updates: run install-kiosk.sh on it once more" | The agent runs from a clone, or its release links are wrong. | Pull, re-run the installer, reboot. |
 | "Can't reach GitHub (…)" | No HTTPS from the touch Pi to github.com. | Fix outbound HTTPS or DNS, then retry. The running version is untouched. |
-| "That version is not on main on GitHub" | The commit is not on main. | Use **Check again** and choose a version on main. |
+| "That version is not on main on GitHub" | The commit is not on main. | Tap **Check again**, then **Update**. |
 | "The update to X did not happen: its kiosk setup did not finish (…)" | The new release's installer failed (apt, disk space). | The Pi stays on the old version. Read the agent journal, fix, retry. |
 | "The update to X was undone: the touch Pi did not check in with it within 5 minutes" | No network after the reboot, or a fault in the new release. | Check the network and TV Pi; retry. Report the commit if it repeats. |
 | "The update to X was undone: … after 3 starts" | Power cuts or crashes during the trial. | Steady the power; retry. |
 | "The touch Pi restarted before it finished" / "stopped before it finished" | The Pi restarted or stopped mid-job. | Retry the job; read the agent journal. |
-| "The Touch Pi is busy: wait for it to finish" | One job at a time. | Wait for the current job. |
+| "The touch Pi is busy: wait for it to finish" | One job at a time. | Wait for the current job. |
 | "This touch Pi has not joined yet: allow it first" | A job for a waiting device. | **Allow** it first. |
 | "Leave the meeting first" | Reboot, update or Wi-Fi change during a call. | Leave the call and retry. |
 | Update all refused with words about the laptop | Laptop mode has the camera. | Tap **Back to room** first. |
@@ -605,6 +620,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | "Could not join X: …" | Wrong password or out of range. | Retype the password. It is back on the old network already. |
 | "X asks for a user name…" / "X uses WEP…" | Enterprise or WEP network. | Not supported: use Ethernet or a WPA2/WPA3-Personal network. |
 | "This touch Pi has no Wi-Fi" | No Wi-Fi radio managed by NetworkManager. | Use Ethernet; check `nmcli device status`. |
+| "This touch Pi has no NetworkManager: its network is set up another way, and cannot be shown or changed here" | NetworkManager is not installed (a PC installed without a desktop). | Change the network by hand at the machine, or install NetworkManager and let it manage the interface. |
 | "A Wi-Fi change is under way: wait for it to finish" | A change is still in its 90 seconds. | Wait for it. |
 | The TV Pi's Wi-Fi change is undone after 90 s | The touch Pi was offline, so it could not prove the change. | Bring the touch Pi online first. |
 
@@ -624,16 +640,17 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | --- | --- | --- |
 | "Unsupported meeting link" / "A meeting is already in progress" | The platform is not turned on in Settings, or a call is running. | Use a supported link; leave the current call first. |
 | "Couldn't join": "Zoom needs the meeting passcode" | No passcode in the link. | Type the passcode and tap **Join again**. |
+| "The room is not signed in to Google, which Google Meet needs: …" or "The room has no Zoom keys, which Zoom needs: …" | A room on its first run lacks the Google sign-in or the Zoom keys. | **Options › Settings › Meetings**: **Sign in to Google**, or add the Zoom SDK keys. |
 | Join refused with words about the laptop | Laptop mode has the camera. | **Back to room**. |
 | "End now is on the room's touch screen" | End was asked for from somewhere other than the table. | Use **End now** on the table. |
 | Touchpad says "Reconnecting…" | The touchpad link dropped. | It retries by itself; check the TV Pi. |
 | Room Pi mouse does nothing ("needs /dev/uinput") | The TV Pi's virtual mouse is not set up. | On the TV Pi check `ls -l /dev/uinput` and the rule `99-croom-uinput.rules`; re-run its installer; restart croom. |
 | "The TV is not answering at …" / Find TVs lists nothing | TV off, on another network, or a firewall on the TV Pi. | Run `croom --check-tv` on the TV Pi; see the room setup guide. |
-| "The TV no longer accepts this table" | The TV forgot the pairing. | **Forget TV**, **Pair**, and accept on the TV within a minute. |
+| "The TV no longer accepts this table" | The TV forgot the pairing. | **Forget TV**, **Pair**, and accept on the TV (or type the code it shows) within a minute. |
 | "Wake unavailable · Add a MAC address in Change TV" | No TV MAC address saved. | **Change TV › TV MAC address › Save connection**. |
 | "No speaker found" / "No microphone found" / "No controllable camera found" | The TV Pi does not see the device. | Check the USB cables on the TV Pi, reboot it, then **Settings › Devices**. |
 | "Reading the list from Meet" | Meet's people panel is still opening on the TV. | Wait a moment with the screen open. |
-| "Calendar offline since …" | The TV Pi can't reach Google. | Bookings sync later. Check the TV Pi's internet and `croom --check-calendar`. |
+| "Calendar offline since …" | The TV Pi can't reach Google, or Microsoft for a Microsoft 365 room. | A Google room's bookings sync later. Check the TV Pi's internet and `croom --check-calendar`. |
 
 ## Reference
 
@@ -647,7 +664,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | Check-in | POST /api/devices/checkin every 5 s, kind "touch", header X-Croom-Device-Token |
 | Versions | Commits of main on github.com/amirhmoradi/croom.to |
 | Settings PIN | 4 to 8 digits; 5 minutes unlocked; 5 tries, then 10 minutes locked |
-| Desktop icon | Room controls |
+| Desktop icon | Room controls (a Raspberry Pi only) |
 | Hardware | Raspberry Pi (model not specified), 10.1" 1920×1200 Forzola touch panel (part number and power not specified) |
 
 ### Timers and limits
@@ -658,7 +675,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | Agent restarted 5 s after a crash | systemd unit |
 | Update trial 5 min, at most 3 starts; fetch and setup time out after 15 min | Agent |
 | Wi-Fi proof within 90 s, checked every 5 s; join wait 45 s; status re-read every 30 s | Agent's Wi-Fi code |
-| Status every 2 s, events every 30 s; second tap within 5 s | The room page |
+| Status every 2 s, events every 30 s; second tap within 5 s (4 s for Cancel and in Settings) | The room page |
 | Options return after 10 min; meeting screens after 2 min; reactions row 10 s; tap guard 0.5 s | The room page |
 | Launcher waits at most 60 tries for the TV Pi | croom-kiosk |
 | Restart watch 2 min; TV Pi update watch 3 min; GitHub answer cached 10 min | TV Pi |
@@ -670,13 +687,13 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | --- | --- |
 | TCP 8080, touch Pi to TV Pi | Room page, APIs, touchpad, check-in |
 | TCP 443, touch Pi to github.com | Fetching an update |
-| TCP 80 and 443, touch Pi to apt mirrors | Install only |
+| TCP 80 and 443, touch Pi to apt mirrors | Install, and an update that needs a package |
 | TCP 22, to the touch Pi | SSH, if turned on |
 | None | Croom opens no listening port on the touch Pi |
 
 ### Installer environment overrides
 
-For tests and unusual setups: `KIOSK_URL`, `KIOSK_USER`, `KIOSK_HOME`, `BIN_DIR`, `SKIP_PACKAGES`, `SKIP_RASPI_CONFIG`, `SKIP_AGENT`, `KIOSK_SOURCE`, `KIOSK_REPO_URL`, `AGENT_DIR`, `AGENT_STATE`, `AGENT_PYTHON`, `UNIT_DIR`, `RELEASE_OWNER`. The agent sets `KIOSK_FROM_AGENT` itself during an update.
+For tests and unusual setups: `KIOSK_URL`, `KIOSK_USER`, `KIOSK_HOME`, `BIN_DIR`, `SKIP_PACKAGES`, `SKIP_RASPI_CONFIG`, `SKIP_AGENT`, `KIOSK_SOURCE`, `KIOSK_REPO_URL`, `AGENT_DIR`, `AGENT_STATE`, `AGENT_PYTHON`, `UNIT_DIR`, `RELEASE_OWNER`; and, for the tests of a PC's checks, `MODEL_FILE`, `OS_RELEASE_FILE`, `SYSTEMD_RUN_DIR`, `LIGHTDM_CONF_DIR`, `DISPLAY_MANAGER_FILE` and `DISPLAY_MANAGER_UNIT`. The agent sets `KIOSK_FROM_AGENT` itself during an update.
 
 ### Source map
 
@@ -692,11 +709,11 @@ For tests and unusual setups: `KIOSK_URL`, `KIOSK_USER`, `KIOSK_HOME`, `BIN_DIR`
 
 ### Tests
 
-Run with pytest from the repository: `tests/unit/kiosk_agent/` (the agent), `tests/unit/installer/test_install_kiosk_script.py` (the installer) and `tests/unit/control/` (the room page and its routes).
+Run with pytest from the repository: `tests/unit/kiosk_agent/` (the agent), `tests/unit/installer/test_install_kiosk_*.py` (the installer, on a Pi and on a PC) and `tests/unit/control/` (the room page and its routes).
 
 ```
 cd ~/croom.to
-.venv/bin/python -m pytest tests/unit/kiosk_agent tests/unit/installer/test_install_kiosk_script.py
+.venv/bin/python -m pytest tests/unit/kiosk_agent tests/unit/installer/test_install_kiosk_*.py
 .venv/bin/python -m pytest tests/unit/control
 ```
 
