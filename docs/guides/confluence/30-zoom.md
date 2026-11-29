@@ -10,7 +10,7 @@
 - **Include the passcode.** If the link doesn't already contain it, paste the whole Zoom invitation (with its `Passcode: 123456` line) into the Description. The room reads it from there.
 - **Save.**
 
-*The table screen shows "Zoom" under your meeting's title. To join, See [Join and run a call from the table].*
+*The table screen shows "Zoom" under your meeting's title. To join, see [Join and run a call from the table].*
 
 > **ZOOM LINKS THE ROOM CAN'T READ**
 >

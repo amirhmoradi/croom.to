@@ -10,8 +10,10 @@ whole setup; this folder is the paperwork for the review.
 Every organization that runs Croom files its **own** app: Zoom approves an app
 for the account that owns it, so there is no shared Croom app to reuse. What is
 here is a complete, worked submission to copy and fill in. It was written for
-the first organization that took Croom through the review, and the company in
-it has been replaced by "Example Company" and `example.com`.
+the first organization that submitted Croom to Zoom's review, and the company in
+it has been replaced by "Example Company" and `example.com`. Joining a meeting
+hosted by another account is not yet verified against a live outside-hosted
+meeting: the first one a room joins after the approval is the proof.
 
 | File | What it is |
 |---|---|
@@ -22,8 +24,9 @@ it has been replaced by "Example Company" and `example.com`.
 | `render_assets.py`, `render_gallery.py`, `render_diagram.py` | Draw the icon, the cover, the gallery screenshots and the architecture diagram the listing needs, from the room's real pages. |
 | `*.png`, `architecture.pdf` | What those scripts drew. |
 
-Before you submit, replace throughout: the company name, `example.com` and its
-addresses, the app names if you choose others, and every `[TO CONFIRM]`.
+Before you submit, replace throughout: the company name ("Example Company"),
+`example.com` and its addresses, the app names if you choose others, and every
+`[TO CONFIRM]`. Where the room computer is a PC, say so in place of "Raspberry Pi".
 
 What Zoom's review asked for, in short:
 

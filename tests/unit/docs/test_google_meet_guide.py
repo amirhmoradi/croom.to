@@ -58,14 +58,17 @@ def test_meet_guide_says_the_check_also_prints_the_devices_the_browser_sees():
 
 
 def test_meet_guide_says_what_a_meet_call_offers_from_the_table_and_how_to_confirm_it_on_the_first_real_call():
-    """One paragraph: the four controls (and Leave), what Meet does not offer here, the words a refusal gets, the English labels the buttons are found by,
-    the diagnostics for the first real call and the two-second wait for a label."""
+    """One box: what a Meet call offers from the table (the shortcuts' four, the controls that press Meet's own buttons, and Leave), what Meet does not offer
+    here, the words a refusal gets, the English labels the buttons are found by, the diagnostics for the first real call and the two-second wait for a label."""
     html = (GUIDE / "index.html").read_text(encoding="utf-8")
     text = " ".join(unescape(re.sub(r"<[^>]+>", "", html)).split())
     for needle in (
-        "From the table a Meet call offers Mute, Turn camera off, Raise hand and Captions",
-        "and Leave",
-        "so the table draws no Chat, Participants, Reactions or Host button in a Meet call",
+        "From the table a Meet call offers Mute, Turn camera off, Raise hand, Reactions and Captions; Layout (Auto, Tiled, Spotlight or Sidebar) and Hide self view; "
+        "Participants, with Pin for each person; Chat, where the room reads the last 20 messages and can send one; and Leave",
+        "it also has Host: Mute everyone and End call for everyone (each asks for a second tap), Meet's host switches, and on Participants Admit and Deny for "
+        "someone asking to join, and Remove",
+        "Meet has no recording, lock, Ask all to unmute or mute for one person here",
+        "Meet's labels are not yet confirmed on a room",
         "Meet did not change the camera; try again",
         "Meet's chat box has the keyboard; close it on the TV first",
         "\"Turn off microphone\", \"Turn on camera\", \"Raise hand\" and \"Turn on captions\"",
@@ -78,5 +81,6 @@ def test_meet_guide_says_what_a_meet_call_offers_from_the_table_and_how_to_confi
         "The table waits two seconds for a button's label to change",
     ):
         assert needle in text, needle
-    assert html.count('class="kicker">In the call<') == 1                                   # one paragraph, in its own box
+    assert html.count('class="kicker">In the call<') == 1                                   # in its own box
+    assert "Meet has no chat" not in text and "draws no Chat" not in text                     # the four-controls paragraph is gone
     assert "English labels Meet showed at the time of writing" not in text                    # the in-call labels were not seen: they are the plan's

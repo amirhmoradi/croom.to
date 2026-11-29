@@ -8,8 +8,8 @@ This page is where to begin. Read it once (about five minutes), then use the pag
 
 | Equipment | Where | What it's for |
 | --- | --- | --- |
-| **Table screen** | The touch screen on the table | Join calls, mute, change the volume, move the camera, and book the room. |
-| **TV** | On the wall | Shows the call. It turns on and switches input by itself; you never need to touch it. |
+| **Table screen** | The touch screen on the table | You join calls, mute, change the volume and book the room here. |
+| **TV** | On the wall | Shows the call. Where TV control is set up, it turns on and switches to the right input by itself. |
 | **Camera and speaker** | The Logitech MeetUp under the TV | The room's camera, microphones and speaker in one. |
 | **Door sign** | Outside the door | Shows whether the room is free and lets you book it on the spot. |
 
@@ -54,7 +54,7 @@ This page is where to begin. Read it once (about five minutes), then use the pag
 
 The same information as printable PDFs (attached to this page):
 
-- **Book and use the conference room** (employee guide, 7 pages): `croom-employee-guide.pdf`
+- **Book and use the conference room** (employee guide): `croom-employee-guide.pdf`
 - **Technical manuals** for administrators: the touch Pi, the TV Pi and the door sign
 
 ## 6. Getting help

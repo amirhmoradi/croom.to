@@ -2,7 +2,7 @@
 
 *Part of [Conference rooms: getting started].*
 
-Need the room right now, or want to book it while you're walking past? The door sign and the table screen both have **Use now** and **Book**. No login or PIN is needed. Bookings made here go into the room's Google calendar, but **not** into your own calendar.
+Need the room right now, or want to book it while you're walking past? The door sign and the table screen both have **Use now** and **Book**. No login or PIN is needed. Bookings made here go into the room's Google calendar, but **not** into your own calendar. If the screen says "Book this room in Outlook" instead, this room is booked in Outlook only.
 
 ## Use the room now
 

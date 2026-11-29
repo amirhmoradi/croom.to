@@ -6,7 +6,7 @@
 - **Leave the Google Meet video call on.** Google Calendar adds **Join with Google Meet** to new events automatically. If it's missing, select **Add Google Meet video conferencing**.
 - **Save.** That's all. The room knows it's a Google Meet call.
 
-*The table screen shows "Google Meet" under your meeting's title. To join, See [Join and run a call from the table].*
+*The table screen shows "Google Meet" under your meeting's title. To join, see [Join and run a call from the table].*
 
 > **TIP**
 >
