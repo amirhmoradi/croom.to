@@ -251,3 +251,14 @@ async def test_a_code_nobody_types_ends_the_pairing_in_words(tmp_path, monkeypat
             await service.pair()
         assert service.status()["pairing_code"] is None and service.status()["paired"] is False
         await service.stop()
+
+
+async def test_the_first_key_looks_for_the_service_however_long_the_machine_has_been_up():
+    """The silence is counted on a clock that starts with the machine: a room that booted a minute ago has had no key yet, and
+    its first one still finds out how this TV names the service."""
+    async with SonyTv() as tv:
+        client = await paired(tv)
+        client._clock = lambda: 42.0
+        await client.button("HOME")
+        assert tv.did() == [f"ircc {CODES['Home']}"] and client._ircc_path == "IRCC"
+        await client.disconnect()

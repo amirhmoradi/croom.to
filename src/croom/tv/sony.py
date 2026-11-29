@@ -97,7 +97,9 @@ class SonyClient:
         self._callbacks: List[StateCallback] = []
         self._uris: Dict[str, str] = {}                 # HDMI_1 -> extInput:hdmi?port=1
         self._codes: Dict[str, str] = {}                # the TV's own list of its remote's keys
-        self._ircc_path, self._ircc_at = "ircc", 0.0
+        self._ircc_path = "ircc"
+        self._ircc_at: Optional[float] = None           # when the last key went, on the steady clock; None before the first
+        self._clock = time.monotonic
 
     # The connection
 
@@ -342,8 +344,10 @@ class SonyClient:
             )
             async with response:
                 return response.status
-        now = time.monotonic()
-        if now - self._ircc_at > self.IRCC_IDLE_S:
+        now = self._clock()
+        # (None, and not zero, for "never": the steady clock counts from the start of the machine, and a room that has been up for
+        # less than the silence would otherwise skip the first look)
+        if self._ircc_at is None or now - self._ircc_at > self.IRCC_IDLE_S:
             # Some TVs drop the first key after a long silence, and name this service in capitals: an empty key finds out both.
             with contextlib.suppress(aiohttp.ClientError, asyncio.TimeoutError):
                 if await send("") == 404:

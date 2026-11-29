@@ -591,7 +591,7 @@
         const li = document.createElement("li");
         const who = document.createElement("span");
         who.className = "tv-who";
-        who.append((tv.name || TV_BRANDS[tv.brand] || "TV") + " ");
+        who.append((tv.name || TV_BRANDS[tv.brand || "lg"] || "TV") + " ");   // (an answer with no brand is an LG's, as the agent reads it)
         if (mine && tv.host === mine) {
           const tag = document.createElement("span");
           tag.className = "tv-tag";
