@@ -91,8 +91,20 @@ body[data-style="bounce"] { background: #000; }
 
 /* A room's first run: where the room page is, in type a person reads from across the room, in place of the status and the hint,
    whatever the idle style. The address never runs off the screen: it breaks, and steps down when it is a long one (tv.js). */
-.first-run { align-self: center; grid-row: 2 / 4; min-width: 0; }
+.first-run { align-self: center; grid-row: 2 / 4; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--gutter); }
 .first-run[hidden] { display: none; }
+.first-run-words { min-width: 0; }
+/* The address as a QR code, beside the words: dark on white with its quiet zone, whatever the page's colours, each module a whole
+   number of the canvas's own pixels and scaled without smoothing. */
+.first-run-scan { margin: 0; text-align: center; }
+.first-run-scan[hidden] { display: none; }
+.first-run-scan canvas { display: block; width: min(36vh, 22vw); height: min(36vh, 22vw); border-radius: 0.5em; background: #fff; image-rendering: pixelated; }
+.first-run-scan figcaption { margin-top: 0.7em; font-size: clamp(0.9rem, 1.4vw, 1.4rem); color: var(--periwinkle-300); }
+@media (max-width: 700px) {
+  /* A window too narrow for both (never a TV): the code goes under the words */
+  .first-run { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .first-run-scan { justify-self: start; }
+}
 body[data-first-run="on"] .status, body[data-first-run="on"] > .tv > .hint,
 body[data-first-run="on"] .brand-logo, body[data-first-run="on"] .bounce-logo { display: none; }
 body[data-first-run="on"] .top { display: flex; }
@@ -107,12 +119,13 @@ body[data-first-run="on"] .first-run .kicker { color: var(--periwinkle-300); }  
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;   /* an address is read as one line: tv.js steps its type down until it is one */
 }
-.first-run-url.long { font-size: clamp(1.6rem, 4vw, 4.6rem); }
-.first-run-url.none { font-size: clamp(1.4rem, 3vw, 3.2rem); font-weight: 400; max-width: 30ch; }
+.first-run-url.none { font-size: clamp(1.4rem, 3vw, 3.2rem); font-weight: 400; max-width: 30ch; white-space: normal; }
 .first-run-url .scheme, .first-run-name .scheme { opacity: 0.55; font-weight: 400; }
-.first-run-name { margin: 0.5em 0 0; font-size: clamp(1.2rem, 2.6vw, 2.8rem); overflow-wrap: anywhere; }
+.first-run-name { margin: 0.5em 0 0; font-size: clamp(1.2rem, 2.6vw, 2.8rem); white-space: nowrap; }
+/* An address so long that its type would be too small to read from the table breaks instead, wherever it must */
+.first-run-url.wrap, .first-run-name.wrap { white-space: normal; overflow-wrap: anywhere; }
 .first-run-name[hidden] { display: none; }
 .first-run .hint { margin-top: 1.6em; max-width: 60ch; }
 

@@ -9,6 +9,7 @@ import threading
 import pytest
 import yaml
 
+from croom.control.qr import matrix
 from croom.control.service import ADD_ZOOM_KEYS_HINT, SIGN_IN_TO_GOOGLE_HINT, ControlService
 from croom.core.config import Config
 from croom.meeting.providers.base import MeetingState
@@ -18,6 +19,8 @@ from tests.unit.settings.test_credentials import ZOOM
 
 JSON = {"Content-Type": "application/json"}
 HOME = {"url": "http://192.168.1.20:8080/", "name_url": "http://raspberrypi.local:8080/"}
+SHOWN = dict(HOME, qr=matrix(HOME["url"]))     # what the room answers: the two addresses, and the first as a QR code
+NOWHERE = {"url": None, "name_url": None, "qr": None}
 
 
 class SignedMeeting(StubMeeting):
@@ -78,8 +81,9 @@ async def test_setup_reads_the_room_where_the_page_is_and_where_each_thing_stand
     service, _ = first_run_room(tmp_path, calendar=StubCalendar(connected=False), tv=StubTv(configured=False, paired=False))
     client = await client_factory(service)
     answer = await (await client.get("/api/setup")).json()
-    assert answer == {"first_run": True, "addresses": HOME,
+    assert answer == {"first_run": True, "addresses": SHOWN,
                       "items": {"pin": False, "google": False, "zoom": False, "calendar": False, "tv": False}}
+    assert len(answer["addresses"]["qr"]) == 25 and set("".join(answer["addresses"]["qr"])) == {"0", "1"}   # version 2: 25 modules a side
 
 
 async def test_setup_follows_the_room_as_each_thing_is_done(tmp_path, client_factory):  # noqa: F811
@@ -149,7 +153,7 @@ async def test_the_address_is_looked_up_off_the_loop_and_kept_for_a_while(tmp_pa
     service, _ = first_run_room(tmp_path, addresses=look, port=8080)
     client = await client_factory(service)
     for _ in range(3):
-        assert (await (await client.get("/api/setup")).json())["addresses"] == HOME
+        assert (await (await client.get("/api/setup")).json())["addresses"] == SHOWN
     assert looks == [(8080, "127.0.0.1", False)]                                   # once for the three, and not on the loop's thread
     monkeypatch.setattr("croom.control.service.ADDRESSES_KEPT_S", 0.0)             # the keeping time is over: asked again
     await client.get("/api/setup")
@@ -163,7 +167,7 @@ async def test_a_look_for_the_address_that_fails_leaves_the_screen_without_one(t
     service, _ = first_run_room(tmp_path, addresses=broken)
     client = await client_factory(service)
     answer = await (await client.get("/api/setup")).json()
-    assert answer["addresses"] == {"url": None, "name_url": None} and answer["first_run"] is True
+    assert answer["addresses"] == NOWHERE and answer["first_run"] is True
     assert "Could not work out this device's address" in caplog.text
 
 
@@ -246,3 +250,10 @@ async def test_a_room_past_its_first_run_is_told_the_platforms_own_words_alone(t
     await client.post("/api/meeting/join", json={"url": "abc-defg-hij"})
     await wait_until(lambda: service._task.done())
     assert (await (await client.get("/api/status")).json())["meeting"]["error"] == "Could not find Meet's join button"
+
+
+async def test_an_address_too_long_for_a_qr_code_is_given_in_words_alone(tmp_path, client_factory):  # noqa: F811
+    long = {"url": "http://" + "a-very-long-name-for-one-room." * 4 + "example.com:8080/", "name_url": None}
+    service, _ = first_run_room(tmp_path, addresses=lambda port, host: dict(long))
+    client = await client_factory(service)
+    assert (await (await client.get("/api/setup")).json())["addresses"] == dict(long, qr=None)
