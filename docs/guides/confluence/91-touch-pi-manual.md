@@ -126,7 +126,7 @@ Six items, no PIN needed except for Settings: **Camera framing**, **Mic level**,
 | Camera framing | Arrow pad (hold to move; the middle key is Home), **Zoom out** / **Zoom in**, **Frame people** (it zooms and turns to the people it finds), three preset buttons (Wide, Table, Whiteboard by default), **Save** ("Tap a preset to save it here"), and **Set up**: **Find the stops**, then nudge to the view you want and **Save as Home**. Set up also has **Picture** (brightness, contrast and the like, with **Reset picture**) when the camera offers it. A camera that says where it points has **Set lowest**, **Set highest**, **Set leftmost** and **Set rightmost** in place of Find the stops. The TV shows the camera's picture while this screen is open. "No controllable camera found" if the TV Pi has no camera it can turn. On an allowed touch Pi the screen also shows the camera's live picture: drag in it to turn the camera, pinch to zoom. It says "Your camera is off in the call", "The camera is on the laptop" or "No picture from the camera" (with **Try again**) when there is none. |
 | Mic level | A slider from 0 to 150 (100 is normal) with **Quieter** / **Louder** in steps of 5. Kept, and applied at every join. "No microphone found" if there is none. |
 | Screensaver | What the TV shows when idle: Information, Quiet, Brand or Bounce. The TV changes at once. |
-| Door sign | **Door sign background**: Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. **Football scores**: Texas, Michigan, Texas A&M, Missouri, all off by default. |
+| Door sign | **Door sign background**: Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. **Football scores**: Texas, Michigan, Texas A&M, Missouri, all off by default. **Your pictures**: the room's own photographs, when it has any (added under **Settings › Door sign pictures**), as small pictures to tap. |
 | TV | The TV remote and touchpad (below). |
 | Settings | Room Settings, behind the PIN (see Configuration and Settings). |
 | Keyboard | Turns the on-screen keyboard's click on or off for every screen of the room. |
@@ -297,6 +297,7 @@ To point the touch Pi at a new TV Pi address, re-run the installer with the new 
 
 - **`/etc/croom/config.yaml`**, written by Settings through the TV Pi's root helper. The last five versions are kept as `config.yaml.1` to `.5`, and the last one that started well as `config.yaml.good`.
 - **`/var/lib/croom/control-settings.json`**, the choices made on the table without a PIN: screensaver, door sign background and scores, key click, mic level, camera Home and presets.
+- **`/var/lib/croom/sign-pictures/`**, the room's own photographs for the door sign, added under **Settings › Door sign pictures**.
 - **`/var/lib/croom/settings-pin.json`**, the Settings PIN as a salted hash (mode 600).
 - **`/var/lib/croom/devices.json`**, the joined devices, with each token stored only as a hash (mode 600).
 
@@ -319,6 +320,7 @@ To point the touch Pi at a new TV Pi address, re-run the installer with the new 
 | Devices | Speaker, microphone and camera on the TV Pi (or Automatic), camera travel time (1 to 60 s), the three camera preset names, the door sign camera password (UniFi Protect adopts the door signs' cameras with user `camera` and it; applies at once), Door sign camera sound (off: on, the door signs send their microphones to Protect too; applies at once; check the consent law first), and Door sign camera people detection (off: on, the door signs tell Protect when someone is in their picture, as motion; applies at once; adopt the cameras again in Protect). |
 | TV | Opens **Options › TV**; its Back returns to Settings. |
 | Laptop switch | On or off, GPIO pin (BCM 0 to 27), Switches when the pin goes low (for a relay that closes on a low level), press length (50 to 2000 ms), the camera's USB id, wait for a move (1 to 60 s), **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says it has no GPIO header for the switch's relay, and shows none of these. |
+| Door sign pictures | The room's own photographs for the door sign (JPEG, PNG or WebP by content, up to 20 MB each, twelve at most; the room keeps its own JPEG copy of each, 1920 pixels at most). **Add pictures** from a laptop or a phone; on the touch Pi the page shows the pictures and **Remove** but no **Add pictures**. A tap puts a picture on the sign; **Remove** takes a second tap. Kept in `/var/lib/croom/sign-pictures/` on the TV Pi. |
 | AI & dashboard | Auto framing (Off, At the start of calls, Throughout calls, or Throughout calls, following people (AI HAT)), Count the people in the room, and Release a booking nobody came to after (minutes) (0 to 60; 0 never releases). All three are off until chosen and apply at once. Then the dashboard on or off, its address and the Enrollment token. |
 | Network | A card per device (TV Pi, **Touch Pi**, door sign): Wi-Fi or Ethernet, network, signal, address, **Change Wi-Fi**, **Forget** (see Managing it from the room). |
 | Check | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys** and **Dashboard** (whether the room is connected to the dashboard, or why not); and **Capture the next Google Meet call** for support. None checks the touch Pi. |
@@ -452,7 +454,7 @@ chromium --kiosk --force-device-scale-factor=1.5 --noerrdialogs --disable-infoba
 - **Polling.** `GET /api/status` every 2 seconds; `GET /api/calendar/events` every 30 seconds. A failed status shows "Can't reach the room".
 - **No caching.** The page and its files are served with `Cache-Control: no-cache`.
 - **Reloads by itself.** Each status carries a short hash of the page's files. When it changes (the TV Pi was updated), the page reloads itself, so the touch Pi needs no reboot to show the new screens.
-- **JSON only.** Every POST must be `Content-Type: application/json`, else 415. A key file's upload from Settings is the one exception: it is a form.
+- **JSON only.** Every POST must be `Content-Type: application/json`, else 415. A key file's upload and a door sign picture's, both from Settings, are the exceptions: they are forms.
 
 ### APIs the table uses
 
@@ -461,7 +463,7 @@ chromium --kiosk --force-device-scale-factor=1.5 --noerrdialogs --disable-infoba
 | Room | GET /, /api/status, /api/calendar/events, /api/setup; POST /api/setup/dismiss (the Get started list) |
 | Bookings | GET /api/bookings/slots; POST /api/bookings, /api/bookings/now, /api/bookings/{key}/end (only from the room page), /api/bookings/{key}/cancel |
 | Meeting | POST /api/meeting/join, /leave, /mute, /camera, /control, /dialog, /chat/seen |
-| Look and sound | /api/screensaver, /api/settings (key click, door sign background and scores), /api/audio/volume, /api/audio/mic |
+| Look and sound | /api/screensaver, /api/settings (key click, door sign background and scores), /api/sign/pictures/{key}-small.jpg (the room's own pictures), /api/audio/volume, /api/audio/mic |
 | Camera | POST /api/camera/move, /zoom, /home, /presets/{slot}, /setup, /frame, /tracking, /picture, /preview; WebSocket /api/camera/view (the live picture, to an allowed touch Pi only) |
 | TV and laptop | POST /api/tv/control, /pair, /pair/code, /select, /settings, /forget; GET /api/tv/discover; POST /api/laptop |
 | Touchpad | WebSocket /ws/pointer, refused to pages of another origin |

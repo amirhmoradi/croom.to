@@ -498,6 +498,7 @@ export const GUIDES_ES: Guide[] = [
         type: "list",
         items: [
           "Door sign background (fondo del letrero): ocho fotografías de Austin, Texas, bajo una capa azul marino, o Plain (liso), que deja solo el azul marino.",
+          "Your pictures (tus imágenes): fotografías propias, en cuanto la sala tenga alguna. Se añaden en Settings y después Door sign pictures, tras el PIN, en un portátil o un móvil conectado a la red de la oficina: JPEG, PNG o WebP, doce como máximo. Por ahora se ha ejecutado con archivos de imagen en un navegador de ordenador, todavía no en una Raspberry Pi, un panel de pared ni un móvil.",
           "Football scores (resultados de fútbol americano): una franja en la parte inferior para Texas, Michigan, Texas A&M y Missouri, todos desactivados de forma predeterminada. Mientras alguno esté activado, el dispositivo de la sala lee el canal público de calendario de partidos de ESPN.",
         ],
       },

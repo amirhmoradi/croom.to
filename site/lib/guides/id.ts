@@ -497,6 +497,7 @@ export const GUIDES_ID: Guide[] = [
         type: "list",
         items: [
           "Door sign background: delapan foto Austin, Texas di bawah lapisan biru tua, atau Plain, yang menyisakan biru tuanya saja.",
+          "Your pictures: foto Anda sendiri, begitu ruangan memilikinya. Anda menambahkannya di bawah Settings, lalu Door sign pictures, di balik PIN, di laptop atau ponsel yang berada di jaringan kantor: JPEG, PNG, atau WebP, paling banyak dua belas. Sejauh ini baru dijalankan dengan file gambar di browser komputer, belum pada Raspberry Pi, panel dinding, atau ponsel.",
           "Football scores: sebuah strip di bagian bawah untuk Texas, Michigan, Texas A&M, dan Missouri, semuanya mati secara bawaan. Selama ada yang aktif, perangkat ruangan membaca feed jadwal publik ESPN.",
         ],
       },

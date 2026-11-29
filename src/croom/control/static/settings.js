@@ -34,6 +34,7 @@
     { key: "devices", label: "Devices", icon: "mic" },
     { key: "tv", label: "TV", icon: "tv", view: "tv" },          // Options > TV, as it is: its Back comes back here
     { key: "laptop", label: "Laptop switch", icon: "laptop" },
+    { key: "pictures", label: "Door sign pictures", icon: "image" },   // the room's own photographs (spec 2026-11-29, settings-pictures.js)
     { key: "ai", label: "AI & dashboard", icon: "layout" },
     { key: "network", label: "Network", icon: "wifi" },
     { key: "check", label: "Check", icon: "check" },
