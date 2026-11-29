@@ -9,12 +9,14 @@
 // a freshly cloned tree.
 
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { ACKNOWLEDGEMENTS_URL, AUTHOR, REPO_URL } from "../lib/brand";
 import { COMPARISONS, comparePath } from "../lib/compare";
 import { GUIDES, guideAlternates, guidePath } from "../lib/guides";
 import { COST_COPY } from "../lib/cost";
 import { ROADMAP_COPY } from "../lib/roadmap";
+import { SITE_COPY } from "../lib/site-copy";
 import { SOVEREIGNTY_COPY } from "../lib/sovereignty";
 import {
   COMPARE_META,
@@ -315,5 +317,51 @@ describe.skipIf(!built)("addresses without an extension, on any static host", ()
       expect(existsSync(join(OUT_DIR, `${page}.html`)), page).toBe(true);
       expect(read(`${page}/index.html`), page).toBe(read(`${page}.html`));
     }
+  });
+});
+
+// The site says who builds Croom and names nobody else. The people and projects it stands on are thanked in one file
+// of the repository, ACKNOWLEDGEMENTS.md, and every page's footer has one small link to it.
+describe.skipIf(!built)("who is named on the site", () => {
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : /\.(html|txt|js|json|xml|webmanifest)$/.test(name) ? [path] : [];
+    });
+  const published = built ? walk(OUT_DIR) : [];
+
+  test("no page, no script and no text file names a contributor or what Croom grew from", () => {
+    expect(published.length).toBeGreaterThan(500);
+    const named = /pimeet|pmansour|peter mansour|ben-abeo|macfadyen|tiphonet|raphitpt|matt hanley|inflection-space/i;
+    expect(published.filter((f) => named.test(readFileSync(f, "utf8"))).map((f) => f.slice(OUT_DIR.length + 1))).toEqual([]);
+  });
+
+  test("the acknowledgements are a file in the repository, and the footer of every page links to it in its own language", () => {
+    expect(ACKNOWLEDGEMENTS_URL).toBe(`${REPO_URL}/blob/main/ACKNOWLEDGEMENTS.md`);
+    expect(existsSync(join(import.meta.dir, "..", "..", "ACKNOWLEDGEMENTS.md"))).toBe(true);
+    for (const lang of LANG_CODES) {
+      for (const file of [`${lang}.html`, `${lang}/why.html`, `${lang}/hardware.html`, `${lang}/guides.html`]) {
+        const footer = read(file).match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+        const link = footer.split("<a ").find((a) => a.includes(`href="${ACKNOWLEDGEMENTS_URL}"`)) ?? "";
+        expect(attr(link.slice(link.indexOf(">") + 1, link.indexOf("</a>"))), file).toBe(SITE_COPY[lang].footer.acknowledgements);
+        expect(link, file).toContain('rel="noopener noreferrer"');
+      }
+    }
+  });
+
+  test("the software's structured data has an author and is based on nothing named", () => {
+    for (const { file } of HOMES) {
+      const html = read(file);
+      expect(html, file).not.toContain("isBasedOn");
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+      const app = blocks.flatMap((b) => b["@graph"] ?? [b]).find((n: { "@type": string }) => n["@type"] === "SoftwareApplication");
+      expect(app.author, file).toEqual({ "@type": "Person", name: AUTHOR.name, url: AUTHOR.url });
+    }
+  });
+
+  test("llms.txt says who builds Croom, and where, in one sentence", () => {
+    const llms = read("llms.txt");
+    expect(llms).toContain(`Built in France by ${AUTHOR.name} (${AUTHOR.url}).`);
+    expect(llms).not.toMatch(/started (in France )?by/i);
   });
 });

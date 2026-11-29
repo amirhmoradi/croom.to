@@ -38,7 +38,7 @@ const FEATURE_ICONS = [VideoIcon, UserIcon, CalendarCheckIcon, TvIcon, CameraIco
  * Under the hero: how to start (one room, three steps), what a room is made
  * of (a picture), why nothing sits between the room and its meetings, what
  * the rooms save and what stays the owner's (two cards), what it does, what works today and what does not (a grid of marks), frequent
- * questions, the guides, where it comes from. Pictures first, few words:
+ * questions, the guides, who builds it. Pictures first, few words:
  * one idea per block.
  */
 export default function Landing({

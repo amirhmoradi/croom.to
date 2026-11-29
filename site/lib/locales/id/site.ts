@@ -175,9 +175,9 @@ export const SITE_ID: SiteCopy = {
     ],
     guidesTitle: "Panduan",
     guidesAll: "Semua panduan",
-    originTitle: "Dimulai di Prancis, dibangun secara terbuka",
+    originTitle: "Dibangun di Prancis, secara terbuka",
     originBody: "Croom berawal sebagai cara untuk berhenti menyewa ruang rapat dari perusahaan yang menjual rapatnya. Croom dibuat oleh orang-orang yang memakainya.",
-    originBy: "Dimulai oleh",
+    originBy: "Dibangun oleh",
     supportTitle: "Bantu menjadikannya lebih baik",
     supportBody: "Sudah mencoba Croom dengan TV, kamera, atau panel yang belum kami coba? Ceritakan hasilnya kepada kami.",
     supportIssue: "Buka issue",
@@ -306,10 +306,10 @@ export const SITE_ID: SiteCopy = {
         ],
       },
       {
-        title: "Asal-usulnya",
+        title: "Siapa yang membangunnya",
         paras: [
-          "Croom tumbuh dari PiMeet, karya Peter Mansour, yang pertama kali menunjukkan bahwa Raspberry Pi bisa menjalankan ruang rapat. Amir Moradi memulai Croom di Prancis.",
-          "Sebagian besar yang dilakukan ruangan saat ini dibuat oleh Ben sambil menjalankan Croom di ruang rapat sungguhan. Croom dibuat oleh orang-orang yang memakainya. Siapkan satu ruangan, dan Anda menjadi salah satunya.",
+          "Croom dibangun di Prancis oleh Amir Moradi, secara terbuka: setiap perubahan terbuka untuk umum, begitu pula setiap diskusi.",
+          "Croom berdiri di atas karya orang lain, yang diberi ucapan terima kasih di repositori. Siapkan satu ruangan, ceritakan hasilnya kepada kami, dan Anda ikut membangunnya.",
         ],
       },
     ],
@@ -458,12 +458,11 @@ export const SITE_ID: SiteCopy = {
     tagline: "Ruang rapat yang berjalan di Raspberry Pi. Gratis dan open source.",
     /** One line that explains the name. */
     name: "Croom: ruang rapat milik Anda sendiri",
-    startedBy: "Dimulai di Prancis oleh",
-    builtOn: "Dibangun di atas",
-    by: "oleh",
-    roomSoftware: "Perangkat lunak ruangan oleh",
+    builtBy: "Dibangun di Prancis oleh",
     icons: "Ikon",
     typeface: "Huruf",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Ucapan terima kasih",
     source: "Kode sumber",
     /** Followed by a link to Cachety. */
     licenseSite: "Kode situs AGPL-3.0, dari",

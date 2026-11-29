@@ -179,9 +179,9 @@ export const SITE_EN = {
     ],
     guidesTitle: "Guides",
     guidesAll: "All guides",
-    originTitle: "Started in France, built in the open",
+    originTitle: "Built in France, in the open",
     originBody: "Croom began as a way to stop renting meeting rooms from the companies that sell the meetings. It is built by the people who use it.",
-    originBy: "Started by",
+    originBy: "Built by",
     supportTitle: "Help make it better",
     supportBody: "Tried Croom on a TV, a camera or a panel we have not? Tell us what happened.",
     supportIssue: "Open an issue",
@@ -310,10 +310,10 @@ export const SITE_EN = {
         ],
       },
       {
-        title: "Where it comes from",
+        title: "Who builds it",
         paras: [
-          "Croom grew out of PiMeet, by Peter Mansour, which first showed that a Raspberry Pi could run a meeting room. Amir Moradi started Croom in France.",
-          "Most of what a room does today was built by Ben while running Croom in real conference rooms. It is built by the people who use it. Set up a room, and you are one of them.",
+          "Croom is built in France by Amir Moradi, in the open: every change is public, and so is every discussion.",
+          "It stands on the work of others, who are thanked in the repository. Set up a room, tell us what happened, and you help build it too.",
         ],
       },
     ],
@@ -462,12 +462,11 @@ export const SITE_EN = {
     tagline: "The meeting room that runs on a Raspberry Pi. Free and open source.",
     /** One line that explains the name. */
     name: "Croom: a conference room you own",
-    startedBy: "Started in France by",
-    builtOn: "Built on",
-    by: "by",
-    roomSoftware: "Room software by",
+    builtBy: "Built in France by",
     icons: "Icons",
     typeface: "Typeface",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Acknowledgements",
     source: "Source code",
     /** Followed by a link to Cachety. */
     licenseSite: "Site code AGPL-3.0, from",

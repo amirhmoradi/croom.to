@@ -1,7 +1,7 @@
 import { AUTHOR } from "@/lib/brand";
 
 /**
- * The name of the person who started the project, linked to his site. The
+ * The name of the person who builds the project, linked to his site. The
  * only exception to "noreferrer": the link sends the origin
  * ("https://croom.to", never a path or a query), so that his site can see
  * where its visitors come from.

@@ -10,7 +10,7 @@
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { AUTHOR, BRAND, CREDITS, REPO_URL, SITE_URL } from "../lib/brand";
+import { AUTHOR, BRAND, REPO_URL, SITE_URL } from "../lib/brand";
 import { compareIndexPath, comparePath, comparisonAlternates, COMPARISONS } from "../lib/compare";
 import { GUIDES, guideAlternates, guidePath, guidesIndexPath } from "../lib/guides";
 import {
@@ -59,7 +59,7 @@ const COST_DATE = gitDate("lib/cost", "components/CostCalculator.tsx", "app/[lan
 const SOVEREIGNTY_DATE = gitDate("lib/sovereignty", "app/[lang]/sovereignty");
 const SITE_DATE = gitDate("lib/site-copy.ts", "lib/i18n.tsx", "lib/site-meta.ts", "lib/locales", "components", "app");
 
-// The project was started by one person and is published under its own name.
+// The author is a person; the publisher is the project, under its own name.
 const author = { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url };
 const publisher = { "@type": "Organization", "@id": `${SITE_URL}/#project`, name: BRAND, url: SITE_URL, sameAs: [REPO_URL] };
 const ogImageUrl = (lang: Lang) => `${SITE_URL}/og/${lang}.png`;
@@ -116,7 +116,6 @@ function home(lang: Lang, url: string) {
     license: "https://www.apache.org/licenses/LICENSE-2.0",
     downloadUrl: REPO_URL,
     countryOfOrigin: "FR",
-    isBasedOn: { "@type": "SoftwareSourceCode", name: CREDITS.pimeet.name, codeRepository: CREDITS.pimeet.url, author: { "@type": "Person", name: CREDITS.pimeet.author } },
     author,
     publisher,
   };
@@ -374,7 +373,7 @@ const llms = [
   "",
   `> ${SITE_META.en.description}`,
   "",
-  `${BRAND} (${SITE_URL}) is free, open-source software (Apache License 2.0) that turns a Raspberry Pi into a conference room system (a PC with Debian 13 or Ubuntu 24.04 LTS can take the Pi's place; that install is verified in containers only). The room computer behind the TV joins Zoom meetings (through Zoom's Meeting SDK) and Google Meet meetings (signed in as the room's own Google Workspace user) when someone presses Join now on the table screen; nothing joins or leaves a meeting by itself. The table screen is a web page served by the room device, shown on a second Pi with a touch display, a tablet or any browser on the network. A door sign shows whether the room is free (green), starting soon (amber) or in use (red), and books the room on the spot. An optional dashboard (Docker) shows every room. One room starts with one command and one restart: the TV then shows the address of the room page, and a first call needs a Google account for the room or the keys of a Zoom Meeting SDK app. There is no ${BRAND} cloud, no ${BRAND} account and no fee: the room talks to Zoom, to Google, to Microsoft if it reads a Microsoft 365 calendar, to the organization's own dashboard and to GitHub (to look for updates). Source code: ${REPO_URL}. Started in France by ${AUTHOR.name} (${AUTHOR.url}), built on ${CREDITS.pimeet.name} by ${CREDITS.pimeet.author}; most of the room software was built by ${CREDITS.ben.name} (${CREDITS.ben.url}).`,
+  `${BRAND} (${SITE_URL}) is free, open-source software (Apache License 2.0) that turns a Raspberry Pi into a conference room system (a PC with Debian 13 or Ubuntu 24.04 LTS can take the Pi's place; that install is verified in containers only). The room computer behind the TV joins Zoom meetings (through Zoom's Meeting SDK) and Google Meet meetings (signed in as the room's own Google Workspace user) when someone presses Join now on the table screen; nothing joins or leaves a meeting by itself. The table screen is a web page served by the room device, shown on a second Pi with a touch display, a tablet or any browser on the network. A door sign shows whether the room is free (green), starting soon (amber) or in use (red), and books the room on the spot. An optional dashboard (Docker) shows every room. One room starts with one command and one restart: the TV then shows the address of the room page, and a first call needs a Google account for the room or the keys of a Zoom Meeting SDK app. There is no ${BRAND} cloud, no ${BRAND} account and no fee: the room talks to Zoom, to Google, to Microsoft if it reads a Microsoft 365 calendar, to the organization's own dashboard and to GitHub (to look for updates). Source code: ${REPO_URL}. Built in France by ${AUTHOR.name} (${AUTHOR.url}).`,
   "",
   "## Features",
   "",

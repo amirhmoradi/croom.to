@@ -172,9 +172,9 @@ export const SITE_FR: SiteCopy = {
     ],
     guidesTitle: "Guides",
     guidesAll: "Tous les guides",
-    originTitle: "Lancé en France, construit au grand jour",
+    originTitle: "Construit en France, au grand jour",
     originBody: "Croom est né d’une envie : ne plus louer ses salles de réunion aux entreprises qui vendent les réunions. Il est construit par les personnes qui l’utilisent.",
-    originBy: "Lancé par",
+    originBy: "Construit par",
     supportTitle: "Aidez à l’améliorer",
     supportBody: "Vous avez essayé Croom sur un téléviseur, une caméra ou un panneau que nous n’avons pas testés ? Dites-nous ce qui s’est passé.",
     supportIssue: "Ouvrir un ticket",
@@ -303,10 +303,10 @@ export const SITE_FR: SiteCopy = {
         ],
       },
       {
-        title: "D’où il vient",
+        title: "Qui le construit",
         paras: [
-          "Croom est né de PiMeet, de Peter Mansour, qui a montré le premier qu’un Raspberry Pi pouvait faire tourner une salle de réunion. Amir Moradi a lancé Croom en France.",
-          "L’essentiel de ce que fait une salle aujourd’hui a été développé par Ben, pendant qu’il utilisait Croom dans de vraies salles de réunion. Croom est construit par les personnes qui l’utilisent. Installez une salle, et vous en faites partie.",
+          "Croom est construit en France par Amir Moradi, au grand jour : chaque modification est publique, et chaque discussion aussi.",
+          "Il s’appuie sur le travail d’autres personnes, qui sont remerciées dans le dépôt. Installez une salle, dites-nous ce qui s’est passé, et vous aidez vous aussi à le construire.",
         ],
       },
     ],
@@ -455,12 +455,11 @@ export const SITE_FR: SiteCopy = {
     tagline: "La salle de réunion qui tourne sur un Raspberry Pi. Gratuite et open source.",
     /** One line that explains the name. */
     name: "Croom : une salle de réunion bien à vous",
-    startedBy: "Lancé en France par",
-    builtOn: "Construit sur",
-    by: "de",
-    roomSoftware: "Logiciel de salle par",
+    builtBy: "Construit en France par",
     icons: "Icônes",
     typeface: "Police",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Remerciements",
     source: "Code source",
     /** Followed by a link to Cachety. */
     licenseSite: "Code du site sous AGPL-3.0, issu de",

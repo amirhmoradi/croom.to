@@ -5,15 +5,17 @@ import { useLang } from "@/lib/i18n";
 import { COST_COPY } from "@/lib/cost";
 import { ROADMAP_COPY } from "@/lib/roadmap";
 import { SOVEREIGNTY_COPY } from "@/lib/sovereignty";
-import { BRAND, CREDITS, SITE_SOURCE_URL, UPSTREAM } from "@/lib/brand";
+import { ACKNOWLEDGEMENTS_URL, BRAND, CREDITS, SITE_SOURCE_URL, UPSTREAM } from "@/lib/brand";
 import AuthorLink from "@/components/AuthorLink";
 import { Flag, Logo, ShieldIcon } from "@/components/icons";
 
 /**
- * The footer: what the name means, who started the project, what it is built
- * on, a link to the source code (AGPL §13: every visitor of the site must be
- * able to get its code), the licenses, and the secondary navigation.
- * Outgoing links send nothing (noreferrer), except the one to the founder's
+ * The footer: what the name means, who builds the project, the icons and the
+ * typeface, one small link to the repository's acknowledgements (the site
+ * itself names nobody else), a link to the source code (AGPL §13: every
+ * visitor of the site must be able to get its code), the licenses, and the
+ * secondary navigation.
+ * Outgoing links send nothing (noreferrer), except the one to the author's
  * site (origin only, see AuthorLink).
  * `width` follows the page's container.
  */
@@ -35,21 +37,8 @@ export default function Footer({ width = "max-w-7xl" }: { width?: string }) {
           <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <Flag className="h-3.5 w-5 shrink-0 rounded-[2px] border border-line" />
             <span>
-              {f.startedBy} <AuthorLink className={link} />
+              {f.builtBy} <AuthorLink className={link} />
             </span>
-          </p>
-          <p className="mt-2 max-w-md text-pretty">
-            {f.builtOn}{" "}
-            <a href={CREDITS.pimeet.url} {...ext}>
-              {CREDITS.pimeet.name}
-            </a>{" "}
-            {f.by} {CREDITS.pimeet.author}
-          </p>
-          <p className="mt-2 max-w-md text-pretty">
-            {f.roomSoftware}{" "}
-            <a href={CREDITS.ben.url} {...ext}>
-              {CREDITS.ben.name} (<bdi>{CREDITS.ben.handle}</bdi>)
-            </a>
           </p>
           <p className="mt-2">
             {f.icons}:{" "}
@@ -59,6 +48,10 @@ export default function Footer({ width = "max-w-7xl" }: { width?: string }) {
             · {f.typeface}:{" "}
             <a href={CREDITS.lexend.url} {...ext}>
               {CREDITS.lexend.name}
+            </a>{" "}
+            ·{" "}
+            <a href={ACKNOWLEDGEMENTS_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+              {f.acknowledgements}
             </a>
           </p>
         </div>

@@ -399,7 +399,7 @@ application has no `Calendars.Read` there (step 1.4). An organization that still
 ### 3. Keep the invitation in the room's calendar (Exchange Online PowerShell)
 
 A room mailbox, as Exchange makes it, deletes the text of each invitation and replaces its subject with the organizer's name. The
-room then shows "Ben" for every meeting Ben books and finds no Zoom or Meet link to join. To keep both:
+room then shows "Alex" for every meeting Alex books and finds no Zoom or Meet link to join. To keep both:
 
 ```powershell
 Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false
@@ -1397,7 +1397,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 
 | Part | Where it stands | Detail |
 |---|---|---|
-| The room software on a Raspberry Pi: the room page, the door sign, the TV page, Google Calendar, Google Meet as a signed-in room, Zoom meetings on your own account | Run in real conference rooms, in the fork this work came from. | [Thanks, in the README](../README.md#thanks-and-acknowledgements) |
+| The room software on a Raspberry Pi: the room page, the door sign, the TV page, Google Calendar, Google Meet as a signed-in room, Zoom meetings on your own account | Run in real conference rooms, in the fork this work came from. | [Acknowledgements](../ACKNOWLEDGEMENTS.md) |
 | Zoom meetings hosted by another account | Not yet verified against a live outside-hosted meeting. It needs Zoom's review of your SDK app. | [Known limitations](#known-limitations) |
 | TV control, all six brands | Tested against stand-ins for each TV. None is yet confirmed on a real TV by this project. | [TV brands](#tv-brands) |
 | **Settings**: saving and the undo, software updates and rollback, Wi-Fi with the safety net, the laptop switch's test, the door sign as device owner | Tested against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android. The hands-on checklist is still to be run on a room's Pis and a panel. | [Hands-on checklist](#hands-on-checklist) |
