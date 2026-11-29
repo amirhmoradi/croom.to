@@ -1,0 +1,54 @@
+# Traefik's routes for the Croom dashboard behind Authelia.
+# dashboard.example.com is the dashboard, auth.example.com is Authelia's portal.
+http:
+  routers:
+    # The rooms. A room is a machine: it cannot follow a redirect to a sign-in
+    # page. Its two requests, and only these, skip the sign-in. The dashboard
+    # itself checks the room's token on the first and its device key on the second.
+    croom-rooms:
+      rule: "Host(`dashboard.example.com`) && ((Method(`POST`) && Path(`/api/provisioning/enroll`)) || (Method(`GET`) && Path(`/ws`)))"
+      priority: 100
+      entryPoints:
+        - websecure
+      service: croom-dashboard
+      tls: {}
+
+    # Everything else on the dashboard: the organisation's sign-in first.
+    croom-dashboard:
+      rule: "Host(`dashboard.example.com`)"
+      priority: 10
+      entryPoints:
+        - websecure
+      middlewares:
+        - authelia
+      service: croom-dashboard
+      tls: {}
+
+    authelia:
+      rule: "Host(`auth.example.com`)"
+      entryPoints:
+        - websecure
+      service: authelia
+      tls: {}
+
+  middlewares:
+    # Nothing Authelia answers is passed on to the dashboard (no
+    # authResponseHeaders): the dashboard does not read identity headers.
+    authelia:
+      forwardAuth:
+        address: "http://authelia:9091/api/authz/forward-auth"
+
+  services:
+    croom-dashboard:
+      loadBalancer:
+        servers:
+          - url: "http://dashboard:3001"
+    authelia:
+      loadBalancer:
+        servers:
+          - url: "http://authelia:9091"
+
+tls:
+  certificates:
+    - certFile: /certs/dashboard.crt
+      keyFile: /certs/dashboard.key

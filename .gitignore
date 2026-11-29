@@ -79,6 +79,10 @@ zoom-credentials.json
 
 # The dashboard's generated settings live only on the dashboard host
 deploy/dashboard/.env
+# What an admin puts beside the single sign-on examples: certificates, secrets, the proxy's data
+deploy/dashboard/sso/*/certs/
+deploy/dashboard/sso/*/secrets/
+deploy/dashboard/sso/*/data/
 
 # Core dumps a headless browser can leave behind
 /core
