@@ -186,6 +186,11 @@ class TestBookings:
 
     async def test_what_waits_and_what_is_double_booked(self, tmp_path):
         from croom.calendar.bookings import RoomBookings
+        from tests.unit.control.test_service import skip_if_day_ends_within
+        # The booking is made for an hour or so from now, and a room books within its hours of the same day: in the last two hours of
+        # the day there is no such time, and the check reads the real clock, so the test waits for tomorrow. (It failed every run
+        # between 22:15 and midnight.)
+        skip_if_day_ends_within(2)
         config = config_for(tmp_path)
         config.data_dir = str(tmp_path)
         config.room.name = "Room 1"
