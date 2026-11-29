@@ -61,7 +61,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
+        croom: "Google Calendar or a Microsoft 365 room mailbox, with booking from the room's screens. The Microsoft 365 path is tested against a stand-in only.",
         other: "Microsoft 365, Exchange, Google Calendar and Zoom Calendar.",
         edge: "other",
       },
@@ -90,7 +90,7 @@ export const COMPARISONS_EN: Comparison[] = [
     ],
     chooseOther: [
       "Your meetings are often hosted by other organizations on Zoom, Teams or Webex, and the room has to join them from the calendar invite.",
-      "Your room calendars are in Microsoft 365 or Exchange. Croom only reads a Microsoft 365 room mailbox, and has not yet been tried against a real one.",
+      "Your room calendars are in Microsoft 365 or Exchange. Croom reads a Microsoft 365 room mailbox and books in it, but has not yet been tried against a real one.",
       "You want certified hardware, a vendor behind the product and central management for many rooms.",
       "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
       "Nobody on the team wants to install and maintain software on a Raspberry Pi.",
@@ -243,7 +243,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Does Croom work without Google Workspace?",
-        a: "Partly. A room joins Zoom with the keys of a Zoom Meeting SDK app, and it can read a Microsoft 365 room calendar. Joining Google Meet and booking from the room's screens need Google: a Google Workspace user and a resource calendar for each room.",
+        a: "Partly. A room joins Zoom with the keys of a Zoom Meeting SDK app, and it can read a Microsoft 365 room calendar and book in it, though that is tested against a stand-in only. Joining Google Meet needs Google: a Google Workspace user for each room.",
       },
       {
         q: "Is Croom an official Google Meet device?",
@@ -286,7 +286,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Microsoft Teams Rooms is Microsoft's room system for Teams meetings, run on certified Windows or Android devices with a Teams Rooms license. Croom is free open-source software for a Raspberry Pi that joins Zoom and Google Meet. The short answer: if your meetings are on Teams, Croom cannot replace a Teams Room today.",
     verdict:
-      "For an organization on Microsoft 365, Teams Rooms is the right tool. It joins Teams meetings natively, reads Exchange room calendars, and can join Zoom, Webex and Google Meet meetings as a guest. Croom does not join Teams, and it only reads a Microsoft 365 room calendar: it cannot book in it. Croom makes sense only where the organization runs on Google Workspace, meets on Zoom or Meet, and is willing to maintain a young open-source project itself.",
+      "For an organization on Microsoft 365, Teams Rooms is the right tool. It joins Teams meetings natively, reads Exchange room calendars, and can join Zoom, Webex and Google Meet meetings as a guest. Croom does not join Teams, and its Microsoft 365 calendar, reading a room mailbox and booking in it, has not yet been tried against a real tenant. Croom makes sense only where the organization runs on Google Workspace, meets on Zoom or Meet, and is willing to maintain a young open-source project itself.",
     table: [
       {
         criterion: "What it is",
@@ -327,7 +327,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
+        croom: "Google Calendar or a Microsoft 365 room mailbox, with booking from the room's screens. The Microsoft 365 path is tested against a stand-in only.",
         other: "An Exchange Online room mailbox on the room's resource account. Exchange Server needs a hybrid configuration.",
       },
       {
@@ -350,7 +350,7 @@ export const COMPARISONS_EN: Comparison[] = [
     ],
     chooseOther: [
       "Your organization meets on Microsoft Teams. Croom does not join Teams meetings.",
-      "Your room calendars are in Exchange or Microsoft 365. Croom only reads a Microsoft 365 room mailbox, and has not yet been tried against a real one.",
+      "Your room calendars are in Exchange or Microsoft 365. Croom reads a Microsoft 365 room mailbox and books in it, but has not yet been tried against a real one.",
       "You want certified hardware and central management, with Conditional Access and device analytics on the Pro license.",
       "You have up to 25 rooms and the Basic license covers what you need at no additional license cost.",
       "The room must also join Webex meetings, or Zoom meetings hosted by other organizations.",
@@ -376,7 +376,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Does Croom work with Microsoft 365 calendars?",
-        a: "Partly. A room can read a Microsoft 365 room mailbox: it shows the bookings and joins those with a Zoom or Google Meet link. It does not book in that calendar, and a booking with only a Teams link is shown but not joined. This is tested against a stand-in only, not yet against a real tenant.",
+        a: "Partly. A room can read a Microsoft 365 room mailbox: it shows the bookings and joins those with a Zoom or Google Meet link. It books in that calendar from its own screens when it is allowed to write to the mailbox. A booking with only a Teams link is shown but not joined. This is tested against a stand-in only, not yet against a real tenant.",
       },
     ],
     sources: [
@@ -464,7 +464,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
+        croom: "Google Calendar or a Microsoft 365 room mailbox, with booking from the room's screens. The Microsoft 365 path is tested against a stand-in only.",
         other: "Google Calendar, Microsoft Exchange or Office 365, through Cisco's Hybrid Calendar.",
         edge: "other",
       },

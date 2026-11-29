@@ -217,7 +217,7 @@ export const GUIDES_ES: Guide[] = [
     faq: [
       {
         q: "¿Funciona sin Google Workspace?",
-        a: "Esta guía lo necesita: cada sala es un recurso de sala en la consola de administración de Google Workspace. En su lugar, una sala puede leer un buzón de sala de Microsoft 365. Entonces muestra las reservas y se une a ellas, pero no puede reservar desde sus propias pantallas, y esa vía solo se ha probado con una simulación. Los pasos están en docs/reference.md, en el repositorio.",
+        a: "Esta guía lo necesita: cada sala es un recurso de sala en la consola de administración de Google Workspace. En su lugar, una sala puede leer un buzón de sala de Microsoft 365. Entonces muestra las reservas y se une a ellas, y reserva desde sus propias pantallas cuando tiene permiso para escribir en el buzón; esa vía solo se ha probado con una simulación. Los pasos están en docs/reference.md, en el repositorio.",
       },
       {
         q: "¿Qué puede hacer la clave?",
@@ -458,7 +458,7 @@ export const GUIDES_ES: Guide[] = [
       { type: "h2", text: "Reservar en la puerta" },
       {
         type: "p",
-        text: "Para reservar, la sala debe estar conectada a Google Calendar, con su calendario compartido de modo que la sala pueda hacer cambios en los eventos. Una sala que lee un calendario de Microsoft 365 muestra sus reservas, y dice Book this room in Outlook (reserva esta sala en Outlook) donde estarían los botones. En el letrero nadie necesita iniciar sesión ni un PIN.",
+        text: "Para reservar, la sala debe estar conectada a un calendario en el que pueda escribir: Google Calendar, compartido de modo que la sala pueda hacer cambios en los eventos, o un buzón de sala de Microsoft 365 en el que la sala tenga permiso para escribir. Una sala de Microsoft 365 que solo puede leer su calendario muestra sus reservas, y dice Book this room in Outlook (reserva esta sala en Outlook) donde estarían los botones. En el letrero nadie necesita iniciar sesión ni un PIN.",
       },
       {
         type: "steps",

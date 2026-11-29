@@ -216,7 +216,7 @@ export const GUIDES_FR: Guide[] = [
     faq: [
       {
         q: "Est-ce que cela fonctionne sans Google Workspace ?",
-        a: "Ce guide en a besoin : chaque salle est une ressource de type salle dans la console d’administration Google Workspace. À la place, une salle peut lire une boîte aux lettres de salle Microsoft 365. Elle affiche alors les réservations et permet de les rejoindre, mais elle ne peut pas réserver depuis ses propres écrans, et cette voie est testée sur un simulateur seulement. Les étapes figurent dans docs/reference.md dans le dépôt.",
+        a: "Ce guide en a besoin : chaque salle est une ressource de type salle dans la console d’administration Google Workspace. À la place, une salle peut lire une boîte aux lettres de salle Microsoft 365. Elle affiche alors les réservations et permet de les rejoindre, et elle réserve depuis ses propres écrans quand elle est autorisée à écrire dans la boîte aux lettres ; cette voie est testée sur un simulateur seulement. Les étapes figurent dans docs/reference.md dans le dépôt.",
       },
       {
         q: "Que peut faire la clé ?",
@@ -457,7 +457,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Réserver à la porte" },
       {
         type: "p",
-        text: "La réservation demande que la salle soit reliée à Google Agenda, avec son agenda partagé de façon que la salle puisse modifier les événements. Une salle qui lit un calendrier Microsoft 365 affiche ses réservations, et indique « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. Personne n’a besoin d’identifiant ni de code PIN sur l’afficheur.",
+        text: "La réservation demande que la salle soit reliée à un agenda dans lequel elle peut écrire : Google Agenda, partagé de façon que la salle puisse modifier les événements, ou une boîte aux lettres de salle Microsoft 365 dans laquelle la salle est autorisée à écrire. Une salle Microsoft 365 qui ne peut que lire son calendrier affiche ses réservations, et indique « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. Personne n’a besoin d’identifiant ni de code PIN sur l’afficheur.",
       },
       {
         type: "steps",

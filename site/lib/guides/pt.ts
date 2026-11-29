@@ -215,7 +215,7 @@ export const GUIDES_PT: Guide[] = [
     faq: [
       {
         q: "Isso funciona sem o Google Workspace?",
-        a: "Este guia precisa dele: cada sala é um recurso de sala no Admin Console do Google Workspace. Em vez disso, uma sala pode ler uma caixa de correio de sala do Microsoft 365. Ela então mostra as reservas e entra nelas, mas não consegue reservar pelas próprias telas, e esse caminho foi testado só com um simulador. Os passos estão em docs/reference.md no repositório.",
+        a: "Este guia precisa dele: cada sala é um recurso de sala no Admin Console do Google Workspace. Em vez disso, uma sala pode ler uma caixa de correio de sala do Microsoft 365. Ela então mostra as reservas e entra nelas, e reserva pelas próprias telas quando tem permissão para escrever na caixa de correio; esse caminho foi testado só com um simulador. Os passos estão em docs/reference.md no repositório.",
       },
       {
         q: "O que a chave pode fazer?",
@@ -456,7 +456,7 @@ export const GUIDES_PT: Guide[] = [
       { type: "h2", text: "Reservar na porta" },
       {
         type: "p",
-        text: "Para reservar, a sala precisa estar conectada ao Google Agenda, com a agenda compartilhada de modo que a sala possa fazer alterações nos eventos. Uma sala que lê uma agenda do Microsoft 365 mostra as reservas dela e diz Book this room in Outlook (reserve esta sala no Outlook) onde ficariam os botões. Ninguém precisa de login nem de PIN na placa.",
+        text: "Para reservar, a sala precisa estar conectada a uma agenda em que ela possa escrever: o Google Agenda, compartilhado de modo que a sala possa fazer alterações nos eventos, ou uma caixa de correio de sala do Microsoft 365 em que a sala tenha permissão para escrever. Uma sala do Microsoft 365 que só pode ler a agenda mostra as reservas dela e diz Book this room in Outlook (reserve esta sala no Outlook) onde ficariam os botões. Ninguém precisa de login nem de PIN na placa.",
       },
       {
         type: "steps",

@@ -17,7 +17,7 @@ const C = {
   zoom: "Zoom の Meeting SDK を通して参加します。自分の Zoom アカウントのミーティングは動作します。ほかのアカウントが主催するミーティングには、Zoom の審査で承認された自前の Meeting SDK アプリが必要です。",
   meet: "会議室は、専用の Google Workspace ユーザーとしてサインインした状態で参加します。ミュート、カメラ、字幕、レイアウト、チャット、主催者の操作をテーブルから行えます。",
   laptop: "非対応。代わりに、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
-  calendar: "Google カレンダー。会議室の画面から予約できます。Microsoft 365 の会議室メールボックスは読み取り専用で、それも模擬のサービスを相手にテストしただけです。",
+  calendar: "Google カレンダー、または Microsoft 365 の会議室メールボックス。会議室の画面から予約できます。Microsoft 365 のほうは、模擬のサービスを相手にテストしただけです。",
   management: "自分でホストするダッシュボード。会議室のページは、ローカルネットワーク上の誰にでも、暗号化なしの HTTP で開かれています。PIN で守られているのは Settings だけです。",
   support: "なし。ベンダーのサポートも、認定も、保証もない、若いコミュニティプロジェクトです。このプロジェクト自身は、まだ実機で検証していません。",
   servers: "Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。",
@@ -103,7 +103,7 @@ export const COMPARISONS_JA: Comparison[] = [
     ],
     chooseOther: [
       "ミーティングの多くを、ほかの組織が Zoom、Teams、Webex で主催していて、会議室がカレンダーの招待からそれらに参加する必要がある。",
-      "会議室のカレンダーが Microsoft 365 か Exchange にある。Croom は Microsoft 365 の会議室メールボックスを読み取るだけで、実際のメールボックスではまだ試していません。",
+      "会議室のカレンダーが Microsoft 365 か Exchange にある。Croom は Microsoft 365 の会議室メールボックスを読み取り、そこに予約もしますが、実際のメールボックスではまだ試していません。",
       "認定ハードウェア、製品の後ろ盾となるベンダー、多数の会議室の一元管理を求めている。",
       "セキュリティポリシーが、サインインなしの暗号化なしの HTTP で提供される会議室の操作画面を認めていない。",
       "チームの誰も、Raspberry Pi にソフトウェアをインストールして保守したいと思っていない。",
@@ -256,7 +256,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は Google Workspace なしで使えますか？",
-        a: "一部は使えます。会議室は Zoom Meeting SDK アプリの鍵で Zoom に参加でき、Microsoft 365 の会議室カレンダーを読み取ることもできます。Google Meet への参加と、会議室の画面からの予約には Google が必要です。会議室ごとに、Google Workspace ユーザーとリソースカレンダーを用意します。",
+        a: "一部は使えます。会議室は Zoom Meeting SDK アプリの鍵で Zoom に参加でき、Microsoft 365 の会議室カレンダーを読み取り、そこに予約することもできます（これは模擬のサービスを相手にテストしただけです）。Google Meet への参加には Google が必要です。会議室ごとに、Google Workspace ユーザーを用意します。",
       },
       {
         q: "Croom は Google Meet の公式デバイスですか？",
@@ -299,7 +299,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Microsoft Teams Rooms は、Teams ミーティングのための Microsoft の会議室システムです。Teams Rooms ライセンスを付けた、認定済みの Windows または Android デバイスで動かします。Croom は、Zoom と Google Meet に参加する、Raspberry Pi 用の無料のオープンソースソフトウェアです。手短に答えると、ミーティングが Teams で行われているなら、現時点で Croom は Teams Room の代わりにはなりません。",
     verdict:
-      "Microsoft 365 を使う組織には、Teams Rooms が適した道具です。Teams ミーティングにネイティブに参加し、Exchange の会議室カレンダーを読み取り、Zoom、Webex、Google Meet のミーティングにゲストとして参加できます。Croom は Teams には参加せず、Microsoft 365 の会議室カレンダーは読み取るだけで、そこに予約することはできません。Croom が意味を持つのは、組織が Google Workspace を使い、Zoom か Meet でミーティングを行い、若いオープンソースプロジェクトを自分たちで保守する意思がある場合だけです。",
+      "Microsoft 365 を使う組織には、Teams Rooms が適した道具です。Teams ミーティングにネイティブに参加し、Exchange の会議室カレンダーを読み取り、Zoom、Webex、Google Meet のミーティングにゲストとして参加できます。Croom は Teams には参加せず、Microsoft 365 のカレンダー（会議室メールボックスの読み取りと、そこへの予約）は、実際のテナントではまだ試していません。Croom が意味を持つのは、組織が Google Workspace を使い、Zoom か Meet でミーティングを行い、若いオープンソースプロジェクトを自分たちで保守する意思がある場合だけです。",
     table: [
       {
         criterion: "どんなものか",
@@ -363,7 +363,7 @@ export const COMPARISONS_JA: Comparison[] = [
     ],
     chooseOther: [
       "組織が Microsoft Teams でミーティングを行っている。Croom は Teams ミーティングに参加しません。",
-      "会議室のカレンダーが Exchange か Microsoft 365 にある。Croom は Microsoft 365 の会議室メールボックスを読み取るだけで、実際のメールボックスではまだ試していません。",
+      "会議室のカレンダーが Exchange か Microsoft 365 にある。Croom は Microsoft 365 の会議室メールボックスを読み取り、そこに予約もしますが、実際のメールボックスではまだ試していません。",
       "認定ハードウェアと一元管理を求めていて、Pro ライセンスの条件付きアクセスとデバイス分析も使いたい。",
       "会議室が25部屋までで、必要なことは Basic ライセンスで足り、追加のライセンス料がかからない。",
       "会議室が Webex のミーティング、またはほかの組織が主催する Zoom ミーティングにも参加する必要がある。",
@@ -389,7 +389,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は Microsoft 365 のカレンダーで使えますか？",
-        a: "一部は使えます。会議室は Microsoft 365 の会議室メールボックスを読み取れます。予約を表示し、Zoom か Google Meet のリンクがある予約には参加します。そのカレンダーに予約することはできず、Teams のリンクしかない予約は、表示されますが参加はできません。これは模擬のサービスを相手にテストしただけで、実際のテナントではまだ試していません。",
+        a: "一部は使えます。会議室は Microsoft 365 の会議室メールボックスを読み取れます。予約を表示し、Zoom か Google Meet のリンクがある予約には参加します。メールボックスへの書き込みを許可されていれば、会議室の画面からそのカレンダーに予約できます。Teams のリンクしかない予約は、表示されますが参加はできません。これは模擬のサービスを相手にテストしただけで、実際のテナントではまだ試していません。",
       },
     ],
     sources: [

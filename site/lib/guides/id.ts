@@ -216,7 +216,7 @@ export const GUIDES_ID: Guide[] = [
     faq: [
       {
         q: "Apakah ini bisa tanpa Google Workspace?",
-        a: "Panduan ini memerlukannya: setiap ruangan adalah resource ruangan di konsol Admin Google Workspace. Sebagai gantinya, ruangan bisa membaca kotak surat ruangan Microsoft 365. Ruangan lalu menampilkan pemesanan dan bergabung ke rapatnya, tetapi tidak bisa memesan dari layarnya sendiri, dan jalur itu hanya diuji dengan simulasi. Langkah-langkahnya ada di docs/reference.md dalam repositori.",
+        a: "Panduan ini memerlukannya: setiap ruangan adalah resource ruangan di konsol Admin Google Workspace. Sebagai gantinya, ruangan bisa membaca kotak surat ruangan Microsoft 365. Ruangan lalu menampilkan pemesanan dan bergabung ke rapatnya, dan memesan dari layarnya sendiri jika diizinkan menulis ke kotak surat itu; jalur itu hanya diuji dengan simulasi. Langkah-langkahnya ada di docs/reference.md dalam repositori.",
       },
       {
         q: "Apa yang bisa dilakukan kunci itu?",
@@ -457,7 +457,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Memesan di pintu" },
       {
         type: "p",
-        text: "Pemesanan memerlukan ruangan yang terhubung ke Google Calendar, dengan kalender yang dibagikan sedemikian rupa sehingga ruangan bisa mengubah acara. Ruangan yang membaca kalender Microsoft 365 menampilkan pemesanannya, dan menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Tidak ada yang perlu login atau PIN di papan.",
+        text: "Pemesanan memerlukan ruangan yang terhubung ke kalender yang bisa ditulisinya: Google Calendar, yang dibagikan sedemikian rupa sehingga ruangan bisa mengubah acara, atau kotak surat ruangan Microsoft 365 yang boleh ditulisi ruangan. Ruangan Microsoft 365 yang hanya boleh membaca kalendernya menampilkan pemesanannya, dan menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Tidak ada yang perlu login atau PIN di papan.",
       },
       {
         type: "steps",

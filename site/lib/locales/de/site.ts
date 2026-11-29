@@ -114,7 +114,7 @@ export const SITE_DE: SiteCopy = {
     features: [
       { title: "Zoom, auf dem unterstützten Weg", body: "Croom tritt über Zooms eigenes Meeting SDK bei, nicht über einen getarnten Browser." },
       { title: "Google Meet, unter eigenem Namen", body: "Jeder Raum tritt als eigener Google-Workspace-Nutzer bei, deshalb lässt Meet ihn herein." },
-      { title: "Buchen an der Tür", body: "„Use now“, „Book“, „Cancel“ und „End now“ auf den Bildschirmen des Raums, eingetragen im Google-Kalender des Raums." },
+      { title: "Buchen an der Tür", body: "„Use now“, „Book“, „Cancel“ und „End now“ auf den Bildschirmen des Raums, eingetragen im Kalender des Raums." },
       { title: "Der Fernseher gehört zum Raum", body: "Croom findet den Fernseher im Netzwerk, schaltet ihn vor einem Meeting ein und gibt dem Tisch eine Fernbedienung und ein Touchpad." },
       { title: "Eine Kamera, auf der alle Platz haben", body: "Schwenken, Neigen, Zoomen, drei Voreinstellungen und „Frame people“ (Personen ins Bild holen), für steuerbare Kameras." },
       { title: "Einstellungen ohne Terminal", body: "Schlüssel, Prüfungen, Protokolle, WLAN und die Google-Anmeldung findest du auf dem Tischbildschirm, hinter einer PIN." },
@@ -139,7 +139,7 @@ export const SITE_DE: SiteCopy = {
           title: "Kalender",
           rows: [
             { name: "Google Kalender", note: "Zeigt Buchungen an, tritt ihnen bei und bucht. Braucht Google Workspace." },
-            { name: "Microsoft 365", note: "Zeigt Buchungen an und tritt ihnen bei. Buchen an den Bildschirmen des Raums braucht Google Kalender." },
+            { name: "Microsoft 365", note: "Zeigt Buchungen an und tritt ihnen bei. Bucht an den Bildschirmen des Raums, wenn der Raum in das Raumpostfach schreiben darf." },
             { name: "Ohne Kalender", note: "Beitritt über einen Link oder eine Meeting-ID." },
           ],
         },
@@ -170,7 +170,7 @@ export const SITE_DE: SiteCopy = {
     faqTitle: "Häufige Fragen",
     faq: [
       { q: "Ist Croom wirklich kostenlos?", a: "Ja. Die Software ist kostenlos und Open Source unter der Apache-2.0-Lizenz. Du bezahlst die Hardware. Es gibt kein Croom-Konto, kein Abo und keine Bezahlversion." },
-      { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Buchen an den Bildschirmen des Raums braucht Google Workspace." },
+      { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Buchen an den Bildschirmen des Raums braucht einen Kalender, in den der Raum schreiben darf: Google Workspace oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet)." },
       { q: "Hört der Raum mit oder nimmt er auf?", a: "Nein. Kamera und Mikrofon nutzt nur das Meeting, auf der Seite des Meetings selbst, und sonst nichts. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin." },
       { q: "Ist es sicher, Croom ins Büronetzwerk zu stellen?", a: "Die Seiten des Raums stehen jedem im selben Netzwerk offen, damit Tischbildschirm und Türschild ohne Anmeldung auskommen. Die Einstellungen liegen hinter einer PIN. Die Seiten nutzen vorerst unverschlüsseltes HTTP. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker." },
     ],

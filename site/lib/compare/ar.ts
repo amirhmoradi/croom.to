@@ -61,7 +61,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "التقويم",
-        croom: "Google Calendar، مع الحجز من شاشات الغرفة. أما صندوق بريد غرفة في Microsoft 365 فللقراءة فقط، ولم يُختبر ذلك إلا على بديل يحاكي الخدمة.",
+        croom: "Google Calendar أو صندوق بريد غرفة في Microsoft 365، مع الحجز من شاشات الغرفة. ومسار Microsoft 365 لم يُختبر إلا على بديل يحاكي الخدمة.",
         other: "Microsoft 365 وExchange وGoogle Calendar وZoom Calendar.",
         edge: "other",
       },
@@ -90,7 +90,7 @@ export const COMPARISONS_AR: Comparison[] = [
     ],
     chooseOther: [
       "اجتماعاتك تستضيفها كثيرًا مؤسسات أخرى على Zoom أو Teams أو Webex، وعلى الغرفة أن تنضم إليها من دعوة التقويم.",
-      "تقاويم غرفك في Microsoft 365 أو Exchange. وCroom يكتفي بقراءة صندوق بريد غرفة في Microsoft 365، ولم يُجرَّب بعد مع صندوق حقيقي.",
+      "تقاويم غرفك في Microsoft 365 أو Exchange. وCroom يقرأ صندوق بريد غرفة في Microsoft 365 ويحجز فيه، لكنه لم يُجرَّب بعد مع صندوق حقيقي.",
       "تريد أجهزة معتمدة، ومورِّدًا يقف خلف المنتج، وإدارة مركزية لغرف كثيرة.",
       "سياسة الأمان عندك لا تسمح بأدوات تحكم في الغرفة تُقدَّم عبر HTTP غير المشفّر بلا تسجيل دخول.",
       "لا أحد في الفريق يريد تثبيت برنامج على Raspberry Pi وصيانته.",
@@ -243,7 +243,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         q: "هل يعمل Croom بدون Google Workspace؟",
-        a: "جزئيًا. تنضم الغرفة إلى Zoom بمفاتيح تطبيق Zoom Meeting SDK، وتستطيع قراءة تقويم غرفة في Microsoft 365. أما الانضمام إلى Google Meet والحجز من شاشات الغرفة فيحتاجان إلى Google: مستخدم Google Workspace وتقويم مورد لكل غرفة.",
+        a: "جزئيًا. تنضم الغرفة إلى Zoom بمفاتيح تطبيق Zoom Meeting SDK، وتستطيع قراءة تقويم غرفة في Microsoft 365 والحجز فيه، وإن كان ذلك لم يُختبر إلا على بديل يحاكي الخدمة. أما الانضمام إلى Google Meet فيحتاج إلى Google: مستخدم Google Workspace لكل غرفة.",
       },
       {
         q: "هل Croom جهاز Google Meet رسمي؟",
@@ -286,7 +286,7 @@ export const COMPARISONS_AR: Comparison[] = [
     intro:
       "Microsoft Teams Rooms هو نظام الغرف من Microsoft لاجتماعات Teams، يعمل على أجهزة Windows أو Android معتمدة بترخيص Teams Rooms. وCroom برنامج مجاني مفتوح المصدر لجهاز Raspberry Pi ينضم إلى Zoom وGoogle Meet. والجواب المختصر: إذا كانت اجتماعاتك على Teams، فـ Croom لا يستطيع اليوم أن يحل محل Teams Room.",
     verdict:
-      "لمؤسسة تعمل على Microsoft 365، Teams Rooms هو الأداة الصحيحة. فهو ينضم إلى اجتماعات Teams بدعم أصلي، ويقرأ تقاويم الغرف في Exchange، ويستطيع الانضمام ضيفًا إلى اجتماعات Zoom وWebex وGoogle Meet. وCroom لا ينضم إلى Teams، وهو يكتفي بقراءة تقويم غرفة في Microsoft 365: لا يستطيع الحجز فيه. ولا معنى لاختيار Croom إلا حيث تعمل المؤسسة على Google Workspace، وتجتمع على Zoom أو Meet، وتقبل أن تصون بنفسها مشروعًا مفتوح المصدر حديث العهد.",
+      "لمؤسسة تعمل على Microsoft 365، Teams Rooms هو الأداة الصحيحة. فهو ينضم إلى اجتماعات Teams بدعم أصلي، ويقرأ تقاويم الغرف في Exchange، ويستطيع الانضمام ضيفًا إلى اجتماعات Zoom وWebex وGoogle Meet. وCroom لا ينضم إلى Teams، وتقويم Microsoft 365 فيه، أي قراءة صندوق بريد غرفة والحجز فيه، لم يُجرَّب بعد مع مستأجر (tenant) حقيقي. ولا معنى لاختيار Croom إلا حيث تعمل المؤسسة على Google Workspace، وتجتمع على Zoom أو Meet، وتقبل أن تصون بنفسها مشروعًا مفتوح المصدر حديث العهد.",
     table: [
       {
         criterion: "ما هو",
@@ -327,7 +327,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "التقويم",
-        croom: "Google Calendar، مع الحجز من شاشات الغرفة. أما صندوق بريد غرفة في Microsoft 365 فللقراءة فقط، ولم يُختبر ذلك إلا على بديل يحاكي الخدمة.",
+        croom: "Google Calendar أو صندوق بريد غرفة في Microsoft 365، مع الحجز من شاشات الغرفة. ومسار Microsoft 365 لم يُختبر إلا على بديل يحاكي الخدمة.",
         other: "صندوق بريد غرفة في Exchange Online على حساب المورد الخاص بالغرفة. وExchange Server يحتاج إلى إعداد هجين.",
       },
       {
@@ -350,7 +350,7 @@ export const COMPARISONS_AR: Comparison[] = [
     ],
     chooseOther: [
       "مؤسستك تجتمع على Microsoft Teams. وCroom لا ينضم إلى اجتماعات Teams.",
-      "تقاويم غرفك في Exchange أو Microsoft 365. وCroom يكتفي بقراءة صندوق بريد غرفة في Microsoft 365، ولم يُجرَّب بعد مع صندوق حقيقي.",
+      "تقاويم غرفك في Exchange أو Microsoft 365. وCroom يقرأ صندوق بريد غرفة في Microsoft 365 ويحجز فيه، لكنه لم يُجرَّب بعد مع صندوق حقيقي.",
       "تريد أجهزة معتمدة وإدارة مركزية، مع Conditional Access وتحليلات الأجهزة في ترخيص Pro.",
       "عندك ما يصل إلى 25 غرفة، وترخيص Basic يغطي ما تحتاج إليه بلا تكلفة ترخيص إضافية.",
       "على الغرفة أن تنضم أيضًا إلى اجتماعات Webex، أو إلى اجتماعات Zoom تستضيفها مؤسسات أخرى.",
@@ -376,7 +376,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         q: "هل يعمل Croom مع تقاويم Microsoft 365؟",
-        a: "جزئيًا. تستطيع الغرفة قراءة صندوق بريد غرفة في Microsoft 365: تعرض الحجوزات، وتنضم إلى ما فيه رابط Zoom أو Google Meet منها. لكنها لا تحجز في ذلك التقويم، والحجز الذي ليس فيه إلا رابط Teams يُعرض ولا يُنضم إليه. وهذا لم يُختبر إلا على بديل يحاكي الخدمة، لا على مستأجر (tenant) حقيقي بعد.",
+        a: "جزئيًا. تستطيع الغرفة قراءة صندوق بريد غرفة في Microsoft 365: تعرض الحجوزات، وتنضم إلى ما فيه رابط Zoom أو Google Meet منها. وتحجز في ذلك التقويم من شاشاتها حين يُسمح لها بالكتابة في صندوق البريد. والحجز الذي ليس فيه إلا رابط Teams يُعرض ولا يُنضم إليه. وهذا لم يُختبر إلا على بديل يحاكي الخدمة، لا على مستأجر (tenant) حقيقي بعد.",
       },
     ],
     sources: [
@@ -464,7 +464,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "التقويم",
-        croom: "Google Calendar، مع الحجز من شاشات الغرفة. أما صندوق بريد غرفة في Microsoft 365 فللقراءة فقط، ولم يُختبر ذلك إلا على بديل يحاكي الخدمة.",
+        croom: "Google Calendar أو صندوق بريد غرفة في Microsoft 365، مع الحجز من شاشات الغرفة. ومسار Microsoft 365 لم يُختبر إلا على بديل يحاكي الخدمة.",
         other: "Google Calendar أو Microsoft Exchange أو Office 365، عبر Hybrid Calendar من Cisco.",
         edge: "other",
       },

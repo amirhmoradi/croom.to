@@ -18,7 +18,7 @@ const C = {
   zoom: "Entrada pelo Meeting SDK do Zoom. As reuniões da sua própria conta Zoom funcionam. As reuniões organizadas por outra conta exigem o seu próprio app do Meeting SDK aprovado na revisão do Zoom.",
   meet: "A sala entra logada como o seu próprio usuário do Google Workspace, com microfone, câmera, legendas, layout, chat e ações do anfitrião pela mesa.",
   laptop: "Sem suporte. Em vez disso, o Laptop mode empresta a câmera, o viva-voz e a TV da sala a um notebook na mesa.",
-  calendar: "Google Agenda, com reserva pelas telas da sala. Uma caixa de correio de sala do Microsoft 365 é apenas lida, e isso foi testado só com um simulador.",
+  calendar: "Google Agenda ou uma caixa de correio de sala do Microsoft 365, com reserva pelas telas da sala. O caminho do Microsoft 365 foi testado só com um simulador.",
   management:
     "Um painel de controle que você mesmo hospeda. As páginas da sala ficam abertas a qualquer pessoa na rede local, em HTTP simples; só Settings fica protegido por um PIN.",
   none: "Não há. Um projeto comunitário jovem, sem suporte de fornecedor, sem certificação e sem garantia. O projeto ainda não verificou o Croom por conta própria em hardware real.",
@@ -105,7 +105,7 @@ export const COMPARISONS_PT: Comparison[] = [
     ],
     chooseOther: [
       "As suas reuniões costumam ser organizadas por outras organizações no Zoom, no Teams ou no Webex, e a sala precisa entrar nelas a partir do convite da agenda.",
-      "As agendas das suas salas estão no Microsoft 365 ou no Exchange. O Croom só lê uma caixa de correio de sala do Microsoft 365, e ainda não foi experimentado com uma real.",
+      "As agendas das suas salas estão no Microsoft 365 ou no Exchange. O Croom lê uma caixa de correio de sala do Microsoft 365 e reserva nela, mas ainda não foi experimentado com uma real.",
       "Você quer hardware certificado, um fornecedor por trás do produto e gerenciamento central para muitas salas.",
       "A sua política de segurança não permite controles de sala servidos em HTTP simples, sem login.",
       "Ninguém na equipe quer instalar e manter software em um Raspberry Pi.",
@@ -258,7 +258,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "O Croom funciona sem o Google Workspace?",
-        a: "Em parte. Uma sala entra no Zoom com as chaves de um app do Meeting SDK do Zoom, e consegue ler uma agenda de sala do Microsoft 365. Entrar no Google Meet e reservar pelas telas da sala exigem o Google: um usuário do Google Workspace e uma agenda de recurso para cada sala.",
+        a: "Em parte. Uma sala entra no Zoom com as chaves de um app do Meeting SDK do Zoom, e consegue ler uma agenda de sala do Microsoft 365 e reservar nela, embora isso tenha sido testado só com um simulador. Entrar no Google Meet exige o Google: um usuário do Google Workspace para cada sala.",
       },
       {
         q: "O Croom é um dispositivo oficial do Google Meet?",
@@ -301,7 +301,7 @@ export const COMPARISONS_PT: Comparison[] = [
     intro:
       "O Microsoft Teams Rooms é o sistema de sala da Microsoft para reuniões do Teams, executado em dispositivos Windows ou Android certificados, com uma licença do Teams Rooms. O Croom é um software gratuito e de código aberto para um Raspberry Pi que entra em reuniões do Zoom e do Google Meet. A resposta curta: se as suas reuniões são no Teams, o Croom não consegue substituir uma Teams Room hoje.",
     verdict:
-      "Para uma organização que usa o Microsoft 365, o Teams Rooms é a ferramenta certa. Ele entra em reuniões do Teams de forma nativa, lê as agendas de sala do Exchange e pode entrar como convidado em reuniões do Zoom, do Webex e do Google Meet. O Croom não entra em reuniões do Teams e só lê uma agenda de sala do Microsoft 365: ele não consegue reservar nela. O Croom só faz sentido onde a organização usa o Google Workspace, se reúne no Zoom ou no Meet e está disposta a manter ela mesma um projeto jovem de código aberto.",
+      "Para uma organização que usa o Microsoft 365, o Teams Rooms é a ferramenta certa. Ele entra em reuniões do Teams de forma nativa, lê as agendas de sala do Exchange e pode entrar como convidado em reuniões do Zoom, do Webex e do Google Meet. O Croom não entra em reuniões do Teams, e a agenda do Microsoft 365 dele, a leitura de uma caixa de correio de sala e a reserva nela, ainda não foi experimentada com um locatário (tenant) real. O Croom só faz sentido onde a organização usa o Google Workspace, se reúne no Zoom ou no Meet e está disposta a manter ela mesma um projeto jovem de código aberto.",
     table: [
       {
         criterion: "O que é",
@@ -365,7 +365,7 @@ export const COMPARISONS_PT: Comparison[] = [
     ],
     chooseOther: [
       "A sua organização se reúne no Microsoft Teams. O Croom não entra em reuniões do Teams.",
-      "As agendas das suas salas estão no Exchange ou no Microsoft 365. O Croom só lê uma caixa de correio de sala do Microsoft 365, e ainda não foi experimentado com uma real.",
+      "As agendas das suas salas estão no Exchange ou no Microsoft 365. O Croom lê uma caixa de correio de sala do Microsoft 365 e reserva nela, mas ainda não foi experimentado com uma real.",
       "Você quer hardware certificado e gerenciamento central, com Acesso Condicional e análises dos dispositivos na licença Pro.",
       "Você tem até 25 salas e a licença Basic cobre o que você precisa, sem custo adicional de licença.",
       "A sala também precisa entrar em reuniões do Webex, ou em reuniões do Zoom organizadas por outras organizações.",
@@ -391,7 +391,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "O Croom funciona com agendas do Microsoft 365?",
-        a: "Em parte. Uma sala consegue ler uma caixa de correio de sala do Microsoft 365: ela mostra as reservas e entra nas que têm um link do Zoom ou do Google Meet. Ela não reserva nessa agenda, e uma reserva só com um link do Teams aparece, mas a sala não entra nela. Isso foi testado só com um simulador, ainda não com um locatário (tenant) real.",
+        a: "Em parte. Uma sala consegue ler uma caixa de correio de sala do Microsoft 365: ela mostra as reservas e entra nas que têm um link do Zoom ou do Google Meet. Ela reserva nessa agenda pelas próprias telas quando tem permissão para escrever na caixa de correio. Uma reserva só com um link do Teams aparece, mas a sala não entra nela. Isso foi testado só com um simulador, ainda não com um locatário (tenant) real.",
       },
     ],
     sources: [

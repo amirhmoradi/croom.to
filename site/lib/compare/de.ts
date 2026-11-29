@@ -62,7 +62,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Kalender",
-        croom: "Google Kalender, mit Buchen an den Bildschirmen des Raums. Ein Microsoft-365-Raumpostfach wird nur gelesen, und das ist nur an einer Simulation getestet.",
+        croom: "Google Kalender oder ein Microsoft-365-Raumpostfach, mit Buchen an den Bildschirmen des Raums. Der Weg über Microsoft 365 ist nur an einer Simulation getestet.",
         other: "Microsoft 365, Exchange, Google Kalender und Zoom Calendar.",
         edge: "other",
       },
@@ -91,7 +91,7 @@ export const COMPARISONS_DE: Comparison[] = [
     ],
     chooseOther: [
       "Deine Meetings werden oft von anderen Organisationen in Zoom, Teams oder Webex gehostet, und der Raum muss ihnen aus der Kalendereinladung heraus beitreten.",
-      "Deine Raumkalender liegen in Microsoft 365 oder Exchange. Croom kann ein Microsoft-365-Raumpostfach nur lesen und wurde noch nicht an einem echten ausprobiert.",
+      "Deine Raumkalender liegen in Microsoft 365 oder Exchange. Croom liest ein Microsoft-365-Raumpostfach und bucht darin, wurde aber noch nicht an einem echten ausprobiert.",
       "Du willst zertifizierte Hardware, einen Hersteller hinter dem Produkt und zentrale Verwaltung für viele Räume.",
       "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die über unverschlüsseltes HTTP ohne Anmeldung bereitgestellt wird.",
       "Niemand im Team möchte Software auf einem Raspberry Pi installieren und pflegen.",
@@ -244,7 +244,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Funktioniert Croom ohne Google Workspace?",
-        a: "Teilweise. Ein Raum tritt Zoom mit den Schlüsseln einer Meeting-SDK-App von Zoom bei, und er kann einen Microsoft-365-Raumkalender lesen. Der Beitritt zu Google Meet und das Buchen an den Bildschirmen des Raums brauchen Google: einen Google-Workspace-Nutzer und einen Ressourcenkalender für jeden Raum.",
+        a: "Teilweise. Ein Raum tritt Zoom mit den Schlüsseln einer Meeting-SDK-App von Zoom bei, und er kann einen Microsoft-365-Raumkalender lesen und darin buchen, auch wenn das nur an einer Simulation getestet ist. Der Beitritt zu Google Meet braucht Google: einen Google-Workspace-Nutzer für jeden Raum.",
       },
       {
         q: "Ist Croom ein offizielles Google-Meet-Gerät?",
@@ -287,7 +287,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Microsoft Teams Rooms ist Microsofts Raumsystem für Teams-Meetings. Es läuft auf zertifizierten Windows- oder Android-Geräten mit einer Teams-Rooms-Lizenz. Croom ist kostenlose Open-Source-Software für einen Raspberry Pi, die Zoom und Google Meet beitritt. Die kurze Antwort: Wenn deine Meetings in Teams stattfinden, kann Croom einen Teams Room heute nicht ersetzen.",
     verdict:
-      "Für eine Organisation mit Microsoft 365 ist Teams Rooms das richtige Werkzeug. Es tritt Teams-Meetings nativ bei, liest Exchange-Raumkalender und kann Meetings in Zoom, Webex und Google Meet als Gast beitreten. Croom tritt Teams nicht bei, und einen Microsoft-365-Raumkalender liest es nur: Buchen kann es darin nicht. Croom ist nur dort sinnvoll, wo die Organisation mit Google Workspace arbeitet, sich in Zoom oder Meet trifft und bereit ist, ein junges Open-Source-Projekt selbst zu pflegen.",
+      "Für eine Organisation mit Microsoft 365 ist Teams Rooms das richtige Werkzeug. Es tritt Teams-Meetings nativ bei, liest Exchange-Raumkalender und kann Meetings in Zoom, Webex und Google Meet als Gast beitreten. Croom tritt Teams nicht bei, und sein Microsoft-365-Kalender, das Lesen eines Raumpostfachs und das Buchen darin, wurde noch nicht an einem echten Mandanten ausprobiert. Croom ist nur dort sinnvoll, wo die Organisation mit Google Workspace arbeitet, sich in Zoom oder Meet trifft und bereit ist, ein junges Open-Source-Projekt selbst zu pflegen.",
     table: [
       {
         criterion: "Was es ist",
@@ -328,7 +328,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Kalender",
-        croom: "Google Kalender, mit Buchen an den Bildschirmen des Raums. Ein Microsoft-365-Raumpostfach wird nur gelesen, und das ist nur an einer Simulation getestet.",
+        croom: "Google Kalender oder ein Microsoft-365-Raumpostfach, mit Buchen an den Bildschirmen des Raums. Der Weg über Microsoft 365 ist nur an einer Simulation getestet.",
         other: "Ein Raumpostfach in Exchange Online am Ressourcenkonto des Raums. Exchange Server braucht eine Hybridkonfiguration.",
       },
       {
@@ -351,7 +351,7 @@ export const COMPARISONS_DE: Comparison[] = [
     ],
     chooseOther: [
       "Deine Organisation trifft sich in Microsoft Teams. Croom tritt Teams-Meetings nicht bei.",
-      "Deine Raumkalender liegen in Exchange oder Microsoft 365. Croom kann ein Microsoft-365-Raumpostfach nur lesen und wurde noch nicht an einem echten ausprobiert.",
+      "Deine Raumkalender liegen in Exchange oder Microsoft 365. Croom liest ein Microsoft-365-Raumpostfach und bucht darin, wurde aber noch nicht an einem echten ausprobiert.",
       "Du willst zertifizierte Hardware und zentrale Verwaltung, mit Conditional Access und Geräteauswertungen in der Pro-Lizenz.",
       "Du hast bis zu 25 Räume, und die Basic-Lizenz deckt ohne zusätzliche Lizenzkosten ab, was du brauchst.",
       "Der Raum muss auch Webex-Meetings beitreten, oder Zoom-Meetings, die andere Organisationen hosten.",
@@ -377,7 +377,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Funktioniert Croom mit Microsoft-365-Kalendern?",
-        a: "Teilweise. Ein Raum kann ein Microsoft-365-Raumpostfach lesen: Er zeigt die Buchungen und tritt denen bei, die einen Link zu Zoom oder Google Meet haben. In diesem Kalender bucht er nicht, und eine Buchung, die nur einen Teams-Link hat, wird angezeigt, aber der Raum tritt ihr nicht bei. Das ist nur an einer Simulation getestet, noch nicht an einem echten Mandanten.",
+        a: "Teilweise. Ein Raum kann ein Microsoft-365-Raumpostfach lesen: Er zeigt die Buchungen und tritt denen bei, die einen Link zu Zoom oder Google Meet haben. In diesem Kalender bucht er an seinen eigenen Bildschirmen, wenn er in das Postfach schreiben darf. Eine Buchung, die nur einen Teams-Link hat, wird angezeigt, aber der Raum tritt ihr nicht bei. Das ist nur an einer Simulation getestet, noch nicht an einem echten Mandanten.",
       },
     ],
     sources: [
@@ -465,7 +465,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Kalender",
-        croom: "Google Kalender, mit Buchen an den Bildschirmen des Raums. Ein Microsoft-365-Raumpostfach wird nur gelesen, und das ist nur an einer Simulation getestet.",
+        croom: "Google Kalender oder ein Microsoft-365-Raumpostfach, mit Buchen an den Bildschirmen des Raums. Der Weg über Microsoft 365 ist nur an einer Simulation getestet.",
         other: "Google Kalender, Microsoft Exchange oder Office 365, über Ciscos Hybrid Calendar.",
         edge: "other",
       },

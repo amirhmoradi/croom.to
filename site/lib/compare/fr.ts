@@ -62,7 +62,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Agenda",
-        croom: "Google Agenda, avec réservation depuis les écrans de la salle. Une boîte aux lettres de salle Microsoft 365 est seulement lue, et cela n’est testé que sur un simulateur.",
+        croom: "Google Agenda ou une boîte aux lettres de salle Microsoft 365, avec réservation depuis les écrans de la salle. La voie Microsoft 365 n’est testée que sur un simulateur.",
         other: "Microsoft 365, Exchange, Google Agenda et Zoom Calendar.",
         edge: "other",
       },
@@ -91,7 +91,7 @@ export const COMPARISONS_FR: Comparison[] = [
     ],
     chooseOther: [
       "Vos réunions sont souvent organisées par d’autres organisations sur Zoom, Teams ou Webex, et la salle doit les rejoindre à partir de l’invitation de l’agenda.",
-      "Les agendas de vos salles sont dans Microsoft 365 ou Exchange. Croom ne fait que lire une boîte aux lettres de salle Microsoft 365, et n’a pas encore été essayé sur une vraie.",
+      "Les agendas de vos salles sont dans Microsoft 365 ou Exchange. Croom lit une boîte aux lettres de salle Microsoft 365 et y réserve, mais n’a pas encore été essayé sur une vraie.",
       "Vous voulez du matériel certifié, un fournisseur derrière le produit et une gestion centralisée pour de nombreuses salles.",
       "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
       "Personne dans l’équipe ne veut installer et maintenir un logiciel sur un Raspberry Pi.",
@@ -244,7 +244,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         q: "Croom fonctionne-t-il sans Google Workspace ?",
-        a: "En partie. Une salle rejoint Zoom avec les clés d’une application Zoom Meeting SDK, et elle peut lire un calendrier de salle Microsoft 365. Rejoindre Google Meet et réserver depuis les écrans de la salle demandent Google : un utilisateur Google Workspace et un agenda de ressource pour chaque salle.",
+        a: "En partie. Une salle rejoint Zoom avec les clés d’une application Zoom Meeting SDK, et elle peut lire un calendrier de salle Microsoft 365 et y réserver, même si cela n’est testé que sur un simulateur. Rejoindre Google Meet demande Google : un utilisateur Google Workspace pour chaque salle.",
       },
       {
         q: "Croom est-il un appareil Google Meet officiel ?",
@@ -287,7 +287,7 @@ export const COMPARISONS_FR: Comparison[] = [
     intro:
       "Microsoft Teams Rooms est le système de salle de Microsoft pour les réunions Teams, exécuté sur des appareils Windows ou Android certifiés, avec une licence Teams Rooms. Croom est un logiciel gratuit et open source pour Raspberry Pi qui rejoint Zoom et Google Meet. La réponse courte : si vos réunions se tiennent sur Teams, Croom ne peut pas remplacer une Teams Room aujourd’hui.",
     verdict:
-      "Pour une organisation sous Microsoft 365, Teams Rooms est le bon outil. Il rejoint nativement les réunions Teams, lit les calendriers de salle Exchange, et peut rejoindre en tant qu’invité des réunions Zoom, Webex et Google Meet. Croom ne rejoint pas Teams, et il ne fait que lire un calendrier de salle Microsoft 365 : il ne peut pas y réserver. Croom n’a de sens que là où l’organisation fonctionne sous Google Workspace, se réunit sur Zoom ou Meet, et accepte de maintenir elle-même un projet open source jeune.",
+      "Pour une organisation sous Microsoft 365, Teams Rooms est le bon outil. Il rejoint nativement les réunions Teams, lit les calendriers de salle Exchange, et peut rejoindre en tant qu’invité des réunions Zoom, Webex et Google Meet. Croom ne rejoint pas Teams, et son calendrier Microsoft 365, la lecture d’une boîte aux lettres de salle et la réservation dans celle-ci, n’a pas encore été essayé sur un vrai locataire Microsoft 365. Croom n’a de sens que là où l’organisation fonctionne sous Google Workspace, se réunit sur Zoom ou Meet, et accepte de maintenir elle-même un projet open source jeune.",
     table: [
       {
         criterion: "Ce que c’est",
@@ -328,7 +328,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Agenda",
-        croom: "Google Agenda, avec réservation depuis les écrans de la salle. Une boîte aux lettres de salle Microsoft 365 est seulement lue, et cela n’est testé que sur un simulateur.",
+        croom: "Google Agenda ou une boîte aux lettres de salle Microsoft 365, avec réservation depuis les écrans de la salle. La voie Microsoft 365 n’est testée que sur un simulateur.",
         other: "Une boîte aux lettres de salle Exchange Online sur le compte de ressource de la salle. Exchange Server demande une configuration hybride.",
       },
       {
@@ -351,7 +351,7 @@ export const COMPARISONS_FR: Comparison[] = [
     ],
     chooseOther: [
       "Votre organisation se réunit sur Microsoft Teams. Croom ne rejoint pas les réunions Teams.",
-      "Les calendriers de vos salles sont dans Exchange ou Microsoft 365. Croom ne fait que lire une boîte aux lettres de salle Microsoft 365, et n’a pas encore été essayé sur une vraie.",
+      "Les calendriers de vos salles sont dans Exchange ou Microsoft 365. Croom lit une boîte aux lettres de salle Microsoft 365 et y réserve, mais n’a pas encore été essayé sur une vraie.",
       "Vous voulez du matériel certifié et une gestion centralisée, avec l’accès conditionnel et les statistiques sur les appareils dans la licence Pro.",
       "Vous avez au plus 25 salles et la licence Basic couvre vos besoins sans coût de licence supplémentaire.",
       "La salle doit aussi rejoindre des réunions Webex, ou des réunions Zoom organisées par d’autres organisations.",
@@ -377,7 +377,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         q: "Croom fonctionne-t-il avec les calendriers Microsoft 365 ?",
-        a: "En partie. Une salle peut lire une boîte aux lettres de salle Microsoft 365 : elle affiche les réservations et rejoint celles qui ont un lien Zoom ou Google Meet. Elle ne réserve pas dans ce calendrier, et une réservation qui n’a qu’un lien Teams est affichée mais pas rejointe. Cela est testé sur un simulateur seulement, pas encore sur un vrai locataire Microsoft 365.",
+        a: "En partie. Une salle peut lire une boîte aux lettres de salle Microsoft 365 : elle affiche les réservations et rejoint celles qui ont un lien Zoom ou Google Meet. Elle réserve dans ce calendrier depuis ses propres écrans quand elle est autorisée à écrire dans la boîte aux lettres. Une réservation qui n’a qu’un lien Teams est affichée mais pas rejointe. Cela est testé sur un simulateur seulement, pas encore sur un vrai locataire Microsoft 365.",
       },
     ],
     sources: [
@@ -465,7 +465,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Agenda",
-        croom: "Google Agenda, avec réservation depuis les écrans de la salle. Une boîte aux lettres de salle Microsoft 365 est seulement lue, et cela n’est testé que sur un simulateur.",
+        croom: "Google Agenda ou une boîte aux lettres de salle Microsoft 365, avec réservation depuis les écrans de la salle. La voie Microsoft 365 n’est testée que sur un simulateur.",
         other: "Google Agenda, Microsoft Exchange ou Office 365, par le Hybrid Calendar de Cisco.",
         edge: "other",
       },

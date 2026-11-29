@@ -215,7 +215,7 @@ export const GUIDES_ZH: Guide[] = [
     faq: [
       {
         q: "没有 Google Workspace 能用吗？",
-        a: "本指南需要它：每间会议室都是 Google Workspace 管理控制台中的一个会议室资源。会议室也可以改为读取 Microsoft 365 的会议室邮箱。这样它能显示预订并加入会议，但无法在自己的屏幕上预订，而且这条途径仅用模拟程序测试过。具体步骤在代码仓库的 docs/reference.md 中。",
+        a: "本指南需要它：每间会议室都是 Google Workspace 管理控制台中的一个会议室资源。会议室也可以改为读取 Microsoft 365 的会议室邮箱。这样它能显示预订并加入会议，获准写入该邮箱后还能在自己的屏幕上预订；这条途径仅用模拟程序测试过。具体步骤在代码仓库的 docs/reference.md 中。",
       },
       {
         q: "这个密钥能做什么？",
@@ -456,7 +456,7 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "在门口预订" },
       {
         type: "p",
-        text: "预订功能需要会议室已连接 Google Calendar，并且日历的共享权限允许会议室更改活动。读取 Microsoft 365 日历的会议室会显示它的预订，并在原本放按钮的位置显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。在门牌上，任何人都不需要登录或输入 PIN 码。",
+        text: "预订功能需要会议室已连接一个它可以写入的日历：共享权限允许会议室更改活动的 Google Calendar，或者会议室获准写入的 Microsoft 365 会议室邮箱。只能读取日历的 Microsoft 365 会议室会显示它的预订，并在原本放按钮的位置显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。在门牌上，任何人都不需要登录或输入 PIN 码。",
       },
       {
         type: "steps",

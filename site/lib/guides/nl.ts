@@ -216,7 +216,7 @@ export const GUIDES_NL: Guide[] = [
     faq: [
       {
         q: "Werkt dit zonder Google Workspace?",
-        a: "Voor deze handleiding is het nodig: elke ruimte is een resource in de Beheerdersconsole van Google Workspace. Een ruimte kan in plaats daarvan een ruimtepostvak van Microsoft 365 lezen. Ze toont dan de reserveringen en neemt eraan deel, maar ze kan niet reserveren vanaf haar eigen schermen, en die route is alleen getest met een nabootsing. De stappen staan in docs/reference.md in de repository.",
+        a: "Voor deze handleiding is het nodig: elke ruimte is een resource in de Beheerdersconsole van Google Workspace. Een ruimte kan in plaats daarvan een ruimtepostvak van Microsoft 365 lezen. Ze toont dan de reserveringen en neemt eraan deel, en ze reserveert vanaf haar eigen schermen wanneer ze in het postvak mag schrijven; die route is alleen getest met een nabootsing. De stappen staan in docs/reference.md in de repository.",
       },
       {
         q: "Wat kan de sleutel?",
@@ -457,7 +457,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Reserveren bij de deur" },
       {
         type: "p",
-        text: "Om te reserveren moet de ruimte gekoppeld zijn aan Google Agenda, met de agenda zo gedeeld dat de ruimte afspraken mag wijzigen. Een ruimte die een Microsoft 365-agenda leest, toont haar reserveringen, en zegt Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Niemand heeft bij het bord een login of een pincode nodig.",
+        text: "Om te reserveren moet de ruimte gekoppeld zijn aan een agenda waarin ze kan schrijven: Google Agenda, zo gedeeld dat de ruimte afspraken mag wijzigen, of een ruimtepostvak van Microsoft 365 waarin de ruimte mag schrijven. Een Microsoft 365-ruimte die haar agenda alleen mag lezen, toont haar reserveringen, en zegt Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Niemand heeft bij het bord een login of een pincode nodig.",
       },
       {
         type: "steps",

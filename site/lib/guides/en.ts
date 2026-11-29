@@ -215,7 +215,7 @@ export const GUIDES_EN: Guide[] = [
     faq: [
       {
         q: "Does this work without Google Workspace?",
-        a: "This guide needs it: each room is a room resource in the Google Workspace Admin console. A room can read a Microsoft 365 room mailbox instead. It then shows and joins the bookings, but it cannot book from its own screens, and that path is tested against a stand-in only. The steps are in docs/reference.md in the repository.",
+        a: "This guide needs it: each room is a room resource in the Google Workspace Admin console. A room can read a Microsoft 365 room mailbox instead. It then shows and joins the bookings, and books from its own screens when it is allowed to write to the mailbox; that path is tested against a stand-in only. The steps are in docs/reference.md in the repository.",
       },
       {
         q: "What can the key do?",
@@ -456,7 +456,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Booking at the door" },
       {
         type: "p",
-        text: "Booking needs the room connected to Google Calendar, with its calendar shared so the room can make changes to events. A room that reads a Microsoft 365 calendar shows its bookings, and says Book this room in Outlook where the buttons would be. Nobody needs a login or a PIN at the sign.",
+        text: "Booking needs the room connected to a calendar it can write to: Google Calendar, shared so the room can make changes to events, or a Microsoft 365 room mailbox the room is allowed to write to. A Microsoft 365 room that may only read its calendar shows its bookings, and says Book this room in Outlook where the buttons would be. Nobody needs a login or a PIN at the sign.",
       },
       {
         type: "steps",
