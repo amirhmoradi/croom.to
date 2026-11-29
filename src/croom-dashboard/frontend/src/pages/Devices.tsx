@@ -87,6 +87,10 @@ function DeviceCard({ device }: { device: any }) {
       <div className="mt-4 text-xs text-gray-500">
         Last seen: {new Date(device.lastSeen).toLocaleString()}
       </div>
+
+      {device.needsEnrollment && (
+        <div className="mt-2 text-xs text-yellow-300">Must enrol again: create a token on Provisioning</div>
+      )}
     </Link>
   );
 }

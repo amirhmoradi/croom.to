@@ -16,6 +16,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/** The backend's own words for a refusal ({"error": ...}), or `fallback` when it sent none (no answer at all, say). */
+export function errorWords(error: unknown, fallback: string): string {
+  const words = (error as any)?.response?.data?.error;
+  return typeof words === 'string' && words ? words : fallback;
+}
+
 // Auth API
 export const authApi = {
   login: async (email: string, password: string) => {
@@ -42,16 +48,18 @@ export const devicesApi = {
     const { data } = await api.get(`/devices/${id}`);
     return data;
   },
-  update: async (id: string, updates: any) => {
-    const { data } = await api.put(`/devices/${id}`, updates);
+  // The room's name and location: sent to the room, and answered once the room has saved them (or with why it did not)
+  update: async (id: string, room: { roomName?: string; location?: string }) => {
+    const { data } = await api.put(`/devices/${id}`, room);
     return data;
   },
   delete: async (id: string) => {
     const { data } = await api.delete(`/devices/${id}`);
     return data;
   },
-  sendCommand: async (id: string, command: string, params?: any) => {
-    const { data } = await api.post(`/devices/${id}/command`, { command, params });
+  // Answered with what the room acknowledged; the one command is get_status
+  sendCommand: async (id: string, command: string) => {
+    const { data } = await api.post(`/devices/${id}/command`, { command });
     return data;
   },
   statusSummary: async () => {
@@ -78,8 +86,14 @@ export const metricsApi = {
 
 // Provisioning API
 export const provisioningApi = {
+  // A token for a new room. The answer is the only time the token is shown: the dashboard keeps a hash of it
   createToken: async (roomName: string, location?: string) => {
     const { data } = await api.post('/provisioning/token', { roomName, location });
+    return data;
+  },
+  // A token for a room that is already listed and must enrol again: it keeps its place and its history
+  createTokenFor: async (deviceId: string) => {
+    const { data } = await api.post('/provisioning/token', { deviceId });
     return data;
   },
   getPending: async () => {
