@@ -171,7 +171,8 @@ class GoogleMeetProvider(MeetingProvider):
     ADMIT_TIMEOUT_MS = 300000        # how long a host may take to admit the room
     LOBBY_PHRASES = ("waiting for", "asking to join", "someone lets you in", "let you in")
     SIGN_IN_MESSAGE = ("The room's Google sign-in has expired or was never done; "
-                       "stop the service and run croom --sign-in-meet on the device")
+                       "open Options, Settings, Meetings, then Sign in to Google (or, at a terminal, stop the service and run "
+                       "croom --sign-in-meet on the device)")
 
     # The call's controls (spec 2026-10-13, section 4.5): each button is pressed with Meet's own keyboard shortcut and its state is read back
     # from its label (READ_CALL), never assumed. The labels are Meet's English as the controls plan words them, not yet confirmed on a room
