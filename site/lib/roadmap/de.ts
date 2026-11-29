@@ -17,6 +17,14 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Ein fertiges SD-Karten-Image",
     body: "Ein Image zum Kopieren auf eine Speicherkarte, damit ein Raum startet, ohne dass jemand den Installer von Hand ausführt.",
   },
+  "self-hosted-meetings": {
+    title: "Meetings bei einem Dienst, den du selbst hostest",
+    body: "Jitsi Meet beitreten, damit das Meeting selbst auf einem eigenen Server laufen kann. Heute tritt ein Raum Zoom und Google Meet bei. Deren Meetings laufen auf den Servern von Zoom und Google.",
+  },
+  "ai-with-your-provider": {
+    title: "KI-Hilfe im Raum, mit dem Anbieter deiner Wahl",
+    body: "Notizen und eine Zusammenfassung nach einem Meeting, Live-Untertitel und Übersetzung, mit dem KI-Dienst deiner Wahl oder einem Modell, das du selbst hostest. Aus, solange du sie nicht einschaltest, und die Seite wird sagen, was wohin gesendet wird.",
+  },
   "teams-webex": {
     title: "Microsoft Teams und Webex",
     body: "Meetings in Teams und Webex direkt vom Raum aus beitreten. Heute deckt Laptop mode (Laptop-Modus) diese Meetings ab.",
@@ -50,7 +58,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Fehlt dir etwas? Eröffne ein Issue auf GitHub. Ideen sind in jeder Sprache willkommen.",
   meta: {
     title: "Roadmap: was bei Croom als Nächstes kommt",
-    description: "Was bei Croom ansteht, dem Open-Source-Besprechungsraum auf dem Raspberry Pi: HTTPS auf den Raumseiten, mehr Meeting-Dienste und was ein Raum schon kann.",
+    description: "Was bei Croom ansteht, dem Open-Source-Besprechungsraum auf dem Raspberry Pi: HTTPS auf den Raumseiten, Jitsi Meet und KI-Hilfe mit dem Anbieter deiner Wahl.",
   },
 };
 

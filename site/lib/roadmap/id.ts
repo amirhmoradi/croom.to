@@ -17,6 +17,14 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Image kartu SD siap pakai",
     body: "Sebuah image untuk disalin ke kartu memori, supaya ruangan bisa mulai tanpa menjalankan installer secara manual.",
   },
+  "self-hosted-meetings": {
+    title: "Rapat di layanan yang Anda hosting sendiri",
+    body: "Bergabung ke Jitsi Meet, supaya panggilan itu sendiri bisa berjalan di server milik Anda. Saat ini ruangan bergabung ke Zoom dan Google Meet, yang panggilannya berjalan di server mereka.",
+  },
+  "ai-with-your-provider": {
+    title: "Bantuan AI di ruangan, dengan penyedia pilihan Anda",
+    body: "Catatan dan ringkasan setelah rapat, subtitel langsung dan terjemahan, dengan layanan AI pilihan Anda atau model yang Anda hosting sendiri. Mati kecuali Anda menyalakannya, dan halamannya akan menyebutkan apa yang dikirim ke mana.",
+  },
   "teams-webex": {
     title: "Microsoft Teams dan Webex",
     body: "Bergabung ke rapat Teams dan Webex dari ruangan itu sendiri. Saat ini, panggilan itu ditangani Laptop mode.",
@@ -50,7 +58,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Ada yang kurang? Buka issue di GitHub. Ide dalam bahasa apa pun kami terima.",
   meta: {
     title: "Rencana: yang akan datang di Croom",
-    description: "Yang berikutnya untuk Croom, ruang rapat open source di Raspberry Pi: HTTPS di halaman ruangan, lebih banyak layanan rapat, dan yang sudah bisa hari ini.",
+    description: "Yang berikutnya untuk Croom, ruang rapat open source di Raspberry Pi: HTTPS di halaman ruangan, Jitsi Meet, dan bantuan AI dengan penyedia pilihan Anda.",
   },
 };
 

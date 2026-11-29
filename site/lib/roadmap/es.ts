@@ -17,6 +17,14 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Una imagen de tarjeta SD lista para usar",
     body: "Una imagen para copiar en una tarjeta de memoria, de modo que una sala arranque sin ejecutar el instalador a mano.",
   },
+  "self-hosted-meetings": {
+    title: "Reuniones en un servicio que alojas tú mismo",
+    body: "Unirse a Jitsi Meet, para que la propia llamada pueda funcionar en un servidor tuyo. Hoy una sala se une a Zoom y a Google Meet, cuyas llamadas funcionan en sus servidores.",
+  },
+  "ai-with-your-provider": {
+    title: "Ayuda de IA en la sala, con el proveedor que tú elijas",
+    body: "Notas y un resumen después de una reunión, subtítulos y traducción en directo, con el servicio de IA que elijas o con un modelo que alojes tú mismo. Desactivada mientras no la actives, y la página dirá qué se envía y adónde.",
+  },
   "teams-webex": {
     title: "Microsoft Teams y Webex",
     body: "Unirse a reuniones de Teams y Webex desde la propia sala. Hoy, Laptop mode (modo portátil) cubre esas llamadas.",
@@ -50,7 +58,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "¿Echas algo en falta? Abre una incidencia en GitHub. Las ideas son bienvenidas en cualquier idioma.",
   meta: {
     title: "Hoja de ruta: lo que viene en Croom",
-    description: "Lo que viene en Croom, la sala de reuniones de código abierto en Raspberry Pi: HTTPS en las páginas de la sala, más servicios de reuniones y lo que ya hace.",
+    description: "Lo que viene en Croom, la sala de reuniones de código abierto en Raspberry Pi: HTTPS en sus páginas, Jitsi Meet y ayuda de IA con el proveedor que elijas.",
   },
 };
 

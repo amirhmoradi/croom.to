@@ -28,6 +28,8 @@ const ITEMS: { id: RoadmapId; status: RoadmapStatus }[] = [
   { id: "real-hardware", status: "next" },
   { id: "zoom-outside-hosts", status: "next" },
   { id: "sd-card-image", status: "next" },
+  { id: "self-hosted-meetings", status: "next" },
+  { id: "ai-with-your-provider", status: "next" },
   { id: "teams-webex", status: "idea" },
   { id: "microsoft-365-calendar", status: "idea" },
   { id: "screens-in-more-languages", status: "idea" },
