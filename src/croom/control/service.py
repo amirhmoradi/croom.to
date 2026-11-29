@@ -283,6 +283,8 @@ class ControlService(Service):
             runs pw-dump and opens /dev/video*, unless a test stands in for it).
         checks: Settings › Check's checks (croom.settings.checks.Checks), which reach Google, Zoom and the TV; by default the room's
             own, on config_file and the services given here.
+        dashboard: the dashboard client (croom.dashboard.client.DashboardClient), which Settings › Check › Dashboard asks where the
+            room stands with the dashboard; None in a room whose dashboard is off.
         github: what Settings › Software asks GitHub (croom.settings.github.GitHub: the newest version and the changes); None asks
             nothing and says "Can't check for updates right now" (from_config makes the real one).
         registry: the devices that check in (croom.settings.checkin.Registry: the touch Pi's agent, the door sign); None opens the
@@ -315,6 +317,7 @@ class ControlService(Service):
         admin=None,
         find_devices=None,
         keyboard=None,
+        dashboard=None,
         checks=None,
         github=None,
         registry=None,
@@ -387,7 +390,7 @@ class ControlService(Service):
         self._last_capture: Optional[Dict[str, Any]] = None
         self._arm = CaptureArm(meeting, self._armed_capture) if meeting is not None else None
         self._checks = checks if checks is not None else Checks(self._editor.config, tv=tv, laptop=laptop, meeting=meeting,
-                                                                discover=discover)
+                                                                discover=discover, dashboard=dashboard)
         # The settings the room applies at once (spec 2026-10-29, section 4): the rest wait for a restart
         self._editor.on_change(("calendar.booking_start", "calendar.booking_end"), self._apply_booking_hours)
         self._editor.on_change(("control.camera_presets",), self._apply_preset_names)
@@ -421,6 +424,7 @@ class ControlService(Service):
         admin=None,
         github=None,
         mouse=None,
+        dashboard=None,
     ) -> "ControlService":
         """Build the service from the agent's Config plus the services it controls."""
         data_dir = config.resolve_data_dir()
@@ -454,12 +458,19 @@ class ControlService(Service):
             admin=admin if admin is not None else AdminClient(),
             github=github if github is not None else GitHub(),
             mouse=mouse,
+            dashboard=dashboard,
         )
 
     @property
     def pin_store(self) -> PinStore:
         """The Settings PIN: what every Settings route asks before it does anything (_require_unlock)."""
         return self._pins
+
+    @property
+    def config_editor(self) -> ConfigEditor:
+        """The Settings pages' hold on config.yaml: what the dashboard's change of the room's name goes through too (one check of each
+        value, one writer of the file), so that Settings and the dashboard cannot disagree (croom.dashboard.commands)."""
+        return self._editor
 
     @property
     def bound_port(self) -> Optional[int]:
@@ -1791,8 +1802,8 @@ class ControlService(Service):
     # --- Check and Logs (spec 2026-10-29, sections 3 and 5)
 
     async def _handle_check(self, request: web.Request) -> web.Response:
-        """Run one of Settings › Check's checks (calendar, tv, laptop, google, zoom): {"ok", "text"}, the words the `croom --check-…`
-        command prints, within a minute. 409 "Already running" while that check runs; never refused for a meeting (none disturbs one:
+        """Run one of Settings › Check's checks (calendar, tv, laptop, google, zoom, dashboard): {"ok", "text"}, the words the
+        `croom --check-…` command prints (the dashboard's are the dashboard client's own), within a minute. 409 "Already running" while that check runs; never refused for a meeting (none disturbs one:
         croom.settings.checks). Needs no helper."""
         refused = self._require_unlock(request)
         if refused is None:

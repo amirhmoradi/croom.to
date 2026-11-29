@@ -213,6 +213,7 @@ class CroomAgent:
                     scores=scores_service,
                     laptop=laptop_service,
                     mouse=room_mouse,
+                    dashboard=self.service_manager.get_service("dashboard"),   # for Settings › Check › Dashboard
                 )
                 dependencies = (
                     ["meeting", "calendar", "devices"]
@@ -224,6 +225,14 @@ class CroomAgent:
                 logger.info("Room control page registered")
             except ImportError as e:
                 logger.warning(f"Room control page not available: {e}")
+
+        # What the dashboard may ask of the room (spec 2026-11-29 dashboard device authentication): its status, and its name and
+        # location, which go through the Settings pages' own editor. Nothing else: no shell, no restart, no update
+        dashboard = self.service_manager.get_service("dashboard")
+        if dashboard is not None:
+            from croom.dashboard.commands import register_room_commands
+            control = self.service_manager.get_service("control")
+            register_room_commands(dashboard, editor=getattr(control, "config_editor", None), meeting=meeting)
 
     def _register_scores(self, settings_store) -> Optional[Service]:
         """Register the door sign's football scoreboard (spec 2026-10-13, section 2.5) and return it; None when it cannot be had.
