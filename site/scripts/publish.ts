@@ -31,8 +31,19 @@ function filesUnder(root: string): string[] {
   return found.sort();
 }
 
+// A file's bytes, or null when it is not there. Reading is the question: asking first whether the file exists and reading
+// after would be two looks at a file that could change between them.
+function bytes(path: string): Buffer | null {
+  try {
+    return readFileSync(path);
+  } catch {
+    return null;
+  }
+}
+
 function same(a: string, b: string): boolean {
-  return existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
+  const [one, other] = [bytes(a), bytes(b)];
+  return one !== null && other !== null && one.equals(other);
 }
 
 if (!existsSync(join(OUT, "index.html"))) {
@@ -46,7 +57,7 @@ const owned = new Set(previous);
 
 // A file already in docs/ that this script did not put there is the project's
 // own: publishing must never replace it.
-const collisions = next.filter((file) => !owned.has(file) && existsSync(join(DOCS, file)) && !same(join(OUT, file), join(DOCS, file)));
+const collisions = next.filter((file) => !owned.has(file) && bytes(join(DOCS, file)) !== null && !same(join(OUT, file), join(DOCS, file)));
 if (collisions.length) {
   console.error(`These files exist in docs/ and are not the site's: ${collisions.slice(0, 10).join(", ")}${collisions.length > 10 ? ", …" : ""}`);
   console.error("Rename the page or move the file; nothing was changed.");
