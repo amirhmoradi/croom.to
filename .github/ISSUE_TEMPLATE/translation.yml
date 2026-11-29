@@ -1,0 +1,24 @@
+name: Translation or wording fix
+description: A mistranslation, a typo or awkward wording on the website or in a translated README, in any language.
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [English, Français, Deutsch, Español, Português, Nederlands, 日本語, 简体中文, العربية, فارسی, Bahasa Indonesia]
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      placeholder: Page URL, or the file
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Current text and suggested text
+    validations:
+      required: true

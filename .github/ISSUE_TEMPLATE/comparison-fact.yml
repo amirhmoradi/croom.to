@@ -1,0 +1,34 @@
+name: Outdated or wrong fact on a comparison or cost page
+description: A "Croom vs X" page, the cost page or the sovereignty page says something about another product that is no longer true, or never was.
+labels: ["comparison", "facts"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The comparison, cost and sovereignty pages must be factual and fair, and prices change. Thank you for helping keep them accurate. Please point to a public source: the vendor's own page is best.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      placeholder: https://croom.to/en/compare/croom-vs-...
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What does the page say, and what is correct?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to the vendor's page (pricing, help article, data sheet) that shows the correct information.
+    validations:
+      required: true
+  - type: checkboxes
+    id: vendor
+    attributes:
+      label: Are you affiliated with the product being compared?
+      options:
+        - label: Yes, I work for or represent this vendor.
