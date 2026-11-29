@@ -294,6 +294,38 @@ body[data-state="error"] .status-card .button.quiet { border-color: var(--blue-7
 .note { margin: 12px 0 0; color: var(--periwinkle-300); }
 .note:empty { display: none; }
 
+/* Get started (setup.js): a room's first run. It sits over the Today list in the same column, and has the column to itself while the
+   room has no calendar. Each row is one button: what it is, what it is for, and where it stands now. */
+.setup { margin-bottom: 20px; flex: 0 0 auto; }
+.setup[hidden] { display: none; }
+.setup .setup-lead { margin: 0 0 12px; }
+.setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.setup-row[hidden] { display: none; }
+.setup-item {
+  width: 100%; min-height: 64px; padding: 10px 16px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  border: 2px solid transparent; border-radius: var(--radius);
+  background: var(--surface-800); color: #fff;
+  font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.setup-item:hover { background: #263244; }
+.setup-item:focus-visible { outline: 3px solid var(--periwinkle-300); outline-offset: 2px; }
+.setup-item .icon { width: 1.5em; height: 1.5em; color: var(--periwinkle-300); }
+.setup-words { display: grid; gap: 2px; min-width: 0; }
+.setup-title { font-weight: 600; overflow-wrap: anywhere; }
+.setup-why { color: var(--periwinkle-300); font-size: 0.9em; overflow-wrap: anywhere; }
+.setup-state { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--periwinkle-300); font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+.setup-item[data-done="true"] .setup-state { border-color: #1FA971; color: #1FA971; }   /* the green of a TV that is on, and of a free room on the sign */
+.setup-foot { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.setup-foot .button { min-height: 48px; padding: 0 18px; font-size: 0.95rem; }
+.setup-foot .message { margin: 0; }
+.schedule.setup-only > .kicker, .schedule.setup-only > .events, .schedule.setup-only > .note { display: none; }
+@media (max-width: 520px) {
+  /* A phone: where a row stands goes under its words, so that the words keep the row's width */
+  .setup-item { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .setup-state { grid-column: 2; justify-self: start; }
+}
+
 /* Join with a link */
 .link-form { display: flex; flex-wrap: wrap; gap: 12px; }
 .link-form input {
@@ -687,6 +719,11 @@ body[data-state="meeting"] .button.nav.current { background: var(--blue-600); bo
   .view { height: 100%; min-height: 0; }
   .schedule, .upcoming-box, .list-box { min-height: 0; }
   .schedule .events, .upcoming-box .events { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* Get started over a Today list (a calendar was connected before the room's first call): each row keeps to its first line, so
+     that the bookings under it keep room to be read. What a row is needed for is still said in the line over the rows, and in
+     full wherever the page scrolls (a phone). */
+  .schedule:not(.setup-only) .setup-why { display: none; }
+  .schedule:not(.setup-only) .setup-item { min-height: 48px; padding: 6px 16px; }
   .list-scroll, .list-box .chat { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }   /* as tall as the rows, and no taller than the screen has left: the heading above it stays put */
   /* A title can run to a hundred characters: three lines of headline at most, so the link box stays on the screen.
      The full title is in the Today list, and in the detail line when the booking is the next one. */

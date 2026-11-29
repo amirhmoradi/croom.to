@@ -26,6 +26,17 @@
 
   <p id="hint" class="hint">Press Join on the controller to start a meeting</p>
 
+  <!-- A room's first run (docs/quick-start.md): where the room page is, in large type, until the room has joined its first call or
+       Get started was hidden on the room page. tv.js shows it in place of the status and fills the addresses from /api/setup. -->
+  <section id="first-run" class="first-run" aria-live="polite" hidden>
+    <p id="first-run-room" class="room"></p>
+    <p class="kicker">Set up this room</p>
+    <p id="first-run-lead" class="first-run-lead">On a phone or laptop on this network, open</p>
+    <p id="first-run-url" class="first-run-url"></p>
+    <p id="first-run-name" class="first-run-name" hidden></p>
+    <p id="first-run-foot" class="hint">Then follow Get started on that page. This screen stays until the room's first call.</p>
+  </section>
+
   <img id="brand-logo" class="brand-logo" src="/static/croom-logo-white.svg" alt="Croom" hidden>
   <video id="camera-preview" class="camera-preview" autoplay muted playsinline hidden></video>
   <p id="preview-caption" class="preview-caption" hidden>Camera preview</p>

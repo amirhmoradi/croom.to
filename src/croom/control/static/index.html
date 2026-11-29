@@ -55,6 +55,18 @@
       </form>
     </section>
     <section class="schedule">
+      <!-- Get started (docs/quick-start.md): on a room's first run, the few things a single room may want, each with where it stands
+           now and each opening the screen that does it. setup.js draws it from /api/setup and hides it for good once the room has
+           joined its first call or someone hides it. -->
+      <div id="setup" class="setup" hidden>
+        <p class="kicker">Get started</p>
+        <p id="setup-lead" class="note setup-lead"></p>
+        <ul id="setup-list" class="setup-list"></ul>
+        <div class="setup-foot">
+          <button type="button" id="setup-hide" class="button quiet" data-icon="x-circle">Hide this list</button>
+          <p id="setup-message" class="message" role="status"></p>
+        </div>
+      </div>
       <p class="kicker">Today</p>
       <ul id="events" class="events"></ul>
       <p id="calendar-note" class="note"></p>
@@ -571,5 +583,6 @@
 <script src="/static/settings-software.js"></script>
 <script src="/static/settings-devices.js"></script>
 <script src="/static/settings-network.js"></script>
+<script src="/static/setup.js"></script>
 </body>
 </html>

@@ -55,8 +55,13 @@ class PageServer:
     def __init__(self, calendar_events=(), room_name="Lab", room_location="2nd floor", calendar_connected=True, port=0, devices=None,
                  role="participant", controls=True, tv=None, discover=None, mouse=None, room_company=None, schedules=None,
                  bookings=False, laptop=None, admin=None, config_file=None, find_devices=None, keyboard=None, checks=None, github=None,
-                 registry=None, apks=None, laptop_unavailable=None):
+                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None):
         self.role = role
+        # A room on its first run (docs/quick-start.md): the installer's mark is in the server's folder (first_run_file). `addresses` is
+        # where the room page is ({"url", "name_url"}; none: nowhere, and never the machine's own interfaces or Avahi in a test).
+        self.first_run = first_run
+        self.addresses = addresses or {"url": None, "name_url": None}
+        self.first_run_file = None
         self.laptop_unavailable = laptop_unavailable   # why this room computer can have no laptop switch (a PC): none is a Raspberry Pi
         self.controls = controls
         self.events = list(calendar_events)
@@ -104,6 +109,10 @@ class PageServer:
         self.meeting = StubMeeting(role=self.role, controls=self.controls)
         config = {"host": "127.0.0.1", "port": self.port_arg, "room_name": self.room_name, "room_location": self.room_location,
                   "settings_file": str(Path(self._settings_dir.name) / "control-settings.json"), "config_file": str(self.config_file)}
+        self.first_run_file = Path(self._settings_dir.name) / "first-run"
+        if self.first_run:
+            self.first_run_file.write_text("")
+            config["first_run_file"] = str(self.first_run_file)
         if self.room_company is not None:
             config["room_company"] = self.room_company
         if self.laptop_unavailable is not None:
@@ -124,12 +133,13 @@ class PageServer:
             self.google = FakeGoogle()
             self.rooms.attach(self.google, ROOM_CAL)
             calendar = BookingCalendar(self.rooms, self.events)
+        self.calendar = calendar        # a test may change it under the page (a calendar that is connected later)
         service = ControlService(
             config=config,
             meeting=self.meeting, calendar=calendar,
             devices=self.devices, store=store, scores=scores, tv=self.tv, discover=self.discover, mouse=self.mouse,
             laptop=self.laptop, admin=self.admin, find_devices=self.find_devices, keyboard=self.keyboard, checks=self.checks,
-            github=self.github, registry=self.registry, apks=self.apks,
+            github=self.github, registry=self.registry, apks=self.apks, addresses=lambda port, host: dict(self.addresses),
         )
         await service.start()
         self.port = service.bound_port
