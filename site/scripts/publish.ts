@@ -52,7 +52,8 @@ if (!existsSync(join(OUT, "index.html"))) {
 }
 
 const next = filesUnder(OUT);
-const previous = existsSync(MANIFEST) ? readFileSync(MANIFEST, "utf8").split("\n").filter(Boolean) : [];
+// (read, not asked about first: the list is written again at the end)
+const previous = (bytes(MANIFEST)?.toString("utf8") ?? "").split("\n").filter(Boolean);
 const owned = new Set(previous);
 
 // A file already in docs/ that this script did not put there is the project's
