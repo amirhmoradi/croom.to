@@ -32,6 +32,22 @@ def test_the_front_page_is_croom_and_points_at_the_reference():
     assert "git clone https://github.com/amirhmoradi/croom.to.git" in front
 
 
+def test_the_front_page_says_where_microsoft_365_stands_and_thanks_the_fork_it_came_from():
+    """Microsoft 365 is a calendar the room reads, tested against a stand-in (spec 2026-11-29); Teams keeps the row that says it is
+    not supported; and the fork whose design it follows is thanked by name, with the others Croom stands on."""
+    front = FRONT.read_text(encoding="utf-8")
+    assert "| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph" in front
+    assert "Read only: booking from the room's screens needs Google Calendar." in front
+    assert "Tested against a stand-in for Microsoft Graph, not yet against a real tenant" in front
+    assert "| **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested." in front
+    thanks = front[front.index("## Thanks and acknowledgements"):front.index("## License")]
+    assert "**John MacFadyen** ([johnmacfadyen](https://github.com/johnmacfadyen))" in thanks
+    for target in ("docs/reference.md#read-a-microsoft-365-room-calendar", "docs/superpowers/research/2026-11-29-teams-join-findings.md"):
+        assert f"]({target})" in thanks, target
+        assert (REPO / target.split("#")[0]).is_file(), target
+    assert "## Read a Microsoft 365 room calendar\n" in README.read_text(encoding="utf-8")
+
+
 def test_every_relative_link_in_the_reference_leads_somewhere():
     """The reference lives in docs/, so a link to a file in the repository starts one folder down."""
     text = README.read_text(encoding="utf-8")
