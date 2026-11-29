@@ -143,8 +143,8 @@ async def test_second_selection_is_rejected_while_the_first_waits_for_pairing(ro
 
 async def test_a_fire_tv_can_be_selected_and_a_brand_the_room_does_not_know_cannot(room, tmp_path):
     tv = TvService.from_config(room)
-    with pytest.raises(TvError, match="Choose an LG, Samsung or Fire TV from Find TVs"):
-        await tv.select({"host": "10.0.0.43", "brand": "roku", "mac": ""})
+    with pytest.raises(TvError, match="Choose an LG, Samsung, Fire TV or Roku TV from Find TVs"):
+        await tv.select({"host": "10.0.0.43", "brand": "betamax", "mac": ""})
     assert not tv.status()["configured"]
     try:
         await tv.select({"host": "10.0.0.43", "brand": "firetv", "mac": "", "name": "Fire TV"})    # no MAC: none is needed
@@ -159,7 +159,7 @@ async def test_a_fire_tv_can_be_selected_and_a_brand_the_room_does_not_know_cann
 
 
 def test_a_brand_written_by_hand_that_the_room_does_not_know_promises_nothing(tmp_path):
-    room = Config.from_dict({"data_dir": str(tmp_path), "tv": {"brand": "roku", "enabled": True, "host": "10.0.0.44"}})
+    room = Config.from_dict({"data_dir": str(tmp_path), "tv": {"brand": "betamax", "enabled": True, "host": "10.0.0.44"}})
     tv = TvService.from_config(room)
     assert tv.status()["capabilities"] == {
         "pointer": False, "direct_inputs": False, "mute_state": False, "input_feedback": True}
