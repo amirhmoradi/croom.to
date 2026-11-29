@@ -1,0 +1,108 @@
+// The sovereignty page, in Dutch (the Netherlands and Flanders), with "je" throughout.
+// What is said of other vendors' rooms is their own documentation's, read on
+// the date in lib/sovereignty/data.ts. What is said of Croom is the
+// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+
+import type { SovereigntyCopy } from "./types";
+
+const COPY: SovereigntyCopy = {
+  nav: "Soevereiniteit",
+  home: {
+    title: "De ruimte blijft van jou",
+    points: [
+      "Geen licentie om te verlengen. Niemand van buitenaf kan een ruimte uitzetten.",
+      "Geen cloud van een leverancier. Het dashboard draait op een computer van jezelf.",
+      "Geen leverancier waar je aan vastzit. De hardware is een Raspberry Pi of een pc, en elke regel van de code is openbaar.",
+    ],
+    link: "Wat je in eigen hand houdt, en wat niet",
+  },
+  title: "Een vergaderruimte die van jou blijft",
+  lead: "Digitale soevereiniteit komt voor een vergaderruimte neer op drie eenvoudige dingen. De ruimte draait op hardware die van jou is. Niemand van buitenaf kan haar uitzetten. En je kunt lezen wat ze doet. Hier staat wat je met Croom in eigen hand houdt, en wat niet.",
+  ownTitle: "Wat je in eigen hand hebt",
+  own: [
+    { title: "De hardware", body: "Een Raspberry Pi of een pc die je zelf hebt gekocht, een tv en een USB-camera. Elk ervan kun je vervangen door een andere, uit welke winkel ook." },
+    { title: "De software", body: "Elke regel is openbaar, onder de Apache 2.0-licentie. Je mag de software draaien, lezen, aanpassen en je aanpassingen houden." },
+    { title: "Het beheer", body: "Het dashboard draait op een computer van jezelf. Er is geen portaal van een leverancier om je bij aan te melden, en geen Croom-account." },
+    { title: "De sleutels", body: "De sleutel van de agenda, de Zoom-sleutels en de koppelsleutel van de tv blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
+    { title: "De schakelaar", body: "Er is geen licentie om te verlengen. Een ruimte vraagt niemand om toestemming om een vergadering te beginnen." },
+  ],
+  dependTitle: "Van wie een ruimte afhangt",
+  dependLead: "Een ruimte met een licentie van een leverancier werkt zolang de leverancier dat zegt. Dit zeggen de leveranciers zelf, op hun openbare pagina's.",
+  colCroom: "Een Croom-ruimte",
+  colLicensed: "Een ruimte met licentie",
+  depend: [
+    {
+      criterion: "Om een vergadering te beginnen",
+      croom: "Niemands toestemming. Er is geen licentie.",
+      licensed: "Een licentie die betaald is. Volgens de helppagina van Google kunnen Meet hardware-apparaten waarvan de licentie niet is verlengd, niet deelnemen aan vergaderingen. Later worden ze uitgeschreven en worden hun gegevens verwijderd.",
+    },
+    {
+      criterion: "Om de ruimtes te beheren",
+      croom: "Een dashboard op een computer van jezelf. Voor één ruimte heb je er geen nodig.",
+      licensed: "De cloud van de leverancier. Meet hardware wordt ingeschreven in de Google Beheerdersconsole. Volgens Microsoft verliezen Teams Rooms-apparaten zonder Pro-licentie de toegang tot de beheerfuncties van Pro.",
+    },
+    {
+      criterion: "Als de hardware oud wordt",
+      croom: "Geen leverancier bepaalt een datum. Vervang de Raspberry Pi door een andere, of door een pc.",
+      licensed: "De leverancier bepaalt de datum. Volgens Google zou een apparaat waarvan de einddatum van de Meet-ondersteuning voorbij is, op elk moment helemaal kunnen stoppen met werken. Volgens Microsoft kunnen sommige gecertificeerde Teams Rooms-apparaten niet worden bijgewerkt naar Windows 11 en moeten ze worden vervangen.",
+    },
+    {
+      criterion: "Als de maker een andere kant op gaat",
+      croom: "De ruimtes blijven draaien op de versie die ze hebben. De code blijft openbaar, en niets in een ruimte maakt contact met ons.",
+      licensed: "De ruimte gaat mee. Zoom kondigde aan dat zijn controller-app op sommige oudere Android-apparaten zou stoppen met werken wanneer die versie het einde van haar levensduur bereikte, in februari 2025.",
+    },
+    {
+      criterion: "Wat het kost om de ruimte te houden",
+      croom: "Niets. Er zijn geen kosten per ruimte.",
+      licensed: "Kosten voor elke ruimte, elk jaar. Microsoft Teams Rooms Basic is de uitzondering: gratis, voor een beperkt aantal ruimtes.",
+    },
+  ],
+  othersTitle: "Wat nog van een ander afhangt",
+  othersLead: "Eerlijk is eerlijk: de ruimte is van jou, en het gesprek niet. Dit heeft een Croom-ruimte nog van anderen nodig.",
+  others: [
+    { title: "De vergadering zelf", body: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google. Croom neemt eraan deel. Het vervangt ze niet, en het neemt nog niet deel aan een vergaderdienst die je zelf host." },
+    { title: "De agenda", body: "Een ruimte leest Google Agenda of Microsoft 365. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
+    { title: "De regels van de vergaderdiensten", body: "Om deel te nemen aan Zoom heeft een ruimte de sleutels van een Zoom Meeting SDK-app nodig. Zoom beoordeelt die app voordat ze mag deelnemen aan vergaderingen die door andere accounts worden gehost." },
+    { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Is GitHub niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
+    { title: "Jij", body: "Croom is een jong project, zonder bedrijf erachter en zonder helpdesk. Je installeert en onderhoudt de ruimte zelf, of je vraagt het aan iemand die dat kan." },
+  ],
+  whatIfTitle: "Als er iets misgaat",
+  whatIf: [
+    { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een gesprek is internet nodig, want Zoom en Google Meet staan op internet." },
+    { q: "Het dashboard is uitgevallen", a: "Ruimtes nemen ook zonder dashboard deel aan vergaderingen. Het dashboard toont de ruimtes; het laat ze niet draaien." },
+    { q: "Een Raspberry Pi gaat kapot", a: "Koop een andere, of gebruik een pc, en installeer de ruimte opnieuw met haar configuratiebestand en haar sleutels." },
+    { q: "Een update gaat mis", a: "Komt een ruimte niet goed terug, dan keert ze vanzelf terug naar de versie die ze daarvoor draaide." },
+    { q: "Een vergaderdienst verandert zijn prijs of zijn voorwaarden", a: "De ruimte is geen product van die dienst. Ze neemt deel aan Zoom en Google Meet, en je kunt met elk van beide stoppen zonder de ruimte te vervangen." },
+    { q: "Het Croom-project stopt", a: "Niets in een ruimte maakt contact met ons, dus er stopt niets. Je houdt de software, en het recht om die aan te passen." },
+  ],
+  privacyLink: "Waar een ruimte mee praat, regel voor regel",
+  costLink: "Wat een vergaderruimte kost",
+  faq: [
+    {
+      q: "Wat betekent digitale soevereiniteit voor een vergaderruimte?",
+      a: "Dat je de ruimte zelf in handen hebt: ze draait op hardware die van jou is, op je eigen netwerk, met software die je kunt lezen, en geen leverancier kan haar uitzetten of bepalen wanneer ze te oud is. Zo is Croom gebouwd. De gesprekken zelf draaien nog steeds op de vergaderdienst waaraan je deelneemt.",
+    },
+    {
+      q: "Houdt Croom mijn vergaderingen binnenshuis?",
+      a: "Nee. Croom neemt deel aan Zoom en Google Meet, en die gesprekken draaien op de servers van Zoom en Google. Wat binnenshuis blijft, is de ruimte: haar software, haar sleutels, haar instellingen en haar dashboard.",
+    },
+    {
+      q: "Werkt een Croom-ruimte zonder internet?",
+      a: "Haar eigen pagina's wel, op je netwerk: het tafelscherm en het deurbord gaan nog steeds open. Een gesprek niet, want de vergaderdiensten staan op internet.",
+    },
+    {
+      q: "Stuurt Croom gegevens naar zijn makers?",
+      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub voor updates.",
+    },
+    {
+      q: "Wat gebeurt er met een ruimte met licentie als de licentie afloopt?",
+      a: "Dat hangt af van de leverancier. Op de helppagina van Google staat dat Meet hardware waarvan de licenties niet zijn verlengd, niet kan deelnemen aan vergaderingen. Een Croom-ruimte heeft geen licentie, dus er is niets dat kan aflopen.",
+    },
+  ],
+  meta: {
+    title: "Digitale soevereiniteit voor vergaderruimtes | Croom",
+    description: "Een Croom-ruimte draait op je eigen hardware, zonder licentie om te verlengen, zonder leverancierscloud en zonder account. Wat van jou blijft, en wat niet.",
+  },
+};
+
+export default COPY;

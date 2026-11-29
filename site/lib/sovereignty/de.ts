@@ -1,0 +1,109 @@
+// The sovereignty page, in German (informal "du", as in lib/locales/de/site.ts).
+// A faithful translation of lib/sovereignty/en.ts: nothing added, nothing softened.
+// What is said of other vendors' rooms is their own documentation's, read on
+// the date in lib/sovereignty/data.ts. What is said of Croom is the
+// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+
+import type { SovereigntyCopy } from "./types";
+
+const COPY: SovereigntyCopy = {
+  nav: "Souveränität",
+  home: {
+    title: "Der Raum bleibt deiner",
+    points: [
+      "Keine Lizenz, die du verlängern musst. Niemand von außen kann einen Raum abschalten.",
+      "Keine Hersteller-Cloud. Das Dashboard läuft auf einem Computer, der dir gehört.",
+      "Keine Bindung an einen Hersteller. Die Hardware ist ein Raspberry Pi oder ein PC, und jede Zeile des Codes ist öffentlich.",
+    ],
+    link: "Was in deiner Hand bleibt und was nicht",
+  },
+  title: "Ein Besprechungsraum, der deiner bleibt",
+  lead: "Digitale Souveränität heißt für einen Besprechungsraum drei einfache Dinge. Der Raum läuft auf Hardware, die dir gehört. Niemand von außen kann ihn abschalten. Und du kannst nachlesen, was er tut. Hier steht, was mit Croom in deiner Hand bleibt und was nicht.",
+  ownTitle: "Was in deiner Hand liegt",
+  own: [
+    { title: "Die Hardware", body: "Ein Raspberry Pi oder ein PC, den du gekauft hast, ein Fernseher und eine USB-Kamera. Jedes Teil lässt sich durch ein anderes ersetzen, aus jedem Laden." },
+    { title: "Die Software", body: "Jede Zeile ist öffentlich, unter der Apache-2.0-Lizenz. Du darfst sie ausführen, lesen, ändern und deine Änderungen behalten." },
+    { title: "Die Verwaltung", body: "Das Dashboard läuft auf einem Computer, der dir gehört. Es gibt kein Herstellerportal, bei dem du dich anmelden musst, und kein Croom-Konto." },
+    { title: "Die Schlüssel", body: "Der Kalenderschlüssel, die Zoom-Schlüssel und der Kopplungsschlüssel des Fernsehers bleiben auf dem Raumgerät. Sie werden nicht an uns gesendet: Es gibt keinen Ort, an den man sie senden könnte." },
+    { title: "Der Schalter", body: "Es gibt keine Lizenz, die verlängert werden müsste. Ein Raum fragt niemanden um Erlaubnis, um ein Meeting zu starten." },
+  ],
+  dependTitle: "Von wem ein Raum abhängt",
+  dependLead: "Ein Raum, der von einem Hersteller lizenziert ist, funktioniert so lange, wie der Hersteller es sagt. Das hier sagen die Hersteller selbst, auf ihren öffentlichen Seiten.",
+  colCroom: "Ein Croom-Raum",
+  colLicensed: "Ein lizenzierter Raum",
+  depend: [
+    {
+      criterion: "Um ein Meeting zu starten",
+      croom: "Niemandes Erlaubnis. Es gibt keine Lizenz.",
+      licensed: "Eine Lizenz, die bezahlt ist. Laut Googles Hilfe können die Geräte keinen Meetings beitreten, wenn Meet-Hardware-Lizenzen nicht verlängert werden. Später wird ihre Bereitstellung aufgehoben, und ihre Daten werden gelöscht.",
+    },
+    {
+      criterion: "Um die Räume zu verwalten",
+      croom: "Ein Dashboard auf einem Computer, der dir gehört. Ein einzelner Raum braucht keines.",
+      licensed: "Die Cloud des Herstellers. Meet-Hardware wird in der Google Admin-Konsole registriert. Laut Microsoft verlieren Teams-Rooms-Geräte ohne Pro-Lizenz den Zugriff auf die Pro-Verwaltungsfunktionen.",
+    },
+    {
+      criterion: "Wenn die Hardware alt wird",
+      croom: "Kein Hersteller legt ein Datum fest. Ersetze den Raspberry Pi durch einen anderen oder durch einen PC.",
+      licensed: "Der Hersteller legt das Datum fest. Laut Google kann ein Gerät nach dem Enddatum seines Meet-Supports jederzeit ganz aufhören zu funktionieren. Laut Microsoft lassen sich manche zertifizierten Teams-Rooms-Geräte nicht auf Windows 11 aktualisieren und müssen ersetzt werden.",
+    },
+    {
+      criterion: "Wenn der Hersteller weiterzieht",
+      croom: "Die Räume laufen mit der Version weiter, die sie haben. Der Code bleibt öffentlich, und nichts in einem Raum meldet sich bei uns.",
+      licensed: "Der Raum zieht mit. Zoom kündigte an, dass seine Controller-App auf einigen älteren Android-Geräten den Betrieb einstellt, sobald diese Version das Ende ihrer Lebensdauer erreicht, im Februar 2025.",
+    },
+    {
+      criterion: "Was es kostet, ihn zu behalten",
+      croom: "Nichts. Es gibt keine Gebühr pro Raum.",
+      licensed: "Eine Gebühr für jeden Raum, jedes Jahr. Microsoft Teams Rooms Basic ist die Ausnahme: kostenlos, für eine begrenzte Zahl von Räumen.",
+    },
+  ],
+  othersTitle: "Was weiter von anderen abhängt",
+  othersLead: "Ehrlich gesagt: Der Raum gehört dir, das Meeting nicht. Das braucht ein Croom-Raum weiterhin von anderen.",
+  others: [
+    { title: "Das Meeting selbst", body: "Ein Zoom-Meeting läuft auf den Servern von Zoom, ein Google-Meet-Meeting auf denen von Google. Croom tritt ihnen bei. Es ersetzt sie nicht, und es tritt noch keinem Meeting-Dienst bei, den du selbst hostest." },
+    { title: "Der Kalender", body: "Ein Raum liest Google Kalender oder Microsoft 365. Er läuft auch ohne Kalender: Der Beitritt geht dann über einen Link oder eine Meeting-ID." },
+    { title: "Die Regeln der Meeting-Dienste", body: "Um Zoom beizutreten, braucht ein Raum die Schlüssel einer Meeting-SDK-App von Zoom. Zoom prüft diese App, bevor sie Meetings beitreten darf, die andere Konten hosten." },
+    { title: "Updates", body: "Ein Raum sucht auf GitHub nach einer neueren Version von Croom. Ist GitHub nicht erreichbar, läuft der Raum mit der Version weiter, die er hat." },
+    { title: "Du", body: "Croom ist ein junges Projekt, ohne Firma dahinter und ohne Support-Hotline. Du installierst den Raum und kümmerst dich um ihn, oder du fragst jemanden, der es kann." },
+  ],
+  whatIfTitle: "Wenn etwas schiefgeht",
+  whatIf: [
+    { q: "Die Internetverbindung fällt aus", a: "Die eigenen Seiten des Raums kommen vom Raumcomputer, in deinem Netzwerk. Tischbildschirm und Türschild lassen sich also weiterhin öffnen. Ein Meeting braucht das Internet, weil Zoom und Google Meet im Internet sind." },
+    { q: "Das Dashboard ist ausgefallen", a: "Räume treten Meetings auch ohne Dashboard bei. Das Dashboard zeigt die Räume; es betreibt sie nicht." },
+    { q: "Ein Raspberry Pi geht kaputt", a: "Kauf einen anderen oder nimm einen PC, und installiere den Raum neu, mit seiner Konfigurationsdatei und seinen Schlüsseln." },
+    { q: "Ein Update geht schief", a: "Läuft ein Raum danach nicht einwandfrei, kehrt er von selbst zu der Version zurück, die vorher lief." },
+    { q: "Ein Meeting-Dienst ändert seinen Preis oder seine Bedingungen", a: "Der Raum ist kein Produkt dieses Dienstes. Er tritt Zoom und Google Meet bei, und du kannst auf jeden der beiden verzichten, ohne den Raum zu ersetzen." },
+    { q: "Das Croom-Projekt hört auf", a: "Nichts in einem Raum meldet sich bei uns, also hört auch nichts auf. Du behältst die Software und das Recht, sie zu ändern." },
+  ],
+  privacyLink: "Womit ein Raum spricht, Zeile für Zeile",
+  costLink: "Was ein Besprechungsraum kostet",
+  faq: [
+    {
+      q: "Was bedeutet digitale Souveränität für einen Besprechungsraum?",
+      a: "Dass der Raum unter deiner Kontrolle steht: Er läuft auf Hardware, die dir gehört, in deinem Netzwerk, mit Software, die du lesen kannst. Und kein Hersteller kann ihn abschalten oder entscheiden, wann er zu alt ist. So ist Croom gebaut. Die Meetings selbst laufen weiterhin bei dem Meeting-Dienst, dem du beitrittst.",
+    },
+    {
+      q: "Bleiben meine Meetings mit Croom im eigenen Haus?",
+      a: "Nein. Croom tritt Zoom und Google Meet bei, und diese Meetings laufen auf den Servern von Zoom und Google. Im eigenen Haus bleibt der Raum: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard.",
+    },
+    {
+      q: "Funktioniert ein Croom-Raum ohne Internet?",
+      a: "Seine eigenen Seiten ja, in deinem Netzwerk: Tischbildschirm und Türschild lassen sich weiterhin öffnen. Ein Meeting nicht, weil die Meeting-Dienste im Internet sind.",
+    },
+    {
+      q: "Sendet Croom Daten an seine Macher?",
+      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub.",
+    },
+    {
+      q: "Was passiert mit einem lizenzierten Raum, wenn die Lizenz endet?",
+      a: "Das hängt vom Hersteller ab. Auf Googles Hilfeseite steht, dass Meet-Hardware, deren Lizenzen nicht verlängert werden, keinen Meetings beitreten kann. Ein Croom-Raum hat keine Lizenz, also gibt es nichts, das enden könnte.",
+    },
+  ],
+  meta: {
+    title: "Digitale Souveränität für Besprechungsräume | Croom",
+    description: "Ein Croom-Raum läuft auf Hardware, die dir gehört: ohne Lizenz zum Verlängern, ohne Hersteller-Cloud, ohne Konto. Was in deiner Hand bleibt und was nicht.",
+  },
+};
+
+export default COPY;

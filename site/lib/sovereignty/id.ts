@@ -1,0 +1,109 @@
+// The sovereignty page, in Indonesian, translated from lib/sovereignty/en.ts. Addressed as "Anda".
+// What is said of other vendors' rooms is their own documentation's, read on
+// the date in lib/sovereignty/data.ts, with the same hedges as the English.
+// What is said of Croom is the reference's, with its limits: a call still runs
+// on Zoom's or Google's servers.
+
+import type { SovereigntyCopy } from "./types";
+
+const COPY: SovereigntyCopy = {
+  nav: "Kedaulatan",
+  home: {
+    title: "Ruangannya tetap milik Anda",
+    points: [
+      "Tanpa lisensi yang perlu diperpanjang. Tidak ada pihak luar yang bisa mematikan ruangan.",
+      "Tanpa cloud vendor. Dasbor berjalan di komputer milik Anda sendiri.",
+      "Tanpa ikatan pada vendor. Perangkat kerasnya Raspberry Pi atau PC, dan setiap baris kodenya terbuka untuk umum.",
+    ],
+    link: "Yang tetap di tangan Anda, dan yang tidak",
+  },
+  title: "Ruang rapat yang tetap milik Anda",
+  lead: "Untuk sebuah ruang rapat, kedaulatan digital bermuara pada tiga hal sederhana. Ruangan berjalan di perangkat keras milik Anda. Tidak ada pihak luar yang bisa mematikannya. Dan Anda bisa membaca apa yang dilakukannya. Berikut apa yang dijaga Croom tetap di tangan Anda, dan apa yang tidak.",
+  ownTitle: "Yang ada di tangan Anda",
+  own: [
+    { title: "Perangkat keras", body: "Raspberry Pi atau PC yang Anda beli sendiri, sebuah TV, dan kamera USB. Masing-masing bisa diganti dengan yang lain, dari toko mana pun." },
+    { title: "Perangkat lunak", body: "Setiap barisnya terbuka untuk umum, dengan lisensi Apache 2.0. Anda boleh menjalankannya, membacanya, mengubahnya, dan menyimpan perubahan Anda." },
+    { title: "Pengelolaan", body: "Dasbor berjalan di komputer milik Anda sendiri. Tidak ada portal vendor tempat Anda harus login, dan tidak ada akun Croom." },
+    { title: "Kunci", body: "Kunci kalender, kunci Zoom, dan kunci pairing TV tetap di perangkat ruangan. Kunci itu tidak dikirim kepada kami: memang tidak ada tempat untuk mengirimnya." },
+    { title: "Sakelar", body: "Tidak ada lisensi yang perlu diperpanjang. Ruangan tidak meminta izin siapa pun untuk memulai rapat." },
+  ],
+  dependTitle: "Pada siapa sebuah ruangan bergantung",
+  dependLead: "Ruangan yang dilisensikan dari vendor berfungsi selama vendor itu mengizinkannya. Berikut yang dikatakan para vendor sendiri, di halaman publik mereka.",
+  colCroom: "Ruangan Croom",
+  colLicensed: "Ruangan berlisensi",
+  depend: [
+    {
+      criterion: "Untuk memulai rapat",
+      croom: "Tidak perlu izin siapa pun. Tidak ada lisensi.",
+      licensed: "Lisensi yang sudah dibayar. Bantuan Google menyatakan bahwa jika lisensi Meet hardware tidak diperpanjang, perangkatnya tidak bisa bergabung ke rapat, dan kemudian dicabut aksesnya (deprovision) dengan datanya dihapus.",
+    },
+    {
+      criterion: "Untuk mengelola ruangan",
+      croom: "Dasbor di komputer milik Anda sendiri. Satu ruangan saja tidak memerlukannya.",
+      licensed: "Cloud milik vendor. Meet hardware didaftarkan di konsol Google Admin. Microsoft menyatakan perangkat Teams Rooms tanpa lisensi Pro kehilangan akses ke fitur pengelolaan Pro.",
+    },
+    {
+      criterion: "Saat perangkat kerasnya menua",
+      croom: "Tidak ada vendor yang menetapkan tanggal. Ganti Raspberry Pi dengan yang lain, atau dengan PC.",
+      licensed: "Vendor yang menetapkan tanggalnya. Google menyatakan perangkat yang sudah melewati tanggal akhir dukungan Meet-nya mungkin berhenti berfungsi sepenuhnya kapan saja. Microsoft menyatakan sebagian perangkat Teams Rooms bersertifikat tidak bisa di-upgrade ke Windows 11 dan perlu diganti.",
+    },
+    {
+      criterion: "Jika pembuatnya beralih ke hal lain",
+      croom: "Ruangan tetap menjalankan versi yang dimilikinya. Kodenya tetap terbuka untuk umum, dan tidak ada apa pun di ruangan yang menghubungi kami.",
+      licensed: "Ruangannya ikut. Zoom mengumumkan bahwa aplikasi pengontrolnya di sebagian perangkat Android lama akan berhenti beroperasi saat versi itu mencapai akhir masa pakainya, pada Februari 2025.",
+    },
+    {
+      criterion: "Biaya untuk mempertahankannya",
+      croom: "Tidak ada. Tidak ada biaya per ruangan.",
+      licensed: "Biaya untuk setiap ruangan, setiap tahun. Microsoft Teams Rooms Basic adalah pengecualiannya: gratis, untuk jumlah ruangan yang terbatas.",
+    },
+  ],
+  othersTitle: "Yang masih bergantung pada pihak lain",
+  othersLead: "Terus terang, ruangannya milik Anda, tetapi panggilannya bukan. Inilah yang masih diperlukan ruangan Croom dari pihak lain.",
+  others: [
+    { title: "Rapat itu sendiri", body: "Panggilan Zoom berjalan di server Zoom, dan panggilan Google Meet di server Google. Croom bergabung ke sana. Croom tidak menggantikannya, dan belum bisa bergabung ke layanan rapat yang Anda hosting sendiri." },
+    { title: "Kalender", body: "Ruangan membaca Google Calendar atau Microsoft 365. Ruangan juga berjalan tanpa kalender: bergabunglah dengan tautan atau ID rapat." },
+    { title: "Aturan layanan rapat", body: "Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Zoom Meeting SDK. Zoom meninjau aplikasi itu sebelum aplikasi itu boleh bergabung ke rapat yang diselenggarakan akun lain." },
+    { title: "Pembaruan", body: "Ruangan mencari versi Croom yang lebih baru di GitHub. Jika GitHub tidak bisa dijangkau, ruangan tetap menjalankan versi yang dimilikinya." },
+    { title: "Anda", body: "Croom adalah proyek yang masih muda, tanpa perusahaan di belakangnya dan tanpa saluran dukungan. Anda sendiri yang menginstal dan merawat ruangan, atau Anda meminta orang yang bisa." },
+  ],
+  whatIfTitle: "Jika ada yang tidak beres",
+  whatIf: [
+    { q: "Koneksi internet terputus", a: "Halaman milik ruangan itu sendiri berasal dari komputer ruangan, di jaringan Anda, jadi layar meja dan papan pintu tetap bisa dibuka. Panggilan memerlukan internet, karena Zoom dan Google Meet ada di internet." },
+    { q: "Dasbor mati", a: "Ruangan bergabung ke rapat tanpa dasbor. Dasbor menampilkan ruangan; dasbor tidak menjalankannya." },
+    { q: "Sebuah Raspberry Pi rusak", a: "Beli yang baru, atau pakai PC, lalu instal ulang ruangan dari file konfigurasi dan kuncinya." },
+    { q: "Pembaruan bermasalah", a: "Ruangan kembali sendiri ke versi yang dijalankannya sebelumnya, jika tidak kembali berjalan normal." },
+    { q: "Sebuah layanan rapat mengubah harga atau ketentuannya", a: "Ruangan bukan produk layanan itu. Ruangan bergabung ke Zoom dan Google Meet, dan Anda bisa berhenti memakai salah satunya tanpa mengganti ruangan." },
+    { q: "Proyek Croom berhenti", a: "Tidak ada apa pun di ruangan yang menghubungi kami, jadi tidak ada yang berhenti. Perangkat lunaknya tetap Anda pegang, begitu juga hak untuk mengubahnya." },
+  ],
+  privacyLink: "Dengan siapa ruangan berkomunikasi, baris demi baris",
+  costLink: "Berapa biaya sebuah ruang rapat",
+  faq: [
+    {
+      q: "Apa arti kedaulatan digital bagi sebuah ruang rapat?",
+      a: "Bahwa ruangan itu berada di bawah kendali Anda: berjalan di perangkat keras milik Anda, di jaringan Anda, dengan perangkat lunak yang bisa Anda baca, dan tidak ada vendor yang bisa mematikannya atau memutuskan kapan ruangan itu sudah terlalu tua. Croom dibuat seperti itu. Panggilannya sendiri tetap berjalan di layanan rapat yang Anda ikuti.",
+    },
+    {
+      q: "Apakah Croom menjaga rapat saya tetap di lingkungan internal?",
+      a: "Tidak. Croom bergabung ke Zoom dan Google Meet, dan panggilan itu berjalan di server Zoom dan Google. Yang tetap di lingkungan internal adalah ruangannya: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya.",
+    },
+    {
+      q: "Apakah ruangan Croom berfungsi tanpa internet?",
+      a: "Halamannya sendiri ya, di jaringan Anda: layar meja dan papan pintu tetap bisa dibuka. Panggilan tidak, karena layanan rapat ada di internet.",
+    },
+    {
+      q: "Apakah Croom mengirim data kepada pembuatnya?",
+      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan.",
+    },
+    {
+      q: "Apa yang terjadi pada ruangan berlisensi saat lisensinya berakhir?",
+      a: "Tergantung vendornya. Halaman bantuan Google menyatakan bahwa Meet hardware yang lisensinya tidak diperpanjang tidak bisa bergabung ke rapat. Ruangan Croom tidak punya lisensi, jadi tidak ada yang bisa berakhir.",
+    },
+  ],
+  meta: {
+    title: "Kedaulatan digital untuk ruang rapat | Croom",
+    description: "Ruangan Croom berjalan di perangkat keras Anda, tanpa perpanjangan lisensi, cloud vendor, atau akun. Yang tetap di tangan Anda, dan yang masih perlu pihak lain.",
+  },
+};
+
+export default COPY;

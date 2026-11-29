@@ -36,7 +36,7 @@ describe("text hygiene", () => {
       ...files(join(ROOT, "app"), /\.(tsx?|css)$/),
       ...files(join(ROOT, "scripts"), /\.(ts|mjs)$/),
       ...files(join(ROOT, "e2e"), /\.ts$/),
-      ...files(join(ROOT, "lib"), /\.tsx?$/).filter((f) => !/[\\/](locales|guides|compare|roadmap)[\\/]/.test(f) && !f.endsWith(".test.ts")),
+      ...files(join(ROOT, "lib"), /\.tsx?$/).filter((f) => !/[\\/](locales|guides|compare|roadmap|cost|sovereignty)[\\/](?!(index|types|data)\.ts$)/.test(f) && !f.endsWith(".test.ts")),
     ].filter((f) => !f.endsWith("LangToggle.tsx")); // native language names: Français, Português…
     const offenders = targets.filter((f) => /[àâçèêëîïôùûœ]|[A-Za-z]é[a-z]|\bé[a-z]/.test(readFileSync(f, "utf8")));
     expect(offenders.map((f) => f.slice(ROOT.length + 1))).toEqual([]);

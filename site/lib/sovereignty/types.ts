@@ -1,0 +1,40 @@
+// The sovereignty page's words (/<lang>/sovereignty). Plain text only.
+//
+// Editorial rule, as for the comparison pages: what the page says of another
+// vendor's room is that vendor's own documentation, named in `source` (an id
+// of SOURCES in lib/sovereignty/data.ts) and read on CHECKED. What it says of
+// Croom is the reference's, limits included: the call itself is not in-house.
+
+import type { SourceId } from "./data";
+
+export type Text = { title: string; body: string };
+
+/** One row of "who a room depends on": Croom, and a room that is licensed from a vendor. */
+export type DependRow = { criterion: string; croom: string; licensed: string; sources: SourceId[] };
+
+export type SovereigntyCopy = {
+  nav: string;
+  /** The home page's card: a title, three short points, and the link to this page. */
+  home: { title: string; points: string[]; link: string };
+  title: string;
+  lead: string;
+  ownTitle: string;
+  /** Five things that are the owner's: hardware, software, management, keys, the switch. */
+  own: Text[];
+  dependTitle: string;
+  dependLead: string;
+  colCroom: string;
+  colLicensed: string;
+  /** Five rows, in the order of DEPEND_SOURCES (lib/sovereignty/data.ts). */
+  depend: Omit<DependRow, "sources">[];
+  othersTitle: string;
+  othersLead: string;
+  /** What still depends on someone else: said first by us, not found later by the reader. */
+  others: Text[];
+  whatIfTitle: string;
+  whatIf: { q: string; a: string }[];
+  privacyLink: string;
+  costLink: string;
+  faq: { q: string; a: string }[];
+  meta: { title: string; description: string };
+};

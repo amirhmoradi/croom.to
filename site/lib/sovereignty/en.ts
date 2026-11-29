@@ -1,0 +1,108 @@
+// The sovereignty page, in English: the source language.
+// What is said of other vendors' rooms is their own documentation's, read on
+// the date in lib/sovereignty/data.ts. What is said of Croom is the
+// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+
+import type { SovereigntyCopy } from "./types";
+
+const COPY: SovereigntyCopy = {
+  nav: "Sovereignty",
+  home: {
+    title: "The room stays yours",
+    points: [
+      "No license to renew. Nobody outside can switch a room off.",
+      "No vendor cloud. The dashboard runs on a computer of your own.",
+      "No lock-in. The hardware is a Raspberry Pi or a PC, and every line of the code is public.",
+    ],
+    link: "What stays in your hands, and what does not",
+  },
+  title: "A meeting room that stays yours",
+  lead: "Digital sovereignty, for a meeting room, comes down to three plain things. The room runs on hardware you own. Nobody outside can switch it off. And you can read what it does. Here is what Croom keeps in your hands, and what it does not.",
+  ownTitle: "What is in your hands",
+  own: [
+    { title: "The hardware", body: "A Raspberry Pi or a PC that you bought, a TV and a USB camera. Each can be replaced by another, from any shop." },
+    { title: "The software", body: "Every line is public, under the Apache 2.0 license. You may run it, read it, change it and keep your changes." },
+    { title: "The management", body: "The dashboard runs on a computer of your own. There is no vendor portal to sign in to, and no Croom account." },
+    { title: "The keys", body: "The calendar key, the Zoom keys and the TV's pairing key stay on the room device. They are not sent to us: there is nowhere to send them." },
+    { title: "The switch", body: "There is no license to renew. A room asks nobody's permission to start a meeting." },
+  ],
+  dependTitle: "Who a room depends on",
+  dependLead: "A room that is licensed from a vendor works for as long as the vendor says so. This is what the vendors themselves say, on their public pages.",
+  colCroom: "A Croom room",
+  colLicensed: "A licensed room",
+  depend: [
+    {
+      criterion: "To start a meeting",
+      croom: "Nobody's permission. There is no license.",
+      licensed: "A license that is paid up. Google's help says that when Meet hardware licenses are not renewed, the devices cannot join meetings, and are later deprovisioned with their data deleted.",
+    },
+    {
+      criterion: "To manage the rooms",
+      croom: "A dashboard on a computer of your own. One room needs none.",
+      licensed: "The vendor's cloud. Meet hardware is enrolled in the Google Admin console. Microsoft says Teams Rooms devices without a Pro license lose access to the Pro management features.",
+    },
+    {
+      criterion: "When the hardware gets old",
+      croom: "No vendor sets a date. Replace the Raspberry Pi with another one, or with a PC.",
+      licensed: "The vendor sets the date. Google says a device past its end of Meet support date might stop working completely at any time. Microsoft says some certified Teams Rooms devices cannot be upgraded to Windows 11 and need to be replaced.",
+    },
+    {
+      criterion: "If the maker moves on",
+      croom: "The rooms keep running the version they have. The code stays public, and nothing in a room calls us.",
+      licensed: "The room follows. Zoom announced that its controller app on some older Android devices would stop operating when that version reached its end of life, in February 2025.",
+    },
+    {
+      criterion: "What it costs to keep",
+      croom: "Nothing. There is no fee per room.",
+      licensed: "A fee for every room, every year. Microsoft Teams Rooms Basic is the exception: free, for a limited number of rooms.",
+    },
+  ],
+  othersTitle: "What still depends on someone else",
+  othersLead: "To be honest, the room is yours, and the call is not. This is what a Croom room still needs from others.",
+  others: [
+    { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them. It does not replace them, and it does not yet join a meeting service that you host yourself." },
+    { title: "The calendar", body: "A room reads Google Calendar or Microsoft 365. It also runs with no calendar: join with a link or a meeting ID." },
+    { title: "The meeting services' rules", body: "To join Zoom, a room needs the keys of a Zoom Meeting SDK app. Zoom reviews that app before it may join meetings hosted by other accounts." },
+    { title: "Updates", body: "A room looks for a newer version of Croom on GitHub. If GitHub cannot be reached, the room keeps running the version it has." },
+    { title: "You", body: "Croom is a young project, with no company behind it and no support line. You install the room and look after it, or you ask someone who can." },
+  ],
+  whatIfTitle: "If something goes wrong",
+  whatIf: [
+    { q: "The internet connection drops", a: "The room's own pages come from the room computer, on your network, so the table screen and the door sign still open. A call needs the internet, because Zoom and Google Meet are on the internet." },
+    { q: "The dashboard is down", a: "Rooms join meetings without it. The dashboard shows the rooms; it does not run them." },
+    { q: "A Raspberry Pi fails", a: "Buy another one, or use a PC, and install the room again from its config file and its keys." },
+    { q: "An update goes wrong", a: "A room goes back by itself to the version it ran before, if it does not come back healthy." },
+    { q: "A meeting service changes its price or its terms", a: "The room is not that service's product. It joins Zoom and Google Meet, and you can stop using either without replacing the room." },
+    { q: "The Croom project stops", a: "Nothing in a room calls us, so nothing stops. You keep the software, and the right to change it." },
+  ],
+  privacyLink: "What a room talks to, line by line",
+  costLink: "What a meeting room costs",
+  faq: [
+    {
+      q: "What does digital sovereignty mean for a meeting room?",
+      a: "That the room is under your control: it runs on hardware you own, on your network, with software you can read, and no vendor can switch it off or decide when it is too old. Croom is built that way. The calls themselves still run on the meeting service you join.",
+    },
+    {
+      q: "Does Croom keep my meetings in-house?",
+      a: "No. Croom joins Zoom and Google Meet, and those calls run on Zoom's and Google's servers. What stays in-house is the room: its software, its keys, its settings and its dashboard.",
+    },
+    {
+      q: "Does a Croom room work without the internet?",
+      a: "Its own pages do, on your network: the table screen and the door sign still open. A call does not, because the meeting services are on the internet.",
+    },
+    {
+      q: "Does Croom send data to its makers?",
+      a: "No. There are no Croom servers, no account and no telemetry. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub for updates.",
+    },
+    {
+      q: "What happens to a licensed room when the license ends?",
+      a: "It depends on the vendor. Google's help page says that Meet hardware whose licenses are not renewed cannot join meetings. A Croom room has no license, so there is nothing to end.",
+    },
+  ],
+  meta: {
+    title: "Digital sovereignty for meeting rooms | Croom",
+    description: "A Croom room runs on hardware you own, with no license to renew, no vendor cloud and no account. What stays in your hands, and what still depends on others.",
+  },
+};
+
+export default COPY;

@@ -263,7 +263,7 @@ export const SITE_EN = {
     costTitle: "What it costs",
     costParas: [
       "The software costs nothing. There is no license per room, per month or per seat, and no paid tier.",
-      "You pay for the hardware, once. We do not quote prices here: they change from month to month and from country to country.",
+      "You pay for the hardware, once. The cost page lists every part with its price, and compares the total with the licensed room systems.",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

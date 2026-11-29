@@ -25,9 +25,13 @@ import {
   WHY_META,
   type Lang,
   type PageMeta,
+  pageTitle,
 } from "../lib/site-meta";
 import { SITE_COPY } from "../lib/site-copy";
+import { COST_COPY, figures, money, total } from "../lib/cost";
+import { CHECKED as COST_CHECKED, DEFAULTS as COST_DEFAULTS, costs } from "../lib/cost/data";
 import { ROADMAP_COPY } from "../lib/roadmap";
+import { SOVEREIGNTY_COPY } from "../lib/sovereignty";
 import { WORKS } from "../lib/works";
 
 const OUT = "out";
@@ -51,6 +55,8 @@ function gitDate(...paths: string[]): string {
   }
 }
 const ROADMAP_DATE = gitDate("lib/roadmap", "lib/locales");
+const COST_DATE = gitDate("lib/cost", "components/CostCalculator.tsx", "app/[lang]/cost");
+const SOVEREIGNTY_DATE = gitDate("lib/sovereignty", "app/[lang]/sovereignty");
 const SITE_DATE = gitDate("lib/site-copy.ts", "lib/i18n.tsx", "lib/site-meta.ts", "lib/locales", "components", "app");
 
 // The project was started by one person and is published under its own name.
@@ -183,6 +189,13 @@ for (const lang of LANG_CODES) {
   await inject(`${lang}/privacy.html`, webPage(lang, "WebPage", PRIVACY_META[lang], nav.privacy, at("/privacy"), SITE_DATE));
   await inject(`${lang}/contact.html`, webPage(lang, "ContactPage", CONTACT_META[lang], nav.contact, at("/contact"), SITE_DATE));
   await inject(`${lang}/roadmap.html`, webPage(lang, "WebPage", road.meta, road.nav, at("/roadmap"), ROADMAP_DATE));
+  // The cost and sovereignty pages answer questions people type: their answers are on the page, and in its data.
+  const cost = COST_COPY[lang];
+  const costPage = webPage(lang, "WebPage", { title: pageTitle(cost.meta.title), description: cost.meta.description }, cost.nav, at("/cost"), COST_DATE);
+  await inject(`${lang}/cost.html`, { ...costPage, "@graph": [...costPage["@graph"], faqPage(cost.faq(figures(lang)))] });
+  const own = SOVEREIGNTY_COPY[lang];
+  const ownPage = webPage(lang, "WebPage", own.meta, own.nav, at("/sovereignty"), SOVEREIGNTY_DATE);
+  await inject(`${lang}/sovereignty.html`, { ...ownPage, "@graph": [...ownPage["@graph"], faqPage(own.faq)] });
   await inject(
     `${lang}/guides.html`,
     collection(lang, GUIDES_META[lang], nav.guides, `${SITE_URL}${guidesIndexPath(lang)}`,
@@ -259,7 +272,7 @@ for (const lang of LANG_CODES) {
     });
   }
 }
-console.log("seo: JSON-LD injected (home, hardware, why, privacy, contact, roadmap, indexes, guides, comparisons)");
+console.log("seo: JSON-LD injected (home, cost, sovereignty, hardware, why, privacy, contact, roadmap, indexes, guides, comparisons)");
 
 // The 404 page (served for any unknown address) inherits the root layout: no
 // canonical and no hreflang alternates, which would pass it off as the home page.
@@ -289,6 +302,8 @@ for (const l of LANG_CODES) entries.push({ path: `/${l}`, alternates: homeAlt, l
 const indexDate: Record<string, string> = {
   "/guides": gitDate("lib/guides", "lib/site-meta.ts", "lib/locales"),
   "/compare": gitDate("lib/compare", "lib/site-meta.ts", "lib/locales"),
+  "/cost": COST_DATE,
+  "/sovereignty": SOVEREIGNTY_DATE,
   "/hardware": SITE_DATE,
   "/why": SITE_DATE,
   "/privacy": SITE_DATE,
@@ -382,6 +397,26 @@ const llms = [
   "## FAQ",
   "",
   ...en.landing.faq.flatMap((f) => [`### ${f.q}`, "", f.a, ""]),
+  "## What a room costs",
+  "",
+  `List prices in US dollars, read on ${COST_CHECKED} on each seller's public pages (${SITE_URL}/en/cost has every part, every source and a calculator).`,
+  "",
+  ...COST_COPY.en.parts.fees(figures("en")).map((f) => `- ${f}`),
+  ...costs(COST_DEFAULTS.rooms, COST_DEFAULTS.years, COST_DEFAULTS.croom).map((l) =>
+    `- ${l.name}, ${COST_DEFAULTS.rooms} rooms over ${COST_DEFAULTS.years} years: hardware ${l.from ? COST_COPY.en.calc.from(money(l.hardware, "en")) : money(l.hardware, "en")}, license fees ${l.fees === null ? "not published" : total(l.fees, "en")}, total ${l.total === null ? "not published" : total(l.total, "en")}.`),
+  "",
+  ...COST_COPY.en.leftOut.items.map((f) => `- Left out of these figures: ${f}`),
+  "",
+  "## What stays in the owner's hands, and what does not",
+  "",
+  ...SOVEREIGNTY_COPY.en.own.map((f) => `- ${f.title}: ${f.body}`),
+  "",
+  SOVEREIGNTY_COPY.en.othersLead,
+  "",
+  ...SOVEREIGNTY_COPY.en.others.map((f) => `- ${f.title}: ${f.body}`),
+  "",
+  ...SOVEREIGNTY_COPY.en.whatIf.map((f) => `- ${f.q}: ${f.a}`),
+  "",
   `## When ${BRAND} is a good fit`,
   "",
   ...FITS.map((f) => `- ${f}`),
@@ -393,6 +428,8 @@ const llms = [
   "## Pages",
   "",
   line(SITE_META.en.title, "/en", SITE_META.en.description),
+  line(pageTitle(COST_COPY.en.meta.title), "/en/cost", COST_COPY.en.meta.description),
+  line(SOVEREIGNTY_COPY.en.meta.title, "/en/sovereignty", SOVEREIGNTY_COPY.en.meta.description),
   line(HARDWARE_META.en.title, "/en/hardware", HARDWARE_META.en.description),
   line(WHY_META.en.title, "/en/why", WHY_META.en.description),
   line(PRIVACY_META.en.title, "/en/privacy", PRIVACY_META.en.description),

@@ -260,7 +260,7 @@ export const SITE_NL: SiteCopy = {
     costTitle: "Wat het kost",
     costParas: [
       "De software kost niets. Er is geen licentie per ruimte, per maand of per gebruiker, en geen betaalde versie.",
-      "Je betaalt voor de hardware, één keer. We noemen hier geen prijzen: ze veranderen van maand tot maand en van land tot land.",
+      "Je betaalt voor de hardware, één keer. Op de kostenpagina staat elk onderdeel met zijn prijs, en wordt het totaal vergeleken met de ruimtesystemen met licentie.",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

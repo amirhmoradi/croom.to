@@ -6,6 +6,7 @@ import TvGrid from "@/components/TvGrid";
 import { ChevronIcon } from "@/components/icons";
 import { setupGuidePath } from "@/lib/guides";
 import { pageMetadata } from "@/lib/page-metadata";
+import { COST_COPY } from "@/lib/cost";
 import { SITE_COPY } from "@/lib/site-copy";
 import { HARDWARE_META, LANG_CODES, type Lang } from "@/lib/site-meta";
 
@@ -102,6 +103,10 @@ export default async function HardwarePage({ params }: Props) {
             {t}
           </p>
         ))}
+        <Link href={`/${lang}/cost`} className="mt-4 inline-flex items-center gap-1 font-medium text-link underline underline-offset-2 hover:no-underline">
+          {COST_COPY[lang].title}
+          <ChevronIcon direction="right" className="h-3.5 w-3.5" />
+        </Link>
       </section>
 
       <div className="mt-12 flex border-t border-line pt-8">

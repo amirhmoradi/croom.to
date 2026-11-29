@@ -256,7 +256,7 @@ export const SITE_PT: SiteCopy = {
     costTitle: "Quanto custa",
     costParas: [
       "O software não custa nada. Não há licença por sala, por mês ou por usuário, nem versão paga.",
-      "Você paga pelo hardware, uma única vez. Não informamos preços aqui: eles mudam de um mês para o outro e de um país para o outro.",
+      "Você paga pelo hardware, uma única vez. A página de custo lista cada peça com o preço e compara o total com os sistemas de sala licenciados.",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

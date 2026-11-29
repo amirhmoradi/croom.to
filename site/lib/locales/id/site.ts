@@ -259,7 +259,7 @@ export const SITE_ID: SiteCopy = {
     costTitle: "Berapa biayanya",
     costParas: [
       "Perangkat lunaknya gratis. Tidak ada lisensi per ruangan, per bulan, atau per pengguna, dan tidak ada versi berbayar.",
-      "Anda membayar perangkat kerasnya, satu kali. Kami tidak mencantumkan harga di sini: harga berubah dari bulan ke bulan dan berbeda di tiap negara.",
+      "Anda membayar perangkat kerasnya, satu kali. Halaman biaya mencantumkan setiap komponen beserta harganya, dan membandingkan totalnya dengan sistem ruangan berlisensi.",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

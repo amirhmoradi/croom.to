@@ -256,7 +256,7 @@ export const SITE_ZH: SiteCopy = {
     costTitle: "要花多少钱",
     costParas: [
       "软件不花钱。不按会议室、按月或按席位收许可费，也没有付费版。",
-      "您只需为硬件付一次钱。我们不在这里报价：价格每个月、每个国家都不一样。",
+      "您只需为硬件付一次钱。成本页面列出了每个部件和它的价格，并把合计与需要许可的会议室系统做了比较。",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

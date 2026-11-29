@@ -260,7 +260,7 @@ export const SITE_DE: SiteCopy = {
     costTitle: "Was es kostet",
     costParas: [
       "Die Software kostet nichts. Es gibt keine Lizenz pro Raum, pro Monat oder pro Nutzer und keine Bezahlversion.",
-      "Du bezahlst die Hardware, einmal. Preise nennen wir hier nicht: Sie ändern sich von Monat zu Monat und von Land zu Land.",
+      "Du bezahlst die Hardware, einmal. Die Kostenseite führt jedes Teil mit seinem Preis auf und vergleicht die Summe mit den lizenzierten Raumsystemen.",
     ],
   },
   /** The table of TV brands (the hardware page and the TV guide). The brands' names are in lib/tv-brands.ts. */

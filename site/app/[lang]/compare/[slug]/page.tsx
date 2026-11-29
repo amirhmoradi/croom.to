@@ -17,6 +17,7 @@ import {
 import { COMPARE_MARKS, type CompareMark } from "@/lib/compare/marks";
 import { setupGuidePath } from "@/lib/guides";
 import { longDate } from "@/lib/page-metadata";
+import { COST_COPY, figures } from "@/lib/cost";
 import { SITE_COPY } from "@/lib/site-copy";
 import { displayTitle } from "@/lib/typography";
 import { LANG_CODES, SITE_META, SITE_URL, type Lang, ogImage, pageTitle } from "@/lib/site-meta";
@@ -89,6 +90,12 @@ function Cell({
   );
 }
 
+/**
+ * The lines of the cost page's fees (lib/cost/<lang>.ts, parts.fees) that are about each system: Zoom Rooms, Teams Rooms Pro and
+ * Basic, Google Meet hardware. A system whose vendor publishes no fee has none; Croom's own line (the last) closes every list.
+ */
+const COST_LINES: Record<string, number[]> = { "zoom-rooms": [0], "teams-rooms": [1, 2], "google-meet-hardware": [3] };
+
 export default async function ComparePage({ params }: Props) {
   const { lang, slug } = await params;
   const c = findComparison(lang, slug)!;
@@ -96,6 +103,8 @@ export default async function ComparePage({ params }: Props) {
   const ui = copy.compareUi;
   const g = copy.guidesUi;
   const related = relatedComparisons(lang, c);
+  const cost = COST_COPY[lang];
+  const fees = cost.parts.fees(figures(lang));
   const links = Object.fromEntries(
     LANG_CODES.map((l) => [l, comparisonAlternates(lang, c)[l] ?? compareIndexPath(l)])
   ) as Record<Lang, string>;
@@ -174,6 +183,22 @@ export default async function ComparePage({ params }: Props) {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section aria-labelledby="cost" className="mt-12 rounded-2xl border border-line bg-sheet p-5 sm:p-6" data-compare="cost">
+          <h2 id="cost" className="text-lg font-bold">{cost.title}</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {[...(COST_LINES[c.competitor] ?? []), 4].map((i) => (
+              <li key={i} className="flex gap-2.5 text-pretty">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-2" aria-hidden />
+                <span>{fees[i]}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={`/${lang}/cost`} className="mt-4 inline-flex items-center gap-1 font-medium text-link underline underline-offset-2 hover:no-underline">
+            {cost.home.link}
+            <ChevronIcon direction="right" className="h-3.5 w-3.5" />
+          </Link>
         </section>
 
         <section className="mt-12 grid gap-4 sm:grid-cols-2">

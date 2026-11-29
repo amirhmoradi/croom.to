@@ -17,6 +17,7 @@ import { CONTACT_ENDPOINT, INSTALL_COMMAND } from "../lib/brand";
 import { GUIDES } from "../lib/guides";
 import { TV_BRANDS } from "../lib/tv-brands";
 import { WORKS } from "../lib/works";
+import { COST_COPY } from "../lib/cost";
 import { SITE_COPY } from "../lib/site-copy";
 import { LANG_CODES, SITE_META } from "../lib/site-meta";
 import { OLD_URLS } from "../scripts/redirects";
@@ -164,12 +165,12 @@ describe("changing language", () => {
 
 describe("navigation", () => {
   test(
-    "desktop: the four pages to read are in the bar, with GitHub; the page shown is marked",
+    "desktop: the five pages to read are in the bar, with GitHub; the page shown is marked",
     async () => {
       const page = await open("/en");
       const nav = SITE_COPY.en.nav;
       const site = page.locator("header").getByRole("navigation", { name: nav.menu });
-      expect(await site.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, nav.hardware, nav.why]);
+      expect(await site.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, COST_COPY.en.nav, nav.hardware, nav.why]);
       expect(await page.locator("header").getByRole("link", { name: nav.githubLabel }).getAttribute("href")).toContain("github.com");
       await site.getByRole("link", { name: nav.hardware, exact: true }).click();
       await page.waitForURL(`${E2E_ORIGIN}/en/hardware`);
@@ -191,7 +192,7 @@ describe("navigation", () => {
       expect(await page.locator("#site-menu").count()).toBe(0);
       await page.getByRole("button", { name: nav.menu, exact: true }).click();
       const menu = page.locator("#site-menu");
-      expect(await menu.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, nav.hardware, nav.why]);
+      expect(await menu.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, COST_COPY.en.nav, nav.hardware, nav.why]);
       await page.keyboard.press("Escape");
       await menu.waitFor({ state: "detached" });
       expect(await overflow(page)).toBe(0);
@@ -304,7 +305,7 @@ describe("the pictures that stand in for text", () => {
 
 describe("every kind of page renders, in a left-to-right and a right-to-left language", () => {
   test(
-    "guides, a guide, comparisons, a comparison, hardware, why, privacy, roadmap, contact: one h1, no overflow, a clean console",
+    "guides, a guide, comparisons, a comparison, cost, sovereignty, hardware, why, privacy, roadmap, contact: one h1, no overflow, a clean console",
     async () => {
       const page = await open("/en/guides", { width: 390, height: 844 });
       for (const lang of ["en", "fa"] as const) {
@@ -318,7 +319,7 @@ describe("every kind of page renders, in a left-to-right and a right-to-left lan
         }, lang);
         expect(guide, lang).toBeDefined();
         expect(comparison, lang).toBeDefined();
-        for (const path of [`/${lang}/guides`, guide!, `/${lang}/compare`, comparison!, `/${lang}/hardware`, `/${lang}/why`, `/${lang}/privacy`, `/${lang}/roadmap`, `/${lang}/contact`]) {
+        for (const path of [`/${lang}/guides`, guide!, `/${lang}/compare`, comparison!, `/${lang}/cost`, `/${lang}/sovereignty`, `/${lang}/hardware`, `/${lang}/why`, `/${lang}/privacy`, `/${lang}/roadmap`, `/${lang}/contact`]) {
           await page.goto(`${E2E_ORIGIN}${path}`, { waitUntil: "networkidle" });
           expect(await page.locator("h1").count(), path).toBe(1);
           expect(await overflow(page), path).toBe(0);
