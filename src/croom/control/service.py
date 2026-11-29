@@ -476,6 +476,12 @@ class ControlService(Service):
         return self._editor
 
     @property
+    def registry(self) -> Registry:
+        """The devices that check in with this room (the table screen, the door signs), as Settings › Software lists them: what the
+        room tells the dashboard of its own devices is read from here too (croom.dashboard.devices)."""
+        return self._registry
+
+    @property
     def bound_port(self) -> Optional[int]:
         """The port the listener is bound to, or None when not listening."""
         if self._runner is None or not self._runner.addresses:

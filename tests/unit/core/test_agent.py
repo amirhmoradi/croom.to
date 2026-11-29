@@ -83,6 +83,25 @@ class TestServiceRegistration:
         assert status["pending_restart"] is control.config_editor.pending_restart is False
         assert control.config_editor is control._editor               # one editor: Settings' own
 
+    def test_the_dashboard_is_told_of_the_rooms_own_devices_from_the_registry_settings_shows(self, tmp_path, no_hardware):
+        agent = make_agent(make_config(tmp_path, dashboard_url="http://localhost:3001", control=True))
+        agent._initialize_services()
+        dashboard = agent.service_manager.get_service("dashboard")
+        control = agent.service_manager.get_service("control")
+        assert control.registry is control._registry                  # one registry: the one the devices check in with
+        assert dashboard._devices_source() == {"devices": [], "refused": 0, "more": 0}
+        control.registry.checkin({"id": "s" * 32, "kind": "sign", "version": "7", "name": "Door"}, "k" * 43, "10.0.0.20")
+        waiting = dashboard._devices_source()["devices"]
+        assert [(d["id"], d["kind"], d["name"], d["state"], d["version"]) for d in waiting] == [("s" * 32, "sign", "Door", "waiting", "7")]
+        control.registry.allow("s" * 32)
+        assert [d["state"] for d in dashboard._devices_source()["devices"]] == ["joined"]
+
+    def test_a_room_whose_room_page_is_off_has_no_devices_to_tell_the_dashboard_of(self, tmp_path, no_hardware):
+        agent = make_agent(make_config(tmp_path, dashboard_url="http://localhost:3001"))
+        agent._initialize_services()
+        assert agent.service_manager.get_service("control") is None
+        assert agent.service_manager.get_service("dashboard")._devices_source is None
+
     def test_laptop_mode_is_registered_when_enabled_and_handed_to_the_control_page(self, tmp_path, no_hardware):
         config = make_config(tmp_path, control=True)
         config.laptop.enabled = True

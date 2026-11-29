@@ -537,6 +537,11 @@ class Registry:
         with self._lock:
             return any(e["state"] == "allowed" and e["kind"] == kind for e in self._devices.values())
 
+    def refused_count(self) -> int:
+        """How many devices were refused. Their ids are all that is kept of them, so their number is all there is to say."""
+        with self._lock:
+            return len(self._refused)
+
     @staticmethod
     def _public_job(job: Dict[str, Any]) -> Dict[str, Any]:
         return {"id": job["id"], "type": job["type"], "args": _public_args(job["args"]), "state": job["state"],
