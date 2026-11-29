@@ -8,7 +8,8 @@ The door sign app for the SMT1019 wall panel (Apolosign / Hopestar, RK3576, Andr
 | Free | green |
 | Soon (a booking within 10 minutes) | yellow |
 | In use / booked | red |
-| Not connected, loading | off |
+| Not connected, the page failed to load | off |
+| Before the page's first status (it says Connecting) | unchanged |
 
 The page tells the app its state through `window.CroomPanel.setLight(state)` (`src/croom/control/static/sign.js`,
 `setLight`); the colours live only in the app (`LightBar.levels`). In a browser there is no `CroomPanel` and the
@@ -44,9 +45,10 @@ its Android examples:
 and refuses any other model. TensorFlow Lite (`org.tensorflow:tensorflow-lite`, Apache License 2.0), which runs it, is the app's
 only library.
 
-## Install on a panel
+## Install on a panel for development
 
-With USB debugging on and the panel connected:
+A panel for a room is set up as "Set up a panel (once)" below says, with the release APK: a debug install cannot be updated to a
+release. For development, with USB debugging on and the panel connected:
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -96,7 +98,7 @@ setup guide").
 
    Android answers `Success: Device owner set to package to.croom.doorsign`. If it says the device already has accounts or
    users, the reset was not complete: do step 1 again.
-4. **Make it the home app** and start it, as in "Install on a panel" above:
+4. **Make it the home app** and start it, as in "Install on a panel for development" above:
 
    ```bash
    adb shell cmd package set-home-activity to.croom.doorsign/.MainActivity
@@ -106,7 +108,9 @@ setup guide").
 
 5. In the app's setup, enter the room's address and a PIN. The app checks in with the room every 5 seconds.
 6. On the touch Pi, open **Options › Settings › Software** and tap **Allow** beside the door sign under **Devices waiting to
-   join**. Its card then shows its version, the newest release, **Update** and **Reboot**; Settings › Network shows its Wi-Fi.
+   join**. Its card then shows its version, "Up to date" (or the newest release and **Update** when there is a newer one) and
+   **Reboot**; Settings › Network shows its Wi-Fi. Until the room has a camera password the card also says "Camera off: set the
+   door sign camera password in Settings › Devices": that is normal.
 
 The panel then runs the sign in Android's lock-task kiosk: no status bar, Home or Recents to leave it by. Setup (hold the top-left
 corner, then the PIN) still has **Exit to Android**, which ends the kiosk; Home brings the sign, and the kiosk, back. Setup also says
@@ -171,6 +175,9 @@ Every release APK must be signed with the **same key**: Android installs an upda
 the app checks it before it installs. Debug builds (`assembleDebug`) keep using the debug key for development; they cannot update a
 panel that runs a release, nor be updated to one.
 
+These steps are for whoever holds this repository's release key. A panel updates from Settings only with releases of
+`amirhmoradi/croom.to`, signed with the key its first APK was signed with.
+
 ### Make the key (once, for every room)
 
 ```bash
@@ -207,8 +214,8 @@ installs).
 1. Raise `versionCode` (and `versionName`) in `app/build.gradle` for every release, and commit it.
 2. Build the release as above.
 3. On GitHub (`amirhmoradi/croom.to`), make a release tagged **`door-sign-<versionCode>`** (for example `door-sign-3`), titled with
-   what changed, and attach the APK as **`app-release.apk`**. GitHub states each asset's SHA-256, which the TV Pi checks; a line
-   `SHA-256: <hex>` in the release's notes is checked too (`sha256sum app-release.apk`). Drafts and pre-releases are not offered.
+   what changed, and attach the APK as **`app-release.apk`**. GitHub states each asset's SHA-256, which the TV Pi checks; when
+   GitHub states none, a line `SHA-256: <hex>` in the release's notes is used instead (`sha256sum app-release.apk`). Drafts and pre-releases are not offered.
 
 The Software page lists the newest release and the ones between the panel's version and it; **Update** installs the newest.
 

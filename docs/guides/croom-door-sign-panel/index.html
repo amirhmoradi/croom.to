@@ -74,6 +74,12 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
   <p>An SMT1019 wall panel by the door shows the room's door sign full screen and lights the bar round its edge green, yellow or red with the room's status.</p>
 </section>
 
+<div class="callout warn">
+  <p class="kicker">This guide is out of date</p>
+  <p>It sets a panel up the old way: a debug build, and the app not the panel's device owner. A panel set up this way shows the sign and lights its bar, but the room cannot reboot it, update it, change its Wi-Fi or serve its camera to UniFi Protect.</p>
+  <p><strong>For a new panel</strong> follow the door sign technical manual (<span class="chip">docs/guides/croom-door-sign-manual.pdf</span>), section 04, or <span class="chip">android/door-sign/README.md</span>, "Set up a panel (once)". It takes about 30 minutes a panel and starts with a factory reset.</p>
+</div>
+
 <p class="intro">Do this for each panel, after the room itself is set up (the guide "Set up a Croom room"). Plan about 15 minutes per panel. You install one small app, the Croom Door Sign app, from a computer over a USB-C cable; after that the panel needs only power and the network. The door sign itself is the same page any screen can show at <span class="chip">http://&lt;device address&gt;:8080/sign</span>: the app adds the light bar, starts with the panel and keeps people in the hallway out of Android.</p>
 
 <div class="glance">
@@ -97,9 +103,9 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <ul>
   <li><strong>Build it once.</strong> The app's code is in <span class="chip">android/door-sign</span> in the Croom repository. On a computer with JDK 17 and the Android SDK (platform 34, build-tools 34.0.0, NDK 26.3.11579264, CMake 3.22.1), type <span class="chip">cd android/door-sign</span>, then <span class="chip wrap">echo "sdk.dir=$ANDROID_HOME" &gt; local.properties</span>, then <span class="chip">./gradlew testDebugUnitTest assembleDebug</span>.</li>
   <li><strong>The file to install</strong> is <span class="chip wrap">android/door-sign/app/build/outputs/apk/debug/app-debug.apk</span>. Copy it to the computer you install from and call it <span class="chip">door-sign.apk</span>; the commands below use that name.</li>
-  <li><strong>Build every panel's app on the same computer.</strong> Android accepts an update only from the build that installed the app first. An app built elsewhere has to replace the old one with <span class="chip">adb uninstall to.croom.doorsign</span> first, which also clears the panel's address and PIN.</li>
+  <li><strong>One signing key.</strong> Android accepts an update only from an APK signed with the same key as the app on the panel. A debug build is signed with the key of the computer that built it, so build every panel's app on the same computer. A debug build from another computer, or a release build, has to replace the old one with <span class="chip">adb uninstall to.croom.doorsign</span> first, which also clears the panel's address, PIN and check-in identity.</li>
 </ul>
-<p class="see">You should now have one APK file of about 45 KB.</p>
+<p class="see">You should now have one APK file of several megabytes.</p>
 </section>
 
 <section class="block">
@@ -147,7 +153,7 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
   <div class="light"><span class="dot" style="background:#1FA971"></span><strong>Green</strong><p>Free.</p></div>
   <div class="light"><span class="dot" style="background:#E8A013"></span><strong>Yellow</strong><p>A booking starts within 10 minutes.</p></div>
   <div class="light"><span class="dot" style="background:#E5484D"></span><strong>Red</strong><p>In a meeting, or booked.</p></div>
-  <div class="light"><span class="dot" style="background:#647087"></span><strong>Off</strong><p>The sign cannot reach the room device, or is still loading.</p></div>
+  <div class="light"><span class="dot" style="background:#647087"></span><strong>Off</strong><p>The sign cannot reach the room device, or its page did not load.</p></div>
 </div>
 <ul>
   <li><strong>Test the bar itself.</strong> Hold the top-left corner of the sign for 5 seconds, enter the PIN and use <span class="ui">Green</span>, <span class="ui">Yellow</span>, <span class="ui">Red</span> and <span class="ui">Off</span> under <span class="ui">Test the light bar</span>. Press Back to return to the sign, which puts the room's colour back.</li>
@@ -161,7 +167,7 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <p class="kicker">After setup</p>
 <h2>Everyday use</h2>
 <ul>
-  <li><strong>Open setup.</strong> Hold the top-left corner of the sign, over the Croom logo, for 5 seconds, and enter the PIN. A shorter touch does nothing, so the sign's own <span class="ui">This week</span> button stays the only thing to press in the hallway.</li>
+  <li><strong>Open setup.</strong> Hold the top-left corner of the sign, over the Croom logo, for 5 seconds, and enter the PIN. A shorter touch does nothing: the corner has no button, and the sign's own buttons (<span class="ui">This week</span>, <span class="ui">Use now</span>, <span class="ui">Book</span>) are elsewhere.</li>
   <li><strong>Change the address or the PIN</strong> in setup and tap <span class="ui">Save</span>. Leave the new PIN empty to keep the old one.</li>
   <li><strong>Leave the sign.</strong> In setup tap <span class="ui">Exit to Android</span>: the panel's own home screen opens with its status bar, and the light bar goes off. Press Home to bring the sign back.</li>
   <li><strong>After a power cut</strong> the panel starts straight into the sign. Until the room device answers, the sign says <span class="ui">Can't reach Croom</span> with the address, the lights stay off, and it tries again every 10 seconds.</li>
@@ -186,8 +192,8 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
   <div class="card"><h3>The sign shows, the lights stay off</h3><p>"Sign not connected" on the sign turns the lights off on purpose. If the setup screen's test buttons do nothing either, the panel is not an SMT1019 or its light controller is missing; <span class="chip">adb logcat -s DoorSign</span> says which, and shows every change (<span class="chip">Light bar: free</span>).</p></div>
   <div class="card"><h3>No internet over the PoE cable</h3><p>Ethernet is on in Android already, so the fault is the cable or what feeds it. <span class="chip">adb shell ip link show eth0</span> says <span class="chip">NO-CARRIER</span> when no data link is there. Check that the PoE injector's data-in port is cabled to the switch, or that the switch port is up and its PoE on; try another cable (all 8 wires) and another port. Wi-Fi works meanwhile.</p></div>
   <div class="card"><h3>The status bar shows at the top</h3><p>The app hides the SMT1019's status bar each time the sign comes up. If it is still there, press Home, or type <span class="chip">adb shell am broadcast -a elc.view.hide</span>.</p></div>
-  <div class="card"><h3>Forgotten PIN</h3><p>Over the cable type <span class="chip">adb shell pm clear to.croom.doorsign</span>. The app forgets its address and PIN and opens the first setup again.</p></div>
-  <div class="card"><h3>adb install says UPDATE_INCOMPATIBLE</h3><p>The app on the panel came from another build computer. Type <span class="chip">adb uninstall to.croom.doorsign</span>, install again, and redo steps 4 and 5.</p></div>
+  <div class="card"><h3>Forgotten PIN</h3><p>Over the cable type <span class="chip">adb shell pm clear to.croom.doorsign</span>. The app forgets its address, its PIN and its check-in identity, and opens the first setup again. To the room it is then a new device: on the table screen it waits under <span class="ui">Devices waiting to join</span> (<span class="ui">Options</span>, <span class="ui">Settings</span>, <span class="ui">Software</span>) until someone taps <span class="ui">Allow</span>, and the card it had before, if it had joined, can be forgotten there.</p></div>
+  <div class="card"><h3>adb install says UPDATE_INCOMPATIBLE</h3><p>The app on the panel was signed with another key: another computer's debug build, or a release build. Type <span class="chip">adb uninstall to.croom.doorsign</span>, install again, and redo steps 4 and 5.</p></div>
 </div>
 </section>
 <div class="callout">

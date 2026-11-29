@@ -96,3 +96,17 @@ def test_the_people_model_is_the_file_the_app_readme_says_it_is():
     asset = java_string("PeopleModel.java", "ASSET")
     assert model.name == asset and f"app/src/main/assets/{asset}" in readme
     assert hashlib.sha256(model.read_bytes()).hexdigest() in readme
+
+
+def test_the_manual_names_the_version_the_app_is():
+    """The cover, the setup screen's line and the check-in example give the version in app/build.gradle, as the app writes it
+    ("Version 5 (5.0)", SetupActivity.versionName)."""
+    gradle = (REPO / "android" / "door-sign" / "app" / "build.gradle").read_text(encoding="utf-8")
+    code = re.search(r"versionCode (\d+)", gradle).group(1)
+    name = re.search(r'versionName "([^"]+)"', gradle).group(1)
+    texts = manuals()
+    assert f"Croom Door Sign, version {code} ({name})" in texts["html"]
+    for which, text in texts.items():
+        assert text.count(f'"Version {code} ({name})"') == 2, which          # the setup screen and the card
+        assert f'"version": "{code}", "version_name": "{name}"' in text, which
+
