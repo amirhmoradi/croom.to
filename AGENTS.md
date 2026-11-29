@@ -1,6 +1,6 @@
 # Notes for coding agents (and new contributors)
 
-Croom is a conference room system on a Raspberry Pi. Read `README.md` first, then `docs/reference.md` for anything
+Croom is a conference room system on a Raspberry Pi (a PC can take the Pi's place). Read `README.md` first, then `docs/reference.md` for anything
 about how a room behaves.
 
 ## What is what
@@ -25,6 +25,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" pytest-xdist && .venv
 (cd src/croom-dashboard/backend && npm ci && npm test && npm run build)
 (cd src/croom-dashboard/frontend && npm ci && npm run build)
 (cd site && bun install --frozen-lockfile && bun test && bun run build)
+docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh   # a PC's install, for real, in a container
 ```
 
 The full Python suite takes over an hour in one process. CI runs it as five shards (`.github/workflows/ci.yml`); do
@@ -47,7 +48,12 @@ the same locally when you need all of it.
 6. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.
 7. **Rendering a guide or running browser tests can leave a `core` file** in the repository root. Delete it; never
    commit it.
-8. Commit messages follow Conventional Commits (`feat(scope): …`, `fix: …`, `docs: …`).
+8. **A Raspberry Pi and a PC are both room computers, and each has its own steps in the installers** (`main` and
+   `main_pc` in `installer/install.sh`). A change for one must not change the other: the tests hold a Pi's steps,
+   packages and words as they were. Never run an installer on your own machine to try it: the PC's install is run in a
+   container by `.github/scripts/pc_install_check.sh` (also with `ubuntu:24.04`, and with `kiosk` for the table screen).
+   Nothing about a PC has been tried on real hardware yet, and the documents say so; keep them saying what is true.
+9. Commit messages follow Conventional Commits (`feat(scope): …`, `fix: …`, `docs: …`).
 
 ## Where decisions are written down
 
