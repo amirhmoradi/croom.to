@@ -231,7 +231,31 @@ async def test_a_picture_that_begins_well_and_is_cut_off_is_never_kept_as_it_cam
     assert files(folder) == []
 
 
-async def test_a_file_over_20_mb_is_refused_by_the_length_it_states_before_it_is_read(client, unlocked, folder):
+class Counted(SignPictures):
+    """The folder, counting what the route hands it: a file the route itself refuses never gets here."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.handed = []
+
+    async def add(self, data):
+        self.handed.append(len(data))
+        return await super().add(data)
+
+
+@pytest.fixture
+async def counted(client_factory, tmp_path, pins, folder):  # noqa: F811
+    pictures = Counted(folder, convert=here)
+    client = await client_factory(make_service(pin_store=pins, settings_file=str(tmp_path / "data" / "control-settings.json"), pictures=pictures))
+    return client, pictures
+
+
+async def test_a_file_over_20_mb_is_refused_by_the_length_it_states_before_it_is_read(counted, unlocked, folder, monkeypatch):
+    client, pictures = counted
+    read = []
+    real = control_service.web.Request.multipart
+    monkeypatch.setattr(control_service.web.Request, "multipart", lambda self: read.append(self.path) or real(self))
+    assert (await add(client, unlocked, a_jpeg())).status == 201 and read == [LIST] and len(pictures.handed) == 1   # a picture is read, and handed on
     over = a_jpeg()[:2000] + b"\x00" * (MAX_PICTURE_BYTES + 128 * 1024)
     assert TOO_LARGE == "This file is too large: a picture is 20 MB at most"
     try:
@@ -240,10 +264,12 @@ async def test_a_file_over_20_mb_is_refused_by_the_length_it_states_before_it_is
         response = None                                                     # refused so early that the connection closed under the upload
     if response is not None:
         assert response.status == 413 and await words(response) == TOO_LARGE
-    assert files(folder) == [] and (await status(client))["sign_pictures"] == []
+    assert read == [LIST] and len(pictures.handed) == 1                     # refused on its stated length: the form was never opened
+    assert len(files(folder)) == 2 and len((await status(client))["sign_pictures"]) == 1
 
 
-async def test_a_file_over_20_mb_that_states_no_length_is_refused_while_it_is_read(client, unlocked, folder):
+async def test_a_file_over_20_mb_that_states_no_length_is_refused_while_it_is_read(counted, unlocked, folder):
+    client, pictures = counted
     """Sent in pieces with no Content-Length (as a script would to get past the first check): the room counts what it reads."""
     boundary = "croom-test-boundary"
     head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"big.jpg\"\r\n"
@@ -262,6 +288,7 @@ async def test_a_file_over_20_mb_that_states_no_length_is_refused_while_it_is_re
         response = None                                                     # the room hung up on the rest of it
     if response is not None:
         assert response.status == 413 and await words(response) == TOO_LARGE
+    assert pictures.handed == []                                            # refused by the route's own count: the folder was never handed it
     assert files(folder) == [] and (await status(client))["sign_pictures"] == []
 
 
@@ -389,6 +416,26 @@ async def test_removing_what_is_not_one_of_the_rooms_pictures_removes_nothing(cl
     response = await client.post(f"{LIST}/{key}/remove", json={}, headers=unlocked)
     assert response.status == 404
     assert files(folder) == sorted([f"{kept}-small.jpg", f"{kept}.jpg", "secret.txt"])
+
+
+async def test_a_removal_the_folder_refuses_half_way_does_not_leave_the_sign_on_a_picture_that_is_gone(client, unlocked, folder, monkeypatch):
+    from pathlib import Path
+
+    key = (await (await add(client, unlocked, a_jpeg())).json())["picture"]["key"]
+    await client.post("/api/settings", json={"sign_background": key})
+    real = Path.unlink
+
+    def small_one_stays(self, *args, **kwargs):
+        if self.name.endswith("-small.jpg"):
+            raise OSError(5, "Input/output error")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", small_one_stays)
+    response = await client.post(f"{LIST}/{key}/remove", json={}, headers=unlocked)
+    assert response.status == 500 and await words(response) == "The picture could not be removed: Input/output error"
+    now = await status(client)
+    assert now["sign_pictures"] == [] and now["settings"]["sign_background"] == "skyline"   # gone, so the sign is not left asking for it
+    assert (await client.get(f"/api/sign/pictures/{key}.jpg")).status == 404
 
 
 async def test_removing_is_a_json_post_so_a_form_on_another_site_cannot_do_it(client, unlocked, folder):

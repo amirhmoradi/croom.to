@@ -982,7 +982,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>…/laptop.json</td><td>600</td><td>Laptop mode state</td></tr>
       <tr><td>…/dashboard-state.json</td><td>600</td><td>The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI &amp; dashboard and restart; no need to delete it</td></tr>
       <tr><td>…/door-sign/, meet-capture-*.zip</td><td></td><td>Door sign APKs (two newest); Meet captures (three newest)</td></tr>
-      <tr><td>…/sign-pictures/</td><td>room user, files 644</td><td>The room's own photographs for the door sign, twelve at most: <span class="chip">own-&lt;16 hex&gt;.jpg</span> and its <span class="chip">-small.jpg</span>, each made by the room from an upload. One deleted by hand is gone from the room at its next start</td></tr>
+      <tr><td>…/sign-pictures/</td><td>room user, files 600</td><td>The room's own photographs for the door sign, twelve at most: <span class="chip">own-&lt;16 hex&gt;.jpg</span> and its <span class="chip">-small.jpg</span>, each made by the room from an upload. One deleted by hand is gone from the room at its next start</td></tr>
       <tr><td>/var/lib/croom-admin/admin-state.json</td><td>root, 600</td><td>Helper's record: restarts, updates, previous release, Wi-Fi changes</td></tr>
       <tr><td>/run/croom-admin.sock</td><td>root:group, 660</td><td>Helper socket</td></tr>
       <tr><td>/etc/systemd/system/croom*.service</td><td>root</td><td>Units</td></tr>

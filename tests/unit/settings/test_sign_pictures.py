@@ -212,6 +212,65 @@ def test_a_jpeg_with_megabytes_of_a_phones_notes_before_the_picture_is_still_rea
     assert (convert(heavy).width, convert(heavy).height) == (1600, 1200)
 
 
+def stating_another_size(real, width, height):
+    """`real`, a JPEG, with bytes put before its picture so that a reader that takes FF 00 for a segment steps into a comment and
+    finds a frame there that states `width` by `height`. The decoder reads past FF 00 a byte at a time, steps over the comment whole
+    and decodes the real picture. Found by the review of this work: the check said 1920 by 1080 of a 63 KB file whose picture was
+    1,024 megapixels, and the converter took 5.9 GB."""
+    frame = b"\xff\xc0\x00\x11\x08" + struct.pack(">HH", height, width) + b"\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01"
+    return b"\xff\xd8" + b"\xff\x00\x00\x06" + b"\xff\xfe" + struct.pack(">H", 2 + len(frame)) + frame + real[2:]
+
+
+def test_a_jpeg_cannot_state_one_size_to_the_check_and_hold_another_for_the_decoder():
+    real = a_jpeg(2000, 1500)
+    crafted = stating_another_size(real, 1280, 800)
+    assert decoded(crafted).shape == (1500, 2000, 3)                        # the decoder does find the real picture in it
+    for refuse in (lambda: size_of(crafted, "jpeg"), lambda: check(crafted), lambda: convert(crafted)):
+        with pytest.raises(PictureError) as error:
+            refuse()
+        assert words(error) == UNREADABLE
+    assert check(real) == ("jpeg", 2000, 1500)                              # the picture itself, without the bytes before it, is taken
+
+
+@pytest.mark.parametrize("marker", [0x00, 0x02, 0x10, 0x4F, 0x7F, 0xBF])
+def test_what_is_no_segment_to_the_decoder_is_not_stepped_over(marker):
+    """FF 00 and the markers 02 to BF are no segments to libjpeg. A file with one before its frame is refused, not read on."""
+    real = a_jpeg(1280, 800)
+    with pytest.raises(PictureError) as error:
+        size_of(real[:2] + bytes([0xFF, marker, 0x00, 0x04, 0x00, 0x00]) + real[2:], "jpeg")
+    assert words(error) == UNREADABLE
+
+
+def test_a_picture_the_decoder_finds_other_than_the_headers_is_not_kept(monkeypatch):
+    """Should a file ever get a size past the check that is not its picture's, what is decoded is compared with what was stated."""
+    data = a_png(2000, 1500)
+    monkeypatch.setattr(sign_pictures, "size_of", lambda data, kind: (1280, 800))
+    with pytest.raises(PictureError) as error:
+        convert(data)
+    assert words(error) == UNREADABLE
+    monkeypatch.setattr(sign_pictures, "size_of", lambda data, kind: (1500, 2000))    # the same picture stated on its side is the same picture
+    assert (convert(data).width, convert(data).height) == (1920, 1440)
+
+
+@pytest.mark.parametrize("width, height", [(3841, 2161), (4001, 3001), (2161, 3841), (7681, 4321)])
+def test_a_large_jpeg_of_an_odd_size_decoded_smaller_is_still_the_headers_picture(width, height):
+    made = convert(a_jpeg(width, height))
+    assert max(made.width, made.height) == 1920 and (made.width > made.height) == (width > height)
+
+
+async def test_the_decoder_itself_is_held_to_the_rooms_limit(monkeypatch):
+    """OpenCV's own limit on what it decodes is set for the converter (its default is a thousand megapixels). Shown with a lower
+    number than the room's: a picture over it does not decode, one under it does."""
+    assert sign_pictures.converter_env()["OPENCV_IO_MAX_IMAGE_PIXELS"] == "50000000" == str(sign_pictures.MAX_PIXELS)
+    assert sign_pictures.converter_env()["OMP_NUM_THREADS"] == "1"
+    lower = dict(sign_pictures.converter_env(), OPENCV_IO_MAX_IMAGE_PIXELS="1000000")
+    monkeypatch.setattr(sign_pictures, "converter_env", lambda: lower)
+    with pytest.raises(PictureError) as error:
+        await convert_apart(a_png(1280, 800))                               # 1,024,000 pixels
+    assert words(error) == UNREADABLE
+    assert (await convert_apart(a_png(1200, 800))).width == 1200            # 960,000
+
+
 # --- The limits
 
 def test_a_picture_within_the_limits_is_taken():
@@ -414,7 +473,8 @@ async def test_a_picture_added_is_two_files_under_a_key_made_from_what_was_sent(
     assert sorted(p.name for p in folder.iterdir()) == [f"{key}-small.jpg", f"{key}.jpg"]
     assert decoded((folder / f"{key}.jpg").read_bytes()).shape == (1280, 1920, 3)
     assert (folder / f"{key}.jpg").read_bytes() != data
-    assert oct((folder / f"{key}.jpg").stat().st_mode & 0o777) == "0o644"
+    for name in (f"{key}.jpg", f"{key}-small.jpg"):
+        assert oct((folder / name).stat().st_mode & 0o777) == "0o600"        # the room's own: it serves them, nothing else reads them
     assert room.keys() == [key] and room.has(key) and room.pictures() == [added]
 
 
@@ -504,12 +564,35 @@ async def test_removing_a_picture_takes_both_files_and_an_unknown_key_is_an_erro
     room = SignPictures(tmp_path, convert=here)
     one, _ = await room.add(a_jpeg(seed=1))
     two, _ = await room.add(a_jpeg(seed=2))
-    room.remove(one["key"])
+    assert room.remove(one["key"]) == one["key"]
     assert room.keys() == [two["key"]] and sorted(p.name for p in tmp_path.iterdir()) == [f"{two['key']}-small.jpg", f"{two['key']}.jpg"]
     for unknown in (one["key"], "skyline", "../x", ""):
         with pytest.raises(KeyError):
             room.remove(unknown)
     assert room.keys() == [two["key"]]
+
+
+async def test_a_removal_that_fails_half_way_is_said_and_tidied_at_the_next_start(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    room = SignPictures(tmp_path, convert=here)
+    kept, _ = await room.add(a_jpeg())
+    key = kept["key"]
+    real = Path.unlink
+
+    def small_one_stays(self, *args, **kwargs):
+        if self.name.endswith("-small.jpg"):
+            raise OSError(5, "Input/output error")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", small_one_stays)
+    with pytest.raises(PictureError) as error:
+        room.remove(key)
+    assert words(error) == "The picture could not be removed: Input/output error" and error.value.status == 500
+    assert room.keys() == [] and room.path(f"{key}.jpg") is None            # the picture is gone, and the room does not offer it
+    assert [p.name for p in tmp_path.iterdir()] == [f"{key}-small.jpg"]
+    monkeypatch.setattr(Path, "unlink", real)
+    assert SignPictures(tmp_path, convert=here).keys() == [] and list(tmp_path.iterdir()) == []   # the small one left behind goes at the next start
 
 
 async def test_a_disk_that_refuses_leaves_no_half_picture(tmp_path, monkeypatch):

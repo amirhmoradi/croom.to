@@ -113,9 +113,22 @@ Built on `feat/door-sign-photos` as the plan's five tasks. What differs from the
   test runs it and looks.
 - **A refusal travels on standard output**, as a line of JSON with exit status 3. The libraries print their own warnings on standard
   error, so words read from there could not be trusted to be the room's.
-- **No limit on the converter's memory** beyond the 50 megapixels the header may state. A limit on its address space was considered
-  and left out: NumPy and OpenCV reserve far more address space than they use, differently on each machine, and a limit that fits
-  this one could stop every picture on a Raspberry Pi, where nothing was tried.
+- **A file that stated one size and held another, found by a second reading of this work.** The first JPEG header reader took the
+  bytes FF 00 for a segment and stepped over it; libjpeg reads past them a byte at a time. A 63 KB file built on that difference put
+  a small frame where only the reader looked, inside a comment: the check said 1920 by 1080, the decoder found 1,024 megapixels, and
+  the converter took 5.9 GB. Three things now stand against it. The reader steps only where libjpeg steps, and refuses a file with
+  FF 00, a marker from 02 to BF or stray bytes before its frame. OpenCV's own limit on what it decodes
+  (`OPENCV_IO_MAX_IMAGE_PIXELS`, a thousand megapixels unless set) is set to the room's 50 in the converter's environment. And what
+  was decoded is compared with what the header stated before anything is kept. The WebP reader was tried the same way and held
+  (libwebp refuses a small canvas over a large picture); a PNG states its size at one fixed place, the one libpng reads.
+- **No limit on the converter's address space.** It was considered and left out: NumPy and OpenCV reserve far more address space
+  than they use, differently on each machine, and a limit that fits this one could stop every picture on a Raspberry Pi, where
+  nothing was tried. The decoder's own limit, above, is what bounds its memory.
+- **The header is searched in counted steps** (4,096): 20 MB of fill bytes or empty segments after a JPEG's first bytes would
+  otherwise be read a byte at a time on the room's own loop.
+- **The files are the room user's alone** (mode 600): the room software serves them, and nothing else on the machine reads them.
+- **A removal the folder refuses half way** (the picture gone, its small one not) still takes the picture off the sign's setting,
+  and the small one left behind goes at the next start.
 - **The 62 % was found by measuring**, not chosen: over a white picture the built-in overlay (55 % at the right edge) left the
   room's location at 0.999 of the contrast WCAG AA asks for on a sign standing upright, and passed everywhere else. At 58 % the
   least margin is 8 %, at 60 % 13 %, at 62 % nearly 17 %, at 65 % 26 %. The test asks for a tenth to spare.
@@ -127,9 +140,10 @@ Built on `feat/door-sign-photos` as the plan's five tasks. What differs from the
 - **A sign told of a picture whose file was deleted by hand** under a running room shows navy with the glow until the room restarts
   (the room reads the folder once, at its start). At a start, a setting that names a picture the folder lacks reads as the default.
 - **The status carries the keys only** (`sign_pictures`); sizes and addresses are behind the PIN with the rest.
-- **Verified:** 78 tests of the module (the checks, the conversion, the converter as a process, the folder), 50 of the routes, 22 in
-  a browser (the Settings page, the table screen's version and a phone's width, Options › Door sign, the sign at four sizes, the overlay read back over
-  a white picture, every word's contrast over it, a removal, an outage), and the documents' sentences held to the code. **Not
+- **Verified:** 92 tests of the module (the checks, the conversion, the converter as a process, the folder), 51 of the routes, 23 in
+  a browser (the Settings page, the table screen's version and a phone's width, a refusal's words, Options › Door sign, the sign at
+  four sizes, the overlay read back over a white picture, every word's contrast over it, a removal, an outage), and the documents'
+  sentences held to the code. **Not
   verified:** anything on a Raspberry Pi, a wall panel or a phone; a real camera's or phone's files (the test pictures are made
   with OpenCV, with a phone's orientation mark written in by hand); how long a Pi takes; iOS turning HEIC into JPEG when a file is
   chosen, which is assumed nowhere.
