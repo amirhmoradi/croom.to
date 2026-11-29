@@ -4,7 +4,11 @@
 
 > **WHICH SETUP PROCEDURE IS CURRENT**
 >
-> The older guide "Set up a Croom door sign panel" predates remote management. This manual and `android/door-sign/README.md` are the current procedure.
+> The older guide "Set up a Croom door sign panel" predates remote management: it installs a debug build without making the app the panel's device owner. This manual and `android/door-sign/README.md` are the current procedure. A sign set up the old way still works but cannot be rebooted, updated or moved to new Wi-Fi from the touch Pi.
+
+> **WORDS USED IN THIS MANUAL**
+>
+> **TV Pi**: the room computer behind the TV, a Raspberry Pi or a PC. The sign's app and the Settings pages call it the TV Pi either way. It runs the `croom` service, which serves the sign's page and holds the room's bookings. **Touch Pi**: the touch screen on the table, where room Settings live. **Panel**: the SMT1019 tablet by the door. **Sign**: what the panel shows.
 
 ## Overview
 
@@ -14,7 +18,7 @@ The door sign tells people in the hall whether the room is free, who has it and 
 
 - **SMT1019 panel** (by the door): App **to.croom.doorsign** shows **/sign** full screen and drives the light bar.
 - **TV Pi · croom** (behind the TV): Serves the page, keeps bookings, answers check-ins, hands out jobs.
-- **Google and GitHub** (outside): The room calendar; door sign releases for updates.
+- **Google or Microsoft 365, and GitHub** (outside): The room calendar; door sign releases for updates.
 - Link: HTTP :8080 page, status, bookings, check-in
 - Link: HTTPS events, releases
 
@@ -37,6 +41,7 @@ The door sign tells people in the hall whether the room is free, who has it and 
 
 - **End a meeting early.** End now is only on the table's touch screen; the server refuses it from the sign.
 - **Cancel bookings made in Google Calendar.** Those are changed in Google.
+- **Book a room whose calendar is Microsoft 365.** The room only reads that calendar. The sign shows the bookings, has no Use now, Book or Cancel, and says "Book this room in Outlook: booking here needs Google Calendar." under Today.
 - **Work without the TV Pi.** It shows "Sign not connected" with the bar off.
 - **Start or join a call.** Calls are run from the table.
 
@@ -63,7 +68,7 @@ The page decides the room's state and tells the app; the app sets the bar. The c
 | free | Nothing on now, nothing within 10 minutes | Green (R0 G15 B0) | Green #1FA971 |
 | soon | A booking starts within 10 minutes | Yellow (R15 G15 B0) | Amber #E8A013 |
 | occupied | A meeting or booking is in progress | Red (R15 G0 B0) | Red #E5484D |
-| offline | The room can't be reached, the page is loading, or any unknown state | Off | Slate grey #647087 |
+| offline | The room can't be reached, the page failed to load, or any unknown state | Off | Slate grey #647087 |
 
 ### How the bar is driven
 
@@ -79,7 +84,7 @@ The page decides the room's state and tells the app; the app sets the bar. The c
 
 *Anyone in the hall can see the room's state, book it or claim it now*
 
-A navy page over a photo background, with a coloured rail down the left edge. The header carries the Croom logo, the company name, the time and the date. The main area shows the room's name, a status chip, the **Use now** and **Book** buttons and the **Today** list.
+A navy page over a photo background, with a coloured rail down the left edge. The header carries the Croom logo, the company name, the time and the date. The main area shows the room's name (and its location under it, when the room has one), a status chip, the **Use now** and **Book** buttons and the **Today** list.
 
 ### The status chip, rule by rule
 
@@ -101,12 +106,12 @@ On a short screen (560 px high or less) the soon chip shortens to "Starts in 8 m
 ### Today and This week
 
 - **Today** shows up to three bookings that have not ended: time, title, and the platform, "Double-booked with …" or "Not in Google Calendar yet". The booking in progress is ringed in the status colour.
-- **Notes under the list:** "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync."
+- **Notes under the list:** "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync." On a Microsoft 365 room: "Book this room in Outlook: booking here needs Google Calendar.", and while Microsoft can't be reached "Calendar offline since 10:42 AM." without "Bookings made here will sync."
 - **This week** opens seven days, today first, with "Nothing booked" or "+N more" where needed. **Back**, or 30 seconds without a tap, returns to Today.
 
 ### Use now
 
-Shown only when the room has a booking calendar, nothing is booked or running now, and there is time free.
+Shown only when the room has a Google calendar to book in, nothing is booked or running now, and there is time free.
 
 1. Tap **Use now**. The panel shows "Use the room now" and "Free until 2:00 PM" or "From now".
 2. Pick a length; each shows its end, for example `30 min · until 12:30 PM`.
@@ -145,7 +150,7 @@ About 30 minutes per panel. The app becomes the panel's **device owner**, which 
 >
 > **A computer with adb.** Windows: `winget install Google.PlatformTools`. Linux: `sudo apt install adb`. WSL can't see USB devices, so use Windows adb or a Linux machine.
 >
-> **The release APK** `app-release.apk`, signed with the room key (Section 07). A debug build can never be updated to a release later.
+> **The release APK** `app-release.apk`, signed with the room key: from the newest `door-sign-…` release on GitHub (the repository's Releases), or built as "Building and releasing the app" says. A debug build can never be updated to a release later.
 >
 > **The TV Pi's address**, for example `10.0.0.21`, and a **PIN** for the panel (4 to 8 digits).
 >
@@ -196,7 +201,7 @@ adb shell am start -n to.croom.doorsign/.MainActivity
 1. On the table: **Options › Settings**, enter the room PIN, open **Software**.
 2. Under **Devices waiting to join**, tap **Allow** beside the door sign. Allow only a device you know.
 
-*You should now see a **Door sign** card with "Checked in just now", its version, the newest release, **Update** and **Reboot**; its Wi-Fi appears under **Settings › Network**. Unplug the USB cable.*
+*You should now see a **Door sign** card with "Checked in just now", its version, "Up to date" (or the newest release and **Update** when there is a newer one) and **Reboot**; its Wi-Fi appears under **Settings › Network**. Until the room has a camera password the card also says "Camera off: set the door sign camera password in Settings › Devices": that is normal. Unplug the USB cable.*
 
 ## On-panel setup and the PIN
 
@@ -213,7 +218,7 @@ adb shell am start -n to.croom.doorsign/.MainActivity
 | Croom server | `10.0.0.5:8080` becomes `http://10.0.0.5:8080/sign`. A full http(s) address is kept as typed. Anything else: "Enter the server's address, for example 10.0.0.5:8080". |
 | PIN | 4 to 8 digits, else "The PIN must be 4 to 8 digits". Stored only as a salted SHA-256 hash. |
 | Test the light bar | Green, Yellow, Red, Off drive the bar directly. |
-| Room settings | Whether the app is device owner, the check-in state line, the camera line, and "Version 3 (3.0)". |
+| Room settings | Whether the app is device owner, the check-in state line, the camera line, and "Version 5 (5.0)". |
 | Leave the sign | **Exit to Android**: bar off, kiosk lock released, status bar shown, the panel's own launcher opens. **Home** brings the sign back. |
 
 ### Check-in state line
@@ -223,13 +228,17 @@ adb shell am start -n to.croom.doorsign/.MainActivity
 | Joined the room at http://…:8080 | All good. |
 | Waiting to join: tap Allow under Devices waiting to join on the touch Pi… | Allow it in Settings › Software. |
 | Can't reach the TV Pi at http://…:8080: <reason> | Network or address problem, or croom is down. |
-| The TV Pi answered 403: This device was refused | It was refused; see Section 06. |
+| The TV Pi answered 403: This device was refused | It was refused; see "Managing it from the room". |
 | Not checked in: the sign has no Croom server yet | Enter the server and Save. |
+| Not checked in yet | The app has only just started: the first check-in follows. |
+| The TV Pi's answer is not one to a check-in | Something other than a Croom room answers at that address. Check the server in setup. |
+
+"The TV Pi answered N: …" ends with the TV Pi's own words. Besides the refusal above they can be 429 "Too many devices are waiting to join" (10 wait already) or 403 "This device's token is not the one it joined with".
 
 ### Forgotten PIN
 
 - **Panel set up the old way (not device owner):** run `adb shell pm clear to.croom.doorsign`. This wipes the address, the PIN and the panel's check-in identity; first setup opens again and the panel must be Allowed again on the touch Pi.
-- **Device-owner panel:** Android normally refuses to clear a device owner's data. Factory reset the panel and repeat Section 04. Keep the PIN in the password manager to avoid this.
+- **Device-owner panel:** Android normally refuses to clear a device owner's data. Factory reset the panel and repeat "Setting up a new panel". Keep the PIN in the password manager to avoid this.
 
 ### Returning a panel to a normal tablet
 
@@ -252,12 +261,17 @@ The panel boots straight into the sign. Until the TV Pi answers it shows "Can't 
 
 Once allowed, the panel checks in with the TV Pi every 5 seconds. Each answer can carry one job. Everything here is done on the touch Pi under **Options › Settings** (room PIN) and needs the app to be device owner.
 
+> **NOT YET RUN ON A PANEL**
+>
+> Reboot, Update and Change Wi-Fi from Settings are tested against stand-ins for Android; the checklist in `android/door-sign/README.md` is still to be run on a panel.
+
 ### The device card
 
 - **Title:** "Door sign" plus the panel's model name.
 - **Seen:** "Checked in just now" or "N seconds ago" while online (checked in within 20 seconds); otherwise "Not seen since 10:42 AM".
-- **Version:** "Version 3 (3.0)"; **Newest:** "Newest: version N, date" or "Up to date".
-- **Buttons:** **Update**, **Reboot**, and **Forget** (second tap) for a replaced panel. Network changes are on **Settings › Network**.
+- **Version:** "Version 5 (5.0)"; **Newest:** "Newest: version N, date" or "Up to date".
+- **Buttons:** **Update** (only when there is a newer release), **Reboot** (second tap), and **Forget** (second tap) for a replaced panel. Network changes are on **Settings › Network**.
+- **On the dashboard:** a room enrolled with a dashboard tells it of its door signs: joined or waiting, last check-in, version, what each cannot do and an update under way or failed. The dashboard only shows them; Allow, Update, Reboot and Forget stay on the table screen.
 
 ### Allow, Refuse, Forget
 
@@ -324,15 +338,19 @@ From version 3, every door sign's front camera can be recorded by UniFi Protect 
 | Ports on the panel | ONVIF TCP 8000, RTSP TCP 8554, WS-Discovery UDP 3702 |
 | Login | User `camera`, the room's password. The stream's address is handed out only to a client that logged in, and changes with the password |
 | On the sign | Android's small green dot in a top corner, always: the camera, and the microphone too while the sound is on. It is normal |
-| Setup screen | "Camera on: 192.168.0.194, ONVIF port 8000, user camera" (ending ", with sound" while it sends the microphone), or why it is off |
+| Setup screen | "Camera on: 192.168.0.194, ONVIF port 8000, user camera" (ending ", with sound" while it sends the microphone), "Camera starting" for a moment, or why it is off |
 
 | The card says | Meaning | Fix |
 | --- | --- | --- |
 | Camera off: set the door sign camera password in Settings › Devices | The room has no password, or the panel hasn't checked in since it was set. | Set it; the panel picks it up within 5 seconds. |
-| Camera off: this panel is not the device owner | Set up the old way. | Factory reset and follow Section 04. |
+| Camera off: this panel is not the device owner | Set up the old way. | Factory reset and follow "Setting up a new panel". |
 | Camera off: the camera did not start: … | The camera, encoder or a port failed. It tries again every 10 seconds. | Reboot the panel from the card. If it stays, read `adb logcat -s DoorSign`. |
 
-Changing the password locks out the old login: Protect stops recording until the camera is adopted again with the new one.
+> **A NEW PASSWORD**
+>
+> Changing the password locks out the old login: Protect stops recording until the camera is adopted again with the new one.
+
+**No off switch.** There is no switch to turn a panel's camera off. A password, once set, can be changed but not cleared in Settings, and a panel keeps the last login it was given.
 
 #### Sound
 
@@ -359,6 +377,10 @@ Turning it off stops the microphone at the next check-in, and the app takes its 
 
 Off in every room until someone turns it on. With it on, each door sign watches its own picture for people and tells Protect when someone is there. Protect takes that as **motion** on the door sign's camera, so it can mark it on the timeline, record on it and alert on it.
 
+> **NOT YET TRIED ON A PANEL**
+>
+> People detection is built, not yet tried on a panel or against a Protect console. The numbers below come from the model run on test pictures. How far away a person is found in a real hallway, and how Protect shows and records the motion, are still to be seen.
+
 > **WHAT PROTECT CALLS IT**
 >
 > Protect gives its own Person label (and vehicles, faces and the rest) only to Ubiquiti's cameras, and to other cameras behind a UniFi AI Port. From any other camera it takes motion and nothing more. So the door sign tells people apart itself, and what Protect shows as motion on a door sign is a person. For Protect's own Person label on a door sign, put its camera on an AI Port in Protect; that needs nothing from this switch.
@@ -366,13 +388,13 @@ Off in every room until someone turns it on. With it on, each door sign watches 
 1. **Update** the door sign on **Settings › Software** to version 5 or later.
 2. On the room's touch screen: **Options › Settings › Devices**, turn on **Door sign camera people detection**. It applies at once: each door sign starts watching at its next check-in (within 5 seconds), and its camera starts again, so Protect reconnects.
 3. In Protect, **remove the door sign's camera and adopt it again** (user `camera`, the password): Protect reads whether a camera reports motion only when it adopts it.
-4. Walk past the door sign and look for the motion on its camera in Protect. Then choose in Protect what it is for: keep recording **Always** and have each visit marked, or record on motion only, which keeps most of the 16 GB a day off the console's disk.
+4. Walk past the door sign and look for the motion on its camera in Protect. Then choose in Protect what it is for: keep recording **Always** and have each visit marked, or, where Protect offers it for this camera, record on motion only, which keeps most of the 16 GB a day off the console's disk.
 
 | | |
 | --- | --- |
 | How it tells | A model on the panel (EfficientDet-Lite0) looks at the picture up to 4 times a second, and only while something moves in it or someone is there. The picture it looks at never leaves the panel |
 | Someone is there | From the first sight of them until 10 seconds after the last |
-| How far | A person about a sixth of the picture's height or taller. Farther away than that is missed |
+| How far | A person about a sixth of the picture's height or taller, on test pictures. Farther away than that is missed |
 | Not a person | A poster or a screen showing one, once nothing has moved for 60 seconds |
 | Told to Protect as | ONVIF motion events, which Protect asks the panel for on ONVIF TCP 8000 |
 | Setup screen | The camera line ends ", with people detection" |
@@ -399,6 +421,8 @@ A door sign that can't tell people tells Protect more, never less, so a fault he
 | Gradle | Wrapper 8.7, Android Gradle Plugin 8.5.2 (use `./gradlew`) |
 | Targets | compileSdk/targetSdk 34, minSdk 26, ABIs arm64-v8a and armeabi-v7a |
 | Source | `android/door-sign`, package `to.croom.doorsign` |
+
+These steps are for whoever holds this repository's release key. A panel updates from Settings only with releases of `amirhmoradi/croom.to`, signed with the key its first APK was signed with.
 
 ### The release signing key (once, for every panel)
 
@@ -452,6 +476,8 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties     # once
 - **Locked to its server.** Navigation off the sign's server (scheme, host, port) is blocked, and the page's `window.CroomPanel.setLight(state)` bridge is obeyed only from that server.
 - **Lock-task kiosk.** As device owner the app calls `setLockTaskPackages` and `startLockTask()` on every resume: no status bar, Home or Recents.
 - **Load errors.** A failed load shows "Can't reach Croom at <url> … Trying again every 10 seconds." with the bar off. A crashed renderer is recreated.
+- **Watchdog.** If the app's process ends (its own update, a WebView update), an alarm reopens the sign within about a minute. A sign left with Exit to Android stays left until Home, or until its process ends.
+- **A new page after an update.** The sign reloads itself when the room's page files change, so it does not stay on the old page after the room is updated.
 - **Background threads.** `door-sign-check-in` posts every 5 s whatever the screen shows; jobs run on `door-sign-job`.
 - **Logs.** Tag `DoorSign`: `adb logcat -s DoorSign`. Each light change logs "Light bar: free".
 
@@ -460,7 +486,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties     # once
 | Preferences file | Keys |
 | --- | --- |
 | **door_sign** | `url`, `pin_salt`, `pin_hash` (SHA-256 of salt + ":" + PIN; the PIN is never stored) |
-| **check_in** | `checkin_id` (32 hex), `checkin_token` (256-bit), last `job` and `wifi` change, never with passwords |
+| **check_in** | `checkin_id` (32 hex), `checkin_token` (256-bit), the last `job` and `wifi` change (never with a Wi-Fi password), and the room's camera login: `camera_user`, `camera_password` (kept as it is, in the app's private storage), `camera_name`, `camera_sound`, `camera_people` |
 
 ### The page and its calls to the TV Pi
 
@@ -483,20 +509,22 @@ POSTs must be JSON (else 415). End is refused from the sign: 403 "End now is on 
 ```
 POST http://<TV Pi>:8080/api/devices/checkin        every 5 s (connect 5 s, read 10 s)
 X-Croom-Device-Token: <token>
-{"id": "<32 hex>", "kind": "sign", "version": "2", "version_name": "2.0",
+{"id": "<32 hex>", "kind": "sign", "version": "5", "version_name": "5.0",
  "name": "<model>", "network": {…}, "job": <last report or null>, "cannot": {…}}
 
 → {"state": "pending", "interval": 5}
-→ {"state": "allowed", "job": {"id", "type", "args"} | null, "interval": 5}
+→ {"state": "allowed", "job": {"id", "type", "args"} | null, "interval": 5,
+   "camera": {"user", "password", "name", "sound", "people"}}
 ```
 
-The interval is clamped to 2 to 60 seconds. On the TV Pi, devices live in `/var/lib/croom/devices.json` (mode 600, token stored hashed). An unreadable file is moved aside to `devices.json.bad-<time>` and devices must be Allowed again.
+`camera` is there only when the room has a Door sign camera password. The interval is clamped to 2 to 60 seconds. On the TV Pi, devices live in `/var/lib/croom/devices.json` (mode 600, token stored hashed). An unreadable file is moved aside to `devices.json.bad-<time>` and devices must be Allowed again.
 
 ### Booking rules on the TV Pi
 
 - **Limits.** 15-minute steps, 4 hours maximum, 7 days ahead, names up to 60 characters.
 - **Booking hours.** `calendar.booking_start` and `calendar.booking_end` in `/etc/croom/config.yaml`, default 08:00 to 18:00, on the quarter hour. Changed through Settings they apply at once; after editing the file by hand, restart croom.
 - **Offline.** Bookings are queued in `bookings.json` and the last calendar is kept in `calendar-cache.json`, both in `/var/lib/croom`. They sync when Google is back.
+- **Microsoft 365.** A room that reads a Microsoft 365 calendar books nothing: a booking request is answered 503 "Booking at the room's screens needs Google Calendar: this room reads a Microsoft 365 calendar, so book it in Outlook".
 
 ## Troubleshooting
 
@@ -507,14 +535,14 @@ Start with two checks from a computer on the panel's network: open `http://<TV P
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | "Can't reach Croom at http://…/sign", bar off | TV Pi off, croom stopped, wrong address or port, or the panel is on a network that can't reach the TV Pi (guest Wi-Fi, another VLAN). | Run the two checks above. Fix the address in setup (corner hold, PIN) using the IP address. Start croom. |
-| "The server answered 500 … Door sign assets are missing." | `sign.html` missing on the TV Pi. | Reinstall or update Croom on the TV Pi. |
+| "The server answered 500 Internal Server Error" on the panel (a browser at the same address shows "Door sign assets are missing.") | `sign.html` missing on the TV Pi. | Reinstall or update Croom on the TV Pi. |
 | Grey "Sign not connected" | The page loaded but /api/status fails or takes over 4 s (croom restarting, network blip). | Recovers within 5 s of the TV Pi answering. If it persists, check croom. |
 | Sign shows colours, bar stays off | Not an SMT1019, or `/dev/ledjni` or the native library unavailable. | Use the setup test buttons. `adb logcat -s DoorSign`: look for "No light bar: /dev/ledjni does not open on this tablet" or "The light bar refused channel N". |
 | Bar doesn't follow the sign | The page came from a different scheme, host or port than the configured address (a redirect). | Set the address to exactly the server the page is served from. |
 | No network over the PoE cable | No Ethernet link: cable, injector or switch port. | `adb shell ip link show eth0`: NO-CARRIER means no link. Check the injector's data-in port, the switch port and PoE, try another 8-wire cable. Wi-Fi works meanwhile. |
 | Android status bar shows at the top | The panel's SystemUI kept it after a restart. | Press Home, or `adb shell am broadcast -a elc.view.hide`. |
-| Panel never appears under Devices waiting to join | No server set, TV Pi unreachable, refused, or 10 already waiting. | Read the check-in line in setup. Undo a Refuse (Section 06). |
-| Card says "not the panel's device owner"; no Update, Reboot or Wi-Fi | Set up the old way, without `dpm set-device-owner`. | Factory reset and follow Section 04. |
+| Panel never appears under Devices waiting to join | No server set, TV Pi unreachable, refused, or 10 already waiting. | Read the check-in line in setup. Undo a Refuse ("Managing it from the room"). |
+| Card says "not the panel's device owner"; no Update, Reboot or Wi-Fi | Set up the old way, without `dpm set-device-owner`. | Factory reset and follow "Setting up a new panel". |
 | "Door sign didn't check in after updating" | No check-in within 5 minutes of installing. | Go to the panel; check it shows the sign and is on the network. No automatic rollback. |
 | Update refused: "signed with another key" | APK signed with another keystore, or the panel runs a debug build. | Sign with the room key. A debug-installed panel needs a factory reset and a release install. |
 | "The door sign has version N already" | versionCode not raised. | Raise versionCode and publish a new `door-sign-N` release. |
@@ -524,14 +552,14 @@ Start with two checks from a computer on the panel's network: open `http://<TV P
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` from adb | Installed app signed with a different key (other computer's debug key, or debug vs release). | Old-style panel: `adb uninstall to.croom.doorsign`, install, redo home app and setup. Device owner: factory reset. |
 | `adb devices` shows unauthorized | The USB debugging prompt hasn't been accepted. | Accept it on the panel and tick Always allow. |
 | `dpm set-device-owner` fails: accounts or users exist | Not freshly reset, or a Google account was added. | Factory reset; skip adding an account. |
-| Book and Use now missing | No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. | Share the room calendar with the service account with **Make changes to events**; check with `croom --check-calendar -c /etc/croom/config.yaml`. |
+| Book and Use now missing | No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. Or the room reads a Microsoft 365 calendar: the note under Today says to book in Outlook, and that is how it works. | Share the room calendar with the service account with **Make changes to events**; check with `croom --check-calendar -c /etc/croom/config.yaml`. |
 | "Calendar offline since…", "Not in Google Calendar yet", "Double-booked with…" | Google unreachable; bookings are queued. | They sync by themselves. Resolve double bookings in Google Calendar. |
 | Plain navy background | Plain chosen, or the photo failed to load within 20 s. | Pick another under Options › Door sign. |
-| Forgotten PIN | — | See Section 05. |
+| Forgotten PIN | — | See "On-panel setup and the PIN". |
 
 ## Reference
 
-*Names, numbers, files and tests on two pages*
+*Names, numbers, files and tests in one place*
 
 | What | Value |
 | --- | --- |
@@ -555,7 +583,7 @@ Start with two checks from a computer on the panel's network: open `http://<TV P
 
 ### Tests
 
-63 plain JVM unit tests in `android/door-sign/app/src/test/java/to/croom/doorsign/`: Wi-Fi change (21), job runner (14), light bar (5), sign address (5), agent (4), PIN (4), identity (3), job (3), APK check (2), check-in (2). Every build command runs them first.
+Plain JVM unit tests in `android/door-sign/app/src/test/java/to/croom/doorsign/`, for the sign and its jobs, and for the camera, its sound and people detection. Every build command runs them first.
 
 ```
 cd android/door-sign
@@ -570,7 +598,8 @@ On the server side, run the Python tests with pytest: `tests/unit/control/test_d
 
 | Path | Holds |
 | --- | --- |
-| android/door-sign/app/src/main/java/to/croom/doorsign/ | MainActivity, SetupActivity, Kiosk, LightBar, Agent, CheckIn, JobRunner, Panel, WifiChange, ApkCheck |
+| android/door-sign/app/src/main/java/to/croom/doorsign/ | The sign and its jobs: MainActivity, SetupActivity, Kiosk, SignWatchdog, LightBar, Agent, CheckIn, JobRunner, Panel, WifiChange, ApkCheck |
+| android/door-sign/app/src/main/java/to/croom/doorsign/ | The camera for UniFi Protect: CameraService, CameraStream, Onvif, OnvifEvents, Events, Rtsp, H264Rtp, SoundStream, AacRtp, Discovery, PeopleWatch, PeopleModel, MotionGate, Presence |
 | android/door-sign/app/src/main/cpp/ledbar.c | The light bar driver |
 | src/croom/control/static/sign.html, sign.js, sign.css, booking.js | The /sign page |
 | src/croom/control/service.py | The routes |

@@ -107,3 +107,18 @@ def test_the_readme_and_the_room_guide_point_at_the_panel_guide():
     assert "docs/guides/croom-door-sign-panel.pdf" in readme and "android/door-sign" in readme
     room = (GUIDES / "croom-room-setup" / "index.html").read_text(encoding="utf-8")
     assert 'the guide "Set up a Croom door sign panel"' in room
+
+
+def test_the_guide_tells_its_reader_it_is_out_of_date_and_where_the_current_steps_are():
+    """The guide installs a debug build and does not make the app the panel's device owner: it says so itself, before its first step,
+    and sends a new panel to the manual and the app's README."""
+    t = text()
+    notice = t.index("This guide is out of date")
+    assert notice < t.index("Do this for each panel")
+    for needle in ("the app not the panel's device owner", "the room cannot reboot it, update it, change its Wi-Fi or serve its camera",
+                   "docs/guides/croom-door-sign-manual.pdf", 'android/door-sign/README.md , "Set up a panel (once)"'):
+        assert needle in t, needle
+    assert (GUIDES / "croom-door-sign-manual.pdf").is_file()
+    assert "### Set up a panel (once)" in (REPO / "android" / "door-sign" / "README.md").read_text(encoding="utf-8")
+    assert "The door sign is not the panel's device owner" in java("Panel")     # what such a panel's card says
+
