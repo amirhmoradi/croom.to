@@ -4,6 +4,7 @@
 #               software, shellcheck on the installers
 #   room        the room software's tests, in five shards (the browser tests
 #               of the room page are most of the time)
+#   pc-install  the installers run for real on a PC's systems, in containers
 #   dashboard   the fleet dashboard: backend tests and build, frontend build,
 #               known vulnerabilities in what ships
 #   door-sign   the Android door sign app's unit tests
@@ -75,13 +76,13 @@ jobs:
 
       - name: Shell scripts parse
         run: |
-          for script in installer/*.sh deploy/dashboard/backup.sh; do
+          for script in installer/*.sh deploy/dashboard/backup.sh .github/scripts/*.sh; do
             bash -n "$script"
           done
 
       # Errors only: the installers run as root on someone's room device.
       - name: Shellcheck (installers)
-        run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh
+        run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh .github/scripts/*.sh
 
   room:
     name: Room software (${{ matrix.shard.name }})
@@ -209,6 +210,53 @@ jobs:
       - name: Name what failed
         if: failure()
         run: python .github/scripts/name_failures.py "$RUNNER_TEMP/junit.xml"
+
+  pc-install:
+    # A PC as the room computer or the table screen (docs/reference.md, "A PC
+    # as the room computer"). The installer runs for real in a container of
+    # each system a PC may run, and what it leaves is checked: the refusals,
+    # the packages, the files and units, the agent's commands, and the TV's
+    # browser on a desktop without a screen. A container has no systemd of its
+    # own, no screen, camera or sound: the script's first lines say what this
+    # proves and what it cannot. The images are the systems as people install
+    # them today, so they follow their tags.
+    name: PC install (${{ matrix.target.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - name: room computer, Debian 13
+            image: debian:trixie
+            mode: room
+          - name: room computer, Ubuntu 24.04
+            image: ubuntu:24.04
+            mode: room
+          - name: table screen, Debian 13
+            image: debian:trixie
+            mode: kiosk
+    env:
+      IMAGE: ${{ matrix.target.image }}
+      MODE: ${{ matrix.target.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The checkout is read-only in the container, which has no access to
+      # the runner beyond it and the report folder.
+      - name: Install on a clean system and check what it leaves
+        run: |
+          mkdir -p "$RUNNER_TEMP/pc-report"
+          docker run --rm \
+            -v "$PWD":/src:ro -v "$RUNNER_TEMP/pc-report":/report \
+            "$IMAGE" bash /src/.github/scripts/pc_install_check.sh "$MODE" /report
+
+      # Each failed check by name, on the run's page, without opening the log.
+      - name: Name what failed
+        if: failure()
+        run: python3 .github/scripts/name_failures.py "$RUNNER_TEMP/pc-report/junit.xml"
 
   dashboard:
     name: Dashboard

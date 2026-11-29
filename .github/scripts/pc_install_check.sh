@@ -1,0 +1,408 @@
+#!/bin/bash
+#
+# Install a room computer (or a table screen) on a PC, in a container, and check what the installer left.
+#
+#   pc_install_check.sh [room|kiosk] [REPORT_DIR]
+#
+# Run it INSIDE a disposable container of a system a PC may run, as root, with the checkout mounted read-only at /src:
+#
+#   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh
+#   docker run --rm -v "$PWD":/src:ro -v "$PWD/report":/report ubuntu:24.04 bash /src/.github/scripts/pc_install_check.sh room /report
+#   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh kiosk
+#
+# Never run it on a machine you keep: it runs installer/install.sh (or, for kiosk, installer/install-kiosk.sh) for real: packages,
+# a user's groups, files under /etc.
+#
+# What it proves: the installer refuses a system it cannot set up before it changes anything; on a supported one the packages
+# resolve and install, the room software installs from this checkout on the system's own Python, the files and units land where
+# the system reads them and the units pass systemd-analyze verify, the agent's commands run, and the meeting browser starts. With
+# labwc run headless (no screen, no GPU) it also starts the desktop and the agent as croom.service would, and waits for the room
+# page to answer and for the TV's browser to open in kiosk mode on Xwayland.
+#
+# What it cannot prove: a container has no systemd as its first process (systemctl, udevadm and modprobe are stand-ins that only
+# write down what they were asked), no screen, GPU, camera, microphone, speaker or /dev/uinput. LightDM signing the user in at boot,
+# the picture on a real TV, sound, a real meeting and the virtual mouse are all still to be seen on a real PC.
+#
+# kiosk does the same for the table screen (Debian 13 only: on Ubuntu it checks that the setup is refused), up to Chromium opening
+# the room page in kiosk mode on the headless desktop.
+#
+# With a folder as its argument it writes junit.xml there (one test case per check, for .github/scripts/name_failures.py) and the
+# logs; with CHECK_SCREENSHOT=1 as well, tv.png: what the headless desktop shows (it installs grim for that).
+
+set -u
+
+MODE=room
+if [[ "${1:-}" == "room" || "${1:-}" == "kiosk" ]]; then
+    MODE="$1"
+    shift
+fi
+REPORT_DIR="${1:-}"
+ROOM_USER=room
+STUB_DIR=/opt/croom-check/stubs
+STUB_LOG=/opt/croom-check/commands.log
+SOURCE=/opt/croom-check/source
+INSTALL_LOG=/opt/croom-check/install.log
+CASES=()        # "name<TAB>ok|failed<TAB>message"
+FAILED=0
+
+say() { printf '\n=== %s\n' "$1"; }
+
+# check NAME COMMAND...: run it, keep its output, and write the case down
+check() {
+    local name="$1" output code
+    shift
+    output=$("$@" 2>&1)
+    code=$?
+    if [[ $code -eq 0 ]]; then
+        printf 'ok      %s\n' "$name"
+        CASES+=("$name"$'\t'"ok"$'\t')
+    else
+        printf 'FAILED  %s\n' "$name"
+        printf '%s\n' "$output" | tail -n 25 | sed 's/^/        /'
+        CASES+=("$name"$'\t'"failed"$'\t'"$(printf '%s' "$output" | tail -n 25)")
+        FAILED=$((FAILED + 1))
+    fi
+}
+
+xml() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' | tr -d '\000-\010\013\014\016-\037'; }
+
+write_report() {
+    [[ -n "$REPORT_DIR" ]] || return 0
+    local case name state message
+    {
+        echo '<?xml version="1.0" encoding="utf-8"?>'
+        echo "<testsuite name=\"pc-install\" tests=\"${#CASES[@]}\" failures=\"$FAILED\">"
+        for case in "${CASES[@]}"; do
+            IFS=$'\t' read -r -d '' name state message <<< "$case" || true
+            printf '  <testcase classname="pc-install.%s" name="%s"' "$MODE.$(. /etc/os-release; echo "$ID-$VERSION_ID")" "$(printf '%s' "$name" | xml)"
+            if [[ "$state" == "ok" ]]; then
+                echo '/>'
+            else
+                printf '><failure message="%s"/></testcase>\n' "$(printf '%s' "$message" | tail -n 3 | tr '\n' ' ' | xml)"
+            fi
+        done
+        echo '</testsuite>'
+    } > "$REPORT_DIR/junit.xml"
+}
+
+finish() {
+    write_report
+    echo ""
+    if [[ $FAILED -eq 0 ]]; then
+        echo "All ${#CASES[@]} checks passed on $(. /etc/os-release; echo "$PRETTY_NAME")."
+        exit 0
+    fi
+    echo "$FAILED of ${#CASES[@]} checks failed on $(. /etc/os-release; echo "$PRETTY_NAME")."
+    exit 1
+}
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+[[ $EUID -eq 0 && -f /src/installer/install.sh ]] || { echo "Run this as root in a container with the checkout at /src (see the top of this file)"; exit 2; }
+[[ -f /.dockerenv || -f /run/.containerenv ]] || { echo "This is not a container: the check installs a room computer for real, and is not for a machine you keep"; exit 2; }
+
+say "A clean machine: the room's user, a copy of the checkout, and stand-ins for what a container lacks"
+mkdir -p "$STUB_DIR" "$SOURCE"
+: > "$STUB_LOG"
+for command in systemctl udevadm modprobe; do
+    printf '#!/bin/sh\necho "%s $*" >> %s\n' "$command" "$STUB_LOG" > "$STUB_DIR/$command"
+    chmod +x "$STUB_DIR/$command"
+done
+export PATH="$STUB_DIR:$PATH" DEBIAN_FRONTEND=noninteractive
+useradd --create-home --shell /bin/bash "$ROOM_USER"
+# The room software as pip installs it, without the website, the apps and anyone's virtual environment
+(cd /src && cp -a pyproject.toml README.md LICENSE installer deploy tools "$SOURCE/" && mkdir -p "$SOURCE/src" && cp -a src/croom "$SOURCE/src/")
+cp "$SOURCE/deploy/rooms/room-1.yaml" /root/room.yaml
+
+snapshot() {
+    find /etc /opt/croom /opt/croom-kiosk /var/lib/croom /var/lib/croom-admin /var/lib/croom-kiosk /home/$ROOM_USER /usr/bin /usr/local/bin \
+        -xdev 2>/dev/null | sort
+}
+
+# =================================================================================================================================
+# The room computer (installer/install.sh)
+# =================================================================================================================================
+check_room() {
+
+# refused WORDS ENV...: the installer, run with ENV, must end with exit code 1, say WORDS and leave every file as it was
+refused() {
+    local words="$1" before after output code
+    shift
+    before=$(snapshot)
+    output=$(env "$@" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml 2>&1)
+    code=$?
+    after=$(snapshot)
+    [[ $code -eq 1 ]] || { echo "exit code $code, not 1"; echo "$output" | tail -n 5; return 1; }
+    grep -qF "$words" <<< "$output" || { echo "it did not say: $words"; echo "$output" | tail -n 5; return 1; }
+    grep -qF "Nothing was changed" <<< "$output" || { echo "it did not say that nothing was changed"; return 1; }
+    grep -qF "nothing on this PC was changed" <<< "$output" || { echo "its last words did not say that nothing was changed"; return 1; }
+    [[ "$before" == "$after" ]] || { echo "files appeared or went:"; diff <(echo "$before") <(echo "$after") | head -n 10; return 1; }
+}
+
+say "A system the installer cannot set up is refused before anything is changed"
+printf 'ID=debian\nVERSION_CODENAME=bookworm\nPRETTY_NAME="Debian GNU/Linux 12 (bookworm)"\n' > /opt/croom-check/os-bookworm
+printf '/usr/sbin/gdm3\n' > /opt/croom-check/gdm3
+check "a system without systemd is refused" refused "systemd is not running this system"
+mkdir -p /run/systemd/system          # from here on the container passes for a machine systemd runs
+check "another release of the system is refused" refused "Debian 13 (trixie) or Ubuntu 24.04 LTS" OS_RELEASE_FILE=/opt/croom-check/os-bookworm
+check "a PC with a desktop of its own is refused" refused "already starts a desktop of its own (gdm3)" DISPLAY_MANAGER_FILE=/opt/croom-check/gdm3
+check "the commands a container lacks were not asked for anything yet" test ! -s "$STUB_LOG"
+
+say "The install (several minutes: packages, the room software, the meeting browser)"
+install_room() {
+    CROOM_REPO="$SOURCE" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml > "$INSTALL_LOG" 2>&1 || { tail -n 40 "$INSTALL_LOG"; return 1; }
+    grep -q "Croom installation complete" "$INSTALL_LOG"
+}
+check "the installer finishes" install_room
+if [[ $FAILED -ne 0 ]]; then
+    finish
+fi
+
+say "What it left"
+home=$(getent passwd "$ROOM_USER" | cut -d: -f6)
+release_is_linked() {
+    local target
+    target=$(readlink /opt/croom/venv) && [[ "$target" =~ ^releases/[^/]+/venv$ ]] && [[ -x /opt/croom/venv/bin/python ]] && [[ -s /opt/croom/VERSION ]]
+}
+check "the room software is a release, with /opt/croom/venv a link to it" release_is_linked
+check "the releases are root's and not writable by the room's user" bash -c '[[ "$(stat -c %U /opt/croom/releases)" == root ]] && ! runuser -u '"$ROOM_USER"' -- test -w /opt/croom/venv/bin/python'
+check "the room's config is installed for the room's user, with the copy the helper restores" bash -c 'cmp -s /root/room.yaml /etc/croom/config.yaml && cmp -s /etc/croom/config.yaml /etc/croom/config.yaml.good && [[ "$(stat -c %U:%a /etc/croom/config.yaml)" == '"$ROOM_USER"':640 ]]'
+check "the Google profile folder is the room user's alone" bash -c '[[ "$(stat -c %U:%a /var/lib/croom/meet-profile)" == '"$ROOM_USER"':700 ]]'
+check "the helper's own folder is root's alone" bash -c '[[ "$(stat -c %U:%a /var/lib/croom-admin)" == root:700 ]]'
+check "croom.service and croom-admin.service are written, and no croom-ui.service" bash -c 'test -f /etc/systemd/system/croom.service -a -f /etc/systemd/system/croom-admin.service -a ! -e /etc/systemd/system/croom-ui.service'
+check "the units pass systemd-analyze verify" bash -c 'out=$(systemd-analyze verify /etc/systemd/system/croom.service /etc/systemd/system/croom-admin.service 2>&1); echo "$out"; ! grep -E "croom(-admin)?\.service" <<< "$out"'
+check "LightDM signs the room's user in to labwc" bash -c 'f=/etc/lightdm/lightdm.conf.d/50-croom.conf; grep -qx "autologin-user='"$ROOM_USER"'" $f && grep -qx "autologin-session=labwc" $f && test -f /usr/share/wayland-sessions/labwc.desktop && test -x /usr/sbin/lightdm'
+check "LightDM is the display manager the system starts" bash -c '[[ "$(basename "$(cat /etc/X11/default-display-manager)")" == lightdm ]] && [[ "$(basename "$(readlink -f /etc/systemd/system/display-manager.service)")" == lightdm.service ]]'
+check "LightDM itself reads the sign-in it was given (lightdm --show-config)" bash -c 'out=$(lightdm --show-config 2>&1); echo "$out"; grep -q "autologin-user='"$ROOM_USER"'" <<< "$out" && grep -q "autologin-session=labwc" <<< "$out"'
+check "labwc starts kanshi and parks the pointer, with a US layout" bash -c 'a='"$home"'/.config/labwc/autostart; [[ "$(grep -cxF "kanshi &" $a)" == 1 ]] && [[ "$(grep -c "croom.tv.park_pointer" $a)" == 1 ]] && grep -qx "XKB_DEFAULT_LAYOUT=us" '"$home"'/.config/labwc/environment && [[ "$(stat -c %U $a)" == '"$ROOM_USER"' ]] && command -v kanshi labwc Xwayland >/dev/null'
+check "kanshi drives the TV at 1920x1080 and 60 Hz" grep -q "mode 1920x1080@60.000" "$home/.config/kanshi/config"
+check "what was made under the user's home is the user's own" bash -c 'for d in .config .config/labwc .config/kanshi; do [[ "$(stat -c %U '"$home"'/$d)" == '"$ROOM_USER"' ]] || { echo "$d is $(stat -c %U '"$home"'/$d)'"'"'s"; exit 1; }; done'
+check "a PC's own keyboard setting is left alone (only labwc's is set)" bash -c '! grep -q "keyboard layout to US" '"$INSTALL_LOG"
+check "the virtual mouse's rule and module are in place" bash -c 'grep -q "KERNEL==\"uinput\", GROUP=\"input\"" /etc/udev/rules.d/99-croom-uinput.rules && [[ "$(cat /etc/modules-load.d/croom-uinput.conf)" == uinput ]]'
+check "the journal is kept across restarts" grep -qx "Storage=persistent" /etc/systemd/journald.conf.d/90-croom.conf
+check "the room's user is in the groups of the camera, the sound and the virtual mouse" bash -c 'g=" $(id -nG '"$ROOM_USER"') "; [[ $g == *" video "* && $g == *" audio "* && $g == *" input "* ]]'
+check "no Start Croom icon and no sudoers rule on a PC" bash -c 'test ! -e '"$home"'/Desktop/croom.desktop -a ! -e /etc/sudoers.d/croom'
+check "the services were enabled, the helper started, and the desktop made the default" bash -c 'grep -qx "systemctl enable croom.service" '"$STUB_LOG"' && grep -qx "systemctl enable --now croom-admin.service" '"$STUB_LOG"' && grep -qx "systemctl set-default graphical.target" '"$STUB_LOG"' && ! grep -q "croom-ui" '"$STUB_LOG"
+check "the sound's commands are installed (pw-dump, wpctl) with PipeWire's PulseAudio server" bash -c 'command -v pw-dump wpctl >/dev/null && dpkg -s pipewire-pulse wireplumber >/dev/null 2>&1'
+if [[ "$(. /etc/os-release; echo "$ID")" == "ubuntu" ]]; then
+    # Ubuntu's own parser reads the profile (the container's kernel is not asked to load it): installed here, for this check alone
+    apt-get install -y -qq --no-install-recommends apparmor > /dev/null 2>&1
+    check "the browser's AppArmor profile is written, and Ubuntu's parser accepts it" bash -c 'test -f /etc/apparmor.d/croom-chromium && /usr/sbin/apparmor_parser --skip-kernel-load --skip-cache /etc/apparmor.d/croom-chromium'
+else
+    check "no AppArmor profile is written on Debian" test ! -e /etc/apparmor.d/croom-chromium
+fi
+
+say "The room software runs on this system's Python ($(python3 --version 2>&1))"
+as_room() { runuser -u "$ROOM_USER" -- env PLAYWRIGHT_BROWSERS_PATH=/opt/croom/browsers "$@"; }
+check "croom --help" as_room /opt/croom/venv/bin/croom --help
+check "every module of the room software imports" as_room /opt/croom/venv/bin/python -c '
+import importlib, pkgutil
+failed = []
+for name in ("core", "control", "settings", "admin", "tv", "devices", "laptop", "scores", "meeting", "calendar"):
+    package = importlib.import_module(f"croom.{name}")
+    for module in pkgutil.walk_packages(package.__path__, package.__name__ + "."):
+        try:
+            importlib.import_module(module.name)
+        except Exception as error:
+            failed.append(f"{module.name}: {error!r}")
+print("\n".join(failed) or "all modules import")
+raise SystemExit(1 if failed else 0)'
+check "the root helper's own check passes (python -m croom.admin --check)" /opt/croom/venv/bin/python -m croom.admin --check
+check "croom --check-zoom answers in words (no credentials here, so it must say so and exit 1)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && ! grep -q Traceback <<< "$out"'
+check "croom --check-calendar answers in words (no key here)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -ne 0 ]] && ! grep -q Traceback <<< "$out"'
+check "croom --check-laptop says a PC has no header for the switch" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-laptop -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && grep -q "The switch cannot be pressed" <<< "$out" && ! grep -q Traceback <<< "$out"'
+check "the meeting browser starts as the room's user, with every library it needs" as_room /opt/croom/venv/bin/python -c '
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    page = browser.new_page()
+    page.set_content("<h1>Croom</h1>")
+    assert page.inner_text("h1") == "Croom"
+    print(browser.version)
+    browser.close()'
+
+say "The desktop and the agent, as croom.service starts them (labwc without a screen)"
+unit=/etc/systemd/system/croom.service
+runtime="/run/user/$(id -u "$ROOM_USER")"
+mkdir -p "$runtime" /tmp/.X11-unix
+chmod 1777 /tmp/.X11-unix
+chown "$ROOM_USER:" "$runtime"
+chmod 700 "$runtime"
+# HOME, USER and the rest as a signed-in user's programs have them: LightDM gives them to the desktop, systemd to a unit with User=
+user_env=(HOME="$home" USER="$ROOM_USER" LOGNAME="$ROOM_USER" SHELL=/bin/bash XDG_RUNTIME_DIR="$runtime")
+(cd "$home" && runuser -u "$ROOM_USER" -- env "${user_env[@]}" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+    labwc > /opt/croom-check/labwc.log 2>&1 &)
+mapfile -t unit_env < <(sed -n 's/^Environment=//p' "$unit")
+start_pre=$(sed -n 's/^ExecStartPre=//p' "$unit")
+start=$(sed -n 's/^ExecStart=//p' "$unit")
+check "the desktop's X display appears, as the unit's own wait sees it" runuser -u "$ROOM_USER" -- env "${user_env[@]}" "${unit_env[@]}" sh -c "$start_pre"
+# shellcheck disable=SC2086  # the unit's command line, split as systemd splits it
+(cd /opt/croom && runuser -u "$ROOM_USER" -- env "${user_env[@]}" "${unit_env[@]}" $start > /opt/croom-check/agent.log 2>&1 &)
+/opt/croom/venv/bin/python -m croom.admin --owner "$ROOM_USER" --group "$ROOM_USER" > /opt/croom-check/admin.log 2>&1 &
+room_page_answers() {
+    local _
+    for _ in $(seq 1 60); do
+        curl -fs --max-time 2 http://127.0.0.1:8080/api/status > /opt/croom-check/status.json && return 0
+        sleep 2
+    done
+    tail -n 30 /opt/croom-check/agent.log
+    return 1
+}
+check "the agent starts and the room page answers on port 8080" room_page_answers
+tv_browser_opens() {
+    local _
+    for _ in $(seq 1 30); do
+        pgrep -u "$ROOM_USER" -f -- "--kiosk" > /dev/null && return 0
+        sleep 2
+    done
+    tail -n 30 /opt/croom-check/agent.log
+    return 1
+}
+check "the TV's browser opens in kiosk mode on the desktop" tv_browser_opens
+check "the room page, the door sign and the TV page are served" bash -c 'for path in / /sign /tv; do curl -fs --max-time 5 -o /dev/null http://127.0.0.1:8080$path || { echo "$path"; exit 1; }; done'
+check "the root helper listens on its socket, for the room user's group" bash -c 'for _ in $(seq 1 15); do test -S /run/croom-admin.sock && break; sleep 1; done; [[ "$(stat -c %G:%a /run/croom-admin.sock)" == '"$ROOM_USER"':660 ]]'
+if [[ -n "$REPORT_DIR" && -n "${CHECK_SCREENSHOT:-}" ]]; then
+    apt-get install -y -qq --no-install-recommends grim > /dev/null 2>&1
+    sleep 5
+    runuser -u "$ROOM_USER" -- env XDG_RUNTIME_DIR="$runtime" WAYLAND_DISPLAY=wayland-0 grim /tmp/tv.png && cp /tmp/tv.png "$REPORT_DIR/tv.png"
+fi
+if [[ -n "$REPORT_DIR" ]]; then
+    cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
+fi
+pkill -u "$ROOM_USER" > /dev/null 2>&1
+pkill -f "croom.admin --owner" > /dev/null 2>&1
+sleep 2
+
+say "Running the installer again changes nothing it should not"
+second_run() {
+    CROOM_REPO="$SOURCE" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml > /opt/croom-check/install-2.log 2>&1 || { tail -n 30 /opt/croom-check/install-2.log; return 1; }
+    [[ "$(grep -cxF "kanshi &" "$home/.config/labwc/autostart")" == 1 ]] || { echo "kanshi is started twice"; return 1; }
+    [[ "$(grep -c "croom.tv.park_pointer" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the pointer is parked twice"; return 1; }
+    [[ "$(find /opt/croom/releases -mindepth 1 -maxdepth 1 -type d | wc -l)" == 2 ]] || { echo "not two releases kept:"; ls /opt/croom/releases; return 1; }
+    [[ -x /opt/croom/venv/bin/python ]]
+}
+check "a second run finishes, keeps two releases and adds no line twice" second_run
+}
+
+# =================================================================================================================================
+# The table screen (installer/install-kiosk.sh)
+# =================================================================================================================================
+KIOSK_URL=http://127.0.0.1:8080/
+
+# kiosk_refused WORDS ENV...: the table screen's setup, run with ENV, must end with exit code 1, say WORDS and leave every file as it was
+kiosk_refused() {
+    local words="$1" before after output code
+    shift
+    before=$(snapshot)
+    output=$(env KIOSK_USER="$ROOM_USER" "$@" bash "$SOURCE/installer/install-kiosk.sh" --url "$KIOSK_URL" 2>&1)
+    code=$?
+    after=$(snapshot)
+    [[ $code -eq 1 ]] || { echo "exit code $code, not 1"; echo "$output" | tail -n 5; return 1; }
+    grep -qF "$words" <<< "$output" || { echo "it did not say: $words"; echo "$output" | tail -n 5; return 1; }
+    grep -qF "Nothing was changed" <<< "$output" || { echo "it did not say that nothing was changed"; return 1; }
+    [[ "$before" == "$after" ]] || { echo "files appeared or went:"; diff <(echo "$before") <(echo "$after") | head -n 10; return 1; }
+}
+
+check_kiosk() {
+    local home commit runtime
+    home=$(getent passwd "$ROOM_USER" | cut -d: -f6)
+    printf '/usr/sbin/gdm3\n' > /opt/croom-check/gdm3
+
+    say "A PC the table screen cannot be set up on is refused before anything is changed"
+    if [[ "$(. /etc/os-release; echo "$ID")" != "debian" ]]; then
+        mkdir -p /run/systemd/system
+        check "the table screen is refused on a system other than Debian 13" kiosk_refused "the table screen is set up on Debian 13 (trixie), 64-bit"
+        return 0
+    fi
+    check "a system without systemd is refused" kiosk_refused "systemd is not running this system"
+    mkdir -p /run/systemd/system          # from here on the container passes for a machine systemd runs
+    check "a PC with a desktop of its own is refused" kiosk_refused "already starts a desktop of its own (gdm3)" DISPLAY_MANAGER_FILE=/opt/croom-check/gdm3
+    check "the commands a container lacks were not asked for anything yet" test ! -s "$STUB_LOG"
+
+    say "A clone of the repository, as whoever sets the table screen up has one"
+    apt-get update -qq > /dev/null 2>&1
+    apt-get install -y -qq --no-install-recommends git ca-certificates > /dev/null 2>&1
+    (cd "$SOURCE" && git init -q -b main && git -c user.email=check@example.com -c user.name=check add -A \
+        && git -c user.email=check@example.com -c user.name=check commit -q -m "the checkout") || { echo "could not make the clone"; exit 2; }
+    commit=$(git -C "$SOURCE" rev-parse HEAD)
+
+    say "The setup (a few minutes: the desktop and Chromium)"
+    set_up_kiosk() {
+        KIOSK_USER="$ROOM_USER" bash "$SOURCE/installer/install-kiosk.sh" --url "$KIOSK_URL" > "$INSTALL_LOG" 2>&1 || { tail -n 40 "$INSTALL_LOG"; return 1; }
+        grep -q "Croom table screen set up" "$INSTALL_LOG"
+    }
+    check "the table screen's setup finishes" set_up_kiosk
+    if [[ $FAILED -ne 0 ]]; then
+        finish
+    fi
+
+    say "What it left"
+    check "the kiosk command opens the room page full screen with its keyboard" bash -c 'f=/usr/local/bin/croom-kiosk; test -x $f && bash -n $f && grep -q -- "--kiosk" $f && grep -qF "URL=\"'"$KIOSK_URL"'?keyboard=1\"" $f'
+    check "Chromium is installed and runs" runuser -u "$ROOM_USER" -- chromium --version
+    check "LightDM signs the user in to labwc" bash -c 'f=/etc/lightdm/lightdm.conf.d/50-croom-kiosk.conf; grep -qx "autologin-user='"$ROOM_USER"'" $f && grep -qx "autologin-session=labwc" $f && test -f /usr/share/wayland-sessions/labwc.desktop && test -x /usr/sbin/lightdm'
+    check "LightDM is the display manager the system starts" bash -c '[[ "$(basename "$(cat /etc/X11/default-display-manager)")" == lightdm ]] && [[ "$(basename "$(readlink -f /etc/systemd/system/display-manager.service)")" == lightdm.service ]]'
+    check "LightDM itself reads the sign-in it was given (lightdm --show-config)" bash -c 'out=$(lightdm --show-config 2>&1); echo "$out"; grep -q "autologin-user='"$ROOM_USER"'" <<< "$out" && grep -q "autologin-session=labwc" <<< "$out"'
+    check "labwc opens the kiosk as the desktop starts, and there is no desktop icon" bash -c 'a='"$home"'/.config/labwc/autostart; [[ "$(cat $a)" == "/usr/local/bin/croom-kiosk &" ]] && [[ "$(stat -c %U $a)" == '"$ROOM_USER"' ]] && test ! -e '"$home"'/Desktop'
+    check "what was made under the user's home is the user's own (Chromium keeps its profile there)" bash -c 'for d in .config .config/labwc; do [[ "$(stat -c %U '"$home"'/$d)" == '"$ROOM_USER"' ]] || { echo "$d is $(stat -c %U '"$home"'/$d)'"'"'s"; exit 1; }; done'
+    check "the agent is a root-owned copy of this commit, with its unit" bash -c '[[ "$(readlink /opt/croom-kiosk/good)" == releases/'"$commit"' ]] && [[ "$(stat -c %U /opt/croom-kiosk/releases/'"$commit"')" == root ]] && [[ "$(stat -c %a /var/lib/croom-kiosk/config.json)" == 600 ]] && test -f /etc/systemd/system/croom-kiosk-agent.service'
+    check "the agent's unit passes systemd-analyze verify" bash -c 'out=$(systemd-analyze verify /etc/systemd/system/croom-kiosk-agent.service 2>&1); echo "$out"; ! grep -q "croom-kiosk-agent.service" <<< "$out"'
+    check "the agent runs on this system's Python ($(python3 --version 2>&1))" /usr/bin/python3 /opt/croom-kiosk/good/tools/kiosk_agent/croom_kiosk_agent.py --help
+    check "the desktop was made the default and the agent enabled and started" bash -c 'grep -qx "systemctl set-default graphical.target" '"$STUB_LOG"' && grep -qx "systemctl enable croom-kiosk-agent.service" '"$STUB_LOG"' && grep -qx "systemctl restart croom-kiosk-agent.service" '"$STUB_LOG"
+
+    say "The desktop, as LightDM starts it (labwc without a screen), with a stand-in for the room page"
+    mkdir -p /opt/croom-check/page
+    echo "<h1>Croom room page (a stand-in)</h1>" > /opt/croom-check/page/index.html
+    (cd /opt/croom-check/page && python3 -m http.server 8080 --bind 127.0.0.1 > /opt/croom-check/page.log 2>&1 &)
+    runtime="/run/user/$(id -u "$ROOM_USER")"
+    mkdir -p "$runtime" /tmp/.X11-unix
+    chmod 1777 /tmp/.X11-unix
+    chown "$ROOM_USER:" "$runtime"
+    chmod 700 "$runtime"
+    # One thing here is not as on a PC: a container may not make the namespaces Chromium's sandbox is built on ("No usable
+    # sandbox!"), so Chromium is told to do without it, in the folder of flags Debian's launcher reads. The kiosk command itself
+    # is run as the setup wrote it.
+    echo 'export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --no-sandbox"   # a container cannot make the sandbox (pc_install_check.sh)' > /etc/chromium.d/croom-check-no-sandbox
+    # HOME, USER and the rest as LightDM gives them to the desktop (Chromium keeps its profile under HOME)
+    (cd "$home" && runuser -u "$ROOM_USER" -- env HOME="$home" USER="$ROOM_USER" LOGNAME="$ROOM_USER" SHELL=/bin/bash XDG_RUNTIME_DIR="$runtime" \
+        WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman labwc > /opt/croom-check/labwc.log 2>&1 &)
+    # The kiosk command asks for the page once itself (curl, to wait for the room): the second request is the browser's
+    kiosk_opens() {
+        local _
+        for _ in $(seq 1 45); do
+            if pgrep -u "$ROOM_USER" -f "chromium.*--kiosk" > /dev/null && [[ "$(grep -c "GET /?keyboard=1" /opt/croom-check/page.log)" -ge 2 ]]; then
+                return 0
+            fi
+            sleep 2
+        done
+        cat /opt/croom-check/labwc.log /opt/croom-check/page.log | tail -n 30
+        return 1
+    }
+    check "the desktop's autostart opens Chromium in kiosk mode, and it asks for the room page with its keyboard" kiosk_opens
+    if [[ -n "$REPORT_DIR" && -n "${CHECK_SCREENSHOT:-}" ]]; then
+        apt-get install -y -qq --no-install-recommends grim > /dev/null 2>&1
+        sleep 5
+        runuser -u "$ROOM_USER" -- env XDG_RUNTIME_DIR="$runtime" WAYLAND_DISPLAY=wayland-0 grim /tmp/kiosk.png && cp /tmp/kiosk.png "$REPORT_DIR/kiosk.png"
+    fi
+    if [[ -n "$REPORT_DIR" ]]; then
+        cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
+    fi
+    pkill -u "$ROOM_USER" > /dev/null 2>&1
+    sleep 2
+
+    say "Running the setup again, and as the agent runs it for an update"
+    again() {
+        KIOSK_USER="$ROOM_USER" bash "$SOURCE/installer/install-kiosk.sh" --url "$KIOSK_URL" > /opt/croom-check/install-2.log 2>&1 || { tail -n 30 /opt/croom-check/install-2.log; return 1; }
+        KIOSK_USER="$ROOM_USER" KIOSK_FROM_AGENT=1 PATH="$STUB_DIR:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+            bash "/opt/croom-kiosk/good/installer/install-kiosk.sh" --url "$KIOSK_URL" > /opt/croom-check/install-3.log 2>&1 || { tail -n 30 /opt/croom-check/install-3.log; return 1; }
+        [[ "$(cat "$home/.config/labwc/autostart")" == "/usr/local/bin/croom-kiosk &" ]] || { echo "the autostart line is there twice"; return 1; }
+        ! grep -q "Installing the desktop" /opt/croom-check/install-2.log /opt/croom-check/install-3.log || { echo "apt was asked again for packages that are installed"; return 1; }
+    }
+    check "a second run and an agent's run finish, add no line twice and ask apt for nothing" again
+}
+
+if [[ "$MODE" == "kiosk" ]]; then
+    check_kiosk
+else
+    check_room
+fi
+finish
