@@ -17,6 +17,14 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "すぐに使える SD カードイメージ",
     body: "メモリーカードにコピーするだけのイメージです。インストーラーを手作業で実行しなくても、会議室を立ち上げられるようにします。",
   },
+  "self-hosted-meetings": {
+    title: "自分でホストするサービスでのミーティング",
+    body: "Jitsi Meet に参加できるようにして、通話そのものを自分のサーバーで動かせるようにします。現在、会議室が参加するのは Zoom と Google Meet で、その通話はそれぞれのサーバーで動きます。",
+  },
+  "ai-with-your-provider": {
+    title: "会議室に AI の手助けを、自分で選んだプロバイダーで",
+    body: "ミーティング後のメモと要約、リアルタイムの字幕と翻訳を、自分で選んだ AI サービスか、自分でホストするモデルで使えるようにします。オンにしないかぎりオフのままで、何がどこに送られるかはページに表示します。",
+  },
   "teams-webex": {
     title: "Microsoft Teams と Webex",
     body: "会議室そのものから、Teams と Webex のミーティングに参加できるようにします。現在は、Laptop mode がこれらの通話をカバーしています。",
@@ -50,7 +58,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "足りないものはありますか？GitHub で Issue を作成してください。アイデアは何語でも歓迎です。",
   meta: {
     title: "ロードマップ：Croom のこれから",
-    description: "Raspberry Pi で動くオープンソースの会議室 Croom の今後の予定。会議室のページの HTTPS 対応、対応するミーティングサービスの追加、そして会議室がすでにできること。",
+    description: "Raspberry Pi で動くオープンソースの会議室 Croom の今後の予定。会議室のページの HTTPS 対応、Jitsi Meet への参加、自分で選んだプロバイダーの AI による手助け。",
   },
 };
 

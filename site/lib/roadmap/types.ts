@@ -6,6 +6,8 @@ export const ROADMAP_IDS = [
   "real-hardware",
   "zoom-outside-hosts",
   "sd-card-image",
+  "self-hosted-meetings",
+  "ai-with-your-provider",
   "teams-webex",
   "microsoft-365-calendar",
   "screens-in-more-languages",
