@@ -43,7 +43,7 @@ def me():
 class Pc:
     """A PC's files in a temporary folder: its os-release, where systemd says it runs, its display manager, and stand-ins first on
     PATH (apt-get, systemctl, usermod, apparmor_parser) that write down what they were asked. `apt_fails` names the apt-get
-    subcommand that fails ("update" or "install")."""
+    subcommand that fails ("update" or "install"); "mirror" is an update that answers 0 while a mirror gave some of its lists up."""
 
     def __init__(self, root, os_release=DEBIAN_13, apt_fails=""):
         self.root = root
@@ -59,6 +59,10 @@ class Pc:
         self.bin.mkdir()
         for name in ("apt-get", "systemctl", "usermod", "apparmor_parser", "udevadm", "modprobe"):
             fails = f'[[ "$1" == "{apt_fails}" ]] && {{ echo "E: no such thing"; exit 100; }}\n' if name == "apt-get" and apt_fails else ""
+            if name == "apt-get" and apt_fails == "mirror":
+                fails = ('[[ "$1" == "update" ]] && { echo "W: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/noble/universe/binary-amd64/'
+                         'Packages  Connection timed out"; echo "W: Some index files failed to download. They have been ignored, or old ones used '
+                         'instead."; exit 0; }\n')
             (self.bin / name).write_text(f'#!/bin/bash\necho "{name} $*" >> "{self.calls}"\n{fails}exit 0\n')
             (self.bin / name).chmod(0o755)
 
@@ -178,10 +182,20 @@ def test_packages_that_cannot_be_installed_end_the_install_before_any_is(tmp_pat
     assert asked[1].startswith("apt-get install --simulate --no-install-recommends python3 ") and len(asked) == 2
 
 
-def test_package_sources_out_of_reach_end_the_install(tmp_path):
+def test_package_sources_out_of_reach_end_the_install_after_three_tries(tmp_path):
     pc = Pc(tmp_path, apt_fails="update")
-    assert "apt-get update failed" in refusal(pc.run("check_platform; check_pc_packages"))
-    assert pc.asked() == ["apt-get update"]
+    assert "apt-get update failed" in refusal(pc.run("check_platform; check_pc_packages", APT_RETRY_WAIT_S="0"))
+    assert pc.asked() == ["apt-get update"] * 3
+
+
+def test_a_mirror_that_gave_some_lists_up_is_not_taken_for_packages_that_do_not_exist(tmp_path):
+    """apt-get update answers 0 with a warning then, and the packages of the missing lists look as if there were none: the install
+    would blame the system's components for a mirror's bad minute. It is tried again, and then said for what it is."""
+    pc = Pc(tmp_path, apt_fails="mirror")
+    words = refusal(pc.run("check_platform; check_pc_packages", APT_RETRY_WAIT_S="0"))
+    assert "cannot read its package sources now. Try again in a few minutes. Nothing was changed." in words
+    assert "universe component" not in words
+    assert pc.asked() == ["apt-get update"] * 3            # and nothing was asked to install, not even in pretence
 
 
 def test_the_packages_asked_about_are_the_ones_installed_and_none_is_a_raspberry_pis(pc):

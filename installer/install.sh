@@ -200,12 +200,27 @@ check_pc_system() {
 
 # Every package a PC needs can be installed: asked of apt before any is, so that a missing one (Ubuntu without its universe
 # component, a mirror out of reach) ends the install before anything is changed
+# apt-get update answers 0 when a mirror did not answer for some of its lists ("W: Failed to fetch", "Some index files failed to
+# download. They have been ignored, or old ones used instead."): the packages of those lists then look as if they did not exist. So a
+# read with such a warning is tried again, three times in all, a little later each time (APT_RETRY_WAIT_S seconds, then twice that).
+APT_RETRY_WAIT_S=${APT_RETRY_WAIT_S:-10}
+read_package_sources() {
+    local try
+    for try in 1 2 3; do
+        if PC_APT_OUTPUT=$(apt-get update 2>&1) && ! grep -qE "^[WE]: (Failed to fetch|Some index files failed to download)" <<< "$PC_APT_OUTPUT"; then
+            return 0
+        fi
+        [[ $try -lt 3 ]] && sleep $((try * APT_RETRY_WAIT_S))
+    done
+    return 1
+}
+
 check_pc_packages() {
     local output
     log "Checking that this system's packages can be installed..."
-    if ! output=$(apt-get update 2>&1); then
-        echo "$output" | tail -n 5
-        error "apt-get update failed (its last lines are above): this PC cannot read its package sources now. Nothing was changed."
+    if ! read_package_sources; then
+        echo "$PC_APT_OUTPUT" | tail -n 5
+        error "apt-get update failed (its last lines are above): this PC cannot read its package sources now. Try again in a few minutes. Nothing was changed."
     fi
     if ! output=$(apt-get install --simulate --no-install-recommends "${PC_PACKAGES[@]}" 2>&1); then
         echo "$output" | tail -n 8
