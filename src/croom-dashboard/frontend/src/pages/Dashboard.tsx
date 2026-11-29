@@ -84,33 +84,33 @@ export default function Dashboard() {
           <table className="w-full">
             <thead>
               <tr className="text-left text-gray-400 border-b border-gray-700">
-                <th className="pb-3">Room</th>
-                <th className="pb-3">Status</th>
-                <th className="pb-3" title="The room's table screens and door signs, as the room reports them">
+                <th className="pb-3 pr-4">Room</th>
+                <th className="pb-3 pr-4">Status</th>
+                <th className="pb-3 pr-4" title="The room's table screens and door signs, as the room reports them">
                   Table screens and door signs
                 </th>
-                <th className="pb-3">Platform</th>
-                <th className="pb-3">Version</th>
+                <th className="pb-3 pr-4">Platform</th>
+                <th className="pb-3 pr-4">Version</th>
                 <th className="pb-3">Last Seen</th>
               </tr>
             </thead>
             <tbody>
               {devices?.devices?.map((device: any) => (
                 <tr key={device.id} className="border-b border-gray-700/50">
-                  <td className="py-4">
+                  <td className="py-4 pr-4">
                     <div>
                       <p className="font-medium">{device.roomName}</p>
                       <p className="text-sm text-gray-400">{device.location}</p>
                     </div>
                   </td>
-                  <td className="py-4">
+                  <td className="py-4 pr-4">
                     <StatusBadge status={device.status} />
                   </td>
-                  <td className="py-4">
+                  <td className="py-4 pr-4">
                     <RoomDevicesCount summary={device.roomDevices} />
                   </td>
-                  <td className="py-4 text-gray-300">{device.platform}</td>
-                  <td className="py-4 text-gray-300">{device.softwareVersion}</td>
+                  <td className="py-4 pr-4 text-gray-300">{device.platform}</td>
+                  <td className="py-4 pr-4 text-gray-300">{device.softwareVersion}</td>
                   <td className="py-4 text-gray-400">
                     {new Date(device.lastSeen).toLocaleString()}
                   </td>
