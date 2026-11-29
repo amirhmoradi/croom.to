@@ -346,7 +346,7 @@ export const CircleXIcon = ({ className }: IconProps) => (
   </Stroke>
 );
 
-/** The French flag (the project was started in France). Its own colors, not the site's. */
+/** The French flag (the project is built in France). Its own colors, not the site's. */
 export const Flag = ({ className }: IconProps) => (
   <svg className={className} viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice" aria-hidden>
     <rect width="1" height="2" fill="#0055a4" />

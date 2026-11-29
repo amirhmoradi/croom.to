@@ -176,9 +176,9 @@ export const SITE_NL: SiteCopy = {
     ],
     guidesTitle: "Handleidingen",
     guidesAll: "Alle handleidingen",
-    originTitle: "Gestart in Frankrijk, in het openbaar gebouwd",
+    originTitle: "Gebouwd in Frankrijk, in het openbaar",
     originBody: "Croom begon als een manier om geen vergaderruimtes meer te huren van de bedrijven die de vergaderingen verkopen. Het wordt gebouwd door de mensen die het gebruiken.",
-    originBy: "Gestart door",
+    originBy: "Gebouwd door",
     supportTitle: "Help het beter te maken",
     supportBody: "Heb je Croom geprobeerd op een tv, een camera of een paneel dat wij nog niet hebben getest? Vertel ons hoe het ging.",
     supportIssue: "Een issue openen",
@@ -307,10 +307,10 @@ export const SITE_NL: SiteCopy = {
         ],
       },
       {
-        title: "Waar het vandaan komt",
+        title: "Wie het bouwt",
         paras: [
-          "Croom is voortgekomen uit PiMeet, van Peter Mansour, dat als eerste liet zien dat een Raspberry Pi een vergaderruimte kan aansturen. Amir Moradi startte Croom in Frankrijk.",
-          "Het meeste van wat een ruimte vandaag kan, is gebouwd door Ben, terwijl hij Croom in echte vergaderruimtes gebruikte. Het wordt gebouwd door de mensen die het gebruiken. Richt een ruimte in, en je bent een van hen.",
+          "Croom wordt in Frankrijk gebouwd door Amir Moradi, in het openbaar: elke wijziging is openbaar.",
+          "Het bouwt voort op het werk van anderen, die in de repository worden bedankt. Richt een ruimte in, vertel ons hoe het ging, en je bouwt zelf mee.",
         ],
       },
     ],
@@ -459,12 +459,11 @@ export const SITE_NL: SiteCopy = {
     tagline: "De vergaderruimte die op een Raspberry Pi draait. Gratis en open source.",
     /** One line that explains the name. */
     name: "Croom: een vergaderruimte die van jou is",
-    startedBy: "Gestart in Frankrijk door",
-    builtOn: "Gebouwd op",
-    by: "van",
-    roomSoftware: "Software van de ruimte door",
+    builtBy: "Gebouwd in Frankrijk door",
     icons: "Pictogrammen",
     typeface: "Lettertype",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Dankbetuigingen",
     source: "Broncode",
     /** Followed by a link to Cachety. */
     licenseSite: "Code van de site AGPL-3.0, van",

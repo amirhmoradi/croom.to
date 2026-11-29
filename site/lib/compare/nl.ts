@@ -11,7 +11,7 @@ import type { Comparison } from "./types";
 const CHECKED = "2026-11-28";
 const UPDATED = "2026-11-29";
 
-// Cellen over Croom die op meerdere pagina's letterlijk terugkomen.
+// Cellen en antwoorden over Croom die op meerdere pagina's letterlijk terugkomen.
 const C = {
   what: "Opensourcesoftware (Apache License 2.0) die je installeert op een Raspberry Pi of een pc achter de tv.",
   fee: "Geen licentie, geen Croom-account, geen kosten.",
@@ -23,6 +23,11 @@ const C = {
   management: "Een dashboard dat je zelf host. De pagina's van de ruimte staan over gewoon HTTP open voor iedereen op het lokale netwerk; alleen Settings (de instellingen) zit achter een pincode.",
   support: "Geen. Een jong communityproject zonder ondersteuning van een leverancier, zonder certificering en zonder garantie. Het project heeft het zelf nog niet op echte hardware geverifieerd.",
   accounts: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
+  platforms: "Zoom en Google Meet.",
+  ownLaptop: "Laptop mode, via een USB-switch en een relais op het apparaat van de ruimte. Het blokkeert de agenda van de ruimte voor die tijd.",
+  tableAndDoor: "Een tafelscherm en een deurbord die door het apparaat van de ruimte worden aangeboden, op een tweede Pi, een tablet of een wandpaneel.",
+  certifiedAnswer: "Nee. Croom is een onafhankelijk opensourceproject. Het neemt deel aan Zoom via de Meeting SDK van Zoom en aan Google Meet als aangemelde Google Workspace-gebruiker, zonder enige certificering van een van beide bedrijven.",
+  teamsAnswer: "Nee. Croom ondersteunt Teams niet. Voor die gesprekken leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel.",
 };
 
 export const COMPARISONS_NL: Comparison[] = [
@@ -689,5 +694,526 @@ export const COMPARISONS_NL: Comparison[] = [
     ],
     checked: CHECKED,
     updated: UPDATED,
+  },
+
+  // ───────────────────────── Logitech Rally Bar ─────────────────────────
+  // The four comparisons from here on were read on 2026-11-29: their dates are written out, not CHECKED.
+  {
+    slug: "croom-vs-logitech-rally-bar",
+    competitor: "logitech-rally-bar",
+    competitorName: "Logitech Rally Bar",
+    competitorUrl: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2",
+    title: "Croom of Logitech Rally Bar: koop je een videobar of bouw je de ruimte op een Raspberry Pi?",
+    metaTitle: "Croom of Logitech Rally Bar: videobar of Raspberry Pi?",
+    description:
+      "Logitech Rally Bar-videobars zijn gecertificeerd voor Microsoft Teams, Zoom en Google Meet. Croom is gratis software voor een Raspberry Pi, voor Zoom en Meet.",
+    intro:
+      "De Rally Bar-familie van Logitech is een reeks alles-in-één-videobars: de Rally Bar Huddle voor huddle rooms en kleine ruimtes, de Rally Bar en de Rally Bar 2 voor middelgrote tot grote ruimtes. Logitech noemt CollabOS het besturingssysteem dat zijn apparaten verenigt. Croom is gratis opensourcesoftware die een ruimte bouwt met een Raspberry Pi en een USB-camera en speakerphone die je zelf kiest.",
+    verdict:
+      "Een Rally Bar is de eenvoudigere route als je één kant-en-klaar apparaat wilt, met de camera, de microfoons en de luidsprekers ingebouwd, dat is gecertificeerd voor Microsoft Teams, Zoom en Google Meet en dat wordt geleverd met twee jaar garantie en beheer in de cloud. Croom heeft geen licentiekosten en draait op onderdelen die je zelf kiest, maar je installeert en onderhoudt het zelf, en het neemt alleen deel aan Zoom en Google Meet. Croom is een jong project zonder ondersteuning van een leverancier, dus het past bij teams die graag sleutelen, niet bij teams die willen vergeten dat de ruimte bestaat.",
+    table: [
+      {
+        criterion: "Wat het is",
+        croom: C.what,
+        other: "Hardware: alles-in-één-videobars met een camera, microfoons en luidsprekers. Logitech noemt CollabOS het besturingssysteem dat zijn apparaten verenigt.",
+      },
+      {
+        criterion: "Licentie en kosten",
+        croom: C.fee,
+        other: "Een aankoop van hardware. Volgens Logitech is een platformlicentie vereist wanneer de Rally Bar Huddle wordt ingericht met Microsoft Teams Rooms, Zoom Rooms of Google Meet, en is er in BYOD-modus geen nodig.",
+      },
+      {
+        criterion: "Hardware",
+        croom: "Een Raspberry Pi 4 (4 GB) of Pi 5, of een pc, waarvan de installatie alleen in containers is geverifieerd. Een willekeurige USB-camera en speakerphone. Gebouwd op de Logitech MeetUp.",
+        other: "De eigen bars van Logitech: de Rally Bar Huddle voor huddle rooms en kleine ruimtes, de Rally Bar en de Rally Bar 2 voor middelgrote tot grote ruimtes.",
+      },
+      {
+        criterion: "Vergaderplatforms",
+        croom: C.platforms,
+        other: "Volgens de pagina van de Rally Bar 2 is hij gecertificeerd voor gebruik met Microsoft Teams, Zoom en Google Meet.",
+        edge: "other",
+      },
+      {
+        criterion: "Microsoft Teams-vergaderingen",
+        croom: C.laptop,
+        other: "De pagina van de Rally Bar 2 noemt Microsoft Teams Rooms als een van zijn platforms. De bar wordt ingericht als een ruimtesysteem op basis van een pc of op basis van Android.",
+        edge: "other",
+      },
+      {
+        criterion: "Je eigen laptop gebruiken",
+        croom: C.ownLaptop,
+        other: "Een BYOD-modus op de Rally Bar 2. De Rally Bar Huddle wordt aangesloten op een pc van de ruimte of op een laptop, als camera, microfoon en luidspreker daarvan.",
+      },
+      {
+        criterion: "Tafelcontroller en deurscherm",
+        croom: C.tableAndDoor,
+        other: "Tap IP, een aanraakcontroller, en Tap Scheduler, een planningspaneel met gekleurde ledlampjes die de beschikbaarheid van een afstand laten zien.",
+      },
+      {
+        criterion: "Beheer en toegang",
+        croom: C.management,
+        other: "Logitech Sync, een cloudplatform. Bewaking, instellingen en updates zitten in het plan dat bij de aankoop is inbegrepen; voor toegang op afstand tot het scherm van het apparaat en voor meldingen per e-mail is een betaald serviceplan nodig.",
+        edge: "other",
+      },
+      {
+        criterion: "Garantie en ondersteuning",
+        croom: C.support,
+        other: "Standaard twee jaar garantie en ondersteuning van de helpdesk tijdens kantooruren. Het serviceplan Select, betaald per ruimte en per jaar, voegt ondersteuning 24 uur per dag en 7 dagen per week toe, en waar mogelijk vervanging op de volgende werkdag.",
+        edge: "other",
+      },
+      {
+        criterion: "Accounts en servers",
+        croom: C.accounts,
+        other: "Apparaten worden beheerd vanuit Logitech Sync, een cloudplatform. Volgens Logitech heeft een Rally Bar Huddle die is ingericht met Teams Rooms, Zoom Rooms of Google Meet ook de licentie van dat platform nodig.",
+      },
+    ],
+    chooseOther: [
+      "Je wilt één kant-en-klaar apparaat met de camera, de microfoons en de luidsprekers ingebouwd, in plaats van een set losse onderdelen.",
+      "Je organisatie vergadert in Microsoft Teams en wil een Teams Rooms-apparaat.",
+      "Je wilt de eigen gecertificeerde ruimtesoftware van je platform, op hardware met twee jaar garantie.",
+      "Je wilt beheer in de cloud, en een betaald serviceplan met ondersteuning de klok rond.",
+      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die over gewoon HTTP en zonder aanmelden wordt aangeboden.",
+    ],
+    chooseCroom: [
+      "Je hebt al een USB-camera en speakerphone, zoals een Logitech MeetUp, en wilt er een Raspberry Pi achter zetten.",
+      "Je wilt geen ruimtelicentie van welk platform ook en geen account bij een leverancier voor het ruimtesysteem.",
+      "Je organisatie draait op Google Workspace en vergadert in Google Meet of op je eigen Zoom-account.",
+      "Je wilt opensourcesoftware die je kunt lezen en aanpassen.",
+      "Je ruimtes staan op een netwerk dat je vertrouwt, en je aanvaardt een jong project zonder ondersteuning van een leverancier.",
+    ],
+    faq: [
+      {
+        q: "Heeft een Logitech Rally Bar een licentie nodig?",
+        a: "Volgens de pagina van Logitech over de Rally Bar Huddle is een platformlicentie vereist wanneer de bar wordt geconfigureerd met een videovergaderdienst van een andere aanbieder, zoals Microsoft Teams Rooms, Zoom Rooms of Google Meet, en is er in BYOD-modus geen extra licentie vereist. Het basisplan van Logitech Sync is bij de aankoop inbegrepen.",
+      },
+      {
+        q: "Kan Croom een camera van Logitech gebruiken?",
+        a: "Ja, via USB. Croom is gebouwd op de Logitech MeetUp, en elke USB-camera en speakerphone neemt deel aan vergaderingen. Croom draait niet op een Rally Bar: het draait op een Raspberry Pi of een pc naast de camera. Een Rally Bar als USB-camera is nog niet met Croom geprobeerd.",
+      },
+      {
+        q: "Wat is CollabOS?",
+        a: "Logitech noemt CollabOS het besturingssysteem dat zijn apparaten verenigt. Volgens de pagina erover verenigt CollabOS video, audio, aanraakpanelen en sensoren, en heten het kaderen en de ruisonderdrukking ervan RightSight 2 en RightSound 2. Croom heeft niets wat daaraan gelijk is: de camera kader je met presets vanaf het tafelscherm, en het automatisch kaderen van Croom is alleen getest met nabootsingen.",
+      },
+      {
+        q: "Kan Croom deelnemen aan Microsoft Teams-vergaderingen, zoals een Rally Bar met Teams Rooms?",
+        a: C.teamsAnswer,
+      },
+    ],
+    sources: [
+      { label: "Logitech Rally Bar 2 product page", url: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2" },
+      { label: "Logitech Rally Bar product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybar" },
+      { label: "Logitech Rally Bar Huddle product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle" },
+      { label: "Logitech CollabOS", url: "https://www.logitech.com/en-us/business/video-collaboration/collabos" },
+      { label: "Logitech Sync and its service plans", url: "https://www.logitech.com/en-us/business/video-collaboration/logitech-sync" },
+      {
+        label: "Logitech Select service plan",
+        url: "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/select-comprehensive-service-plan.html",
+      },
+      { label: "Logitech Tap Scheduler product page", url: "https://www.logitech.com/en-us/business/shop/p/tap-scheduler" },
+      { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
+  {
+    slug: "croom-vs-poly-studio-x",
+    competitor: "poly-studio-x",
+    competitorName: "Poly Studio X",
+    competitorUrl: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
+    title: "Croom of Poly Studio X: is een ruimte op een Raspberry Pi een redelijk alternatief voor de videobars van HP?",
+    metaTitle: "Croom of Poly Studio X: opensource-ruimte vergeleken",
+    description:
+      "HP Poly Studio X-videobars hebben apps voor Teams, Zoom en Google Meet ingebouwd, met de licentie van die aanbieder. Croom is gratis, voor Zoom en Meet.",
+    intro:
+      "Poly Studio X is de familie alles-in-één-videobars van HP: de Studio X32 voor kleine ruimtes, de X52 voor middelgrote ruimtes en de X72 voor grote ruimtes, elk met een camera, microfoons, luidsprekers en video-apps ingebouwd. Croom is gratis opensourcesoftware die een ruimte bouwt met een Raspberry Pi en een USB-camera en speakerphone die je zelf kiest.",
+    verdict:
+      "Een Poly Studio X-bar is de betere keuze als je een kant-en-klaar apparaat wilt dat is gecertificeerd voor Microsoft Teams, Zoom en Google Meet, met beheer in de cloud en de ondersteuningsplannen van een leverancier erachter. Croom heeft geen licentiekosten en draait op onderdelen die je zelf kiest, maar je installeert en onderhoudt het zelf, en het neemt alleen deel aan Zoom en Google Meet. Croom is een jong project zonder ondersteuning van een leverancier, en voor Zoom-vergaderingen die door andere accounts worden gehost, moet je eigen Meeting SDK-app eerst door Zoom zijn goedgekeurd.",
+    table: [
+      {
+        criterion: "Wat het is",
+        croom: C.what,
+        other: "Hardware: alles-in-één-videobars van HP, onder de naam Poly, met een camera, microfoons, luidsprekers en video-apps ingebouwd.",
+      },
+      {
+        criterion: "Licentie en kosten",
+        croom: C.fee,
+        other: "Een aankoop van hardware. Volgens de gids van HP zijn voor een modus van een aanbieder, zoals Teams Rooms, Zoom Rooms of Google Meet, een account en een licentie nodig volgens de vereisten van die aanbieder.",
+      },
+      {
+        criterion: "Hardware",
+        croom: C.hardware,
+        other: "De eigen bars van HP: de Studio X32 voor huddle rooms of kleine ruimtes, de X52 voor middelgrote ruimtes en de X72 voor grote ruimtes, met een TC8- of TC10-aanraakcontroller.",
+      },
+      {
+        criterion: "Vergaderplatforms",
+        croom: C.platforms,
+        other: "De pagina van elke bar vermeldt hem als gecertificeerd voor Microsoft Teams, Zoom en Google Meet. De gids van HP noemt ook Dialpad, GoToRoom, RingCentral Rooms en Tencent, niet allemaal op elk systeem.",
+        edge: "other",
+      },
+      {
+        criterion: "Microsoft Teams-vergaderingen",
+        croom: C.laptop,
+        other: "Microsoft Teams Rooms is een van de modi van aanbieders in de gids van HP.",
+        edge: "other",
+      },
+      {
+        criterion: "Gesprekken via SIP en H.323",
+        croom: "Niet ondersteund.",
+        other: "Poly Video Mode, de standaard, biedt videovergaderen op basis van standaarden, via SIP en H.323.",
+        edge: "other",
+      },
+      {
+        criterion: "Je eigen laptop gebruiken",
+        croom: C.ownLaptop,
+        other: "Poly Device Mode: een laptop die via USB is aangesloten, gebruikt de bar als externe camera, microfoon en luidspreker.",
+      },
+      {
+        criterion: "Tafelcontroller en deurscherm",
+        croom: C.tableAndDoor,
+        other: "De TC10-aanraakcontroller. Gekoppeld aan een videosysteem bedient hij de ruimte; los, buiten een ruimte, draait hij Zoom Rooms Scheduler of een Microsoft Teams-paneel.",
+      },
+      {
+        criterion: "Beheer en toegang",
+        croom: C.management,
+        other: "HP Poly Lens, een clouddienst: inventaris, bewaking, probleemoplossing en software-updates voor HP Poly-apparaten vanaf één plek, met eenmalige aanmelding (single sign-on).",
+        edge: "other",
+      },
+      {
+        criterion: "Garantie en ondersteuning",
+        croom: C.support,
+        other: "HP verkoopt HP Poly+-ondersteuning, met technische ondersteuning 24 uur per dag en 7 dagen per week en vervanging van hardware vooraf. De pagina's die wij hebben gelezen, vermelden geen garantieduur.",
+        edge: "other",
+      },
+      {
+        criterion: "Accounts en servers",
+        croom: C.accounts,
+        other: "Systemen registreren zich bij HP Poly Lens in de cloud. Voor Google Meet wordt het systeem volgens de gids van HP geregistreerd in de beheerportal van Google Workspace.",
+      },
+    ],
+    chooseOther: [
+      "Je wilt een kant-en-klare videobar op maat van de ruimte, in plaats van een set losse onderdelen.",
+      "Je organisatie vergadert in Microsoft Teams, of de ruimte moet via SIP of H.323 kunnen bellen.",
+      "Je wilt de eigen gecertificeerde ruimtesoftware van je platform, met de bijbehorende beheertools.",
+      "Je wilt beheer in de cloud van elk apparaat, en een ondersteuningsplan van een leverancier met vervanging van hardware.",
+      "Niemand in het team heeft tijd om een ruimtesysteem samen te stellen, te installeren en te onderhouden.",
+    ],
+    chooseCroom: [
+      "Je hebt een kleine ruimte, en een Raspberry Pi met een USB-camera en speakerphone is genoeg.",
+      "Je organisatie draait op Google Workspace en vergadert in Google Meet of op je eigen Zoom-account.",
+      "Je wilt geen ruimtelicentie van welk platform ook en geen account bij een leverancier voor het ruimtesysteem.",
+      "Je wilt opensourcesoftware die je kunt lezen en aanpassen, en je bent bereid die zelf te onderhouden.",
+    ],
+    faq: [
+      {
+        q: "Heeft een Poly Studio X een licentie nodig?",
+        a: "Volgens de gids van HP voor Poly Partner Mode moet je, om het systeem te gebruiken in een modus van een andere aanbieder, zoals Teams Rooms, Zoom Rooms of Google Meet, een account en een licentie hebben volgens de vereisten van die aanbieder. Voor Google Meet heb je volgens de gids een Google Workspace-account met Google Meet-licenties nodig. Standaard staat het systeem in Poly Video Mode.",
+      },
+      {
+        q: "Kan een Poly Studio X deelnemen aan Zoom, Teams en Google Meet?",
+        a: "De pagina van elke Studio X vermeldt de bar als gecertificeerd voor Microsoft Teams, Zoom en Google Meet, en volgens de pagina van de Studio X32 zijn de video-apps uit de cloud ingebouwd, zonder dat een pc of een aparte gateway nodig is. De gids van HP beschrijft dat je bij de installatie één aanbieder kiest en die later wijzigt in de webinterface van het systeem, waarna het systeem herstart.",
+      },
+      {
+        q: "Is Croom gecertificeerd voor Zoom of Google Meet?",
+        a: C.certifiedAnswer,
+      },
+      {
+        q: "Kan Croom via SIP of H.323 bellen?",
+        a: "Nee. Croom neemt alleen deel aan vergaderingen in Zoom en Google Meet. Voor elk ander gesprek leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
+      },
+    ],
+    sources: [
+      { label: "HP Poly: all-in-one video bars", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html" },
+      { label: "HP Poly Studio X32", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x32.html" },
+      { label: "Poly Studio X52", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html" },
+      { label: "HP Poly Studio X72", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x72.html" },
+      { label: "HP Poly Lens", url: "https://www.hp.com/us-en/poly/software-and-services/software/poly-lens.html" },
+      { label: "HP Poly: software and services", url: "https://www.hp.com/us-en/poly/software-and-services.html" },
+      {
+        label: "HP: Poly Partner Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12912761_en-US-1.pdf",
+      },
+      {
+        label: "HP: Poly Video Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12832044_en-US-1.pdf",
+      },
+      { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Yealink MeetingBar ───────────────────────────
+  {
+    slug: "croom-vs-yealink-meetingbar",
+    competitor: "yealink-meetingbar",
+    competitorName: "Yealink MeetingBar",
+    competitorUrl: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+    title: "Croom of Yealink MeetingBar: een gecertificeerde bar voor Teams of Zoom, of een opensource-ruimte die je zelf bouwt?",
+    metaTitle: "Croom of Yealink MeetingBar: een eerlijke vergelijking",
+    description:
+      "Yealink MeetingBars zijn videobars op Android, gecertificeerd voor Microsoft Teams en Zoom. Croom is gratis software voor een Raspberry Pi: Zoom en Google Meet.",
+    intro:
+      "De MeetingBar van Yealink is een familie alles-in-één-videobars op basis van Android: de MeetingBar A40 voor kleine ruimtes en de A50 voor middelgrote tot grote ruimtes, verkocht als apparaten voor Microsoft Teams Rooms op Android, en de A40 ook als Zoom Rooms-appliance. Croom is gratis opensourcesoftware die een ruimte bouwt met een Raspberry Pi en een USB-camera en speakerphone die je zelf kiest.",
+    verdict:
+      "Een MeetingBar is de betere keuze als je organisatie vergadert in Microsoft Teams, of een kant-en-klaar, gecertificeerd Zoom Rooms-apparaat wil met twee jaar garantie op de hardware. Croom past bij een klein team op Google Workspace dat vergadert in Google Meet of op zijn eigen Zoom-account: de pagina's van de MeetingBar die wij hebben gelezen, noemen Microsoft Teams en Zoom als platforms, en vermelden Google Meet niet. Croom is een jong project zonder ondersteuning van een leverancier, en je installeert en onderhoudt het zelf.",
+    table: [
+      {
+        criterion: "Wat het is",
+        croom: C.what,
+        other: "Hardware: alles-in-één-videobars op basis van Android 13, verkocht als apparaten voor Microsoft Teams Rooms op Android of als Zoom Rooms-appliances.",
+      },
+      {
+        criterion: "Licentie en kosten",
+        croom: C.fee,
+        other: "Een aankoop van hardware. Volgens de instructiepagina van Yealink vereisen zowel Zoom Rooms als Microsoft Teams Rooms licenties voor het betreffende platform.",
+      },
+      {
+        criterion: "Hardware",
+        croom: C.hardware,
+        other: "De eigen bars van Yealink: de MeetingBar A40 voor kleine ruimtes en de A50 voor middelgrote tot grote ruimtes, met de CTP25-aanraakconsole.",
+      },
+      {
+        criterion: "Microsoft Teams-vergaderingen",
+        croom: C.laptop,
+        other: "De A40 en de A50 worden verkocht als apparaten voor Microsoft Teams Rooms op Android. Volgens Yealink zijn de A40 en de bijbehorende CTP25-console gecertificeerd voor Microsoft Teams.",
+        edge: "other",
+      },
+      {
+        criterion: "Zoom-vergaderingen",
+        croom: C.zoom,
+        other: "De MeetingBar A40 wordt ook verkocht als Zoom Rooms-appliance, en volgens Yealink is hij gecertificeerd voor Zoom.",
+        edge: "other",
+      },
+      {
+        criterion: "Google Meet-vergaderingen",
+        croom: C.meet,
+        other: "De pagina's van de MeetingBar die wij hebben gelezen, vermelden Google Meet niet. Voor een andere vergaderapp is het antwoord van Yealink de BYOD-modus: een laptop voert het gesprek, met de bar als camera en audio.",
+      },
+      {
+        criterion: "Gesprekken via SIP en H.323",
+        croom: "Niet ondersteund.",
+        other: "General Mode voert en ontvangt gesprekken via SIP en H.323. Yealink vermeldt die modus voor de MeetingBar A10, A30 en A40 en de MeetingBoard-serie.",
+        edge: "other",
+      },
+      {
+        criterion: "Je eigen laptop gebruiken",
+        croom: C.ownLaptop,
+        other: "Bekabelde BYOD-modus: een laptop aan een USB-C-kabel gebruikt de bar als camera, microfoon en luidspreker.",
+      },
+      {
+        criterion: "Tafelcontroller en deurscherm",
+        croom: C.tableAndDoor,
+        other: "De CTP25-aanraakconsole, op tafel of aan de wand. In de productlijst van Yealink staat ook de RoomPanel E2, een planningspaneel voor vergaderruimtes.",
+      },
+      {
+        criterion: "Beheer en toegang",
+        croom: C.management,
+        other: "Yealink Management Cloud Service, of de eigen console van het platform, zoals het Teams-beheercentrum: firmware-updates in bulk, alarmen per e-mail en geplande taken.",
+        edge: "other",
+      },
+      {
+        criterion: "Garantie en ondersteuning",
+        croom: C.support,
+        other: "Standaard twee jaar garantie op de hardware, volgens de PrimeCare-pagina van Yealink voor zijn ruimtesystemen voor Teams en Zoom. PrimeCare, dat in sommige regio's door gecertificeerde partners wordt doorverkocht, voegt ondersteuning met voorrang en vervanging op de volgende werkdag toe.",
+        edge: "other",
+      },
+      {
+        criterion: "Accounts en servers",
+        croom: C.accounts,
+        other: "Yealink Management Cloud Service draait op Microsoft Azure. Een bar die is ingericht voor Teams Rooms of Zoom Rooms, wordt bij dat platform aangemeld of geactiveerd.",
+      },
+    ],
+    chooseOther: [
+      "Je organisatie vergadert in Microsoft Teams. Croom neemt niet deel aan Teams-vergaderingen.",
+      "Je wilt een gecertificeerde Zoom Rooms-appliance, geen ruimte die aan Zoom deelneemt via een SDK-app die je zelf bij Zoom indient.",
+      "Je wilt een kant-en-klaar apparaat met twee jaar garantie op de hardware in plaats van een set losse onderdelen.",
+      "De ruimte moet via SIP of H.323 kunnen bellen.",
+      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die over gewoon HTTP en zonder aanmelden wordt aangeboden.",
+    ],
+    chooseCroom: [
+      "Je organisatie draait op Google Workspace en vergadert in Google Meet, dat de pagina's van de MeetingBar die wij hebben gelezen niet vermelden.",
+      "Je wilt geen ruimtelicentie van welk platform ook en geen account bij een leverancier voor het ruimtesysteem.",
+      "Je wilt een Raspberry Pi en een USB-camera en speakerphone gebruiken die je al hebt of vrij kunt kiezen.",
+      "Je wilt opensourcesoftware die je kunt lezen en aanpassen, en je bent bereid die zelf te onderhouden.",
+    ],
+    faq: [
+      {
+        q: "Heeft een Yealink MeetingBar een licentie nodig?",
+        a: "Volgens de instructiepagina van Yealink over het verbinden van zijn apparaten vereisen zowel Zoom Rooms als Microsoft Teams Rooms specifieke licenties voor het betreffende platform: een Zoom Rooms-licentie, of een Microsoft Teams Rooms-licentie uit het Microsoft 365-beheercentrum.",
+      },
+      {
+        q: "Kan een MeetingBar deelnemen aan Google Meet?",
+        a: "De pagina's van de MeetingBar A40 en A50 die wij hebben gelezen, noemen Microsoft Teams en Zoom, en vermelden Google Meet niet. Voor een vergaderapp van een andere aanbieder antwoordt de A50-pagina van Yealink met de BYOD-modus: sluit een laptop aan op de bar, open de app en kies de bar als audio- en videoapparaat.",
+      },
+      {
+        q: "Is Croom gecertificeerd voor Zoom of Google Meet?",
+        a: C.certifiedAnswer,
+      },
+      {
+        q: "Kan Croom deelnemen aan Microsoft Teams-vergaderingen, zoals een MeetingBar?",
+        a: C.teamsAnswer,
+      },
+    ],
+    sources: [
+      {
+        label: "Yealink MeetingBar A40, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+      },
+      { label: "Yealink MeetingBar A40, Zoom Rooms appliance", url: "https://www.yealink.com/en/product-detail/zoom-rooms-meetingbar-a40" },
+      {
+        label: "Yealink MeetingBar A50, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      },
+      { label: "Yealink General Mode", url: "https://www.yealink.com/en/onepage/generalmode" },
+      { label: "Yealink Management Cloud Service", url: "https://www.yealink.com/en/product-detail/management-cloud-service" },
+      { label: "Yealink Partner PrimeCare Service", url: "https://www.yealink.com/en/onepage/prime-care-service" },
+      {
+        label: "Yealink: How to connect to Zoom Rooms and Microsoft Teams Rooms",
+        url: "https://www.yealink.com/en/onepage/how-to-connect-conference",
+      },
+      {
+        label: "Yealink Support: Wired BYOD mode",
+        url: "https://support.yealink.com/docs/a50/wired-byod-mode/9287cc9fb5fa402c85fcc9f489d13cea",
+      },
+      {
+        label: "Yealink: Space IoT devices",
+        url: "https://www.yealink.com/en/product-list/microsoft-zoom-device?filter=space-iot-devices",
+      },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ───────────────────────────── Joan ─────────────────────────────
+  // Joan books rooms and shows them at the door; it does not run the meeting. The page compares it with Croom's door sign and booking.
+  {
+    slug: "croom-vs-joan",
+    competitor: "joan",
+    competitorName: "Joan",
+    competitorUrl: "https://getjoan.com/",
+    title: "Croom of Joan: een reserveringsscherm voor ruimtes, of een ruimtesysteem met een deurbord?",
+    metaTitle: "Croom of Joan: reserveringsscherm of ruimtesysteem?",
+    description:
+      "Joan is een platform om ruimtes te reserveren, met ePaper-deurschermen en een abonnement per apparaat. Croom is een gratis ruimtesysteem met een deurbord.",
+    intro:
+      "Joan is een werkplekplatform voor het reserveren van ruimtes, werkplekken, parkeerplaatsen en bedrijfsmiddelen, met eigen ePaper-schermen voor de deuren van vergaderruimtes. De pagina's van Joan beschrijven reserveren en schermen, geen camera en geen manier om aan een videogesprek deel te nemen. Croom is gratis opensourcesoftware die de vergadering op de tv van de ruimte zet en ook een deurbord aanbiedt. Deze pagina vergelijkt dus één onderdeel van Croom, het deurbord en het reserveren, met waar Joan voor is gemaakt.",
+    verdict:
+      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert alleen in een Google-agenda, op een scherm dat je zelf levert en van stroom voorziet, en het staat over gewoon HTTP open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
+    table: [
+      {
+        criterion: "Wat het is",
+        croom: "Opensourcesoftware (Apache License 2.0) voor de computer van de ruimte achter de tv. Ze neemt deel aan de vergadering en biedt een tafelscherm en een deurbord aan.",
+        other: "Een cloudplatform voor het reserveren van ruimtes, werkplekken, parkeerplaatsen en bedrijfsmiddelen, met bezoekersbeheer en digital signage, en de eigen ePaper-deurschermen van Joan.",
+      },
+      {
+        criterion: "Licentie en kosten",
+        croom: C.fee,
+        other: "Een abonnement. Eén abonnement dekt zowel gebruikers als apparaatlicenties, en elk scherm dat met Joan is verbonden, heeft een apparaatlicentie nodig. De hardware koop je apart. Joan biedt een gratis proefperiode van 30 dagen aan.",
+        edge: "croom",
+      },
+      {
+        criterion: "Hardware voor het deurscherm",
+        croom: "Elk klein scherm met een browser, met stroom en het netwerk. Op een SMT1019-wandpaneel laat een app bovendien de rand van het paneel oplichten in de kleur van de status.",
+        other: "De ePaper-schermen van Joan. De Joan 6 Pro is draadloos, met een batterij die volgens Joan tot 6 maanden meegaat op één lading, en heeft een optionele PoE-houder. Joan draait ook op tablets en lcd-schermen.",
+        edge: "other",
+      },
+      {
+        criterion: "Videovergaderingen",
+        croom: "De ruimte neemt op haar tv deel aan Zoom en Google Meet, met de bediening op het tafelscherm.",
+        other: "Niet waar Joan voor is bedoeld. De pagina's die wij hebben gelezen, beschrijven geen camera, geen microfoon en geen manier om vanaf een Joan-apparaat aan een gesprek deel te nemen.",
+        edge: "croom",
+      },
+      {
+        criterion: "Agenda",
+        croom: C.calendar,
+        other: "Google Workspace, Microsoft 365, Exchange en iCal.",
+        edge: "other",
+      },
+      {
+        criterion: "Reserveren bij de deur",
+        croom: "Use now en Book op het deurbord, voor 15 minuten tot 4 uur, vandaag of op een van de volgende zes dagen. Daarvoor is Google Agenda nodig.",
+        other: "Ter plekke reserveren op het scherm, voor 15, 30, 45 of 60 minuten, zonder app en zonder login.",
+      },
+      {
+        criterion: "Inchecken en vrijgeven van ongebruikte ruimtes",
+        croom: "Er is een functie die een reservering vrijgeeft als er niemand is gekomen, met een camera die de mensen in de ruimte telt. Die staat standaard uit en is alleen getest met nabootsingen.",
+        other: "Inchecken bij de deur, en ruimtes die automatisch worden vrijgegeven als niemand incheckt binnen de termijn die je instelt.",
+        edge: "other",
+      },
+      {
+        criterion: "Andere manieren om te reserveren",
+        croom: "Google Agenda zelf, en het tafelscherm van de ruimte.",
+        other: "Een mobiele app, de webportal MyJoan, Outlook of Google Agenda, en een bot voor Microsoft Teams en Slack.",
+        edge: "other",
+      },
+      {
+        criterion: "Gebruiksanalyses",
+        croom: "Geen analyses van reserveringen. Het dashboard dat je zelf host, toont de status van elke ruimte en haar vergaderingen, en hoeveel mensen de camera heeft geteld waar dat is ingeschakeld.",
+        other: "Bezettingsgraden, piekvraag en trends in no-shows per ruimte, verdieping of gebouw.",
+        edge: "other",
+      },
+      {
+        criterion: "Beheer en toegang",
+        croom: C.management,
+        other: "De webportal MyJoan, met eenmalige aanmelding (single sign-on) via Google of Microsoft 365 en toegang op basis van rollen. Apparaten en servers communiceren via TLS 1.3.",
+        edge: "other",
+      },
+      {
+        criterion: "Waar de gegevens staan",
+        croom: "Op de computer van de ruimte. Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
+        other: "In de cloud van Joan, gehost in datacenters in de EU op Google Cloud. Joan bewaart de agenda-afspraken van ruimtes voor de komende drie maanden, met de namen en e-mailadressen van organisatoren en deelnemers.",
+      },
+      {
+        criterion: "Certificering en ondersteuning",
+        croom: C.support,
+        other: "Een commercieel product van Visionect, dat een ISO/IEC 27001:2022-certificering heeft. De pagina van de Joan 6 Pro vermeldt een beperkte garantie van één jaar.",
+        edge: "other",
+      },
+    ],
+    chooseOther: [
+      "Je hebt alleen het reserveren van ruimtes en deurschermen nodig. De ruimtes hebben al een videosysteem, of hebben er geen nodig.",
+      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom kan een ruimtepostvak van Microsoft 365 alleen lezen, en dat is nog niet met een echt postvak geprobeerd.",
+      "Je wilt schermen die maandenlang op een batterij werken, zonder kabel naar de deur.",
+      "Je wilt inchecken, automatisch vrijgeven van ongebruikte ruimtes en gebruiksanalyses over veel ruimtes heen.",
+      "Je wilt ook het reserveren van werkplekken, bezoekersbeheer of digital signage uit hetzelfde product.",
+      "Je beveiligingsbeleid staat geen pagina's toe die over gewoon HTTP en zonder aanmelden worden aangeboden.",
+    ],
+    chooseCroom: [
+      "Je wilt het videosysteem van de ruimte en het deurbord uit één project, zonder abonnement voor een van beide.",
+      "Je ruimtes worden gereserveerd in Google Agenda, en reserveren bij de deur en aan tafel is alles wat je nodig hebt.",
+      "Je wilt dat reserveringen tussen de computer van de ruimte en Google blijven, zonder een andere clouddienst ertussen.",
+      "Je hebt een tablet of een wandpaneel om bij de deur te hangen, met stroom en het netwerk.",
+      "Je ruimtes staan op een netwerk dat je vertrouwt, en je aanvaardt een jong project zonder ondersteuning van een leverancier.",
+    ],
+    faq: [
+      {
+        q: "Neemt Joan deel aan videovergaderingen?",
+        a: "De pagina's van Joan beschrijven een platform voor het reserveren van ruimtes, werkplekken, parkeerplaatsen en bedrijfsmiddelen, met bezoekersbeheer en digital signage. De pagina's die wij hebben gelezen, beschrijven geen camera, geen microfoon en geen manier om vanaf een Joan-apparaat aan een gesprek deel te nemen. De Zoom-integratie van Joan wordt beschreven als het tonen van de agenda-afspraken van een Zoom Room op Joan-apparaten.",
+      },
+      {
+        q: "Heeft een Joan-scherm een abonnement nodig?",
+        a: "Ja, volgens de pagina's van Joan. Volgens de pagina van de Joan 6 Pro heeft het apparaat een abonnement nodig, met één Joan-apparaatlicentie voor elk scherm of paneel. Volgens de pagina met tarieven wordt het scherm zelf apart gekocht, en worden mensen die ruimtes reserveren via Outlook of Google Agenda niet als gebruikers gefactureerd.",
+      },
+      {
+        q: "Kan het deurbord van Croom zonder de rest van Croom worden gebruikt?",
+        a: "Nee. Het deurbord is een pagina die door de computer van de ruimte wordt aangeboden, op het adres ervan met /sign erachter, en het toont die ene ruimte. Er is geen gehoste versie en geen centrale reserveringsdienst: elke ruimte biedt haar eigen bord aan.",
+      },
+      {
+        q: "Kan Croom een ruimte reserveren in een Microsoft 365-agenda?",
+        a: "Nee. Een ruimte kan een ruimtepostvak van Microsoft 365 lezen en de reserveringen ervan tonen, en het deurbord zegt dan Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Het lezen van een Microsoft 365-agenda is alleen getest met een nabootsing, nog niet met een echte tenant.",
+      },
+    ],
+    sources: [
+      { label: "Joan: home page", url: "https://getjoan.com/" },
+      { label: "Joan: room booking solution", url: "https://getjoan.com/room-booking-solution/" },
+      { label: "Joan pricing", url: "https://getjoan.com/pricing/" },
+      { label: "Joan 6 Pro product page", url: "https://getjoan.com/shop/joan-6-pro/" },
+      { label: "Joan on any device brand", url: "https://getjoan.com/any-display-brand/" },
+      { label: "Joan security center", url: "https://getjoan.com/security/" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
   },
 ];

@@ -27,15 +27,15 @@ def test_the_front_page_is_croom_and_points_at_the_reference():
     assert README.read_text(encoding="utf-8").startswith("# Croom reference\n")
     for stale in ("Crystal", "crystalpm"):                            # the name is Croom's
         assert stale not in front and stale not in README.read_text(encoding="utf-8"), stale
-    assert "ben-abeo/croom.to" not in README.read_text(encoding="utf-8")   # every command installs from this repository
-    assert "## Thanks and acknowledgements" in front and "https://github.com/ben-abeo/croom.to" in front   # the fork is thanked by name, once, on the front page
+    for text in (front, README.read_text(encoding="utf-8")):               # every command installs from this repository
+        assert "ben-abeo/croom.to" not in text
     assert "git clone https://github.com/amirhmoradi/croom.to.git" in front
 
 
-def test_the_front_page_says_where_microsoft_365_stands_and_thanks_the_fork_it_came_from():
+def test_the_front_page_says_where_microsoft_365_stands():
     """Microsoft 365 is a calendar the room reads, and books in when its application may write, tested against a stand-in (specs
-    2026-11-29); Teams keeps the row that says it is not supported; and the fork whose design it follows is thanked by name, with the
-    others Croom stands on."""
+    2026-11-29), and Teams keeps the row that says it is not supported. The fork whose design it follows is thanked in
+    ACKNOWLEDGEMENTS.md (test_acknowledgements.py)."""
     front = FRONT.read_text(encoding="utf-8")
     assert "| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph" in front
     assert "booking from the room's screens needs Google Calendar" not in front
@@ -43,11 +43,6 @@ def test_the_front_page_says_where_microsoft_365_stands_and_thanks_the_fork_it_c
             "the read permission alone the room stays read-only and says so.") in front
     assert "Tested against a stand-in for Microsoft Graph, not yet against a real tenant" in front
     assert "| **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested." in front
-    thanks = front[front.index("## Thanks and acknowledgements"):front.index("## License")]
-    assert "**John MacFadyen** ([johnmacfadyen](https://github.com/johnmacfadyen))" in thanks
-    for target in ("docs/reference.md#read-a-microsoft-365-room-calendar", "docs/superpowers/research/2026-11-29-teams-join-findings.md"):
-        assert f"]({target})" in thanks, target
-        assert (REPO / target.split("#")[0]).is_file(), target
     assert "## Read a Microsoft 365 room calendar\n" in README.read_text(encoding="utf-8")
 
 

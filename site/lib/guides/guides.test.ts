@@ -5,6 +5,7 @@ import type { Guide, GuideTopic } from "./types";
 
 const TOPICS: GuideTopic[] = [
   "pi-room", "google-calendar", "google-meet", "zoom", "door-sign", "tv-control", "dashboard", "laptop-mode",
+  "pc-room", "microsoft-365-calendar", "quick-start", "settings-updates",
 ];
 
 /** Every text of a guide a reader sees, command blocks and pictures apart. */
@@ -51,6 +52,33 @@ describe("guides (content pages)", () => {
     expect(g.body.some((b) => b.type === "visual" && b.name === "tv-brands")).toBe(true);
     // The guide's address is the one other sites link to: it stays.
     expect(g.slug).toBe("control-lg-samsung-tv-from-meeting-table");
+  });
+
+  // The four guides added after the first eight say what the reference says of each feature, with the same limits.
+  test("English: a PC, a Microsoft 365 calendar, the quick start and Settings each say what is not yet verified", () => {
+    const all = (topic: GuideTopic) => {
+      const g = GUIDES.en.find((x) => x.topic === topic)!;
+      return [...prose(g), ...g.body.flatMap((b) => (b.type === "code" ? [b.text] : []))].join("\n");
+    };
+    const pc = all("pc-room");
+    expect(pc).toContain("Debian 13 (trixie) or Ubuntu 24.04 LTS (noble)");
+    expect(pc).toContain("verified in containers only");
+    expect(pc).toContain("Nothing was run on real PC hardware");
+    expect(pc).toContain("No laptop switch");
+    expect(pc).not.toContain("22.04");
+    const m365 = all("microsoft-365-calendar");
+    expect(m365).toContain("verified against a stand-in for Microsoft Graph only, never against a real tenant");
+    expect(m365).toContain("Do not add the Microsoft Graph application permission Calendars.Read under API permissions");
+    expect(m365).toContain('-Role "Application Calendars.Read" -CustomResourceScope');
+    expect(m365).toContain("The room joins Zoom and Google Meet");
+    const quick = all("quick-start");
+    expect(quick).toContain("installer/install.sh | sudo bash\nsudo reboot");
+    expect(quick).toContain("has not yet tried the quick start on real hardware");
+    expect(quick).toContain("over plain HTTP");
+    const settings = all("settings-updates");
+    expect(settings).toContain("not yet on a room's own devices");
+    expect(settings).toContain("Android installs only a newer version");
+    expect(settings).toContain("sudo rm /var/lib/croom/settings-pin.json");
   });
 
   for (const lang of LANG_CODES) {

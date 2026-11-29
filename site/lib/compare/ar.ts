@@ -675,4 +675,525 @@ export const COMPARISONS_AR: Comparison[] = [
     checked: CHECKED,
     updated: UPDATED,
   },
+
+  // ───────────────────────── Logitech Rally Bar ─────────────────────────
+  // The four comparisons from here on were read on 2026-11-29: their dates are written out, not CHECKED.
+  {
+    slug: "croom-vs-logitech-rally-bar",
+    competitor: "logitech-rally-bar",
+    competitorName: "Logitech Rally Bar",
+    competitorUrl: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2",
+    title: "Croom أم Logitech Rally Bar: هل تشتري شريط فيديو أم تبني الغرفة على Raspberry Pi؟",
+    metaTitle: "Croom أم Logitech Rally Bar: شريط فيديو أم Raspberry Pi؟",
+    description:
+      "أشرطة الفيديو Logitech Rally Bar معتمدة لـ Microsoft Teams وZoom وGoogle Meet. وCroom برنامج مجاني لـ Raspberry Pi ينضم إلى Zoom وMeet.",
+    intro:
+      "عائلة Rally Bar من Logitech مجموعة من أشرطة الفيديو المتكاملة (all-in-one): Rally Bar Huddle للغرف المصغّرة (huddle rooms) والغرف الصغيرة، وRally Bar وRally Bar 2 للغرف المتوسطة إلى الكبيرة. ويسمّي Logitech نظام CollabOS نظام التشغيل الموحِّد لأجهزته. وCroom برنامج مجاني مفتوح المصدر يبني غرفة من جهاز Raspberry Pi وكاميرا USB وسماعة مؤتمرات تختارهما أنت.",
+    verdict:
+      "جهاز Rally Bar هو الطريق الأبسط إذا أردت جهازًا جاهزًا واحدًا، فيه الكاميرا والميكروفونات والسماعات، معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، ومعه ضمان لسنتين وإدارة سحابية. وCroom بلا رسوم ترخيص ويعمل على قطع تختارها أنت، لكنك أنت من يثبّته ويصونه، وهو ينضم إلى Zoom وGoogle Meet فقط. وCroom مشروع حديث العهد بلا دعم من مورِّد، فهو يناسب الفرق التي تحب التجريب والتعديل بنفسها، لا الفرق التي تريد أن تنسى وجود الغرفة.",
+    table: [
+      {
+        criterion: "ما هو",
+        croom: "برنامج مفتوح المصدر (Apache License 2.0) تثبّته على جهاز Raspberry Pi أو حاسوب PC خلف التلفاز.",
+        other: "أجهزة: أشرطة فيديو متكاملة (all-in-one) فيها كاميرا وميكروفونات وسماعات. ويسمّي Logitech نظام CollabOS نظام التشغيل الموحِّد لأجهزته.",
+      },
+      {
+        criterion: "الترخيص والرسوم",
+        croom: "لا ترخيص، ولا حساب Croom، ولا رسوم.",
+        other: "شراء أجهزة. ويقول Logitech إن ترخيص منصة مطلوب حين يُعَدّ Rally Bar Huddle مع Microsoft Teams Rooms أو Zoom Rooms أو Google Meet، وإنه لا يلزم ترخيص في وضع BYOD.",
+      },
+      {
+        criterion: "الأجهزة",
+        croom: "جهاز Raspberry Pi 4 (4 GB) أو Pi 5، أو حاسوب PC لم يُتحقق من التثبيت عليه إلا في حاويات. وأي كاميرا USB وسماعة مؤتمرات. مبني على Logitech MeetUp.",
+        other: "أشرطة Logitech نفسها: Rally Bar Huddle للغرف المصغّرة (huddle rooms) والغرف الصغيرة، وRally Bar وRally Bar 2 للغرف المتوسطة إلى الكبيرة.",
+      },
+      {
+        criterion: "منصات الاجتماعات",
+        croom: "Zoom وGoogle Meet.",
+        other: "تقول صفحة Rally Bar 2 إنه معتمد للاستخدام مع Microsoft Teams وZoom وGoogle Meet.",
+        edge: "other",
+      },
+      {
+        criterion: "اجتماعات Microsoft Teams",
+        croom: "غير مدعومة. وبدلًا من ذلك يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة.",
+        other: "صفحة Rally Bar 2 تذكر Microsoft Teams Rooms بين منصاته. ويُعَدّ الشريط نظام غرفة قائمًا على حاسوب PC أو قائمًا على Android.",
+        edge: "other",
+      },
+      {
+        criterion: "استخدام حاسوبك المحمول",
+        croom: "Laptop mode، عبر مبدّل USB ومرحّل (relay) على جهاز الغرفة. وهو يحجز الغرفة في تقويمها طوال تلك المدة.",
+        other: "وضع BYOD على Rally Bar 2. وRally Bar Huddle يتصل بحاسوب PC للغرفة أو بحاسوب محمول فيكون كاميرته وميكروفونه وسماعته.",
+      },
+      {
+        criterion: "وحدة التحكم على الطاولة وشاشة الباب",
+        croom: "شاشة طاولة ولافتة باب يقدّمهما جهاز الغرفة، على جهاز Pi ثانٍ أو جهاز لوحي أو شاشة جدارية.",
+        other: "Tap IP، وهو وحدة تحكم لمسية، وTap Scheduler، وهو لوحة جدولة بأضواء LED ملوّنة تُظهر توفر الغرفة من بعيد.",
+      },
+      {
+        criterion: "الإدارة والوصول",
+        croom: "لوحة تحكم تستضيفها بنفسك. صفحات الغرفة مفتوحة لكل من هو على الشبكة المحلية عبر HTTP غير المشفّر؛ ولا يقف خلف رمز PIN إلا Settings.",
+        other: "Logitech Sync، وهي منصة سحابية. المراقبة والإعدادات والتحديثات ضمن الخطة المشمولة مع الشراء؛ أما الوصول عن بعد إلى شاشة الجهاز والتنبيهات بالبريد الإلكتروني فتحتاج إلى خطة خدمة مدفوعة.",
+        edge: "other",
+      },
+      {
+        criterion: "الضمان والدعم",
+        croom: "لا شيء. مشروع مجتمعي حديث العهد، بلا دعم من مورِّد، وبلا اعتماد، وبلا ضمان. والمشروع نفسه لم يتحقق منه بعد على أجهزة حقيقية.",
+        other: "ضمان قياسي لسنتين ودعم من مكتب المساعدة في ساعات العمل. وخطة الخدمة Select، المدفوعة لكل غرفة ولكل سنة، تضيف دعمًا على مدار الساعة طوال أيام الأسبوع واستبدالًا في يوم العمل التالي حيثما أمكن.",
+        edge: "other",
+      },
+      {
+        criterion: "الحسابات والخوادم",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        other: "تُدار الأجهزة من Logitech Sync، وهي منصة سحابية. ويقول Logitech إن Rally Bar Huddle المُعَدّ مع Teams Rooms أو Zoom Rooms أو Google Meet يحتاج أيضًا إلى ترخيص تلك المنصة.",
+      },
+    ],
+    chooseOther: [
+      "تريد جهازًا جاهزًا واحدًا فيه الكاميرا والميكروفونات والسماعات، لا مجموعة قطع.",
+      "مؤسستك تجتمع على Microsoft Teams وتريد جهاز Teams Rooms.",
+      "تريد برنامج الغرف المعتمد الخاص بمنصتك، على أجهزة بضمان لسنتين.",
+      "تريد إدارة سحابية، وخطة خدمة مدفوعة فيها دعم على مدار الساعة.",
+      "سياسة الأمان عندك لا تسمح بأدوات تحكم في الغرفة تُقدَّم عبر HTTP غير المشفّر بلا تسجيل دخول.",
+    ],
+    chooseCroom: [
+      "عندك أصلًا كاميرا USB وسماعة مؤتمرات، مثل Logitech MeetUp، وتريد أن تضع خلفها جهاز Raspberry Pi.",
+      "لا تريد ترخيص غرفة من أي منصة ولا حسابًا لدى مورِّد من أجل نظام الغرفة.",
+      "مؤسستك تعمل على Google Workspace وتجتمع على Google Meet أو على حسابك أنت في Zoom.",
+      "تريد برنامجًا مفتوح المصدر تستطيع قراءته وتغييره.",
+      "غرفك على شبكة تثق بها، وتقبل مشروعًا حديث العهد بلا دعم من مورِّد.",
+    ],
+    faq: [
+      {
+        q: "هل يحتاج Logitech Rally Bar إلى ترخيص؟",
+        a: "تقول صفحة Rally Bar Huddle من Logitech إن ترخيص منصة مطلوب حين يُعَدّ الشريط مع خدمة مؤتمرات فيديو من طرف ثالث، مثل Microsoft Teams Rooms أو Zoom Rooms أو Google Meet، وإنه لا يلزم ترخيص إضافي في وضع BYOD. والخطة الأساسية من Logitech Sync مشمولة مع الشراء.",
+      },
+      {
+        q: "هل يستطيع Croom استخدام كاميرا من Logitech؟",
+        a: "نعم، عبر USB. Croom مبني على Logitech MeetUp، وأي كاميرا USB وسماعة مؤتمرات تنضمان إلى الاجتماعات. وCroom لا يعمل على Rally Bar: بل يعمل على جهاز Raspberry Pi أو حاسوب PC بجانب الكاميرا. واستخدام Rally Bar ككاميرا USB لم يُجرَّب مع Croom.",
+      },
+      {
+        q: "ما هو CollabOS؟",
+        a: "يسمّي Logitech نظام CollabOS نظام التشغيل الموحِّد لأجهزته. وتقول صفحته إن CollabOS يوحّد الفيديو والصوت ولوحات اللمس والمستشعرات، وتسمّي التأطير وكبت الضجيج فيه RightSight 2 وRightSound 2. وليس في Croom ما يعادل ذلك: الكاميرا تُؤطَّر بأوضاع محفوظة من شاشة الطاولة، وتأطيره التلقائي لم يُختبر إلا على بدائل تحاكي الأصل.",
+      },
+      {
+        q: "هل يستطيع Croom الانضمام إلى اجتماعات Microsoft Teams مثل Rally Bar يشغّل Teams Rooms؟",
+        a: "لا. Croom لا يدعم Teams. ولهذه المكالمات يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة.",
+      },
+    ],
+    sources: [
+      { label: "Logitech Rally Bar 2 product page", url: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2" },
+      { label: "Logitech Rally Bar product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybar" },
+      { label: "Logitech Rally Bar Huddle product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle" },
+      { label: "Logitech CollabOS", url: "https://www.logitech.com/en-us/business/video-collaboration/collabos" },
+      { label: "Logitech Sync and its service plans", url: "https://www.logitech.com/en-us/business/video-collaboration/logitech-sync" },
+      {
+        label: "Logitech Select service plan",
+        url: "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/select-comprehensive-service-plan.html",
+      },
+      { label: "Logitech Tap Scheduler product page", url: "https://www.logitech.com/en-us/business/shop/p/tap-scheduler" },
+      { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
+  {
+    slug: "croom-vs-poly-studio-x",
+    competitor: "poly-studio-x",
+    competitorName: "Poly Studio X",
+    competitorUrl: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
+    title: "Croom أم Poly Studio X: هل غرفة Raspberry Pi بديل معقول لأشرطة الفيديو من HP؟",
+    metaTitle: "Croom أم Poly Studio X: مقارنة مع غرفة مفتوحة المصدر",
+    description:
+      "أشرطة الفيديو HP Poly Studio X فيها تطبيقات Teams وZoom وGoogle Meet مدمجة، بترخيص من مزوّد الخدمة نفسه. وCroom مجاني وينضم إلى Zoom وMeet.",
+    intro:
+      "Poly Studio X عائلة أشرطة الفيديو المتكاملة (all-in-one) من HP: Studio X32 للغرف الصغيرة، وX52 للغرف المتوسطة، وX72 للغرف الكبيرة، وفي كل منها كاميرا وميكروفونات وسماعات وتطبيقات فيديو مدمجة. وCroom برنامج مجاني مفتوح المصدر يبني غرفة من جهاز Raspberry Pi وكاميرا USB وسماعة مؤتمرات تختارهما أنت.",
+    verdict:
+      "شريط Poly Studio X هو الخيار الأفضل إذا أردت جهازًا جاهزًا معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، مع إدارة سحابية وخطط دعم من مورِّد تقف خلفه. وCroom بلا رسوم ترخيص ويعمل على قطع تختارها أنت، لكنك أنت من يثبّته ويصونه، وهو ينضم إلى Zoom وGoogle Meet فقط. وCroom مشروع حديث العهد بلا دعم من مورِّد، واجتماعات Zoom التي تستضيفها حسابات أخرى تحتاج أولًا إلى تطبيق Meeting SDK خاص بك يوافق عليه Zoom.",
+    table: [
+      {
+        criterion: "ما هو",
+        croom: "برنامج مفتوح المصدر (Apache License 2.0) تثبّته على جهاز Raspberry Pi أو حاسوب PC خلف التلفاز.",
+        other: "أجهزة: أشرطة فيديو متكاملة (all-in-one) من HP، تحت اسم Poly، فيها كاميرا وميكروفونات وسماعات وتطبيقات فيديو مدمجة.",
+      },
+      {
+        criterion: "الترخيص والرسوم",
+        croom: "لا ترخيص، ولا حساب Croom، ولا رسوم.",
+        other: "شراء أجهزة. ويقول دليل HP إن وضع مزوّد خدمة مثل Teams Rooms أو Zoom Rooms أو Google Meet يحتاج إلى حساب وترخيص وفق متطلبات ذلك المزوّد.",
+      },
+      {
+        criterion: "الأجهزة",
+        croom: "جهاز Raspberry Pi 4 (4 GB) أو Pi 5، أو حاسوب PC لم يُتحقق من التثبيت عليه إلا في حاويات. وأي كاميرا USB وسماعة مؤتمرات، وأي شاشة HDMI.",
+        other: "أشرطة HP نفسها: Studio X32 للغرف المصغّرة (huddle rooms) أو الغرف الصغيرة، وX52 للغرف المتوسطة، وX72 للغرف الكبيرة، مع وحدة تحكم لمسية TC8 أو TC10.",
+      },
+      {
+        criterion: "منصات الاجتماعات",
+        croom: "Zoom وGoogle Meet.",
+        other: "صفحة كل شريط تذكره معتمدًا لـ Microsoft Teams وZoom وGoogle Meet. ودليل HP يسمّي أيضًا Dialpad وGoToRoom وRingCentral Rooms وTencent، وليست كلها على كل نظام.",
+        edge: "other",
+      },
+      {
+        criterion: "اجتماعات Microsoft Teams",
+        croom: "غير مدعومة. وبدلًا من ذلك يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة.",
+        other: "Microsoft Teams Rooms أحد أوضاع مزوّدي الخدمة في دليل HP.",
+        edge: "other",
+      },
+      {
+        criterion: "مكالمات SIP وH.323",
+        croom: "غير مدعومة.",
+        other: "Poly Video Mode، وهو الوضع الافتراضي، يقدّم مؤتمرات فيديو قائمة على المعايير عبر SIP وH.323.",
+        edge: "other",
+      },
+      {
+        criterion: "استخدام حاسوبك المحمول",
+        croom: "Laptop mode، عبر مبدّل USB ومرحّل (relay) على جهاز الغرفة. وهو يحجز الغرفة في تقويمها طوال تلك المدة.",
+        other: "Poly Device Mode: حاسوب محمول موصول عبر USB يستخدم الشريط كاميرا وميكروفونًا وسماعة خارجية له.",
+      },
+      {
+        criterion: "وحدة التحكم على الطاولة وشاشة الباب",
+        croom: "شاشة طاولة ولافتة باب يقدّمهما جهاز الغرفة، على جهاز Pi ثانٍ أو جهاز لوحي أو شاشة جدارية.",
+        other: "وحدة التحكم اللمسية TC10. إذا اقترنت بنظام فيديو تحكّمت في الغرفة؛ وإذا عملت وحدها خارج غرفة شغّلت Zoom Rooms Scheduler أو لوحة Microsoft Teams.",
+      },
+      {
+        criterion: "الإدارة والوصول",
+        croom: "لوحة تحكم تستضيفها بنفسك. صفحات الغرفة مفتوحة لكل من هو على الشبكة المحلية عبر HTTP غير المشفّر؛ ولا يقف خلف رمز PIN إلا Settings.",
+        other: "HP Poly Lens، وهي خدمة سحابية: جرد ومراقبة وتشخيص للأعطال وتحديثات برامج لأجهزة HP Poly من مكان واحد، مع تسجيل دخول موحَّد (SSO).",
+        edge: "other",
+      },
+      {
+        criterion: "الضمان والدعم",
+        croom: "لا شيء. مشروع مجتمعي حديث العهد، بلا دعم من مورِّد، وبلا اعتماد، وبلا ضمان. والمشروع نفسه لم يتحقق منه بعد على أجهزة حقيقية.",
+        other: "يبيع HP دعم HP Poly+، وفيه دعم فني على مدار الساعة طوال أيام الأسبوع (24x7) واستبدال مسبق للأجهزة. والصفحات التي قرأناها لا تذكر مدة للضمان.",
+        edge: "other",
+      },
+      {
+        criterion: "الحسابات والخوادم",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        other: "تُسجَّل الأنظمة في HP Poly Lens في السحابة. ولـ Google Meet، ينصّ دليل HP على تسجيل النظام في بوابة المشرف في Google Workspace.",
+      },
+    ],
+    chooseOther: [
+      "تريد شريط فيديو جاهزًا بحجم يناسب الغرفة، لا مجموعة قطع.",
+      "مؤسستك تجتمع على Microsoft Teams، أو على الغرفة أن تجري مكالمات SIP أو H.323.",
+      "تريد برنامج الغرف المعتمد الخاص بمنصتك، مع أدوات الإدارة فيه.",
+      "تريد إدارة سحابية لكل جهاز، وخطة دعم من مورِّد فيها استبدال الأجهزة.",
+      "لا أحد في الفريق عنده وقت لتجميع نظام غرفة وتثبيته وصيانته.",
+    ],
+    chooseCroom: [
+      "عندك غرفة صغيرة، ويكفيك جهاز Raspberry Pi مع كاميرا USB وسماعة مؤتمرات.",
+      "مؤسستك تعمل على Google Workspace وتجتمع على Google Meet أو على حسابك أنت في Zoom.",
+      "لا تريد ترخيص غرفة من أي منصة ولا حسابًا لدى مورِّد من أجل نظام الغرفة.",
+      "تريد برنامجًا مفتوح المصدر تستطيع قراءته وتغييره، وأنت مستعد لصيانته بنفسك.",
+    ],
+    faq: [
+      {
+        q: "هل يحتاج Poly Studio X إلى ترخيص؟",
+        a: "يقول دليل Poly Partner Mode من HP إنه لاستخدام النظام في وضع مزوّد خدمة من طرف ثالث، مثل Teams Rooms أو Zoom Rooms أو Google Meet، يجب أن يكون عندك حساب وترخيص وفق متطلبات ذلك المزوّد. ولـ Google Meet يقول إنك تحتاج إلى حساب Google Workspace فيه تراخيص Google Meet. وافتراضيًا يكون النظام مضبوطًا على Poly Video Mode.",
+      },
+      {
+        q: "هل يستطيع Poly Studio X الانضمام إلى Zoom وTeams وGoogle Meet؟",
+        a: "صفحة كل Studio X تذكر الشريط معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، وصفحة Studio X32 تقول إن تطبيقات الفيديو السحابية مدمجة، بلا حاجة إلى حاسوب PC أو بوابة (gateway) منفصلة. ويصف دليل HP اختيار مزوّد خدمة واحد عند الإعداد وتغييره لاحقًا في واجهة الويب الخاصة بالنظام، وبعد ذلك يعيد النظام تشغيل نفسه.",
+      },
+      {
+        q: "هل Croom معتمد لـ Zoom أو Google Meet؟",
+        a: "لا. Croom مشروع مستقل مفتوح المصدر. ينضم إلى Zoom عبر Meeting SDK من Zoom، وإلى Google Meet بصفته مستخدم Google Workspace مسجّل الدخول، دون أي اعتماد من أي من الشركتين.",
+      },
+      {
+        q: "هل يستطيع Croom إجراء مكالمات SIP أو H.323؟",
+        a: "لا. Croom ينضم إلى اجتماعات Zoom وGoogle Meet فقط. ولأي مكالمة أخرى، يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة، في الغرف المجهّزة بمبدّل USB الخاص به.",
+      },
+    ],
+    sources: [
+      { label: "HP Poly: all-in-one video bars", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html" },
+      { label: "HP Poly Studio X32", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x32.html" },
+      { label: "Poly Studio X52", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html" },
+      { label: "HP Poly Studio X72", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x72.html" },
+      { label: "HP Poly Lens", url: "https://www.hp.com/us-en/poly/software-and-services/software/poly-lens.html" },
+      { label: "HP Poly: software and services", url: "https://www.hp.com/us-en/poly/software-and-services.html" },
+      {
+        label: "HP: Poly Partner Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12912761_en-US-1.pdf",
+      },
+      {
+        label: "HP: Poly Video Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12832044_en-US-1.pdf",
+      },
+      { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Yealink MeetingBar ───────────────────────────
+  {
+    slug: "croom-vs-yealink-meetingbar",
+    competitor: "yealink-meetingbar",
+    competitorName: "Yealink MeetingBar",
+    competitorUrl: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+    title: "Croom أم Yealink MeetingBar: شريط معتمد لـ Teams أو Zoom، أم غرفة مفتوحة المصدر تبنيها بنفسك؟",
+    metaTitle: "Croom أم Yealink MeetingBar: مقارنة منصفة",
+    description:
+      "أشرطة الفيديو Yealink MeetingBar معتمدة لـ Microsoft Teams وZoom وتعمل بنظام Android. وCroom برنامج مجاني لـ Raspberry Pi: Zoom وGoogle Meet.",
+    intro:
+      "MeetingBar من Yealink عائلة أشرطة فيديو متكاملة (all-in-one) مبنية على Android: MeetingBar A40 للغرف الصغيرة وA50 للغرف المتوسطة إلى الكبيرة، ويُباعان بوصفهما أجهزة Microsoft Teams Rooms على Android، ويُباع A40 أيضًا بوصفه جهاز Zoom Rooms مخصَّصًا. وCroom برنامج مجاني مفتوح المصدر يبني غرفة من جهاز Raspberry Pi وكاميرا USB وسماعة مؤتمرات تختارهما أنت.",
+    verdict:
+      "MeetingBar هو الخيار الأفضل إذا كانت مؤسستك تجتمع على Microsoft Teams، أو أرادت جهاز Zoom Rooms جاهزًا ومعتمدًا بضمان على الأجهزة لسنتين. وCroom يناسب فريقًا صغيرًا على Google Workspace يجتمع على Google Meet أو على حسابه هو في Zoom: فصفحات MeetingBar التي قرأناها تسمّي Microsoft Teams وZoom منصتين، ولا تذكر Google Meet. وCroom مشروع حديث العهد بلا دعم من مورِّد، وأنت من يثبّته ويصونه بنفسك.",
+    table: [
+      {
+        criterion: "ما هو",
+        croom: "برنامج مفتوح المصدر (Apache License 2.0) تثبّته على جهاز Raspberry Pi أو حاسوب PC خلف التلفاز.",
+        other: "أجهزة: أشرطة فيديو متكاملة (all-in-one) مبنية على Android 13، تُباع بوصفها أجهزة Microsoft Teams Rooms على Android أو أجهزة Zoom Rooms مخصَّصة.",
+      },
+      {
+        criterion: "الترخيص والرسوم",
+        croom: "لا ترخيص، ولا حساب Croom، ولا رسوم.",
+        other: "شراء أجهزة. وتقول صفحة الإرشادات من Yealink إن Zoom Rooms وMicrosoft Teams Rooms كليهما يتطلبان تراخيص للمنصة المعنية.",
+      },
+      {
+        criterion: "الأجهزة",
+        croom: "جهاز Raspberry Pi 4 (4 GB) أو Pi 5، أو حاسوب PC لم يُتحقق من التثبيت عليه إلا في حاويات. وأي كاميرا USB وسماعة مؤتمرات، وأي شاشة HDMI.",
+        other: "أشرطة Yealink نفسها: MeetingBar A40 للغرف الصغيرة وA50 للغرف المتوسطة إلى الكبيرة، مع وحدة التحكم اللمسية CTP25.",
+      },
+      {
+        criterion: "اجتماعات Microsoft Teams",
+        croom: "غير مدعومة. وبدلًا من ذلك يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة.",
+        other: "يُباع A40 وA50 بوصفهما أجهزة Microsoft Teams Rooms على Android. ويقول Yealink إن A40 ووحدة التحكم CTP25 الخاصة به معتمدان لـ Microsoft Teams.",
+        edge: "other",
+      },
+      {
+        criterion: "اجتماعات Zoom",
+        croom: "الانضمام عبر Meeting SDK من Zoom. الاجتماعات على حسابك أنت في Zoom تعمل. أما الاجتماعات التي يستضيفها حساب آخر فتحتاج إلى تطبيق Meeting SDK خاص بك توافق عليه مراجعة Zoom.",
+        other: "يُباع MeetingBar A40 أيضًا بوصفه جهاز Zoom Rooms مخصَّصًا، ويقول Yealink إنه معتمد لـ Zoom.",
+        edge: "other",
+      },
+      {
+        criterion: "اجتماعات Google Meet",
+        croom: "تنضم الغرفة وهي مسجّلة الدخول بمستخدمها الخاص في Google Workspace، مع كتم الصوت والكاميرا والتسميات التوضيحية والتخطيط والمحادثة وإجراءات المضيف من الطاولة.",
+        other: "صفحات MeetingBar التي قرأناها لا تذكر Google Meet. ولتطبيق مؤتمرات آخر، جواب Yealink هو وضع BYOD: حاسوب محمول يشغّل المكالمة والشريط كاميرته وصوته.",
+      },
+      {
+        criterion: "مكالمات SIP وH.323",
+        croom: "غير مدعومة.",
+        other: "General Mode يجري مكالمات SIP وH.323 ويستقبلها. ويذكره Yealink لأجهزة MeetingBar A10 وA30 وA40 ولسلسلة MeetingBoard.",
+        edge: "other",
+      },
+      {
+        criterion: "استخدام حاسوبك المحمول",
+        croom: "Laptop mode، عبر مبدّل USB ومرحّل (relay) على جهاز الغرفة. وهو يحجز الغرفة في تقويمها طوال تلك المدة.",
+        other: "وضع BYOD السلكي: حاسوب محمول على كابل USB-C يستخدم الشريط كاميرا وميكروفونًا وسماعة له.",
+      },
+      {
+        criterion: "وحدة التحكم على الطاولة وشاشة الباب",
+        croom: "شاشة طاولة ولافتة باب يقدّمهما جهاز الغرفة، على جهاز Pi ثانٍ أو جهاز لوحي أو شاشة جدارية.",
+        other: "وحدة التحكم اللمسية CTP25، على المكتب أو على الجدار. وفي قائمة منتجات Yealink أيضًا RoomPanel E2، وهي لوحة جدولة لغرف الاجتماعات.",
+      },
+      {
+        criterion: "الإدارة والوصول",
+        croom: "لوحة تحكم تستضيفها بنفسك. صفحات الغرفة مفتوحة لكل من هو على الشبكة المحلية عبر HTTP غير المشفّر؛ ولا يقف خلف رمز PIN إلا Settings.",
+        other: "Yealink Management Cloud Service، أو لوحة الإدارة الخاصة بالمنصة، مثل Teams admin center: تحديثات للبرامج الثابتة (firmware) بالجملة، وإنذارات بالبريد الإلكتروني، ومهام مجدولة.",
+        edge: "other",
+      },
+      {
+        criterion: "الضمان والدعم",
+        croom: "لا شيء. مشروع مجتمعي حديث العهد، بلا دعم من مورِّد، وبلا اعتماد، وبلا ضمان. والمشروع نفسه لم يتحقق منه بعد على أجهزة حقيقية.",
+        other: "ضمان على الأجهزة لسنتين افتراضيًا، بحسب صفحة PrimeCare من Yealink لأنظمة الغرف الخاصة بـ Teams وZoom. وPrimeCare، الذي يعيد بيعه شركاء معتمدون في بعض المناطق، يضيف دعمًا ذا أولوية واستبدالًا في يوم العمل التالي.",
+        edge: "other",
+      },
+      {
+        criterion: "الحسابات والخوادم",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        other: "Yealink Management Cloud Service تعمل على Microsoft Azure. والشريط المُعَدّ لـ Teams Rooms أو Zoom Rooms يُسجَّل دخوله أو يُفعَّل لدى تلك المنصة.",
+      },
+    ],
+    chooseOther: [
+      "مؤسستك تجتمع على Microsoft Teams. وCroom لا ينضم إلى اجتماعات Teams.",
+      "تريد جهاز Zoom Rooms مخصَّصًا ومعتمدًا، لا غرفة تنضم إلى Zoom عبر تطبيق SDK تقدّم طلبه بنفسك.",
+      "تريد جهازًا جاهزًا بضمان على الأجهزة لسنتين، لا مجموعة قطع.",
+      "على الغرفة أن تجري مكالمات SIP أو H.323.",
+      "سياسة الأمان عندك لا تسمح بأدوات تحكم في الغرفة تُقدَّم عبر HTTP غير المشفّر بلا تسجيل دخول.",
+    ],
+    chooseCroom: [
+      "مؤسستك تعمل على Google Workspace وتجتمع على Google Meet، وهو ما لا تذكره صفحات MeetingBar التي قرأناها.",
+      "لا تريد ترخيص غرفة من أي منصة ولا حسابًا لدى مورِّد من أجل نظام الغرفة.",
+      "تريد استخدام جهاز Raspberry Pi وكاميرا USB وسماعة مؤتمرات تملكها أصلًا أو تختارها بحرية.",
+      "تريد برنامجًا مفتوح المصدر تستطيع قراءته وتغييره، وأنت مستعد لصيانته بنفسك.",
+    ],
+    faq: [
+      {
+        q: "هل يحتاج Yealink MeetingBar إلى ترخيص؟",
+        a: "تقول صفحة الإرشادات من Yealink عن توصيل أجهزته إن Zoom Rooms وMicrosoft Teams Rooms كليهما يتطلبان تراخيص محدَّدة للمنصة المعنية: ترخيص Zoom Rooms، أو ترخيص Microsoft Teams Rooms من Microsoft 365 admin center.",
+      },
+      {
+        q: "هل يستطيع MeetingBar الانضمام إلى Google Meet؟",
+        a: "صفحات MeetingBar A40 وA50 التي قرأناها تسمّي Microsoft Teams وZoom، ولا تذكر Google Meet. ولتطبيق مؤتمرات من طرف ثالث، تجيب صفحة A50 من Yealink بوضع BYOD: صِل حاسوبًا محمولًا بالشريط، وافتح التطبيق، واختر الشريط جهازًا للصوت والفيديو.",
+      },
+      {
+        q: "هل Croom معتمد لـ Zoom أو Google Meet؟",
+        a: "لا. Croom مشروع مستقل مفتوح المصدر. ينضم إلى Zoom عبر Meeting SDK من Zoom، وإلى Google Meet بصفته مستخدم Google Workspace مسجّل الدخول، دون أي اعتماد من أي من الشركتين.",
+      },
+      {
+        q: "هل يستطيع Croom الانضمام إلى اجتماعات Microsoft Teams مثل MeetingBar؟",
+        a: "لا. Croom لا يدعم Teams. ولهذه المكالمات يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة.",
+      },
+    ],
+    sources: [
+      {
+        label: "Yealink MeetingBar A40, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+      },
+      { label: "Yealink MeetingBar A40, Zoom Rooms appliance", url: "https://www.yealink.com/en/product-detail/zoom-rooms-meetingbar-a40" },
+      {
+        label: "Yealink MeetingBar A50, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      },
+      { label: "Yealink General Mode", url: "https://www.yealink.com/en/onepage/generalmode" },
+      { label: "Yealink Management Cloud Service", url: "https://www.yealink.com/en/product-detail/management-cloud-service" },
+      { label: "Yealink Partner PrimeCare Service", url: "https://www.yealink.com/en/onepage/prime-care-service" },
+      {
+        label: "Yealink: How to connect to Zoom Rooms and Microsoft Teams Rooms",
+        url: "https://www.yealink.com/en/onepage/how-to-connect-conference",
+      },
+      {
+        label: "Yealink Support: Wired BYOD mode",
+        url: "https://support.yealink.com/docs/a50/wired-byod-mode/9287cc9fb5fa402c85fcc9f489d13cea",
+      },
+      {
+        label: "Yealink: Space IoT devices",
+        url: "https://www.yealink.com/en/product-list/microsoft-zoom-device?filter=space-iot-devices",
+      },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ───────────────────────────── Joan ─────────────────────────────
+  // Joan books rooms and shows them at the door; it does not run the meeting. The page compares it with Croom's door sign and booking.
+  {
+    slug: "croom-vs-joan",
+    competitor: "joan",
+    competitorName: "Joan",
+    competitorUrl: "https://getjoan.com/",
+    title: "Croom أم Joan: شاشة لحجز الغرف، أم نظام غرفة معه لافتة باب؟",
+    metaTitle: "Croom أم Joan: شاشة لحجز الغرف أم نظام غرفة؟",
+    description:
+      "Joan منصة لحجز الغرف بشاشات باب من نوع ePaper واشتراك لكل جهاز. وCroom نظام غرفة مجاني، ولافتة الباب فيه تحجز في Google Calendar.",
+    intro:
+      "Joan منصة لأماكن العمل لحجز الغرف والمكاتب ومواقف السيارات والأصول، ولها شاشات ePaper خاصة بها لأبواب غرف الاجتماعات. وصفحاتها تصف الحجز والشاشات، لا كاميرا ولا طريقة للانضمام إلى مكالمة فيديو. وCroom برنامج مجاني مفتوح المصدر يشغّل الاجتماع على تلفاز الغرفة ويقدّم أيضًا لافتة باب. ولذلك تقارن هذه الصفحة جزءًا واحدًا من Croom، هو لافتة الباب والحجز فيه، بما صُنع Joan من أجله.",
+    verdict:
+      "في الحجز وحده، يفعل Joan أكثر بكثير من Croom. فهو يتزامن مع Google Workspace وMicrosoft 365 وExchange، ويحرّر الغرف التي لم يسجّل أحد حضوره فيها، ويعرض تحليلات الاستخدام، وشاشات ePaper الخاصة به تعمل ببطارية بلا كابل. أما لافتة الباب في Croom فصفحة واحدة يقدّمها حاسوب الغرفة. وهي تحجز في تقويم Google فقط، على شاشة تحضرها أنت وتمدّها بالكهرباء، وهي مفتوحة على الشبكة المحلية عبر HTTP غير المشفّر. وCroom خيار معقول حين تريد نظام الفيديو في الغرفة ولافتة بابها من مشروع مجاني واحد تستضيفه بنفسك، وتقبل مشروعًا حديث العهد بلا دعم من مورِّد.",
+    table: [
+      {
+        criterion: "ما هو",
+        croom: "برنامج مفتوح المصدر (Apache License 2.0) لحاسوب الغرفة خلف التلفاز. ينضم إلى الاجتماع ويقدّم شاشة طاولة ولافتة باب.",
+        other: "منصة سحابية لحجز الغرف والمكاتب ومواقف السيارات والأصول، مع إدارة الزوار واللافتات الرقمية، وشاشات الباب ePaper الخاصة بـ Joan.",
+      },
+      {
+        criterion: "الترخيص والرسوم",
+        croom: "لا ترخيص، ولا حساب Croom، ولا رسوم.",
+        other: "اشتراك. خطة واحدة تشمل المستخدمين وتراخيص الأجهزة، وكل شاشة موصولة بـ Joan تحتاج إلى ترخيص جهاز. والأجهزة تُشترى على حدة. ويقدّم Joan فترة تجريبية مجانية مدتها 30 يومًا.",
+        edge: "croom",
+      },
+      {
+        criterion: "أجهزة شاشة الباب",
+        croom: "أي شاشة صغيرة فيها متصفح، موصولة بالكهرباء والشبكة. وعلى الشاشة الجدارية SMT1019، يضيء تطبيقٌ حافة الشاشة أيضًا بلون الحالة.",
+        other: "شاشات ePaper من Joan. Joan 6 Pro لاسلكي، ببطارية يقول Joan إنها تدوم حتى 6 أشهر بشحنة واحدة، وله حامل PoE اختياري. ويعمل Joan أيضًا على الأجهزة اللوحية وشاشات LCD.",
+        edge: "other",
+      },
+      {
+        criterion: "اجتماعات الفيديو",
+        croom: "تنضم الغرفة إلى Zoom وGoogle Meet على تلفازها، وأدوات التحكم على شاشة الطاولة.",
+        other: "ليس هذا ما صُنع Joan له. الصفحات التي قرأناها لا تصف كاميرا ولا ميكروفونًا ولا طريقة للانضمام إلى مكالمة من جهاز Joan.",
+        edge: "croom",
+      },
+      {
+        criterion: "التقويم",
+        croom: "Google Calendar، مع الحجز من شاشات الغرفة. أما صندوق بريد غرفة في Microsoft 365 فللقراءة فقط، ولم يُختبر ذلك إلا على بديل يحاكي الخدمة.",
+        other: "Google Workspace وMicrosoft 365 وExchange وiCal.",
+        edge: "other",
+      },
+      {
+        criterion: "الحجز عند الباب",
+        croom: "Use now وBook على لافتة الباب، من 15 دقيقة إلى 4 ساعات، اليوم أو في أحد الأيام الستة التالية. ويحتاج ذلك إلى Google Calendar.",
+        other: "حجز مباشر على الشاشة عند الباب لمدة 15 أو 30 أو 45 أو 60 دقيقة، بلا تطبيق وبلا تسجيل دخول.",
+      },
+      {
+        criterion: "تسجيل الحضور وتحرير الغرف غير المستخدمة",
+        croom: "تحرير حجز لم يحضره أحد موجود، بكاميرا تعدّ الأشخاص في الغرفة. وهو متوقف افتراضيًا ولم يُختبر إلا على بدائل تحاكي الأصل.",
+        other: "تسجيل الحضور (check-in) عند الباب، وتحرير الغرف تلقائيًا حين لا يسجّل أحد حضوره خلال المهلة التي تحدّدها.",
+        edge: "other",
+      },
+      {
+        criterion: "طرق أخرى للحجز",
+        croom: "Google Calendar نفسه، وشاشة الطاولة في الغرفة.",
+        other: "تطبيق للهاتف، وبوابة الويب MyJoan، وOutlook أو Google Calendar، وروبوت (bot) لـ Microsoft Teams وSlack.",
+        edge: "other",
+      },
+      {
+        criterion: "تحليلات الاستخدام",
+        croom: "لا تحليلات للحجز. لوحة التحكم التي تستضيفها تعرض حالة كل غرفة واجتماعاتها، وعدد الأشخاص الذين عدّتهم الكاميرا حيث يكون ذلك مفعّلًا.",
+        other: "معدلات الإشغال، وذروة الطلب، واتجاهات التغيّب عن الحجوزات، بحسب الغرفة أو الطابق أو المبنى.",
+        edge: "other",
+      },
+      {
+        criterion: "الإدارة والوصول",
+        croom: "لوحة تحكم تستضيفها بنفسك. صفحات الغرفة مفتوحة لكل من هو على الشبكة المحلية عبر HTTP غير المشفّر؛ ولا يقف خلف رمز PIN إلا Settings.",
+        other: "بوابة الويب MyJoan، مع تسجيل دخول موحَّد (SSO) عبر Google أو Microsoft 365 ووصول بحسب الأدوار. والأجهزة والخوادم تتخاطب عبر TLS 1.3.",
+        edge: "other",
+      },
+      {
+        criterion: "أين توجد البيانات",
+        croom: "على حاسوب الغرفة. لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        other: "في سحابة Joan، المستضافة في مراكز بيانات في الاتحاد الأوروبي على Google Cloud. ويخزّن Joan أحداث تقويم الغرف للأشهر الثلاثة القادمة، مع أسماء المنظّمين والحاضرين وعناوين بريدهم الإلكتروني.",
+      },
+      {
+        criterion: "الاعتماد والدعم",
+        croom: "لا شيء. مشروع مجتمعي حديث العهد، بلا دعم من مورِّد، وبلا اعتماد، وبلا ضمان. والمشروع نفسه لم يتحقق منه بعد على أجهزة حقيقية.",
+        other: "منتج تجاري من Visionect، الحاصلة على شهادة ISO/IEC 27001:2022. وصفحة Joan 6 Pro تذكر ضمانًا محدودًا لسنة واحدة.",
+        edge: "other",
+      },
+    ],
+    chooseOther: [
+      "لا تحتاج إلا إلى حجز الغرف وشاشات الباب. والغرف فيها نظام فيديو أصلًا، أو لا تحتاج إلى واحد.",
+      "تقاويم غرفك في Microsoft 365 أو Exchange. وCroom يكتفي بقراءة صندوق بريد غرفة في Microsoft 365، ولم يُجرَّب بعد مع صندوق حقيقي.",
+      "تريد شاشات تعمل شهورًا ببطارية، بلا كابل إلى الباب.",
+      "تريد تسجيل الحضور، وتحرير الغرف غير المستخدمة تلقائيًا، وتحليلات الاستخدام لغرف كثيرة.",
+      "تريد أيضًا حجز المكاتب أو إدارة الزوار أو اللافتات الرقمية من المنتج نفسه.",
+      "سياسة الأمان عندك لا تسمح بصفحات تُقدَّم عبر HTTP غير المشفّر بلا تسجيل دخول.",
+    ],
+    chooseCroom: [
+      "تريد نظام الفيديو في الغرفة ولافتة بابها من مشروع واحد، بلا اشتراك لأي منهما.",
+      "غرفك تُحجز في Google Calendar، والحجز عند الباب وعلى الطاولة هو كل ما تحتاج إليه.",
+      "تريد أن تبقى الحجوزات بين حاسوب الغرفة وGoogle، بلا خدمة سحابية أخرى بينهما.",
+      "عندك جهاز لوحي أو شاشة جدارية تضعها عند الباب، مع الكهرباء والشبكة.",
+      "غرفك على شبكة تثق بها، وتقبل مشروعًا حديث العهد بلا دعم من مورِّد.",
+    ],
+    faq: [
+      {
+        q: "هل ينضم Joan إلى اجتماعات الفيديو؟",
+        a: "صفحات Joan تصف منصة لحجز الغرف والمكاتب ومواقف السيارات والأصول، مع إدارة الزوار واللافتات الرقمية. والصفحات التي قرأناها لا تصف كاميرا ولا ميكروفونًا ولا طريقة للانضمام إلى مكالمة من جهاز Joan. وتكامله مع Zoom موصوف بأنه يعرض أحداث تقويم Zoom Room على أجهزة Joan.",
+      },
+      {
+        q: "هل تحتاج شاشة Joan إلى اشتراك؟",
+        a: "نعم، بحسب صفحات Joan. تقول صفحة Joan 6 Pro إن الجهاز يحتاج إلى اشتراك، مع ترخيص جهاز Joan واحد لكل شاشة أو لوحة. وتقول صفحة الأسعار إن الشاشة نفسها تُشترى على حدة، وإن من يحجزون الغرف عبر Outlook أو Google Calendar لا يُحتسبون مستخدمين في الفاتورة.",
+      },
+      {
+        q: "هل يمكن استخدام لافتة الباب في Croom بدون بقية Croom؟",
+        a: "لا. لافتة الباب صفحة يقدّمها حاسوب الغرفة، على عنوانه المنتهي بـ /sign، وهي تعرض تلك الغرفة وحدها. لا توجد نسخة مستضافة ولا خدمة حجز مركزية: كل غرفة تقدّم لافتتها هي.",
+      },
+      {
+        q: "هل يستطيع Croom حجز غرفة في تقويم Microsoft 365؟",
+        a: "لا. تستطيع الغرفة قراءة صندوق بريد غرفة في Microsoft 365 وعرض حجوزاته، وعندئذ تقول لافتة الباب Book this room in Outlook في موضع الأزرار. وقراءة تقويم Microsoft 365 لم تُختبر إلا على بديل يحاكي الخدمة، لا على مستأجر (tenant) حقيقي بعد.",
+      },
+    ],
+    sources: [
+      { label: "Joan: home page", url: "https://getjoan.com/" },
+      { label: "Joan: room booking solution", url: "https://getjoan.com/room-booking-solution/" },
+      { label: "Joan pricing", url: "https://getjoan.com/pricing/" },
+      { label: "Joan 6 Pro product page", url: "https://getjoan.com/shop/joan-6-pro/" },
+      { label: "Joan on any device brand", url: "https://getjoan.com/any-display-brand/" },
+      { label: "Joan security center", url: "https://getjoan.com/security/" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
 ];

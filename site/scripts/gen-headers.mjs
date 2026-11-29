@@ -72,19 +72,26 @@ console.log(`lang: ${retagged} pages retagged (all but English)`);
 // Limit of 100 rules: a language's pages are grouped. Preferably a single
 // rule "/fr/*" holding the hashes of every page under /fr/ (plus the exact
 // rule of the home page /fr). If that line is too long, the language falls
-// back to a finer grouping, in three rules: one per section of guides and
-// comparisons ("/fr/guides/*") and one for all the pages directly under the
-// language ("/fr/:page", a Cloudflare placeholder that matches one segment
-// only). If that last line is itself too long: one exact rule per page. Each
+// back to a finer grouping, by depth: the pages directly under the language
+// ("/fr/:page", a Cloudflare placeholder that matches one segment only, never
+// a "/") and the guides and comparisons together ("/fr/:section/:slug"), or
+// one rule per section ("/fr/guides/:slug") if that line is too long as well.
+// Every page also answers with a final slash, and a placeholder stops at a
+// "/": each of these rules is written twice, without and with the slash
+// ("/fr/:page/"). No "*" here: "/fr/guides/*" would also match "/fr/guides/",
+// which "/fr/:page/" covers, and two rules on one page make two joined
+// policies. If a line is still too long: one exact rule per page. Each
 // page's <meta> stays exact (its own hashes only): the browser applies both
 // policies, so each page runs only its own scripts, whatever the grouping.
 const SECTION = new RegExp(`^/(${LANG_ALT})/(guides|compare)/[^/]+$`);
 const UNDER_LANG = new RegExp(`^/(${LANG_ALT})/.+$`);
 /** A page directly under the language: /fr/hardware, /fr/guides (the index)… */
 const DIRECT = new RegExp(`^/(${LANG_ALT})/[^/]+$`);
-// Cloudflare also replaces ":page" in the VALUE of the header with the
-// segment it found: a policy must therefore never contain that text.
+// Cloudflare also replaces a placeholder in the VALUE of the header with the
+// segment it found: a policy must therefore never contain one of these texts.
 const DIRECT_PLACEHOLDER = ":page";
+const SECTION_PLACEHOLDER = ":section";
+const SLUG_PLACEHOLDER = ":slug";
 /** A margin under Cloudflare's limit of 2,000 characters per line. */
 const LINE_BUDGET = 1950;
 const htmlFiles = files.filter((f) => f.endsWith(".html"));
@@ -196,35 +203,52 @@ for (const [lang, pages] of [...byLang].sort()) {
     rules.push([`/${lang}/*`, policyWith(all)]);
     continue;
   }
-  // Too many hashes for one line: one rule per section, and a rule
-  // "/fr/:page" for the pages directly under the language (hardware, why,
-  // the guides index…). ":page" matches ONE segment only: /fr/hardware yes,
-  // /fr/guides/x no (that page already has its section's rule, and two rules
-  // on one page would make two joined policies).
+  // Too many hashes for one line: a rule "/fr/:page" for the pages directly
+  // under the language (hardware, why, the guides index…) and a rule
+  // "/fr/:section/:slug" for the guides and the comparisons. A placeholder
+  // matches ONE segment only: /fr/hardware is under the first and not the
+  // second, /fr/guides/x the reverse, so no page gets two rules (two rules on
+  // one page would make two joined policies).
   fineGrained.push(lang);
+  /** A rule and its twin for the address with a final slash, where every page answers too. */
+  const both = (path, hashes) => {
+    rules.push([path, policyWith(hashes)]);
+    rules.push([`${path}/`, policyWith(hashes)]);
+  };
   const sections = new Map();
   const direct = [];
   for (const page of pages) {
     const m = page.route.match(SECTION);
-    if (m) sections.set(`/${m[1]}/${m[2]}/*`, [...(sections.get(`/${m[1]}/${m[2]}/*`) ?? []), page]);
+    if (m) sections.set(m[2], [...(sections.get(m[2]) ?? []), page]);
     else direct.push(page);
-    // An index (/fr/guides) also answers at /fr/guides/, which its section's rule matches.
-    const index = page.route.match(new RegExp(`^/(${LANG_ALT})/(guides|compare)$`));
-    if (index) sections.set(`${page.route}/*`, [...(sections.get(`${page.route}/*`) ?? []), page]);
   }
   rules.push([home.route, policyWith(home.hashes)]);
   const directRule = `/${lang}/${DIRECT_PLACEHOLDER}`;
-  if (direct.length > 1 && direct.every((p) => DIRECT.test(p.route)) && fits(directRule, union(direct))) {
-    rules.push([directRule, policyWith(union(direct))]);
+  // A page deeper than a section's would be under no placeholder rule of its depth: then every page gets its own rule.
+  const byDepth = direct.every((p) => DIRECT.test(p.route));
+  if (byDepth && direct.length > 1 && fits(directRule, union(direct))) {
+    both(directRule, union(direct));
   } else {
     // Last resort: one exact rule per page.
-    for (const page of direct) rules.push([page.route, policyWith(page.hashes)]);
+    for (const page of direct) both(page.route, page.hashes);
   }
-  for (const [key, list] of [...sections].sort()) rules.push([key, policyWith(union(list))]);
+  const deep = [...sections.values()].flat();
+  const deepRule = `/${lang}/${SECTION_PLACEHOLDER}/${SLUG_PLACEHOLDER}`;
+  if (byDepth && deep.length > 1 && fits(deepRule, union(deep))) {
+    both(deepRule, union(deep));
+  } else {
+    for (const [name, list] of [...sections].sort()) {
+      const sectionRule = `/${lang}/${name}/${SLUG_PLACEHOLDER}`;
+      if (list.length > 1 && fits(sectionRule, union(list))) both(sectionRule, union(list));
+      else for (const page of list) both(page.route, page.hashes);
+    }
+  }
 }
 if (fineGrained.length) console.log(`_headers: finer grouping for ${fineGrained.join(", ")} (the line per language was too long)`);
 for (const [path, policy] of rules) {
-  if (policy.includes(DIRECT_PLACEHOLDER)) throw new Error(`_headers: the policy of ${path} contains "${DIRECT_PLACEHOLDER}", which Cloudflare would replace`);
+  for (const placeholder of [DIRECT_PLACEHOLDER, SECTION_PLACEHOLDER, SLUG_PLACEHOLDER]) {
+    if (policy.includes(placeholder)) throw new Error(`_headers: the policy of ${path} contains "${placeholder}", which Cloudflare would replace`);
+  }
 }
 
 const generated = rules
@@ -232,7 +256,7 @@ const generated = rules
   .join("\n");
 const output =
   template.replace(/^\s*Content-Security-Policy:.*\n/m, "") +
-  "\n# --- Generated by scripts/gen-headers.mjs: one CSP per language (the hashes of its pages' inline scripts); if the line would be too long, one per section and one for the pages directly under the language (\"/fr/:page\").\n" +
+  "\n# --- Generated by scripts/gen-headers.mjs: one CSP per language (the hashes of its pages' inline scripts); if the line would be too long, one for the pages directly under the language (\"/fr/:page\") and one for its guides and comparisons (\"/fr/:section/:slug\"), each without and with a final slash.\n" +
   generated +
   "\n";
 

@@ -175,9 +175,9 @@ export const SITE_ES: SiteCopy = {
     ],
     guidesTitle: "Guías",
     guidesAll: "Todas las guías",
-    originTitle: "Iniciado en Francia, desarrollado a la vista de todos",
+    originTitle: "Desarrollado en Francia, a la vista de todos",
     originBody: "Croom nació para dejar de alquilar las salas de reuniones a las empresas que venden las reuniones. Lo hacen las personas que lo usan.",
-    originBy: "Iniciado por",
+    originBy: "Desarrollado por",
     supportTitle: "Ayuda a mejorarlo",
     supportBody: "¿Has probado Croom con un televisor, una cámara o un panel que nosotros no hemos probado? Cuéntanos qué pasó.",
     supportIssue: "Abrir una incidencia",
@@ -306,10 +306,10 @@ export const SITE_ES: SiteCopy = {
         ],
       },
       {
-        title: "De dónde viene",
+        title: "Quién lo desarrolla",
         paras: [
-          "Croom surgió de PiMeet, de Peter Mansour, que fue el primero en demostrar que una Raspberry Pi podía hacer funcionar una sala de reuniones. Amir Moradi inició Croom en Francia.",
-          "La mayor parte de lo que hace hoy una sala la desarrolló Ben mientras usaba Croom en salas de reuniones reales. Lo hacen las personas que lo usan. Configura una sala y serás una de ellas.",
+          "Amir Moradi desarrolla Croom en Francia, a la vista de todos: cada cambio es público.",
+          "Se apoya en el trabajo de otras personas, a las que se da las gracias en el repositorio. Configura una sala, cuéntanos qué pasó, y tú también ayudas a desarrollarlo.",
         ],
       },
     ],
@@ -458,12 +458,11 @@ export const SITE_ES: SiteCopy = {
     tagline: "La sala de reuniones que funciona con una Raspberry Pi. Gratis y de código abierto.",
     /** One line that explains the name. */
     name: "Croom: una sala de reuniones que es tuya",
-    startedBy: "Iniciado en Francia por",
-    builtOn: "Basado en",
-    by: "de",
-    roomSoftware: "Software de la sala, por",
+    builtBy: "Desarrollado en Francia por",
     icons: "Iconos",
     typeface: "Tipografía",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Agradecimientos",
     source: "Código fuente",
     /** Followed by a link to Cachety. */
     licenseSite: "Código del sitio bajo AGPL-3.0, de",

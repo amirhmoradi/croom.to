@@ -51,6 +51,8 @@ from croom.settings.devices import find_usb_cameras, offer, offer_usb_camera
 from croom.settings.github import CANT_CHECK, GitHub, GitHubError, is_commit
 from croom.settings.pin import UNLOCK_SECONDS, PinError, PinLocked, PinStore
 from croom.settings.schema import BY_PATH, SettingError
+from croom.settings.sign_pictures import KEY as OWN_PICTURE
+from croom.settings.sign_pictures import MAX_PICTURE_BYTES, MAX_PICTURES, NO_SUCH_PICTURE, TOO_LARGE, PictureError, SignPictures
 from croom.tv.discover import discover_tvs
 from croom.tv.errors import TV_NOT_ENABLED, TvError
 from croom.tv.names import one_line
@@ -73,6 +75,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 MAX_BODY_BYTES = 4096                  # a JSON request, and a pointer message: what every route but Settings' saves reads at most
 MAX_SETTINGS_BODY = 128 * 1024         # a Settings page's save, at the schema's list limits (40 dialogs of 120 characters, escaped)
 MAX_UPLOAD_BYTES = MAX_SETTINGS_BODY   # the app's limit: a key file's upload (64 KB and the form around it) and a Settings save
+PICTURE_FORM_BYTES = 64 * 1024         # the form around a door sign picture's upload: what its stated length may be over the picture's 20 MB
 ZOOM_MEETING_ID = re.compile(r"^\d{9,11}$")
 MEET_CODE = re.compile(r"^([a-z]{3})-?([a-z]{4})-?([a-z]{3})$", re.IGNORECASE)   # a Meet code, abc-defg-hij, with its dashes or not
 ID_GROUP_GAPS = re.compile("[ \u00a0]+")   # between the groups of an ID as invitations print it: spaces, no-break spaces
@@ -113,18 +116,11 @@ STYLES = ("info", "quiet", "brand", "bounce")
 TV_REASON_LIMIT = 160   # how much of a failure's own text goes to the table (the TV service's words are never cut)
 # The door sign's backgrounds (spec 2026-10-13, section 2.4), in the order the room page offers them: a photograph of Austin
 # each, from static/backgrounds/<key>.jpg ("hills" and "stadium" wait for theirs; the sign shows plain until a file is there), and
-# plain, the navy alone. The schools whose football scores the sign may show (section 2.5).
+# plain, the navy alone. The schools whose football scores the sign may show (section 2.5). A room may add pictures of its own
+# (spec 2026-11-29 door sign photos): `sign_background` then names one by its key, "own-" and 16 hex digits.
 SIGN_BACKGROUNDS = ("skyline", "capitol", "tower", "bridge", "pool", "star", "hills", "stadium", "plain")
+PICTURE_GONE = "The room no longer has that picture: choose another"
 SIGN_SCHOOLS = ("texas", "michigan", "texas_am", "missouri")
-
-
-def _one_of(label: str, options: Tuple[str, ...]) -> Callable[[Any], Any]:
-    """A check for a setting that is one of a few words: the word, or ValueError saying what is allowed."""
-    def check(value: Any) -> Any:
-        if not isinstance(value, str) or value not in options:
-            raise ValueError(f"Unknown {label} {value!r}; use one of {', '.join(options)}")
-        return value
-    return check
 
 
 def _some_of(label: str, options: Tuple[str, ...]) -> Callable[[Any], Any]:
@@ -139,11 +135,19 @@ def _some_of(label: str, options: Tuple[str, ...]) -> Callable[[Any], Any]:
     return check
 
 
+def _sign_background(value: Any) -> Any:
+    """A check for the door sign's background: one of the built-in ones, or the key of a picture of the room's own. Whether the room
+    has that picture is the service's to say (it holds the folder); here it is only the shape of a key."""
+    if isinstance(value, str) and (value in SIGN_BACKGROUNDS or OWN_PICTURE.fullmatch(value)):
+        return value
+    raise ValueError(f"Unknown door sign background {value!r}; use one of {', '.join(SIGN_BACKGROUNDS)}, or one of the room's own pictures")
+
+
 # The room settings the page may change through /api/settings: each key's default and the check that turns what was sent
 # into what is kept (or raises ValueError, in words). Only these keys are served or changed; the settings file holds more.
 ROOM_SETTINGS: Dict[str, Tuple[Any, Callable[[Any], Any]]] = {
     "key_click": (True, _a_bool("key click")),
-    "sign_background": ("skyline", _one_of("door sign background", SIGN_BACKGROUNDS)),
+    "sign_background": ("skyline", _sign_background),
     "sign_scores": ([], _some_of("school", SIGN_SCHOOLS)),
 }
 
@@ -301,6 +305,9 @@ class ControlService(Service):
         apks: the door sign app's releases on GitHub and the APKs the TV Pi keeps for the panels (croom.settings.apk.ApkStore); None
             makes one on `github` in the config's apk_dir (door-sign/ beside settings_file when the config names none), or has none
             when there is no GitHub client or no folder ("Can't check for updates right now").
+        pictures: the room's own photographs for the door sign (croom.settings.sign_pictures.SignPictures); None opens the config's
+            sign_pictures_dir (sign-pictures/ beside settings_file when the config names none; from_config: the data directory's), or
+            has none when the config names neither: such a room offers the built-in pictures only.
         addresses: where a person finds the room page, for the TV's first-run screen: called with the port and the address the page
             listens on, it answers {"url", "name_url"} (croom.control.addresses.room_addresses, which asks the system, unless a test
             stands in for it).
@@ -339,6 +346,7 @@ class ControlService(Service):
         registry=None,
         apks=None,
         addresses=None,
+        pictures=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -359,6 +367,11 @@ class ControlService(Service):
         self._read_failures: Dict[str, str] = {}
         self._default_style = str(self.config.get("screensaver", "info"))
         self._screensaver = self._load_style()
+        if pictures is None:
+            pictures_dir = self.config.get("sign_pictures_dir") or (
+                Path(self.config["settings_file"]).parent / "sign-pictures" if self.config.get("settings_file") else None)
+            pictures = SignPictures(pictures_dir) if pictures_dir else None
+        self._pictures: Optional[SignPictures] = pictures
         self._settings = self._load_settings()
         self._meeting = meeting
         self._calendar = calendar
@@ -468,6 +481,7 @@ class ControlService(Service):
                 "pin_file": str(data_dir / "settings-pin.json"),
                 "devices_file": str(data_dir / "devices.json"),
                 "apk_dir": str(data_dir / "door-sign"),
+                "sign_pictures_dir": str(data_dir / "sign-pictures"),
                 "capture_dir": str(data_dir),
                 "first_run_file": str(data_dir / "first-run"),
                 "config_file": CONFIG_PATHS[0],
@@ -608,6 +622,10 @@ class ControlService(Service):
         app.router.add_get("/api/devices/busy", self._handle_busy)
         app.router.add_get("/api/devices/apk/{version_code}", self._handle_apk)
         app.router.add_get("/api/settings/network", self._handle_network)
+        app.router.add_get("/api/settings/sign-pictures", self._handle_sign_pictures)
+        app.router.add_post("/api/settings/sign-pictures", self._handle_add_sign_picture)
+        app.router.add_post("/api/settings/sign-pictures/{key}/remove", self._handle_remove_sign_picture)
+        app.router.add_get("/api/sign/pictures/{name}", self._handle_sign_picture)
         app.router.add_post("/api/settings/network/{device}/{action}", self._handle_network_action)
         app.router.add_get("/ws/pointer", self._handle_pointer)
         if self._static_dir.is_dir():
@@ -829,6 +847,7 @@ class ControlService(Service):
             "calendar": self._calendar_status(),
             "screensaver": self._screensaver,
             "settings": self._settings_payload(),
+            "sign_pictures": self._pictures.keys() if self._pictures is not None else [],   # the room's own, oldest first
             "audio": self._audio_state(),
             "mic": self._mic_state(),
             "camera": dict(self._camera_state(), view={"allowed": self._camera_view_allowed(request)}),
@@ -1001,8 +1020,17 @@ class ControlService(Service):
     # ------------------------------------------------------------------
 
     def _load_settings(self) -> Dict[str, Any]:
-        """Each setting as stored, else its default: a missing, broken or no longer valid value is not an error."""
-        return {key: read_setting(self._store, key) for key in ROOM_SETTINGS}
+        """Each setting as stored, else its default: a missing, broken or no longer valid value is not an error. A background that
+        names a picture of the room's own which the room no longer has is one of those."""
+        settings = {key: read_setting(self._store, key) for key in ROOM_SETTINGS}
+        if self._picture_gone(settings["sign_background"]):
+            settings["sign_background"] = ROOM_SETTINGS["sign_background"][0]
+        return settings
+
+    def _picture_gone(self, background: Any) -> bool:
+        """True for a background that is a picture of the room's own (by its key's shape) which the room does not have."""
+        own = isinstance(background, str) and OWN_PICTURE.fullmatch(background) is not None
+        return own and not (self._pictures is not None and self._pictures.has(background))
 
     def _settings_payload(self) -> Dict[str, Any]:
         """Every setting, as copies: what an answer carries is not the room's own list."""
@@ -1028,6 +1056,13 @@ class ControlService(Service):
                 values[key] = ROOM_SETTINGS[key][1](value)
             except ValueError as e:
                 return self._error_response(str(e), 400)
+        if self._picture_gone(values.get("sign_background")):
+            return self._error_response(PICTURE_GONE, 400)
+        self._keep_settings(values)
+        return web.json_response(self._settings_payload())
+
+    def _keep_settings(self, values: Dict[str, Any]) -> None:
+        """Checked settings, kept: in the settings file and in what the status carries."""
         try:
             for key, value in values.items():
                 self._store.save(key, value)
@@ -1039,7 +1074,111 @@ class ControlService(Service):
                 self._store.hold(key, value)
         self._settings.update(values)
         logger.info(f"Room settings changed: {', '.join(f'{key} = {value}' for key, value in values.items())}")
-        return web.json_response(self._settings_payload())
+
+    # ------------------------------------------------------------------
+    # The room's own photographs for the door sign (spec 2026-11-29 door sign photos)
+    # ------------------------------------------------------------------
+
+    NO_PICTURE_FOLDER = "This room has nowhere to keep pictures of its own"
+
+    def _sign_pictures_payload(self) -> Dict[str, Any]:
+        """The room's own pictures as Settings › Door sign pictures lists them, oldest first, each with the two addresses it is served
+        at; the limits the page states; and the background the sign has now."""
+        pictures = self._pictures.pictures() if self._pictures is not None else []
+        for picture in pictures:
+            picture["url"] = f"/api/sign/pictures/{picture['key']}.jpg"
+            picture["small"] = f"/api/sign/pictures/{picture['key']}-small.jpg"
+        return {"pictures": pictures, "limit": MAX_PICTURES, "max_bytes": MAX_PICTURE_BYTES, "background": self._settings["sign_background"]}
+
+    async def _handle_sign_pictures(self, request: web.Request) -> web.Response:
+        refused = self._require_unlock(request)
+        if refused is not None:
+            return refused
+        return web.json_response(self._sign_pictures_payload())
+
+    async def _handle_add_sign_picture(self, request: web.Request) -> web.Response:
+        """One picture added: a form upload (multipart/form-data) with the file in the field `file`, 20 MB at most. Behind the PIN,
+        which is asked before anything of the request is read. The file's name and the type the browser states are not used: what the
+        file is is read from its bytes, and what the room keeps is the picture decoded and written again (croom.settings.sign_pictures).
+        201 {"picture", "pictures", "added": true}; 200 with "added": false when the room has that very file already."""
+        refused = self._require_unlock(request)
+        if refused is not None:
+            return refused
+        if request.content_type != "multipart/form-data":
+            return self._error_response("Send the picture as a form upload (multipart/form-data)", 415)
+        if self._pictures is None:
+            return self._error_response(self.NO_PICTURE_FOLDER, 503)
+        too_large = self._error_response(TOO_LARGE, 413)
+        if request.content_length is not None and request.content_length > MAX_PICTURE_BYTES + PICTURE_FORM_BYTES:
+            return too_large
+        raw: Optional[bytes] = None
+        try:
+            reader = await request.multipart()
+            for _ in range(8):   # a form of a field or two: no more parts are looked through than that
+                part = await reader.next()
+                if part is None:
+                    break
+                if getattr(part, "name", None) != "file":
+                    await part.release()
+                    continue
+                data = bytearray()
+                while True:
+                    chunk = await part.read_chunk()
+                    if not chunk:
+                        break
+                    data.extend(chunk)
+                    if len(data) > MAX_PICTURE_BYTES:
+                        return too_large
+                raw = bytes(data)
+                break
+        except Exception as e:  # noqa: BLE001 - a form that is not one (a bad boundary, a body cut off): said in words, whatever raised
+            logger.info(f"A picture's upload could not be read: {type(e).__name__}: {logged(e)}")
+            return self._error_response("The upload could not be read: choose the picture again", 400)
+        try:
+            picture, added = await self._pictures.add(raw or b"")
+        except PictureError as e:
+            return self._error_response(str(e), e.status)
+        if added:
+            logger.info(f"Settings added the door sign picture {picture['key']}: {picture['width']} by {picture['height']} pixels, "
+                        f"{picture['bytes']} bytes kept of {len(raw or b'')} sent")
+        payload = self._sign_pictures_payload()
+        shown = next(p for p in payload["pictures"] if p["key"] == picture["key"])
+        return web.json_response(dict(payload, picture=shown, added=added), status=201 if added else 200)
+
+    async def _handle_remove_sign_picture(self, request: web.Request) -> web.Response:
+        """A picture of the room's own removed. When it was the one on the sign, the sign goes back to the default background: the
+        setting never names a picture that is gone. {"pictures", ..., "settings": every room setting after it}."""
+        refused = self._require_unlock(request)
+        if refused is None:
+            refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        key = request.match_info["key"]
+        if self._pictures is None or not self._pictures.has(key):
+            return self._error_response(NO_SUCH_PICTURE, 404)
+        try:
+            removed = self._pictures.remove(key)
+        except KeyError:
+            return self._error_response(NO_SUCH_PICTURE, 404)
+        except PictureError as e:
+            # The folder refused half way: the picture may be gone all the same, and the setting must not go on naming it
+            if self._picture_gone(self._settings["sign_background"]):
+                self._keep_settings({"sign_background": ROOM_SETTINGS["sign_background"][0]})
+            return self._error_response(str(e), e.status)
+        logger.info(f"Settings removed the door sign picture {removed}")
+        if self._settings["sign_background"] == removed:
+            self._keep_settings({"sign_background": ROOM_SETTINGS["sign_background"][0]})
+        return web.json_response(dict(self._sign_pictures_payload(), settings=self._settings_payload()))
+
+    async def _handle_sign_picture(self, request: web.Request) -> web.StreamResponse:
+        """One of the room's own pictures, or its small one, for the door sign and the room page: open, as the built-in photographs
+        under /static/ are (a door sign has no PIN, and what it shows hangs in a hallway). Only <key>.jpg and <key>-small.jpg of a
+        picture the room has are answered; any other name is 404 before a file is looked for."""
+        path = self._pictures.path(request.match_info["name"]) if self._pictures is not None else None
+        if path is None or not path.is_file():
+            return self._error_response(NO_SUCH_PICTURE, 404)
+        return web.FileResponse(path, headers={"Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff",
+                                               "Cache-Control": "no-cache"})
 
     # ------------------------------------------------------------------
     # Room devices: the speaker's volume and the camera (spec 2026-10-08)

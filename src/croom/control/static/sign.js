@@ -22,9 +22,11 @@
   const PHOTO_TIMEOUT_MS = 20 * 1000;   // a photograph not decoded by then counts as failed: a connection gone half open neither answers nor fails
 
   // The backgrounds are photographs the room serves, static/backgrounds/<key>.jpg; "plain" has none. The sign shows the one the
-  // room's settings name once it has loaded, and the navy with a glow when it cannot.
+  // room's settings name once it has loaded, and the navy with a glow when it cannot. A key that begins "own-" is a picture of the
+  // room's own (spec 2026-11-29 door sign photos), added under Settings and served from the room's data directory.
   const BACKGROUND = /^[a-z_]+$/;
-  const photoUrl = (key) => "/static/backgrounds/" + key + ".jpg";
+  const OWN = /^own-[0-9a-f]{16}$/;
+  const photoUrl = (key) => (OWN.test(key) ? "/api/sign/pictures/" : "/static/backgrounds/") + key + ".jpg";
 
   const el = (id) => document.getElementById(id);
   const model = { status: null, events: [], week: null, weekFailed: false, offline: false };
@@ -110,6 +112,7 @@
 
   function showPhoto(key, missing) {
     setData("photo", key);
+    setData("own", key && OWN.test(key) ? "" : null);   // sign.css lays a slightly heavier overlay over a picture nobody measured
     setData("photoMissing", missing ? "" : null);
     if (key) document.body.style.setProperty("--photo", "url('" + photoUrl(key) + "')");
     else document.body.style.removeProperty("--photo");
@@ -257,7 +260,8 @@
     setText(el("room-location"), s.room.location);
     el("room-location").hidden = !s.room.location;
     setText(el("company"), s.room.company || "");
-    chooseBackground(s.settings && BACKGROUND.test(s.settings.sign_background) ? s.settings.sign_background : "skyline");
+    const chosen = (s.settings && s.settings.sign_background) || "";
+    chooseBackground(BACKGROUND.test(chosen) || OWN.test(chosen) ? chosen : "skyline");
     const m = s.meeting;
     const cal = s.calendar;
     const now = Date.now();

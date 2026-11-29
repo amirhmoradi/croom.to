@@ -674,4 +674,525 @@ export const COMPARISONS_ZH: Comparison[] = [
     checked: CHECKED,
     updated: UPDATED,
   },
+
+  // ───────────────────────── Logitech Rally Bar ─────────────────────────
+  // The four comparisons from here on were read on 2026-11-29: their dates are written out, not CHECKED.
+  {
+    slug: "croom-vs-logitech-rally-bar",
+    competitor: "logitech-rally-bar",
+    competitorName: "Logitech Rally Bar",
+    competitorUrl: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2",
+    title: "Croom 与 Logitech Rally Bar 对比：该买一台视频条，还是用 Raspberry Pi 自建会议室？",
+    metaTitle: "Croom 与 Logitech Rally Bar：视频条还是 Raspberry Pi？",
+    description:
+      "Logitech Rally Bar 视频条通过了 Microsoft Teams、Zoom 和 Google Meet 的认证。Croom 是运行在 Raspberry Pi 上的免费软件，可加入 Zoom 和 Meet。",
+    intro:
+      "Logitech 的 Rally Bar 系列是一组一体式视频条（video bar）：Rally Bar Huddle 面向讨论室（huddle room）和小型会议室，Rally Bar 和 Rally Bar 2 面向中型到大型会议室。Logitech 把 CollabOS 称为其设备的统一操作系统。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
+    verdict:
+      "如果您想要一台成品设备，内置摄像头、麦克风和扬声器，通过了 Microsoft Teams、Zoom 和 Google Meet 的认证，并带有两年保修和云管理，Rally Bar 是更省事的途径。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
+    table: [
+      {
+        criterion: "它是什么",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
+        other: "硬件：一体式视频条，带摄像头、麦克风和扬声器。Logitech 把 CollabOS 称为其设备的统一操作系统。",
+      },
+      {
+        criterion: "许可与费用",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
+        other: "需要购买硬件。Logitech 说，Rally Bar Huddle 配置为 Microsoft Teams Rooms、Zoom Rooms 或 Google Meet 时需要平台许可，在 BYOD 模式下则不需要。",
+      },
+      {
+        criterion: "硬件",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器。基于 Logitech MeetUp 开发。",
+        other: "Logitech 自己的视频条：Rally Bar Huddle 面向讨论室和小型会议室，Rally Bar 和 Rally Bar 2 面向中型到大型会议室。",
+      },
+      {
+        criterion: "会议平台",
+        croom: "Zoom 和 Google Meet。",
+        other: "Rally Bar 2 页面说，它通过了认证，可用于 Microsoft Teams、Zoom 和 Google Meet。",
+        edge: "other",
+      },
+      {
+        criterion: "Microsoft Teams 会议",
+        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        other: "Rally Bar 2 页面把 Microsoft Teams Rooms 列在它的平台之中。这款视频条配置成基于 PC 的会议室系统，或基于 Android 的会议室系统。",
+        edge: "other",
+      },
+      {
+        criterion: "使用自己的笔记本电脑",
+        croom: "Laptop mode，通过 USB 切换器和会议室主机上的继电器实现。它会在这段时间内占住会议室的日历。",
+        other: "Rally Bar 2 有 BYOD 模式。Rally Bar Huddle 接到会议室的 PC 或笔记本电脑上，充当它的摄像头、麦克风和扬声器。",
+      },
+      {
+        criterion: "桌面控制器与门口显示屏",
+        croom: "由会议室主机提供的桌上屏幕和门牌，可运行在第二台 Pi、平板或壁挂面板上。",
+        other: "触控控制器 Tap IP，以及日程面板 Tap Scheduler，后者带有彩色 LED 灯，在远处就能看出会议室是否空闲。",
+      },
+      {
+        criterion: "管理与访问",
+        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        other: "Logitech Sync，一个云平台。监控、设置和更新包含在随购买附带的套餐中；远程访问设备的屏幕和邮件提醒则需要付费的服务套餐。",
+        edge: "other",
+      },
+      {
+        criterion: "保修与支持",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
+        other: "标准的两年保修，以及工作时间内的服务台支持。Select 服务套餐按会议室、按年付费，增加全天候（24/7）支持，并在可行的情况下提供下一个工作日更换。",
+        edge: "other",
+      },
+      {
+        criterion: "账号与服务器",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        other: "设备通过云平台 Logitech Sync 管理。Logitech 说，配置为 Teams Rooms、Zoom Rooms 或 Google Meet 的 Rally Bar Huddle 还需要相应平台的许可。",
+      },
+    ],
+    chooseOther: [
+      "您想要一台内置摄像头、麦克风和扬声器的成品设备，而不是一套零部件。",
+      "贵组织在 Microsoft Teams 上开会，并想要一台 Teams Rooms 设备。",
+      "您想要所用平台自己的认证会议室软件，运行在带两年保修的硬件上。",
+      "您想要云管理，以及提供全天候支持的付费服务套餐。",
+      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
+    ],
+    chooseCroom: [
+      "您已经有 USB 摄像头和全向麦克风扬声器，例如 Logitech MeetUp，想在它后面接上一台 Raspberry Pi。",
+      "您不想要任何平台的会议室许可，也不想为会议室系统注册厂商账号。",
+      "贵组织使用 Google Workspace，并在 Google Meet 或您自己的 Zoom 账号上开会。",
+      "您想要可以阅读和修改的开源软件。",
+      "您的会议室在您信任的网络上，并且您能接受一个没有厂商支持的年轻项目。",
+    ],
+    faq: [
+      {
+        q: "Logitech Rally Bar 需要许可吗？",
+        a: "Logitech 的 Rally Bar Huddle 页面说，把这款视频条配置为第三方视频会议服务（例如 Microsoft Teams Rooms、Zoom Rooms 或 Google Meet）时需要平台许可，而在 BYOD 模式下不需要额外的许可。Logitech Sync 的基础套餐随购买附带。",
+      },
+      {
+        q: "Croom 能用 Logitech 的摄像头吗？",
+        a: "能，通过 USB。Croom 是基于 Logitech MeetUp 开发的；任何 USB 摄像头和全向麦克风扬声器都能入会。Croom 不运行在 Rally Bar 上：它运行在摄像头旁边的 Raspberry Pi 或 PC 上。把 Rally Bar 当作 USB 摄像头使用，还没有配合 Croom 试过。",
+      },
+      {
+        q: "CollabOS 是什么？",
+        a: "Logitech 把 CollabOS 称为其设备的统一操作系统。它的页面说，CollabOS 把视频、音频、触控面板和传感器统一起来，并把它的取景和降噪功能称为 RightSight 2 和 RightSound 2。Croom 没有与之对等的东西：摄像头的取景靠桌上屏幕上的预设位来调整，它的自动取景仅用模拟程序测试过。",
+      },
+      {
+        q: "Croom 能像运行 Teams Rooms 的 Rally Bar 那样加入 Microsoft Teams 会议吗？",
+        a: "不能。Croom 不支持 Teams。遇到这类会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+      },
+    ],
+    sources: [
+      { label: "Logitech Rally Bar 2 product page", url: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2" },
+      { label: "Logitech Rally Bar product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybar" },
+      { label: "Logitech Rally Bar Huddle product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle" },
+      { label: "Logitech CollabOS", url: "https://www.logitech.com/en-us/business/video-collaboration/collabos" },
+      { label: "Logitech Sync and its service plans", url: "https://www.logitech.com/en-us/business/video-collaboration/logitech-sync" },
+      {
+        label: "Logitech Select service plan",
+        url: "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/select-comprehensive-service-plan.html",
+      },
+      { label: "Logitech Tap Scheduler product page", url: "https://www.logitech.com/en-us/business/shop/p/tap-scheduler" },
+      { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
+  {
+    slug: "croom-vs-poly-studio-x",
+    competitor: "poly-studio-x",
+    competitorName: "Poly Studio X",
+    competitorUrl: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
+    title: "Croom 与 Poly Studio X 对比：Raspberry Pi 会议室能成为 HP 视频条的合理替代方案吗？",
+    metaTitle: "Croom 与 Poly Studio X：开源会议室对比",
+    description:
+      "HP Poly Studio X 视频条内置 Teams、Zoom 和 Google Meet 应用，需要相应服务商的许可。Croom 免费，可加入 Zoom 和 Meet。",
+    intro:
+      "Poly Studio X 是 HP 的一体式视频条（video bar）系列：Studio X32 面向小型会议室，X52 面向中型会议室，X72 面向大型会议室，每款都内置摄像头、麦克风、扬声器和视频应用。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
+    verdict:
+      "如果您想要一台通过 Microsoft Teams、Zoom 和 Google Meet 认证的成品设备，背后有云管理和厂商的支持套餐，Poly Studio X 视频条是更好的选择。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持；由其他账号主持的 Zoom 会议，需要您自己的 Meeting SDK 应用先获得 Zoom 的批准。",
+    table: [
+      {
+        criterion: "它是什么",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
+        other: "硬件：HP 以 Poly 品牌推出的一体式视频条，内置摄像头、麦克风、扬声器和视频应用。",
+      },
+      {
+        criterion: "许可与费用",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
+        other: "需要购买硬件。HP 的指南说，使用 Teams Rooms、Zoom Rooms 或 Google Meet 这类服务商模式，需要按该服务商的要求准备账号和许可。",
+      },
+      {
+        criterion: "硬件",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
+        other: "HP 自己的视频条：Studio X32 面向讨论室或小型会议室，X52 面向中型会议室，X72 面向大型会议室，搭配 TC8 或 TC10 触控控制器。",
+      },
+      {
+        criterion: "会议平台",
+        croom: "Zoom 和 Google Meet。",
+        other: "每款视频条的页面都把它列为通过 Microsoft Teams、Zoom 和 Google Meet 认证。HP 的指南还提到 Dialpad、GoToRoom、RingCentral Rooms 和 Tencent，但并非每套系统上都全有。",
+        edge: "other",
+      },
+      {
+        criterion: "Microsoft Teams 会议",
+        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        other: "Microsoft Teams Rooms 是 HP 指南中的服务商模式之一。",
+        edge: "other",
+      },
+      {
+        criterion: "SIP 和 H.323 通话",
+        croom: "不支持。",
+        other: "默认的 Poly Video Mode 通过 SIP 和 H.323 提供基于标准的视频会议。",
+        edge: "other",
+      },
+      {
+        criterion: "使用自己的笔记本电脑",
+        croom: "Laptop mode，通过 USB 切换器和会议室主机上的继电器实现。它会在这段时间内占住会议室的日历。",
+        other: "Poly Device Mode：通过 USB 连接的笔记本电脑把视频条当作外接的摄像头、麦克风和扬声器使用。",
+      },
+      {
+        criterion: "桌面控制器与门口显示屏",
+        croom: "由会议室主机提供的桌上屏幕和门牌，可运行在第二台 Pi、平板或壁挂面板上。",
+        other: "TC10 触控控制器。与视频系统配对时，它用来控制会议室；单独装在会议室外面时，它运行 Zoom Rooms Scheduler 或 Microsoft Teams 面板。",
+      },
+      {
+        criterion: "管理与访问",
+        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        other: "HP Poly Lens，一项云服务：在一处完成 HP Poly 设备的资产清点、监控、故障排查和软件更新，并支持单点登录。",
+        edge: "other",
+      },
+      {
+        criterion: "保修与支持",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
+        other: "HP 出售 HP Poly+ 支持服务，包含 24x7 技术支持和硬件先行更换。我们读到的页面没有写明保修期限。",
+        edge: "other",
+      },
+      {
+        criterion: "账号与服务器",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        other: "系统注册到云端的 HP Poly Lens。用于 Google Meet 时，按 HP 的指南，系统要在 Google Workspace 的管理门户中注册。",
+      },
+    ],
+    chooseOther: [
+      "您想要一台大小与会议室相称的成品视频条，而不是一套零部件。",
+      "贵组织在 Microsoft Teams 上开会，或者会议室必须能发起 SIP 或 H.323 通话。",
+      "您想要所用平台自己的认证会议室软件及其管理工具。",
+      "您想用云端管理每一台设备，并且想要厂商提供的、含硬件更换的支持套餐。",
+      "团队里没有人有时间组装、安装和维护一套会议室系统。",
+    ],
+    chooseCroom: [
+      "您的会议室不大，一台 Raspberry Pi 加上 USB 摄像头和全向麦克风扬声器就够用。",
+      "贵组织使用 Google Workspace，并在 Google Meet 或您自己的 Zoom 账号上开会。",
+      "您不想要任何平台的会议室许可，也不想为会议室系统注册厂商账号。",
+      "您想要可以阅读和修改的开源软件，并且愿意自己维护它。",
+    ],
+    faq: [
+      {
+        q: "Poly Studio X 需要许可吗？",
+        a: "HP 的 Poly Partner Mode 指南说，要在第三方服务商模式（例如 Teams Rooms、Zoom Rooms 或 Google Meet）下使用系统，您必须按该服务商的要求拥有账号和许可。对于 Google Meet，指南说您需要一个带有 Google Meet 许可的 Google Workspace 账号。系统默认设为 Poly Video Mode。",
+      },
+      {
+        q: "Poly Studio X 能加入 Zoom、Teams 和 Google Meet 吗？",
+        a: "每款 Studio X 的页面都把该视频条列为通过 Microsoft Teams、Zoom 和 Google Meet 认证；Studio X32 页面说，云视频应用是内置的，不需要 PC 或单独的网关。HP 的指南介绍了在初次设置时选择一家服务商，以后在系统的网页界面中更改，更改后系统会重启。",
+      },
+      {
+        q: "Croom 通过了 Zoom 或 Google Meet 的认证吗？",
+        a: "没有。Croom 是一个独立的开源项目。它通过 Zoom 的 Meeting SDK 加入 Zoom，以已登录的 Google Workspace 用户身份加入 Google Meet，没有获得这两家公司的任何认证。",
+      },
+      {
+        q: "Croom 能发起 SIP 或 H.323 通话吗？",
+        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+      },
+    ],
+    sources: [
+      { label: "HP Poly: all-in-one video bars", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html" },
+      { label: "HP Poly Studio X32", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x32.html" },
+      { label: "Poly Studio X52", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html" },
+      { label: "HP Poly Studio X72", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x72.html" },
+      { label: "HP Poly Lens", url: "https://www.hp.com/us-en/poly/software-and-services/software/poly-lens.html" },
+      { label: "HP Poly: software and services", url: "https://www.hp.com/us-en/poly/software-and-services.html" },
+      {
+        label: "HP: Poly Partner Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12912761_en-US-1.pdf",
+      },
+      {
+        label: "HP: Poly Video Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12832044_en-US-1.pdf",
+      },
+      { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Yealink MeetingBar ───────────────────────────
+  {
+    slug: "croom-vs-yealink-meetingbar",
+    competitor: "yealink-meetingbar",
+    competitorName: "Yealink MeetingBar",
+    competitorUrl: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+    title: "Croom 与 Yealink MeetingBar 对比：买一台通过 Teams 或 Zoom 认证的视频条，还是自己搭建开源会议室？",
+    metaTitle: "Croom 与 Yealink MeetingBar：一份公正的对比",
+    description:
+      "Yealink MeetingBar 视频条通过了 Microsoft Teams 和 Zoom 的认证，运行 Android。Croom 是运行在 Raspberry Pi 上的免费软件，可加入 Zoom 和 Google Meet。",
+    intro:
+      "Yealink 的 MeetingBar 是基于 Android 的一体式视频条（video bar）系列：MeetingBar A40 面向小型会议室，A50 面向中型到大型会议室，两者都作为 Android 版 Microsoft Teams Rooms 设备出售，A40 还作为 Zoom Rooms 专用设备出售。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
+    verdict:
+      "如果贵组织在 Microsoft Teams 上开会，或者想要一台带两年硬件保修、通过认证的 Zoom Rooms 成品设备，MeetingBar 是更好的选择。Croom 适合使用 Google Workspace、在 Google Meet 或自己的 Zoom 账号上开会的小团队：我们读到的 MeetingBar 页面把 Microsoft Teams 和 Zoom 列为平台，没有提到 Google Meet。Croom 是一个年轻的项目，没有厂商支持，要您自己安装和维护。",
+    table: [
+      {
+        criterion: "它是什么",
+        croom: "开源软件（Apache License 2.0），由您安装在电视后面的 Raspberry Pi 或 PC 上。",
+        other: "硬件：基于 Android 13 的一体式视频条，作为 Android 版 Microsoft Teams Rooms 设备或 Zoom Rooms 专用设备出售。",
+      },
+      {
+        criterion: "许可与费用",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
+        other: "需要购买硬件。Yealink 的操作说明页面说，Zoom Rooms 和 Microsoft Teams Rooms 都需要相应平台的许可。",
+      },
+      {
+        criterion: "硬件",
+        croom: "Raspberry Pi 4（4 GB）或 Pi 5，或者 PC，后者的安装仅在容器中验证过。任何 USB 摄像头和全向麦克风扬声器，任何 HDMI 屏幕。",
+        other: "Yealink 自己的视频条：MeetingBar A40 面向小型会议室，A50 面向中型到大型会议室，搭配 CTP25 触控控制台。",
+      },
+      {
+        criterion: "Microsoft Teams 会议",
+        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        other: "A40 和 A50 作为 Android 版 Microsoft Teams Rooms 设备出售。Yealink 说，A40 及其 CTP25 控制台通过了 Microsoft Teams 的认证。",
+        edge: "other",
+      },
+      {
+        criterion: "Zoom 会议",
+        croom: "通过 Zoom 的 Meeting SDK 加入。您自己 Zoom 账号下的会议可以加入。由其他账号主持的会议，需要您自己的 Meeting SDK 应用通过 Zoom 的审核。",
+        other: "MeetingBar A40 还作为 Zoom Rooms 专用设备出售，Yealink 说它通过了 Zoom 的认证。",
+        edge: "other",
+      },
+      {
+        criterion: "Google Meet 会议",
+        croom: "会议室以自己的 Google Workspace 用户身份登录后加入，可在桌上操作静音、摄像头、字幕、布局、聊天和主持人操作。",
+        other: "我们读到的 MeetingBar 页面没有提到 Google Meet。对于其他会议应用，Yealink 给出的办法是 BYOD 模式：由笔记本电脑进行通话，把视频条当作它的摄像头和音频设备。",
+      },
+      {
+        criterion: "SIP 和 H.323 通话",
+        croom: "不支持。",
+        other: "General Mode 可以拨打和接听 SIP 和 H.323 通话。Yealink 列出它适用于 MeetingBar A10、A30 和 A40，以及 MeetingBoard 系列。",
+        edge: "other",
+      },
+      {
+        criterion: "使用自己的笔记本电脑",
+        croom: "Laptop mode，通过 USB 切换器和会议室主机上的继电器实现。它会在这段时间内占住会议室的日历。",
+        other: "有线 BYOD 模式：用 USB-C 线连接的笔记本电脑把视频条当作摄像头、麦克风和扬声器使用。",
+      },
+      {
+        criterion: "桌面控制器与门口显示屏",
+        croom: "由会议室主机提供的桌上屏幕和门牌，可运行在第二台 Pi、平板或壁挂面板上。",
+        other: "CTP25 触控控制台，放在桌上或装在墙上。Yealink 的产品列表中还有 RoomPanel E2，一款会议室日程面板。",
+      },
+      {
+        criterion: "管理与访问",
+        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        other: "Yealink Management Cloud Service，或者平台自己的控制台，例如 Teams 管理中心：批量固件更新、邮件告警和定时任务。",
+        edge: "other",
+      },
+      {
+        criterion: "保修与支持",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
+        other: "按 Yealink 面向其 Teams 和 Zoom 会议室系统的 PrimeCare 页面所述，默认提供两年硬件保修。PrimeCare 在部分地区由认证合作伙伴转售，增加优先支持和下一个工作日更换。",
+        edge: "other",
+      },
+      {
+        criterion: "账号与服务器",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        other: "Yealink Management Cloud Service 运行在 Microsoft Azure 上。配置为 Teams Rooms 或 Zoom Rooms 的视频条，要在相应平台上登录或激活。",
+      },
+    ],
+    chooseOther: [
+      "贵组织在 Microsoft Teams 上开会。Croom 不能加入 Teams 会议。",
+      "您想要一台通过认证的 Zoom Rooms 专用设备，而不是一间靠您自己提交的 SDK 应用加入 Zoom 的会议室。",
+      "您想要带两年硬件保修的成品设备，而不是一套零部件。",
+      "会议室必须能发起 SIP 或 H.323 通话。",
+      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
+    ],
+    chooseCroom: [
+      "贵组织使用 Google Workspace，并在 Google Meet 上开会，而我们读到的 MeetingBar 页面没有提到 Google Meet。",
+      "您不想要任何平台的会议室许可，也不想为会议室系统注册厂商账号。",
+      "您想使用已有的或可以自由选择的 Raspberry Pi、USB 摄像头和全向麦克风扬声器。",
+      "您想要可以阅读和修改的开源软件，并且愿意自己维护它。",
+    ],
+    faq: [
+      {
+        q: "Yealink MeetingBar 需要许可吗？",
+        a: "Yealink 关于连接其设备的操作说明页面说，Zoom Rooms 和 Microsoft Teams Rooms 都需要相应平台的专门许可：一份 Zoom Rooms 许可，或者一份从 Microsoft 365 管理中心获取的 Microsoft Teams Rooms 许可。",
+      },
+      {
+        q: "MeetingBar 能加入 Google Meet 吗？",
+        a: "我们读到的 MeetingBar A40 和 A50 页面提到了 Microsoft Teams 和 Zoom，没有提到 Google Meet。对于第三方会议应用，Yealink 的 A50 页面给出的办法是 BYOD 模式：把笔记本电脑接到视频条上，打开应用，再把视频条选为音频和视频设备。",
+      },
+      {
+        q: "Croom 通过了 Zoom 或 Google Meet 的认证吗？",
+        a: "没有。Croom 是一个独立的开源项目。它通过 Zoom 的 Meeting SDK 加入 Zoom，以已登录的 Google Workspace 用户身份加入 Google Meet，没有获得这两家公司的任何认证。",
+      },
+      {
+        q: "Croom 能像 MeetingBar 那样加入 Microsoft Teams 会议吗？",
+        a: "不能。Croom 不支持 Teams。遇到这类会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+      },
+    ],
+    sources: [
+      {
+        label: "Yealink MeetingBar A40, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+      },
+      { label: "Yealink MeetingBar A40, Zoom Rooms appliance", url: "https://www.yealink.com/en/product-detail/zoom-rooms-meetingbar-a40" },
+      {
+        label: "Yealink MeetingBar A50, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      },
+      { label: "Yealink General Mode", url: "https://www.yealink.com/en/onepage/generalmode" },
+      { label: "Yealink Management Cloud Service", url: "https://www.yealink.com/en/product-detail/management-cloud-service" },
+      { label: "Yealink Partner PrimeCare Service", url: "https://www.yealink.com/en/onepage/prime-care-service" },
+      {
+        label: "Yealink: How to connect to Zoom Rooms and Microsoft Teams Rooms",
+        url: "https://www.yealink.com/en/onepage/how-to-connect-conference",
+      },
+      {
+        label: "Yealink Support: Wired BYOD mode",
+        url: "https://support.yealink.com/docs/a50/wired-byod-mode/9287cc9fb5fa402c85fcc9f489d13cea",
+      },
+      {
+        label: "Yealink: Space IoT devices",
+        url: "https://www.yealink.com/en/product-list/microsoft-zoom-device?filter=space-iot-devices",
+      },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ───────────────────────────── Joan ─────────────────────────────
+  // Joan books rooms and shows them at the door; it does not run the meeting. The page compares it with Croom's door sign and booking.
+  {
+    slug: "croom-vs-joan",
+    competitor: "joan",
+    competitorName: "Joan",
+    competitorUrl: "https://getjoan.com/",
+    title: "Croom 与 Joan 对比：要一块会议室预订显示屏，还是一套带门牌的会议室系统？",
+    metaTitle: "Croom 与 Joan：会议室预订显示屏，还是会议室系统？",
+    description:
+      "Joan 是会议室预订平台，配有电子纸门口显示屏，每台设备需要订阅。Croom 是免费的会议室系统，它的门牌可在 Google Calendar 中预订。",
+    intro:
+      "Joan 是一个办公场所平台，用来预订会议室、工位、停车位和资产，并有自己的电子纸（ePaper）显示屏，装在会议室门口。它的页面介绍的是预订和显示屏，没有介绍摄像头，也没有介绍加入视频通话的方式。Croom 是免费的开源软件，在会议室的电视上开会，同时也提供门牌。所以本页比较的是 Croom 的一部分，即它的门牌和预订，与 Joan 的本职功能。",
+    verdict:
+      "单就预订而言，Joan 能做的比 Croom 多得多。它与 Google Workspace、Microsoft 365 和 Exchange 同步，释放没有人签到的会议室，显示使用情况分析，它的电子纸显示屏靠电池运行，不用接线。Croom 的门牌只是会议室主机提供的一个页面。它只能在 Google 日历中预订，显示在由您自己提供并供电的屏幕上，并且通过明文 HTTP 在本地网络上开放。如果您想从一个由您自己托管的免费项目中，同时得到会议室的视频系统和门牌，并且能接受一个没有厂商支持的年轻项目，Croom 就是合理的选择。",
+    table: [
+      {
+        criterion: "它是什么",
+        croom: "开源软件（Apache License 2.0），用于电视后面的会议室主机。它加入会议，并提供桌上屏幕和门牌。",
+        other: "一个云平台，用来预订会议室、工位、停车位和资产，带访客管理和数字标牌，还有 Joan 自己的电子纸门口显示屏。",
+      },
+      {
+        criterion: "许可与费用",
+        croom: "没有许可，没有 Croom 账号，没有费用。",
+        other: "订阅制。一个套餐涵盖用户和设备许可，每一块连接到 Joan 的屏幕都需要一份设备许可。硬件需另行购买。Joan 提供 30 天免费试用。",
+        edge: "croom",
+      },
+      {
+        criterion: "门口显示屏的硬件",
+        croom: "任何带浏览器的小屏幕，接上电源和网络即可。在 SMT1019 壁挂面板上，还有一个应用会让面板边缘亮起对应状态的颜色。",
+        other: "Joan 的电子纸显示屏。Joan 6 Pro 是无线的，Joan 说它的电池充一次电最长可用 6 个月，另有可选的 PoE 安装支架。Joan 也能运行在平板和 LCD 显示屏上。",
+        edge: "other",
+      },
+      {
+        criterion: "视频会议",
+        croom: "会议室在自己的电视上加入 Zoom 和 Google Meet，会议控制在桌上屏幕上。",
+        other: "这不是 Joan 的用途。我们读到的页面没有介绍摄像头、麦克风，也没有介绍从 Joan 设备加入通话的方式。",
+        edge: "croom",
+      },
+      {
+        criterion: "日历",
+        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
+        other: "Google Workspace、Microsoft 365、Exchange 和 iCal。",
+        edge: "other",
+      },
+      {
+        criterion: "在门口预订",
+        croom: "门牌上有 Use now 和 Book，时长 15 分钟到 4 小时，可订今天或之后六天中的一天。需要 Google Calendar。",
+        other: "走到门口就能在显示屏上预订 15、30、45 或 60 分钟，不需要应用，也不需要登录。",
+      },
+      {
+        criterion: "签到与释放未使用的会议室",
+        croom: "有释放无人到场的预订这项功能，靠一个统计会议室内人数的摄像头实现。它默认关闭，仅用模拟程序测试过。",
+        other: "在门口签到；在您设定的时间窗口内无人签到时，会议室会自动释放。",
+        edge: "other",
+      },
+      {
+        criterion: "其他预订方式",
+        croom: "Google Calendar 本身，以及会议室的桌上屏幕。",
+        other: "手机应用、MyJoan 网页门户、Outlook 或 Google Calendar，以及面向 Microsoft Teams 和 Slack 的机器人。",
+        edge: "other",
+      },
+      {
+        criterion: "使用情况分析",
+        croom: "没有预订分析。您自己托管的管理面板显示每间会议室的状态和会议；在开启了人数统计的会议室，还显示摄像头数到的人数。",
+        other: "按会议室、楼层或建筑物统计的使用率、需求高峰和预订后无人到场的趋势。",
+        edge: "other",
+      },
+      {
+        criterion: "管理与访问",
+        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        other: "MyJoan 网页门户，可通过 Google 或 Microsoft 365 单点登录，并按角色控制访问。设备与服务器之间通过 TLS 1.3 通信。",
+        edge: "other",
+      },
+      {
+        criterion: "数据存放在哪里",
+        croom: "在会议室主机上。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        other: "在 Joan 的云端，托管在 Google Cloud 位于欧盟的数据中心。Joan 存储会议室日历未来三个月的活动，连同组织者和参会者的姓名和电子邮箱地址。",
+      },
+      {
+        criterion: "认证与支持",
+        croom: "没有。一个年轻的社区项目，没有厂商支持，没有认证，也没有保修。本项目自己还没有在真实硬件上验证过。",
+        other: "Visionect 的商业产品，该公司持有 ISO/IEC 27001:2022 认证。Joan 6 Pro 页面列有一年有限保修。",
+        edge: "other",
+      },
+    ],
+    chooseOther: [
+      "您只需要会议室预订和门口显示屏。会议室已经有视频系统，或者根本不需要。",
+      "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 只能读取 Microsoft 365 的会议室邮箱，而且还没有用真实的邮箱试过。",
+      "您想要靠电池就能运行几个月的显示屏，不用往门口拉线。",
+      "您想要签到、自动释放未使用的会议室，以及覆盖许多会议室的使用情况分析。",
+      "您还想用同一款产品做工位预订、访客管理或数字标牌。",
+      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的页面。",
+    ],
+    chooseCroom: [
+      "您想从同一个项目得到会议室的视频系统和门牌，两者都不需要订阅。",
+      "您的会议室在 Google Calendar 中预订，而且只要能在门口和桌上预订就够了。",
+      "您希望预订只在会议室主机和 Google 之间往来，中间没有其他云服务。",
+      "您有一台平板或壁挂面板可以放在门口，并且那里有电源和网络。",
+      "您的会议室在您信任的网络上，并且您能接受一个没有厂商支持的年轻项目。",
+    ],
+    faq: [
+      {
+        q: "Joan 能加入视频会议吗？",
+        a: "Joan 的页面介绍的是一个预订会议室、工位、停车位和资产的平台，带访客管理和数字标牌。我们读到的页面没有介绍摄像头、麦克风，也没有介绍从 Joan 设备加入通话的方式。按页面的介绍，它的 Zoom 集成是在 Joan 设备上显示 Zoom Room 的日历活动。",
+      },
+      {
+        q: "Joan 显示屏需要订阅吗？",
+        a: "按 Joan 的页面所说，需要。Joan 6 Pro 页面说，这款设备需要订阅，每块屏幕或面板一份 Joan 设备许可。价格页面说，显示屏本身需另行购买，并且通过 Outlook 或 Google Calendar 预订会议室的人不按用户计费。",
+      },
+      {
+        q: "Croom 的门牌能脱离 Croom 的其他部分单独使用吗？",
+        a: "不能。门牌是会议室主机提供的一个页面，地址是主机的地址加上 /sign，只显示这一间会议室。没有托管版，也没有集中的预订服务：每间会议室提供自己的门牌。",
+      },
+      {
+        q: "Croom 能在 Microsoft 365 日历中预订会议室吗？",
+        a: "不能。会议室可以读取 Microsoft 365 的会议室邮箱并显示其中的预订，这时门牌会在原本放按钮的位置显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。读取 Microsoft 365 日历这一点仅用模拟程序测试过，尚未用真实的租户测试。",
+      },
+    ],
+    sources: [
+      { label: "Joan: home page", url: "https://getjoan.com/" },
+      { label: "Joan: room booking solution", url: "https://getjoan.com/room-booking-solution/" },
+      { label: "Joan pricing", url: "https://getjoan.com/pricing/" },
+      { label: "Joan 6 Pro product page", url: "https://getjoan.com/shop/joan-6-pro/" },
+      { label: "Joan on any device brand", url: "https://getjoan.com/any-display-brand/" },
+      { label: "Joan security center", url: "https://getjoan.com/security/" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
 ];

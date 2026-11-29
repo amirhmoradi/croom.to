@@ -172,9 +172,9 @@ export const SITE_PT: SiteCopy = {
     ],
     guidesTitle: "Guias",
     guidesAll: "Todos os guias",
-    originTitle: "Iniciado na França, desenvolvido às claras",
+    originTitle: "Desenvolvido na França, às claras",
     originBody: "O Croom começou como uma forma de parar de alugar salas de reunião das empresas que vendem as reuniões. Ele é feito pelas pessoas que o usam.",
-    originBy: "Iniciado por",
+    originBy: "Desenvolvido por",
     supportTitle: "Ajude a melhorar",
     supportBody: "Testou o Croom em uma TV, uma câmera ou um painel que nós ainda não testamos? Conte o que aconteceu.",
     supportIssue: "Abrir uma issue",
@@ -303,10 +303,10 @@ export const SITE_PT: SiteCopy = {
         ],
       },
       {
-        title: "De onde ele vem",
+        title: "Quem desenvolve o Croom",
         paras: [
-          "O Croom nasceu do PiMeet, de Peter Mansour, o primeiro a mostrar que um Raspberry Pi podia cuidar de uma sala de reunião. Amir Moradi iniciou o Croom na França.",
-          "A maior parte do que uma sala faz hoje foi construída por Ben enquanto usava o Croom em salas de reunião de verdade. Ele é feito pelas pessoas que o usam. Configure uma sala e você passa a ser uma delas.",
+          "O Croom é desenvolvido na França por Amir Moradi, às claras: cada mudança é pública.",
+          "Ele se apoia no trabalho de outras pessoas, que recebem os agradecimentos no repositório. Configure uma sala, conte o que aconteceu, e você também ajuda a desenvolvê-lo.",
         ],
       },
     ],
@@ -455,12 +455,11 @@ export const SITE_PT: SiteCopy = {
     tagline: "A sala de reunião que roda em um Raspberry Pi. Gratuita e de código aberto.",
     /** One line that explains the name. */
     name: "Croom: uma sala de reunião que é sua",
-    startedBy: "Iniciado na França por",
-    builtOn: "Baseado no",
-    by: "de",
-    roomSoftware: "Software da sala por",
+    builtBy: "Desenvolvido na França por",
     icons: "Ícones",
     typeface: "Fonte",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Agradecimentos",
     source: "Código-fonte",
     /** Followed by a link to Cachety. */
     licenseSite: "Código do site sob AGPL-3.0, derivado do",

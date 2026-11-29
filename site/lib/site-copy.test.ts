@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { ACKNOWLEDGEMENTS_URL, AUTHOR, CREDITS, REPO_URL } from "./brand";
 import { INQUIRY_TYPES } from "./contact";
 import { SITE_COPY } from "./site-copy";
 import { LANG_CODES } from "./site-meta";
@@ -129,6 +130,48 @@ describe("home page", () => {
       a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware. There is no Croom account, no subscription and no paid tier.",
     });
     expect(c.footer.name).toBe("Croom: a conference room you own");
+    expect(c.landing.originTitle).toBe("Built in France, in the open");
+    expect(c.landing.originBy).toBe("Built by");
+    expect(c.footer.builtBy).toBe("Built in France by");
+    expect(c.why.sections.at(-1)).toEqual({
+      title: "Who builds it",
+      paras: [
+        "Croom is built in France by Amir Moradi, in the open: every change is public.",
+        "It stands on the work of others, who are thanked in the repository. Set up a room, tell us what happened, and you help build it too.",
+      ],
+    });
+  });
+});
+
+// The site says who builds Croom and names nobody else: the people and projects it stands on are thanked in one file
+// of the repository (ACKNOWLEDGEMENTS.md), which the footer links to in small type. e2e/site-meta.static.test.ts reads
+// the export for the names themselves.
+describe("who builds it, and the acknowledgements", () => {
+  test("the footer's link has its word in every language, and goes to the file in the repository", () => {
+    expect(Object.fromEntries(LANG_CODES.map((l) => [l, SITE_COPY[l].footer.acknowledgements]))).toEqual({
+      en: "Acknowledgements",
+      fr: "Remerciements",
+      de: "Danksagungen",
+      es: "Agradecimientos",
+      pt: "Agradecimentos",
+      nl: "Dankbetuigingen",
+      ja: "謝辞",
+      zh: "致谢",
+      ar: "شكر وتقدير",
+      fa: "سپاسگزاری",
+      id: "Ucapan terima kasih",
+    });
+    expect(ACKNOWLEDGEMENTS_URL).toBe(`${REPO_URL}/blob/main/ACKNOWLEDGEMENTS.md`);
+    expect(Object.keys(CREDITS)).toEqual(["lucide", "lexend"]);
+  });
+
+  test("the Why page ends on who builds it, with the author's name as it is written everywhere (it becomes a link)", () => {
+    for (const l of LANG_CODES) {
+      const last = SITE_COPY[l].why.sections.at(-1)!;
+      expect(last.paras, l).toHaveLength(2);
+      expect(last.paras[0], l).toContain(AUTHOR.name);
+      expect(texts(SITE_COPY[l]).filter((t) => t.includes(AUTHOR.name)), l).toEqual([last.paras[0]]);
+    }
   });
 });
 

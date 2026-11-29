@@ -175,9 +175,9 @@ export const SITE_AR: SiteCopy = {
     ],
     guidesTitle: "الأدلة",
     guidesAll: "كل الأدلة",
-    originTitle: "بدأ في فرنسا، ويُبنى في العلن",
+    originTitle: "يُبنى في فرنسا، في العلن",
     originBody: "بدأ Croom وسيلةً للكف عن استئجار غرف الاجتماعات من الشركات التي تبيع الاجتماعات. يبنيه من يستخدمونه.",
-    originBy: "بدأه",
+    originBy: "يبنيه",
     supportTitle: "ساعد في تحسينه",
     supportBody: "جرّبت Croom على تلفاز أو كاميرا أو شاشة جدارية لم نجرّبها نحن؟ أخبرنا بما حدث.",
     supportIssue: "افتح بلاغًا (issue)",
@@ -306,10 +306,10 @@ export const SITE_AR: SiteCopy = {
         ],
       },
       {
-        title: "من أين جاء",
+        title: "من يبنيه",
         paras: [
-          "نشأ Croom من PiMeet، من عمل Peter Mansour، وهو أول ما أثبت أن جهاز Raspberry Pi يستطيع تشغيل غرفة اجتماعات. وبدأ Amir Moradi مشروع Croom في فرنسا.",
-          "ومعظم ما تفعله الغرفة اليوم بناه Ben وهو يشغّل Croom في غرف اجتماعات حقيقية. يبنيه من يستخدمونه. جهّز غرفة، فتصير واحدًا منهم.",
+          "يبني Amir Moradi مشروع Croom في فرنسا، في العلن: كل تغيير علني.",
+          "وهو يقوم على عمل آخرين، وشكرهم مدوّن في المستودع. جهّز غرفة، وأخبرنا بما حدث، فتساعد أنت أيضًا في بنائه.",
         ],
       },
     ],
@@ -458,12 +458,11 @@ export const SITE_AR: SiteCopy = {
     tagline: "غرفة الاجتماعات التي تعمل على Raspberry Pi. مجانية ومفتوحة المصدر.",
     /** One line that explains the name. */
     name: "Croom: غرفة اجتماعات (conference room) تملكها أنت",
-    startedBy: "بدأه في فرنسا",
-    builtOn: "مبني على",
-    by: "من عمل",
-    roomSoftware: "برنامج الغرفة من عمل",
+    builtBy: "يبنيه في فرنسا",
     icons: "الأيقونات",
     typeface: "الخط",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "شكر وتقدير",
     source: "الشيفرة المصدرية",
     /** Followed by a link to Cachety. */
     licenseSite: "شيفرة الموقع برخصة AGPL-3.0، من",

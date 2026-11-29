@@ -496,6 +496,7 @@ export const GUIDES_ZH: Guide[] = [
         type: "list",
         items: [
           "Door sign background（门牌背景）：八张得克萨斯州奥斯汀的照片，上面覆盖一层深蓝色；或者选 Plain（纯色），只保留深蓝色。",
+          "Your pictures（您的图片）：会议室有了自己的照片之后，就会显示在这里。照片要在办公室网络上的笔记本电脑或手机上添加：点 Settings，再点 Door sign pictures，需要 PIN 码；支持 JPEG、PNG 和 WebP，最多十二张。目前只在电脑的浏览器里用图片文件运行过，尚未在 Raspberry Pi、壁挂面板或手机上验证。",
           "Football scores（橄榄球比分）：屏幕底部的一条比分栏，可显示 Texas、Michigan、Texas A&M 和 Missouri 的比分，默认全部关闭。只要打开其中任何一个，会议室主机就会读取 ESPN 的公开赛程数据源。",
         ],
       },
@@ -803,6 +804,509 @@ export const GUIDES_ZH: Guide[] = [
       {
         q: "电视没有显示我的笔记本电脑画面。怎么办？",
         a: "在桌上点 TV，用 Input 选择笔记本电脑的输入。在没有设置 Laptop input、电视没有响应，或者使用 Samsung 电视的情况下，会议室无法替您切换。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "mini-pc-conference-room-system-debian-ubuntu",
+    topic: "pc-room",
+    title: "如何用一台装有 Debian 或 Ubuntu 的迷你 PC 作会议室主机",
+    metaTitle: "用迷你 PC 作会议室主机：Debian 或 Ubuntu",
+    description:
+      "用一台迷你 PC 代替 Raspberry Pi，放在会议室电视后面：不带桌面的 Debian 13 或 Ubuntu 24.04 LTS、一个安装程序，以及哪些地方尚未验证。",
+    intro:
+      "电视后面的会议室主机可以是一台普通的 PC，例如迷你 PC 或 NUC，用来代替 Raspberry Pi。两者上运行的是同一套会议室软件。先把实话说在前头：PC 还没有在会议室里试用过。PC 的安装仅在容器中验证过，所以请把第一间用 PC 的会议室当作试验。",
+    body: [
+      { type: "h2", text: "需要准备什么" },
+      {
+        type: "list",
+        items: [
+          "一台使用 64 位 Intel 或 AMD 处理器（x86-64）的 PC，例如迷你 PC 或 NUC，以及一根连接会议室电视的 HDMI 线。",
+          "Debian 13（trixie）或 Ubuntu 24.04 LTS（noble），安装时不带桌面环境。其他任何系统，以及这两个系统的其他任何版本，都会被拒绝。不支持 macOS 和 Windows。",
+          "一个 USB 摄像头和全向麦克风扬声器。Croom 是基于 Logitech MeetUp 开发的；任何 USB 摄像头和全向麦克风扬声器都能入会。",
+          "您的手机或笔记本电脑，与 PC 在同一个网络上；第一场会议还需要会议室用的一个 Google 账号，或者一个 Zoom Meeting SDK 应用的密钥。",
+        ],
+      },
+      { type: "h2", text: "安装不带桌面的系统" },
+      {
+        type: "steps",
+        items: [
+          "Debian 13：在 Debian 安装程序的 Software selection（软件选择）一步，取消勾选桌面，保留 SSH server 和 standard system utilities。",
+          "Ubuntu 24.04 LTS：安装 Ubuntu Server，不要安装桌面版。",
+          "安装过程中创建一个用户账号。会议室就以这个账号的身份运行。",
+          "用 HDMI 接上电视，用 USB 接上摄像头和全向麦克风扬声器，并把 PC 接入网络。",
+        ],
+      },
+      {
+        type: "p",
+        text: "为什么不带桌面：电视上的浏览器要在一个桌面上打开，这个桌面由安装程序来添加。如果 PC 已经会启动自己的桌面，例如 GNOME 或 KDE 的桌面，安装程序会拒绝，并提示 This PC already starts a desktop of its own（这台 PC 已经会启动自己的桌面），PC 上的任何东西都不会被改动。",
+      },
+      { type: "h2", text: "安装 Croom" },
+      {
+        type: "p",
+        text: "只有一间会议室时，没有文件要编辑。用您创建的账号登录，直接用键盘操作或通过 SSH 均可，获取代码仓库并运行安装程序。如果不指定名称，会议室就以这台机器的名称命名：",
+      },
+      {
+        type: "code",
+        text: "sudo apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nsudo bash installer/install.sh --name \"Board room\"\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "如果安装时给 root 设了密码，Debian 就不会安装 sudo。在这样的 PC 上，请切换为 root，并带上会议室用户的用户名来运行安装程序：",
+      },
+      {
+        type: "code",
+        text: "apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nbash installer/install.sh --user <name>\nreboot",
+      },
+      {
+        type: "p",
+        text: "重启之后，电视上显示 Set up this room（设置这间会议室）和会议室页面的地址，旁边是二维码。不带桌面安装的 PC 不会响应任何 .local 名称，所以电视上只显示数字形式的地址。在手机或笔记本电脑上打开它：其余的一切都在 Options（选项）下的 Settings（设置）中，和在 Raspberry Pi 上一样。如果有多间会议室，请像 Raspberry Pi 那篇指南所讲的那样，为每台 PC 各准备一份配置文件。",
+      },
+      { type: "h2", text: "安装程序在 PC 上做什么" },
+      {
+        type: "steps",
+        items: [
+          "它先检查 PC；如果这台 PC 它配置不了，就什么都不改。系统必须是 Debian 13 或 Ubuntu 24.04 LTS，由 systemd 启动，没有自己的桌面，而且会议室需要的每个软件包都必须能安装。每一条拒绝信息都以 Nothing was changed（没有做任何改动）结尾。",
+          "它获取会议室的软件：系统软件包、以发布版形式安装的会议室软件、开会用的浏览器，以及会议室的配置和密钥。如果这一步中断，什么都没有启用，PC 仍像以前一样启动。重新运行安装程序即可。",
+          "到这时，它才把 PC 设置为开机就启动会议室。会议室的用户在开机时自动登录，直接进入一个没有面板、没有图标的空白桌面；电视设为 1920×1080、60 Hz；会议室的两个服务也被启用。",
+        ],
+      },
+      {
+        type: "p",
+        text: "任何时候重新运行安装程序都是安全的，这也是手动更新 PC 的方法。",
+      },
+      { type: "h2", text: "与 Raspberry Pi 的不同之处" },
+      {
+        type: "list",
+        items: [
+          "没有笔记本切换器。PC 没有接继电器用的 GPIO 排针，所以 Settings 下的 Laptop switch 只说明原因，没有输入栏，也没有 Test the switch。",
+          "没有 VNC，也没有 Start Croom 图标。让会议室登录 Google，要在桌上操作：依次进入 Settings、Meetings、Sign in to Google。",
+          "密钥只能上传。空白桌面不会自己挂载 U 盘，所以 From USB stick 找不到任何 U 盘：请用 Upload 从笔记本电脑上传。",
+          "Settings 下的 Network 可能没有内容可显示。不带桌面安装的 PC 不用 NetworkManager 来配置网络，安装程序也不去动它。如果装了 NetworkManager 并由它管理网络接口，这个页面就和在 Pi 上一样工作。",
+          "从 Settings 更新软件之后，如果电视一直黑屏，请重新运行安装程序。只有安装程序才会添加较新的会议浏览器可能需要的系统库。",
+          "屏幕上仍然写着 TV Pi、Room Pi mouse 和 Touch Pi。这些只是页面上的名称，并不是对硬件的检测。",
+        ],
+      },
+      {
+        type: "p",
+        text: "如果会议室的服务停了，可以通过 SSH 启动它：",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl start croom",
+      },
+      { type: "h2", text: "用 PC 作桌上屏幕" },
+      {
+        type: "p",
+        text: "第二台 PC 可以作桌上屏幕，但只能用 Debian 13。这里 Ubuntu 会被拒绝，因为它的 Chromium 是 snap 包。在这台 PC 上克隆代码仓库，带上会议室主机的地址运行下面的命令，然后重启一次：",
+      },
+      {
+        type: "code",
+        text: "sudo bash installer/install-kiosk.sh --url http://<device>:8080/",
+      },
+      {
+        type: "p",
+        text: "此后每次开机，会议室页面都会全屏打开。它以 1.5 倍缩放显示，这是为 1920×1200 的触摸屏选定的，目前还没有相应的设置：在其他尺寸的触摸屏上，页面可能显示不全。",
+      },
+      { type: "h2", text: "哪些已经验证，哪些没有" },
+      {
+        type: "p",
+        text: "这里讲到的一切，每次改动时都会在一次性的 Debian 13 和 Ubuntu 24.04 容器里运行一遍：各种拒绝情形、软件包、以发布版形式的安装、服务的 unit 文件，会议室页面、门牌和电视页面在 8080 端口上的响应，以及电视的浏览器在没有屏幕的桌面上打开。没有任何一项在真实的 PC 硬件上运行过。",
+      },
+      {
+        type: "warning",
+        text: "以下各项尚未验证，因为在容器里看不出来：开机时的自动登录、真实电视上的画面、真实的摄像头、麦克风和扬声器、通过 HDMI 输出的声音、虚拟鼠标、真实的 Zoom 或 Google Meet 通话、Sign in to Google、从 Settings 更新软件，以及断电之后 PC 的表现。安装程序不改动任何电源设置：请在 PC 的固件设置中设为来电后自动开机。",
+      },
+    ],
+    faq: [
+      {
+        q: "已经装有桌面的 PC（例如 Ubuntu Desktop）能用吗？",
+        a: "不能。安装程序会拒绝已经会启动自己桌面的 PC，并且不改动上面的任何东西。请安装不带桌面的 Debian 13，或者 Ubuntu Server 24.04 LTS。",
+      },
+      {
+        q: "它能在 Windows、macOS 或其他 Linux 上运行吗？",
+        a: "不能。在 PC 上，Croom 安装在 64 位的 Debian 13 或 Ubuntu 24.04 LTS 上。其他任何系统，以及这两个系统的其他任何版本，都会被拒绝。不支持 macOS 和 Windows。",
+      },
+      {
+        q: "作会议室主机，PC 比 Raspberry Pi 更好吗？",
+        a: "现在还没有人知道。会议室软件已经在真实的会议室里、在 Raspberry Pi 上运行过。在 PC 上，还没有任何东西在真实硬件上试过，而且 PC 没有笔记本切换器。如果您手头有一台闲置的 PC，并且愿意说说结果如何，可以选 PC。",
+      },
+      {
+        q: "用 PC 的会议室怎么更新？",
+        a: "在桌上屏幕上依次进入 Options、Settings、Software，和在 Raspberry Pi 上一样；或者在 PC 上重新运行安装程序。从 Settings 更新这一点，尚未在 PC 上验证。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "microsoft-365-room-calendar-meeting-room-display",
+    topic: "microsoft-365-calendar",
+    title: "如何在会议室的屏幕上显示 Microsoft 365 会议室日历",
+    metaTitle: "在会议室的屏幕上显示 Microsoft 365 会议室日历",
+    description:
+      "让 Croom 会议室读取 Microsoft 365 的会议室邮箱：一次应用注册、仅限会议室邮箱的只读权限、Settings 中的四个值，以及检查方法。",
+    intro:
+      "Croom 会议室可以读取 Microsoft 365 会议室邮箱中的预订，用来代替 Google 日历。预订会显示在桌上屏幕、门牌和电视上；带有 Zoom 或 Google Meet 链接的预订，按 Join now 就能加入。先把实话说在前头：这一点仅用代替 Microsoft Graph 的模拟程序验证过，从未用真实的租户验证。",
+    body: [
+      { type: "h2", text: "使用 Microsoft 365 的会议室能做什么，不能做什么" },
+      {
+        type: "list",
+        items: [
+          "它显示会议室邮箱一周内的预订，包括周期性会议的每一次，并且每 15 秒检查一次日历。",
+          "带有 Zoom 或 Google Meet 链接的预订，按 Join now 就能加入。如果邀请里手动写了 Zoom 或 Meet 链接，它优先于 Outlook 附上的 Teams 会议。",
+          "只带 Teams 或 Webex 链接的预订会作为预订显示出来，但不提供加入的按钮。会议室可以加入 Zoom 和 Google Meet。",
+        ],
+      },
+      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
+      {
+        type: "p",
+        text: "会议室只读取这个日历，不在其中预订。Use now、Book room 和 End now 需要 Google Calendar，所以使用 Microsoft 365 的会议室没有这几个按钮。它的屏幕上显示 Book this room in Outlook: booking here needs Google Calendar（请在 Outlook 中预订此会议室：在这里预订需要 Google Calendar）。大家在 Outlook 中预订会议室。",
+      },
+      {
+        type: "p",
+        text: "连不上 Microsoft 时，会议室保留最后一次读到的预订，并显示 Calendar offline since 和时间，意思是日历从那个时间起离线。这些预订只保存在内存里，所以如果会议室在连不上 Microsoft 期间重启，在 Microsoft 恢复应答之前就没有预订可显示。",
+      },
+      { type: "h2", text: "注册应用" },
+      {
+        type: "p",
+        text: "这只需做一次，在 Microsoft Entra 管理中心进行。门户中各项当前的名称，见 Microsoft 自己的页面 Register an application。",
+      },
+      {
+        type: "steps",
+        items: [
+          "依次打开 Identity、Applications、App registrations、New registration。给它起个名字，例如 Croom rooms，选择 Accounts in this organizational directory only（仅此组织目录中的账户），重定向 URI 留空，然后按 Register。",
+          "在应用的 Overview 页面上，复制 Application (client) ID 和 Directory (tenant) ID。",
+          "打开 Certificates & secrets，再点 New client secret。立刻复制这个密钥的 Value：它只在这时显示。旁边的 Secret ID 不是密钥。",
+        ],
+      },
+      {
+        type: "warning",
+        text: "不要在 API permissions 下添加 Microsoft Graph 的应用程序权限 Calendars.Read。在那里授予的话，应用就能读取组织内每一个邮箱的日历。这项权限只针对会议室邮箱授予，在下一步进行。",
+      },
+      { type: "h2", text: "只让它读取会议室邮箱，不读其他邮箱" },
+      {
+        type: "p",
+        text: "要让应用只对部分邮箱拥有某项权限，Microsoft 提供的办法是 Exchange Online 中的 RBAC for Applications。这需要由 Organization Management 角色组的成员来操作。在 Exchange Online PowerShell 中，执行 Connect-ExchangeOnline 之后：",
+      },
+      {
+        type: "code",
+        text: "New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName \"Croom rooms\"\nSet-Mailbox -Identity room1@example.com -CustomAttribute1 \"CroomRoom\"\nNew-ManagementScope -Name \"Croom rooms\" -RecipientRestrictionFilter \"CustomAttribute1 -eq 'CroomRoom'\"\nNew-ManagementRoleAssignment -App <Application ID> -Role \"Application Calendars.Read\" -CustomResourceScope \"Croom rooms\"\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com",
+      },
+      {
+        type: "list",
+        items: [
+          "第一行让 Exchange 认识这个应用。两个 ID 都取自 Entra 的 Enterprise applications 页面，而不是 App registrations，后者的 Object ID 是另一个。",
+          "接下来两行给 Croom 要读取的会议室邮箱做上标记，并用它们建立一个作用域。Set-Mailbox 这一行要为每间会议室各运行一次。",
+          "第四行授予对这些邮箱日历的只读权限。",
+          "最后两行用来验证：对会议室的邮箱，InScope 为 True；对其他任何人的邮箱，为 False。",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Microsoft 说，应用权限的更改可能需要 30 分钟到 2 小时才能生效。如果刚做完这一步，会议室的检查就失败了，请等一等再试。",
+      },
+      { type: "h2", text: "让邀请内容留在会议室的日历里" },
+      {
+        type: "p",
+        text: "按 Exchange 创建时的默认设置，会议室邮箱会删除每封邀请的正文，并把主题换成组织者的姓名。这样会议室上每场会议显示的都是组织者的姓名，也找不到可以加入的 Zoom 或 Meet 链接。要保留这两项，请对每间会议室执行：",
+      },
+      {
+        type: "code",
+        text: "Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false",
+      },
+      { type: "h2", text: "把这些值填到会议室上" },
+      {
+        type: "steps",
+        items: [
+          "在桌上屏幕上，或在笔记本电脑的浏览器中打开会议室页面的地址（这样粘贴更方便），点 Options（选项），再点 Settings（设置），输入 PIN 码，然后打开 Calendar。",
+          "在 Calendar 下选择 Microsoft 365。页面随即显示 Microsoft 365 的设置，取代 Google 的设置。",
+          "输入 Directory (tenant) ID、Application (client) ID 和 Room mailbox（会议室邮箱），例如 room1@example.com。",
+          "在 Client secret 一项，点 Type the secret，粘贴密钥的 Value。之后它不会再显示：页面只显示保存的时间。",
+          "点 Save，再点 Restart now（立即重启）。",
+        ],
+      },
+      { type: "h2", text: "检查" },
+      {
+        type: "p",
+        text: "打开 Settings，再打开 Check，点 Calendar。它会登录，报出会议室邮箱的名称，并列出未来七天的预订以及每个预订带的链接。对于 Teams 会议，它显示 Teams link (the room does not join Teams)，意思是会议室不加入 Teams。读不到日历时，它会说明原因：租户、客户端 ID 或密钥被拒绝，并附上 Microsoft 的代码；或者找不到会议室邮箱，或该邮箱没有对这个应用开放，这说明问题出在 Exchange 那一步。同样的检查也可以在会议室主机的终端里运行：",
+      },
+      {
+        type: "code",
+        text: "/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml",
+      },
+      {
+        type: "p",
+        text: "然后把会议室屏幕上头几天的预订与 Outlook 逐一对照。还没有人让会议室连接 Microsoft 365 运行过，所以这第一次对照很重要。",
+      },
+      {
+        type: "warning",
+        text: "客户端密钥会在创建时选定的日期过期，从那天起日历就读不到了。请在此之前创建一个新密钥，并在 Settings 中保存。不支持国家云，例如美国政府版和中国版。",
+      },
+    ],
+    faq: [
+      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
+      {
+        q: "可以在门牌或桌上预订会议室吗？",
+        a: "使用 Microsoft 365 日历时不可以。会议室只读取它，不在其中预订，它的屏幕上显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。在会议室的屏幕上预订需要 Google Calendar。",
+      },
+      {
+        q: "会议室会从日历加入 Teams 会议吗？",
+        a: "不会。只带 Teams 链接的预订会作为预订显示出来，没有 Join 按钮。如果邀请里手动写了 Zoom 或 Google Meet 链接，会议室就加入那一个。",
+      },
+      {
+        q: "这个应用能读取什么？",
+        a: "只能读取您放进它作用域的那些会议室邮箱的日历，而且它从不写入。之所以使用 Application Calendars.Read 这个角色，是因为会议室需要每封邀请的正文，才能找到其中的 Zoom 或 Meet 链接和密码。",
+      },
+      {
+        q: "客户端密钥保存在哪里？",
+        a: "保存在会议室主机的 /etc/croom/microsoft-credentials.json 中，只有会议室的用户可以读取。它从不写入配置文件，从不记入日志，也不会再次显示。",
+      },
+      {
+        q: "私密会议怎么显示？",
+        a: "除非用 Set-CalendarProcessing 把 RemovePrivateProperty 设为 false，否则会议室邮箱会清除邀请上的私密标记。仍带有这个标记的预订，在会议室的屏幕上显示为 Private meeting（私密会议）。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "small-meeting-room-huddle-room-setup",
+    topic: "quick-start",
+    title: "如何为小会议室或讨论室搭建视频会议系统",
+    metaTitle: "小会议室或讨论室的视频会议搭建",
+    description:
+      "用一台 Raspberry Pi、一台电视和一个 USB 摄像头搭建一间小会议室：一条命令，不需要管理面板，不需要配置文件，然后开第一场 Zoom 或 Meet 会议。",
+    intro:
+      "小会议室或讨论室（huddle room）需要的东西不多：一台电视、一个带麦克风的摄像头，再加一样能入会的设备。用 Croom 的话，这样设备就是电视后面的一台 Raspberry Pi，您的手机充当遥控器。这是一间会议室的快速上手：没有管理面板，没有桌上屏幕，没有门牌，没有日历，也没有文件要编辑。",
+    body: [
+      { type: "h2", text: "小会议室需要什么" },
+      {
+        type: "list",
+        items: [
+          "一台会议室主机：Raspberry Pi 4（4 GB）或 Pi 5，装有带桌面的 64 位 Raspberry Pi OS。也可以用一台装有 Debian 13 或 Ubuntu 24.04 LTS 的 PC 代替它；这种安装仅在容器中验证过。",
+          "一台电视，接在它的 HDMI 接口上。",
+          "一个带麦克风的 USB 摄像头，以及扬声器：摄像头自带的，或者电视的。",
+          "您的网络。会议室主机和您的手机或笔记本电脑必须在同一个网络上。",
+          "第一场会议需要以下两者之一：会议室用的一个 Google 账号，用于加入 Google Meet；或者一个 Zoom Meeting SDK 应用的密钥，用于加入 Zoom。",
+        ],
+      },
+      {
+        type: "p",
+        text: "两者都没有的话，会议室能启动，也能显示它的页面，但加入不了任何会议。Google Meet 会拒绝通过自动化浏览器进来的访客，Zoom 则在它的网页客户端里拦截这样的访客。Croom 不会通过伪装浏览器来绕过这一点。本项目的会议室使用的是 Google Workspace 用户；个人 Google 账号还没有试过。",
+      },
+      { type: "h2", text: "安装：一条命令" },
+      {
+        type: "p",
+        text: "在会议室主机上，以平时使用的用户身份登录，用键盘操作或通过 SSH 均可：",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "这就是全部的安装。这需要几分钟：它会下载会议室软件和一个浏览器。安装程序会自己写好会议室的配置：一间会议室，没有管理面板，没有日历，没有电视控制。如果不指定名称，会议室就以这台机器的名称命名。要给它起名，请把第一行的结尾换成这样：",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Huddle room\"",
+      },
+      {
+        type: "tip",
+        text: "如果想在以 root 身份运行之前先读一读脚本，可以克隆代码仓库，在其中带上同样的 --name 选项运行 installer/install.sh，然后重启。",
+      },
+      { type: "h2", text: "您会看到什么" },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "重启之后，电视上显示 Set up this room（设置这间会议室），并用大字显示一个地址，例如 http://192.168.1.20:8080，旁边是同一个地址的二维码。",
+          "在手机或笔记本电脑上打开这个地址，或者用手机摄像头对准二维码。这就是会议室页面。",
+          "如果是新会议室，会议室页面上会显示 Get started（开始使用）：Sign in to Google、Add Zoom keys、Choose a Settings PIN、Connect a calendar 和 Pair the TV。每一行都显示当前的进展，点一下就打开完成这一项的界面。",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "如果重启几分钟后电视上仍没有新的内容，请在会议室主机上查看会议室软件的状态：",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl status croom\nsudo journalctl -u croom -n 50",
+      },
+      { type: "h2", text: "第一场会议" },
+      {
+        type: "steps",
+        items: [
+          "用 Google Meet：点 Sign in to Google（登录 Google）。第一次操作时，您要设一个 4 到 8 位数字的 PIN 码。Google 的登录页面会在电视上打开，您的手机变成它的触控板，点 Type on the TV（在电视上输入）会调出键盘。用会议室的 Google 账号登录，然后点 Done（完成）。",
+          "用 Zoom：点 Add Zoom keys（添加 Zoom 密钥），再点 Type the keys（输入密钥）。输入 SDK key 和 SDK secret，点 Save the keys（保存密钥），再点 Restart now（立即重启）。",
+          "在 Join with a link（通过链接加入）下面，粘贴链接，或者输入 Zoom 会议 ID 或 Meet 会议代码，然后点 Join。",
+          "会议期间，您的手机上显示会议控制：静音、摄像头和 Leave（离开）。",
+        ],
+      },
+      {
+        type: "p",
+        text: "由别人主持的 Meet 会议，可能需要主持人准许会议室进入。您自己 Zoom 账号下的会议，只凭这两个密钥就能加入；由其他账号主持的会议，还需要您的应用通过 Zoom 的审核。会议室开过第一场会议后，电视回到屏保，Get started 也从会议室页面上消失，不再出现。",
+      },
+      { type: "h2", text: "接下来可以加什么" },
+      {
+        type: "list",
+        items: [
+          "日历，这样会议室就能显示它的预订和 Join now：依次进入 Options、Settings、Calendar。",
+          "电视控制，用来控制电源、输入源、音量，并使用遥控器：依次进入 Options、TV、Find TVs。",
+          "桌上屏幕：任何平板的浏览器，打开同一个地址即可。",
+          "门牌：任何带浏览器的小屏幕，打开同一个地址并在后面加上 /sign。",
+          "管理面板，用来查看多间会议室：它安装在另一台机器上。",
+        ],
+      },
+      { type: "h2", text: "需要知道的事" },
+      {
+        type: "warning",
+        text: "会议室的页面在您的网络上是开放的，使用明文 HTTP。任何能访问会议室主机 8080 端口的人，都可以通过它加入和离开会议。只有 Settings 受 PIN 码保护。请把会议室放在您信任的网络上。",
+      },
+      {
+        type: "warning",
+        text: "实话实说，本项目还没有在真实硬件上试过这套快速上手流程。每次改动时，它都会在 Debian 13 容器里运行一遍，一直运行到电视上显示地址、会议室页面上出现 Get started 为止。它所安装的会议室软件，已经在真实的会议室里、在 Raspberry Pi 上运行过。",
+      },
+    ],
+    faq: [
+      {
+        q: "需要先有管理面板、桌上屏幕或日历吗？",
+        a: "不需要。这些都是后续的步骤，不是开第一场会议之前必须有的东西。Get started 列出的各项，之后一直都在 Options 下的 Settings 中。",
+      },
+      {
+        q: "会议室能加入 Microsoft Teams 或 Webex 吗？",
+        a: "不能。会议室可以加入 Zoom 和 Google Meet。其他会议，请用您自己的笔记本电脑及其摄像头和麦克风加入。",
+      },
+      {
+        q: "我忘了 Settings 的 PIN 码。怎么办？",
+        a: "要在会议室主机上重置，用它的键盘或通过 SSH 均可：用 sudo 删除文件 /var/lib/croom/settings-pin.json。下一个打开 Settings 的人会设一个新的 PIN 码。",
+      },
+      {
+        q: "以后怎么更新会议室？",
+        a: "依次打开 Options、Settings、Software，或者重新运行安装程序。重新运行会更新软件，并保留您的设置。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-settings-updates-rollback-no-terminal",
+    topic: "settings-updates",
+    title: "如何在桌上屏幕上修改会议室的设置、更新软件并回退版本",
+    metaTitle: "在桌上屏幕上修改会议室设置、更新和回退",
+    description:
+      "不用终端就能照看 Croom 会议室：受 PIN 码保护的 Settings、可以撤销的保存、会自己回退的更新，以及带保险的 Wi-Fi 更改。",
+    intro:
+      "安装完成后，Croom 会议室就在它的桌上屏幕上照看。Options（选项）下的 Settings（设置）里，有以前要靠 SSH 才能做的每一项会议室设置：配置、密钥、Google 登录、各项检查、日志、重启、软件更新和 Wi-Fi。在笔记本电脑的浏览器中打开会议室页面的地址，同样的页面也能用。",
+    body: [
+      { type: "h2", text: "PIN 码" },
+      {
+        type: "steps",
+        items: [
+          "在桌上屏幕上点 Options（选项），再点 Settings（设置）。第一次打开时，它会让您设一个 4 到 8 位数字的 PIN 码，并再输入一遍。",
+          "此后它会要求输入 PIN 码；在其中做完最后一次操作后，它会保持解锁 5 分钟。顶栏会显示倒计时，例如 Locks in 4 min（4 分钟后锁定）。",
+          "点 Lock 可以立刻锁定。离开 Settings 回到待机界面或进入会议，或者重新加载页面，也会锁定。",
+        ],
+      },
+      {
+        type: "p",
+        text: "输错五次 PIN 码，数字键盘会锁定 10 分钟。在 Security 中可以修改 PIN 码：先输入当前的，再输入两遍新的。日常使用的控制不受 PIN 码限制：Camera framing、Mic level、Screensaver、Door sign 的外观、电视遥控器和 Key click。",
+      },
+      { type: "h2", text: "各个页面" },
+      {
+        type: "list",
+        items: [
+          "Room：会议室的名称、位置和公司，以及时区。",
+          "Calendar：Google Calendar、Microsoft 365 或不使用日历，以及所选日历的设置和密钥。",
+          "Meetings：会议平台、Zoom SDK 密钥，以及 Sign in to Google。",
+          "Devices：扬声器、麦克风和摄像头，以及摄像头预设位的名称。",
+          "Laptop switch 和 AI & dashboard：Laptop mode、自动取景，以及管理面板的地址和注册令牌。",
+          "Network：每台设备一张卡片，带 Change Wi-Fi。",
+          "Check：Calendar、TV、Laptop switch、Google sign-in、Zoom keys 和 Dashboard 各有一个按钮。",
+          "Logs：会议室软件的日志，最新的在最前，可选 All 或 Warnings and errors。",
+          "Software：每台设备一张卡片，显示它的版本和 GitHub 上的最新版本，带 Update 和 Reboot。",
+        ],
+      },
+      {
+        type: "tip",
+        text: "不管实际用的是什么电脑，屏幕上都把会议室主机叫作 TV Pi，把桌上屏幕叫作 Touch Pi。",
+      },
+      { type: "h2", text: "保存、重启与撤销" },
+      {
+        type: "p",
+        text: "写入任何东西之前，每一栏都会先检查。被拒绝的值，旁边会说明原因，并且什么都不保存。会议室能立即应用的设置（例如可预订时段）显示 Saved（已保存）。其他设置显示 Saved: applies after a restart（已保存：重启后生效），页面上会出现 Restart now（立即重启）。",
+      },
+      {
+        type: "p",
+        text: "点 Restart now 之后，会议室会被观察 2 分钟。如果它没有应答，而又有一项已保存的更改在等待这次重启，就会恢复会议室上一次启动时所用的配置，并再次重启会议室。页面随后显示 Your last change was undone: the room did not start with it（您上次的更改已撤销：会议室带着它没能启动）。一项更改只撤销一次。每次保存之前的五个版本，都保留在配置文件旁边。",
+      },
+      { type: "h2", text: "更新会议室" },
+      {
+        type: "steps",
+        items: [
+          "依次打开 Options、Settings、Software。每台设备有一张卡片，显示它的版本、GitHub 上的最新版本，以及两者之间的改动。",
+          "点某台设备卡片上的 Update，或者点 Update all。Update all 会把会议室主机放在最后更新，因为更新它会重启会议室。",
+          "在卡片上查看进度。会议室主机在正在运行的版本旁边构建新版本，然后一步切换过去，并重启会议室。",
+          "桌上屏幕的 Pi 会自己安装新版本并重启。已把应用设为设备所有者（device owner）的门牌面板，会不经询问就安装应用的最新发布版。",
+        ],
+      },
+      {
+        type: "p",
+        text: "版本就是 GitHub 上 main 分支的提交。会议室主机不用账号就向 GitHub 查询最新的版本，并把结果保留 10 分钟。GitHub 没有应答时，Software 显示 Can't check for updates right now（暂时无法检查更新），其他一切照常工作。会议期间，以及有已保存的更改在等待重启时，更新会被拒绝：请先点 Restart now，再更新。",
+      },
+      { type: "h2", text: "哪些会自己回退，以及 Switch back to" },
+      {
+        type: "list",
+        items: [
+          "会议室主机：如果更新后 3 分钟内会议室没有应答，它会回退到之前的版本并重启，并说明更新已被撤销，因为会议室带着新版本没能启动。",
+          "构建失败，或者构建被断电打断，都不会碰到正在运行的版本。",
+          "桌上屏幕的 Pi：如果重启后 5 分钟内，它没有带着新版本报到，就会切换回去并再次重启。",
+          "门牌面板：无法回退，因为 Android 只允许安装更新的版本。",
+        ],
+      },
+      {
+        type: "p",
+        text: "会议室主机保留最新的两个版本。它卡片上的 Switch back to 用来手动回到前一个版本。",
+      },
+      { type: "h2", text: "带保险的 Wi-Fi 更改" },
+      {
+        type: "p",
+        text: "设备卡片上的 Change Wi-Fi 把这台设备移到另一个网络。设备会保留当前所在的网络，加入新网络，并且必须在 90 秒内在新网络上正常工作：桌上屏幕或门牌必须能连上会议室主机，会议室主机则必须能连上它的网关和它的桌上屏幕。否则它会回到原来的网络，并说明原因。WPA-Enterprise 和 WEP 网络会被拒绝，会议期间更改 Wi-Fi 也会被拒绝。",
+      },
+      { type: "h2", text: "什么时候仍然需要终端" },
+      {
+        type: "p",
+        text: "第一次安装是一条命令；忘记的 PIN 码也只能在会议室主机上重置，用它的键盘或通过 SSH 均可。不需要重启：下一个打开 Settings 的人会设一个新的 PIN 码。",
+      },
+      {
+        type: "code",
+        text: "sudo rm /var/lib/croom/settings-pin.json",
+      },
+      {
+        type: "warning",
+        text: "关于测试，实话实说：保存与撤销、软件更新与回退，以及带保险的 Wi-Fi 更改，都是用代替系统自带工具、GitHub 和 Android 的模拟程序测试的，尚未在会议室自己的设备上测试。Settings 的页面在办公室网络上使用明文 HTTP，所以 PIN 码和上传的密钥在网络上传输时没有加密。",
+      },
+    ],
+    faq: [
+      {
+        q: "更新把会议室弄坏了怎么办？",
+        a: "会议室主机会自己回退：如果会议室 3 分钟内没有应答，它会回到之前的版本并重启。您也可以用它卡片上的 Switch back to 手动回退。门牌面板的应用更新无法撤销。",
+      },
+      {
+        q: "会议期间可以更新吗？",
+        a: "不可以。会议期间，重启会议室、重启设备、更新、更改 Wi-Fi 和 Google 登录都会被拒绝，并提示 Leave the meeting first（请先离开会议）。在切换到新版本之前，更新还会等待正在进行的会议结束，最多等 30 分钟。",
+      },
+      {
+        q: "同样的页面在笔记本电脑上能用吗？",
+        a: "能。在办公室网络上的笔记本电脑浏览器中打开会议室页面的地址，例如 http://10.0.0.21:8080，再依次进入 Options、Settings。这样粘贴密钥更方便。只是没有屏幕键盘。",
+      },
+      {
+        q: "谁可以打开 Settings？",
+        a: "网络上任何知道 PIN 码的人。会议室页面的其他部分不需要登录。输错五次 PIN 码，数字键盘会锁定 10 分钟。",
+      },
+      {
+        q: "会议室主机是 PC 时，这些也能用吗？",
+        a: "同样的页面都在。从 Settings 更新软件这一点尚未在 PC 上验证，Network 页面可能会提示这台 PC 的网络是用另一种方式配置的。如果在 PC 上更新后电视一直黑屏，请重新运行安装程序。",
       },
     ],
     updated: "2026-11-29",

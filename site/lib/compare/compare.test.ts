@@ -78,6 +78,17 @@ describe('comparisons ("Croom or X?" pages)', () => {
     });
   }
 
+  // Croom's own limits are on every comparison, in the table and not only in the verdict, and no page quotes a price.
+  test("English: every table says Croom's pages use plain HTTP and that it has no vendor support; no price anywhere", () => {
+    for (const c of COMPARISONS.en) {
+      const croom = c.table.map((r) => r.croom).join("\n");
+      expect(croom, c.slug).toContain("plain HTTP");
+      expect(croom, c.slug).toContain("no vendor support");
+      expect(croom, c.slug).toContain("has not yet verified it on real hardware");
+      for (const t of [c.description, ...texts(c)]) expect(t, c.slug).not.toMatch(/[$€£]\s?\d|\d\s?(dollars|euros|USD|EUR)/i);
+    }
+  });
+
   // Comparative advertising: one language must not say more, or less, than
   // another about a competitor. The text is localized, but the structure of
   // the facts is the same everywhere: the same rows, the same advantage row
