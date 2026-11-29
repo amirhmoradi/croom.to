@@ -155,7 +155,7 @@ export const SITE_FR: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "Demande une bibliothèque que les salles n’installent pas encore." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -269,7 +269,6 @@ export const SITE_FR: SiteCopy = {
     colPointer: "Pointeur du téléviseur",
     colTested: "Testé",
     samsungInput: "« Input » ouvre le menu des sources du téléviseur lui-même.",
-    googleTv: "Google TV demande une bibliothèque que les salles n’installent pas encore.",
     tested: "Aucun des six n’a été essayé sur un vrai téléviseur par ce projet. Une salle confirme son propre téléviseur à la première utilisation.",
   },
   why: {

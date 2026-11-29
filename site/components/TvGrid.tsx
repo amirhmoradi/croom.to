@@ -58,7 +58,7 @@ export default function TvGrid({ copy }: { copy: SiteCopy }) {
         </table>
       </div>
       <ul className="mt-3 flex flex-col gap-1.5 text-sm text-ink-2">
-        {[t.samsungInput, t.googleTv, t.tested].map((note, i) => (
+        {[t.samsungInput, t.tested].map((note, i) => (
           <li key={note} className="flex gap-2.5">
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-2" aria-hidden />
             <span className="text-pretty">

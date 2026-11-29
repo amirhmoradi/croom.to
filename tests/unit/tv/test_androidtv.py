@@ -98,9 +98,12 @@ async def test_a_tv_that_cannot_be_reached_does_not_start_a_pairing(tv):
     assert not client.awaiting_code and client._folder is None
 
 
-async def test_a_room_without_the_library_is_told_what_to_install(monkeypatch):
+async def test_a_room_without_the_library_is_told_to_update_its_software(monkeypatch):
+    """The library is a dependency, so only a room installed before it was one is without it: an update brings it (the release
+    folders are root's, so a pip install by hand is not the way)."""
     monkeypatch.setitem(sys.modules, "androidtvremote2", None)      # as when it is not installed: the import fails
-    with pytest.raises(TvError, match="The Google TV library is not installed on this device: pip install androidtvremote2"):
+    with pytest.raises(TvError, match="The Google TV library is not installed on this device: update the room's software in "
+                                      "Settings, Software"):
         await AndroidTvClient("10.0.0.90", None).connect()
 
 

@@ -293,6 +293,13 @@ for name in ("core", "control", "settings", "admin", "tv", "devices", "laptop", 
 print("\n".join(failed) or "all modules import")
 raise SystemExit(1 if failed else 0)'
 check "the root helper's own check passes (python -m croom.admin --check)" /opt/croom/venv/bin/python -m croom.admin --check
+check "the Google TV library is installed with the room software, and is the one the adapter is held to" as_room /opt/croom/venv/bin/python -c '
+from importlib.metadata import version
+import androidtvremote2
+from androidtvremote2.remotemessage_pb2 import RemoteKeyCode
+from croom.tv.androidtv import _library
+assert _library() is androidtvremote2 and RemoteKeyCode.Name(26) == "KEYCODE_POWER"
+print("androidtvremote2", version("androidtvremote2"))'
 check "croom --check-zoom answers in words (no credentials here, so it must say so and exit 1)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && ! grep -q Traceback <<< "$out"'
 check "croom --check-calendar answers in words (no key here)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -ne 0 ]] && ! grep -q Traceback <<< "$out"'
 check "croom --check-laptop says a PC has no header for the switch" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-laptop -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && grep -q "The switch cannot be pressed" <<< "$out" && ! grep -q Traceback <<< "$out"'
@@ -328,6 +335,25 @@ second_run() {
     [[ -x /opt/croom/venv/bin/python ]]
 }
 check "a second run finishes, keeps two releases and adds no line twice" second_run
+
+say "With --no-service the installer creates no service"
+# Over the install above, so the units of the first run are there: they must be left as they were, and systemd asked nothing about
+# them. (A clean machine's path, where no unit is written at all, is held by tests/unit/installer/test_install_no_service.py.)
+no_service_run() {
+    local log=/opt/croom-check/install-3.log asked units=/etc/systemd/system before helper
+    asked=$(wc -l < "$STUB_LOG")
+    before=$(sha256sum "$units/croom.service" "$units/croom-admin.service")
+    CROOM_REPO="$SOURCE" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml --no-service > "$log" 2>&1 || { tail -n 30 "$log"; return 1; }
+    if tail -n "+$((asked + 1))" "$STUB_LOG" | grep -E "croom|daemon-reload"; then echo "systemd was asked about the room's services"; return 1; fi
+    [[ "$(sha256sum "$units/croom.service" "$units/croom-admin.service")" == "$before" ]] || { echo "a unit was rewritten"; return 1; }
+    grep -q "No systemd service was created (--no-service)" "$log" || { echo "the installer did not say so"; tail -n 30 "$log"; return 1; }
+    grep -q "croom.service is there from an earlier install and was left as it is" "$log" || { echo "the earlier unit was not named"; return 1; }
+    # The commands it ends with are the units' own: the ones start_the_room ran above
+    helper=$(sed -n 's/^ExecStart=//p' "$units/croom-admin.service")
+    grep -qF "sudo $helper" "$log" && grep -qF "$(sed -n 's/^ExecStart=//p' "$units/croom.service")" "$log" || { echo "the commands to start the room by hand are not the units' own"; return 1; }
+    [[ -x /opt/croom/venv/bin/python ]]
+}
+check "with --no-service a run finishes, asks systemd nothing about the room's services and leaves the units as they were" no_service_run
 }
 
 # =================================================================================================================================

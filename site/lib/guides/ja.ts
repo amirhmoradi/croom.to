@@ -541,7 +541,7 @@ export const GUIDES_JA: Guide[] = [
           "Sony Bravia：IP control をオンにし、Authentication を Normal and Pre-Shared Key にします。Remote start もオンにします。",
           "Roku TV：Control by mobile apps を Enabled にし、Fast TV start をオンにします。",
           "Fire TV：ADB debugging をオンにします。Settings、My Fire TV、Developer options の下にあります。",
-          "Google TV：テレビ側ですることはありません。ただし、会議室にはまだインストールされないライブラリが必要です。インストールされるようになるまで、Google TV を選ぶと、ライブラリがインストールされていないという応答が返ります。",
+          "Google TV：テレビ側ですることはありません。",
           "すべてに共通：テレビと会議室の Pi を同じローカルネットワークに置き、テレビのアドレスが変わらないようにルーターで予約します。",
         ],
       },

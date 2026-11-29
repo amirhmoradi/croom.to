@@ -1,6 +1,7 @@
 """A stand-in for the androidtvremote2 library, with the TV behind it: the surface of the library's AndroidTVRemote that the
-room's adapter uses (read from the library's source, v0.3), put in sys.modules so that the adapter imports it as it would the
-real one. The TV keeps the certificates it paired with, shows a code, and its state follows the keys it is sent."""
+room's adapter uses (read from the library's source, v0.3, and held to the installed library by test_androidtv_library.py),
+put in sys.modules so that the adapter imports it as it would the real one. The TV keeps the certificates it paired with,
+shows a code, and its state follows the keys it is sent."""
 import os
 import sys
 import types
@@ -154,10 +155,10 @@ class AndroidTVRemote:
         assert isinstance(key_code, int)
         self.tv.press(key_code)
 
-    def send_launch_app_command(self, app: str) -> None:
+    def send_launch_app_command(self, app_link_or_app_id: str) -> None:
         if not self.connected:
             raise ConnectionClosed("Called send_launch_app_command after disconnect")
-        self.tv.launched.append(app)
+        self.tv.launched.append(app_link_or_app_id)
 
 
 def install(monkeypatch) -> GoogleTv:

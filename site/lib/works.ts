@@ -39,7 +39,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "standIn", // Sony Bravia
     "standIn", // Roku TV
     "standIn", // Fire TV
-    "notYet", // Google TV: its library is not installed on a room yet
+    "standIn", // Google TV
   ],
 ];
 

@@ -159,7 +159,7 @@ export const SITE_FA: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "کتابخانه‌ای لازم دارد که اتاق‌ها هنوز نصبش نمی‌کنند." },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -273,7 +273,6 @@ export const SITE_FA: SiteCopy = {
     colPointer: "نشانگر تلویزیون",
     colTested: "آزمایش‌شده",
     samsungInput: "دکمهٔ Input منوی منبعِ خودِ تلویزیون را باز می‌کند.",
-    googleTv: "برای Google TV کتابخانه‌ای لازم است که اتاق‌ها هنوز نصبش نمی‌کنند.",
     tested: "این پروژه هیچ‌کدام از این شش نوع را با یک تلویزیون واقعی اجرا نکرده است. هر اتاق تلویزیون خودش را اولین باری که از آن استفاده می‌شود تأیید می‌کند.",
   },
   why: {

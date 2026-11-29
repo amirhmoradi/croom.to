@@ -3,7 +3,8 @@ the Android TV Remote protocol: the one Google's own remote app speaks, on ports
 client interface.
 
 The protocol is tronikos/androidtvremote2's to speak (the library Home Assistant uses): this module only fits it to the room.
-The library is imported when a Google TV is connected to, so a room without one runs without it.
+The library is one of the room software's dependencies (the installer and an update install it). It is imported when a Google
+TV is connected to; a room whose software was installed without it says so, with the way to get it.
 
 Pairing: the TV shows a code of six characters, which is typed at the table. What the TV then knows is a certificate of the
 room's own making; the certificate and its key are the pairing, kept as one text in the room's key file and written to a
@@ -54,7 +55,7 @@ def _library():
     try:
         import androidtvremote2
     except ImportError as e:
-        raise TvError("The Google TV library is not installed on this device: pip install androidtvremote2") from e
+        raise TvError("The Google TV library is not installed on this device: update the room's software in Settings, Software") from e
     return androidtvremote2
 
 

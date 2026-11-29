@@ -163,7 +163,7 @@ Only when Laptop mode is turned on in Settings. During a booking, **Laptop** swi
 - **Modes.** **Pointer** (the TV's own cursor, LG only), **Room Pi mouse** (a mouse on the TV Pi), and **Full-screen touchpad** with **TV** / **Room Pi** and **Done**.
 - **Gestures.** One finger moves; a quick tap clicks; two fingers scroll; a two-finger tap is a right-click on the Pi; press and hold, then move, drags (a blue border shows the hold is armed). A dropped link shows "Reconnecting…" and retries by itself.
 - **No TV yet.** "No TV is set up for this room": **Find TVs**, then **Connect** beside the TV. Six kinds are known: LG, Samsung, Sony, Roku TV, Fire TV and Google TV. An LG or a Samsung asks you to accept the request with its own remote. A Fire TV asks you to tick Always allow from this computer, then Allow. A Sony shows a four-digit code and a Google TV a six-character code: type it in **Code on the TV** and tap **Send code**. A Roku TV asks nothing. The table waits a minute. **Change TV**, then **Connection settings**, sets **TV MAC address**, **Room Pi input** and, with Laptop mode on, **Laptop input**, then **Save connection**.
-- **Other brands than LG.** Only an LG has the Pointer mode. On a Samsung, Input opens the TV's source menu. The Room Pi mouse and the touchpad work with every brand. A Google TV needs a library the installer does not add yet: until it is there, selecting one says the Google TV library is not installed.
+- **Other brands than LG.** Only an LG has the Pointer mode. On a Samsung, Input opens the TV's source menu. The Room Pi mouse and the touchpad work with every brand.
 
 ### The on-screen keyboard
 

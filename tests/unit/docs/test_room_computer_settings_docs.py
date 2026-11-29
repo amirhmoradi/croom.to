@@ -1,6 +1,6 @@
-"""Three things the reference says about a room computer, held to the code: the time zone is the machine's own and Settings sets it
-through the root helper; the Qt touch UI is enabled when it is asked for and never by itself; and the room joins Zoom and Google Meet,
-with Teams and Webex neither a default nor a choice of Settings."""
+"""Four things the reference says about a room computer, held to the code: the time zone is the machine's own and Settings sets it
+through the root helper; the Qt touch UI is enabled when it is asked for and never by itself; --no-service creates no service; and
+the room joins Zoom and Google Meet, with Teams and Webex neither a default nor a choice of Settings."""
 import re
 from pathlib import Path
 
@@ -53,6 +53,38 @@ def test_the_touch_ui_is_enabled_for_its_option_alone():
     assert "/dev/input" not in enable and enable.count("systemctl enable croom-ui.service") == 1
     assert 'if [[ "${ENABLE_UI:-}" == "yes" ]]; then\n        systemctl enable croom-ui.service' in enable
     assert "sudo systemctl disable --now croom-ui.service" in enable
+
+
+def test_no_service_is_said_to_do_what_the_installer_does():
+    """--no-service was parsed and did nothing, and the documents said so. It now creates no service, and they say that."""
+    for sentence in (
+        "`--no-service` installs everything and creates no systemd service: no unit is written, enabled or started, a Raspberry Pi "
+        "gets no Start Croom desktop icon, and units that an earlier install left are not touched and are named with the command "
+        "that stops them.",
+        "The installer then ends with the two commands that start the root helper and the room software by hand, which are the "
+        "units' own.",
+        "Nothing starts such a room at boot, and **Settings** restarts the room through systemd, so its **Restart** and the restart "
+        "after a saved change or an update do not happen there. It cannot be combined with `--enable-ui`;",
+        "`--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run "
+        "in the PC's containers over an install that had its units already.",
+    ):
+        assert sentence in FLAT, sentence
+    for gone in ("is accepted and changes nothing", "parsed but not honoured"):
+        assert gone not in FLAT, gone
+    row = "Installs everything and creates no systemd service: nothing starts the room at boot, and the installer ends with the two"
+    assert row in MANUAL and row in MANUAL_COPY
+    assert "not honoured" not in MANUAL and "not honoured" not in MANUAL_COPY
+    # The installer: the step that makes the services is the one the option turns off, and the words are the installer's own
+    step = INSTALL[INSTALL.index("set_up_services() {"):]
+    step = step[:step.index("\n}")]
+    for part in ('if [[ "$NO_SERVICE" != "yes" ]]; then', "create_service", "install_desktop_launcher", "enable_services",
+                 "sudo systemctl disable --now $unit"):
+        assert part in step, part
+    assert "--enable-ui enables a systemd service, and --no-service creates none. Use one of the two." in INSTALL
+    assert "Settings restarts the room through systemd" in INSTALL
+    # Settings does restart through systemd: the helper's restart is systemctl's
+    from croom.admin import jobs
+    assert '["systemctl", "restart", "croom"]' in Path(jobs.__file__).read_text(encoding="utf-8")
 
 
 def test_the_room_joins_zoom_and_google_meet_and_teams_is_neither_a_default_nor_offered():

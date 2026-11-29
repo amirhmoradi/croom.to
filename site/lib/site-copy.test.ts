@@ -89,8 +89,10 @@ describe("home page", () => {
   // The candour the page promises: what does not work is said, by name.
   test("English: the limits are on the page (Teams, Webex, HTTPS, and what is only tested against a stand-in)", () => {
     const w = SITE_COPY.en.landing.works;
-    for (const word of ["Teams", "Webex", "Google TV"]) expect(rowsIn("notYet")).toContain(word);
-    for (const word of ["Microsoft 365", "PC with Debian 13 or Ubuntu 24.04 LTS", "LG", "Samsung", "Sony", "Roku", "Fire TV"]) {
+    for (const word of ["Teams", "Webex"]) expect(rowsIn("notYet")).toContain(word);
+    // The library a Google TV is spoken to through is installed with the room software: built, and not yet tried on a TV.
+    expect(rowsIn("notYet")).not.toContain("Google TV");
+    for (const word of ["Microsoft 365", "PC with Debian 13 or Ubuntu 24.04 LTS", "LG", "Samsung", "Sony", "Roku", "Fire TV", "Google TV"]) {
       expect(rowsIn("standIn")).toContain(word);
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
@@ -137,12 +139,13 @@ describe("TV brands", () => {
     }
   });
 
-  // docs/reference.md, "TV brands": only an LG has a pointer, a Samsung's Input opens its own menu, a Google TV's library is not installed.
+  // docs/reference.md, "TV brands": only an LG has a pointer, a Samsung's Input opens its own menu, a Google TV takes the volume keys and the four HDMI keys.
   test("what the reference says of each brand", () => {
     const by = Object.fromEntries(TV_BRANDS.map((t) => [t.id, t]));
     expect(TV_BRANDS.filter((t) => t.pointer === "yes").map((t) => t.id)).toEqual(["lg"]);
     expect(by.samsung.input).toBe("partly");
-    expect([by.androidtv.on, by.androidtv.input, by.androidtv.volume, by.androidtv.pointer]).toEqual(["notYet", "notYet", "notYet", "notYet"]);
+    expect([by.androidtv.on, by.androidtv.input, by.androidtv.volume, by.androidtv.pointer]).toEqual(["yes", "yes", "yes", "no"]);
+    for (const l of LANG_CODES) expect("googleTv" in SITE_COPY[l].tvGrid, l).toBe(false);
     expect(SITE_COPY.en.tvGrid.tested).toContain("None of the six has been run against a real TV by this project");
   });
 });

@@ -541,7 +541,7 @@ export const GUIDES_ZH: Guide[] = [
           "Sony Bravia：打开 IP control，把 Authentication 设为 Normal and Pre-Shared Key，并打开 Remote start。",
           "Roku TV：把 Control by mobile apps 设为 Enabled，并打开 Fast TV start。",
           "Fire TV：打开 ADB debugging，它在 Settings、My Fire TV、Developer options 下。",
-          "Google TV：电视上什么都不用设置。但会议室需要一个它目前还不会安装的库：在装上这个库之前，选择 Google TV 时会提示该库尚未安装。",
+          "Google TV：电视上什么都不用设置。",
           "所有电视都需要：电视和会议室的 Pi 在同一个本地网络上，并在路由器上保留电视的地址，使它保持不变。",
         ],
       },

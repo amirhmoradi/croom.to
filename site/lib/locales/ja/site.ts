@@ -155,7 +155,7 @@ export const SITE_JA: SiteCopy = {
             { name: "Sony Bravia" },
             { name: "Roku TV" },
             { name: "Fire TV" },
-            { name: "Google TV", note: "会議室にまだインストールされないライブラリが必要です。" },
+            { name: "Google TV" },
           ],
         },
       ],
@@ -269,7 +269,6 @@ export const SITE_JA: SiteCopy = {
     colPointer: "テレビのポインター",
     colTested: "テスト",
     samsungInput: "Input は、テレビ自身の入力切替メニューを開きます。",
-    googleTv: "Google TV には、会議室にまだインストールされないライブラリが必要です。",
     tested: "この6種類のどれも、このプロジェクトでは実機のテレビで動かしたことがありません。それぞれの会議室が、最初に使うときに自分のテレビで確かめることになります。",
   },
   why: {

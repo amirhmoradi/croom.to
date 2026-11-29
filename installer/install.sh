@@ -42,6 +42,9 @@ ROOM_NAME=""
 FRESH_CONFIG=""     # "yes" once create_config has written the room's first config itself
 CREDENTIALS_FILE=""
 ZOOM_CREDENTIALS_FILE=""
+# "yes" for --no-service: the room's software, config and desktop are installed, and no systemd unit is written, enabled or started
+# (set_up_services). For a room that something else starts, or an install to look at before it runs.
+NO_SERVICE=""
 # Where the touchpad's virtual mouse is given to the input group, and where the module that makes it is set to load at boot
 UDEV_RULES_DIR="${UDEV_RULES_DIR:-/etc/udev/rules.d}"
 MODULES_LOAD_DIR="${MODULES_LOAD_DIR:-/etc/modules-load.d}"
@@ -371,8 +374,7 @@ main_pc() {
     install_virtual_mouse
     set_up_pc_desktop
     keep_journal
-    create_service
-    enable_services
+    set_up_services
     PC_STAGE="done"
     print_completion
 }
@@ -1078,6 +1080,36 @@ WantedBy=multi-user.target
 EOF
 }
 
+# The names of the units this installer writes, for the computer this is (a PC has no Qt touch UI)
+room_units() {
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        echo "croom.service croom-admin.service"
+    else
+        echo "croom.service croom-admin.service croom-ui.service"
+    fi
+}
+
+# The room's systemd services: written and enabled (and, on a Raspberry Pi, the desktop icon that starts the room again), or with
+# --no-service none of it. --no-service writes, enables, starts and stops nothing: units an earlier install left are still there,
+# and are named with the way to stop them starting.
+set_up_services() {
+    local unit
+    if [[ "$NO_SERVICE" != "yes" ]]; then
+        create_service
+        if [[ "$ROOM_COMPUTER" != "pc" ]]; then
+            install_desktop_launcher
+        fi
+        enable_services
+        return 0
+    fi
+    log "No systemd service is created (--no-service)"
+    for unit in $(room_units); do
+        if [[ -e "$SYSTEMD_DIR/$unit" ]]; then
+            warn "$unit is there from an earlier install and was left as it is: 'sudo systemctl disable --now $unit' stops it, now and at boot"
+        fi
+    done
+}
+
 # Create systemd service
 create_service() {
     log "Creating systemd service..."
@@ -1120,6 +1152,10 @@ print_completion() {
     echo "Version: $CROOM_VERSION"
     echo "Install directory: $INSTALL_DIR"
     echo "Configuration: $CONFIG_DIR/config.yaml"
+    if [[ "$NO_SERVICE" == "yes" ]]; then
+        print_no_service_completion
+        return 0
+    fi
     if [[ "$ROOM_COMPUTER" == "pc" ]]; then
         print_pc_completion
         return 0
@@ -1164,6 +1200,37 @@ print_completion() {
         echo "  sudo -u $CROOM_USER DISPLAY=:0 $INSTALL_DIR/venv/bin/croom --sign-in-meet -c $CONFIG_DIR/config.yaml"
         echo "  sudo systemctl start croom"
     fi
+    echo ""
+}
+
+# What a machine installed with --no-service is told: nothing starts the room, and the two commands that do. They are the units'
+# own (write_units), so that a room started by hand runs as one that systemd starts.
+print_no_service_completion() {
+    local uid group address python="$INSTALL_DIR/venv/bin/python"
+    uid=$(id -u "$CROOM_USER")
+    group=$(id -gn "$CROOM_USER")
+    address=$(hostname)
+    if [[ "$ROOM_COMPUTER" != "pc" ]]; then
+        address="$address.local"
+    fi
+    echo "Room page: http://$address:8080/  (or use this machine's IP address), once the room software runs"
+    echo ""
+    echo "No systemd service was created (--no-service): nothing starts the room, at boot or after it has stopped."
+    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        echo "Reboot this PC once first: sudo reboot. $CROOM_USER is then signed in by itself to a bare desktop (labwc) on the TV."
+    else
+        echo "Reboot once first: sudo reboot. The desktop then has the US keyboard layout and the TV's picture at 1920x1080 and 60 Hz."
+    fi
+    echo ""
+    echo "To start the room by hand, once the desktop is on the TV:"
+    echo "1. The root helper, which Settings saves through:"
+    echo "   sudo $python -m croom.admin --owner $CROOM_USER --group $group"
+    echo "2. The room software, as $CROOM_USER:"
+    echo "   sudo -u $CROOM_USER env DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/$uid PLAYWRIGHT_BROWSERS_PATH=$INSTALL_DIR/browsers $python -m croom.core.agent -c $CONFIG_DIR/config.yaml"
+    echo ""
+    echo "Settings restarts the room through systemd, so its Restart, and the restart after a saved change or an update, do not happen"
+    echo "here: stop the room software and start it again by hand. To have systemd start both, run the installer again without"
+    echo "--no-service."
     echo ""
 }
 
@@ -1293,9 +1360,7 @@ main() {
     keep_good_config
     install_credentials
     install_zoom_credentials
-    create_service
-    install_desktop_launcher
-    enable_services
+    set_up_services
     print_completion
 }
 
@@ -1364,7 +1429,7 @@ run_installer() {
                 echo "  --zoom-credentials FILE  Install Zoom Meeting SDK credentials as /etc/croom/zoom-credentials.json"
                 echo "  --user NAME     The account the room runs as, when this is run as root without sudo (default: the user who ran sudo)"
                 echo "  --enable-ui     Enable Touch UI service (a Raspberry Pi only)"
-                echo "  --no-service    Accepted for old scripts; it does nothing (the services are always created)"
+                echo "  --no-service    Install everything and create no systemd service: nothing starts the room, and the installer says how to"
                 echo "  --help          Show this help"
                 echo ""
                 echo "Environment:"
@@ -1389,6 +1454,9 @@ run_installer() {
                 ;;
         esac
     done
+    if [[ "$NO_SERVICE" == "yes" && "${ENABLE_UI:-}" == "yes" ]]; then
+        error "--enable-ui enables a systemd service, and --no-service creates none. Use one of the two."
+    fi
     if [[ -n "$ROOM_NAME" && -n "$ROOM_CONFIG" ]]; then
         error "--name names the room in the config the installer writes; with --config the room's name is the file's own (room: name:). Use one of the two."
     fi
