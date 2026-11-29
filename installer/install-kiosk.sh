@@ -46,8 +46,9 @@ DISPLAY_MANAGER_FILE="${DISPLAY_MANAGER_FILE:-/etc/X11/default-display-manager}"
 DISPLAY_MANAGER_UNIT="${DISPLAY_MANAGER_UNIT:-/etc/systemd/system/display-manager.service}"
 KIOSK_COMPUTER=""            # "pi" or "pc", set by check_computer
 # What a PC needs that Raspberry Pi OS with the desktop has: the desktop (LightDM signs the user in to labwc; xserver-xorg is for
-# LightDM's own sign-in screen, seen only if the desktop ends), Chromium and a font for it, and what the agent runs (git, python3)
-PC_PACKAGES=(lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland libgl1-mesa-dri chromium fonts-liberation curl git python3 ca-certificates)
+# LightDM's own sign-in screen, seen only if the desktop ends), Chromium with its sandbox helper and a font, and what the agent
+# runs (git, python3). Installed without the packages apt only recommends, so this list is the whole of it.
+PC_PACKAGES=(lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland libgl1-mesa-dri chromium chromium-sandbox fonts-liberation curl git python3 ca-certificates)
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -117,7 +118,7 @@ check_pc() {
     log "Checking that this system's packages can be installed..."
     if ! output=$(apt-get update 2>&1); then
         echo "$output" | tail -n 5
-        error "apt-get update failed: this PC cannot reach its package sources. Nothing was changed."
+        error "apt-get update failed (its last lines are above): this PC cannot read its package sources now. Nothing was changed."
     fi
     if ! output=$(apt-get install --simulate --no-install-recommends "${missing[@]}" 2>&1); then
         echo "$output" | tail -n 8
@@ -218,6 +219,12 @@ write_autostart() {
     home=$(kiosk_home)
     autostart="$home/.config/labwc/autostart"
     line="$BIN_DIR/croom-kiosk &"
+    # A user who has never signed in to a desktop (a PC installed without one) has no ~/.config yet. Made here by root it would be
+    # root's, and Chromium, which keeps its profile under it, would not start: it is made the user's own.
+    if [[ ! -d "$home/.config" ]]; then
+        mkdir -p "$home/.config"
+        chown "$KIOSK_USER:" "$home/.config" 2>/dev/null || true
+    fi
     mkdir -p "$(dirname "$autostart")"
     touch "$autostart"
     grep -qxF "$line" "$autostart" || echo "$line" >> "$autostart"
