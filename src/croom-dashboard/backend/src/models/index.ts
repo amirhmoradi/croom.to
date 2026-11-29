@@ -35,6 +35,8 @@ interface DeviceAttributes {
   enrollmentExpiresAt?: Date | null;
   /** SHA-256 of the key the room got when it enrolled; null for a room that has not enrolled since keys exist. */
   deviceKeyHash?: string | null;
+  /** The room's own devices (table screens, door signs) as it last reported them; null for a room that never has (services/roomDevices.ts). */
+  roomDevices?: object | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -56,6 +58,7 @@ export class Device extends Model<DeviceAttributes, DeviceCreationAttributes> im
   declare enrollmentTokenHash?: string | null;
   declare enrollmentExpiresAt?: Date | null;
   declare deviceKeyHash?: string | null;
+  declare roomDevices?: object | null;
   declare readonly createdAt: Date;
   declare readonly updatedAt: Date;
 }
@@ -113,6 +116,10 @@ Device.init(
     },
     deviceKeyHash: {
       type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    roomDevices: {
+      type: DataTypes.JSONB,
       allowNull: true,
     },
   },

@@ -3,6 +3,7 @@ import { generateToken } from '../middleware/auth';
 import { authMiddleware } from '../middleware/auth';
 import { createDeviceRouter, ROOM_FIELDS, UNKNOWN_COMMAND } from '../routes/devices';
 import { hashSecret } from '../services/deviceCredentials';
+import { parseRoomDevices } from '../services/roomDevices';
 import { CommandError, CommandResult } from '../websocket/server';
 import { fakeDevices, FakeDevices, Row } from './fakeDevices';
 import { request, withServer } from './http';
@@ -165,6 +166,91 @@ describe('what the dashboard shows of a device', () => {
       expect((await send('DELETE', `${base}/api/devices/${room.id}`)).status).toBe(200);
       expect(devices.rows).toEqual([]);
       expect(gateway.disconnect).toHaveBeenCalledWith(room.id, 'removed from the dashboard');
+    });
+  });
+});
+
+describe("a room's own devices", () => {
+  const sign = (id: string, values: object = {}) => ({
+    id: `${id}-0123456789abcdef`, kind: 'sign', name: id, state: 'joined', online: true, seenSecondsAgo: 2, version: '7', versionName: '3.0', ...values,
+  });
+  /** A list as the WebSocket kept it, received `minutesAgo` minutes ago. */
+  const reported = (devices: object[], minutesAgo = 0, extra: object = {}) =>
+    parseRoomDevices({ devices, ...extra }, new Date(Date.now() - minutesAgo * 60_000));
+
+  it('are counted in the list of rooms, with a mark for one not seen and one whose update failed', async () => {
+    room.roomDevices = reported([
+      { ...sign('table'), kind: 'touch', version: 'c'.repeat(40) },
+      sign('door', { online: false, seenSecondsAgo: 3 * 86_400, cannot: ['update'] }),
+      sign('lobby', { update: { state: 'failed', secondsAgo: 120 } }),
+    ]);
+    const none = devices.add({ roomName: 'Room 2', status: 'online', deviceKeyHash: hashSecret('n'.repeat(64)), roomDevices: reported([]) });
+    const old = devices.add({ roomName: 'Room 3', status: 'online', deviceKeyHash: hashSecret('o'.repeat(64)) });
+    gateway.isConnected.mockReturnValue(true);
+    await withServer(app(), async (base) => {
+      const list = await send('GET', `${base}/api/devices`, undefined, bearer('viewer'));
+      const byId = Object.fromEntries(list.json().devices.map((d: any) => [d.id, d.roomDevices]));
+      expect(byId[room.id]).toEqual({ reportedAt: expect.any(String), current: true, total: 3, waiting: 0, notSeen: 1, updateFailed: 1, refused: 0 });
+      expect(byId[none.id]).toMatchObject({ total: 0, notSeen: 0, updateFailed: 0 });
+      // A room whose software does not send the list: null, which the web app shows as "does not report its devices yet".
+      expect(byId[old.id]).toBeNull();
+      expect(gateway.isConnected).toHaveBeenCalledWith(room.id);
+    });
+  });
+
+  it('are listed on the room\'s own page, each as the room last reported it', async () => {
+    room.roomDevices = reported(
+      [
+        { ...sign('table'), kind: 'touch', version: 'c'.repeat(40), versionName: '', update: { state: 'pending', to: 'd'.repeat(40) } },
+        sign('door', { online: false, seenSecondsAgo: 3 * 86_400, cannot: ['update', 'camera'] }),
+        sign('new', { state: 'waiting' }),
+      ],
+      0,
+      { refused: 1 }
+    );
+    gateway.isConnected.mockReturnValue(true);
+    await withServer(app(), async (base) => {
+      const one = (await send('GET', `${base}/api/devices/${room.id}`, undefined, bearer('viewer'))).json();
+      expect(one.roomDevices).toMatchObject({ current: true, total: 3, waiting: 1, notSeen: 1, updateFailed: 0, refused: 1, more: 0 });
+      expect(one.roomDevices.devices).toEqual([
+        { id: 'table-0123456789abcdef', kind: 'touch', name: 'table', state: 'joined', online: true, lastSeen: expect.any(String), version: 'c'.repeat(40),
+          versionName: '', cannot: [], update: { state: 'pending', to: 'd'.repeat(40) }, notSeen: false },
+        { id: 'door-0123456789abcdef', kind: 'sign', name: 'door', state: 'joined', online: false, lastSeen: expect.any(String), version: '7',
+          versionName: '3.0', cannot: ['update', 'camera'], update: null, notSeen: true },
+        { id: 'new-0123456789abcdef', kind: 'sign', name: 'new', state: 'waiting', online: true, lastSeen: expect.any(String), version: '7',
+          versionName: '3.0', cannot: [], update: null, notSeen: false },
+      ]);
+      const old = devices.add({ roomName: 'Room 3', status: 'online', deviceKeyHash: hashSecret('o'.repeat(64)) });
+      expect((await send('GET', `${base}/api/devices/${old.id}`)).json().roomDevices).toBeNull();
+    });
+  });
+
+  it('are shown as the room left them when the room is offline: its being away is not its door sign being lost', async () => {
+    // Reported an hour ago, the door sign checking in then; the room has been disconnected since.
+    room.status = 'offline';
+    room.roomDevices = reported([sign('door'), sign('lost', { online: false, seenSecondsAgo: 86_400 })], 60);
+    gateway.isConnected.mockReturnValue(false);
+    await withServer(app(), async (base) => {
+      const one = (await send('GET', `${base}/api/devices/${room.id}`)).json();
+      expect(one.roomDevices).toMatchObject({ current: false, total: 2, notSeen: 1 });
+      expect(one.roomDevices.devices.map((d: any) => [d.name, d.notSeen])).toEqual([['door', false], ['lost', true]]);
+    });
+  });
+
+  it('go with the room when it is removed, and nothing changes them from the web app', async () => {
+    room.roomDevices = reported([sign('door')]);
+    await withServer(app(), async (base) => {
+      // Read-only: the one change the dashboard makes to a room is its name and location, and a list in the body is refused.
+      const put = await send('PUT', `${base}/api/devices/${room.id}`, { roomDevices: { devices: [] } });
+      expect([put.status, put.json()]).toEqual([400, { error: ROOM_FIELDS }]);
+      expect((await send('POST', `${base}/api/devices/${room.id}/command`, { command: 'reboot_device', params: { device: 'door-0123456789abcdef' } })).status).toBe(400);
+      expect(gateway.command).not.toHaveBeenCalled();
+      expect(room.roomDevices.devices).toHaveLength(1);
+
+      expect((await send('DELETE', `${base}/api/devices/${room.id}`)).status).toBe(200);
+      expect(devices.rows).toEqual([]);
+      expect((await send('GET', `${base}/api/devices/${room.id}`)).status).toBe(404);
+      expect((await send('GET', `${base}/api/devices`)).json()).toEqual({ devices: [], total: 0 });
     });
   });
 });

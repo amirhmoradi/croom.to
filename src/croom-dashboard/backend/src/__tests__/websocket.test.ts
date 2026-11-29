@@ -10,8 +10,11 @@ import {
   HEARTBEAT_TIMEOUT_MS,
   MAX_MESSAGE_BYTES,
   POLICY_VIOLATION,
+  ROOM_DEVICES_MIN_INTERVAL_MS,
+  ROOM_DEVICES_TOO_OFTEN,
   WebSocketServer,
 } from '../websocket/server';
+import { MAX_ROOM_DEVICES } from '../services/roomDevices';
 import { fakeDevices, FakeDevices, Row } from './fakeDevices';
 
 jest.mock('../services/logger', () => ({
@@ -75,7 +78,7 @@ async function connect(): Promise<Room> {
 async function authenticated(device: { row: Row; key: string }): Promise<Room> {
   const room = await connect();
   room.send('auth', { deviceId: device.row.id, deviceKey: device.key });
-  expect(await room.next()).toEqual({ type: 'auth_success', payload: { deviceId: device.row.id, config: {} } });
+  expect(await room.next()).toEqual({ type: 'auth_success', payload: { deviceId: device.row.id, config: {}, accepts: ['room_devices'] } });
   return room;
 }
 
@@ -116,7 +119,11 @@ describe('authentication', () => {
     const device = enrolled({ config: { greeting: 'hello' } });
     const room = await connect();
     room.send('auth', { deviceId: device.row.id, deviceKey: device.key });
-    expect(await room.next()).toEqual({ type: 'auth_success', payload: { deviceId: device.row.id, config: { greeting: 'hello' } } });
+    // `accepts` names what this dashboard takes beyond the first protocol: a room sends its list of devices only when it is named.
+    expect(await room.next()).toEqual({
+      type: 'auth_success',
+      payload: { deviceId: device.row.id, config: { greeting: 'hello' }, accepts: ['room_devices'] },
+    });
     expect(device.row.status).toBe('online');
     expect(gateway.isConnected(device.row.id)).toBe(true);
     // Authenticated in time, it is not closed when the 10 seconds are over.
@@ -395,5 +402,178 @@ describe('a command', () => {
     await settle();
     expect(device.row.status).toBe('offline');
     await expect(gateway.command(device.row.id, 'get_status')).rejects.toMatchObject({ reason: 'offline' });
+  });
+});
+
+describe("a room's own devices", () => {
+  const NOW = new Date('2026-11-29T10:00:00.000Z');
+  const TOUCH = 'touch-0123456789abcdef';
+  const SIGN = 'sign-0123456789abcdef';
+  const touch = { id: TOUCH, kind: 'touch', name: 'room7-table', state: 'joined', online: true, seenSecondsAgo: 3, version: 'c'.repeat(40) };
+  const sign = { id: SIGN, kind: 'sign', name: 'Room 7 door', state: 'joined', online: false, seenSecondsAgo: 400, version: '7', versionName: '3.0' };
+
+  /** Past the 5 seconds a connection waits between two lists. */
+  const later = async () => {
+    await jest.advanceTimersByTimeAsync(ROOM_DEVICES_MIN_INTERVAL_MS);
+  };
+
+  beforeEach(() => {
+    jest.setSystemTime(NOW);
+  });
+
+  it('are kept for the room that authenticated, whatever room the message names, with times by the dashboard\'s clock', async () => {
+    const mine = enrolled({ roomName: 'Mine' });
+    const theirs = enrolled({ roomName: 'Theirs' });
+    const room = await authenticated(mine);
+    room.send('room_devices', {
+      deviceId: theirs.row.id,
+      devices: [
+        { ...touch, update: { state: 'pending', to: 'd'.repeat(40) } },
+        { ...sign, cannot: ['update', 'camera'], update: { state: 'failed', secondsAgo: 60 } },
+        { id: 'new-0123456789abcdef', kind: 'sign', name: '', state: 'waiting', online: true, seenSecondsAgo: 0, version: '8' },
+      ],
+      refused: 2,
+    });
+    await settle();
+    expect(theirs.row.roomDevices).toBeNull();
+    expect(mine.row.roomDevices).toEqual({
+      reportedAt: '2026-11-29T10:00:00.000Z',
+      refused: 2,
+      more: 0,
+      devices: [
+        { id: TOUCH, kind: 'touch', name: 'room7-table', state: 'joined', online: true, lastSeen: '2026-11-29T09:59:57.000Z', version: 'c'.repeat(40),
+          versionName: '', cannot: [], update: { state: 'pending', to: 'd'.repeat(40) } },
+        { id: SIGN, kind: 'sign', name: 'Room 7 door', state: 'joined', online: false, lastSeen: '2026-11-29T09:53:20.000Z', version: '7',
+          versionName: '3.0', cannot: ['update', 'camera'], update: { state: 'failed', at: '2026-11-29T09:59:00.000Z' } },
+        { id: 'new-0123456789abcdef', kind: 'sign', name: '', state: 'waiting', online: true, lastSeen: '2026-11-29T10:00:00.000Z', version: '8',
+          versionName: '', cannot: [], update: null },
+      ],
+    });
+    expect(room.nothingMore).toBe(true);
+  });
+
+  it('are replaced whole by the next list: a device the room no longer names is gone', async () => {
+    const device = enrolled();
+    const room = await authenticated(device);
+    room.send('room_devices', { devices: [touch, sign] });
+    await settle();
+    expect(device.row.roomDevices.devices.map((d: any) => d.id)).toEqual([TOUCH, SIGN]);
+    await later();
+    room.send('room_devices', { devices: [{ ...sign, online: true, seenSecondsAgo: 1 }] });
+    await settle();
+    expect(device.row.roomDevices.devices).toEqual([expect.objectContaining({ id: SIGN, online: true, lastSeen: '2026-11-29T10:00:04.000Z' })]);
+    await later();
+    room.send('room_devices', { devices: [] });
+    await settle();
+    expect(device.row.roomDevices).toEqual({ reportedAt: '2026-11-29T10:00:10.000Z', devices: [], refused: 0, more: 0 });
+  });
+
+  it('keep only what the dashboard shows: nothing else a room might send of a device is stored', async () => {
+    const device = enrolled();
+    const room = await authenticated(device);
+    room.send('room_devices', {
+      devices: [{ ...touch, token_hash: 'a'.repeat(64), address: '192.168.1.57', network: { ssid: 'Office', ip4: ['192.168.1.57'] }, job: { args: { password: 'hunter22' } } }],
+      camera: { user: 'camera', password: 'hunter22' },
+    });
+    await settle();
+    const kept = JSON.stringify(device.row.roomDevices);
+    expect(device.row.roomDevices.devices).toHaveLength(1);
+    for (const secret of ['a'.repeat(64), '192.168.1.57', 'Office', 'hunter22', 'camera', 'token', 'network', 'address']) {
+      expect(kept).not.toContain(secret);
+    }
+  });
+
+  it('are refused when the list is not one, and the list the dashboard had stays as it was', async () => {
+    const device = enrolled();
+    const room = await authenticated(device);
+    room.send('room_devices', { devices: [touch] });
+    await settle();
+    const before = JSON.stringify(device.row.roomDevices);
+    const many = Array.from({ length: MAX_ROOM_DEVICES + 1 }, (_, n) => ({ ...touch, id: `touch-${String(n).padStart(16, '0')}` }));
+    for (const payload of [
+      {},
+      { devices: 'none' },
+      { devices: many },
+      { devices: [touch, touch] }, // one id twice
+      { devices: [{ ...touch, id: 'short' }] },
+      { devices: [{ ...touch, id: "' OR 1=1 -- 0123456789" }] },
+      { devices: [{ ...touch, name: 'x'.repeat(65) }] },
+      { devices: [{ ...touch, version: 'x'.repeat(65) }] },
+      { devices: [{ ...touch, versionName: 7 }] },
+      { devices: [{ ...touch, kind: 'Touch Pi <script>' }] },
+      { devices: [{ ...touch, state: 'allowed' }] },
+      { devices: [{ ...touch, online: 'yes' }] },
+      { devices: [{ ...touch, seenSecondsAgo: -1 }] },
+      { devices: [{ ...touch, seenSecondsAgo: 1.5 }] },
+      { devices: [{ ...touch, seenSecondsAgo: '3' }] },
+      { devices: [{ ...touch, cannot: { update: 'The door sign is not the device owner' } }] },
+      { devices: [{ ...touch, cannot: Array.from({ length: 17 }, (_, n) => `thing_${n}`) }] },
+      { devices: [{ ...touch, cannot: ['words with spaces'] }] },
+      { devices: [{ ...touch, update: 'failed' }] },
+      { devices: [{ ...touch, update: { state: 'exploded' } }] },
+      { devices: [{ ...touch, update: { state: 'pending', to: 'x'.repeat(65) } }] },
+      { devices: [{ ...touch, update: { state: 'failed', secondsAgo: 'now' } }] },
+      { devices: [touch], refused: -1 },
+      { devices: [touch], more: 'some' },
+      { devices: [null] },
+    ]) {
+      await later();
+      room.send('room_devices', payload);
+      expect([payload, await room.next()]).toEqual([payload, { type: 'error', payload: { message: 'Invalid room_devices message' } }]);
+    }
+    expect(JSON.stringify(device.row.roomDevices)).toBe(before);
+    // The connection is still the room's, and a list that is one is taken.
+    await later();
+    room.send('room_devices', { devices: Array.from({ length: MAX_ROOM_DEVICES }, (_, n) => ({ ...touch, id: `touch-${String(n).padStart(16, '0')}` })) });
+    await settle();
+    expect(device.row.roomDevices.devices).toHaveLength(MAX_ROOM_DEVICES);
+    expect(room.nothingMore).toBe(true);
+  });
+
+  it('are taken once in 5 seconds from a connection: a list sent sooner is not kept, and the room is told', async () => {
+    expect(ROOM_DEVICES_MIN_INTERVAL_MS).toBe(5_000);
+    const device = enrolled();
+    const room = await authenticated(device);
+    room.send('room_devices', { devices: [touch] });
+    room.send('room_devices', { devices: [] });
+    expect(await room.next()).toEqual({ type: 'error', payload: { message: ROOM_DEVICES_TOO_OFTEN } });
+    expect(ROOM_DEVICES_TOO_OFTEN).toBe('room_devices is taken once in 5 seconds: this one was not kept');
+    expect(device.row.roomDevices.devices).toHaveLength(1);
+    await jest.advanceTimersByTimeAsync(ROOM_DEVICES_MIN_INTERVAL_MS - 1);
+    room.send('room_devices', { devices: [] });
+    expect((await room.next()).type).toBe('error');
+    await jest.advanceTimersByTimeAsync(1);
+    room.send('room_devices', { devices: [] });
+    await settle();
+    expect(device.row.roomDevices.devices).toEqual([]);
+    // A list that was refused for what it held does not make the next one wait.
+    await later();
+    room.send('room_devices', { devices: 'none' });
+    expect(await room.next()).toEqual({ type: 'error', payload: { message: 'Invalid room_devices message' } });
+    room.send('room_devices', { devices: [touch] });
+    await settle();
+    expect(device.row.roomDevices.devices).toHaveLength(1);
+  });
+
+  it('are not read before authentication, and a room that never sends a list has none', async () => {
+    const device = enrolled();
+    const stranger = await connect();
+    stranger.send('room_devices', { deviceId: device.row.id, devices: [touch] });
+    await refused(stranger, 'auth_required');
+    // Room software from before the list: it authenticates, reports as it always did, and never names its devices.
+    const room = await authenticated(device);
+    room.send('status', { status: 'online' });
+    room.send('heartbeat');
+    await settle();
+    expect(device.row.status).toBe('online');
+    expect(device.row.roomDevices).toBeNull();
+    // Its list outlives the connection: it is what the room last said.
+    room.send('room_devices', { devices: [sign] });
+    await settle();
+    room.ws.close();
+    await room.closed;
+    await settle();
+    expect(device.row.status).toBe('offline');
+    expect(device.row.roomDevices.devices).toHaveLength(1);
   });
 });

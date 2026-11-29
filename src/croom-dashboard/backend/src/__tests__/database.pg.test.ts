@@ -13,6 +13,7 @@
 
 import express from 'express';
 import { hashSecret } from '../services/deviceCredentials';
+import { parseRoomDevices, viewRoomDevices } from '../services/roomDevices';
 import { request, withServer } from './http';
 
 const host = process.env.CROOM_TEST_DB_HOST;
@@ -38,6 +39,12 @@ const OLD_SCHEMA = [
   `CREATE TABLE "metrics" ("id" UUID, "deviceId" UUID NOT NULL REFERENCES "devices" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
      "timestamp" TIMESTAMP WITH TIME ZONE, "type" VARCHAR(50) NOT NULL, "data" JSONB DEFAULT '{}', PRIMARY KEY ("id"))`,
 ];
+
+// The devices table as the dashboard with device keys left it, before rooms reported their own devices (step 001 done, 002 not).
+const KEYED_DEVICES = OLD_SCHEMA[1].replace(
+  '"enrollmentToken" VARCHAR(255)',
+  '"deviceKeyHash" VARCHAR(64), "enrollmentTokenHash" VARCHAR(64), "enrollmentExpiresAt" TIMESTAMP WITH TIME ZONE'
+);
 
 const ENROLLED = '11111111-1111-4111-8111-111111111111';
 const WAITING = '22222222-2222-4222-8222-222222222222';
@@ -98,8 +105,9 @@ const STALE_TOKEN = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
     ]);
     expect(await sql('SELECT type FROM metrics')).toEqual([{ type: 'meeting_joined' }]);
     const columns = (await sql(`SELECT column_name FROM information_schema.columns WHERE table_name = 'devices'`)).map((c) => c.column_name);
-    expect(columns).toEqual(expect.arrayContaining(['deviceKeyHash', 'enrollmentTokenHash', 'enrollmentExpiresAt']));
+    expect(columns).toEqual(expect.arrayContaining(['deviceKeyHash', 'enrollmentTokenHash', 'enrollmentExpiresAt', 'roomDevices']));
     expect(columns).not.toContain('enrollmentToken');
+    expect(await sql('SELECT count(*)::int AS n FROM devices WHERE "roomDevices" IS NOT NULL')).toEqual([{ n: 0 }]);
 
     const rooms = await sql('SELECT id, "roomName", location, status, capabilities, "deviceKeyHash", "enrollmentTokenHash", "enrollmentExpiresAt", "createdAt" FROM devices ORDER BY "roomName"');
     expect(rooms.map((r) => [r.id, r.roomName, r.status])).toEqual([
@@ -137,9 +145,51 @@ const STALE_TOKEN = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
     await reset();
     await models.initDatabase();
     const columns = (await sql(`SELECT column_name FROM information_schema.columns WHERE table_name = 'devices'`)).map((c) => c.column_name);
-    expect(columns).toEqual(expect.arrayContaining(['deviceKeyHash', 'enrollmentTokenHash', 'enrollmentExpiresAt']));
+    expect(columns).toEqual(expect.arrayContaining(['deviceKeyHash', 'enrollmentTokenHash', 'enrollmentExpiresAt', 'roomDevices']));
     expect(columns).not.toContain('enrollmentToken');
     expect(await sql('SELECT count(*)::int AS n FROM devices')).toEqual([{ n: 0 }]);
+  });
+
+  it("gives a database with device keys the column for the rooms' own devices, empty, and keeps a room's list from then on", async () => {
+    await reset();
+    for (const statement of [OLD_SCHEMA[0], KEYED_DEVICES, ...OLD_SCHEMA.slice(2)]) await sql(statement);
+    const keyHash = hashSecret('k'.repeat(64));
+    await sql(`INSERT INTO devices VALUES
+      ('${ENROLLED}', 'Room 1', 'Room 1', 'Floor 2', 'online', 'rpi5', '2.0.0', NOW(), '{"has_ai": false}', '{}', '${keyHash}', NULL, NULL, NOW() - INTERVAL '30 days', NOW()),
+      ('${WAITING}', 'Room 2', 'Room 2', '', 'offline', 'rpi5', '2.0.0', NOW(), '{}', '{}', '${keyHash}', NULL, NULL, NOW(), NOW())`);
+    await sql(`INSERT INTO metrics VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '${ENROLLED}', NOW(), 'meeting_joined', '{"meetingId": "m1", "platform": "zoom"}')`);
+
+    await models.initDatabase();
+
+    // Every room is as it was, key and all, and none has a list: the web app says of each that it does not report its devices yet.
+    expect(await sql('SELECT id, "roomName", location, "deviceKeyHash", "roomDevices" FROM devices ORDER BY "roomName"')).toEqual([
+      { id: ENROLLED, roomName: 'Room 1', location: 'Floor 2', deviceKeyHash: keyHash, roomDevices: null },
+      { id: WAITING, roomName: 'Room 2', location: '', deviceKeyHash: keyHash, roomDevices: null },
+    ]);
+    expect(await sql('SELECT type FROM metrics')).toEqual([{ type: 'meeting_joined' }]);
+    expect(viewRoomDevices((await models.Device.findByPk(ENROLLED))!.roomDevices, true)).toBeNull();
+
+    // A list is kept as the WebSocket writes it, replaced whole by the next, and read back as it was written.
+    const sign = { id: 'sign-0123456789abcdef', kind: 'sign', name: 'Room 1 door', state: 'joined', online: false, seenSecondsAgo: 900, version: '7' };
+    const table = { id: 'touch-0123456789abcdef', kind: 'touch', name: 'room1-table', state: 'joined', online: true, seenSecondsAgo: 1, version: 'c'.repeat(40) };
+    const first = parseRoomDevices({ devices: [table, sign], refused: 1 }, new Date());
+    await models.Device.update({ roomDevices: first! }, { where: { id: ENROLLED } });
+    expect((await models.Device.findByPk(ENROLLED))!.roomDevices).toEqual(first);
+    const second = parseRoomDevices({ devices: [sign] }, new Date());
+    await models.Device.update({ roomDevices: second! }, { where: { id: ENROLLED } });
+    const room = (await models.Device.findByPk(ENROLLED))!;
+    expect(room.roomDevices).toEqual(second);
+    expect(viewRoomDevices(room.roomDevices, true)).toMatchObject({ total: 1, notSeen: 1 });
+    expect((await models.Device.findByPk(WAITING))!.roomDevices).toBeNull();
+
+    // A second start changes nothing, and the list is still there.
+    const before = await sql('SELECT * FROM devices ORDER BY id');
+    await models.initDatabase();
+    expect(await sql('SELECT * FROM devices ORDER BY id')).toEqual(before);
+
+    // The list is the room's row: removing the room leaves nothing of it.
+    await sql(`DELETE FROM devices WHERE id = '${ENROLLED}'`);
+    expect(JSON.stringify(await sql('SELECT * FROM devices'))).not.toContain('sign-0123456789abcdef');
   });
 
   it('lets exactly one of several rooms that send one token at the same moment enrol', async () => {
