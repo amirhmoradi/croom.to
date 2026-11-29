@@ -309,7 +309,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Wie het bouwt",
         paras: [
-          "Croom wordt in Frankrijk gebouwd door Amir Moradi, in het openbaar: elke wijziging is openbaar, en elke discussie ook.",
+          "Croom wordt in Frankrijk gebouwd door Amir Moradi, in het openbaar: elke wijziging is openbaar.",
           "Het bouwt voort op het werk van anderen, die in de repository worden bedankt. Richt een ruimte in, vertel ons hoe het ging, en je bouwt zelf mee.",
         ],
       },

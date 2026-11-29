@@ -305,7 +305,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Quem desenvolve o Croom",
         paras: [
-          "O Croom é desenvolvido na França por Amir Moradi, às claras: cada mudança é pública, e cada discussão também.",
+          "O Croom é desenvolvido na França por Amir Moradi, às claras: cada mudança é pública.",
           "Ele se apoia no trabalho de outras pessoas, que recebem os agradecimentos no repositório. Configure uma sala, conte o que aconteceu, e você também ajuda a desenvolvê-lo.",
         ],
       },

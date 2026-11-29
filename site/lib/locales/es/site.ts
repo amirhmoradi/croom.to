@@ -308,7 +308,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Quién lo desarrolla",
         paras: [
-          "Amir Moradi desarrolla Croom en Francia, a la vista de todos: cada cambio es público, y cada conversación también.",
+          "Amir Moradi desarrolla Croom en Francia, a la vista de todos: cada cambio es público.",
           "Se apoya en el trabajo de otras personas, a las que se da las gracias en el repositorio. Configura una sala, cuéntanos qué pasó, y tú también ayudas a desarrollarlo.",
         ],
       },

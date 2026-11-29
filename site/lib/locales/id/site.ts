@@ -308,7 +308,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Siapa yang membangunnya",
         paras: [
-          "Croom dibangun di Prancis oleh Amir Moradi, secara terbuka: setiap perubahan terbuka untuk umum, begitu pula setiap diskusi.",
+          "Croom dibangun di Prancis oleh Amir Moradi, secara terbuka: setiap perubahan terbuka untuk umum.",
           "Croom berdiri di atas karya orang lain, yang diberi ucapan terima kasih di repositori. Siapkan satu ruangan, ceritakan hasilnya kepada kami, dan Anda ikut membangunnya.",
         ],
       },

@@ -305,7 +305,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Qui le construit",
         paras: [
-          "Croom est construit en France par Amir Moradi, au grand jour : chaque modification est publique, et chaque discussion aussi.",
+          "Croom est construit en France par Amir Moradi, au grand jour : chaque modification est publique.",
           "Il s’appuie sur le travail d’autres personnes, qui sont remerciées dans le dépôt. Installez une salle, dites-nous ce qui s’est passé, et vous aidez vous aussi à le construire.",
         ],
       },
