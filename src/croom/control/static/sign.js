@@ -234,8 +234,12 @@
   const earliest = (a, b) => (!a ? b : !b ? a : startMs(a) <= startMs(b) ? a : b);
   // The room's day is shown while Google answers, and while it does not from what the room last read (spec 2026-10-25): the status says
   // since when, in calendar.booking.offline_since.
+  // A room that reads a Microsoft 365 calendar (spec 2026-11-29) is not booked from here: calendar.read_only is true, the Today list
+  // says where to book, and calendar.offline_since says since when the day shown is from while Microsoft is out of reach.
   const booking = (cal) => (cal && cal.booking) || null;
-  const scheduled = (cal) => !!(cal && (cal.connected || (booking(cal) && booking(cal).offline_since)));
+  const offlineSince = (cal) => (booking(cal) && booking(cal).offline_since) || (cal && cal.offline_since) || null;
+  const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
+  const READ_ONLY_NOTE = "Book this room in Outlook: booking here needs Google Calendar.";
 
   function render() {
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
@@ -299,7 +303,9 @@
     const note = el("calendar-note");
     const upcoming = scheduled(cal) ? model.events.filter((ev) => new Date(ev.end_time).getTime() > now).slice(0, TODAY_ROWS) : [];
     const b = booking(cal);
-    const offline = b && b.offline_since && !cal.connected ? "Calendar offline since " + fmtTime(new Date(b.offline_since)) + ". Bookings made here will sync." : "";
+    const since = !cal.connected && offlineSince(cal);
+    const offline = [since ? "Calendar offline since " + fmtTime(new Date(since)) + "." + (b ? " Bookings made here will sync." : "") : "",
+      cal.read_only ? READ_ONLY_NOTE : ""].filter(Boolean).join(" ");
     const key = JSON.stringify([scheduled(cal), current && current.id, upcoming, offline, Boolean(b)]);
     if (key === eventsKey) return;
     eventsKey = key;
