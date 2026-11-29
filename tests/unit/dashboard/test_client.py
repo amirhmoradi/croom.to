@@ -2,13 +2,18 @@
 Tests for croom.dashboard.client against an in-process fake dashboard.
 
 The fake mirrors the Node backend's contract (src/croom-dashboard/backend):
-POST /api/provisioning/enroll creates the device row and returns its id; the
-WebSocket at /ws speaks {"type": ..., "payload": {...}} messages and answers
-"auth" with "auth_success" for known devices or "auth_error" otherwise.
+POST /api/provisioning/enroll creates the device row and returns its id and its
+device key, once; the WebSocket at /ws says "welcome", speaks
+{"type": ..., "payload": {...}} messages, and answers "auth" with
+"auth_success" for a device's own key or "auth_error", with a code and words,
+otherwise (spec 2026-11-29 dashboard device authentication).
 """
 
 import asyncio
 import json
+import logging
+import os
+import secrets
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -21,21 +26,41 @@ from croom.core.config import Config
 from croom.core.service import Service
 from croom.meeting.providers.base import MeetingState
 from croom.dashboard.client import (
+    ENROL_AGAIN_HELP,
+    ENROLLED_BEFORE_KEYS,
     MAX_HEARTBEAT_INTERVAL,
     MIN_HEARTBEAT_INTERVAL,
+    NOT_ENROLLED,
+    OLD_DASHBOARD,
+    TOKEN_REFUSED,
+    CommandError,
     ConnectionState,
     DashboardClient,
     load_state,
     save_state,
+    token_fingerprint,
     websocket_url,
+)
+
+# The backend's own words (websocket/server.ts, ENROL_AGAIN and INVALID_CREDENTIALS)
+ENROL_AGAIN = (
+    "This dashboard gives each room its own key, and this room has none: it was enrolled before device keys. "
+    "Update the room's software if it is older than the dashboard, then enrol the room again with a new token "
+    "from the dashboard's Provisioning page."
+)
+INVALID_CREDENTIALS = (
+    "The dashboard does not know this room, or this is not the room's key. If the room was removed from the dashboard "
+    "or enrolled again somewhere else, enrol it again with a new token from the dashboard's Provisioning page."
 )
 
 
 class FakeDashboard:
     """Minimal stand-in for the dashboard backend."""
 
-    def __init__(self, known_device_ids=(), enroll_status=200, auth_behaviour="normal"):
-        self.known_devices = set(known_device_ids)
+    def __init__(self, known_devices=None, enroll_status=200, auth_behaviour="normal", issues_keys=True):
+        self.keys = dict(known_devices or {})      # device id -> its key (the real backend keeps the key's hash)
+        self.keyless = set()                       # devices the dashboard has with no key: enrolled before device keys
+        self.issues_keys = issues_keys             # False: a dashboard from before device keys
         self.enroll_status = enroll_status
         # "normal": answer auth; "error_once": reply {type: error} to the first auth;
         # "silent": never answer auth (the backend's catch-all or a broken proxy).
@@ -67,18 +92,22 @@ class FakeDashboard:
             return web.json_response({"error": "Invalid enrollment token"}, status=self.enroll_status)
         self.device_counter += 1
         device_id = f"device-{self.device_counter}"
-        self.known_devices.add(device_id)
-        return web.json_response({
+        self.keys[device_id] = secrets.token_hex(32)
+        answer = {
             "deviceId": device_id,
             "config": {"roomName": "Lab"},
             "websocketUrl": "ws://localhost:3001/ws",
             "message": "Device enrolled successfully",
-        })
+        }
+        if self.issues_keys:
+            answer["deviceKey"] = self.keys[device_id]
+        return web.json_response(answer)
 
     async def websocket(self, request):
         ws = web.WebSocketResponse()
         await ws.prepare(request)
         self.sockets.append(ws)
+        await ws.send_json({"type": "welcome", "payload": {"message": "Connected to Croom Dashboard", "authenticateWithinSeconds": 10}})
         async for msg in ws:
             data = json.loads(msg.data)
             self.messages.append(data)
@@ -90,14 +119,32 @@ class FakeDashboard:
                     await ws.send_json({"type": "error", "payload": {"message": "Invalid message"}})
                     continue
                 device_id = data["payload"].get("deviceId")
-                if device_id in self.known_devices:
+                device_key = data["payload"].get("deviceKey")
+                if not device_key or device_id in self.keyless:
+                    await ws.send_json({"type": "auth_error", "payload": {"code": "enrol_again", "message": ENROL_AGAIN}})
+                    await ws.close(code=1008)
+                elif self.keys.get(device_id) != device_key:
+                    await ws.send_json({"type": "auth_error", "payload": {"code": "invalid_credentials", "message": INVALID_CREDENTIALS}})
+                    await ws.close(code=1008)
+                else:
                     await ws.send_json({
                         "type": "auth_success",
                         "payload": {"deviceId": device_id, "config": {"roomName": "Lab"}},
                     })
-                else:
-                    await ws.send_json({"type": "auth_error", "payload": {"message": "Unknown device"}})
         return ws
+
+    def auths(self):
+        """Every auth the room sent, as (id, key)."""
+        return [(m["payload"].get("deviceId"), m["payload"].get("deviceKey")) for m in self.messages if m["type"] == "auth"]
+
+    async def wait_until(self, condition, timeout: float = 5.0) -> None:
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + timeout
+        while loop.time() < deadline:
+            if condition():
+                return
+            await asyncio.sleep(0.02)
+        raise AssertionError(f"timed out; received {self.messages}")
 
     def count(self, msg_type: str) -> int:
         return sum(1 for m in self.messages if m["type"] == msg_type)
@@ -165,10 +212,19 @@ class TestWebsocketUrl:
 class TestStateFile:
     def test_round_trip_creates_parents_and_restricts_permissions(self, tmp_path):
         path = tmp_path / "nested" / "state.json"
-        state = {"device_id": "d1", "dashboard_url": "http://x", "enrolled_at": "now"}
+        state = {"device_id": "d1", "device_key": "k" * 64, "dashboard_url": "http://x", "enrolled_at": "now"}
         save_state(path, state)
         assert load_state(path) == state
         assert oct(path.stat().st_mode & 0o777) == "0o600"
+
+    def test_a_file_that_came_back_readable_by_others_is_closed_again(self, tmp_path, caplog):
+        path = tmp_path / "state.json"
+        save_state(path, {"device_id": "d1", "device_key": "k" * 64, "dashboard_url": "http://x"})
+        os.chmod(path, 0o644)    # as a copy from a backup leaves it
+        assert load_state(path)["device_key"] == "k" * 64
+        assert oct(path.stat().st_mode & 0o777) == "0o600"
+        assert "readable by other users (mode 644): set to 600" in caplog.text
+        assert "k" * 64 not in caplog.text
 
     def test_missing_file_is_none(self, tmp_path):
         assert load_state(tmp_path / "missing.json") is None
@@ -245,71 +301,71 @@ class TestDashboardClientService:
 
 
 class TestDashboardClientProtocol:
-    async def test_enrolls_authenticates_reports_status_and_heartbeats(self, tmp_path):
+    async def test_enrolls_authenticates_reports_status_and_heartbeats(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
         async with FakeDashboard() as fake:
             client = make_client(fake, tmp_path)
             configs = []
             client.on_config_update(configs.append)
             await client.start()
             await fake.wait_for("heartbeat")
+            key = fake.keys["device-1"]
 
             assert fake.enroll_requests == [{
                 "token": "tok-1",
                 "deviceInfo": {"name": "Lab", "platform": "pc", "softwareVersion": "2.0.0-dev", "capabilities": {}},
             }]
             assert [m["type"] for m in fake.messages[:3]] == ["auth", "status", "heartbeat"]
-            assert fake.messages[0]["payload"] == {"deviceId": "device-1"}
-            assert fake.messages[1]["payload"]["status"] == "online"
-            assert fake.messages[1]["payload"]["deviceId"] == "device-1"
-            assert fake.messages[2]["payload"] == {"deviceId": "device-1"}
+            # auth carries the id and the key; nothing after it names the device, which the dashboard takes from the connection
+            assert fake.messages[0]["payload"] == {"deviceId": "device-1", "deviceKey": key}
+            assert fake.messages[1]["payload"] == {"status": "online", "message": f"croom {__version__} on pc"}
+            assert fake.messages[2]["payload"] == {}
             assert client.is_connected
             assert client.connection_state == ConnectionState.CONNECTED
             assert client.device_id == "device-1"
+            assert client.problem is None
             assert configs == [{"roomName": "Lab"}]
-            state = json.loads((tmp_path / "dashboard-state.json").read_text())
+            # The key is in the state file, which only the room's user can read, and nowhere else
+            state_file = tmp_path / "dashboard-state.json"
+            state = json.loads(state_file.read_text())
             assert state["device_id"] == "device-1"
+            assert state["device_key"] == key
             assert state["dashboard_url"] == fake.url
+            assert state["token_fingerprint"] == token_fingerprint("tok-1") and "tok-1" not in state_file.read_text()
             assert "enrolled_at" in state
+            assert oct(state_file.stat().st_mode & 0o777) == "0o600"
+            assert key not in caplog.text and key[:16] not in caplog.text
+            assert key not in json.dumps(client.status())
+            assert client.status() == {"url": fake.url, "state": "connected", "connected": True, "connected_since": client._connected_at,
+                                       "device_id": "device-1", "enrolled": True, "problem": None}
 
             await client.stop()
             await fake.wait_for("status", count=2)
-            assert fake.messages[-1] == {"type": "status", "payload": {"deviceId": "device-1", "status": "offline"}}
+            assert fake.messages[-1] == {"type": "status", "payload": {"status": "offline"}}
             assert not client.is_connected
             assert client.connection_state == ConnectionState.DISCONNECTED
 
     async def test_reuses_saved_enrollment(self, tmp_path):
-        async with FakeDashboard(known_device_ids=["device-9"]) as fake:
+        async with FakeDashboard(known_devices={"device-9": "key-9"}) as fake:
             save_state(tmp_path / "dashboard-state.json",
-                       {"device_id": "device-9", "dashboard_url": fake.url, "enrolled_at": "earlier"})
+                       {"device_id": "device-9", "device_key": "key-9", "dashboard_url": fake.url, "enrolled_at": "earlier"})
             client = make_client(fake, tmp_path)
             await client.start()
             await fake.wait_for("status")
             assert fake.enroll_requests == []
-            assert fake.messages[0] == {"type": "auth", "payload": {"deviceId": "device-9"}}
+            assert fake.messages[0] == {"type": "auth", "payload": {"deviceId": "device-9", "deviceKey": "key-9"}}
             await client.stop()
 
     async def test_ignores_state_from_another_dashboard(self, tmp_path):
-        async with FakeDashboard(known_device_ids=["device-9"]) as fake:
+        async with FakeDashboard(known_devices={"device-9": "key-9"}) as fake:
             save_state(tmp_path / "dashboard-state.json",
-                       {"device_id": "device-9", "dashboard_url": "http://other-dashboard:3001", "enrolled_at": "earlier"})
+                       {"device_id": "device-9", "device_key": "key-9", "dashboard_url": "http://other-dashboard:3001",
+                        "enrolled_at": "earlier"})
             client = make_client(fake, tmp_path)
             await client.start()
             await fake.wait_for("status")
             assert len(fake.enroll_requests) == 1
-            assert fake.messages[0]["payload"] == {"deviceId": "device-1"}
-            await client.stop()
-
-    async def test_unknown_device_clears_state_and_reenrolls(self, tmp_path):
-        async with FakeDashboard() as fake:
-            save_state(tmp_path / "dashboard-state.json",
-                       {"device_id": "stale-id", "dashboard_url": fake.url, "enrolled_at": "earlier"})
-            client = make_client(fake, tmp_path)
-            await client.start()
-            await fake.wait_for("status")
-            auths = [m["payload"]["deviceId"] for m in fake.messages if m["type"] == "auth"]
-            assert auths == ["stale-id", "device-1"]
-            assert len(fake.enroll_requests) == 1
-            assert load_state(tmp_path / "dashboard-state.json")["device_id"] == "device-1"
+            assert fake.auths() == [("device-1", fake.keys["device-1"])]    # the other dashboard's key is sent to nobody
             await client.stop()
 
     async def test_no_token_and_not_enrolled_stays_idle(self, tmp_path, caplog):
@@ -320,7 +376,8 @@ class TestDashboardClientProtocol:
             assert fake.enroll_requests == []
             assert fake.messages == []
             assert client.connection_state == ConnectionState.DISCONNECTED
-            assert "no enrollment_token" in caplog.text
+            assert client.problem == NOT_ENROLLED and caplog.text.count(NOT_ENROLLED) == 1
+            assert "has no enrollment token" in NOT_ENROLLED and NOT_ENROLLED.endswith(ENROL_AGAIN_HELP)
             await client.stop()
 
     async def test_enrollment_rejection_retries_until_it_succeeds(self, tmp_path):
@@ -345,8 +402,7 @@ class TestDashboardClientProtocol:
             await fake.wait_for("status")
             await fake.sockets[0].close()
             await fake.wait_for("status", count=2)
-            auths = [m["payload"]["deviceId"] for m in fake.messages if m["type"] == "auth"]
-            assert auths == ["device-1", "device-1"]
+            assert fake.auths() == [("device-1", fake.keys["device-1"])] * 2    # the stored key again
             assert len(fake.enroll_requests) == 1
             assert client.is_connected
             await client.stop()
@@ -362,24 +418,6 @@ class TestDashboardClientProtocol:
             await fake.sockets[-1].send_json({"type": "something_new", "payload": {}})
             await fake.wait_for("heartbeat", count=before + 2)
             assert client.is_connected
-            await client.stop()
-
-    async def test_registered_command_handler_is_called(self, tmp_path):
-        async with FakeDashboard() as fake:
-            client = make_client(fake, tmp_path)
-            seen = []
-
-            async def restart(params):
-                seen.append(params)
-
-            client.register_command("restart", restart)
-            await client.start()
-            await fake.wait_for("status")
-            await fake.sockets[-1].send_json({"type": "command", "payload": {"command": "restart", "params": {"delay": 5}}})
-            deadline = asyncio.get_running_loop().time() + 2
-            while not seen and asyncio.get_running_loop().time() < deadline:
-                await asyncio.sleep(0.02)
-            assert seen == [{"delay": 5}]
             await client.stop()
 
 
@@ -399,12 +437,222 @@ class TestDashboardClientProtocol:
             await fake.wait_for("meeting_event", count=4)
             await asyncio.sleep(0.1)
             events = [m["payload"] for m in fake.messages if m["type"] == "meeting_event"]
-            assert [(e["deviceId"], e["event"], e["platform"]) for e in events] == [
-                ("device-1", "joined", "google_meet"), ("device-1", "left", "google_meet"),
-                ("device-1", "joined", "zoom"), ("device-1", "left", "zoom"),
+            assert [(e["event"], e["platform"]) for e in events] == [
+                ("joined", "google_meet"), ("left", "google_meet"), ("joined", "zoom"), ("left", "zoom"),
             ]
+            assert all(sorted(e) == ["event", "meetingId", "platform"] for e in events)    # none names the device
             assert events[0]["meetingId"] == events[1]["meetingId"] != events[2]["meetingId"] == events[3]["meetingId"]
             await client.stop()
+
+class TestDeviceKey:
+    """A room and its key (spec 2026-11-29): rooms enrolled before device keys, a refused key, and the way back in."""
+
+    def legacy_state(self, fake, tmp_path):
+        """The state file as every room had it before device keys: an id, and nothing to prove it with."""
+        save_state(tmp_path / "dashboard-state.json", {"device_id": "old-id", "dashboard_url": fake.url, "enrolled_at": "2026-10-01"})
+
+    async def test_a_room_enrolled_before_keys_with_no_new_token_says_to_enrol_again_and_sends_nothing(self, tmp_path, caplog):
+        async with FakeDashboard() as fake:
+            self.legacy_state(fake, tmp_path)
+            client = make_client(fake, tmp_path, enrollment_token="")
+            await client.start()
+            await asyncio.sleep(0.2)
+            # The old handshake, the id alone, never goes out: the dashboard would refuse it, and an id is not a secret to offer
+            assert fake.messages == [] and fake.enroll_requests == []
+            assert client.problem == ENROLLED_BEFORE_KEYS
+            assert "enrolled with the dashboard before each room had its own key" in client.problem
+            assert "create a new token for this room on the dashboard's Provisioning page" in client.problem
+            assert "Settings, then AI & dashboard" in client.problem and "restart the room software" in client.problem
+            assert caplog.text.count(ENROLLED_BEFORE_KEYS) == 1
+            assert client.status()["enrolled"] is False and client.device_id is None
+            await client.stop()
+
+    async def test_a_room_enrolled_before_keys_enrols_again_with_a_new_token(self, tmp_path):
+        async with FakeDashboard() as fake:
+            self.legacy_state(fake, tmp_path)
+            client = make_client(fake, tmp_path, enrollment_token="new-token")
+            await client.start()
+            await fake.wait_for("status")
+            assert [r["token"] for r in fake.enroll_requests] == ["new-token"]
+            assert fake.auths() == [("device-1", fake.keys["device-1"])]
+            assert client.problem is None and client.is_connected
+            state = load_state(tmp_path / "dashboard-state.json")
+            assert (state["device_id"], state["device_key"]) == ("device-1", fake.keys["device-1"])
+            await client.stop()
+
+    async def test_a_room_enrolled_before_keys_whose_token_was_used_says_the_token_is_refused(self, tmp_path, caplog):
+        async with FakeDashboard(enroll_status=401) as fake:
+            self.legacy_state(fake, tmp_path)
+            client = make_client(fake, tmp_path)     # tok-1: the token it enrolled with long ago, still in its config
+            await client.start()
+            await fake.wait_until(lambda: len(fake.enroll_requests) >= 2)
+            assert fake.messages == []
+            assert ENROLLED_BEFORE_KEYS not in caplog.text       # it had a token to try: what it says is what came of that
+            assert client.problem == TOKEN_REFUSED and TOKEN_REFUSED.endswith(ENROL_AGAIN_HELP)
+            assert "a token works once" in TOKEN_REFUSED
+            assert caplog.text.count(TOKEN_REFUSED) == 1       # said once, not at every retry
+            await client.stop()
+
+    @pytest.mark.parametrize("known", [
+        {},                                  # the dashboard no longer has the room
+        {"device-9": "another-key"},         # the room was enrolled again somewhere else
+    ])
+    async def test_a_refused_key_is_kept_said_plainly_and_tried_again(self, tmp_path, caplog, known):
+        words = INVALID_CREDENTIALS
+        async with FakeDashboard(known_devices=known) as fake:
+            state = {"device_id": "device-9", "device_key": "key-9", "dashboard_url": fake.url, "enrolled_at": "earlier",
+                     "token_fingerprint": token_fingerprint("tok-1")}
+            save_state(tmp_path / "dashboard-state.json", state)
+            client = make_client(fake, tmp_path)       # its token is the one it used: there is nothing new to enrol with
+            await client.start()
+            await fake.wait_for("auth", count=2)
+            assert fake.auths()[:2] == [("device-9", "key-9")] * 2
+            assert fake.enroll_requests == []
+            assert not client.is_connected
+            assert client.problem == f"The dashboard refused this room. It said: {words} {ENROL_AGAIN_HELP}"
+            assert caplog.text.count(client.problem) == 1
+            assert "key-9" not in caplog.text
+            # The state file is not deleted on the dashboard's say-so
+            assert load_state(tmp_path / "dashboard-state.json") == state
+            # Put back (from a backup, say), the dashboard knows the key again and the room connects by itself
+            fake.keys["device-9"] = "key-9"
+            await fake.wait_for("status")
+            assert client.is_connected and client.problem is None
+            await client.stop()
+
+    async def test_the_dashboards_enrol_again_is_said_in_its_own_words(self, tmp_path, caplog):
+        async with FakeDashboard() as fake:
+            fake.keyless.add("device-9")      # the dashboard has the room and no key for it: put back from before device keys
+            save_state(tmp_path / "dashboard-state.json",
+                       {"device_id": "device-9", "device_key": "key-9", "dashboard_url": fake.url,
+                        "token_fingerprint": token_fingerprint("tok-1")})
+            client = make_client(fake, tmp_path)
+            await client.start()
+            await fake.wait_for("auth", count=2)
+            assert client.problem == f"The dashboard refused this room. It said: {ENROL_AGAIN} {ENROL_AGAIN_HELP}"
+            assert "enrol the room again with a new token from the dashboard's Provisioning page" in client.problem
+            assert caplog.text.count(ENROL_AGAIN) == 1
+            assert fake.enroll_requests == [] and not client.is_connected
+            await client.stop()
+
+    async def test_a_refused_room_given_a_new_token_enrols_again(self, tmp_path):
+        async with FakeDashboard() as fake:
+            save_state(tmp_path / "dashboard-state.json",
+                       {"device_id": "device-9", "device_key": "key-9", "dashboard_url": fake.url, "enrolled_at": "earlier",
+                        "token_fingerprint": token_fingerprint("old-token")})
+            client = make_client(fake, tmp_path, enrollment_token="new-token")
+            await client.start()
+            await fake.wait_for("status")
+            # The key it had is tried first (a new token in the config does not throw a good enrollment away), then the token
+            assert fake.auths() == [("device-9", "key-9"), ("device-1", fake.keys["device-1"])]
+            assert [r["token"] for r in fake.enroll_requests] == ["new-token"]
+            state = load_state(tmp_path / "dashboard-state.json")
+            assert (state["device_id"], state["device_key"]) == ("device-1", fake.keys["device-1"])
+            assert state["token_fingerprint"] == token_fingerprint("new-token")
+            assert client.problem is None
+            await client.stop()
+
+    async def test_a_dashboard_from_before_device_keys_is_said_to_be_older_and_nothing_is_kept(self, tmp_path, caplog):
+        async with FakeDashboard(issues_keys=False) as fake:
+            client = make_client(fake, tmp_path)
+            await client.start()
+            await fake.wait_until(lambda: len(fake.enroll_requests) >= 1 and client.problem is not None)
+            assert client.problem == OLD_DASHBOARD and "Update the dashboard" in OLD_DASHBOARD
+            assert fake.messages == []                       # no handshake without a key
+            assert load_state(tmp_path / "dashboard-state.json") is None
+            await client.stop()
+
+
+class TestCommands:
+    """The dashboard's commands are carried out by the handlers the room has, and each is acknowledged."""
+
+    async def started(self, fake, tmp_path, **handlers):
+        client = make_client(fake, tmp_path)
+        for name, handler in handlers.items():
+            client.register_command(name, handler)
+        await client.start()
+        await fake.wait_for("status")
+        return client
+
+    async def ask(self, fake, command, params=None, request_id="req-1"):
+        payload = {"command": command, "params": params if params is not None else {}}
+        if request_id is not None:
+            payload["requestId"] = request_id
+        before = fake.count("command_result")
+        await fake.sockets[-1].send_json({"type": "command", "payload": payload})
+        if request_id is None:
+            return None
+        await fake.wait_for("command_result", count=before + 1)
+        return [m["payload"] for m in fake.messages if m["type"] == "command_result"][-1]
+
+    async def test_a_command_is_acknowledged_with_what_its_handler_answers(self, tmp_path):
+        async with FakeDashboard() as fake:
+            seen = []
+
+            async def configure(params):
+                seen.append(params)
+                return {"saved": ["room.name"], "restart": True}
+
+            client = await self.started(fake, tmp_path, configure_room=configure, get_status=lambda params: {"meeting": "idle"})
+            assert await self.ask(fake, "configure_room", {"name": "Board Room"}) == {
+                "requestId": "req-1", "success": True, "data": {"saved": ["room.name"], "restart": True}}
+            assert seen == [{"name": "Board Room"}]
+            assert await self.ask(fake, "get_status", request_id="req-2") == {"requestId": "req-2", "success": True, "data": {"meeting": "idle"}}
+            await client.stop()
+
+    async def test_a_refusal_is_acknowledged_in_the_rooms_words(self, tmp_path):
+        async with FakeDashboard() as fake:
+            def refuse(params):
+                raise CommandError("Name can't be blank")
+
+            def broken(params):
+                raise RuntimeError("/etc/croom/config.yaml: permission denied")
+
+            client = await self.started(fake, tmp_path, configure_room=refuse, get_status=broken)
+            assert await self.ask(fake, "configure_room", {"name": ""}) == {"requestId": "req-1", "success": False, "error": "Name can't be blank"}
+            # A handler that breaks says so without handing the dashboard the room's paths
+            assert await self.ask(fake, "get_status") == {
+                "requestId": "req-1", "success": False, "error": "The room could not do it (RuntimeError): see the room's log"}
+            await client.stop()
+
+    @pytest.mark.parametrize("command", ["reboot", "restart", "update", "shell", "exec", ""])
+    async def test_a_command_the_room_has_no_handler_for_is_refused(self, tmp_path, command):
+        async with FakeDashboard() as fake:
+            client = await self.started(fake, tmp_path, get_status=lambda params: {})
+            answer = await self.ask(fake, command, {"cmd": "id"})
+            assert answer == {"requestId": "req-1", "success": False, "error": f"This room does not know the command {command!r}"}
+            assert client.is_connected
+            await client.stop()
+
+    async def test_a_command_without_a_request_id_is_carried_out_and_not_answered(self, tmp_path):
+        async with FakeDashboard() as fake:
+            seen = []
+            client = await self.started(fake, tmp_path, get_status=lambda params: seen.append(params))
+            await self.ask(fake, "get_status", {"a": 1}, request_id=None)
+            await fake.wait_until(lambda: seen == [{"a": 1}])
+            await asyncio.sleep(0.1)
+            assert fake.count("command_result") == 0
+            await client.stop()
+
+    async def test_a_slow_command_does_not_hold_the_session(self, tmp_path):
+        async with FakeDashboard() as fake:
+            release = asyncio.Event()
+
+            async def slow(params):
+                await release.wait()
+                return {"done": True}
+
+            client = await self.started(fake, tmp_path, configure_room=slow, get_status=lambda params: {"ok": True})
+            await fake.sockets[-1].send_json({"type": "command", "payload": {"requestId": "slow", "command": "configure_room", "params": {}}})
+            assert (await self.ask(fake, "get_status", request_id="quick"))["requestId"] == "quick"    # answered while the other waits
+            beats = fake.count("heartbeat")
+            await fake.wait_for("heartbeat", count=beats + 2)
+            release.set()
+            await fake.wait_for("command_result", count=2)
+            results = [m["payload"] for m in fake.messages if m["type"] == "command_result"]
+            assert results[-1] == {"requestId": "slow", "success": True, "data": {"done": True}}
+            await client.stop()
+
 
 class TestAuthPhase:
     async def test_error_reply_before_auth_ends_the_session_and_retries(self, tmp_path):
