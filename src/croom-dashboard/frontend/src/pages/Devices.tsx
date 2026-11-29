@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { devicesApi } from '../services/api';
+import { RoomDevicesCount } from '../components/RoomDevices';
 
 export default function Devices() {
   const { data, isLoading } = useQuery({
@@ -82,6 +83,11 @@ function DeviceCard({ device }: { device: any }) {
           <p className="text-gray-400">Version</p>
           <p>{device.softwareVersion}</p>
         </div>
+      </div>
+
+      <div className="mt-4 text-sm">
+        <p className="text-gray-400 mb-1">Table screens and door signs</p>
+        <RoomDevicesCount summary={device.roomDevices} />
       </div>
 
       <div className="mt-4 text-xs text-gray-500">
