@@ -86,7 +86,7 @@ The room joined at [TO CONFIRM: date, time and time zone].
 - [ ] **Verify example.com** on the Publish page, by DNS record, file or meta tag.
 - [ ] **Links & Support** (Production › App Listing): enter the three addresses above and the Support URL https://www.example.com/support/. The old /contact address redirects there.
 - [ ] **App gallery** (App Information): upload `gallery-2-room-page.png`, `gallery-3-in-meeting.png`, `gallery-4-tv.png` and `gallery-5-door-sign.png` after `gallery.png`, with the captions in `listing.md`.
-- [ ] **Room devices get the no-store fix**: once this branch is merged into main, update each room device in the order below. The device's join page then sends the signature, passcode and ZAK with `Cache-Control: no-store`, which keeps Security answer 3 true.
+- [ ] **Room devices get the no-store fix**: every room device must run a version that has it, and any current version of `main` does. The device's join page then sends the signature, passcode and ZAK with `Cache-Control: no-store`, which keeps Security answer 3 true. To update a room: **Options**, then **Settings**, then **Software**, then **Update** on the table screen; or on the device `cd ~/croom.to && git pull && sudo bash installer/install.sh`, then `sudo reboot`. Do not run the pip steps below on such a room: its `/opt/croom/venv` is a link to a root-owned release, and a pip run into it leaves its recorded version wrong. The steps below are the older ones, for a device from before room settings, whose `/opt/croom/venv` is a plain venv:
   - `sudo apt-get install -y python3-dev gcc libc6-dev` first: the touchpad's mouse library (`evdev`) is compiled when pip installs it, and the update stops without them (`gcc` only recommends `libc6-dev`, which has the C headers the build reads).
   - `sudo /opt/croom/venv/bin/pip install -q --force-reinstall --no-deps git+https://github.com/amirhmoradi/croom.to.git`: replaces the software even though its version number has not changed (a plain `--upgrade` keeps the old code).
   - `sudo /opt/croom/venv/bin/pip install -q git+https://github.com/amirhmoradi/croom.to.git`: adds any library the new version needs.
@@ -94,7 +94,7 @@ The room joined at [TO CONFIRM: date, time and time zone].
   - `sudo systemctl restart croom`: a new group only reaches a service that starts afresh.
 - [ ] **Recording room**: put the General App's Production Client ID and Client Secret in `/etc/croom/zoom-credentials.json`, run `sudo systemctl restart croom`, and confirm that the check ends with "Ready" and shows the Production Client ID.
 - [ ] **Record the video** as in `test-plan.md` section 8:
-  - Join by typing the meeting ID and the passcode at a time when no booking with a video link is in progress in that room. The room page's Today list has a known layout bug while a linked booking is in progress; it is being fixed on another branch.
+  - Join by typing the meeting ID and the passcode, as section 8 says.
   - Show the meeting ID typed on the room page and on a second participant's screen, since the TV hides Zoom's meeting header.
 
   Upload the video where Zoom can open it without signing in, and fill in the link and join time in test-plan.md sections 8 and 9 and in replies 2 and 6.
@@ -106,5 +106,5 @@ The room joined at [TO CONFIRM: date, time and time zone].
 
 ## Notes for the operator
 
-- **The browser cache is fixed on this branch.** The TV's browser keeps a persistent profile, and the device's one-time join page (`/join/{token}` in `src/croom/meeting/providers/zoom_sdk_site.py`) carries the signature, passcode and ZAK. That page used to go out with no caching headers, so Chromium wrote it to the profile's disk cache. It now sends `Cache-Control: no-store` and `Pragma: no-cache`. A unit test checks the headers, and a Chromium check with a persistent profile found no copy left. The privacy draft and the test plan say so.
+- **The browser cache is fixed, and the fix is in `main`.** The TV's browser keeps a persistent profile, and the device's one-time join page (`/join/{token}` in `src/croom/meeting/providers/zoom_sdk_site.py`) carries the signature, passcode and ZAK. That page used to go out with no caching headers, so Chromium wrote it to the profile's disk cache. It now sends `Cache-Control: no-store` and `Pragma: no-cache`. A unit test checks the headers, and a Chromium check with a persistent profile found no copy left. The privacy draft and the test plan say so.
 - **If Zoom refuses the join to 5590000559** even with the Production pair (for example "not authorized"), do not fall back to the Development pair, since Zoom asked for the Production credentials. Send the reviewer the exact words on the room page and the time.

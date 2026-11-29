@@ -8,7 +8,7 @@
 
 ## 1. What the integration is
 
-- Croom is your organization's conference-room system. Each room has a Raspberry Pi behind the TV (the "room device"), a touch screen on the table that shows the room page (today's bookings, Join, a box for a meeting link, Mute, Turn camera off, Leave), and a sign by the door.
+- Croom is Example Company's conference-room system. Each room has a Raspberry Pi behind the TV (the "room device"), a touch screen on the table that shows the room page (today's bookings, Join, a box for a meeting link, Mute, Turn camera off, Leave), and a sign by the door.
 - When a person presses **Join** on the room page, the room device joins the Zoom meeting as an ordinary participant through Zoom's **Meeting SDK for Web** (Client View, version 6.5.0) in the device's own Chromium, and shows it on the TV with the room's camera and speakerphone. Nothing joins by itself.
 - The device joins as the room's own Zoom user (for example `room1@example.com`, display name "Room 1"). Each join carries:
   - a Meeting SDK signature (HS256 JWT) minted on the device from the General App's Client ID and Client Secret, and
@@ -21,7 +21,7 @@
 
 | Item | Used for this review |
 |---|---|
-| Zoom account | your organization's paid Zoom account, which owns both apps and the room users. |
+| Zoom account | Example Company's paid Zoom account, which owns both apps and the room users. |
 | Marketplace app | **Croom Rooms**: General App, Admin-managed, Meeting SDK on (Features › Embed), scope `user:read:zak:admin`. The device holds its **Production** Client ID and Client Secret. |
 | Server-to-Server OAuth app | **Croom room tokens**: same account, activated, scopes `user:read:zak:admin` and `user:read:token:admin`. |
 | Room user | One Basic (unlicensed) Zoom user per room, display name = room name. For this review: [TO CONFIRM: room, e.g. Room 1, room1@example.com]. |
@@ -29,7 +29,7 @@
 | Network | Outbound internet access to `zoom.us`, `api.zoom.us`, `source.zoom.us` and Zoom's meeting servers. No inbound access. |
 | Reviewer | A Zoom meeting the reviewer hosts or attends, such as 5590000559. The reviewer needs no account, device or software from us. |
 
-The room device is physical hardware in your organization's office, so reviewers cannot install it. Section 9 lists the ways reviewers can see and drive the flow.
+The room device is physical hardware in Example Company's office, so reviewers cannot install it. Section 9 lists the ways reviewers can see and drive the flow.
 
 ## 3. Setup and authorization, as a customer does it
 
@@ -116,7 +116,7 @@ Not applicable. The integration has one role, the room device. It has no per-use
 
 ## 8. The reviewer's meeting: 5590000559, passcode 940104
 
-Zoom's reviewer asked for a video of the hardware device joining meeting 5590000559 with the app's Production credentials. The steps below are what your organization's operator does. The device's meeting view hides Zoom's meeting header, so the video shows the meeting ID in two other places: the meeting ID typed on the room page, and the meeting information in a second participant's Zoom window.
+Zoom's reviewer asked for a video of the hardware device joining meeting 5590000559 with the app's Production credentials. The steps below are what Example Company's operator does. The device's meeting view hides Zoom's meeting header, so the video shows the meeting ID in two other places: the meeting ID typed on the room page, and the meeting information in a second participant's Zoom window.
 
 **Before recording**
 
@@ -143,8 +143,8 @@ Video link: [TO CONFIRM]
 The people in the room never sign in, so there is no account to hand over. Reviewers can see and drive the integration in one of these ways; Example Company confirms which it offers.
 
 - **A. Recorded video** of the room device joining meeting 5590000559 (section 8). The meeting ID is visible as typed on the room page and in a second participant's meeting information, and the room is visible in that participant's list. Link: [TO CONFIRM]
-- **B. Live session** at a time the reviewer chooses. The reviewer hosts any Zoom meeting, on any account, and sends the invitation link (or reuses 5590000559). your organization's operator joins Room 1 and runs section 5 at the reviewer's direction, including a waiting room and the negative tests of section 4. The reviewer watches the room in their own participant list. Proposed times and contact: [TO CONFIRM]
-- **C. Reviewer access to one room's page.** A password-protected link to Room 1's room page, opened for the review only. The reviewer opens it in a browser, pastes the invitation link of a meeting they host into **Join with a link**, presses **Join**, and then uses **Mute**, **Turn camera off** and **Leave**. They see Room 1 join in their own Zoom client, with the room's camera view. The room page is normally reachable only on your organization's office network; this link is [TO CONFIRM: how it is published, e.g. an authenticated proxy] and is withdrawn after the review. URL: [TO CONFIRM], user name: [TO CONFIRM], password: [TO CONFIRM], available until: [TO CONFIRM]
+- **B. Live session** at a time the reviewer chooses. The reviewer hosts any Zoom meeting, on any account, and sends the invitation link (or reuses 5590000559). Example Company's operator joins Room 1 and runs section 5 at the reviewer's direction, including a waiting room and the negative tests of section 4. The reviewer watches the room in their own participant list. Proposed times and contact: [TO CONFIRM]
+- **C. Reviewer access to one room's page.** A password-protected link to Room 1's room page, opened for the review only. The reviewer opens it in a browser, pastes the invitation link of a meeting they host into **Join with a link**, presses **Join**, and then uses **Mute**, **Turn camera off** and **Leave**. They see Room 1 join in their own Zoom client, with the room's camera view. The room page is normally reachable only on Example Company's office network; this link is [TO CONFIRM: how it is published, e.g. an authenticated proxy] and is withdrawn after the review. URL: [TO CONFIRM], user name: [TO CONFIRM], password: [TO CONFIRM], available until: [TO CONFIRM]
 
 Options A and B need no credentials from the reviewer. Option C needs only the password for that link. The app's own credentials stay on the device and are never shared.
 

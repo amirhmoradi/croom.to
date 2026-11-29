@@ -57,6 +57,7 @@ li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 7px;
 .trouble .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .trouble .card h3 { font-size: 10.5pt; }
 .page-break { break-before: page; }
+h3.sub { font-size: 12.5pt; color: var(--navy-800); margin: 16px 0 4px; break-after: avoid; }
 pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--blue-600); background: var(--tint-100); border-radius: var(--radius-sm); padding: 10px 14px; margin: 6px 0 0 18px; white-space: pre-wrap; }
 </style>
 </head>
@@ -70,20 +71,20 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
   <p>Give each room its own Google Workspace account and sign it in once, so Meet treats the room like a colleague instead of an unknown guest.</p>
 </section>
 
-<p class="intro">Google Meet refuses guests that arrive through an automated browser, which is how a Croom room joins. A room that is signed in as a Workspace user of its own is accepted, joins your company's meetings without knocking, and asks to join everyone else's under its own name. The Workspace half takes an admin about fifteen minutes for all rooms; the sign-in on each room's Pi takes five minutes over VNC from your laptop; nothing is plugged into the Pi.</p>
+<p class="intro">Google Meet refuses guests that arrive through an automated browser, which is how a Croom room joins. A room that is signed in as a Workspace user of its own is accepted, joins your company's meetings without knocking, and asks to join everyone else's under its own name. The Workspace half takes an admin about fifteen minutes for all rooms. The sign-in takes about five minutes per room: from the room page, with Google's sign-in on the TV, or on a Raspberry Pi from a terminal over VNC. Nothing is plugged into the room computer.</p>
 
 <div class="glance">
   <div class="card"><p class="kicker">Step 1</p><h3>A user per room</h3><p>room1@, room2@, room3@, named after the rooms.</p></div>
   <div class="card"><p class="kicker">Step 2</p><h3>Their own unit</h3><p>Sessions that never expire, no 2-step prompt.</p></div>
-  <div class="card"><p class="kicker">Step 3</p><h3>Sign the room in</h3><p>Once per Pi, on its screen.</p></div>
+  <div class="card"><p class="kicker">Step 3</p><h3>Sign the room in</h3><p>Once per room, on its TV.</p></div>
   <div class="card"><p class="kicker">Step 4</p><h3>Test it</h3><p>An internal meeting, then an outside one.</p></div>
 </div>
 
 <div class="callout warn">
   <p class="kicker">Before you begin</p>
-  <p><strong>Access.</strong> A Google Workspace super admin, or an admin who can create users and change security settings for an organizational unit; SSH to each room's Pi and a VNC viewer on your laptop for the one-time sign-in.</p>
-  <p><strong>Cost.</strong> One Workspace seat per room. A single shared rooms account on all Pis is cheaper, but then every room appears under one name in calls and nobody can tell which room is which; this guide assumes one account per room.</p>
-  <p><strong>Secrets.</strong> Each room user's password is typed once on its Pi and then kept with the room's other secrets. The signed-in session lives on the Pi in <span class="chip">/var/lib/croom/meet-profile</span>, readable by the room service only.</p>
+  <p><strong>Access.</strong> A Google Workspace super admin, or an admin who can create users and change security settings for an organizational unit. For the one-time sign-in: the room's Settings PIN, or, for the terminal way on a Raspberry Pi, SSH to the Pi and a VNC viewer on your laptop.</p>
+  <p><strong>Cost.</strong> One Workspace seat per room. A single shared rooms account on all rooms is cheaper, but then every room appears under one name in calls and nobody can tell which room is which; this guide assumes one account per room.</p>
+  <p><strong>Secrets.</strong> Each room user's password is typed once at its room and then kept with the room's other secrets. The signed-in session lives on the room computer in <span class="chip">/var/lib/croom/meet-profile</span>, readable by the room service only.</p>
 </div>
 
 <section class="block">
@@ -101,56 +102,73 @@ pre { font: 600 9.5pt/1.5 "Lexend", "Segoe UI", Arial, sans-serif; color: var(--
 <ul>
   <li><strong>Make the unit.</strong> <span class="ui">Directory › Organizational units › Create organizational unit</span>, named <span class="chip">Meeting rooms</span>. Then select the three room users in the user list and use <span class="ui">Change organizational unit</span> to move them into it.</li>
   <li><strong>Keep them signed in.</strong> <span class="ui">Security › Access and data control › Google session control</span>, select the Meeting rooms unit on the left, and set the web session duration to never expire (or the longest choice offered). Without this Google signs the rooms out on its schedule and someone has to sign them in again.</li>
-  <li><strong>No second factor on the Pi.</strong> <span class="ui">Security › Authentication › 2-Step Verification</span>, the Meeting rooms unit: allow users to turn it on, but do not enforce it, so the one-time sign-in needs only the password.</li>
+  <li><strong>No second factor at the room.</strong> <span class="ui">Security › Authentication › 2-Step Verification</span>, the Meeting rooms unit: allow users to turn it on, but do not enforce it, so the one-time sign-in needs only the password.</li>
   <li><strong>Optional.</strong> Under <span class="ui">Apps › Google Workspace</span> you can turn Gmail and Drive off for the unit; Meet and Calendar stay on.</li>
 </ul>
 <p class="see">You should now see the three users inside Meeting rooms, with session control and 2-Step Verification set for that unit.</p>
 </section>
 
-<section class="block">
+<section class="block long">
 <div class="step"><span class="badge">3</span><h2>Sign each room in, once</h2></div>
 <ul>
-  <li><strong>Check the config.</strong> The room configs from <span class="chip">deploy/rooms/</span> already carry <span class="chip">google_profile_dir: /var/lib/croom/meet-profile</span> under <span class="ui">meeting</span>. A room installed before this guide needs that line added to <span class="chip">/etc/croom/config.yaml</span>.</li>
-  <li><strong>See the Pi's screen from your laptop.</strong> Over SSH turn on VNC once with <span class="chip">sudo raspi-config nonint do_vnc 0</span>, then open a VNC viewer on your laptop (RealVNC Viewer or TigerVNC) to <span class="chip">croom-room-3.local</span> or the Pi's address and sign in with the Pi's username. The TV's screen appears in the window, so the Pi needs no keyboard or mouse of its own.</li>
+  <li><strong>Check the folder.</strong> The room configs from <span class="chip">deploy/rooms/</span>, and the config the quick start writes, already carry <span class="chip">google_profile_dir: /var/lib/croom/meet-profile</span> under <span class="ui">meeting</span>. A room without that line is offered it on the room page: under <span class="ui">Settings</span>, then <span class="ui">Meetings</span>, tap <span class="ui">Use /var/lib/croom/meet-profile</span>, then <span class="ui">Restart now</span>. Or add the line to <span class="chip">/etc/croom/config.yaml</span> by hand.</li>
+</ul>
+<h3 class="sub">From the room page</h3>
+<ul>
+  <li><strong>Open the sign-in.</strong> This works on any room computer, with the service running. Open the room page on the table screen, or at <span class="chip">http://&lt;device&gt;:8080/</span> on a phone or laptop. Tap <span class="ui">Options</span>, <span class="ui">Settings</span> (it asks for the room's PIN), <span class="ui">Meetings</span> and <span class="ui">Sign in to Google</span>. Google's sign-in page opens on the TV. The screen in your hand becomes a touchpad for it, and <span class="ui">Type on the TV</span> brings up a keyboard.</li>
+  <li><strong>Sign in</strong> as that room's user, for example <span class="chip">room1@example.com</span>, accept Google's first-run prompts, then tap <span class="ui">Done</span>. The row now says <span class="ui">Signed in as room1@example.com</span> and the TV goes back to its screensaver. <span class="ui">Cancel</span>, or 15 minutes without a touch, changes nothing. The sign-in is refused during a meeting.</li>
+  <li><strong>What is not yet tried.</strong> Settings is tested against stand-ins, and its hands-on checklist is still to be run on a room. The terminal way below came first and does not use Settings.</li>
+</ul>
+<p class="see">You should now see "Signed in as" and the room's address on the Meetings page.</p>
+<h3 class="sub">From a terminal, on a Raspberry Pi</h3>
+<ul>
+  <li><strong>See the Pi's screen from your laptop.</strong> Over SSH turn on VNC once with <span class="chip">sudo raspi-config nonint do_vnc 0</span>, then open a VNC viewer on your laptop (RealVNC Viewer or TigerVNC) to <span class="chip">croom-room-3.local</span> or the Pi's address and sign in with the Pi's username. The TV's screen appears in the window, so the Pi needs no keyboard or mouse of its own. A PC has no VNC and no <span class="chip">raspi-config</span>: sign a PC in from the room page.</li>
   <li><strong>Stop the room service</strong> so the browser is free: over SSH, <span class="chip">sudo systemctl stop croom</span>.</li>
-  <li><strong>Open the sign-in.</strong> Type <span class="chip wrap">sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --sign-in-meet -c /etc/croom/config.yaml</span>, where pi is the user the service runs as, the one that ran the installer; the installer's completion text prints the exact command. Not as root: the profile must belong to the service's user. The room's own browser opens on the TV at Google's sign-in page.</li>
-  <li><strong>Sign in in the VNC window</strong> as that room's user, for example <span class="chip">room1@example.com</span>, accept Google's first-run prompts, and when the account page shows, close the browser window. The command prints "Profile saved".</li>
+  <li><strong>Open the sign-in.</strong> Type <span class="chip wrap">sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --sign-in-meet -c /etc/croom/config.yaml</span>, where pi is the user the service runs as, the one that ran the installer. On a Raspberry Pi installed with a room config, the installer's completion text prints the exact command. Not as root: the profile must belong to the service's user. The room's own browser opens on the TV at Google's sign-in page.</li>
+  <li><strong>Sign in in the VNC window</strong> as that room's user, accept Google's first-run prompts, and when the account page shows, close the browser window. The command prints "Profile saved".</li>
   <li><strong>Start the service again:</strong> <span class="chip">sudo systemctl start croom</span>. Turn VNC off again if you prefer: <span class="chip">sudo raspi-config nonint do_vnc 1</span>.</li>
 </ul>
 <p class="see">You should now see "Profile saved" in the terminal, and the room service running again.</p>
 <div class="callout">
   <p class="kicker">Good to know</p>
-  <p>The profile folder belongs to the room service's user and nobody else. Running the sign-in again later only re-uses it; if the session ever lapses, the room page says the sign-in has expired or was never done, and these same three commands fix it.</p>
+  <p>The profile folder belongs to the room service's user and nobody else. Signing in again later only re-uses it. If the session ever lapses, the room page says the sign-in has expired or was never done, and names the command. <span class="ui">Sign in to Google</span> on the room page fixes it too, and so do the same three commands.</p>
 </div>
 </section>
 
-<section class="block">
+<section class="block long">
 <div class="step"><span class="badge">4</span><h2>Test it</h2></div>
 <ul>
   <li><strong>An internal meeting.</strong> Start a meeting from a example.com account, paste its link into the room page's <span class="ui">Join with a link</span>, or book it on the room's calendar and press <span class="ui">Join now</span>. The room is in the call within about fifteen seconds; Meet shows it a <span class="ui">Join now</span> button, so nobody has to admit it.</li>
   <li><strong>An outside meeting.</strong> Join a meeting hosted by a personal Google account or another company. The room asks to join under its own name, the room page says it is waiting, and the host admits it with <span class="ui">Ask to join</span>'s prompt.</li>
   <li><strong>Camera and microphone.</strong> Both start in the state the room config asks for (<span class="ui">camera_default_on</span>, <span class="ui">mic_default_on</span>), whatever Meet remembered last time. Mute and camera buttons on the table page still work in the call.</li>
-  <li><strong>From a terminal.</strong> <span class="chip wrap">sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet &lt;meeting link&gt; -c /etc/croom/config.yaml</span> opens the link from the signed-in profile and prints what Meet showed, with a screenshot under <span class="chip">/tmp</span>. It also prints a <span class="ui">Devices the browser sees</span> line with the microphones, speakers and cameras the browser can use. Stop the service first, as for the sign-in.</li>
+  <li><strong>From the room page.</strong> <span class="ui">Settings</span>, then <span class="ui">Check</span>, then <span class="ui">Google sign-in</span> says whom the room is signed in as, or that it is not signed in, with the service running.</li>
+  <li><strong>From a terminal.</strong> <span class="chip wrap">sudo -u pi DISPLAY=:0 /opt/croom/venv/bin/croom --check-meet &lt;meeting link&gt; -c /etc/croom/config.yaml</span> (the service's user instead of pi) opens the link from the signed-in profile and prints what Meet showed, with a screenshot under <span class="chip">/tmp</span>. It also prints a <span class="ui">Devices the browser sees</span> line with the microphones, speakers and cameras the browser can use. Stop the service first, as for the sign-in.</li>
 </ul>
 <p class="see">You should now see the room join the internal meeting on its own and the outside meeting after being admitted.</p>
 </section>
 
 <div class="callout">
   <p class="kicker">In the call</p>
-  <p>From the table a Meet call offers <span class="ui">Mute</span>, <span class="ui">Turn camera off</span>, <span class="ui">Raise hand</span> and <span class="ui">Captions</span>, and <span class="ui">Leave</span>: the room presses Meet's own keyboard shortcuts and reads each button's label back to see what happened. Meet has no chat, roster, reactions, view, pin, self view or host controls here, so the table draws no <span class="ui">Chat</span>, <span class="ui">Participants</span>, <span class="ui">Reactions</span> or <span class="ui">Host</span> button in a Meet call. A control Meet did not take answers in words on the screen, for example <span class="chip wrap">Meet did not change the camera; try again</span>, and so does <span class="ui">Captions</span> while something on the TV that takes typing has the keyboard: <span class="chip wrap">Meet's chat box has the keyboard; close it on the TV first</span>. The buttons are found by the labels the plan expects, <span class="chip">"Turn off microphone"</span>, <span class="chip">"Turn on camera"</span>, <span class="chip">"Raise hand"</span> and <span class="chip">"Turn on captions"</span> (the pre-join labels were seen on a Pi; the in-call ones are confirmed at the first real call with the diagnostics), so a Meet whose labels differ hides the control instead of pressing the wrong thing. For the first real call open <span class="chip wrap">http://&lt;device&gt;:8080/api/meeting/diagnostics</span> during it: for Meet it lists every label the page draws, what the room made of them and what has the keyboard; then check that <span class="ui">Mute</span> and <span class="ui">Turn camera off</span> each change in Meet with one tap on the table. The table waits two seconds for a button's label to change; a real camera may take longer to start, and then the table says Meet did not change the camera while the camera comes on a moment later (the room reads Meet again every five seconds), so note how long yours takes.</p>
+  <p><strong>What the table offers.</strong> From the table a Meet call offers <span class="ui">Mute</span>, <span class="ui">Turn camera off</span>, <span class="ui">Raise hand</span>, <span class="ui">Reactions</span> and <span class="ui">Captions</span>; <span class="ui">Layout</span> (Auto, Tiled, Spotlight or Sidebar) and <span class="ui">Hide self view</span>; <span class="ui">Participants</span>, with <span class="ui">Pin</span> for each person; <span class="ui">Chat</span>, where the room reads the last 20 messages and can send one; and <span class="ui">Leave</span>. While the room has Meet's host controls it also has <span class="ui">Host</span>: <span class="ui">Mute everyone</span> and <span class="ui">End call for everyone</span> (each asks for a second tap), Meet's host switches, and on Participants <span class="ui">Admit</span> and <span class="ui">Deny</span> for someone asking to join, and <span class="ui">Remove</span>. Meet has no recording, lock, Ask all to unmute or mute for one person here. A control whose button Meet does not draw is not drawn on the table.</p>
+  <p><strong>How it is done.</strong> Mute, camera, hand and captions are pressed with Meet's own keyboard shortcuts, and the room reads each button's label back to see what happened. The others press Meet's own buttons on the TV, so Meet's chat, people or host panel opens on the TV while that screen is open on the table. A control Meet did not take answers in words on the screen, for example <span class="chip wrap">Meet did not change the camera; try again</span>, and so does <span class="ui">Captions</span> while something on the TV that takes typing has the keyboard: <span class="chip wrap">Meet's chat box has the keyboard; close it on the TV first</span>.</p>
+  <p><strong>Meet's labels are not yet confirmed on a room.</strong> The buttons are found by the labels the plan expects, <span class="chip">"Turn off microphone"</span>, <span class="chip">"Turn on camera"</span>, <span class="chip">"Raise hand"</span> and <span class="chip">"Turn on captions"</span> (the pre-join labels were seen on a Pi; the in-call ones are confirmed at the first real call with the diagnostics), so a Meet whose labels differ hides the control instead of pressing the wrong thing. For the first real call open <span class="chip wrap">http://&lt;device&gt;:8080/api/meeting/diagnostics</span> during it: for Meet it lists every label the page draws, what the room made of them and what has the keyboard; then check that <span class="ui">Mute</span> and <span class="ui">Turn camera off</span> each change in Meet with one tap on the table. <span class="ui">Capture the next Google Meet call</span>, under <span class="ui">Settings › Check</span>, records what Meet really draws: see "Capture Google Meet's page" in the reference. The table waits two seconds for a button's label to change; a real camera may take longer to start, and then the table says Meet did not change the camera while the camera comes on a moment later (the room reads Meet again every five seconds), so note how long yours takes.</p>
 </div>
 
-<div class="page-break"></div>
+<div class="callout">
+  <p class="kicker">Who is in the call</p>
+  <p>For a meeting organized in your own Workspace domain, the room can read the Participants list from Google's Meet API. "Who is in a Google Meet call, from Google's API" in the reference has the admin's steps and the setting, <span class="ui">Meet participants domain</span> under <span class="ui">Settings</span>, then <span class="ui">Meetings</span>.</p>
+</div>
+
 <section class="block">
 <p class="kicker">If something is off</p>
 <h2>Troubleshooting</h2>
 <div class="trouble">
-  <div class="card"><h3>The room page says the sign-in has expired or was never done</h3><p>Google's sign-in page came up instead of the meeting. Repeat step 3. If it keeps happening every couple of weeks, the session control in step 2 is not applied to the Meeting rooms unit.</p></div>
-  <div class="card"><h3>The room page quotes "You can't join this video call"</h3><p>The room is joining as a guest: either <span class="chip">google_profile_dir</span> is missing from <span class="chip">/etc/croom/config.yaml</span>, or the sign-in in step 3 was closed before it finished. Check the config, then repeat step 3.</p></div>
-  <div class="card"><h3>The wrong name shows in the call</h3><p>Meet shows the Google account's name. Change the user's first and last name in the Admin console, or sign the Pi in as the right room user.</p></div>
-  <div class="card"><h3>Camera or microphone off in the call</h3><p>The room sets both from the config before joining; if a device is missing, Meet's own default applies and the log says which button was not found. Check the camera and speakerphone are plugged into the Pi and seen by <span class="chip">arecord -l</span> and <span class="chip">v4l2-ctl --list-devices</span>.</p></div>
+  <div class="card"><h3>The room page says the sign-in has expired or was never done</h3><p>Google's sign-in page came up instead of the meeting. Sign the room in again (step 3). If it keeps happening every couple of weeks, the session control in step 2 is not applied to the Meeting rooms unit.</p></div>
+  <div class="card"><h3>The room page quotes "You can't join this video call"</h3><p>The room is joining as a guest: either <span class="chip">google_profile_dir</span> is missing from <span class="chip">/etc/croom/config.yaml</span>, or the sign-in in step 3 was closed before it finished. <span class="ui">Settings › Check › Google sign-in</span> says which. Then repeat step 3.</p></div>
+  <div class="card"><h3>The wrong name shows in the call</h3><p>Meet shows the Google account's name. Change the user's first and last name in the Admin console, or sign the room in as the right room user.</p></div>
+  <div class="card"><h3>Camera or microphone off in the call</h3><p>The room sets both from the config before joining; if a device is missing, Meet's own default applies and the log says which button was not found. Check the camera and speakerphone are plugged in and listed under <span class="ui">Settings › Devices</span>, or, on a Raspberry Pi, by <span class="chip">arecord -l</span> and <span class="chip">v4l2-ctl --list-devices</span>.</p></div>
   <div class="card"><h3>The sign-in command says the service is using the profile</h3><p>Stop the room service first with <span class="chip">sudo systemctl stop croom</span>, run the command again, and start the service when done.</p></div>
-  <div class="card"><h3>Google asks for a phone or a second factor on the Pi</h3><p>2-Step Verification is enforced for the room users. Set the Meeting rooms unit to allow but not enforce it (step 2), wait a few minutes, and try again.</p></div>
+  <div class="card"><h3>Google asks for a phone or a second factor at the room</h3><p>2-Step Verification is enforced for the room users. Set the Meeting rooms unit to allow but not enforce it (step 2), wait a few minutes, and try again.</p></div>
 </div>
 </section>
 <div class="callout">
