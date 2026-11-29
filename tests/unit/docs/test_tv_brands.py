@@ -61,10 +61,11 @@ def test_the_readme_the_room_files_and_the_page_name_every_brand():
     readme = text("README.md")
     assert "LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets, found and paired from the table" in readme
     assert "the room's TV (LG, Samsung, Sony, Roku TV, Fire TV or Google TV)" in text("deploy/rooms/README.md")
-    page = text("src/croom/control/static/index.html")
-    assert "The table controls LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets." in page
+    # The page names no brand in its own words (the card has one line, so that the list under it keeps its rows on a small
+    # screen): a TV that gives no name is called by its brand, from the script's table.
+    assert "Find this room's TV on the network, then connect to it." in text("src/croom/control/static/index.html")
     for name in names:
-        assert name in readme and name in page, name
+        assert name in readme, name
     script = (REPO / "src/croom/control/static/remote.js").read_text(encoding="utf-8")
     listed = re.search(r"const TV_BRANDS = \{([^}]*)\}", script).group(1)
     assert sorted(re.findall(r"(\w+):", listed)) == sorted(BRANDS)
