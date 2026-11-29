@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from croom.core.config import Config
-from croom.dashboard.client import ENROLLED_BEFORE_KEYS, KEY_REFUSED, TOKEN_REFUSED
+from croom.dashboard.client import KEY_REFUSED, NOT_ENROLLED, TOKEN_REFUSED
 from croom.meeting.service import MeetingService
 from croom.settings.checks import ALREADY_RUNNING, CHECK_TIMEOUT_S, NAMES, CheckBusy, Checks
 from croom.settings.schema import SettingError
@@ -202,7 +202,7 @@ class Dashboard:
 
     def __init__(self, **status):
         self._status = {"url": "http://10.0.0.50:3001", "state": "disconnected", "connected": False, "connected_since": None,
-                        "device_id": None, "enrolled": False, "problem": None, **status}
+                        "device_id": None, "enrolled": False, "has_key": False, "problem": None, **status}
 
     def status(self):
         return dict(self._status)
@@ -210,21 +210,26 @@ class Dashboard:
 
 async def test_the_dashboard_check_says_connected_and_as_which_device():
     since = time.mktime((2026, 11, 29, 9, 5, 0, 0, 0, -1))
-    dashboard = Dashboard(state="connected", connected=True, connected_since=since, device_id="6d0e3a52-9c1f", enrolled=True)
+    dashboard = Dashboard(state="connected", connected=True, connected_since=since, device_id="6d0e3a52-9c1f", enrolled=True, has_key=True)
     answer = await Checks(lambda: Config(), dashboard=dashboard).run("dashboard")
     assert answer == {"ok": True, "text": "Dashboard: http://10.0.0.50:3001\n"
                                           "Connected since 09:05, as device 6d0e3a52-9c1f, with this room's own key."}
+    # A dashboard that has not been updated yet still takes a room by its id: connected, and told what comes next
+    dashboard = Dashboard(state="connected", connected=True, connected_since=since, device_id="6d0e3a52-9c1f", enrolled=True)
+    answer = await Checks(lambda: Config(), dashboard=dashboard).run("dashboard")
+    assert answer["ok"] is True and "Connected since 09:05, as device 6d0e3a52-9c1f. The dashboard is from before device keys" in answer["text"]
+    assert answer["text"].endswith("once the dashboard is updated, the room needs a new token from its Provisioning page.")
 
 
 async def test_the_dashboard_check_shows_a_refusal_as_the_client_says_it():
-    for words in (ENROLLED_BEFORE_KEYS, TOKEN_REFUSED, KEY_REFUSED.format(words="This dashboard gives each room its own key.")):
+    for words in (NOT_ENROLLED, TOKEN_REFUSED, KEY_REFUSED.format(words="This dashboard gives each room its own key.")):
         answer = await Checks(lambda: Config(), dashboard=Dashboard(problem=words, state="reconnecting")).run("dashboard")
         assert answer == {"ok": False, "text": f"Dashboard: http://10.0.0.50:3001\n{words}"}
         assert "create a new token for this room on the dashboard's Provisioning page" in answer["text"]
 
 
 async def test_the_dashboard_check_tells_out_of_reach_from_not_enrolled_and_off():
-    out_of_reach = await Checks(lambda: Config(), dashboard=Dashboard(enrolled=True, device_id="d1", state="reconnecting")).run("dashboard")
+    out_of_reach = await Checks(lambda: Config(), dashboard=Dashboard(enrolled=True, has_key=True, device_id="d1", state="reconnecting")).run("dashboard")
     assert out_of_reach["ok"] is False and "Not connected now (reconnecting)" in out_of_reach["text"]
     assert "The room keeps trying, with the key it has." in out_of_reach["text"]
     enrolling = await Checks(lambda: Config(), dashboard=Dashboard(state="reconnecting")).run("dashboard")

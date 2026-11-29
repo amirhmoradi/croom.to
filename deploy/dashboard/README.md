@@ -85,17 +85,20 @@ and location: both wait up to 10 seconds for the room's own answer, and say so
 when none comes. The dashboard cannot reboot or update a room, or run a
 command on it.
 
-Upgrading a dashboard from before device keys: update the dashboard first,
-then each room (**Settings**, then **Software**). Users, rooms and their
-history are kept, and a token that was still waiting keeps working until 24
-hours after it was made. Every room that was already enrolled must enrol
-again, once: until it does the dashboard shows it offline, and the room's log
-(and **Settings**, then **Check**, then **Dashboard** on its table screen)
-says to enrol again. On the dashboard's Provisioning page, under **Rooms that
-must enrol again**, press **Create token** for the room; on the room's table
-screen enter it under **Settings**, then **AI & dashboard**, as the
-**Enrollment token**, save, and restart the room software. The room keeps its
-place on the dashboard, with its history.
+Upgrading a dashboard from before device keys: the dashboard and the rooms can
+be updated in either order, because an updated room that has no key yet goes
+on reporting to a dashboard from before keys as it always did. Once the
+dashboard is updated, users, rooms and their history are kept, and a token
+that was still waiting keeps working until 24 hours after it was made. Every
+room that was already enrolled must enrol again, once, and its software must
+be updated before it can (**Settings**, then **Software**): until it has, the
+dashboard shows it offline, and the room's log (and **Settings**, then
+**Check**, then **Dashboard** on its table screen) says what the dashboard
+answered it, which is to enrol again. On the dashboard's Provisioning page,
+under **Rooms that must enrol again**, press **Create token** for the room; on
+the room's table screen enter it under **Settings**, then **AI & dashboard**,
+as the **Enrollment token**, save, and restart the room software. The room
+keeps its place on the dashboard, with its history.
 
 Database upgrades: at every start the backend first brings the tables of an
 older dashboard up to date, then creates the tables that are missing. The

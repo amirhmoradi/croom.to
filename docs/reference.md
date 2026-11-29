@@ -779,11 +779,15 @@ room's clocks follow the Pi's own time zone, and `room.timezone` in the config
 changes nothing on the room today. There is no shell, no reboot and no
 software update from the dashboard.
 
-Upgrading from a dashboard without device keys: update the dashboard first,
-then each room. Users, rooms and their history are kept. Every room that was
-already enrolled must enrol again, once, with a new token (Provisioning,
-**Rooms that must enrol again**, **Create token**), entered on the room under
-**Settings**, then **AI & dashboard**; there is no fallback to the old
+Upgrading from a dashboard without device keys: the dashboard and the rooms
+can be updated in either order. A room that has no key yet (it was enrolled
+before device keys) still speaks as rooms did then, its id in `auth` and in
+every message, and a dashboard from before keys takes that as it always did.
+Once the dashboard is updated, users, rooms and their history are kept, and
+every room that was already enrolled must enrol again, once, with updated
+software and a new token (Provisioning, **Rooms that must enrol again**,
+**Create token**), entered on the room under **Settings**, then **AI &
+dashboard**; on the dashboard there is no fallback to the old
 handshake, which sent the room's id and nothing to prove it. Until then the
 dashboard shows the room offline and refuses it with `enrol_again`, whose
 words the room logs and shows under **Settings**, then **Check**, then

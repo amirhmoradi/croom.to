@@ -129,15 +129,19 @@ No row is deleted: users, rooms and metrics are as they were.
 
 - The dashboard lists it under **Rooms that must enrol again** on the Provisioning page; **Create token** makes a token for the row
   it has (`POST /api/provisioning/token` with `deviceId`), so the room keeps its id, its name and its history.
-- The updated room software reads a state file with an id and no key as "enrolled before device keys". It never sends the id alone.
-  With a token it has not used it enrols; without one it says what to do, once in the log and under **Settings**, then **Check**,
-  then **Dashboard**.
-- Room software that was not updated still sends the old handshake. The dashboard answers `enrol_again`: "This dashboard gives each
-  room its own key, and this room has none: it was enrolled before device keys. Update the room's software if it is older than the
-  dashboard, then enrol the room again with a new token from the dashboard's Provisioning page." The old client logs those words at
-  each retry.
-- Order: the dashboard first, then the rooms. A new room's software enrolling with an old dashboard gets no key back, says the
-  dashboard is older, and keeps nothing.
+- A room without a key sends what rooms always sent: its id alone in `auth`. The dashboard answers `enrol_again`: "This dashboard
+  gives each room its own key, and this room has none: it was enrolled before device keys. Update the room's software if it is
+  older than the dashboard, then enrol the room again with a new token from the dashboard's Provisioning page." That is a refusal,
+  not a fallback: nothing such a connection sends is read.
+- The updated room software reads a state file with an id and no key as an enrolment from before device keys and, having no key,
+  speaks as rooms did then: the id in `auth` and in every message. It keeps the dashboard's refusal as its `problem`, logs it once,
+  and shows it under **Settings**, then **Check**, then **Dashboard**, followed by what to do. With a token it has not used it then
+  enrols, has a key, and from then on names the device in `auth` only. A room with a key never sends less than the key.
+- Room software that was not updated gets the same answer and logs it at each retry. It cannot keep a key: it is updated first.
+- **Either order.** Because a keyless room still speaks the old protocol, a room updated before its dashboard goes on reporting to
+  it as before, and a new room enrolled by a dashboard from before keys is that dashboard's room, without a key, and says in its
+  log that it will need a new token once the dashboard is updated. The room offering its id proves nothing and risks nothing: the
+  id is not a secret, and it is the dashboard that decides what an id alone is worth, which is now nothing.
 
 **A refused key** (`enrol_again` or `invalid_credentials` for a room that has a key) no longer deletes the state file: a dashboard's
 say-so over plain HTTP is not a reason to throw a key away. The room keeps the key and tries it at each retry, and enrols again when
@@ -183,6 +187,7 @@ digits, so an installed dashboard starts as before.
 
 Verified by running: the tests above, and one end-to-end run on a development machine (the real backend, a real PostgreSQL in Docker,
 the real `DashboardClient` with the real commands and editor), including the upgrade of a database made by the backend from before
-this change. Not yet done: a dashboard Pi and a room's Pis on a network; the room's root helper writing `/etc/croom/config.yaml` for
-a change that came from the dashboard (the run used a stand-in that runs the helper's check and writes the file without privilege);
-the old room software's log line against the new dashboard (its handshake was sent by hand).
+this change, and a room updated before its dashboard. Not yet done: a dashboard Pi and a room's Pis on a network; the room's root
+helper writing `/etc/croom/config.yaml` for a change that came from the dashboard (the run used a stand-in that runs the helper's
+check and writes the file without privilege); room software from before this change against the new dashboard (the handshake it
+sends is the one the updated software sends for a room without a key, which was run).

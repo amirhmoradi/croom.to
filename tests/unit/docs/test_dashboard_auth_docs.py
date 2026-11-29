@@ -83,6 +83,19 @@ def test_the_refusal_codes_and_the_words_for_a_room_from_before_keys_are_the_bac
     assert "there is no fallback to the old handshake" in REFERENCE
 
 
+def test_rooms_and_dashboard_update_in_either_order_because_a_room_without_a_key_speaks_as_it_did():
+    keyed, keyless = room.DashboardClient(config={}), room.DashboardClient(config={})
+    keyed._device_id, keyed._device_key = "d1", "k" * 64
+    keyless._device_id = "d1"
+    assert keyed._named({"status": "online"}) == {"status": "online"}                        # with a key: only auth names the device
+    assert keyless._named({"status": "online"}) == {"deviceId": "d1", "status": "online"}    # without: as before device keys
+    assert "the dashboard and the rooms can be updated in either order" in REFERENCE
+    assert "still speaks as rooms did then, its id in `auth` and in every message" in REFERENCE
+    assert "the dashboard and the rooms can be updated in either order" in NOTES
+    assert "its software must be updated before it can" in NOTES
+    assert "this room needs a new token from its Provisioning page" in room.NO_KEY_GIVEN
+
+
 def test_the_rooms_key_is_where_the_docs_say():
     state_file = re.search(r'"state_file": str\(config\.resolve_data_dir\(\) / "([\w.-]+)"\)', (REPO / "src/croom/dashboard/client.py").read_text()).group(1)
     assert state_file == "dashboard-state.json"

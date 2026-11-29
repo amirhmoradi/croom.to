@@ -11,8 +11,13 @@ Every WebSocket message is {"type": <string>, "payload": {...}}.
 The room proves itself with a device key. The dashboard hands it out once, in
 answer to the enrollment token, and keeps only a hash of it; the room keeps it
 in the state file (mode 600, in the data directory), never in config.yaml, and
-never writes it to the log. A room enrolled before device keys has no key: the
-dashboard refuses it, and it enrols again with a new token.
+never writes it to the log.
+
+A room enrolled before device keys has an id and no key. It speaks as rooms did
+then (the id alone in auth, and in every message), so a dashboard that has not
+been updated yet still takes it, and rooms and dashboard can be updated in
+either order. A dashboard with device keys refuses it, in words the room logs
+and shows (Settings › Check › Dashboard): it enrols again with a new token.
 """
 
 import asyncio
@@ -60,17 +65,13 @@ ENROL_AGAIN_HELP = (
     "To enrol it again: create a new token for this room on the dashboard's Provisioning page, enter it on the table screen "
     "under Settings, then AI & dashboard, as the Enrollment token, save, and restart the room software."
 )
-ENROLLED_BEFORE_KEYS = (
-    "This room was enrolled with the dashboard before each room had its own key, and the dashboard no longer accepts it. "
-    + ENROL_AGAIN_HELP
-)
 NOT_ENROLLED = "The dashboard is on, but this room is not enrolled with it and has no enrollment token. " + ENROL_AGAIN_HELP
 TOKEN_REFUSED = (
     "The dashboard refused this room's enrollment token: a token works once, and for a limited time. " + ENROL_AGAIN_HELP
 )
-OLD_DASHBOARD = (
-    "The dashboard enrolled this room without giving it a device key: the dashboard is older than this room's software. "
-    "Update the dashboard, then enrol the room again with a new token from its Provisioning page."
+NO_KEY_GIVEN = (
+    "The dashboard enrolled this room without giving it a device key: the dashboard is from before device keys. The room reports "
+    "to it as rooms did then; once the dashboard is updated, this room needs a new token from its Provisioning page."
 )
 KEY_REFUSED = "The dashboard refused this room. It said: {words} " + ENROL_AGAIN_HELP
 
@@ -216,7 +217,6 @@ class DashboardClient(Service):
         self._device_key: Optional[str] = None           # the room's proof of who it is: never logged, never in a message but auth
         self._token_fingerprint: Optional[str] = None    # of the token the key was got with (token_fingerprint)
         self._state_read = False
-        self._enrolled_before_keys = False               # the state file holds an id and no key: an enrollment the dashboard refuses
         self._refused = False                           # the dashboard does not accept the id and key the room has
         self._problem: Optional[str] = None              # why the room is not the dashboard's, in words; None while all is well
         self._connected_at: Optional[float] = None       # time.time() of the authentication the open session began with
@@ -318,7 +318,8 @@ class DashboardClient(Service):
             "connected": self.is_connected,
             "connected_since": self._connected_at if self.is_connected else None,
             "device_id": self._device_id,
-            "enrolled": bool(self._device_id and self._device_key),
+            "enrolled": bool(self._device_id),
+            "has_key": bool(self._device_key),      # False for a room enrolled before device keys, which has only its id
             "problem": self._problem,
         }
 
@@ -404,34 +405,36 @@ class DashboardClient(Service):
 
     def _read_state(self) -> None:
         """Take the room's id and key from the state file, once. A file for another dashboard is not this one's enrollment; a file
-        with an id and no key is an enrollment from before device keys, which the dashboard no longer accepts."""
+        with an id and no key is an enrollment from before device keys."""
         self._state_read = True
         state = load_state(self._state_file)
         if not state or not state.get("device_id") or state.get("dashboard_url") != self._url:
             return
-        if not isinstance(state.get("device_key"), str) or not state["device_key"]:
-            # The id alone is never sent: it proves nothing, and the dashboard refuses it. The room enrols again with a token.
-            self._enrolled_before_keys = True
-            return
         self._device_id = state["device_id"]
-        self._device_key = state["device_key"]
         self._token_fingerprint = state.get("token_fingerprint")
-        logger.info(f"Using enrolled device id {self._device_id}")
+        if isinstance(state.get("device_key"), str) and state["device_key"]:
+            self._device_key = state["device_key"]
+            logger.info(f"Using enrolled device id {self._device_id}")
+        else:
+            logger.info(f"Using enrolled device id {self._device_id}, from before device keys: the room has no key for it")
 
     async def _ensure_enrolled(self) -> bool:
         """Load or obtain the room's id and key. False when enrollment is not possible."""
         if not self._state_read:
             self._read_state()
-        if self._device_key and not self._refused:
+        if self._device_id and not self._refused:
+            # With its key. Or with the id alone, as rooms enrolled before device keys always did: a dashboard from before keys
+            # takes that, and one with keys answers in words what to do (_on_auth_error), which is the next thing the room says.
             return True
         token = self._enrollment_token
         if token and (not self._device_key or token_fingerprint(token) != self._token_fingerprint):
-            return await self._enroll()       # a token the room has not used: the way in, or the way back in
+            return await self._enroll()       # a token the room has not used with this dashboard's keys: the way in, or back in
         if self._device_key:
             # Refused, and no new token to enrol with. The key is kept and tried again at each retry: a dashboard put back from
             # a backup knows it again. The words are in the log and on Settings › Check › Dashboard meanwhile.
             return True
-        self._set_problem(ENROLLED_BEFORE_KEYS if self._enrolled_before_keys else NOT_ENROLLED)
+        if self._problem is None:      # a room refused for having no key keeps the dashboard's words about it
+            self._set_problem(NOT_ENROLLED)
         return False
 
     async def _enroll(self) -> bool:
@@ -445,7 +448,9 @@ class DashboardClient(Service):
                 if response.status != 200:
                     body = (await response.text())[:200]
                     logger.error(f"Enrollment rejected by dashboard ({response.status}): {body}")
-                    if response.status in (401, 409):     # the token is not one that waits (409: a dashboard before device keys)
+                    # The token is not one that waits (409: a dashboard before device keys). A room the dashboard has just
+                    # refused for having no key goes on saying that: the dashboard's words already say to get a new token
+                    if response.status in (401, 409) and not self._refused:
                         self._set_problem(TOKEN_REFUSED)
                     return False
                 data = await response.json()
@@ -459,8 +464,8 @@ class DashboardClient(Service):
             return False
         device_key = data.get("deviceKey")
         if not isinstance(device_key, str) or not device_key:
-            self._set_problem(OLD_DASHBOARD)
-            return False
+            device_key = None      # a dashboard from before device keys: the room is its room as rooms were then
+            logger.warning(NO_KEY_GIVEN)
         reported = data.get("websocketUrl")
         if reported and reported != websocket_url(self._url):
             logger.info(
@@ -471,15 +476,18 @@ class DashboardClient(Service):
         self._device_key = device_key
         self._token_fingerprint = token_fingerprint(self._enrollment_token)
         self._refused = False
-        save_state(self._state_file, {
+        state = {
             "device_id": device_id,
-            "device_key": device_key,
             "dashboard_url": self._url,
             "enrolled_at": datetime.now(timezone.utc).isoformat(),
             "token_fingerprint": self._token_fingerprint,
-        })
+        }
+        if device_key is not None:
+            state["device_key"] = device_key
+        save_state(self._state_file, state)
         self._set_problem(None)
-        logger.info(f"Enrolled with dashboard as device {device_id}; its key is kept in {self._state_file}")
+        logger.info(f"Enrolled with dashboard as device {device_id}"
+                    + (f"; its key is kept in {self._state_file}" if device_key is not None else ""))
         return True
 
     async def _run_session(self) -> None:
@@ -490,7 +498,11 @@ class DashboardClient(Service):
             self._ws = ws
             try:
                 # The one message that carries the key. The dashboard closes a connection that has not sent it within 10 seconds.
-                await self._send(MessageType.AUTH, {"deviceId": self._device_id, "deviceKey": self._device_key})
+                # A room enrolled before device keys has none to send: the id alone, as it always sent
+                auth = {"deviceId": self._device_id}
+                if self._device_key:
+                    auth["deviceKey"] = self._device_key
+                await self._send(MessageType.AUTH, auth)
                 # The backend answers auth with auth_success or auth_error (after its welcome). A silent
                 # peer (broken proxy, backend catch-all) must not hold the session open.
                 loop = asyncio.get_running_loop()
@@ -639,7 +651,7 @@ class DashboardClient(Service):
                 await asyncio.sleep(self._heartbeat_interval)
                 if not self.is_connected:
                     break
-                await self._send(MessageType.HEARTBEAT, {})
+                await self._send(MessageType.HEARTBEAT, self._named({}))
         except asyncio.CancelledError:
             pass
 
@@ -647,7 +659,11 @@ class DashboardClient(Service):
     # Outgoing messages
     # ------------------------------------------------------------------
 
-    # No message but auth names the device: the dashboard records what a connection sends for the device that authenticated on it.
+    def _named(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """A message's payload as this room sends it. With its key, no message but auth names the device: the dashboard records
+        what a connection sends for the device that authenticated on it. Without one (enrolled before device keys) every message
+        names it, as a dashboard from before keys needs."""
+        return payload if self._device_key else {"deviceId": self._device_id, **payload}
 
     async def _send(self, msg_type: MessageType, payload: Dict[str, Any]) -> bool:
         ws = self._ws
@@ -666,17 +682,17 @@ class DashboardClient(Service):
         payload: Dict[str, Any] = {"status": status}
         if message:
             payload["message"] = message
-        return await self._send(MessageType.STATUS, payload)
+        return await self._send(MessageType.STATUS, self._named(payload))
 
     async def send_metrics(self, metrics_type: str, data: Dict[str, Any]) -> bool:
         """Send one metrics record of the given type."""
-        return await self._send(MessageType.METRICS, {"type": metrics_type, "data": data})
+        return await self._send(MessageType.METRICS, self._named({"type": metrics_type, "data": data}))
 
     async def send_meeting_event(self, event: str, meeting_id: str, platform: str) -> bool:
         """Send a meeting event: event is 'joined' or 'left'."""
         return await self._send(
             MessageType.MEETING_EVENT,
-            {"event": event, "meetingId": meeting_id, "platform": platform},
+            self._named({"event": event, "meetingId": meeting_id, "platform": platform}),
         )
 
     def _on_meeting_state(self, state: MeetingState) -> None:

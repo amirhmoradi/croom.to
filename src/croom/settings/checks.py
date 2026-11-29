@@ -16,8 +16,8 @@ What each one looks at:
 - **google**: whether the room's Google profile holds a Google session (`MeetingService.sign_in_state`): the cookie store is read, no
   browser is opened.
 - **dashboard**: where the running dashboard client stands (`DashboardClient.status`): connected and as which device, or why not, in
-  the client's own words, which end with what to do (a room enrolled before device keys is told to enrol again). It opens no
-  connection of its own, and the room's device key is never part of what it says.
+  the client's own words, which end with what to do (for a room enrolled before device keys, the dashboard's refusal and how to
+  enrol again). It opens no connection of its own, and the room's device key is never part of what it says.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
@@ -158,14 +158,20 @@ class Checks:
         if status["connected"]:
             since = status.get("connected_since")
             when = f" since {time.strftime('%H:%M', time.localtime(since))}" if since else ""
-            print(f"Connected{when}, as device {status['device_id']}, with this room's own key.", file=out)
+            if status["has_key"]:
+                print(f"Connected{when}, as device {status['device_id']}, with this room's own key.", file=out)
+            else:
+                print(f"Connected{when}, as device {status['device_id']}. The dashboard is from before device keys, and so is this "
+                      "room's enrollment: once the dashboard is updated, the room needs a new token from its Provisioning page.",
+                      file=out)
             return 0
         if status["problem"]:
             print(status["problem"], file=out)
             return 1
         if status["enrolled"]:
             print(f"Not connected now ({status['state']}): the dashboard does not answer at that address, or the network is down. "
-                  "The room keeps trying, with the key it has.", file=out)
+                  f"The room keeps trying, {'with the key it has' if status['has_key'] else 'as the device it is enrolled as'}.",
+                  file=out)
         else:
             print(f"Not enrolled yet ({status['state']}): the room is sending its enrollment token, and keeps trying.", file=out)
         return 1

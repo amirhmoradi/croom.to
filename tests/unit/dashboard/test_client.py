@@ -27,11 +27,10 @@ from croom.core.service import Service
 from croom.meeting.providers.base import MeetingState
 from croom.dashboard.client import (
     ENROL_AGAIN_HELP,
-    ENROLLED_BEFORE_KEYS,
     MAX_HEARTBEAT_INTERVAL,
     MIN_HEARTBEAT_INTERVAL,
+    NO_KEY_GIVEN,
     NOT_ENROLLED,
-    OLD_DASHBOARD,
     TOKEN_REFUSED,
     CommandError,
     ConnectionState,
@@ -57,10 +56,10 @@ INVALID_CREDENTIALS = (
 class FakeDashboard:
     """Minimal stand-in for the dashboard backend."""
 
-    def __init__(self, known_devices=None, enroll_status=200, auth_behaviour="normal", issues_keys=True):
+    def __init__(self, known_devices=None, enroll_status=200, auth_behaviour="normal", before_keys=False):
         self.keys = dict(known_devices or {})      # device id -> its key (the real backend keeps the key's hash)
         self.keyless = set()                       # devices the dashboard has with no key: enrolled before device keys
-        self.issues_keys = issues_keys             # False: a dashboard from before device keys
+        self.before_keys = before_keys             # True: a dashboard from before device keys, which takes a room by its id
         self.enroll_status = enroll_status
         # "normal": answer auth; "error_once": reply {type: error} to the first auth;
         # "silent": never answer auth (the backend's catch-all or a broken proxy).
@@ -99,7 +98,7 @@ class FakeDashboard:
             "websocketUrl": "ws://localhost:3001/ws",
             "message": "Device enrolled successfully",
         }
-        if self.issues_keys:
+        if not self.before_keys:
             answer["deviceKey"] = self.keys[device_id]
         return web.json_response(answer)
 
@@ -120,7 +119,12 @@ class FakeDashboard:
                     continue
                 device_id = data["payload"].get("deviceId")
                 device_key = data["payload"].get("deviceKey")
-                if not device_key or device_id in self.keyless:
+                if self.before_keys:      # the id alone is enough for it, and "Unknown device" is all it says of one it lacks
+                    if device_id in self.keys:
+                        await ws.send_json({"type": "auth_success", "payload": {"deviceId": device_id, "config": {}}})
+                    else:
+                        await ws.send_json({"type": "auth_error", "payload": {"message": "Unknown device"}})
+                elif not device_key or device_id in self.keyless:
                     await ws.send_json({"type": "auth_error", "payload": {"code": "enrol_again", "message": ENROL_AGAIN}})
                     await ws.close(code=1008)
                 elif self.keys.get(device_id) != device_key:
@@ -337,7 +341,7 @@ class TestDashboardClientProtocol:
             assert key not in caplog.text and key[:16] not in caplog.text
             assert key not in json.dumps(client.status())
             assert client.status() == {"url": fake.url, "state": "connected", "connected": True, "connected_since": client._connected_at,
-                                       "device_id": "device-1", "enrolled": True, "problem": None}
+                                       "device_id": "device-1", "enrolled": True, "has_key": True, "problem": None}
 
             await client.stop()
             await fake.wait_for("status", count=2)
@@ -451,20 +455,24 @@ class TestDeviceKey:
         """The state file as every room had it before device keys: an id, and nothing to prove it with."""
         save_state(tmp_path / "dashboard-state.json", {"device_id": "old-id", "dashboard_url": fake.url, "enrolled_at": "2026-10-01"})
 
-    async def test_a_room_enrolled_before_keys_with_no_new_token_says_to_enrol_again_and_sends_nothing(self, tmp_path, caplog):
+    async def test_a_room_enrolled_before_keys_is_refused_in_the_dashboards_words_and_says_them(self, tmp_path, caplog):
         async with FakeDashboard() as fake:
             self.legacy_state(fake, tmp_path)
             client = make_client(fake, tmp_path, enrollment_token="")
             await client.start()
-            await asyncio.sleep(0.2)
-            # The old handshake, the id alone, never goes out: the dashboard would refuse it, and an id is not a secret to offer
-            assert fake.messages == [] and fake.enroll_requests == []
-            assert client.problem == ENROLLED_BEFORE_KEYS
-            assert "enrolled with the dashboard before each room had its own key" in client.problem
+            await fake.wait_for("auth")
+            await asyncio.sleep(0.3)
+            # It speaks as it always did, once: the id alone. The dashboard's answer is what it then says, with what to do
+            assert fake.auths() == [("old-id", None)] and fake.enroll_requests == []
+            assert [m["type"] for m in fake.messages] == ["auth"]            # nothing is sent after the refusal
+            assert client.problem == f"The dashboard refused this room. It said: {ENROL_AGAIN} {ENROL_AGAIN_HELP}"
+            assert "it was enrolled before device keys" in client.problem
             assert "create a new token for this room on the dashboard's Provisioning page" in client.problem
             assert "Settings, then AI & dashboard" in client.problem and "restart the room software" in client.problem
-            assert caplog.text.count(ENROLLED_BEFORE_KEYS) == 1
-            assert client.status()["enrolled"] is False and client.device_id is None
+            assert caplog.text.count(ENROL_AGAIN) == 1
+            assert not client.is_connected and client.status()["has_key"] is False
+            # Its enrollment is kept as it was: the dashboard's say-so deletes nothing
+            assert load_state(tmp_path / "dashboard-state.json")["device_id"] == "old-id"
             await client.stop()
 
     async def test_a_room_enrolled_before_keys_enrols_again_with_a_new_token(self, tmp_path):
@@ -474,23 +482,66 @@ class TestDeviceKey:
             await client.start()
             await fake.wait_for("status")
             assert [r["token"] for r in fake.enroll_requests] == ["new-token"]
-            assert fake.auths() == [("device-1", fake.keys["device-1"])]
-            assert client.problem is None and client.is_connected
+            assert fake.auths() == [("old-id", None), ("device-1", fake.keys["device-1"])]
+            assert client.problem is None and client.is_connected and client.status()["has_key"] is True
             state = load_state(tmp_path / "dashboard-state.json")
             assert (state["device_id"], state["device_key"]) == ("device-1", fake.keys["device-1"])
+            # With its key, nothing but auth names the device any more
+            assert [m["payload"] for m in fake.messages if m["type"] == "status"][0].keys() == {"status", "message"}
             await client.stop()
 
-    async def test_a_room_enrolled_before_keys_whose_token_was_used_says_the_token_is_refused(self, tmp_path, caplog):
+    async def test_a_room_enrolled_before_keys_whose_token_was_used_goes_on_saying_what_the_dashboard_said(self, tmp_path, caplog):
         async with FakeDashboard(enroll_status=401) as fake:
             self.legacy_state(fake, tmp_path)
             client = make_client(fake, tmp_path)     # tok-1: the token it enrolled with long ago, still in its config
             await client.start()
             await fake.wait_until(lambda: len(fake.enroll_requests) >= 2)
+            assert fake.auths() == [("old-id", None)]
+            assert client.problem == f"The dashboard refused this room. It said: {ENROL_AGAIN} {ENROL_AGAIN_HELP}"
+            assert caplog.text.count(client.problem) == 1       # said once, not at every retry
+            assert TOKEN_REFUSED not in caplog.text and "Enrollment rejected by dashboard (401)" in caplog.text
+            await client.stop()
+
+    async def test_a_new_rooms_used_token_is_said_to_be_refused(self, tmp_path, caplog):
+        async with FakeDashboard(enroll_status=401) as fake:
+            client = make_client(fake, tmp_path)
+            await client.start()
+            await fake.wait_until(lambda: len(fake.enroll_requests) >= 2)
             assert fake.messages == []
-            assert ENROLLED_BEFORE_KEYS not in caplog.text       # it had a token to try: what it says is what came of that
             assert client.problem == TOKEN_REFUSED and TOKEN_REFUSED.endswith(ENROL_AGAIN_HELP)
             assert "a token works once" in TOKEN_REFUSED
-            assert caplog.text.count(TOKEN_REFUSED) == 1       # said once, not at every retry
+            assert caplog.text.count(TOKEN_REFUSED) == 1
+            await client.stop()
+
+    async def test_a_dashboard_from_before_device_keys_still_takes_the_room_as_it_always_did(self, tmp_path):
+        """Rooms and dashboard can be updated in either order: updated first, a room goes on reporting to the old dashboard."""
+        async with FakeDashboard(known_devices={"old-id": ""}, before_keys=True) as fake:
+            self.legacy_state(fake, tmp_path)
+            meeting = FakeMeeting()
+            client = make_client(fake, tmp_path, meeting=meeting)
+            await client.start()
+            await fake.wait_for("heartbeat")
+            meeting.set(MeetingState.CONNECTED)
+            await client.send_metrics("occupancy", {"count": 2})
+            await fake.wait_for("meeting_event")
+            assert fake.auths() == [("old-id", None)] and fake.enroll_requests == []
+            assert client.is_connected and client.problem is None
+            # Every message names the device, which is what that dashboard goes by
+            assert [m["payload"]["deviceId"] for m in fake.messages] == ["old-id"] * len(fake.messages)
+            assert {m["type"] for m in fake.messages} == {"auth", "status", "heartbeat", "metrics", "meeting_event"}
+            assert client.status()["has_key"] is False and client.status()["enrolled"] is True
+            await client.stop()
+
+    async def test_a_new_room_enrolled_by_a_dashboard_from_before_device_keys_is_its_room_without_a_key(self, tmp_path, caplog):
+        async with FakeDashboard(before_keys=True) as fake:
+            client = make_client(fake, tmp_path)
+            await client.start()
+            await fake.wait_for("status")
+            assert fake.auths() == [("device-1", None)]
+            assert client.is_connected and client.problem is None
+            assert caplog.text.count(NO_KEY_GIVEN) == 1 and "once the dashboard is updated, this room needs a new token" in NO_KEY_GIVEN
+            state = load_state(tmp_path / "dashboard-state.json")
+            assert state["device_id"] == "device-1" and "device_key" not in state
             await client.stop()
 
     @pytest.mark.parametrize("known", [
@@ -550,16 +601,6 @@ class TestDeviceKey:
             assert (state["device_id"], state["device_key"]) == ("device-1", fake.keys["device-1"])
             assert state["token_fingerprint"] == token_fingerprint("new-token")
             assert client.problem is None
-            await client.stop()
-
-    async def test_a_dashboard_from_before_device_keys_is_said_to_be_older_and_nothing_is_kept(self, tmp_path, caplog):
-        async with FakeDashboard(issues_keys=False) as fake:
-            client = make_client(fake, tmp_path)
-            await client.start()
-            await fake.wait_until(lambda: len(fake.enroll_requests) >= 1 and client.problem is not None)
-            assert client.problem == OLD_DASHBOARD and "Update the dashboard" in OLD_DASHBOARD
-            assert fake.messages == []                       # no handshake without a key
-            assert load_state(tmp_path / "dashboard-state.json") is None
             await client.stop()
 
 
