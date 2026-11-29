@@ -91,8 +91,8 @@ The room joins as that account. A meeting hosted by someone else may ask its hos
 **With Zoom**
 
 1. Create a Meeting SDK app, as [Connect Croom rooms to Zoom](guides/croom-zoom.pdf) describes. It gives you two keys.
-2. Tap **Add Zoom keys**, then **Type the keys**. Enter the SDK key and the SDK secret, tap **Save the keys**, then
-   **Restart now**.
+2. Tap **Add Zoom keys** (the first time, you choose the Settings PIN, as above), then **Type the keys**. Enter the SDK
+   key and the SDK secret, tap **Save the keys**, then **Restart now**.
 3. Under **Join with a link**, type the meeting ID or paste the link, and tap **Join**.
 
 Meetings on your own Zoom account work with the two keys alone. Meetings hosted by another account also need Zoom's

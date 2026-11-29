@@ -114,6 +114,7 @@ def test_the_tvs_words_are_the_pages():
 
 def test_the_qr_code_is_the_room_softwares_own_and_adds_no_library():
     assert "with the same address as a QR code beside it" in QUICK_FLAT and "point your phone's camera at the code" in QUICK_FLAT
+    assert "the TV shows the address of the room page in large type, and as a QR code" in FRONT
     assert "the room software makes it itself (`croom.control.qr`, with no library added)" in FIRST_RUN
     assert "An address longer than 106 bytes has no code." in FIRST_RUN and qr.MAX_BYTES == 106
     assert "the tests read it back with OpenCV's reader" in FIRST_RUN
