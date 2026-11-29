@@ -450,7 +450,7 @@ croom.to/
 │   │   ├── control/            # The room page, the door sign, the TV page and their API
 │   │   ├── meeting/            # Zoom (Meeting SDK) and Google Meet, the TV's browser page
 │   │   ├── calendar/           # Google Calendar and bookings made at the room
-│   │   ├── tv/                 # LG and Samsung TV control, the touchpad
+│   │   ├── tv/                 # TV control (one adapter per brand), the touchpad
 │   │   ├── devices/            # Camera, speaker, microphone
 │   │   ├── settings/           # Settings behind the PIN, check-in of the other devices
 │   │   ├── admin/              # The root helper: config, restarts, updates, Wi-Fi

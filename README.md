@@ -43,7 +43,7 @@ Croom is young, and it says so. This is where each part stands.
 | **Google Meet** | Joins signed in as the room's own Google Workspace user. Mute, camera, raise hand, captions, layout, reactions, participants, chat and host actions from the table. |
 | **Google Calendar** | Reads the room's calendar, and books, cancels and ends meetings from the room's screens. Keeps working from its own copy while Google is out of reach. |
 | **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested. Use a laptop for these calls: [Laptop mode](docs/reference.md#configure-a-room) lends the room's camera and the TV to a laptop at the table. |
-| **TV control** | LG webOS and Samsung Tizen, found and paired from the table: power, input, volume, a full remote, and a touchpad. Built and tested against stand-in TVs; a room confirms it on first use. |
+| **TV control** | LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets, found and paired from the table: power, input, volume, a full remote, and a touchpad on the room's screen. Built and tested against stand-in TVs; a room confirms it on first use. What each brand does is in the [reference](docs/reference.md#tv-brands). |
 | **Camera and sound** | Pan, tilt, zoom, presets, a live picture on the table, and **Frame people**, for cameras with V4L2 controls such as the Logitech MeetUp. Speaker volume and microphone level through PipeWire. |
 | **Door sign** | Any browser. On an SMT1019 wall panel, the [Android app](android/door-sign) also lights the panel's bar in the status colour, updates itself, and can serve its camera to UniFi Protect. |
 | **Settings, updates, Wi-Fi** | On the table screen behind a PIN: the room's config, its keys, software updates with automatic rollback, and Wi-Fi changes that undo themselves if the device cannot be reached afterwards. |
@@ -83,7 +83,7 @@ Croom runs on what you already have, but this is the room it has been built and 
 |---|---|---|
 | Room device | Raspberry Pi 5 or Pi 4 (4 GB) | Raspberry Pi OS 64-bit with the desktop. x86-64 with Ubuntu 22.04 or 24.04 is accepted by the installer. |
 | Camera, microphone, speaker | Logitech MeetUp | Any USB camera and speakerphone joins meetings. Framing from the table needs a camera with V4L2 pan, tilt or zoom controls. |
-| TV | LG webOS or Samsung Tizen | Any HDMI screen shows the meeting. The remote, power and input control are for these two. |
+| TV | LG webOS, Samsung Tizen, Sony Bravia, Roku TV, Fire TV or Google TV | Any HDMI screen shows the meeting. The remote, power and input control are for these six. |
 | Table screen | A second Pi with a 10.1-inch touch display | Or any tablet or laptop browser. |
 | Door sign | SMT1019 PoE wall panel (Android) | Or any small screen with a browser. |
 | Laptop switch (optional) | ATEN US234 USB switch and a relay on GPIO 17 | Lends the room's camera to a laptop for calls Croom does not join. |
@@ -148,6 +148,14 @@ Croom also stands on:
 
 - **[PiMeet](https://github.com/pmansour/pimeet)** by Peter Mansour, which first showed that a Raspberry Pi could be
   a meeting-room appliance, and from which this project grew;
+- **Raphaël Tiphonet** ([Raphitpt](https://github.com/Raphitpt)), whose fork first controlled a Fire TV over ADB and
+  woke the TV before a meeting; Croom's Fire TV support follows his commands for power and for choosing an input;
+- the projects whose reading of real TVs the TV adapters are built from:
+  [samsung-tv-ws-api](https://github.com/xchwarze/samsung-tv-ws-api), [pybravia](https://github.com/Drafteed/pybravia),
+  [python-rokuecp](https://github.com/ctalkington/python-rokuecp), [adb-shell](https://github.com/JeffLIrion/adb_shell)
+  and [python-androidtv](https://github.com/JeffLIrion/python-androidtv), and the libraries that speak to an LG and to a
+  Google TV, [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) and
+  [androidtvremote2](https://github.com/tronikos/androidtvremote2);
 - everyone who has opened an issue, sent a fix or tried Croom on hardware we do not have;
 - [Lucide](https://lucide.dev) for the icons (ISC license), [Lexend](https://www.lexend.com) for the typeface (SIL
   Open Font License), and the photographers credited in

@@ -527,8 +527,8 @@ def test_the_rooms_readme_says_the_tv_block_is_there_and_off_and_names_all_three
     for needle in (
         "is a complete agent config with three values to replace",
         "an optional location",
-        "`tv`: optional defaults for the room's LG or Samsung TV",
-        "select it, and accept the request on the TV",
+        "`tv`: optional defaults for the room's TV (LG, Samsung, Sony, Roku TV, Fire TV or Google TV)",
+        "select it, and accept the request on the TV, or type the code the TV shows",
         "`/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml`",
         "`/opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml`",
         "the TV (once it is set up) with `/opt/croom/venv/bin/croom --check-tv -c /etc/croom/config.yaml`",

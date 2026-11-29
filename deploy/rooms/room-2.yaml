@@ -50,8 +50,8 @@ control:
   host: "0.0.0.0"
   port: 8080
 
-# On the table use Options > TV > Find TVs and select your LG or Samsung TV. That saves its settings and starts pairing.
-# Optional manual defaults follow; a saved selection takes priority. Use brand: samsung for a Samsung TV (default: lg).
+# On the table use Options > TV > Find TVs and select your TV. That saves its settings and starts pairing.
+# Optional manual defaults follow; a saved selection takes priority. brand is lg (the default), samsung, sony, roku, firetv or androidtv.
 tv:
   enabled: false
   # host: "10.0.0.41"           # the TV's address (Options, then TV, then Find TVs on the table lists it)
