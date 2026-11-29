@@ -70,6 +70,18 @@ class TestServiceRegistration:
         assert dashboard.config["device_info"]["name"] == agent.config.room.name
         # the room's calls reach the dashboard's meeting stats (they read 0 in every room before this)
         assert dashboard._on_meeting_state in agent.service_manager.get_service("meeting")._state_callbacks
+        # what the dashboard may ask of the room: its status, and its name and location. Nothing that restarts or runs anything
+        assert sorted(dashboard._command_handlers) == ["configure_room", "get_status"]
+
+    def test_the_dashboards_commands_go_through_the_settings_pages_editor_and_check_shows_the_dashboard(self, tmp_path, no_hardware):
+        agent = make_agent(make_config(tmp_path, dashboard_url="http://localhost:3001", control=True))
+        agent._initialize_services()
+        dashboard = agent.service_manager.get_service("dashboard")
+        control = agent.service_manager.get_service("control")
+        assert control._checks._dashboard is dashboard                 # Settings › Check › Dashboard asks the running client
+        status = dashboard._command_handlers["get_status"]({})
+        assert status["pending_restart"] is control.config_editor.pending_restart is False
+        assert control.config_editor is control._editor               # one editor: Settings' own
 
     def test_laptop_mode_is_registered_when_enabled_and_handed_to_the_control_page(self, tmp_path, no_hardware):
         config = make_config(tmp_path, control=True)
