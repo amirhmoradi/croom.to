@@ -153,11 +153,19 @@ class TlsServer:
                 raw, _ = self._socket.accept()
             except OSError:
                 return
-            try:
-                with self._context.wrap_socket(raw, server_side=True) as tls:
-                    tls.sendall(b"HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok")
-            except (ssl.SSLError, OSError):
-                pass
+            threading.Thread(target=self._answer, args=(raw,), daemon=True).start()
+
+    def _answer(self, raw):
+        """Answers, then reads until the client has closed. A socket closed with the client's request still unread is reset by
+        the kernel, not closed, and a browser that has not yet read the answer then reports the reset instead of the page."""
+        try:
+            raw.settimeout(5)
+            with self._context.wrap_socket(raw, server_side=True) as tls:
+                tls.sendall(b"HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok")
+                while tls.recv(4096):
+                    pass
+        except (ssl.SSLError, OSError):
+            pass
 
     def close(self):
         self._socket.close()
