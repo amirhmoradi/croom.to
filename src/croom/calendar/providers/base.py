@@ -7,13 +7,14 @@ All calendar providers must implement this interface.
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Sequence
 from enum import Enum
 import html
 import re
 from urllib.parse import parse_qs, urlparse
 
-from croom.links import link_is_google_meet, link_is_on
+from croom.links import jitsi_domains as listed_jitsi_domains
+from croom.links import link_is_google_meet, link_is_jitsi, link_is_on
 
 
 class MeetingPlatform(Enum):
@@ -22,6 +23,7 @@ class MeetingPlatform(Enum):
     MICROSOFT_TEAMS = "teams"
     ZOOM = "zoom"
     WEBEX = "webex"
+    JITSI = "jitsi"       # Jitsi Meet on one of the room's own servers (spec 2026-11-29)
     UNKNOWN = "unknown"
 
 
@@ -121,12 +123,13 @@ class CalendarWriteRefused(Exception):
     to write is the calendar being out of reach, and the booking waits for it."""
 
 
-def detect_meeting_platform(url: str) -> MeetingPlatform:
+def detect_meeting_platform(url: str, jitsi_domains: Sequence[str] = ()) -> MeetingPlatform:
     """
     Detect meeting platform from URL.
 
     Args:
         url: Meeting URL
+        jitsi_domains: the room's Jitsi Meet servers (meeting.jitsi_domains): a link is a Jitsi meeting only on one of them
 
     Returns:
         Detected platform
@@ -143,6 +146,8 @@ def detect_meeting_platform(url: str) -> MeetingPlatform:
         return MeetingPlatform.ZOOM
     elif link_is_on(url, "webex.com"):
         return MeetingPlatform.WEBEX
+    elif link_is_jitsi(url, jitsi_domains):
+        return MeetingPlatform.JITSI
 
     return MeetingPlatform.UNKNOWN
 
@@ -162,43 +167,47 @@ MEETING_URL_PATTERNS = [
 ]
 
 
-def extract_meeting_url(text: str) -> Optional[str]:
+def _jitsi_patterns(jitsi_domains: Sequence[str]) -> List[str]:
+    """The links of the room's Jitsi Meet servers, as they are written in an invitation: an address on one of the servers, with a
+    path. Whether it names a meeting there is link_is_jitsi's to say (a server's own pages are not meetings)."""
+    return [rf'https?://{re.escape(domain)}(?::443)?/[^\s<>"]+' for domain in listed_jitsi_domains(jitsi_domains)]
+
+
+def extract_meeting_urls(text: str, jitsi_domains: Sequence[str] = ()) -> List[str]:
+    """
+    Every video meeting URL in a text, in the order of the platforms above and then the room's Jitsi Meet servers, each once: for a
+    provider that chooses among them the one the room can join. A link on a Jitsi server counts only when it names a meeting there.
+    """
+    if not text:
+        return []
+    text = html.unescape(text)  # descriptions arrive HTML-escaped (&amp; inside links)
+    found: List[str] = []
+    for pattern in MEETING_URL_PATTERNS:
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            url = match.group(0).rstrip('.,;:)>\'"')  # a link at the end of a sentence
+            if url not in found:
+                found.append(url)
+    for pattern in _jitsi_patterns(jitsi_domains):
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            url = match.group(0).rstrip('.,;:)>\'"')
+            if url not in found and link_is_jitsi(url, jitsi_domains):
+                found.append(url)
+    return found
+
+
+def extract_meeting_url(text: str, jitsi_domains: Sequence[str] = ()) -> Optional[str]:
     """
     Extract video meeting URL from text.
 
     Args:
         text: Text that may contain meeting URLs
+        jitsi_domains: the room's Jitsi Meet servers: a link on one of them is a meeting link too, after the other platforms'
 
     Returns:
         First meeting URL found, or None
     """
-    if not text:
-        return None
-    text = html.unescape(text)  # descriptions arrive HTML-escaped (&amp; inside links)
-
-    for pattern in MEETING_URL_PATTERNS:
-        match = re.search(pattern, text, re.IGNORECASE)
-        if match:
-            return match.group(0).rstrip('.,;:)>\'"')  # a link at the end of a sentence
-
-    return None
-
-
-def extract_meeting_urls(text: str) -> List[str]:
-    """
-    Every video meeting URL in a text, in the order of extract_meeting_url's platforms (its first is extract_meeting_url's own), each
-    once: for a provider that chooses among them the one the room can join.
-    """
-    if not text:
-        return []
-    text = html.unescape(text)
-    found: List[str] = []
-    for pattern in MEETING_URL_PATTERNS:
-        for match in re.finditer(pattern, text, re.IGNORECASE):
-            url = match.group(0).rstrip('.,;:)>\'"')
-            if url not in found:
-                found.append(url)
-    return found
+    found = extract_meeting_urls(text, jitsi_domains)
+    return found[0] if found else None
 
 
 # The characters Zoom allows in a passcode: letters, digits and @ - _ *
@@ -275,6 +284,8 @@ class CalendarProvider(ABC):
     def __init__(self):
         self._authenticated = False
         self._credentials = None
+        # The room's Jitsi Meet servers (meeting.jitsi_domains), set by the calendar service: a link on one of them is a meeting link
+        self.jitsi_domains: Sequence[str] = ()
 
     @property
     @abstractmethod
@@ -437,16 +448,16 @@ class CalendarProvider(ABC):
         """
         # Check location field
         if event.location:
-            url = extract_meeting_url(event.location)
+            url = extract_meeting_url(event.location, self.jitsi_domains)
             if url:
                 event.meeting_url = url
-                event.meeting_platform = detect_meeting_platform(url)
+                event.meeting_platform = detect_meeting_platform(url, self.jitsi_domains)
                 return
 
         # Check description
         if event.description:
-            url = extract_meeting_url(event.description)
+            url = extract_meeting_url(event.description, self.jitsi_domains)
             if url:
                 event.meeting_url = url
-                event.meeting_platform = detect_meeting_platform(url)
+                event.meeting_platform = detect_meeting_platform(url, self.jitsi_domains)
                 return

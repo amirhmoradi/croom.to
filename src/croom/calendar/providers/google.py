@@ -8,7 +8,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Sequence
 
 from croom.calendar.providers.base import (
     CalendarProvider,
@@ -57,17 +57,18 @@ def _refusal(error) -> bool:
     return not (reasons & BUSY_REASONS)
 
 
-def choose_meeting_url(conference_url: Optional[str], typed_url: Optional[str]) -> Optional[str]:
+def choose_meeting_url(conference_url: Optional[str], typed_url: Optional[str], jitsi_domains: Sequence[str] = ()) -> Optional[str]:
     """
     The link a booking should join.
 
     The conference attached to the event wins, except when it is a Google Meet
     (Workspace adds one to every event by default) and someone typed a link for
-    another platform into the location or description: that typed link wins.
+    another platform into the location or description: that typed link wins. A
+    link on one of the room's Jitsi Meet servers (jitsi_domains) is such a link.
     """
     if conference_url and typed_url:
         conference_is_meet = detect_meeting_platform(conference_url) == MeetingPlatform.GOOGLE_MEET
-        typed_is_other = detect_meeting_platform(typed_url) not in (MeetingPlatform.GOOGLE_MEET, MeetingPlatform.UNKNOWN)
+        typed_is_other = detect_meeting_platform(typed_url, jitsi_domains) not in (MeetingPlatform.GOOGLE_MEET, MeetingPlatform.UNKNOWN)
         return typed_url if conference_is_meet and typed_is_other else conference_url
     return conference_url or typed_url
 
@@ -333,9 +334,10 @@ class GoogleCalendarProvider(CalendarProvider):
                 if ep.get('entryPointType') == 'video' and ep.get('uri'):
                     conference_url = ep['uri']
                     break
-            typed_url = extract_meeting_url(item.get('location', '')) or extract_meeting_url(item.get('description', ''))
-            meeting_url = choose_meeting_url(conference_url, typed_url)
-            meeting_platform = detect_meeting_platform(meeting_url) if meeting_url else MeetingPlatform.UNKNOWN
+            jitsi = self.jitsi_domains   # the room's own Jitsi Meet servers: a link on one of them is a meeting link (spec 2026-11-29)
+            typed_url = extract_meeting_url(item.get('location', ''), jitsi) or extract_meeting_url(item.get('description', ''), jitsi)
+            meeting_url = choose_meeting_url(conference_url, typed_url, jitsi)
+            meeting_platform = detect_meeting_platform(meeting_url, jitsi) if meeting_url else MeetingPlatform.UNKNOWN
 
             # Get organizer
             organizer = item.get('organizer', {}).get('email', '')

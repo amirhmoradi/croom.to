@@ -109,6 +109,7 @@ class CalendarService(Service):
                 - auto_join_minutes: Minutes before meeting to trigger auto-join
                 - bookings: the RoomBookings of the room's own bookings and the kept calendar (spec 2026-10-25), or None
                 - read_only: True for a calendar the room reads and never books in (Microsoft 365, spec 2026-11-29)
+                - jitsi_domains: the room's Jitsi Meet servers, whose links in a booking are meeting links (spec 2026-11-29)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -167,6 +168,8 @@ class CalendarService(Service):
             if mailbox:
                 calendar_ids = [mailbox]
         return cls(config={
+            # The room's Jitsi Meet servers, when it joins Jitsi (spec 2026-11-29): a booking's link on one of them is a meeting link
+            "jitsi_domains": list(config.meeting.jitsi_domains) if "jitsi" in config.meeting.platforms else [],
             "provider": provider,
             "credentials": credentials,
             "calendar_ids": calendar_ids,
@@ -257,6 +260,7 @@ class CalendarService(Service):
             # Create provider
             provider_class = self.PROVIDERS[provider_name]
             self._provider = provider_class()
+            self._provider.jitsi_domains = tuple(self.config.get('jitsi_domains') or ())
 
             # Authenticate
             if not await self._provider.authenticate(credentials):

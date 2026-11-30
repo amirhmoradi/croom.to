@@ -41,7 +41,8 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
     display whose page it borrows (spec 2026-10-07 TV, section 4.3). Zoom uses
     the Meeting SDK when its credentials file is configured; otherwise the
     public web client, with one warning (spec 2026-09-25 Zoom, section 4.2). Google Meet
-    gets the room's name (spec 2026-10-07 Google Meet, section 4.2).
+    gets the room's name (spec 2026-10-07 Google Meet, section 4.2). Jitsi Meet gets the
+    room's list of servers and the key of a secured one (spec 2026-11-29).
     """
     if platform == "zoom":
         from croom.meeting.zoom_auth import zoom_not_configured_reason
@@ -57,6 +58,11 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
         from croom.meeting.providers.google_meet import GoogleMeetProvider
 
         return GoogleMeetProvider.from_config(config, display)
+    if platform == "jitsi":
+        # Jitsi Meet on the room's own servers (spec 2026-11-29): its links are known by the room's list, not by their shape
+        from croom.meeting.providers.jitsi import JitsiProvider
+
+        return JitsiProvider.from_config(config, display)
     provider_cls = get_provider(platform)
     return provider_cls() if provider_cls else None
 
