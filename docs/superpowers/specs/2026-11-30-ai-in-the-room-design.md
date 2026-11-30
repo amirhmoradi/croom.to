@@ -1,15 +1,16 @@
-# AI in the room: what to build first, and what the owner must decide
+# AI in the room: what to build first, and what the owner decided
 
-**Date:** 2026-11-30. **Status:** a design note, awaiting the owner's decisions (section 2). Nothing is built: no code, no setting
-and no page changes with this note, and nothing in it is promised anywhere yet.
+**Date:** 2026-11-30. **Status:** decided. The owner settled the ten decisions of section 2 on 2026-11-30, each as recommended.
+Nothing is built with this note: no code, no setting and no page changes with it. The phases of section 11 build it, and a page
+says a thing only once the phase that makes it true has landed.
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
 the PIN, the key files, the root helper), `2026-11-01-camera-view-design.md` (the one route that is not open on the network),
 `2026-11-22-door-sign-camera-people-design.md` (a small model on a device, off by default) and
 `2026-11-29-https-room-pages-design.md` (the room's pages over HTTPS on port 8443, with each room's own certificate
-authority, which reached `main` while this note was written). It also leans on one spec that is in an open pull request
-today and not on `main`: Jitsi Meet (#63).
+authority) and `2026-11-29-jitsi-meet-design.md` (a call on a server the room names). Both reached `main` on the day this
+note was written.
 
 **This is not legal advice.** Section 5 says what the law asks in the places looked at, so that the design leaves room for it. An
 organization that switches any of this on decides for itself, with its own counsel and, where it has one, its works council.
@@ -51,12 +52,28 @@ exists until the organization switches it on in **Settings**.
   and "on the call". No recognition of people by their voice, no microphone that always listens, no spoken commands: those are
   on the list of things never to build (section 8.3).
 
-Before any code the owner settles the ten decisions of section 2. The two that shape the rest are which meetings are in (1) and
-where the notes are kept (2).
+The owner settled the ten decisions of section 2 on 2026-11-30, each as recommended. The two that shape the rest are which
+meetings are in (1) and where the notes are kept (2).
 
 ## 2. Decisions for the owner
 
 Each has the options, what I recommend, and what follows from the choice.
+
+**Decided by the owner, 2026-11-30: the recommendation in each of the ten.** The paragraphs below are kept as they were put to
+him, so that the reasons stay beside the choices.
+
+| | Decided |
+|---|---|
+| 1 | (a): meetings in the room with no call, then calls on the organization's own Jitsi server. No Zoom or Google Meet calls in the first step. |
+| 2 | (a) first: on the room computer for 24 hours (1 to 168, a setting), encrypted, opened by the link from the table. (b), mail to the booking's organizer, next. Never (c), the dashboard, by default. |
+| 3 | (a): the words are kept beside the notes, with a setting to keep the notes alone. |
+| 4 | (c): sound and words may go to a hosted provider, each named on the table before the start, behind one switch that is off: **Allow services outside this network**. |
+| 5 | The three hands only: the organization in **Settings**, a person at the table for each meeting, and anyone at the table may stop it. |
+| 6 | (a): notes start only once the call has been told. |
+| 7 | (a): the notes link is served on the HTTPS port only. |
+| 8 | The list of what is never built is confirmed (section 8.3). |
+| 9 | The public words of section 12 are approved. The sentence about Auto framing and the people count goes in at once; the rest when phase 2 lands. |
+| 10 | (a): two provider files first, an OpenAI-compatible address and Anthropic's own interface. |
 
 1. **Which meetings the first step covers.**
    (a) Meetings in the room with no call, then calls on the organization's own Jitsi server. (b) Also Google Meet calls, heard
@@ -568,10 +585,10 @@ and every document says "verified against stand-ins only" until someone has run 
 
 | | What it contains | How it is tested | What a person can check when it lands |
 |---|---|---|---|
-| **0** | The owner's decisions (section 2), written into this note. The public words (section 12) agreed. No code. | | |
+| **0** | The owner's decisions (section 2), written into this note. The public words (section 12) agreed. No code. **Done on 2026-11-30.** | | |
 | **1** | **The services, and no microphone.** The interface of 7.3, the two provider files, the **Meeting notes** group in **Settings**, the key file through the root helper, **Check**, and "on this network" or "outside this network" from the address. | A stand-in server (aiohttp, as the Microsoft 365 tests have) that answers `/v1/audio/transcriptions`, `/v1/chat/completions` and `/v1/messages` in the documented shapes, and misbehaves on request: a 401, a 429, a timeout, a refusal, a reply cut short, a model that read less than it was sent. An outside address refused while the switch is off. The key never in a log, a page or `config.yaml`. | **Check** says what each service answered and where it is. Nothing can be recorded yet. |
 | **2** | **Notes of a meeting in the room.** The card, the badge on the TV, the red tile, Pause, the two Stops, the three-hour limit, the pieces, the writing, the encrypted file, the code for the allowed table screen only, the notes page on the HTTPS port, the deleting. | `pw-record` behind the runner the sound tests already fake, writing a WAV that ships with the tests. The stand-in services. The page in a real browser at 1280 by 800. The store: no file opens without the link, each is gone on time, no route lists them, `/api/status` says only that notes are on. The reference, the privacy words and `SECURITY.md` held to the code by `tests/unit/docs`. | A whole meeting's notes, on a development machine with a microphone and a stand-in or a real service |
-| **3** | **A call on the organization's Jitsi server** (after #63). The second stream, the name, the chat message with its confirmation, stopping on leave. | The Jitsi stand-in the provider's tests have (`jitsi_stub.py`), taught to confirm or to swallow the chat message and the name. A fake runner for the second stream. | Notes of a Jitsi call, both sides marked |
+| **3** | **A call on the organization's Jitsi server** (Jitsi Meet is on `main` since #63). The second stream, the name, the chat message with its confirmation, stopping on leave. | The Jitsi stand-in the provider's tests have (`jitsi_stub.py`), taught to confirm or to swallow the chat message and the name. A fake runner for the second stream. | Notes of a Jitsi call, both sides marked |
 | **4** | **Less sound sent, and mail.** Silence cut on the Pi before sending; notes mailed to a booking's organizer through a relay the organization names, if the owner chose (b) in decision 2. | Recordings with known silences. A stand-in mail server. | The same notes for fewer minutes billed; a mail that arrives |
 | **5** | **Zoom and Google Meet**, only as the owner decides in 1: Zoom's own captions as text; Google's own transcript, or the room's own recording with its own notice. | The Zoom stub taught the caption event. A stand-in for Google's Meet API, as its participants list has. | Depends on the decision |
 | **Later** | Captions of the room's own making for a meeting with no call and for Jitsi, then translation; speech on the Pi itself for a room with nothing else. Each needs its own note: a stream is another interface, and captions on the TV are another promise. | | |
