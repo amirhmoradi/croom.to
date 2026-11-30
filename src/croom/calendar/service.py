@@ -199,6 +199,8 @@ class CalendarService(Service):
         prove_writes = provider in PROVE_WRITES
         return cls(config={
             "provider": provider,
+            # Whether the room joins Teams (spec 2026-11-29 Teams): a Microsoft 365 booking's Teams meeting is then its link
+            "joins_teams": "teams" in config.meeting.platforms,
             "credentials": credentials,
             "calendar_ids": calendar_ids,
             "poll_interval": calendar.sync_interval_seconds,
@@ -391,6 +393,7 @@ class CalendarService(Service):
             # Create provider
             provider_class = self.PROVIDERS[provider_name]
             self._provider = provider_class()
+            self._provider.joins_teams = bool(self.config.get('joins_teams'))
 
             # Authenticate
             if not await self._provider.authenticate(credentials):

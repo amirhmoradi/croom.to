@@ -137,7 +137,7 @@ def detect_meeting_platform(url: str) -> MeetingPlatform:
     # By the host the link names, not by a name somewhere in its text (croom.links)
     if link_is_google_meet(url):
         return MeetingPlatform.GOOGLE_MEET
-    elif link_is_on(url, "teams.microsoft.com", "teams.live.com"):
+    elif link_is_on(url, "teams.microsoft.com", "teams.cloud.microsoft", "teams.live.com"):
         return MeetingPlatform.MICROSOFT_TEAMS
     elif link_is_on(url, "zoom.us", "zoomgov.com"):
         return MeetingPlatform.ZOOM
@@ -151,8 +151,9 @@ def detect_meeting_platform(url: str) -> MeetingPlatform:
 MEETING_URL_PATTERNS = [
     # Google Meet
     r'https?://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}',
-    # Microsoft Teams
-    r'https?://teams\.microsoft\.com/l/meetup-join/[^\s<>"]+',
+    # Microsoft Teams: the forms the room joins (croom.links.link_teams_meeting, spec 2026-11-29 Teams), and Teams for personal use
+    r'https?://teams\.(?:microsoft\.com|cloud\.microsoft)/l/meetup-join/[^\s<>"]+',
+    r'https?://teams\.(?:microsoft\.com|cloud\.microsoft)/meet/\d+[^\s<>"]*',
     r'https?://teams\.live\.com/meet/[^\s<>"]+',
     # Zoom
     r'https?://[\w.-]*zoom\.us/j/\d+[^\s<>"]*',
@@ -275,6 +276,9 @@ class CalendarProvider(ABC):
     def __init__(self):
         self._authenticated = False
         self._credentials = None
+        # Whether the room joins Teams (spec 2026-11-29 Teams), set by the calendar service: a provider that keeps a booking's Teams
+        # link only when the room can join it asks this
+        self.joins_teams = False
 
     @property
     @abstractmethod

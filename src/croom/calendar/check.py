@@ -38,6 +38,11 @@ NOT_JOINED = {
 }
 
 
+def _joins_teams(config: Config) -> bool:
+    """Whether the room joins Teams (spec 2026-11-29 Teams): the check reads a booking's Teams link as the room does."""
+    return "teams" in config.meeting.platforms
+
+
 def link_words(event: CalendarEvent) -> str:
     if not event.meeting_url:
         return NOT_JOINED.get(event.meeting_platform, "no video link")
@@ -127,6 +132,7 @@ async def check_microsoft_calendar(
         print(f"Microsoft 365 calendar not configured: {reason}", file=out)
         return 1
     provider = (provider_factory or MicrosoftCalendarProvider)()
+    provider.joins_teams = _joins_teams(config)   # the check reads a booking's Teams link as the room does
     client_id, mailbox = calendar.microsoft_client_id.strip(), calendar.microsoft_room_mailbox.strip()
     signed_in = await provider.authenticate({"tenant_id": calendar.microsoft_tenant_id.strip(), "client_id": client_id,
                                              "client_secret_file": calendar.microsoft_credentials_path})
