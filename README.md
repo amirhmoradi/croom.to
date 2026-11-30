@@ -100,6 +100,12 @@ Five guides take a room from an empty SD card to its first meeting. Follow them 
 
 For a touch screen on the table, run `sudo bash installer/install-kiosk.sh --url http://<device>:8080/` on a second Pi. For the dashboard, run `sudo bash installer/install-dashboard.sh --admin-email you@example.com` on a third.
 
+### From a package
+
+The room computer's installer also comes as a Debian package, for a Raspberry Pi and for a PC: `sudo apt install ./croom_<version>_all.deb`, then `sudo croom-setup`, then one reboot. The package is the installer and the command that runs it. It is not the room's software, which the room still updates itself from **Settings**. `sudo apt remove croom` removes a room and keeps its settings; `sudo apt purge croom` removes those too.
+
+The package is checked in Debian and Ubuntu containers at every change to it. It has not been installed on a Raspberry Pi or on a real PC yet, and there is no apt repository. Until the project publishes a release that carries the file, it is built from a clone with `bash packaging/build-deb.sh`. The reference has the details: [Install from the package](docs/reference.md#install-from-the-package).
+
 ### A PC instead of a Raspberry Pi
 
 The room computer can be an ordinary PC (a mini PC or NUC, x86-64) with **Debian 13** or **Ubuntu 24.04 LTS**, installed without a desktop environment. The commands are the same, followed by one reboot. The installer checks the PC first and changes nothing on one it cannot set up; it then adds the bare desktop the TV's browser needs and signs the room's user in to it at boot.

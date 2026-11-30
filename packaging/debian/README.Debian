@@ -1,0 +1,39 @@
+croom: the installer of a Croom room computer
+==============================================
+
+This package carries the room computer's installer and the command that runs
+it. It is not the room's software.
+
+    sudo croom-setup                        one room, named after this machine
+    sudo croom-setup --name "Board room"    the same, with the room's name
+    sudo croom-setup --help                 every option
+    sudo reboot
+
+croom-setup is installer/install.sh of the Croom repository, at the commit in
+/usr/share/croom/COMMIT. It downloads the newest version of the room's software
+into /opt/croom/releases, with /opt/croom/venv a link to the one that runs. From
+then on the room updates itself from its own page (Options, Settings, Software)
+and can switch back to the version before. Run again, croom-setup updates the
+room and keeps its settings.
+
+What the package does and does not do:
+
+  install, upgrade   Puts the installer in place and says what to do next. It
+                     starts nothing and changes no room: a room that runs keeps
+                     the version it runs. There is no apt repository, so apt
+                     finds no newer package by itself: download the newer .deb
+                     and install it with apt.
+  remove             Stops and deletes the room's services and removes the
+                     room's software (/opt/croom). The room's settings, keys,
+                     Google sign-in and log are kept.
+  purge              Removes those too: /etc/croom, /var/lib/croom,
+                     /var/lib/croom-admin, /var/log/croom, and the small system
+                     files the installer wrote for the room.
+
+Never undone: the keyboard layout, the TV's mode (kanshi), the user's groups,
+the packages the installer added and, on a PC, the desktop it set up.
+
+The package was checked in Debian and Ubuntu containers. It has not yet been
+installed on a Raspberry Pi or on a real PC by the project.
+
+Everything else: https://github.com/amirhmoradi/croom.to (docs/reference.md).

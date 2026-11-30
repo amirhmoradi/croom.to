@@ -1,44 +1,30 @@
-Source: croom
+Package: croom
+Version: @VERSION@
+Architecture: all
 Section: video
 Priority: optional
 Maintainer: Croom Team <hello@croom.to>
-Build-Depends: debhelper-compat (= 13),
-               dh-python,
-               python3-all,
-               python3-setuptools,
-               python3-pip
-Standards-Version: 4.6.2
-Homepage: https://croom.to
-Rules-Requires-Root: no
-
-Package: croom
-Architecture: any
-Depends: ${python3:Depends},
-         ${misc:Depends},
+Installed-Size: @INSTALLED_SIZE@
+Depends: bash,
          python3 (>= 3.11),
-         python3-dev,
-         python3-pip,
          python3-venv,
+         python3-dev,
          gcc,
          libc6-dev,
-         chromium-browser,
-         pulseaudio,
-         v4l-utils,
-         cec-utils
-Recommends: libcamera-apps,
-            python3-pyside6.qtcore,
-            python3-pyside6.qtgui,
-            python3-pyside6.qtwidgets,
-            python3-pyside6.qtqml,
-            python3-pyside6.qtquick
-Suggests: hailo-firmware,
-          libedgetpu1-std
-Description: Enterprise video conferencing for conference rooms
- Croom transforms any Linux device into an enterprise-grade
- video conferencing appliance with support for Google Meet,
- Microsoft Teams, Zoom, and Webex. Features include:
-  - Multi-platform meeting support
-  - Edge AI for auto-framing and noise reduction
-  - Touch screen room management UI
-  - Central fleet management dashboard
-  - Zero-touch device provisioning
+         git,
+         curl,
+         ca-certificates
+Homepage: https://croom.to
+Description: Installer for a Croom conference room computer
+ Croom makes a Raspberry Pi 4 or 5 (or a PC) behind a meeting room's TV
+ join Zoom and Google Meet calls, controlled from a page on the local
+ network.
+ .
+ This package is the room computer's installer and the command that runs
+ it, croom-setup. It is not the room's software: croom-setup downloads
+ that into release folders under /opt/croom, where the room's own
+ Settings page updates it and rolls it back. Installing or upgrading this
+ package starts nothing and changes no room; removing it removes the
+ room's software and keeps its settings; purging it removes those too.
+ .
+ After installing it, run: sudo croom-setup

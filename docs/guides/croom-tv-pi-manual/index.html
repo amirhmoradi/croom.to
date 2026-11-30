@@ -1065,7 +1065,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
   <h3 class="sub">Repo material not to follow for the TV Pi</h3>
   <ul>
     <li><strong>scripts/ and services/</strong> (<span class="chip">startup.sh</span>, <span class="chip">tv-on.sh</span>, <span class="chip">tv-standby.sh</span>, <span class="chip">tv-lifecycle.service</span>, <span class="chip">firstboot.service</span>…): from the earlier "minimeet" setup; not installed.</li>
-    <li><strong>Packaging:</strong> <span class="chip">packaging/debian</span> is unused.</li>
+    <li><strong>The package:</strong> <span class="chip">packaging/</span> builds the installer as a Debian package, with the command <span class="chip">croom-setup</span>. It is checked in containers and has not been installed on a Raspberry Pi yet: install the TV Pi with the script, as this manual does.</li>
     <li><strong>Unused code:</strong> <span class="chip">croom.ai</span>, <span class="chip">croom.display</span> controls, <span class="chip">meeting/controls.py</span>, <span class="chip">quality.py</span>, the Teams and Webex providers, <span class="chip">croom-ui</span>.</li>
     <li><strong>Older text:</strong> the setup guide's Brio and Jabra example; <span class="chip">--check-tv</span> help saying "LG".</li>
   </ul>
