@@ -9,7 +9,7 @@ import type { Comparison } from "./types";
 // Every claim about Croom comes from the product's own documentation.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_DE: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -85,7 +85,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Konten und Server",
-        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Räume werden im Zoom-Webportal hinzugefügt und verwaltet, unter deinem Zoom-Konto.",
       },
     ],
@@ -244,7 +244,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Funktioniert Croom ohne Google Workspace?",
-        a: "Teilweise. Ein Raum tritt Zoom mit den Schlüsseln einer Meeting-SDK-App von Zoom bei, und er kann einen Microsoft-365-Raumkalender lesen. Der Beitritt zu Google Meet und das Buchen an den Bildschirmen des Raums brauchen Google: einen Google-Workspace-Nutzer und einen Ressourcenkalender für jeden Raum.",
+        a: "Teilweise. Ein Raum tritt Zoom mit den Schlüsseln einer Meeting-SDK-App von Zoom bei, und er kann einen Microsoft-365-Raumkalender lesen. Er tritt auch Jitsi Meet auf einem Server bei, den du angibst, und braucht dafür kein Google-Konto (dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Der Beitritt zu Google Meet und das Buchen an den Bildschirmen des Raums brauchen Google: einen Google-Workspace-Nutzer und einen Ressourcenkalender für jeden Raum.",
       },
       {
         q: "Ist Croom ein offizielles Google-Meet-Gerät?",
@@ -345,7 +345,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Konten und Server",
-        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Das Gerät meldet sich mit seinem Ressourcenkonto bei Microsoft 365 an und braucht Netzwerkzugang zu Microsofts Diensten.",
       },
     ],
@@ -471,7 +471,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Wo es sich registriert",
-        croom: "Nirgends. Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Nirgends. Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "In der Webex-Cloud oder lokal (on premises) am Cisco Unified Communications Manager.",
       },
       {
@@ -573,7 +573,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Neat baut Geräte für Besprechungsräume, etwa die Neat Bar, die für Zoom, Microsoft Teams und Google Meet zertifiziert sind. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera deiner Wahl einen Raum baut. Das eine ist ein fertiges Gerät; das andere ist ein Projekt, das du selbst betreibst.",
     verdict:
-      "Ein Neat-Gerät ist der einfachere Weg, wenn du ein fertiges Produkt mit Garantie willst, auf dem die eigene Raumsoftware deiner Plattform läuft, auch Microsoft Teams. Croom hat keine Lizenzgebühr und lässt dich jedes Teil auswählen, aber du baust es zusammen und pflegst es, und es tritt nur Zoom und Google Meet bei. Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
+      "Ein Neat-Gerät ist der einfachere Weg, wenn du ein fertiges Produkt mit Garantie willst, auf dem die eigene Raumsoftware deiner Plattform läuft, auch Microsoft Teams. Croom hat keine Lizenzgebühr und lässt dich jedes Teil auswählen, aber du baust es zusammen und pflegst es, und es tritt nur Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
     table: [
       {
         criterion: "Was es ist",
@@ -592,7 +592,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meeting-Plattformen",
-        croom: "Zoom und Google Meet.",
+        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Zertifiziert für Google Meet, Microsoft Teams und Zoom, dazu Neat Open für die Nutzung ohne eine einzelne Videoplattform.",
         edge: "other",
       },
@@ -626,7 +626,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Konten und Server",
-        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst.",
         other: "Neat Open wird über Neat Pulse konfiguriert. Geräte für Zoom, Teams und Google Meet nutzen die Lizenz und die Admin-Werkzeuge der jeweiligen Plattform.",
       },
     ],
@@ -691,7 +691,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Logitechs Rally-Bar-Familie ist eine Reihe von All-in-one-Videobars: die Rally Bar Huddle für Huddle Rooms und kleine Räume, Rally Bar und Rally Bar 2 für mittelgroße bis große Räume. Logitech nennt CollabOS das vereinheitlichende Betriebssystem für seine Geräte. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera und Freisprecheinrichtung deiner Wahl einen Raum baut.",
     verdict:
-      "Eine Rally Bar ist der einfachere Weg, wenn du ein einziges fertiges Gerät willst, in dem Kamera, Mikrofone und Lautsprecher eingebaut sind, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist und mit zwei Jahren Garantie und Cloud-Verwaltung kommt. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei. Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
+      "Eine Rally Bar ist der einfachere Weg, wenn du ein einziges fertiges Gerät willst, in dem Kamera, Mikrofone und Lautsprecher eingebaut sind, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist und mit zwei Jahren Garantie und Cloud-Verwaltung kommt. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
     table: [
       {
         criterion: "Was es ist",
@@ -710,7 +710,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meeting-Plattformen",
-        croom: "Zoom und Google Meet.",
+        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Laut der Seite der Rally Bar 2 ist sie für die Nutzung mit Microsoft Teams, Zoom und Google Meet zertifiziert.",
         edge: "other",
       },
@@ -744,7 +744,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Konten und Server",
-        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst.",
         other: "Geräte werden über Logitech Sync verwaltet, eine Cloud-Plattform. Laut Logitech braucht eine Rally Bar Huddle, die mit Teams Rooms, Zoom Rooms oder Google Meet eingerichtet ist, außerdem die Lizenz dieser Plattform.",
       },
     ],
@@ -794,7 +794,7 @@ export const COMPARISONS_DE: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -810,7 +810,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Poly Studio X ist HPs Familie von All-in-one-Videobars: die Studio X32 für kleine Räume, die X52 für mittelgroße Räume und die X72 für große Räume, jeweils mit Kamera, Mikrofonen, Lautsprechern und Video-Apps, alles eingebaut. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera und Freisprecheinrichtung deiner Wahl einen Raum baut.",
     verdict:
-      "Eine Videobar Poly Studio X ist die bessere Wahl, wenn du ein fertiges Gerät willst, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist, mit Cloud-Verwaltung und den Supportplänen eines Herstellers dahinter. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei. Croom ist ein junges Projekt ohne Hersteller-Support, und für Zoom-Meetings, die andere Konten hosten, muss zuerst deine eigene Meeting-SDK-App von Zoom freigegeben werden.",
+      "Eine Videobar Poly Studio X ist die bessere Wahl, wenn du ein fertiges Gerät willst, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist, mit Cloud-Verwaltung und den Supportplänen eines Herstellers dahinter. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Croom ist ein junges Projekt ohne Hersteller-Support, und für Zoom-Meetings, die andere Konten hosten, muss zuerst deine eigene Meeting-SDK-App von Zoom freigegeben werden.",
     table: [
       {
         criterion: "Was es ist",
@@ -829,7 +829,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meeting-Plattformen",
-        croom: "Zoom und Google Meet.",
+        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Die Seite jeder Videobar führt sie als zertifiziert für Microsoft Teams, Zoom und Google Meet auf. HPs Handbuch nennt außerdem Dialpad, GoToRoom, RingCentral Rooms und Tencent, nicht alle auf jedem System.",
         edge: "other",
       },
@@ -869,7 +869,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Konten und Server",
-        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst.",
         other: "Systeme registrieren sich bei HP Poly Lens in der Cloud. Für Google Meet wird das System laut HPs Handbuch im Admin-Portal von Google Workspace registriert.",
       },
     ],
@@ -901,7 +901,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Kann Croom Anrufe über SIP oder H.323 führen?",
-        a: "Nein. Croom tritt nur Meetings in Zoom und Google Meet bei. Für jeden anderen Anruf leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
+        a: "Nein. Croom tritt nur Meetings in Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Für jeden anderen Anruf leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
       },
     ],
     sources: [
@@ -922,7 +922,7 @@ export const COMPARISONS_DE: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1002,7 +1002,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Konten und Server",
-        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Yealink Management Cloud Service läuft auf Microsoft Azure. Eine Videobar, die für Teams Rooms oder Zoom Rooms eingerichtet ist, wird bei dieser Plattform angemeldet oder aktiviert.",
       },
     ],
@@ -1064,7 +1064,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1102,7 +1102,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Videomeetings",
-        croom: "Der Raum tritt Zoom und Google Meet auf seinem Fernseher bei, mit den Bedienelementen auf dem Tischbildschirm.",
+        croom: "Der Raum tritt Zoom und Google Meet auf seinem Fernseher bei, mit den Bedienelementen auf dem Tischbildschirm. Er tritt auch Jitsi Meet auf einem Server bei, den du angibst (dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
         other: "Dafür ist Joan nicht gemacht. Die Seiten, die wir gelesen haben, beschreiben keine Kamera, kein Mikrofon und keinen Weg, von einem Joan-Gerät aus einem Anruf beizutreten.",
         edge: "croom",
       },
@@ -1143,7 +1143,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Wo die Daten liegen",
-        croom: "Auf dem Raumcomputer. Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub.",
+        croom: "Auf dem Raumcomputer. Keine Croom-Server, kein Konto, keine Telemetrie. Der Raum spricht mit Zoom, Google, deinem eigenen Dashboard und GitHub, und mit einem Jitsi-Meet-Server, wenn du einen angibst.",
         other: "In Joans Cloud, gehostet in Rechenzentren in der EU bei Google Cloud. Joan speichert die Kalendertermine der Räume für die nächsten drei Monate, mit Namen und E-Mail-Adressen der Organisatoren und Teilnehmer.",
       },
       {
@@ -1195,6 +1195,6 @@ export const COMPARISONS_DE: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

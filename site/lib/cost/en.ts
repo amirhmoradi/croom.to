@@ -61,7 +61,7 @@ const COPY: CostCopy = {
     items: [
       "The TV, the mounting, the cables, tax and shipping. Every room needs them, whatever runs it.",
       "Your time. You install a Croom room and look after it yourself. A licensed room comes with a vendor's support, a warranty and certified hardware. That is worth money, and it is not in these figures.",
-      "What each room joins. Zoom Rooms and Teams Rooms join more kinds of meeting than Croom, which joins Zoom and Google Meet. Each comparison page says when the other system is the better choice.",
+      "What each room joins. Zoom Rooms and Teams Rooms join more kinds of meeting than Croom, which joins Zoom, Google Meet and Jitsi Meet on a server you name. Each comparison page says when the other system is the better choice.",
       "The subscriptions your people already have with Zoom, Google or Microsoft. You pay those either way.",
       "Discounts. Resellers often sell below list price, and vendors negotiate for many rooms.",
       "The difference between the camera bars. The licensed rooms are priced with a video bar that has its computer built in. The Croom room has a USB bar from the same maker, and a Raspberry Pi as its computer.",

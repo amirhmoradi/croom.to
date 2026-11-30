@@ -130,6 +130,7 @@ export const SITE_ID: SiteCopy = {
             { name: "Zoom, di akun Anda sendiri" },
             { name: "Zoom, diselenggarakan akun lain", note: "Aplikasi Meeting SDK Anda harus lolos tinjauan Zoom. Belum diverifikasi pada rapat sungguhan." },
             { name: "Google Meet", note: "Ruangan login ke akun Google miliknya sendiri. Hanya dicoba dengan akun Google Workspace." },
+            { name: "Jitsi Meet, di server yang Anda tentukan", note: "Dicoba dengan server yang dihosting sendiri di container. Belum di ruangan sungguhan." },
             { name: "Microsoft Teams", note: "Gunakan Laptop mode." },
             { name: "Webex", note: "Gunakan Laptop mode." },
           ],
@@ -169,7 +170,7 @@ export const SITE_ID: SiteCopy = {
     faqTitle: "Pertanyaan umum",
     faq: [
       { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya. Tidak ada akun Croom, tidak ada langganan, dan tidak ada versi berbayar." },
-      { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Memesan dari layar ruangan memerlukan Google Workspace." },
+      { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Untuk bergabung ke Jitsi Meet, ruangan memerlukan nama server Anda di Settings, dan tidak memerlukan akun kecuali server itu meminta token. Memesan dari layar ruangan memerlukan Google Workspace." },
       { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
       { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Untuk saat ini halamannya memakai HTTP biasa. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
     ],
@@ -251,7 +252,7 @@ export const SITE_ID: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Switch USB ATEN US234 dan relay yang disambungkan ke Raspberry Pi. PC tidak punya switch laptop.",
-        other: "Tidak perlu dipasang jika semua panggilan di ruangan itu memakai Zoom atau Google Meet.",
+        other: "Tidak perlu dipasang jika semua panggilan di ruangan itu memakai Zoom, Google Meet, atau server Jitsi Meet Anda.",
       },
     ],
     tvTitle: "TV yang bisa dikendalikan dari meja",
@@ -302,7 +303,7 @@ export const SITE_ID: SiteCopy = {
         title: "Terus terang, Croom masih muda",
         paras: [
           "Croom belum bisa bergabung ke Microsoft Teams atau Webex. Halaman ruangan memakai HTTP biasa, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
-          "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, dan kalender Microsoft 365. Beranda menandai mana yang mana.",
+          "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365, dan Jitsi Meet. Beranda menandai mana yang mana.",
         ],
       },
       {
@@ -316,7 +317,7 @@ export const SITE_ID: SiteCopy = {
   },
   privacy: {
     title: "Privasi dan keamanan",
-    updated: "Diperbarui 29 November 2026",
+    updated: "Diperbarui 30 November 2026",
     lead: "Situs ini tidak menyimpan apa pun tentang Anda. Ruangan Croom tidak punya cloud di belakangnya. Berikut yang dilakukan masing-masing.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -344,6 +345,7 @@ export const SITE_ID: SiteCopy = {
         items: [
           "Zoom, untuk bergabung ke rapat Zoom.",
           "Google, untuk kalender ruangan dan untuk Google Meet.",
+          "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
           "GitHub, untuk mencari versi Croom yang lebih baru.",
@@ -427,7 +429,7 @@ export const SITE_ID: SiteCopy = {
   },
   guidesUi: {
     title: "Panduan",
-    lead: "Siapkan ruangan langkah demi langkah: Raspberry Pi, kalender, Zoom, Google Meet, papan pintu, TV, dan dasbor.",
+    lead: "Siapkan ruangan langkah demi langkah: Raspberry Pi, kalender, Zoom, Google Meet, Jitsi Meet, papan pintu, TV, dan dasbor.",
     read: "Baca panduan",
     faqTitle: "Pertanyaan umum",
     related: "Baca juga",

@@ -9,7 +9,7 @@ import type { Comparison } from "./types";
 // Elke bewering over Croom komt uit de eigen documentatie van het product.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 // Cellen en antwoorden over Croom die op meerdere pagina's letterlijk terugkomen.
 const C = {
@@ -22,8 +22,9 @@ const C = {
   calendar: "Google Agenda, met reserveren vanaf de schermen van de ruimte. Een ruimtepostvak van Microsoft 365 wordt alleen gelezen, en dat is alleen getest met een nabootsing.",
   management: "Een dashboard dat je zelf host. De pagina's van de ruimte staan over gewoon HTTP open voor iedereen op het lokale netwerk; alleen Settings (de instellingen) zit achter een pincode.",
   support: "Geen. Een jong communityproject zonder ondersteuning van een leverancier, zonder certificering en zonder garantie. Het project heeft het zelf nog niet op echte hardware geverifieerd.",
-  accounts: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
-  platforms: "Zoom en Google Meet.",
+  accounts: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub, en met een Jitsi Meet-server als je er een opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
+  accountsShort: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub, en met een Jitsi Meet-server als je er een opgeeft.",
+  platforms: "Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
   ownLaptop: "Laptop mode, via een USB-switch en een relais op het apparaat van de ruimte. Het blokkeert de agenda van de ruimte voor die tijd.",
   tableAndDoor: "Een tafelscherm en een deurbord die door het apparaat van de ruimte worden aangeboden, op een tweede Pi, een tablet of een wandpaneel.",
   certifiedAnswer: "Nee. Croom is een onafhankelijk opensourceproject. Het neemt deel aan Zoom via de Meeting SDK van Zoom en aan Google Meet als aangemelde Google Workspace-gebruiker, zonder enige certificering van een van beide bedrijven.",
@@ -263,7 +264,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Werkt Croom zonder Google Workspace?",
-        a: "Deels. Een ruimte neemt deel aan Zoom met de sleutels van een Zoom Meeting SDK-app, en ze kan een ruimteagenda van Microsoft 365 lezen. Voor deelnemen aan Google Meet en voor reserveren vanaf de schermen van de ruimte is Google nodig: een Google Workspace-gebruiker en een resource-agenda voor elke ruimte.",
+        a: "Deels. Een ruimte neemt deel aan Zoom met de sleutels van een Zoom Meeting SDK-app, en ze kan een ruimteagenda van Microsoft 365 lezen. Ze neemt ook deel aan Jitsi Meet op een server die je opgeeft, en daarvoor is geen Google-account nodig (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte). Voor deelnemen aan Google Meet en voor reserveren vanaf de schermen van de ruimte is Google nodig: een Google Workspace-gebruiker en een resource-agenda voor elke ruimte.",
       },
       {
         q: "Is Croom een officieel Google Meet-apparaat?",
@@ -490,7 +491,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Waar het zich registreert",
-        croom: "Nergens. Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
+        croom: "Nergens. Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub, en met een Jitsi Meet-server als je er een opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
         other: "Bij de Webex-cloud, of op locatie bij Cisco Unified Communications Manager.",
       },
       {
@@ -592,7 +593,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "Neat maakt apparaten voor vergaderruimtes, zoals de Neat Bar, die zijn gecertificeerd voor Zoom, Microsoft Teams en Google Meet. Croom is gratis opensourcesoftware die een ruimte bouwt met een Raspberry Pi en een USB-camera die je zelf kiest. Het ene is een kant-en-klaar apparaat; het andere is een project dat je zelf draaiende houdt.",
     verdict:
-      "Een Neat-apparaat is de eenvoudigere route als je een kant-en-klaar product met garantie wilt waarop de eigen ruimtesoftware van je platform draait, ook die van Microsoft Teams. Croom heeft geen licentiekosten en laat je elk onderdeel kiezen, maar je stelt het zelf samen en onderhoudt het zelf, en het neemt alleen deel aan Zoom en Google Meet. Croom is een jong project zonder ondersteuning van een leverancier, dus het past bij teams die graag sleutelen, niet bij teams die willen vergeten dat de ruimte bestaat.",
+      "Een Neat-apparaat is de eenvoudigere route als je een kant-en-klaar product met garantie wilt waarop de eigen ruimtesoftware van je platform draait, ook die van Microsoft Teams. Croom heeft geen licentiekosten en laat je elk onderdeel kiezen, maar je stelt het zelf samen en onderhoudt het zelf, en het neemt alleen deel aan Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte). Croom is een jong project zonder ondersteuning van een leverancier, dus het past bij teams die graag sleutelen, niet bij teams die willen vergeten dat de ruimte bestaat.",
     table: [
       {
         criterion: "Wat het is",
@@ -611,7 +612,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Vergaderplatforms",
-        croom: "Zoom en Google Meet.",
+        croom: "Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
         other: "Gecertificeerd voor Google Meet, Microsoft Teams en Zoom, plus Neat Open voor gebruik zonder één vast videoplatform.",
         edge: "other",
       },
@@ -645,7 +646,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Accounts en servers",
-        croom: C.accounts,
+        croom: C.accountsShort,
         other: "Neat Open wordt geconfigureerd via Neat Pulse. Apparaten voor Zoom, Teams en Google Meet gebruiken de licentie en de beheertools van dat platform.",
       },
     ],
@@ -710,7 +711,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "De Rally Bar-familie van Logitech is een reeks alles-in-één-videobars: de Rally Bar Huddle voor huddle rooms en kleine ruimtes, de Rally Bar en de Rally Bar 2 voor middelgrote tot grote ruimtes. Logitech noemt CollabOS het besturingssysteem dat zijn apparaten verenigt. Croom is gratis opensourcesoftware die een ruimte bouwt met een Raspberry Pi en een USB-camera en speakerphone die je zelf kiest.",
     verdict:
-      "Een Rally Bar is de eenvoudigere route als je één kant-en-klaar apparaat wilt, met de camera, de microfoons en de luidsprekers ingebouwd, dat is gecertificeerd voor Microsoft Teams, Zoom en Google Meet en dat wordt geleverd met twee jaar garantie en beheer in de cloud. Croom heeft geen licentiekosten en draait op onderdelen die je zelf kiest, maar je installeert en onderhoudt het zelf, en het neemt alleen deel aan Zoom en Google Meet. Croom is een jong project zonder ondersteuning van een leverancier, dus het past bij teams die graag sleutelen, niet bij teams die willen vergeten dat de ruimte bestaat.",
+      "Een Rally Bar is de eenvoudigere route als je één kant-en-klaar apparaat wilt, met de camera, de microfoons en de luidsprekers ingebouwd, dat is gecertificeerd voor Microsoft Teams, Zoom en Google Meet en dat wordt geleverd met twee jaar garantie en beheer in de cloud. Croom heeft geen licentiekosten en draait op onderdelen die je zelf kiest, maar je installeert en onderhoudt het zelf, en het neemt alleen deel aan Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte). Croom is een jong project zonder ondersteuning van een leverancier, dus het past bij teams die graag sleutelen, niet bij teams die willen vergeten dat de ruimte bestaat.",
     table: [
       {
         criterion: "Wat het is",
@@ -763,7 +764,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Accounts en servers",
-        croom: C.accounts,
+        croom: C.accountsShort,
         other: "Apparaten worden beheerd vanuit Logitech Sync, een cloudplatform. Volgens Logitech heeft een Rally Bar Huddle die is ingericht met Teams Rooms, Zoom Rooms of Google Meet ook de licentie van dat platform nodig.",
       },
     ],
@@ -813,7 +814,7 @@ export const COMPARISONS_NL: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -829,7 +830,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "Poly Studio X is de familie alles-in-één-videobars van HP: de Studio X32 voor kleine ruimtes, de X52 voor middelgrote ruimtes en de X72 voor grote ruimtes, elk met een camera, microfoons, luidsprekers en video-apps ingebouwd. Croom is gratis opensourcesoftware die een ruimte bouwt met een Raspberry Pi en een USB-camera en speakerphone die je zelf kiest.",
     verdict:
-      "Een Poly Studio X-bar is de betere keuze als je een kant-en-klaar apparaat wilt dat is gecertificeerd voor Microsoft Teams, Zoom en Google Meet, met beheer in de cloud en de ondersteuningsplannen van een leverancier erachter. Croom heeft geen licentiekosten en draait op onderdelen die je zelf kiest, maar je installeert en onderhoudt het zelf, en het neemt alleen deel aan Zoom en Google Meet. Croom is een jong project zonder ondersteuning van een leverancier, en voor Zoom-vergaderingen die door andere accounts worden gehost, moet je eigen Meeting SDK-app eerst door Zoom zijn goedgekeurd.",
+      "Een Poly Studio X-bar is de betere keuze als je een kant-en-klaar apparaat wilt dat is gecertificeerd voor Microsoft Teams, Zoom en Google Meet, met beheer in de cloud en de ondersteuningsplannen van een leverancier erachter. Croom heeft geen licentiekosten en draait op onderdelen die je zelf kiest, maar je installeert en onderhoudt het zelf, en het neemt alleen deel aan Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte). Croom is een jong project zonder ondersteuning van een leverancier, en voor Zoom-vergaderingen die door andere accounts worden gehost, moet je eigen Meeting SDK-app eerst door Zoom zijn goedgekeurd.",
     table: [
       {
         criterion: "Wat het is",
@@ -888,7 +889,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Accounts en servers",
-        croom: C.accounts,
+        croom: C.accountsShort,
         other: "Systemen registreren zich bij HP Poly Lens in de cloud. Voor Google Meet wordt het systeem volgens de gids van HP geregistreerd in de beheerportal van Google Workspace.",
       },
     ],
@@ -920,7 +921,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Kan Croom via SIP of H.323 bellen?",
-        a: "Nee. Croom neemt alleen deel aan vergaderingen in Zoom en Google Meet. Voor elk ander gesprek leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
+        a: "Nee. Croom neemt alleen deel aan vergaderingen in Zoom en Google Meet, en aan Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte). Voor elk ander gesprek leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
       },
     ],
     sources: [
@@ -941,7 +942,7 @@ export const COMPARISONS_NL: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1083,7 +1084,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1121,7 +1122,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Videovergaderingen",
-        croom: "De ruimte neemt op haar tv deel aan Zoom en Google Meet, met de bediening op het tafelscherm.",
+        croom: "De ruimte neemt op haar tv deel aan Zoom en Google Meet, met de bediening op het tafelscherm. Ze neemt ook deel aan Jitsi Meet op een server die je opgeeft (die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
         other: "Niet waar Joan voor is bedoeld. De pagina's die wij hebben gelezen, beschrijven geen camera, geen microfoon en geen manier om vanaf een Joan-apparaat aan een gesprek deel te nemen.",
         edge: "croom",
       },
@@ -1162,7 +1163,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Waar de gegevens staan",
-        croom: "Op de computer van de ruimte. Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
+        croom: "Op de computer van de ruimte. Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub, en met een Jitsi Meet-server als je er een opgeeft.",
         other: "In de cloud van Joan, gehost in datacenters in de EU op Google Cloud. Joan bewaart de agenda-afspraken van ruimtes voor de komende drie maanden, met de namen en e-mailadressen van organisatoren en deelnemers.",
       },
       {
@@ -1214,6 +1215,6 @@ export const COMPARISONS_NL: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

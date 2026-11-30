@@ -1311,4 +1311,144 @@ export const GUIDES_EN: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "Join Jitsi Meet on your own server from a meeting room",
+    metaTitle: "Join Jitsi Meet on Your Own Server from a Meeting Room",
+    description:
+      "Let a Croom room join Jitsi Meet on a server you host: name the server in Settings, then press Join now. Tested in containers, not yet in a real room.",
+    intro:
+      "Jitsi Meet is free software that an organization can run on a server of its own. A Croom room joins a meeting there from Join now, or from a link typed at the table, and the call then runs on the server you named. To be honest from the start: this is tested against a stand-in and a self-hosted server in containers, and not yet in a real room.",
+    body: [
+      { type: "h2", text: "Why a server of your own" },
+      {
+        type: "p",
+        text: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's, whatever joins them. Jitsi Meet is different: you can host the server yourself, and a call on it then runs on your own machines. The room joins through Jitsi's own interface for pages that embed it, the IFrame API. Each control on the table is one of its commands, and what the table shows afterwards is what Jitsi answered.",
+      },
+      {
+        type: "warning",
+        text: "Where this stands: joining Jitsi Meet is tested against a stand-in for a Jitsi Meet server, and was tried against a self-hosted server in containers, on a development machine with a headless browser. It is not yet tried in a real room with a camera, a microphone and a TV, and nothing checked the sound or the picture.",
+      },
+      { type: "h2", text: "Before you begin" },
+      {
+        type: "list",
+        items: [
+          "A Jitsi Meet server of your own that the room can reach over https, and its name, for example meet.example.org.",
+          "The room's Settings PIN.",
+          "Only if the server asks for a token: the application's ID and the secret that the server was given.",
+        ],
+      },
+      { type: "h2", text: "Name the server in Settings" },
+      {
+        type: "steps",
+        items: [
+          "On the room page tap Options, then Settings, enter the PIN and open Meetings.",
+          "Under Platforms, turn on Jitsi Meet.",
+          "Under Jitsi Meet servers, type the server's name, one a line: meet.example.org, or meet.example.org:8443 for a server on a port of its own. Type the name alone, with no https in front and no meeting's name after it.",
+          "Tap Save, and restart the room software when the page says so.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The list is empty until someone names a server, and a link is a Jitsi meeting only when its server is on the list. The match is exact: sub.meet.example.org is another server. A link to a server that is not on the list is never opened. A booking that has one is shown with no Join now, and a typed one is answered “Unsupported meeting link”.",
+      },
+      { type: "h2", text: "Put the link in a booking, or type it at the table" },
+      {
+        type: "p",
+        text: "A meeting's link is the server's name and the meeting's name:",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "In a booking, in Google Calendar or Microsoft 365, the room reads the link from the location and the description, and Join now joins it. At the table, type or paste the whole link into the box on the idle screen: there is no short form, as a Zoom meeting ID is. The room reads the server and the meeting's name and nothing else of the link, because it joins with its own settings, as itself. Its name in the meeting is the room's name.",
+      },
+      { type: "h2", text: "What the table can do in the meeting, and what it cannot" },
+      {
+        type: "list",
+        items: [
+          "Mute, Turn camera off and Raise hand, as on the other platforms.",
+          "Gallery view and Speaker view: Jitsi's tile view, on and off.",
+          "Participants: Jitsi's own list, with Muted, Video off, Hand raised, and Host for a moderator.",
+          "Chat: read, and send a message.",
+          "While the room is a moderator: Mute all, and Mute and Remove on a person's row.",
+          "Leave, and the room's own Magnify, TV, Touchpad, volume and camera controls.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Not offered, because Jitsi's interface gives no way: Reactions, Captions, Hide self view, Pin, admitting people from a lobby at the table, recording, locking the meeting and ending it for everyone. The room does not share its screen. The camera's live picture on the table does not show during a Jitsi meeting, and Frame people and Auto framing have no picture to work from then: the room takes that picture from the call's own page, and Jitsi opens the camera inside its frame. The presets and the nudges move the camera as ever. A control whose command the server's version of Jitsi Meet does not have is not drawn.",
+      },
+      { type: "h2", text: "A password and a lobby" },
+      {
+        type: "list",
+        items: [
+          "A password. A Jitsi link carries none. When the meeting has one, the join ends with “Jitsi needs the meeting password”, and the card on the table puts the link back with the Passcode field and Join again.",
+          "A lobby. The room knocks by itself, with its name, and the table says “Waiting for the host to let the room in.” for up to five minutes. If a moderator refuses, the join ends with “The meeting's moderator did not let the room in”.",
+          "Not let in, for any reason. The table says why in plain words, and the TV goes back to its screensaver. The room is never left knocking at a meeting with nobody at the TV to see it.",
+        ],
+      },
+      { type: "h2", text: "A server that asks for a token" },
+      {
+        type: "p",
+        text: "A Jitsi Meet server can be set to let only its own people start or join meetings, with a JSON Web Token (JWT). The room then holds a key file, kept like its other keys. The file names the one server it is for, and holds the application's ID and its secret:",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "On the room page tap Options, then Settings, enter the PIN and open Meetings.",
+          "Under Jitsi server key, tap Upload to give the file from a laptop, or From USB stick.",
+          "Read what the page then shows: the application and the server the key is for, and the date. The key itself is never shown again.",
+        ],
+      },
+      {
+        type: "p",
+        text: "With that file, the room signs a token for each join: for that meeting only, good for three hours, carrying the room's name. The key goes to the server it names and to no other, and a join on any other listed server is made as a guest. There is one key file, so one secured server. Without a key, such a server refuses the room, and the table says to add the server's key in Settings, Meetings.",
+      },
+      { type: "h2", text: "What the room's page loads" },
+      {
+        type: "p",
+        text: "The meeting is shown on a page of the room's own, served to the room's own browser and to nobody else. Its security policy lets it load a script and a frame from the server you named, and from nowhere else. It hands the camera, the microphone and the speakers to that server alone, and it does not hand over the screen.",
+      },
+      {
+        type: "p",
+        text: "What this does not cover: the meeting page inside the frame is the server's, under the server's own rules. What it loads, and where the call's sound and picture travel, are decided by whoever runs that server. That is the point of naming it.",
+      },
+      { type: "h2", text: "Why not meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si is Jitsi's own public service. It is on the room's list only if you type it, and it is not a server of yours. It asks the first person in a meeting to sign in with a Google, GitHub or Facebook account. Its own interface says of a call embedded in another page, as the room's is, that embedding is only meant for demo purposes, and that the call disconnects after some minutes. Nothing was tried against it. Do not count on it for a room.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does the room need an account to join Jitsi Meet?",
+        a: "No, unless the server asks for a token. The room needs the server's name in Settings, and it joins under the room's own name. For a server that asks for a token, the room signs one from the key file you gave it in Settings.",
+      },
+      {
+        q: "Has this been tried in a real meeting room?",
+        a: "No. It is tested against a stand-in for a Jitsi Meet server at every change, and it was tried against a self-hosted server in containers, on a development machine, with a headless browser and a made-up camera and microphone. It is not yet tried in a real room, and nothing checked the sound or the picture.",
+      },
+      {
+        q: "Does a Jitsi Meet call stay on our own machines?",
+        a: "The call runs on the server you named. If you host that server yourself, the call runs on your own machines. What the server's meeting page loads, and where the sound and picture travel, are decided by whoever runs the server. A Zoom or Google Meet call runs on Zoom's or Google's servers.",
+      },
+      {
+        q: "The table says “Unsupported meeting link”. Why?",
+        a: "The link's server is not on the room's list. Add its name under Settings, then Meetings, then Jitsi Meet servers, exactly as it is written in the link, then save and restart the room software. A name with something in front, such as sub.meet.example.org, is another server.",
+      },
+      {
+        q: "Can the table let people in from the lobby, or record the meeting?",
+        a: "No. Jitsi's interface for pages that embed it gives no way, so the table offers neither. When someone knocks, Jitsi's own notice shows on the TV, and the Touchpad on the table answers it.",
+      },
+    ],
+    updated: "2026-11-30",
+  },
 ];

@@ -8,7 +8,7 @@ import type { Comparison } from "./types";
 // product and feature names stay in English.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_AR: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -84,7 +84,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "الحسابات والخوادم",
-        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "تُضاف الغرف وتُدار في بوابة الويب من Zoom، تحت حسابك في Zoom.",
       },
     ],
@@ -243,7 +243,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         q: "هل يعمل Croom بدون Google Workspace؟",
-        a: "جزئيًا. تنضم الغرفة إلى Zoom بمفاتيح تطبيق Zoom Meeting SDK، وتستطيع قراءة تقويم غرفة في Microsoft 365. أما الانضمام إلى Google Meet والحجز من شاشات الغرفة فيحتاجان إلى Google: مستخدم Google Workspace وتقويم مورد لكل غرفة.",
+        a: "جزئيًا. تنضم الغرفة إلى Zoom بمفاتيح تطبيق Zoom Meeting SDK، وتستطيع قراءة تقويم غرفة في Microsoft 365. وتنضم أيضًا إلى Jitsi Meet على خادم تحدّده، ولا يحتاج ذلك إلى حساب Google (وهذا الانضمام اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية). أما الانضمام إلى Google Meet والحجز من شاشات الغرفة فيحتاجان إلى Google: مستخدم Google Workspace وتقويم مورد لكل غرفة.",
       },
       {
         q: "هل Croom جهاز Google Meet رسمي؟",
@@ -344,7 +344,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "الحسابات والخوادم",
-        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "يسجّل الجهاز الدخول إلى Microsoft 365 بحساب المورد الخاص به، ويحتاج إلى وصول عبر الشبكة إلى خدمات Microsoft.",
       },
     ],
@@ -470,7 +470,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "أين يُسجَّل",
-        croom: "لا مكان. لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا مكان. لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "في سحابة Webex، أو محليًا في مقر المؤسسة على Cisco Unified Communications Manager.",
       },
       {
@@ -572,7 +572,7 @@ export const COMPARISONS_AR: Comparison[] = [
     intro:
       "Neat يصنع أجهزة لغرف الاجتماعات، مثل Neat Bar، معتمدة لـ Zoom وMicrosoft Teams وGoogle Meet. وCroom برنامج مجاني مفتوح المصدر يبني غرفة من جهاز Raspberry Pi وكاميرا USB تختارها أنت. الأول جهاز جاهز؛ والثاني مشروع تديره بنفسك.",
     verdict:
-      "جهاز Neat هو الطريق الأبسط إذا أردت منتجًا جاهزًا بضمان يشغّل برنامج الغرف الخاص بمنصتك، ومن ذلك Microsoft Teams. وCroom بلا رسوم ترخيص ويتيح لك اختيار كل قطعة، لكنك أنت من يجمعه ويصونه، وهو ينضم إلى Zoom وGoogle Meet فقط. وCroom مشروع حديث العهد بلا دعم من مورِّد، فهو يناسب الفرق التي تحب التجريب والتعديل بنفسها، لا الفرق التي تريد أن تنسى وجود الغرفة.",
+      "جهاز Neat هو الطريق الأبسط إذا أردت منتجًا جاهزًا بضمان يشغّل برنامج الغرف الخاص بمنصتك، ومن ذلك Microsoft Teams. وCroom بلا رسوم ترخيص ويتيح لك اختيار كل قطعة، لكنك أنت من يجمعه ويصونه، وهو لا ينضم إلا إلى Zoom وGoogle Meet، وإلى Jitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية). وCroom مشروع حديث العهد بلا دعم من مورِّد، فهو يناسب الفرق التي تحب التجريب والتعديل بنفسها، لا الفرق التي تريد أن تنسى وجود الغرفة.",
     table: [
       {
         criterion: "ما هو",
@@ -591,7 +591,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "منصات الاجتماعات",
-        croom: "Zoom وGoogle Meet.",
+        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "معتمدة لـ Google Meet وMicrosoft Teams وZoom، إضافةً إلى Neat Open للاستخدام دون منصة فيديو واحدة بعينها.",
         edge: "other",
       },
@@ -625,7 +625,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "الحسابات والخوادم",
-        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا.",
         other: "يُعَدّ Neat Open عبر Neat Pulse. وأجهزة Zoom وTeams وGoogle Meet تستخدم ترخيص تلك المنصة وأدوات الإدارة فيها.",
       },
     ],
@@ -690,7 +690,7 @@ export const COMPARISONS_AR: Comparison[] = [
     intro:
       "عائلة Rally Bar من Logitech مجموعة من أشرطة الفيديو المتكاملة (all-in-one): Rally Bar Huddle للغرف المصغّرة (huddle rooms) والغرف الصغيرة، وRally Bar وRally Bar 2 للغرف المتوسطة إلى الكبيرة. ويسمّي Logitech نظام CollabOS نظام التشغيل الموحِّد لأجهزته. وCroom برنامج مجاني مفتوح المصدر يبني غرفة من جهاز Raspberry Pi وكاميرا USB وسماعة مؤتمرات تختارهما أنت.",
     verdict:
-      "جهاز Rally Bar هو الطريق الأبسط إذا أردت جهازًا جاهزًا واحدًا، فيه الكاميرا والميكروفونات والسماعات، معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، ومعه ضمان لسنتين وإدارة سحابية. وCroom بلا رسوم ترخيص ويعمل على قطع تختارها أنت، لكنك أنت من يثبّته ويصونه، وهو ينضم إلى Zoom وGoogle Meet فقط. وCroom مشروع حديث العهد بلا دعم من مورِّد، فهو يناسب الفرق التي تحب التجريب والتعديل بنفسها، لا الفرق التي تريد أن تنسى وجود الغرفة.",
+      "جهاز Rally Bar هو الطريق الأبسط إذا أردت جهازًا جاهزًا واحدًا، فيه الكاميرا والميكروفونات والسماعات، معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، ومعه ضمان لسنتين وإدارة سحابية. وCroom بلا رسوم ترخيص ويعمل على قطع تختارها أنت، لكنك أنت من يثبّته ويصونه، وهو لا ينضم إلا إلى Zoom وGoogle Meet، وإلى Jitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية). وCroom مشروع حديث العهد بلا دعم من مورِّد، فهو يناسب الفرق التي تحب التجريب والتعديل بنفسها، لا الفرق التي تريد أن تنسى وجود الغرفة.",
     table: [
       {
         criterion: "ما هو",
@@ -709,7 +709,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "منصات الاجتماعات",
-        croom: "Zoom وGoogle Meet.",
+        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "تقول صفحة Rally Bar 2 إنه معتمد للاستخدام مع Microsoft Teams وZoom وGoogle Meet.",
         edge: "other",
       },
@@ -743,7 +743,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "الحسابات والخوادم",
-        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا.",
         other: "تُدار الأجهزة من Logitech Sync، وهي منصة سحابية. ويقول Logitech إن Rally Bar Huddle المُعَدّ مع Teams Rooms أو Zoom Rooms أو Google Meet يحتاج أيضًا إلى ترخيص تلك المنصة.",
       },
     ],
@@ -793,7 +793,7 @@ export const COMPARISONS_AR: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -809,7 +809,7 @@ export const COMPARISONS_AR: Comparison[] = [
     intro:
       "Poly Studio X عائلة أشرطة الفيديو المتكاملة (all-in-one) من HP: Studio X32 للغرف الصغيرة، وX52 للغرف المتوسطة، وX72 للغرف الكبيرة، وفي كل منها كاميرا وميكروفونات وسماعات وتطبيقات فيديو مدمجة. وCroom برنامج مجاني مفتوح المصدر يبني غرفة من جهاز Raspberry Pi وكاميرا USB وسماعة مؤتمرات تختارهما أنت.",
     verdict:
-      "شريط Poly Studio X هو الخيار الأفضل إذا أردت جهازًا جاهزًا معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، مع إدارة سحابية وخطط دعم من مورِّد تقف خلفه. وCroom بلا رسوم ترخيص ويعمل على قطع تختارها أنت، لكنك أنت من يثبّته ويصونه، وهو ينضم إلى Zoom وGoogle Meet فقط. وCroom مشروع حديث العهد بلا دعم من مورِّد، واجتماعات Zoom التي تستضيفها حسابات أخرى تحتاج أولًا إلى تطبيق Meeting SDK خاص بك يوافق عليه Zoom.",
+      "شريط Poly Studio X هو الخيار الأفضل إذا أردت جهازًا جاهزًا معتمدًا لـ Microsoft Teams وZoom وGoogle Meet، مع إدارة سحابية وخطط دعم من مورِّد تقف خلفه. وCroom بلا رسوم ترخيص ويعمل على قطع تختارها أنت، لكنك أنت من يثبّته ويصونه، وهو لا ينضم إلا إلى Zoom وGoogle Meet، وإلى Jitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية). وCroom مشروع حديث العهد بلا دعم من مورِّد، واجتماعات Zoom التي تستضيفها حسابات أخرى تحتاج أولًا إلى تطبيق Meeting SDK خاص بك يوافق عليه Zoom.",
     table: [
       {
         criterion: "ما هو",
@@ -828,7 +828,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "منصات الاجتماعات",
-        croom: "Zoom وGoogle Meet.",
+        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "صفحة كل شريط تذكره معتمدًا لـ Microsoft Teams وZoom وGoogle Meet. ودليل HP يسمّي أيضًا Dialpad وGoToRoom وRingCentral Rooms وTencent، وليست كلها على كل نظام.",
         edge: "other",
       },
@@ -868,7 +868,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "الحسابات والخوادم",
-        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا.",
         other: "تُسجَّل الأنظمة في HP Poly Lens في السحابة. ولـ Google Meet، ينصّ دليل HP على تسجيل النظام في بوابة المشرف في Google Workspace.",
       },
     ],
@@ -900,7 +900,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         q: "هل يستطيع Croom إجراء مكالمات SIP أو H.323؟",
-        a: "لا. Croom ينضم إلى اجتماعات Zoom وGoogle Meet فقط. ولأي مكالمة أخرى، يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة، في الغرف المجهّزة بمبدّل USB الخاص به.",
+        a: "لا. Croom لا ينضم إلا إلى اجتماعات Zoom وGoogle Meet، وإلى Jitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية). ولأي مكالمة أخرى، يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة، في الغرف المجهّزة بمبدّل USB الخاص به.",
       },
     ],
     sources: [
@@ -921,7 +921,7 @@ export const COMPARISONS_AR: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1001,7 +1001,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "الحسابات والخوادم",
-        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "Yealink Management Cloud Service تعمل على Microsoft Azure. والشريط المُعَدّ لـ Teams Rooms أو Zoom Rooms يُسجَّل دخوله أو يُفعَّل لدى تلك المنصة.",
       },
     ],
@@ -1063,7 +1063,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1101,7 +1101,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "اجتماعات الفيديو",
-        croom: "تنضم الغرفة إلى Zoom وGoogle Meet على تلفازها، وأدوات التحكم على شاشة الطاولة.",
+        croom: "تنضم الغرفة إلى Zoom وGoogle Meet على تلفازها، وأدوات التحكم على شاشة الطاولة. وتنضم أيضًا إلى Jitsi Meet على خادم تحدّده (وهذا الانضمام اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
         other: "ليس هذا ما صُنع Joan له. الصفحات التي قرأناها لا تصف كاميرا ولا ميكروفونًا ولا طريقة للانضمام إلى مكالمة من جهاز Joan.",
         edge: "croom",
       },
@@ -1142,7 +1142,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "أين توجد البيانات",
-        croom: "على حاسوب الغرفة. لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub.",
+        croom: "على حاسوب الغرفة. لا خوادم لـ Croom، ولا حساب، ولا بيانات استخدام تُجمع (telemetry). الغرفة تتصل بـ Zoom وGoogle ولوحة التحكم الخاصة بك وGitHub، وبخادم Jitsi Meet إذا حدّدت واحدًا.",
         other: "في سحابة Joan، المستضافة في مراكز بيانات في الاتحاد الأوروبي على Google Cloud. ويخزّن Joan أحداث تقويم الغرف للأشهر الثلاثة القادمة، مع أسماء المنظّمين والحاضرين وعناوين بريدهم الإلكتروني.",
       },
       {
@@ -1194,6 +1194,6 @@ export const COMPARISONS_AR: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

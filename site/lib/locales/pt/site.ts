@@ -127,6 +127,7 @@ export const SITE_PT: SiteCopy = {
             { name: "Zoom, na sua própria conta" },
             { name: "Zoom, organizado por outra conta", note: "O seu app do Meeting SDK precisa passar pela revisão do Zoom. Ainda não verificado em uma reunião real." },
             { name: "Google Meet", note: "A sala faz login em uma conta do Google só dela. Experimentado só com contas do Google Workspace." },
+            { name: "Jitsi Meet, em um servidor que você indica", note: "Experimentado com um servidor auto-hospedado em contêineres. Ainda não em uma sala de verdade." },
             { name: "Microsoft Teams", note: "Use o Laptop mode." },
             { name: "Webex", note: "Use o Laptop mode." },
           ],
@@ -166,7 +167,7 @@ export const SITE_PT: SiteCopy = {
     faqTitle: "Perguntas frequentes",
     faq: [
       { q: "O Croom é mesmo gratuito?", a: "Sim. O software é gratuito e de código aberto, sob a licença Apache 2.0. Você paga pelo hardware. Não há conta do Croom, assinatura nem versão paga." },
-      { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Reservar pelas telas da sala exige o Google Workspace." },
+      { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Para entrar no Jitsi Meet, ela precisa do nome do seu servidor em Settings, e não precisa de conta, a menos que o servidor peça um token. Reservar pelas telas da sala exige o Google Workspace." },
       { q: "A sala escuta ou grava?", a: "Não. A câmera e o microfone são usados pela reunião, na página da própria reunião, e por mais nada. O Croom não grava, não transcreve e não envia nada a lugar nenhum." },
       { q: "É seguro colocar na rede do meu escritório?", a: "As páginas da sala ficam abertas a qualquer pessoa na mesma rede, para que a tela da mesa e a placa da porta não precisem de login. As configurações ficam protegidas por um PIN. Por enquanto, as páginas usam HTTP simples. Coloque as salas em uma rede em que você confia, como faria com uma impressora." },
     ],
@@ -248,7 +249,7 @@ export const SITE_PT: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Um chaveador USB ATEN US234 e um relé ligado ao Raspberry Pi. Um PC não tem chaveador para notebook.",
-        other: "Dispense, se todas as chamadas da sala forem no Zoom ou no Google Meet.",
+        other: "Dispense, se todas as chamadas da sala forem no Zoom, no Google Meet ou no seu servidor Jitsi Meet.",
       },
     ],
     tvTitle: "As TVs que a mesa consegue controlar",
@@ -299,7 +300,7 @@ export const SITE_PT: SiteCopy = {
         title: "Sendo honestos, ele é jovem",
         paras: [
           "O Croom ainda não entra em reuniões do Microsoft Teams nem do Webex. As páginas da sala usam HTTP simples, então o lugar das salas é em uma rede em que você confia.",
-          "A maior parte do Croom foi construída e usada em salas de reunião de verdade, em um Raspberry Pi. Este projeto ainda não o verificou por conta própria em hardware real. As partes mais novas são testadas só em contêineres ou com simuladores: o início rápido, um PC como computador da sala, o controle da TV e a agenda do Microsoft 365. A página inicial indica qual é qual.",
+          "A maior parte do Croom foi construída e usada em salas de reunião de verdade, em um Raspberry Pi. Este projeto ainda não o verificou por conta própria em hardware real. As partes mais novas são testadas só em contêineres ou com simuladores: o início rápido, um PC como computador da sala, o controle da TV, a agenda do Microsoft 365 e o Jitsi Meet. A página inicial indica qual é qual.",
         ],
       },
       {
@@ -313,7 +314,7 @@ export const SITE_PT: SiteCopy = {
   },
   privacy: {
     title: "Privacidade e segurança",
-    updated: "Atualizado em 29 de novembro de 2026",
+    updated: "Atualizado em 30 de novembro de 2026",
     lead: "Este site não guarda nada sobre você. Uma sala Croom não tem nenhuma nuvem por trás. Veja o que cada um faz.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -341,6 +342,7 @@ export const SITE_PT: SiteCopy = {
         items: [
           "O Zoom, para entrar em reuniões do Zoom.",
           "O Google, para a agenda da sala e para o Google Meet.",
+          "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O seu próprio painel de controle, se você tiver um.",
           "O GitHub, para procurar uma versão mais nova do Croom.",
@@ -424,7 +426,7 @@ export const SITE_PT: SiteCopy = {
   },
   guidesUi: {
     title: "Guias",
-    lead: "Configure uma sala passo a passo: o Raspberry Pi, a agenda, o Zoom, o Google Meet, a placa da porta, a TV e o painel de controle.",
+    lead: "Configure uma sala passo a passo: o Raspberry Pi, a agenda, o Zoom, o Google Meet, o Jitsi Meet, a placa da porta, a TV e o painel de controle.",
     read: "Ler o guia",
     faqTitle: "Perguntas frequentes",
     related: "Leia em seguida",

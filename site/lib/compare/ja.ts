@@ -7,7 +7,7 @@ import type { Comparison } from "./types";
 // English text and nothing is softened. No price is quoted.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 // The cells about Croom that the English pages repeat word for word.
 const C = {
@@ -20,7 +20,8 @@ const C = {
   calendar: "Google カレンダー。会議室の画面から予約できます。Microsoft 365 の会議室メールボックスは読み取り専用で、それも模擬のサービスを相手にテストしただけです。",
   management: "自分でホストするダッシュボード。会議室のページは、ローカルネットワーク上の誰にでも、暗号化なしの HTTP で開かれています。PIN で守られているのは Settings だけです。",
   support: "なし。ベンダーのサポートも、認定も、保証もない、若いコミュニティプロジェクトです。このプロジェクト自身は、まだ実機で検証していません。",
-  servers: "Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。",
+  servers: "Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。Jitsi Meet サーバーを指定した場合は、そのサーバーとも通信します（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+  serversShort: "Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。Jitsi Meet サーバーを指定した場合は、そのサーバーとも通信します。",
 };
 
 export const COMPARISONS_JA: Comparison[] = [
@@ -256,7 +257,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は Google Workspace なしで使えますか？",
-        a: "一部は使えます。会議室は Zoom Meeting SDK アプリの鍵で Zoom に参加でき、Microsoft 365 の会議室カレンダーを読み取ることもできます。Google Meet への参加と、会議室の画面からの予約には Google が必要です。会議室ごとに、Google Workspace ユーザーとリソースカレンダーを用意します。",
+        a: "一部は使えます。会議室は Zoom Meeting SDK アプリの鍵で Zoom に参加でき、Microsoft 365 の会議室カレンダーを読み取ることもできます。自分で指定したサーバーの Jitsi Meet にも参加し、これに Google アカウントは必要ありません（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Google Meet への参加と、会議室の画面からの予約には Google が必要です。会議室ごとに、Google Workspace ユーザーとリソースカレンダーを用意します。",
       },
       {
         q: "Croom は Google Meet の公式デバイスですか？",
@@ -483,7 +484,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "登録先",
-        croom: "どこにも登録しません。Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。",
+        croom: "どこにも登録しません。Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。Jitsi Meet サーバーを指定した場合は、そのサーバーとも通信します（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
         other: "Webex クラウド、またはオンプレミスの Cisco Unified Communications Manager。",
       },
       {
@@ -585,7 +586,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Neat は、Neat Bar など、Zoom、Microsoft Teams、Google Meet の認定を受けた会議室用デバイスを作っています。Croom は、Raspberry Pi と自分で選んだ USB カメラで会議室を作る、無料のオープンソースソフトウェアです。一方は完成したデバイスで、もう一方は自分で運用するプロジェクトです。",
     verdict:
-      "Microsoft Teams を含め、自分が使うプラットフォーム自身の会議室用ソフトウェアが動く、保証付きの完成品がほしいなら、Neat のデバイスのほうが簡単な道です。Croom はライセンス料がなく、すべての部品を自分で選べますが、組み立てと保守は自分で行い、参加できるのは Zoom と Google Meet だけです。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
+      "Microsoft Teams を含め、自分が使うプラットフォーム自身の会議室用ソフトウェアが動く、保証付きの完成品がほしいなら、Neat のデバイスのほうが簡単な道です。Croom はライセンス料がなく、すべての部品を自分で選べますが、組み立てと保守は自分で行い、参加するのは Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
     table: [
       {
         criterion: "どんなものか",
@@ -604,7 +605,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom と Google Meet。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
         other: "Google Meet、Microsoft Teams、Zoom の認定を受けています。加えて、単一のビデオプラットフォームなしで使うための Neat Open があります。",
         edge: "other",
       },
@@ -638,7 +639,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "アカウントとサーバー",
-        croom: C.servers,
+        croom: C.serversShort,
         other: "Neat Open は Neat Pulse を通して設定します。Zoom、Teams、Google Meet 用のデバイスは、それぞれのプラットフォームのライセンスと管理ツールを使います。",
       },
     ],
@@ -703,7 +704,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Logitech の Rally Bar ファミリーは、オールインワンのビデオバーのシリーズです。Rally Bar Huddle はハドルルームと小さな会議室向け、Rally Bar と Rally Bar 2 は中規模から大規模の会議室向けです。Logitech は CollabOS を、同社のデバイスを統合するオペレーティングシステムと呼んでいます。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
     verdict:
-      "カメラ、マイク、スピーカーを内蔵し、Microsoft Teams、Zoom、Google Meet の認定を受け、2年間の保証とクラウド管理が付いた完成品が1台ほしいなら、Rally Bar のほうが簡単な道です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加できるのは Zoom と Google Meet だけです。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
+      "カメラ、マイク、スピーカーを内蔵し、Microsoft Teams、Zoom、Google Meet の認定を受け、2年間の保証とクラウド管理が付いた完成品が1台ほしいなら、Rally Bar のほうが簡単な道です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加するのは Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
     table: [
       {
         criterion: "どんなものか",
@@ -722,7 +723,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom と Google Meet。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
         other: "Rally Bar 2 のページには、Microsoft Teams、Zoom、Google Meet での使用について認定を受けていると記載されています。",
         edge: "other",
       },
@@ -756,7 +757,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "アカウントとサーバー",
-        croom: C.servers,
+        croom: C.serversShort,
         other: "デバイスは、クラウドプラットフォームの Logitech Sync から管理します。Logitech によると、Teams Rooms、Zoom Rooms、または Google Meet で構成した Rally Bar Huddle には、そのプラットフォームのライセンスも必要です。",
       },
     ],
@@ -806,7 +807,7 @@ export const COMPARISONS_JA: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -822,7 +823,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Poly Studio X は、HP のオールインワンのビデオバーのシリーズです。Studio X32 は小さな会議室向け、X52 は中規模の会議室向け、X72 は大きな会議室向けで、どれもカメラ、マイク、スピーカー、ビデオアプリを内蔵しています。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
     verdict:
-      "Microsoft Teams、Zoom、Google Meet の認定を受け、クラウド管理とベンダーのサポートプランが後ろ盾にある完成したデバイスがほしいなら、Poly Studio X のバーのほうがよい選択です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加できるのは Zoom と Google Meet だけです。Croom はベンダーのサポートがない若いプロジェクトで、ほかのアカウントが主催する Zoom ミーティングには、まず自前の Meeting SDK アプリが Zoom に承認される必要があります。",
+      "Microsoft Teams、Zoom、Google Meet の認定を受け、クラウド管理とベンダーのサポートプランが後ろ盾にある完成したデバイスがほしいなら、Poly Studio X のバーのほうがよい選択です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加するのは Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Croom はベンダーのサポートがない若いプロジェクトで、ほかのアカウントが主催する Zoom ミーティングには、まず自前の Meeting SDK アプリが Zoom に承認される必要があります。",
     table: [
       {
         criterion: "どんなものか",
@@ -841,7 +842,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom と Google Meet。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
         other: "各バーのページには、Microsoft Teams、Zoom、Google Meet の認定を受けていると記載されています。HP のガイドには、Dialpad、GoToRoom、RingCentral Rooms、Tencent の名前も挙がっていますが、すべてのシステムで使えるわけではありません。",
         edge: "other",
       },
@@ -881,7 +882,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "アカウントとサーバー",
-        croom: C.servers,
+        croom: C.serversShort,
         other: "システムは、クラウドの HP Poly Lens に登録します。Google Meet については、HP のガイドでは、システムを Google Workspace の管理ポータルに登録します。",
       },
     ],
@@ -913,7 +914,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は SIP や H.323 の通話をかけられますか？",
-        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティングだけです。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティング、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
       },
     ],
     sources: [
@@ -934,7 +935,7 @@ export const COMPARISONS_JA: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1076,7 +1077,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1114,7 +1115,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ビデオミーティング",
-        croom: "会議室は、テレビで Zoom と Google Meet に参加します。操作はテーブルの画面で行います。",
+        croom: "会議室は、テレビで Zoom と Google Meet に参加します。操作はテーブルの画面で行います。自分で指定したサーバーの Jitsi Meet にも参加します（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
         other: "Joan の目的ではありません。私たちが読んだページには、カメラも、マイクも、Joan のデバイスから通話に参加する方法も説明されていません。",
         edge: "croom",
       },
@@ -1155,7 +1156,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "データのある場所",
-        croom: "会議室のコンピューターの中。Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。",
+        croom: "会議室のコンピューターの中。Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。Jitsi Meet サーバーを指定した場合は、そのサーバーとも通信します。",
         other: "Joan のクラウドの中。EU のデータセンターにあり、Google Cloud でホストされています。Joan は、今後3か月分の会議室のカレンダーの予定を、主催者と出席者の名前とメールアドレスとともに保存します。",
       },
       {
@@ -1207,6 +1208,6 @@ export const COMPARISONS_JA: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];
