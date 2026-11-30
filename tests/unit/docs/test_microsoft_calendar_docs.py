@@ -227,17 +227,20 @@ def test_what_a_microsoft_room_does_and_does_not_do_is_said_plainly():
     assert ("A room whose application may also write to the room mailbox has **Use now**, **Book room**, **Cancel**, **End now**, the "
             "booking Laptop mode makes and the release of a booking nobody came to, as a Google room does") in text
     assert "need Google Calendar" not in text and "needs Google Calendar" not in text
-    assert "A booking that has only a Teams or Webex link is shown as a booking and is not offered to join" in text
+    assert ("A booking that has only a Webex link, or only a Teams link in a room that does not join Teams, is shown as a booking and "
+            "is not offered to join") in text
+    assert "When the room joins Teams, the Teams meeting Outlook attaches is joined too" in text
     assert "it keeps them in memory only" in text
 
 
-def test_the_spec_and_the_research_note_are_linked_and_teams_stays_unsupported():
+def test_the_spec_and_the_research_note_are_linked_and_the_note_says_how_teams_is_joined_now():
     assert SPEC.is_file() and RESEARCH.is_file()
     assert "docs/superpowers/specs/2026-11-29-microsoft-365-calendar-design.md" in REFERENCE
     assert "docs/superpowers/research/2026-11-29-teams-join-findings.md" in REFERENCE
-    assert "Teams and Webex are not supported." in REFERENCE
+    assert "Webex is not supported: a Webex booking is shown and not offered to join." in REFERENCE
     note = RESEARCH.read_text(encoding="utf-8")
-    assert "**Croom does not join Teams.**" in note and "Nothing is built." in note
+    assert "When it was written **Croom did not join Teams**; it now joins through Azure Communication Services" in " ".join(note.split())
+    assert "Nothing is built." in note and "../specs/2026-11-29-teams-and-webex-design.md" in note
     for commit in ("8c9116564e291cb0c4f91de1885daa224dec42c2", "e3fe77b6cf2a73bac73923f71969e051ada59cd9",
                    "2e814d723ad816bc1eb948352421c68850ba292b", "85f1ef45cb70e2c056e53682b020eac263b45e22",
                    "14811d0cc8fe7ca1e0fe36049020491e06f89c33"):

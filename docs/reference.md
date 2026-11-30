@@ -19,6 +19,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [A PC as the room computer](#a-pc-as-the-room-computer)
   - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
   - [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own): name the server, links, passwords and lobbies, a server that asks for a token
+  - [Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services): what your organization sets up and pays, links, the lobby, what the table offers
 - **Run a room**
   - [Configure a room](#configure-a-room): every section of `config.yaml`, and the room's files
   - [Settings on the table screen](#settings-on-the-table-screen): [the PIN](#the-pin), [the pages](#the-pages),
@@ -542,8 +543,11 @@ every occurrence of a recurring meeting, checked every 15 seconds like a Google 
 **What a Microsoft 365 room does, and does not.** It shows the room mailbox's bookings on the room page, the door sign and the TV,
 and **Join now** joins a booking that has a Zoom or Google Meet link (a Zoom or Meet link typed into the invitation wins over the
 Teams meeting Outlook attaches), or a link on one of the room's Jitsi Meet servers
-([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)). A booking that has only a Teams or Webex
-link is shown as a booking and is not offered to join: the room does not join Teams or Webex.
+([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)). When the room joins Teams, the Teams
+meeting Outlook attaches is joined too, after any of those
+([Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services)). A
+booking that has only a Webex link, or only a Teams link in a room that does not join Teams, is shown as a booking and is not
+offered to join.
 
 **Booking is by permission.** A room whose application may only read the room mailbox reads it and does not book in it: the room
 page and the door sign say "Book this room in Outlook: booking here is not set up." under today's bookings, show no booking
@@ -632,7 +636,7 @@ then **Calendar**.
 
 **Save**, then **Restart now**. Then **Check**, then **Calendar** (or `croom --check-calendar -c /etc/croom/config.yaml`): it signs
 in, names the room mailbox, lists the next seven days' bookings with the link each has ("Teams link (the room does not join
-Teams)" for a Teams meeting) and ends with whether the room's screens book: "Bookings: the application may only read this room
+Teams)" for a Teams meeting in a room that does not join Teams) and ends with whether the room's screens book: "Bookings: the application may only read this room
 mailbox, so the door sign and the room page do not book it" and what to grant, or "Bookings: the door sign and the room page can
 book this calendar." (step 5). It exits 0 when the calendar is read; a room that only reads is not a failure. When the calendar is
 not read, it says why: the tenant, the client ID or the secret refused (with Microsoft's `AADSTS` code), or "Room mailbox … not
@@ -865,6 +869,142 @@ where the call's sound and picture travel, are decided by whoever runs that serv
   firewall; a server older or newer than that release; a server that checks tokens against a public key; `meet.jit.si`; Jitsi
   as a Service; a recording or a transcription (the server tried had neither); a meeting of more than two.
 
+## Join Microsoft Teams through Azure Communication Services
+
+A room can join a Teams meeting from **Join now**, when a booking's link is a Teams meeting, and from a Teams link typed at the
+table. It joins the way Microsoft documents for applications: as an external participant, through **Azure Communication
+Services** (ACS), with Microsoft's own calling library running in a page of the room's own on the TV. Your organization creates
+the ACS resource and pays for it; Croom does not ship Microsoft's library, the room downloads it when you ask.
+
+**Where this stands:** it is tested against a stand-in for Microsoft's calling library, and the room's page was run against the
+real library with nothing off the machine reachable. **No Croom room has ever joined a real Teams meeting**: nobody has seen or
+heard a room in a Teams call, a token from a real ACS resource has never been used, and no organizer has ever let a room in from
+a real lobby. [What was verified of Teams, and how](#what-was-verified-of-teams-and-how) says exactly what. Until it has been
+tried in your organization, keep [Laptop mode](#configure-a-room) at hand for Teams calls.
+
+### What your organization sets up, and what it costs
+
+1. **An Azure subscription and an Azure Communication Services resource.** In the Azure portal: create a **Communication
+   Services** resource. Make one for the rooms alone, with no phone numbers and nothing else on it: the room holds its key, and
+   whoever has the room computer's root has that key.
+2. **The resource's key, on the room.** On the resource's **Keys** page, copy a **Connection string**, and put it in a file:
+
+   ```json
+   {"connection_string": "endpoint=https://croom-rooms.communication.azure.com/;accesskey=the key the Keys page shows"}
+   ```
+
+   (`deploy/rooms/teams-credentials.example.json`; a file that holds `"endpoint"` and `"access_key"` apart is taken too.)
+
+   On the room page: **Options**, **Settings**, the PIN, **Meetings**, **Teams key**: **Upload** the file from a laptop, or **From
+   USB stick**. The root helper checks it and saves it as `/etc/croom/teams-credentials.json` for the room's user only (mode
+   600); the config's `meeting.teams_credentials_path` points at it. It is never in `config.yaml`, never logged and never read
+   back: the page shows "Key for croom-rooms" and the date. If a room computer is lost, rotate the resource's key in the portal
+   (that revokes every token made with it) and upload the new one to the other rooms.
+3. **Microsoft's calling library, on the room.** On the same page, **Teams calling library**, **Download from npm**. The room
+   downloads `@azure/communication-calling` version 2.0.0 from npm, checks it against the SHA-512 written in Croom, and keeps its
+   script and its licence under `/var/lib/croom/teams-library/2.0.0/`. Its licence does not let Croom ship it, so the download is
+   your organization's: pressing the button accepts Microsoft's licence terms for it. Nothing is downloaded without the button.
+4. **Turn on Teams:** under **Platforms**, **Microsoft Teams**; **Save**, and restart the room software when the page says so.
+
+   ```yaml
+   meeting:
+     platforms: [zoom, google_meet, teams]
+     teams_credentials_path: /etc/croom/teams-credentials.json
+   ```
+
+**What it costs:** ACS bills each participant's minutes; Microsoft charges nothing more for joining Teams meetings. The Azure price
+list gives USD 0.004 per participant-minute (read on 2026-11-30): a room is one participant, so an hour's meeting is about USD 0.24
+per room. The room uses nothing else that ACS bills (no chat, no recording, no phone number).
+
+**On the Teams side** there is nothing to create, but the meeting's organization decides whether a room gets in, as it decides
+for any guest: **Anonymous users can join a meeting** (tenant-wide), **Let anonymous people join a meeting** in the organizer's
+meeting policy, and a policy may block ACS participants by name (`BlockedAnonymousJoinClientTypes`). The organizer's **Who can
+bypass the lobby** decides whether the room waits in the lobby. A meeting of another organization is joined the same way, if
+that organization lets guests in.
+
+**Never joinable:** Teams meetings for personal use (`teams.live.com`), end-to-end encrypted meetings, webinars, town halls and
+live events, and meetings in Microsoft's government clouds. Use Laptop mode for those.
+
+**2028.** Microsoft is retiring Azure Communication Services as a standalone service on 2028-09-30. Joining Teams meetings is one of
+the uses that stays supported, with a new major version of the calling library; a room will need a Croom update that moves to it
+before that date.
+
+### The link, in a booking and at the table
+
+A Teams meeting is recognised by its link, by rule: its host is `teams.microsoft.com` or `teams.cloud.microsoft`, and it is either a
+`…/l/meetup-join/…` link with its `context` part (what Outlook attaches to an invitation) or a `…/meet/<number>?p=<passcode>` link.
+A link written with `http://` is joined over `https`.
+
+- In a **Microsoft 365** booking, the Teams meeting Outlook attaches is the booking's link when the room joins Teams; a Zoom, Google
+  Meet or Jitsi Meet link typed into the invitation still wins. In **Google Calendar** a Teams link in the event's text is joined the
+  same way.
+- At the table, type or paste the whole link into the box on the idle screen.
+- A `teams.live.com` link is answered "This is a Teams meeting for personal use (teams.live.com), which a room cannot join: use
+  Laptop mode", and a meetup-join link that lost its `context` part "This Teams link is incomplete: ask for the meeting's full
+  invitation link". A Teams launcher page, a channel or a chat is not a meeting link.
+- With the platform on but no key, or no library, a Teams link is answered at once with what is missing: "Teams needs the Azure
+  Communication Services key: add it in Settings, Meetings", or "Teams needs Microsoft's calling library: download it in
+  Settings, Meetings".
+
+The room joins as the room: its name in the meeting is the room's name, and its camera and microphone start as **Camera on at
+join** and **Microphone on at join** say.
+
+- **The lobby.** The table says "Waiting for someone in the meeting to let the room in" for up to five minutes. A refusal ends the
+  join with "Someone in the meeting did not let the room in".
+- **A meeting whose organization does not let guests in** ends the join with Teams' code: "Teams did not let the room in (code
+  403/…). The meeting's organization may not let guests join: use Laptop mode for this meeting". Microsoft documents no single
+  code for it, so the room cannot say more.
+- **The key refused:** "Azure Communication Services did not accept the room's key: check it in Settings, Meetings".
+- **Not let in, for any reason:** the table says why, the room lets go of the call and the TV goes back to its screensaver. The
+  room is never left in a lobby with nobody at the TV to see it.
+
+### In the meeting
+
+Microsoft's library gives the room one picture per person and no layout, so the page lays out the meeting itself: a shared screen
+large with the speaker beside it; otherwise **Speaker view** (whoever is speaking large, up to four others beside) or **Gallery
+view** (a grid of up to nine); each picture with its person's name, and the room's own picture in a corner.
+
+| The table | In a Teams meeting |
+|---|---|
+| **Mute**, **Turn camera off**, **Raise hand** | As on the other platforms, answered from the library's own events. A control the meeting does not allow the room (an attendee who may not unmute, say) is not drawn. |
+| **Reactions** | Like, Heart, Laugh, Applause, Surprised, when the meeting allows them. |
+| **Gallery view**, **Speaker view**, **Hide self view** | The page's own layout on the TV. |
+| **Participants** | Names, **Muted**, **Hand raised**. |
+| Under the meeting's title | "This meeting is being recorded.", "This meeting is being transcribed.", and "This meeting asks for consent to be recorded." The room never gives that consent itself. |
+| **Magnify**, **TV**, **Touchpad**, the volume, the camera's presets and nudges | The room's own, as ever. |
+| **Leave** | Hangs up; the room deletes the identity it joined with, which revokes its token. |
+
+Not offered: **Chat** (it needs a second Microsoft library, which Microsoft retires in 2028), **Captions**, **Pin**, the **Host**
+screen (a room joins as an external participant, which Teams makes an attendee), **Start recording**, **Lock meeting**, **End
+meeting for everyone**, breakout rooms. The room does not share its screen. The camera's live picture on the table does not show
+during a Teams meeting (the library opens the camera inside the page), and **Frame people** and Auto framing have no picture to
+work from then.
+
+The meeting ending for everyone takes the room back to its screensaver. Being removed is said ("Someone removed the room from the
+meeting"), and so is a lost connection, with Teams' code. **Join again** is one tap; nothing retries by itself.
+
+### What the room's page may load
+
+The page is the room's own, served on the loopback address to the room's own browser only, at `http://localhost:<port>` (the
+library refuses to start on `127.0.0.1`). Its content security policy lets it run only scripts the room serves itself, Microsoft's
+library among them, never one from a CDN; start workers from blobs, as the library does; and reach only the domains Microsoft
+lists for calling (`*.skype.com`, `*.microsoft.com`, `*.azure.net`, `*.azure.com`, `*.office.com`). Its permissions policy hands the
+camera, the microphone, the speakers, autoplay and full screen to the page and to nothing else; it does not hand over the screen.
+The token reaches the page once, never cached; the resource's key never leaves the agent. The library sends its own telemetry to
+Microsoft, as its licence says.
+
+### What was verified of Teams, and how
+
+| What | How |
+|---|---|
+| The link forms the library takes, and the two it throws on | Microsoft's real library, loaded offline on 2026-11-30: a meetup-join link without `context` and a launcher link throw "The provided Teams meeting link is invalid." (400/40210), a `teams.live.com` link throws 400/40238. |
+| The library under the page's policy | The same run: no violation; the hosts it tried were all in Microsoft's documented list. |
+| The room's page, site and provider with the real library | The same run: the join went as far as it could with nothing reachable, and the provider said "Teams ended the call (code 410/3111: …)" and gave the TV back. |
+| The download and its check | Against npm's registry, with the real archive. |
+| Joining, the lobby, refusals, removal, the end for everyone, the controls, the layout, token renewal, leaving | Against a stand-in for the library written from its 2.0.0 type definitions (`tests/unit/meeting/acs_stub.py`). |
+| The key's signature and the Identity API | Against a stand-in that checks Microsoft's documented HMAC signature. |
+| **A real Teams meeting, a real ACS resource, sound and pictures, a Raspberry Pi** | **Never.** |
+
 ## Configure a room
 
 `deploy/rooms/` holds one config per room with placeholders, and its README
@@ -879,7 +1019,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `room` | `name`, `location`, `company` | The name is shown on the page, the sign and the dashboard. A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets. `company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: ""`) shows the logo alone. |
 | Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone). Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it. The photographs are in `src/croom/control/static/backgrounds/`, with their authors and licences in `CREDITS.md`. A room that has photographs of its own ([Your own photographs on the door sign](#your-own-photographs-on-the-door-sign)) offers them on the same screen, under **Your pictures**, and the setting then holds the picture's key (`own-` and 16 hex digits). |
 | Door sign settings (not in the config file) | `sign_scores` | The schools whose football scores run along the bottom of the sign, any of `texas`, `michigan`, `texas_am` and `missouri`; empty, the default, is off. Chosen under **Options**, **Door sign**, **Football scores** and kept in `control-settings.json`. While any is on, the agent reads each school's schedule from ESPN's public feed (`site.api.espn.com`, no account or key) every ten minutes, so the device needs outbound HTTPS to it. |
-| `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain`, `jitsi_domains`, `jitsi_credentials_path` | Which links the room can join; joins are limited to those platforms' hostnames, and for `jitsi` to the servers `jitsi_domains` names (none by default; `jitsi_credentials_path` is the key of a server that asks for a token), see [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own). `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names a third: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names. A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, and says so in the journal at each start; no default names them (`teams` was in the default list until November 2026, so a config with no `platforms` line no longer tries Teams links). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
+| `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain`, `jitsi_domains`, `jitsi_credentials_path`, `teams_credentials_path` | Which links the room can join; joins are limited to those platforms' hostnames, and for `jitsi` to the servers `jitsi_domains` names (none by default; `jitsi_credentials_path` is the key of a server that asks for a token), see [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own). `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names more: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names, and `teams` joins Teams through the Azure Communication Services key `teams_credentials_path` names and Microsoft's calling library downloaded in **Settings**, see [Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services). A config written by hand may also name `webex`: the room then tries its links with the first prototype's join code, which is untested and not supported, and says so in the journal at each start; no default names it (`teams` was in the default list until November 2026, with the first prototype's code; it is no default now either). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
 | `meeting.dialogs` | `acknowledge`, `ask_everything` | What the agent does with a dialog Zoom or Google Meet draws over the TV (the stock config and `deploy/rooms/` write the defaults out). A dialog whose title or words contain a phrase of `acknowledge` (any case), and which has one button besides any that leaves or ends the meeting, has that button pressed at once and its sentence is kept under the meeting's title (Zoom's recording notice, **Leave Meeting** and **OK**, is answered with OK), except that a notice which only says a state changed (`has been muted`, `has been unmuted`, `recording has stopped`) refreshes the state and discloses nothing, and that a button which leaves or ends the meeting (the whole word `Leave`, `End`, `Exit` or `Quit` in its label, in any case) is never pressed for the room, whatever the words say, so a dialog with no other button waits; every other dialog waits for a tap on the room page, and `ask_everything: true` (default `false`) makes every dialog wait for a tap. Every dialog Zoom or Meet draws is written to the journal (`journalctl -u croom`) with its title, words and buttons and what was done with it, whether or not the agent runs with `-v`, so a new one can be judged and added to the list. The default `acknowledge` list is `is being recorded`, `is being transcribed`, `AI Companion`, `Zoom AI is on`, `has been muted`, `has been unmuted`, `recording has started`, `recording has stopped` and `others may see your video differently` (Google Meet's notice as the room joins; Meet's boxes are answered by the same policy, and it is pressed with no line under the title: it is a tip, not a disclosure). **Upgrading:** a room whose `acknowledge` is exactly the first eight phrases (installed or saved from mid-October 2026 on, and not edited) is given `others may see your video differently` as the agent starts, in memory (the file is not written); a room whose list was edited must add it under **Settings**, **Meetings**, **Dialogs the room answers**, or Meet's notice waits on the table for a tap. A mistake under `dialogs:` or `controls:` costs only its own setting, with a warning in the journal: a value that is not a list (`acknowledge: no`, which YAML reads as false) is replaced by its default; an `ask_everything` that is not true or false is read as false (the words yes, no, on and off, in quotes, are read as they say); an unknown key is ignored; a section that is not a set of settings gives the defaults. Without a warning: a bare word is a one-item list, a setting with nothing after it takes its default, and `acknowledge: []` acknowledges nothing, so every dialog waits. A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force. Inside any other section an unknown key makes the agent set the whole file aside: none of the file's settings take effect and the agent runs on its built-in defaults (the one line it prints about it is block-buffered and reaches the journal only when the service stops); an unknown key at the top of the file, outside every section, is ignored without a word. |
 | `meeting.controls` | `reactions` | The reactions the **Reactions** button offers, by the names Zoom's picker gives them: `Thumbs Up`, `Clap`, `Heart`, `Joy`, `Open Mouth` and `Tada` by default (shown on the table as Thumbs up, Clap, Heart, Laugh, Wow and Celebrate); `reactions: []` offers none, and the **Reactions** button is not drawn. |
 | `calendar` | `providers: [google]`, `google_credentials_path`, `google_calendar_id`, `sync_interval_seconds`, `booking_start`, `booking_end`; for Microsoft 365, `providers: [microsoft]`, `microsoft_tenant_id`, `microsoft_client_id`, `microsoft_room_mailbox`, `microsoft_credentials_path` | The first provider named is the one the room reads. For a Microsoft 365 room mailbox see [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar): the room reads it, and books in it once its application may write to the mailbox (the booking hours here are then its hours too, and its bookings are kept in `microsoft/` under the data directory). The room's calendar address looks like `c_1885...@resource.calendar.google.com`. A placeholder or a missing key logs one line and the room works with pasted links only. `booking_start` and `booking_end` (`"08:00"` and `"18:00"` unless set, on the quarter hour) are the hours the door sign and the room page offer start times in; the room books its calendar from them only when the calendar is shared with the service account with **Make changes to events**. What is booked there is kept in `bookings.json` under the data directory and sent to Google, and the last calendar read in `calendar-cache.json`, so the room books and shows its day while Google is out of reach. **Settings**, then **Calendar** saves the key (to `/etc/croom/google-service-account.json`, and `google_credentials_path` with it) and the address; the booking hours saved there apply at once, with no restart. |
@@ -903,7 +1043,8 @@ config names another.
 | Path | What it is |
 |---|---|
 | `/etc/croom/config.yaml` | The room's config (owner the room's user, mode 640), with `config.yaml.1` to `.5`, the five versions before, and `config.yaml.good`, the one the room last started with. |
-| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret and the key of a Jitsi Meet server that asks for a token, each readable by the room's user only (mode 600). |
+| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json`, `teams-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret, the key of a Jitsi Meet server that asks for a token and the Azure Communication Services key Teams needs, each readable by the room's user only (mode 600). |
+| `/var/lib/croom/teams-library/2.0.0/` | Microsoft's calling library for Teams (`sdk.bundle.js`, its `LICENSE`), downloaded from npm when **Settings** asks; not part of Croom. |
 | `/opt/croom/releases/<commit>/venv`, `/opt/croom/venv` | The room software's releases (root's, the two newest) and the link to the running one. `/opt/croom/browsers` holds the meeting browser. |
 | `/var/lib/croom/first-run` | The mark of a room on its first run ([A room's first run](#a-rooms-first-run)). |
 | `/var/lib/croom/meet-profile/` | The TV browser's profile, with the room's Google sign-in. |
@@ -957,7 +1098,7 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 |---|---|
 | **Room** | The room's name, location and company (the name beside the logo on the door sign), and the time zone. The time zone is the room computer's own and not a line of the config: the page shows the zone the system is in and, when another is chosen, the root helper sets it (`timedatectl set-timezone`), in force for the room software after a restart. The times on the TV and the booking hours follow it. Every other screen of the room (a table Pi, a door sign, a phone) shows times in its own device's time zone. |
 | **Calendar** | Which calendar the room reads, **Google Calendar**, **Microsoft 365** or none: the page shows the chosen one's settings. For Microsoft 365, the tenant and client IDs, the room mailbox and the client secret ([Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)). For Google: the room calendar's address; the Google service-account key, by **Upload** (from a laptop) or **From USB stick** (a `.json` file at the top of a stick plugged into the TV Pi), shown afterwards only as "Key for <client_email>, saved <date>". For both: the booking hours. A file that is not what it is uploaded as is refused, naming what it is. |
-| **Meetings** | The platforms, Zoom, Google Meet and Jitsi Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off); the **Jitsi Meet servers** and the **Jitsi server key** ([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)); camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
+| **Meetings** | The platforms, Zoom, Google Meet, Jitsi Meet and Microsoft Teams (Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off); the **Jitsi Meet servers** and the **Jitsi server key** ([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)); the **Teams key** and, under it, **Teams calling library** with **Download from npm** ([Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services)); camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
 | **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names; and, for door signs that serve their camera to UniFi Protect, the **Door sign camera password**, **Door sign camera sound** and **Door sign camera people detection** ([android/door-sign/README.md](../android/door-sign/README.md)). |
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
 | **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says why there is no switch, in place of all that. |
@@ -1907,6 +2048,7 @@ the plan holds the how, step by step with the code.
 | Rooms prove themselves to the dashboard: a device key for every room, handed out once at enrolment and kept as a hash; enrolment tokens that work once; the WebSocket authenticated within 10 seconds and every message recorded for the room that authenticated; no start without a real `JWT_SECRET`; the room's status, name and location from the dashboard, each acknowledged by the room; the database upgraded at start, and rooms from before enrolling again once. The design is Matt Hanley's, from the fork [Inflection-Space-Systems/croom.to](https://github.com/Inflection-Space-Systems/croom.to) | [spec](../docs/superpowers/specs/2026-11-29-dashboard-device-authentication-design.md) | built without a separate plan |
 | Your own photographs on the door sign: **Settings**, then **Door sign pictures** adds up to twelve (JPEG, PNG or WebP by content, 20 MB and 50 megapixels at most), each decoded in a process of its own and kept as a JPEG of the room's own making in the data directory; chosen there or under **Options**, then **Door sign**; a slightly heavier overlay so that every word reads over any picture. Run against real files and a desktop Chromium, not on a Raspberry Pi, a wall panel or a phone | [spec](../docs/superpowers/specs/2026-11-29-door-sign-photos-design.md) | [plan](../docs/superpowers/plans/2026-11-29-door-sign-photos.md) |
 | Jitsi Meet on a server the organization names: a link is a Jitsi meeting only when its host is on the room's list (`meeting.jitsi_domains`, **Settings**, then **Meetings**); a page of the room's own on the loopback address embeds Jitsi's IFrame API from that server under a content security policy that names it alone; the table's controls are the API's commands, each answered from the event that follows; a lobby, a password typed at the table, and a secured server's key as a fourth key file from which the room signs a token for each join. Tested against a stand-in, and tried against a self-hosted server in containers; never in a real room | [spec](../docs/superpowers/specs/2026-11-29-jitsi-meet-design.md) | [plan](../docs/superpowers/plans/2026-11-29-jitsi-meet.md) |
+| Microsoft Teams through the organization's Azure Communication Services resource: a Teams link known by rule; a page of the room's own on `localhost` runs Microsoft's calling library, which the room downloads from npm at the organization's request and checks against a pinned SHA-512; tokens from the Identity API signed with the resource's key, an identity per join deleted after it; the table's controls answered from the library's events; the page lays out the meeting. Webex examined and not built. Tested against a stand-in and the real library offline; never in a real Teams meeting | [spec](../docs/superpowers/specs/2026-11-29-teams-and-webex-design.md) | [plan](../docs/superpowers/plans/2026-11-29-teams.md) |
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
 | HTTPS on the room's pages: each room makes a certificate authority of its own (it may sign for `.local` names and private addresses only) and serves its pages a second time on port 8443, beside plain HTTP on 8080; the certificate renews itself and follows the room's address; `/trust` for a phone or a laptop, `install-kiosk.sh` for the table screen, the fingerprint on **Security** and on the TV's first-run screen, **Settings over HTTPS only**; the door sign app is not on it. Run on a development machine and in containers, not on a Raspberry Pi, a phone or a wall panel | [spec](../docs/superpowers/specs/2026-11-29-https-room-pages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-https-room-pages.md) |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
@@ -1959,6 +2101,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | The package (`croom_<version>_all.deb`) and `croom-setup` | Installed, upgraded, removed and purged in containers (Debian 12 and 13, Ubuntu 24.04; x86-64 and arm64). Never yet on a Raspberry Pi or on real PC hardware. | [What was verified of the package](#what-was-verified-of-the-package) |
 | A Microsoft 365 room calendar, read and booked in | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
 | Jitsi Meet, on a server you name | Tested against a stand-in for a Jitsi Meet server, and tried against a self-hosted server in containers with a headless browser. Never in a real room with a camera, a microphone and a TV. | [What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how) |
+| Microsoft Teams, through Azure Communication Services | Tested against a stand-in for Microsoft's calling library; the room's page run against the real library with nothing off the machine reachable. Never in a real Teams meeting, with a real Azure resource, or on a Raspberry Pi. | [What was verified of Teams, and how](#what-was-verified-of-teams-and-how) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | The dashboard's Helm chart | Rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas. Never installed on a real cluster. | [The dashboard on Kubernetes](#the-dashboard-on-kubernetes) |
@@ -1966,7 +2109,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | HTTPS on the room's pages | Real TLS handshakes and Chromium on a development machine; an installed room and a table screen's Chromium in containers. Not yet on a Raspberry Pi, a phone, an iPad or a wall panel, and the door sign app is not on it. | [HTTPS on the room's pages](#https-on-the-rooms-pages) |
 | Your own photographs on the door sign | Run against real picture files and in a desktop Chromium. Not yet on a Raspberry Pi, on a wall panel or from a phone's browser. | [Your own photographs on the door sign](#your-own-photographs-on-the-door-sign) |
 | The football scores on the door sign | The parser was checked against live answers from a development machine. A Pi's network, the postseason and the off-season have not been seen. | [Known limitations](#known-limitations) |
-| Microsoft Teams, Webex, the first prototype's AI modules and Qt touch UI | Not supported. The code is from the first prototype and is untested. | [Known limitations](#known-limitations) |
+| Webex, the first prototype's AI modules and Qt touch UI | Not supported. The code is from the first prototype and is untested. | [Known limitations](#known-limitations) |
 
 ### Known limitations
 
@@ -1985,7 +2128,8 @@ Mostly inherited from the first prototype, or work not yet done:
 - `--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run in the PC's containers over an install that had its units already. It has not been run on a Raspberry Pi or on a machine that never had the services, and a room started by hand from the two commands was not run for a day.
 - The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. Booking in a Microsoft 365 calendar from the room's screens is tested the same way and no further (`tests/unit/calendar/test_microsoft_bookings.py`): the create, the change and the delete of an event, a refusal for an application that may only read, a busy Graph and a lost answer. Still to be seen on a real tenant: that a room mailbox takes and keeps a booking written this way, that `transactionId` comes back with the calendar, and that showing a meeting as Free frees the room in Outlook. A Microsoft 365 room whose application may only read its mailbox does not book: people book it in Outlook.
 - Jitsi Meet has never run in a real room: it is tested against a stand-in, and was tried against a self-hosted server in containers with a headless browser and a made-up camera and microphone, where nothing checked the sound or the picture ([What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how)). The table has no **Reactions**, **Captions**, **Hide self view** or **Pin** in a Jitsi meeting, cannot admit from a lobby, record, lock or end the meeting for everyone, and the room does not share its screen. The camera's live picture on the table, **Frame people** and Auto framing do not work during a Jitsi meeting (the picture is taken from the call's own page, and Jitsi's camera is inside its frame). A link's own token (`?jwt=`) is not used, one server at most can have a key, and the key is a file to upload (it cannot be typed). A password is asked for at the table and never read from an invitation.
-- Teams and Webex are not supported. A Microsoft 365 booking with a Teams link is shown and not offered to join; what an outside fork found when it tried Teams on a real room is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md), and nothing is built from it.
+- Microsoft Teams has never been joined for real: it is tested against a stand-in for Microsoft's calling library, and the room's page was run against the real library with nothing reachable ([What was verified of Teams, and how](#what-was-verified-of-teams-and-how)). It needs the organization's own Azure Communication Services resource, paid by the minute, and the meeting's organization must let guests in. Meetings for personal use, end-to-end encrypted meetings, webinars, town halls and government clouds cannot be joined. The table has no **Chat**, **Captions**, **Pin** or **Host** screen in a Teams meeting, and the camera's live picture, **Frame people** and Auto framing do not work during one. The library is pinned to one version, and Microsoft retires Azure Communication Services as a standalone service on 2028-09-30 (joining Teams stays supported with a new major version). Driving Teams' own web page, which an outside fork tried on a real room, is not what the room does; that attempt is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md).
+- Webex is not supported: a Webex booking is shown and not offered to join. Why it waits is in the [design note](../docs/superpowers/specs/2026-11-29-teams-and-webex-design.md).
 - The browser path and boot-ordering fixes in the installer are verified by tests of the generated unit files, not yet on a Pi.
 - The football scores come from a public ESPN feed that ESPN does not document for this use: what it lists, and whether it keeps working, is ESPN's to change (the fetcher is one file, `src/croom/scores/espn.py`). While it cannot be reached the strip keeps the last answer it read, which may be days old. The parser was checked against live answers from a development machine; a Pi's network, the postseason and the off-season have not been seen yet. A room name goes down to 1.3 rem and no further. Room names over about 150 characters (five lines of the smallest type on a 7-inch 800 by 480 sign) run off the sign; use a shorter name.
 - HTTPS on the room's pages protects a screen only once that screen trusts the room's own authority, and plain HTTP on port 8080 goes on answering for the screens that were set up with it. The door sign app does not use HTTPS yet. None of it has been tried on a Raspberry Pi, a phone, an iPad or a wall panel: the handshakes, the certificate following the room's address and Chromium trusting the authority were run on a development machine and in containers ([HTTPS on the room's pages](#https-on-the-rooms-pages)).

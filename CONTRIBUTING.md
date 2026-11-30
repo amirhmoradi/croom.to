@@ -27,7 +27,7 @@ croom.to/
 │   ├── croom/                  # The room device's agent (Python)
 │   │   ├── core/               # Agent, config, service framework
 │   │   ├── control/            # The room page, the door sign, the TV page and their API
-│   │   ├── meeting/            # Zoom (Meeting SDK), Google Meet and Jitsi Meet, the TV's browser page
+│   │   ├── meeting/            # Zoom (Meeting SDK), Google Meet, Jitsi Meet and Teams (ACS), the TV's browser page
 │   │   ├── calendar/           # Google Calendar, a Microsoft 365 room mailbox, bookings made at the room
 │   │   ├── tv/                 # TV control (one adapter per brand), the touchpad
 │   │   ├── devices/            # Camera, speaker, microphone, Auto framing, counting people
@@ -121,7 +121,9 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
 3. **`tests/known_failures.txt` is the only list of tolerated failures.** Do not add to it to make a change pass.
    Delete a line when its test passes.
 4. **Say what is true.** Zoom and Google Meet are supported, and Jitsi Meet on a server the room names (tested against a stand-in
-   and a self-hosted server in containers, never in a real room); Teams and Webex are not. The room's pages are open on the
+   and a self-hosted server in containers, never in a real room). Teams is joined through the organization's own Azure
+   Communication Services resource, tested against a stand-in for Microsoft's library and never in a real Teams meeting; Webex
+   is not supported. The room's pages are open on the
    local network over plain HTTP, and HTTPS protects only a screen that trusts the room's own authority. Anything verified
    against a stand-in only says so where it is claimed. Do not write copy that promises more than
    `docs/reference.md` does.
