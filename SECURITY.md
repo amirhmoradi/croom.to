@@ -44,8 +44,10 @@ install it; they are design choices or work not yet done, not secrets:
   ([deploy/dashboard/single-sign-on.md](deploy/dashboard/single-sign-on.md)); it does not protect the room devices'
   own pages.
 - **Keys are files on the room device**, readable by the room's user only: the Google service-account key, the Zoom
-  credentials, the Microsoft 365 client secret, the meeting notes services' keys, the TV's pairing key and the room's
-  key for the dashboard. They are not encrypted on the disk: whoever has the SD card has them.
+  credentials, the Microsoft 365 client secret, the Azure Communication Services key for Teams, the key of a Jitsi
+  Meet server that asks for one, the meeting notes services' keys, the TV's pairing key, the room's key for the dashboard
+  and the key of its own HTTPS certificate authority. They are not encrypted on the disk: whoever has the SD card has
+  them.
 - **Meeting notes cannot be taken yet.** This version only sets up the speech service and the language model your
   organization names, and checks them when someone presses **Check** in Settings: it sends them a recording that ships
   with the room and fixed texts, never the room's microphone. Those cross your network unencrypted when the address is

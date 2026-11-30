@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "De hardware", body: "Een Raspberry Pi of een pc die je zelf hebt gekocht, een tv en een USB-camera. Elk ervan kun je vervangen door een andere, uit welke winkel ook." },
     { title: "De software", body: "Elke regel is openbaar, onder de Apache 2.0-licentie. Je mag de software draaien, lezen, aanpassen en je aanpassingen houden." },
     { title: "Het beheer", body: "Het dashboard draait op een computer van jezelf. Er is geen portaal van een leverancier om je bij aan te melden, en geen Croom-account." },
-    { title: "De sleutels", body: "De sleutel van de agenda, de Zoom-sleutels en de koppelsleutel van de tv blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
+    { title: "De sleutels", body: "De sleutel van de agenda, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
     { title: "De schakelaar", body: "Er is geen licentie om te verlengen. Een ruimte vraagt niemand om toestemming om een vergadering te beginnen." },
   ],
   dependTitle: "Van wie een ruimte afhangt",

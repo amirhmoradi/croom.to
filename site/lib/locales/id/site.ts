@@ -173,7 +173,7 @@ export const SITE_ID: SiteCopy = {
     faq: [
       { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya. Tidak ada akun Croom, tidak ada langganan, dan tidak ada versi berbayar." },
       { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Untuk bergabung ke Jitsi Meet, ruangan memerlukan nama server Anda di Settings, dan tidak memerlukan akun kecuali server itu meminta token. Memesan dari layar ruangan memerlukan kalender yang boleh ditulisi ruangan: Google Workspace, atau kotak surat ruangan Microsoft 365 (hanya diuji dengan simulasi)." },
-      { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
+      { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
       { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS, dengan sertifikat dari otoritas sertifikat milik ruangan itu sendiri: layar yang memercayai otoritas itu terlindungi dari orang yang menyadap jaringan. Hal itu belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
     ],
     guidesTitle: "Panduan",
@@ -358,7 +358,8 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kamera dan mikrofon",
         paras: [
-          "Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun.",
+          "Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun.",
+          "Jika Anda mengaktifkan Auto framing (pembingkaian otomatis) atau penghitungan orang, komputer ruangan juga melihat sendiri gambar kamera, untuk mencari di mana orang berada atau berapa banyak. Yang disimpan hanya angka, tidak pernah gambar.",
           "Di panel dinding SMT1019, aplikasi Door Sign bisa berfungsi sebagai kamera untuk UniFi Protect. Fitur ini mati secara bawaan, dan tetap mati sampai Anda mengaktifkannya.",
         ],
       },
@@ -374,7 +375,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kunci",
         paras: [
-          "Kunci kalender, kunci Zoom, kunci pairing TV, dan kunci dasbor milik ruangan itu sendiri tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+          "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
         ],
       },
       {
