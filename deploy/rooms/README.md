@@ -27,9 +27,9 @@ location, and optional `tv:` defaults. Select the room's TV on the table to set 
   like `c_1885...@resource.calendar.google.com` (the resource email in the
   Admin console). The guide "Connect Croom rooms to Google Calendar"
   covers creating the rooms, the service account key and sharing. A room whose
-  bookings are in Microsoft 365 reads a room mailbox instead, and does not book
-  in it: the reference's "Read a Microsoft 365 room calendar" has the steps and
-  the `calendar.microsoft_*` keys.
+  bookings are in Microsoft 365 reads a room mailbox instead, and books in it
+  when its application may write to it: the reference's "Read a Microsoft 365
+  room calendar" has the steps and the `calendar.microsoft_*` keys.
 - `meeting.google_profile_dir`: where the room keeps its signed-in Google Meet
   session, `/var/lib/croom/meet-profile`. Leave it; the guide "Let Croom
   rooms join Google Meet" covers the room's Workspace user and the one-time

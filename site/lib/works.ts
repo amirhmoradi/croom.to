@@ -23,7 +23,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
   // Calendars
   [
     "works", // Google Calendar
-    "standIn", // Microsoft 365 (read only)
+    "standIn", // Microsoft 365 (read, and booked in when the room may write to the mailbox)
     "works", // No calendar
   ],
   // Room computers

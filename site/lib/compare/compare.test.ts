@@ -142,7 +142,9 @@ describe('comparisons ("Croom or X?" pages)', () => {
           if (/Teams|Webex/.test(row.criterion) && /meetings$/.test(row.criterion)) expect(marks?.[0], `${c.competitor}: ${row.criterion}`).toBe("no");
           if (row.criterion === "Calendar") {
             expect(marks?.[0], c.competitor).toBe("partly");
-            expect(row.croom, c.competitor).toContain("read only");
+            // read and booked in, and still Partly: the Microsoft 365 path has never been run against a real tenant
+            expect(row.croom, c.competitor).toContain("Google Calendar or a Microsoft 365 room mailbox, with booking from the room's screens");
+            expect(row.croom, c.competitor).not.toContain("read only");
             expect(row.croom, c.competitor).toContain("stand-in");
           }
         });

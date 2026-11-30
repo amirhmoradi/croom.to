@@ -110,7 +110,7 @@ export const SITE_ZH: SiteCopy = {
     features: [
       { title: "Zoom，走官方支持的方式", body: "Croom 通过 Zoom 自己的 Meeting SDK 加入会议，而不是伪装成普通浏览器。" },
       { title: "Google Meet，以真实身份加入", body: "每间会议室都以自己的 Google Workspace 用户身份加入，所以 Meet 会放行。" },
-      { title: "在门口预订", body: "会议室自己的屏幕上就有 Use now、Book、Cancel 和 End now，操作会写入会议室的 Google Calendar。" },
+      { title: "在门口预订", body: "会议室自己的屏幕上就有 Use now、Book、Cancel 和 End now，操作会写入会议室的日历。" },
       { title: "电视是会议室的一部分", body: "Croom 会在网络上找到电视，在会议前把它打开，并在桌上提供遥控器和触控板。" },
       { title: "把每个人都收进画面的摄像头", body: "平移、俯仰、变焦，三个预设位，还有 Frame people（框住所有人），适用于可以转动的摄像头。" },
       { title: "不用终端也能设置", body: "密钥、检查、日志、Wi-Fi 和 Google 登录都在桌上屏幕上，受 PIN 码保护。" },
@@ -135,7 +135,7 @@ export const SITE_ZH: SiteCopy = {
           title: "日历",
           rows: [
             { name: "Google Calendar", note: "可显示预订、加入会议，也可预订。需要 Google Workspace。" },
-            { name: "Microsoft 365", note: "可显示预订并加入会议。在会议室的屏幕上预订需要 Google Calendar。" },
+            { name: "Microsoft 365", note: "可显示预订并加入会议。会议室获准写入会议室邮箱后，可在会议室的屏幕上预订。" },
             { name: "没有日历", note: "用链接或会议 ID 加入。" },
           ],
         },
@@ -166,7 +166,7 @@ export const SITE_ZH: SiteCopy = {
     faqTitle: "常见问题",
     faq: [
       { q: "Croom 真的免费吗？", a: "是的。软件免费且开源，采用 Apache 2.0 许可。您需要花钱的是硬件。没有 Croom 账号，没有订阅，也没有付费版。" },
-      { q: "我需要哪些账号？", a: "Croom 这边一个都不需要。要加入 Google Meet，会议室需要一个自己的 Google 账号：本项目的会议室用的是 Google Workspace 用户，个人账号还没有试过。要加入 Zoom，它需要一个 Meeting SDK 应用的密钥，这个应用要用 Zoom 开发者账号创建。在会议室的屏幕上预订需要 Google Workspace。" },
+      { q: "我需要哪些账号？", a: "Croom 这边一个都不需要。要加入 Google Meet，会议室需要一个自己的 Google 账号：本项目的会议室用的是 Google Workspace 用户，个人账号还没有试过。要加入 Zoom，它需要一个 Meeting SDK 应用的密钥，这个应用要用 Zoom 开发者账号创建。在会议室的屏幕上预订需要一个会议室可以写入的日历：Google Workspace，或 Microsoft 365 的会议室邮箱（仅用模拟程序测试过）。" },
       { q: "会议室会监听或录制吗？", a: "不会。摄像头和麦克风只由会议使用，只在会议自己的页面里使用，别无他用。Croom 不录制、不转写，也不向任何地方发送任何东西。" },
       { q: "把它放在办公室网络上安全吗？", a: "会议室的页面对同一网络上的任何人开放，这样桌上屏幕和门牌才不需要登录。设置受 PIN 码保护。目前页面使用明文 HTTP。请把会议室放在您信任的网络上，就像对待打印机一样。" },
     ],

@@ -113,7 +113,7 @@ export const SITE_ID: SiteCopy = {
     features: [
       { title: "Zoom, lewat jalur yang didukung", body: "Croom bergabung lewat Meeting SDK milik Zoom sendiri, bukan lewat browser yang menyamar." },
       { title: "Google Meet, dengan identitasnya sendiri", body: "Setiap ruangan bergabung sebagai pengguna Google Workspace miliknya sendiri, jadi Meet mengizinkannya masuk." },
-      { title: "Pesan di depan pintu", body: "Use now, Book, Cancel, dan End now ada di layar ruangan itu sendiri, dan dicatat ke kalender Google ruangan." },
+      { title: "Pesan di depan pintu", body: "Use now, Book, Cancel, dan End now ada di layar ruangan itu sendiri, dan dicatat ke kalender ruangan." },
       { title: "TV adalah bagian dari ruangan", body: "Croom menemukan TV di jaringan, menyalakannya sebelum rapat, dan memberi meja sebuah remote serta touchpad." },
       { title: "Kamera yang memuat semua orang", body: "Gerakan kiri-kanan, atas-bawah, zoom, tiga preset, dan Frame people, untuk kamera yang bisa digerakkan." },
       { title: "Pengaturan tanpa terminal", body: "Kunci, pemeriksaan, log, Wi-Fi, dan login Google ada di layar meja, dilindungi PIN." },
@@ -138,7 +138,7 @@ export const SITE_ID: SiteCopy = {
           title: "Kalender",
           rows: [
             { name: "Google Calendar", note: "Menampilkan, bergabung, dan memesan. Perlu Google Workspace." },
-            { name: "Microsoft 365", note: "Menampilkan pemesanan dan bergabung ke rapatnya. Memesan dari layar ruangan memerlukan Google Calendar." },
+            { name: "Microsoft 365", note: "Menampilkan pemesanan dan bergabung ke rapatnya. Memesan dari layar ruangan jika ruangan diizinkan menulis ke kotak surat ruangan." },
             { name: "Tanpa kalender", note: "Bergabung dengan tautan atau ID rapat." },
           ],
         },
@@ -169,7 +169,7 @@ export const SITE_ID: SiteCopy = {
     faqTitle: "Pertanyaan umum",
     faq: [
       { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya. Tidak ada akun Croom, tidak ada langganan, dan tidak ada versi berbayar." },
-      { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Memesan dari layar ruangan memerlukan Google Workspace." },
+      { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Memesan dari layar ruangan memerlukan kalender yang boleh ditulisi ruangan: Google Workspace, atau kotak surat ruangan Microsoft 365 (hanya diuji dengan simulasi)." },
       { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
       { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Untuk saat ini halamannya memakai HTTP biasa. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
     ],

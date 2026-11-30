@@ -1148,7 +1148,7 @@
     title.textContent = ev.title;
     text.append(title);
     // A booking made at the room's screens says when it has not reached Google yet, or what it is double-booked with (spec 2026-10-25).
-    const about = ev.joinable ? platformName(ev.meeting_platform) : ev.clash ? "Double-booked with " + ev.clash : ev.pending ? "Not in Google Calendar yet" : "";
+    const about = ev.joinable ? platformName(ev.meeting_platform) : ev.clash ? "Double-booked with " + ev.clash : ev.pending ? "Not in " + calendarName() + " yet" : "";
     if (about) {
       const platform = document.createElement("p");
       platform.className = "platform";
@@ -1374,12 +1374,14 @@
 
   // Book the room, Use now and End now (spec 2026-10-25). The room has a calendar to book in when the status carries calendar.booking;
   // while Google is out of reach the room's day is shown as it was last read (offline_since says since when).
-  // A room that reads a Microsoft 365 calendar (spec 2026-11-29) has none to book in: calendar.read_only is true, the bookings box says
-  // where to book, and calendar.offline_since says since when the day shown is from while Microsoft is out of reach.
+  // A Microsoft 365 room whose application may only read its calendar (spec 2026-11-29 booking) has none to book in:
+  // calendar.read_only is true, the bookings box says where to book, and calendar.offline_since says since when the day shown is
+  // from while Microsoft is out of reach. One that may write is booked as a Google room is, and its calendar is called Outlook.
   const bookingOf = (cal) => (cal && cal.booking) || null;
   const offlineSince = (cal) => (bookingOf(cal) && bookingOf(cal).offline_since) || (cal && cal.offline_since) || null;
   const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
-  const READ_ONLY_NOTE = "Book this room in Outlook: booking here needs Google Calendar.";
+  const READ_ONLY_NOTE = "Book this room in Outlook: booking here is not set up.";
+  const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : "Google Calendar");
   let askEnd = null;   // the End now that has had its first tap: { key, until }
   let lastRevision = null;   // calendar.booking.revision as the last render saw it: a change at either screen reads today's bookings again
 
@@ -1490,7 +1492,7 @@
       body.dataset.state = "soon";
       el("kicker").textContent = "In use";
       el("headline").textContent = ongoing.title + " until " + fmtTime(new Date(ongoing.end_time));
-      el("detail").textContent = ongoing.clash ? "Double-booked with " + ongoing.clash : ongoing.pending ? "Booked here; not in Google Calendar yet." : "";
+      el("detail").textContent = ongoing.clash ? "Double-booked with " + ongoing.clash : ongoing.pending ? "Booked here; not in " + calendarName() + " yet." : "";
       return bookingSpecs(cal, ongoing).concat(laptopSpecs(cal, ongoing));
     }
 

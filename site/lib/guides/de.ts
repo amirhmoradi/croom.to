@@ -217,7 +217,7 @@ export const GUIDES_DE: Guide[] = [
     faq: [
       {
         q: "Funktioniert das ohne Google Workspace?",
-        a: "Diese Anleitung braucht es: Jeder Raum ist eine Raumressource in der Admin-Konsole von Google Workspace. Stattdessen kann ein Raum ein Microsoft-365-Raumpostfach lesen. Er zeigt dann die Buchungen und tritt ihnen bei, kann aber nicht an seinen eigenen Bildschirmen buchen, und dieser Weg ist nur an einer Simulation getestet. Die Schritte stehen in docs/reference.md im Repository.",
+        a: "Diese Anleitung braucht es: Jeder Raum ist eine Raumressource in der Admin-Konsole von Google Workspace. Stattdessen kann ein Raum ein Microsoft-365-Raumpostfach lesen. Er zeigt dann die Buchungen und tritt ihnen bei, und er bucht an seinen eigenen Bildschirmen, wenn er in das Postfach schreiben darf; dieser Weg ist nur an einer Simulation getestet. Die Schritte stehen in docs/reference.md im Repository.",
       },
       {
         q: "Was kann der Schlüssel?",
@@ -458,7 +458,7 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Buchen an der Tür" },
       {
         type: "p",
-        text: "Zum Buchen muss der Raum mit Google Kalender verbunden sein, und sein Kalender muss so freigegeben sein, dass der Raum Termine ändern darf. Ein Raum, der einen Microsoft-365-Kalender liest, zeigt seine Buchungen, und dort, wo sonst die Schaltflächen wären, steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Am Schild braucht niemand eine Anmeldung oder eine PIN.",
+        text: "Zum Buchen muss der Raum mit einem Kalender verbunden sein, in den er schreiben kann: Google Kalender, so freigegeben, dass der Raum Termine ändern darf, oder ein Microsoft-365-Raumpostfach, in das der Raum schreiben darf. Ein Microsoft-365-Raum, der seinen Kalender nur lesen darf, zeigt seine Buchungen, und dort, wo sonst die Schaltflächen wären, steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Am Schild braucht niemand eine Anmeldung oder eine PIN.",
       },
       {
         type: "steps",
@@ -963,7 +963,7 @@ export const GUIDES_DE: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "Der Raum liest diesen Kalender und bucht nicht darin. „Use now“ (Jetzt nutzen), „Book room“ (Raum buchen) und „End now“ (Jetzt beenden) brauchen Google Kalender, also hat ein Microsoft-365-Raum keines davon. Auf seinen Bildschirmen steht „Book this room in Outlook: booking here needs Google Calendar“ (Buche diesen Raum in Outlook: Buchen hier braucht Google Kalender). Die Leute buchen den Raum in Outlook.",
+        text: "Mit dem Lesezugriff, den diese Anleitung einrichtet, liest der Raum diesen Kalender und bucht nicht darin: Auf seinen Bildschirmen steht „Book this room in Outlook: booking here is not set up“ (Buche diesen Raum in Outlook: Buchen ist hier nicht eingerichtet), und die Leute buchen den Raum in Outlook. „Use now“ (Jetzt nutzen), „Book room“ (Raum buchen), „Cancel“ (Stornieren) und „End now“ (Jetzt beenden) funktionieren, sobald die Anwendung auch in das Raumpostfach schreiben darf: die Rolle Application Calendars.ReadWrite, vergeben mit demselben Geltungsbereich, also weiterhin nur für die Raumpostfächer. Der Raum beginnt dann von selbst zu buchen. Dieser Schritt steht in docs/reference.md im Repository, und auch er ist nur an einer Simulation getestet.",
       },
       {
         type: "p",
@@ -1050,7 +1050,7 @@ export const GUIDES_DE: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Kann man den Raum am Türschild oder am Tisch buchen?",
-        a: "Nicht mit einem Microsoft-365-Kalender. Der Raum liest ihn und bucht nicht darin, und auf seinen Bildschirmen steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Buchen an den Bildschirmen des Raums braucht Google Kalender.",
+        a: "Nur, wenn die Anwendung in das Raumpostfach schreiben darf. Mit dem Lesezugriff, den diese Anleitung einrichtet, liest der Raum den Kalender, und auf seinen Bildschirmen steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Mit der Rolle Application Calendars.ReadWrite für die Raumpostfächer schreiben „Use now“, „Book“, „Cancel“ und „End now“ in diesen Kalender. Das ist nur an einer Simulation getestet, nie an einem echten Mandanten.",
       },
       {
         q: "Tritt der Raum einem Teams-Meeting aus dem Kalender bei?",
@@ -1058,7 +1058,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         q: "Was kann die Anwendung lesen?",
-        a: "Nur die Kalender der Raumpostfächer, die du in ihren Geltungsbereich gelegt hast, und sie schreibt nie. Die Rolle ist Application Calendars.Read, weil der Raum den Text jeder Einladung braucht, um darin den Zoom- oder Meet-Link und den Kenncode zu finden.",
+        a: "Nur die Kalender der Raumpostfächer, die du in ihren Geltungsbereich gelegt hast, und mit dieser Rolle schreibt sie nie. Die Rolle ist Application Calendars.Read, weil der Raum den Text jeder Einladung braucht, um darin den Zoom- oder Meet-Link und den Kenncode zu finden.",
       },
       {
         q: "Wo wird das Client-Secret aufbewahrt?",

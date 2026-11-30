@@ -5,11 +5,15 @@ screens and the check say, and what is said to be verified. Teams stays unsuppor
 """
 
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
 
+from croom.calendar import service
+from croom.calendar.bookings import INTERACTIVE_WAIT_S
 from croom.calendar.providers import microsoft
+from croom.calendar.service import MICROSOFT_GRANT
 from croom.core.config import CalendarConfig, Config
 from croom.settings.credentials import KINDS
 from croom.settings.schema import BY_PATH, check_config
@@ -39,13 +43,16 @@ def test_the_reference_has_the_section_where_a_room_is_set_up_and_points_at_it()
 
 def test_it_says_what_is_verified_and_the_old_sentence_is_gone():
     assert "Microsoft 365 are untested" not in REFERENCE
-    assert "**This is verified against a stand-in for Microsoft Graph only, never against a real tenant.**" in flat(section())
+    assert ("**This is verified against a stand-in for Microsoft Graph only, never against a real tenant**, the reading and the "
+            "booking alike.") in flat(section())
     limits = REFERENCE[REFERENCE.index("Known limitations"):]
     assert ("The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant"
             in limits)
-    assert "`tests/unit/calendar/test_microsoft_provider.py`" in limits
-    assert (REPO / "tests" / "unit" / "calendar" / "test_microsoft_provider.py").is_file()
-    assert "The room does not book in a Microsoft 365 calendar." in limits
+    for tests in ("test_microsoft_provider.py", "test_microsoft_bookings.py"):
+        assert f"`tests/unit/calendar/{tests}`" in limits and (REPO / "tests" / "unit" / "calendar" / tests).is_file(), tests
+    assert "The room does not book in a Microsoft 365 calendar." not in REFERENCE       # it does, when it may write (spec 2026-11-29 booking)
+    assert "Booking in a Microsoft 365 calendar from the room's screens is tested the same way and no further" in limits
+    assert "A Microsoft 365 room whose application may only read its mailbox does not book: people book it in Outlook." in limits
 
 
 def test_it_gives_the_permission_scoped_to_the_room_mailboxes():
@@ -64,7 +71,85 @@ def test_it_gives_the_permission_scoped_to_the_room_mailboxes():
         assert needle in text, needle
     # the role the reference names is the one the room's own words name when a mailbox cannot be read
     assert "Application Calendars.Read" in microsoft.MicrosoftCalendarProvider().unreadable_words("room1@example.com")
-    assert "Calendars.ReadWrite" not in text                    # the room never writes
+    assert "with this role alone it never writes" in flat(text)
+
+
+def test_it_gives_the_permission_to_book_for_the_same_room_mailboxes_and_no_setting():
+    """Step 5 (spec 2026-11-29 booking): the write role with the scope of step 2, never in Entra, and what the room's own words name."""
+    text = section()
+    step = text[text.index("### 5. Book the room from its screens (optional)"):]
+    for needle in (
+        'New-ManagementRoleAssignment -App <Application ID> -Role "Application Calendars.ReadWrite" -CustomResourceScope "Croom rooms"',
+        "There is no setting to turn on: the permission is the switch.",
+        "do not grant `Calendars.ReadWrite` in Entra",
+        "so the read role of step 2 may stay or be removed",
+        "(nor `Calendars.ReadWrite`, for a room that books)",
+    ):
+        assert needle in flat(text), needle
+    assert "Application Calendars.ReadWrite" in MICROSOFT_GRANT and "(a new grant can take up to two hours)" in MICROSOFT_GRANT
+    assert text.index("### 4. Put the values on the room") < text.index("### 5. Book the room from its screens (optional)")
+    assert "](#5-book-the-room-from-its-screens-optional)" in text and "Microsoft says 30 minutes to 2 hours" in flat(step)
+    assert not [s for s in BY_PATH if "microsoft" in s and "book" in s]         # no setting: the permission is the switch
+
+
+def test_how_the_room_finds_out_that_it_may_book_is_the_codes_way():
+    step = flat(section()[section().index("### 5. Book the room from its screens (optional)"):])
+    assert 'a quarter hour named "Croom booking check" on January 1, 2000' in step
+    provider = (REPO / "src" / "croom" / "calendar" / "providers" / "microsoft.py").read_text(encoding="utf-8")
+    assert '"Croom booking check"' in provider and "datetime(2000, 1, 1, tzinfo=timezone.utc)" in provider
+    assert "then every 10 minutes while it does not book" in step and service.PROVE_EVERY_S == 600
+    assert "`microsoft/can-book.json`" in step and (service.MICROSOFT_FOLDER, service.PROOF_FILE) == ("microsoft", "can-book.json")
+    assert "`microsoft/bookings.json`, `calendar-cache.json` and `ended-early.json`" in step
+    assert "| `/var/lib/croom/microsoft/bookings.json`, `ended-early.json`, `calendar-cache.json`, `can-book.json` |" in REFERENCE
+    assert "With the read role alone Microsoft answers HTTP 403 and nothing is written." in step
+
+
+def test_what_the_room_writes_is_said_as_the_provider_writes_it():
+    step = flat(section()[section().index("### 5. Book the room from its screens (optional)"):])
+    assert "Graph's `transactionId`, set to `croom-` and the room's id for the booking" in step and microsoft.BOOKING_TAG == "croom-"
+    assert microsoft.booking_tag("9f2c1a7b3d4e") == "croom-9f2c1a7b3d4e" and "transactionId" in microsoft.SELECT.split(",")
+    assert "its times in UTC" in step and microsoft.graph_moment(datetime(2026, 11, 30, 9, tzinfo=timezone.utc))["timeZone"] == "UTC"
+    assert '"Booked on the <room> door sign" or "Started on the <room> room page"' in step
+    bookings = (REPO / "src" / "croom" / "calendar" / "bookings.py").read_text(encoding="utf-8")
+    assert 'f"{verb} on the {self.room_name} {booking.source}"' in bookings and 'verb = "Started" if' in bookings
+    assert "it is shown as **Free** (`showAs`)" in step and '{"showAs": "free"}' in (
+        REPO / "src" / "croom" / "calendar" / "providers" / "microsoft.py").read_text(encoding="utf-8")
+    assert "Nothing is deleted or declined and nobody is mailed" in step
+    assert "The room never writes an all-day or a recurring booking." in step
+
+
+def test_what_a_refused_or_busy_microsoft_looks_like_is_quoted_from_the_code():
+    step = flat(section()[section().index("### 5. Book the room from its screens (optional)"):])
+    assert f'"{service.MICROSOFT_REFUSED}"' in step
+    assert service.MICROSOFT_REFUSED == "The room may no longer change its Microsoft 365 calendar: book, end and cancel in Outlook"
+    assert "\"Outlook can't be reached right now; the room will send it when it can.\"" in step
+    booking_js = (STATIC / "booking.js").read_text(encoding="utf-8")
+    assert "can't be reached right now; the room will send it when it can.\"" in booking_js and 'data.calendar || "Google Calendar"' in booking_js
+    assert '"Not in Outlook yet"' in step
+    for page in ("app.js", "sign.js"):
+        script = (STATIC / page).read_text(encoding="utf-8")
+        assert '"Not in " + calendarName() + " yet"' in script and '"microsoft" ? "Outlook" : "Google Calendar"' in script, page
+    assert '"That time was just booked in Outlook: "' in step
+    assert 'f"That time was just booked in {name}: {taken[0].title}"' in (
+        REPO / "src" / "croom" / "calendar" / "bookings.py").read_text(encoding="utf-8")
+    assert "`Retry-After` of 10 seconds or less" in step and microsoft.WAIT_AT_MOST_S == 10
+    assert "silent for 10 seconds" in step and INTERACTIVE_WAIT_S == 10.0
+    assert "the proof is tried again every 10 minutes" in step
+    assert "**Not yet tried on a real tenant.**" in step
+
+
+def test_the_booking_spec_and_plan_are_there_linked_and_say_what_is_not_verified():
+    spec = REPO / "docs" / "superpowers" / "specs" / "2026-11-29-microsoft-365-booking-design.md"
+    plan = REPO / "docs" / "superpowers" / "plans" / "2026-11-29-microsoft-365-booking.md"
+    assert spec.is_file() and plan.is_file()
+    assert "docs/superpowers/specs/2026-11-29-microsoft-365-booking-design.md" in REFERENCE
+    assert "docs/superpowers/plans/2026-11-29-microsoft-365-booking.md" in REFERENCE
+    text = flat(spec.read_text(encoding="utf-8"))
+    assert "## 7. Not verified" in text and "There is still no Microsoft 365 tenant to test with." in text
+    assert f'"{service.MICROSOFT_REFUSED}"' in text or service.MICROSOFT_REFUSED in text
+    assert "every 10 minutes" in text and "`Application Calendars.ReadWrite`" in text and "`croom-`" in text
+    assert "`microsoft/can-book.json`" in text and "from eight days back to eight days ahead" in text and microsoft.FIND_DAYS == 8
+    assert "2026-11-29-microsoft-365-booking-design.md" in SPEC.read_text(encoding="utf-8")       # the first spec points on to it
 
 
 def test_the_settings_table_names_each_field_by_the_label_the_page_draws():
@@ -103,14 +188,19 @@ def test_the_yaml_it_shows_is_a_config_the_room_loads():
 
 def test_the_words_of_the_screens_and_of_the_check_are_the_ones_quoted():
     text = flat(section())
-    note = "Book this room in Outlook: booking here needs Google Calendar."
+    note = "Book this room in Outlook: booking here is not set up."
     assert f'"{note}"' in text
     for page in ("app.js", "sign.js"):
         assert f'READ_ONLY_NOTE = "{note}"' in (STATIC / page).read_text(encoding="utf-8"), page
     check = (REPO / "src" / "croom" / "calendar" / "check.py").read_text(encoding="utf-8")
     assert '"Teams link (the room does not join Teams)"' in text and '"Teams link (the room does not join Teams)"' in check
-    assert '"Bookings: the room reads this calendar and does not book in it."' in text
-    assert '"Bookings: the room reads this calendar and does not book in it. ' in check
+    assert ('"Bookings: the application may only read this room mailbox, so the door sign and the room page do not book it" and what '
+            "to grant") in text
+    assert ('"Bookings: the application may only read this room mailbox, so the door sign and the room page do not book it: "'
+            in check)
+    assert '"Bookings: the door sign and the room page can book this calendar."' in text
+    assert check.count('"Bookings: the door sign and the room page can book this calendar."') == 2      # Google's check and Microsoft's
+    assert "a room that only reads is not a failure" in text
     assert '"Room mailbox … not found or not open to this application"' in text
     assert "not found or not open to this application" in microsoft.MicrosoftCalendarProvider().unreadable_words("x@example.com")
     assert '"the client secret has expired"' in text and "the client secret has expired" in microsoft.SIGN_IN_CODES[7000222]
@@ -130,11 +220,13 @@ def test_the_numbers_are_the_codes():
     assert 'Prefer: outlook.timezone="UTC", outlook.body-content-type="text"' in spec and microsoft.PREFER in spec
 
 
-def test_what_a_microsoft_room_does_not_do_is_said_plainly():
+def test_what_a_microsoft_room_does_and_does_not_do_is_said_plainly():
     text = flat(section())
-    assert "The room reads this calendar and does not book in it." in text
-    assert ("**Use now**, **Book room**, **End now**, the booking Laptop mode makes and the release of a booking nobody came to need "
-            "Google Calendar") in text
+    assert "**Booking is by permission.**" in text
+    assert "A room whose application may only read the room mailbox reads it and does not book in it" in text
+    assert ("A room whose application may also write to the room mailbox has **Use now**, **Book room**, **Cancel**, **End now**, the "
+            "booking Laptop mode makes and the release of a booking nobody came to, as a Google room does") in text
+    assert "need Google Calendar" not in text and "needs Google Calendar" not in text
     assert "A booking that has only a Teams or Webex link is shown as a booking and is not offered to join" in text
     assert "it keeps them in memory only" in text
 

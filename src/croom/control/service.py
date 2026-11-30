@@ -791,8 +791,8 @@ class ControlService(Service):
             "current": self._event_dict(current) if current is not None else None,
             "next": self._event_dict(upcoming) if upcoming is not None else None,
             "booking": self._bookings.state() if self._bookings is not None else None,
-            # A calendar the room reads and does not book in (Microsoft 365, spec 2026-11-29): the screens say that booking needs
-            # Google Calendar, and, while it cannot be read, since when the bookings they show are from
+            # A calendar the room reads and does not book in (a Microsoft 365 room mailbox its application may only read, spec
+            # 2026-11-29 booking): the screens say to book in Outlook, and, while it cannot be read, since when the bookings are from
             "read_only": self._read_only_calendar,
             "offline_since": self._calendar_offline_since(),
         }
@@ -1808,9 +1808,14 @@ class ControlService(Service):
         return None
 
     def _apply_booking_hours(self, values: Dict[str, Any]) -> None:
-        """New booking hours, at once: the door sign and the room page offer them at their next look (no calendar: nothing to tell)."""
+        """New booking hours, at once: the door sign and the room page offer them at their next look (no calendar: nothing to tell).
+        A Microsoft 365 room that does not book at this moment is told too, for when it does."""
+        hours = values["calendar.booking_start"], values["calendar.booking_end"]
+        tell = getattr(self._calendar, "set_booking_hours", None)
+        if callable(tell) and tell(*hours) is True:
+            return
         if self._bookings is not None:
-            self._bookings.set_hours(values["calendar.booking_start"], values["calendar.booking_end"])
+            self._bookings.set_hours(*hours)
 
     def _apply_preset_names(self, values: Dict[str, Any]) -> None:
         """New camera preset names, at once: Camera framing shows them at its next status."""
@@ -3053,9 +3058,11 @@ class ControlService(Service):
         """The calendar service's RoomBookings, or None: a room with no calendar to book in."""
         return getattr(self._calendar, "bookings", None) if self._calendar is not None else None
 
-    NO_BOOKINGS = "Booking needs the room's Google Calendar, and none is set up"
-    # A room that reads a Microsoft 365 calendar (spec 2026-11-29): its screens offer no booking, and a request for one is told why
-    READ_ONLY_BOOKINGS = "Booking at the room's screens needs Google Calendar: this room reads a Microsoft 365 calendar, so book it in Outlook"
+    NO_BOOKINGS = "Booking needs a calendar for the room, and none is set up"
+    # A Microsoft 365 room whose application may only read the room mailbox (spec 2026-11-29 booking): its screens offer no booking,
+    # and a request for one is told why
+    READ_ONLY_BOOKINGS = ("Booking at the room's screens is not set up: the room may only read its Microsoft 365 calendar, so book it "
+                          "in Outlook")
 
     @property
     def _no_bookings(self) -> str:
@@ -3098,11 +3105,14 @@ class ControlService(Service):
         return asked, None
 
     def _booking_answer(self, booking, status: int = 200) -> web.Response:
-        """A booking as the page shows it, whether it waits to reach Google, and the calendar's refusal when it refuses."""
+        """A booking as the page shows it, whether it waits to reach the calendar, and the calendar's refusal when it refuses."""
         event = next((e for e in self._calendar.events if e.booking_id == booking.id), None) or booking.event()
-        problem = self._bookings.state()["problem"]
+        bookings = self._bookings      # (None when the room turned read-only this moment: a Microsoft 365 calendar that refused)
+        problem = bookings.state()["problem"] if bookings is not None else None
         return web.json_response({"booking": self._event_dict(event), "pending": booking.pending,
-                                  "warning": problem if booking.pending else None}, status=status)
+                                  "warning": problem if booking.pending else None,
+                                  # what people call the calendar it waits for: "Google Calendar", or "Outlook"
+                                  "calendar": getattr(bookings, "calendar_name", None) or "Google Calendar"}, status=status)
 
     async def _handle_book(self, request: web.Request) -> web.Response:
         asked, refusal = await self._booking_request(request, with_start=True)
