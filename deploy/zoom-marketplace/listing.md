@@ -111,8 +111,9 @@ verified for the account on the Publish page.
 1. TLS 1.2 or above for all network traffic including Zoom user data: **Yes**.
    Every call to Zoom (token, ZAK, SDK scripts, the meeting itself) is HTTPS,
    and the agent sets a TLS 1.2 floor on its own Zoom calls; Chromium only
-   speaks TLS 1.2+. The room page and the dashboard are plain HTTP on the
-   office network and carry no Zoom user data.
+   speaks TLS 1.2+. The room page answers over plain HTTP on the office
+   network, and over HTTPS for a screen that trusts the room's own certificate
+   authority; the dashboard is plain HTTP. Neither carries Zoom user data.
 2. Verification tokens / x-zm-signature for incoming webhook events: **No**.
    The app subscribes to no events and receives nothing from Zoom; say so in
    the reviewer notes ("no webhooks or event subscriptions").
