@@ -168,7 +168,7 @@ export const SITE_PT: SiteCopy = {
     faq: [
       { q: "O Croom é mesmo gratuito?", a: "Sim. O software é gratuito e de código aberto, sob a licença Apache 2.0. Você paga pelo hardware. Não há conta do Croom, assinatura nem versão paga." },
       { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Para entrar no Jitsi Meet, ela precisa do nome do seu servidor em Settings, e não precisa de conta, a menos que o servidor peça um token. Reservar pelas telas da sala exige uma agenda em que a sala possa escrever: o Google Workspace, ou uma caixa de correio de sala do Microsoft 365 (testada só com um simulador)." },
-      { q: "A sala escuta ou grava?", a: "Não. A câmera e o microfone são usados pela reunião, na página da própria reunião, e por mais nada. O Croom não grava, não transcreve e não envia nada a lugar nenhum." },
+      { q: "A sala escuta ou grava?", a: "Não. A câmera e o microfone são usados pela reunião, na página da própria reunião. O Croom não grava, não transcreve e não envia nada a lugar nenhum." },
       { q: "É seguro colocar na rede do meu escritório?", a: "As páginas da sala ficam abertas a qualquer pessoa na mesma rede, para que a tela da mesa e a placa da porta não precisem de login. As configurações ficam protegidas por um PIN. As páginas respondem em HTTP simples e em HTTPS, com um certificado da autoridade da própria sala: uma tela que confia nessa autoridade fica protegida de alguém que esteja escutando a rede. Isso ainda não foi experimentado em aparelhos reais. Coloque as salas em uma rede em que você confia, como faria com uma impressora." },
     ],
     guidesTitle: "Guias",
@@ -353,7 +353,8 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Câmera e microfone",
         paras: [
-          "A câmera e o microfone são usados pela reunião, na página da própria reunião, e por mais nada. O Croom não grava, não transcreve e não envia nada a lugar nenhum.",
+          "A câmera e o microfone são usados pela reunião, na página da própria reunião. O Croom não grava, não transcreve e não envia nada a lugar nenhum.",
+          "Se você ativar o Auto framing (enquadramento automático) ou a contagem de pessoas, o computador da sala também olha ele mesmo a imagem da câmera, para descobrir onde estão as pessoas ou quantas são. Ele guarda um número, nunca uma imagem.",
           "No painel de parede SMT1019, o app Door Sign pode funcionar como câmera para o UniFi Protect. Isso vem desativado por padrão e continua assim até você ativar.",
         ],
       },
@@ -369,7 +370,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Chaves",
         paras: [
-          "A chave da agenda, as chaves do Zoom, a chave de pareamento da TV e a chave da própria sala para o painel de controle ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
+          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
         ],
       },
       {

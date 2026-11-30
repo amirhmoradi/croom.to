@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "O hardware", body: "Um Raspberry Pi ou um PC que você comprou, uma TV e uma câmera USB. Cada um pode ser trocado por outro, de qualquer loja." },
     { title: "O software", body: "Cada linha é pública, sob a licença Apache 2.0. Você pode rodar, ler, modificar e ficar com as suas modificações." },
     { title: "O gerenciamento", body: "O painel de controle roda em um computador seu. Não há portal de fornecedor em que fazer login, nem conta do Croom." },
-    { title: "As chaves", body: "A chave da agenda, as chaves do Zoom e a chave de pareamento da TV ficam no aparelho da sala. Elas não são enviadas a nós: não existe para onde enviar." },
+    { title: "As chaves", body: "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala. Elas não são enviadas a nós: não existe para onde enviar." },
     { title: "O interruptor", body: "Não há licença para renovar. Uma sala não pede permissão a ninguém para começar uma reunião." },
   ],
   dependTitle: "De quem uma sala depende",

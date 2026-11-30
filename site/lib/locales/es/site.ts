@@ -172,7 +172,7 @@ export const SITE_ES: SiteCopy = {
     faq: [
       { q: "¿De verdad Croom es gratis?", a: "Sí. El software es gratuito y de código abierto, bajo la licencia Apache 2.0. Pagas el hardware. No hay cuenta de Croom, ni suscripción, ni versión de pago." },
       { q: "¿Qué cuentas necesito?", a: "Ninguna de Croom. Para unirse a Google Meet, la sala necesita una cuenta de Google propia: las salas del proyecto usan usuarios de Google Workspace, y no se ha probado con una cuenta personal. Para unirse a Zoom, necesita las claves de una aplicación Meeting SDK, creada con una cuenta de desarrollador de Zoom. Para unirse a Jitsi Meet, necesita el nombre de tu servidor en Settings (los ajustes), y ninguna cuenta, salvo que el servidor pida un token. Reservar desde las pantallas de la sala requiere un calendario en el que la sala pueda escribir: Google Workspace, o un buzón de sala de Microsoft 365 (solo probado con una simulación)." },
-      { q: "¿La sala escucha o graba?", a: "No. La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio." },
+      { q: "¿La sala escucha o graba?", a: "No. La cámara y el micrófono los usa la reunión, en la propia página de la reunión. Croom no graba, no transcribe ni envía nada a ningún sitio." },
       { q: "¿Es seguro ponerlo en la red de mi oficina?", a: "Las páginas de la sala están abiertas a cualquiera que esté en la misma red, para que la pantalla de la mesa y el letrero de la puerta no necesiten iniciar sesión. Los ajustes están protegidos por un PIN. Las páginas responden por HTTP sin cifrar y por HTTPS, con un certificado de la autoridad de la propia sala: una pantalla que confía en esa autoridad queda protegida de quien escuche en la red. Eso todavía no se ha probado en dispositivos reales. Pon las salas en una red de confianza, como harías con una impresora." },
     ],
     guidesTitle: "Guías",
@@ -357,7 +357,8 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Cámara y micrófono",
         paras: [
-          "La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio.",
+          "La cámara y el micrófono los usa la reunión, en la propia página de la reunión. Croom no graba, no transcribe ni envía nada a ningún sitio.",
+          "Si activas Auto framing (encuadre automático) o el recuento de personas, el ordenador de la sala también mira por sí mismo la imagen de la cámara, para saber dónde están las personas o cuántas hay. Guarda un número, nunca una imagen.",
           "En el panel de pared SMT1019, la aplicación Door Sign puede hacer de cámara para UniFi Protect. Viene desactivado, y sigue así hasta que tú lo actives.",
         ],
       },
@@ -373,7 +374,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario, las claves de Zoom, la clave de emparejamiento del televisor y la clave propia de la sala para el panel de control se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {
