@@ -97,14 +97,14 @@ Each has the options, what I recommend, and what follows from the choice.
    On a call: the room's name gains "(taking notes)", and the room writes in the chat at the start. (a) Notes start only once
    the call has been told: if the chat message is not confirmed, nothing is recorded. (b) Notes start anyway and the person at
    the table is asked to say it aloud.
-   **I recommend (a).** A room that records a call it could not tell is the case every lawsuit of section 5 is about. The card
+   **I recommend (a).** A room that records a call it could not tell is what the lawsuits of section 5 allege of others. The card
    also asks the person to say it aloud, because a chat is easy to miss; that is a request, and the room cannot check it.
 7. **Whether the notes link waits for HTTPS on the room's pages.** (a) The link is served on the HTTPS port only, so this is
    built after pull request #62 lands. (b) Also over plain HTTP, with the limit said.
    **I recommend (a).** Notes are the most sensitive thing a room would ever hold, and over HTTP anyone who can listen on the
    network reads them. Even with (a) a phone that has not been taught to trust the room's certificate authority shows its
    browser's warning; the documents must say that tapping through it keeps out a listener and not someone in the middle.
-8. **What is never built.** A microphone that always listens, a wake word or spoken commands; recognising a person by their
+8. **What is never built.** A microphone that always listens, a wake word or spoken commands; recognizing a person by their
    voice; reading emotion, attention or "engagement"; talk time or any score per person; notes that start without a notice;
    reading Google Meet's captions off its page; sound kept after it is words. **I recommend the owner confirm this list**, so
    that the website can say it and a later contribution can be refused by pointing at it (section 8.3 has the reasons).
@@ -439,6 +439,8 @@ class Provider:                                   # one file in croom/notes/prov
   the root helper from **Settings** (typed, **Upload** or **From USB stick**), never in `config.yaml`, never logged, never read
   back to a page, which is told only that there is a key and since when. A server on the organization's network may need none.
   It is not encrypted on the disk: whoever has the card has it, as `SECURITY.md` says of the others.
+- **An address outside the network must be `https://`.** One on the organization's network may be `http://`, as self-hosted
+  servers mostly are: the sound then crosses that network as it is, and the page that sets the address says so.
 - **Check.** A button sends a recording that ships with the room (a sentence read aloud, never the room's microphone) to the
   speech service and a fixed text to the model, and says what came back, where each one is, and whether the model read a long
   text whole.
@@ -490,7 +492,7 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
 - **A microphone that always listens, a wake word, spoken commands.** "The camera and the microphone are used by the meeting"
   is the promise people can check by looking at the TV. A room that listens for its name between meetings breaks it for three
   buttons' worth of convenience.
-- **Recognising a person by their voice.** It is the step that makes a voice biometric data (section 5), and it is what
+- **Recognizing a person by their voice.** It is the step that makes a voice biometric data (section 5), and it is what
   notetakers are sued over.
 - **Mood, attention, engagement.** The AI Act forbids inferring emotions at work.
 - **Talk time, or any score per person.** It turns a meeting room into a device that monitors employees.
@@ -602,7 +604,7 @@ The last of the four is true today and missing today; it can go in at once. "In 
 **"What a room talks to"**, on the same page, gains: "The speech service and the language model you chose, only while a room
 takes notes. Meeting notes is off by default." **"Keys"** gains the key of those services.
 
-**The question "Does the room listen or record?"** (the home page's and the sovereignty page's lists): "Not unless you switch it
+**The question "Does the room listen or record?"** (among the home page's questions): "Not unless you switch it
 on. The camera and the microphone are used by the meeting. With Meeting notes switched on in Settings, a person in the room can
 have the room take notes of one meeting: the TV says so, the sound goes to the speech service you chose and nowhere else, and
 it is deleted once it is words."
@@ -610,15 +612,17 @@ it is deleted once it is words."
 **The sovereignty page** (`site/lib/sovereignty/en.ts`). "The keys" names the new key. "What still depends on someone else"
 gains: "AI services, if you choose a hosted one. Meeting notes can run on a model on your own network, and then nothing leaves
 it. A hosted provider receives the sound or the words of each meeting it is used for." "Does Croom keep my meetings in-house?"
-gains a sentence: notes follow the services chosen.
+gains a sentence: notes follow the services chosen. "Does Croom send data to its makers?" still answers no, and its list of
+what a room talks to gains the two services, "if you switch Meeting notes on".
 
 **The roadmap** (`site/lib/roadmap/en.ts`): "ai-with-your-provider" keeps captions and translation as what is coming, and notes
 move to what a room does, with "verified against stand-ins only" for as long as that is true.
 
 **`SECURITY.md`.** The line on keys names the notes key. A new line: "**Meeting notes**, when switched on, are kept on the room
 device for a set time, encrypted with a key that is only in the link shown on the table screen. Whoever has that link reads
-them; the device's own user and whoever has the SD card do not. The sound and the words cross your network to the services you
-set, and beyond it if those are hosted." A way to read notes without the link joins the list of what is treated as a
+them; without it the kept file cannot be read, by the device's own user or by whoever has the SD card. The sound and the words
+cross your network to the services you set, unencrypted if their address is an `http://` one, and go beyond it if those are
+hosted." A way to read notes without the link joins the list of what is treated as a
 vulnerability.
 
 **The rest.** `docs/reference.md` (a section, the room's files, the config table, the routes), the quick start if the first-run
