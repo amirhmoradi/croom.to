@@ -14,6 +14,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
 - **Set a room up**
   - [Set up a room](#set-up-a-room): one room or several, the commands, the installer's options, updating
   - [A room's first run](#a-rooms-first-run): the quick start's room, the address on the TV, **Get started**
+  - [Install from the package](#install-from-the-package): the installer as a `.deb`, and what `apt remove` does
   - [A PC as the room computer](#a-pc-as-the-room-computer)
   - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
 - **Run a room**
@@ -66,6 +67,9 @@ same text, as pages for the Confluence space, is in [docs/guides/confluence](../
 **One room, to try it:** [the quick start](quick-start.md) is one command, one reboot and one page, with no dashboard,
 no calendar and no file to edit. What such a room does when it first starts is under
 [A room's first run](#a-rooms-first-run). The rest of this section is the path for several rooms.
+
+The installer also comes as a Debian package, with the command `croom-setup` in the script's place:
+[Install from the package](#install-from-the-package).
 
 Follow the five guides in this order:
 
@@ -215,6 +219,91 @@ started** on the room page (at 1280 by 800 and at a phone's width), the `.local`
 installer keeping the room as it is. **Not verified**: any of it on a Raspberry Pi or on real PC hardware, on a real
 TV, and a first call through it. What a container cannot show is listed under
 [What was verified, and how](#what-was-verified-and-how).
+
+## Install from the package
+
+The room computer's installer also comes as a Debian package, `croom_<version>_all.deb`. It is for people who do not pipe
+a script into a root shell, and for organisations that install software only as packages. One file serves every room
+computer the installer does: a Raspberry Pi (Raspberry Pi OS 64-bit, Bookworm or Trixie) and a PC (Debian 13 or Ubuntu
+24.04 LTS).
+
+**The package has not been installed on a Raspberry Pi or on a real PC yet.** It is checked in containers only
+([What was verified of the package](#what-was-verified-of-the-package)). Treat the first room installed from it as a
+trial.
+
+```bash
+sudo apt install ./croom_<version>_all.deb       # the installer and what it needs first; it starts nothing
+sudo croom-setup --name "Board room"             # the installer itself: several minutes, and it needs the internet
+sudo reboot
+```
+
+**Where the file is.** Releases that carry it are tagged `v<version>` on GitHub, with the file's SHA-256 beside it. Until
+the project has published one, build it from a clone: `bash packaging/build-deb.sh` writes
+`dist/croom_<version>_all.deb` (it needs `dpkg-deb` only, and installs nothing). The workflow
+`.github/workflows/package.yml` builds and checks the package on demand, on a tag `v*` and when a change touches it, keeps
+it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes. There is **no apt
+repository**: `apt upgrade` finds no newer package by itself.
+
+**The package is the installer, not the room's software.** It carries `installer/install.sh` as it was at the commit the
+package was built from (`/usr/share/croom/installer/install.sh`, with that commit in `/usr/share/croom/COMMIT`) and the
+command `croom-setup` (`/usr/sbin/croom-setup`), which runs it with the same options (`sudo croom-setup --help`). It
+depends on what the installer needs before it can ask apt for anything: Python 3.11 or newer with `venv` and its headers,
+`gcc` and `libc6-dev` (the installer compiles `evdev`), `git`, `curl` and `ca-certificates`. The browser, the desktop and
+the sound are still installed by the installer, after its checks: a PC that it refuses was given no desktop by apt.
+
+The room's software stays where the installer puts it: in release folders under `/opt/croom/releases`, which
+**Settings**, then **Software** updates and switches back ([Software updates](#software-updates)). The package owns no
+file there, nor under `/etc/croom` or `/var/lib/croom`, so apt and the room's own updates never write the same file.
+`croom-setup` installs the newest commit of `main`, as the script does, and not the commit the package was built from: a
+room that **Settings** had moved forward would otherwise be moved back.
+
+Installing the package does not run the installer, for three reasons: the installer asks apt for packages, which apt
+cannot give while it is installing this one; it downloads for several minutes; and it must be told which account the
+room runs as (`sudo`'s user, or `--user NAME`).
+
+### What install, upgrade, remove and purge do
+
+| Command | What it does |
+|---|---|
+| `sudo apt install ./croom_<version>_all.deb` | Puts the installer and `croom-setup` in place and says what to run next. It starts nothing and makes no room. |
+| The same command with a newer file | Replaces the installer and `croom-setup`. On a machine that is a room it says "this machine is a room already, and its software was not changed or restarted": no release is built, the link is not moved, no service is restarted. |
+| `sudo croom-setup` | Runs the installer: on a new machine it makes the room; on a room it updates the software and keeps the settings, as running the script again does. |
+| `sudo apt remove croom` | The machine stops being a room. `croom.service`, `croom-admin.service` and `croom-ui.service` are stopped, disabled and deleted, and `/opt/croom` is removed (the releases and the meeting browser), with `/etc/sudoers.d/croom`, the Start Croom desktop icon, the line of the desktop's autostart that parks the pointer and, on Ubuntu, `/etc/apparmor.d/croom-chromium`. **Kept:** `/etc/croom` (the config and the keys), `/var/lib/croom` (the Google sign-in, the PIN, the bookings), `/var/lib/croom-admin` and `/var/log/croom`. Installing the package and running `croom-setup` again brings the same room back. |
+| `sudo apt purge croom` | Also removes those four folders, and the small system files the installer wrote for the room: `/etc/udev/rules.d/99-croom-uinput.rules`, `/etc/modules-load.d/croom-uinput.conf`, `/etc/systemd/journald.conf.d/90-croom.conf` and, on a PC, `/etc/lightdm/lightdm.conf.d/50-croom.conf` (the PC then shows LightDM's sign-in screen at its next start). |
+
+**Never undone**, by remove or by purge: the keyboard layout, kanshi's profile for the TV (the one it replaced is still
+beside it as `config.before-croom`), the groups the room's user joined, the packages the installer added and, on a PC,
+the desktop it set up. Undoing them could take from the machine something its owner uses.
+
+**A room installed with the script is the same room.** The package looks at the folders, not at how they came to be.
+Installing it on a room the script installed changes nothing, `sudo croom-setup` then updates that room, and
+`sudo apt remove croom` removes it.
+
+Not in the package: the table screen (`install-kiosk.sh`) and the dashboard (`install-dashboard.sh`), which are still
+run from a clone of the repository.
+
+### What was verified of the package
+
+Everything below was run in disposable Docker containers by `.github/scripts/pc_install_check.sh package`, on the file
+the workflow built. Nothing was run on a Raspberry Pi or on real PC hardware.
+
+- **Debian 13 and Ubuntu 24.04 (x86-64), the package's whole life.** apt installs it with what it depends on, and with no
+  desktop, browser or sound; installing it makes no room and asks systemd nothing; `croom-setup` refuses a system without
+  systemd and leaves every file as it was, then installs a single room, which starts on a desktop without a screen and
+  answers on port 8080 on its first run; a newer package installed over the running room leaves its release, its units,
+  its config and its process as they were; `apt remove` asks systemd to stop and disable the services, deletes them and
+  `/opt/croom`, and keeps the settings; the package and `croom-setup` again bring the room back with the config it had;
+  `apt purge` leaves none of the folders and files named above.
+- **Debian 12 (x86-64).** The package installs (Python 3.11 is its floor), and `croom-setup` refuses the PC as the
+  installer does, changing nothing.
+- **Debian 12 and 13 on arm64**, the systems Raspberry Pi OS is built from. apt installs the package with what it
+  depends on, and `croom-setup --help` runs. A Raspberry Pi's install steps are not run there: a container is not a
+  Raspberry Pi, and Debian lacks Raspberry Pi's own packages.
+
+**Not verified:** the package on a Raspberry Pi with Raspberry Pi OS, or on a real PC. `croom-setup` on a Raspberry Pi
+is the installer that real rooms were installed with, run from another path: that it is the same file is tested, and
+that it behaves the same there is not. systemd really stopping and disabling the services on `apt remove` was not seen
+either: in a container `systemctl` is a stand-in that writes down what it was asked.
 
 ## A PC as the room computer
 
@@ -557,6 +646,7 @@ config names another.
 | `/var/lib/croom/meet-capture-<UTC time>.zip` | Captures of Google Meet's page, the newest three. |
 | `/var/lib/croom-admin/` | The root helper's own record, root's alone (mode 700). `/run/croom-admin.sock` is its socket. |
 | `croom.service`, `croom-admin.service` | The room software and its root helper, under `/etc/systemd/system`. |
+| `/usr/sbin/croom-setup`, `/usr/share/croom/` | Only on a room installed from the package: the command that runs the installer, and the installer with the commit it is from ([Install from the package](#install-from-the-package)). |
 
 ## Settings on the table screen
 
@@ -1356,7 +1446,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 
 The PC install is checked for real in a container, never on a machine you keep (the script refuses to run outside one):
 `docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh`, with `ubuntu:24.04` for
-Ubuntu, and `kiosk` after the script's name for the table screen or `quick` for the quick start; each takes about five minutes.
+Ubuntu, and `kiosk` after the script's name for the table screen, `quick` for the quick start or `package` for the
+package ([Install from the package](#install-from-the-package)); each takes about five minutes, and `package` about ten.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) has the contributor's path: the commands for each part, the rules, and what CI
 runs. The essentials:
@@ -1429,6 +1520,7 @@ the plan holds the how, step by step with the code.
 | Your own photographs on the door sign: **Settings**, then **Door sign pictures** adds up to twelve (JPEG, PNG or WebP by content, 20 MB and 50 megapixels at most), each decoded in a process of its own and kept as a JPEG of the room's own making in the data directory; chosen there or under **Options**, then **Door sign**; a slightly heavier overlay so that every word reads over any picture. Run against real files and a desktop Chromium, not on a Raspberry Pi, a wall panel or a phone | [spec](../docs/superpowers/specs/2026-11-29-door-sign-photos-design.md) | [plan](../docs/superpowers/plans/2026-11-29-door-sign-photos.md) |
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
+| The room computer's installer as a Debian package: one `croom_<version>_all.deb` for a Raspberry Pi and a PC, the command `croom-setup`, nothing of the room's software in it (the release folders stay the root helper's), `apt remove` and `apt purge` as the first way to remove a room, built with `dpkg-deb` and checked in containers, never yet on a Raspberry Pi or a real PC | [spec](../docs/superpowers/specs/2026-11-29-system-package-design.md) | [plan](../docs/superpowers/plans/2026-11-29-system-package.md) |
 
 ### Decisions worth knowing before changing things
 
@@ -1470,6 +1562,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | The door sign's camera in UniFi Protect | Its people detection is built and not yet tried on a panel or against a Protect console. What was tried of the picture and the sound is in their specs. | [Specs and plans](#specs-and-plans) |
 | The quick start: the install with no config, the first-run screen, **Get started** | Run in a Debian 13 container at every change. Not yet on a Raspberry Pi or on real PC hardware, and no first call through it. | [A room's first run](#a-rooms-first-run) |
 | A PC as the room computer or the table screen | Verified in containers only (Debian 13 and Ubuntu 24.04). Never yet on real PC hardware. | [What was verified, and how](#what-was-verified-and-how) |
+| The package (`croom_<version>_all.deb`) and `croom-setup` | Installed, upgraded, removed and purged in containers (Debian 12 and 13, Ubuntu 24.04; x86-64 and arm64). Never yet on a Raspberry Pi or on real PC hardware. | [What was verified of the package](#what-was-verified-of-the-package) |
 | A Microsoft 365 room calendar, read and booked in | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
@@ -1490,6 +1583,7 @@ Mostly inherited from the first prototype, or work not yet done:
 - Room settings are verified against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android, not yet on a room's Pis or a panel: the hands-on checklist under [Settings on the table screen](#settings-on-the-table-screen) and the door sign's own are still to be run.
 - A PC as the room computer or the table screen is verified in containers only, never yet on real PC hardware: [What was verified, and how](#what-was-verified-and-how) lists what was run and what is still to be seen in a room.
 - Your own photographs on the door sign are verified with real picture files on a development machine and in a desktop Chromium, not yet on a Raspberry Pi, a wall panel or a phone: how long a Pi takes to convert a 50 megapixel picture is not known (it is given 60 seconds). An iPhone's HEIC pictures are refused: a browser that does not turn them into JPEG when they are chosen must be given JPEGs.
+- The package ([Install from the package](#install-from-the-package)) is the installer and not the room's software, and there is no apt repository: a newer package is a file to download and install, and `apt upgrade` finds none by itself. It is verified in containers only, never yet on a Raspberry Pi or on real PC hardware. `apt purge croom` does not undo the keyboard layout, the TV's mode, the user's groups, the packages the installer added or a PC's desktop.
 - The touch UI (`croom-ui`) is untested.
 - `--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run in the PC's containers over an install that had its units already. It has not been run on a Raspberry Pi or on a machine that never had the services, and a room started by hand from the two commands was not run for a day.
 - The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. Booking in a Microsoft 365 calendar from the room's screens is tested the same way and no further (`tests/unit/calendar/test_microsoft_bookings.py`): the create, the change and the delete of an event, a refusal for an application that may only read, a busy Graph and a lost answer. Still to be seen on a real tenant: that a room mailbox takes and keeps a booking written this way, that `transactionId` comes back with the calendar, and that showing a meeting as Free frees the room in Outlook. A Microsoft 365 room whose application may only read its mailbox does not book: people book it in Outlook.

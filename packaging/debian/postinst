@@ -1,0 +1,36 @@
+#!/bin/bash
+#
+# The croom package, once its files are in place: it says what to do next, and does nothing else.
+#
+# It does not run croom-setup. The installer asks apt for packages (apt is busy: it is installing this package), fetches
+# the room's software from the internet for several minutes, and must be told which account the room runs as. And on a
+# machine that is a room already it must change nothing: the room's software is the room's own to update, from Settings
+# (docs/superpowers/specs/2026-11-29-system-package-design.md, section 4).
+
+set -e
+
+# Where a room computer's running release is linked (installer/install.sh)
+VENV_LINK=/opt/croom/venv
+
+next_steps() {
+    if [[ -x "$VENV_LINK/bin/python" ]]; then
+        echo "croom: this machine is a room already, and its software was not changed or restarted."
+        echo "croom: the room is updated from its own page (Options, Settings, Software), or by: sudo croom-setup"
+    else
+        echo "croom: the installer is in place. This machine is not a room yet. To make it one:"
+        echo "croom:     sudo croom-setup                  (several minutes; it needs the internet)"
+        echo "croom:     sudo croom-setup --help           for the room's name and the other options"
+    fi
+}
+
+main() {
+    case "${1:-}" in
+        configure) next_steps ;;
+    esac
+}
+
+# Run when dpkg executes it; not when sourced by the tests
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+    exit 0
+fi
