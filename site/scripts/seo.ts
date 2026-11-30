@@ -363,7 +363,7 @@ const NOT_FITS = [
   "The room must join Microsoft Teams or Webex meetings by itself: not supported yet. Laptop mode lends the room's camera and TV to a laptop at the table instead.",
   "The room's calendar is in Exchange, or people must book a Microsoft 365 room from its own screens: a room only reads a Microsoft 365 room mailbox (its bookings show and can be joined), booking from the room's screens needs Google Calendar, and the Microsoft 365 path is tested against a stand-in only.",
   "The buyer needs a system verified on real hardware by its maker: most of Croom has run in real rooms on a Raspberry Pi, but the project has not yet verified it on real hardware itself, and the quick start, a PC as the room computer, TV control and the Microsoft 365 calendar are tested in containers or against stand-ins only.",
-  "The room must sit on an untrusted or shared network: the room's pages are open on the local network with no sign-in and use plain HTTP for now. Only Settings is behind a PIN.",
+  "The room must sit on an untrusted or shared network: the room's pages are open on the local network with no sign-in. Only Settings is behind a PIN, and HTTPS protects only the screens that were made to trust the room's own certificate authority.",
   "The buyer needs a vendor contract, certified hardware or a support line: Croom is a young open-source project, maintained by the people who use it.",
   "Zoom meetings hosted by other accounts are essential on day one: that needs the organization's own Meeting SDK app approved by Zoom's review, and has not yet been verified on a live outside-hosted meeting.",
 ];

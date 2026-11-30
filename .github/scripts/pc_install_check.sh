@@ -487,6 +487,125 @@ check_kiosk() {
         ! grep -q "Installing the desktop" /opt/croom-check/install-2.log /opt/croom-check/install-3.log || { echo "apt was asked again for packages that are installed"; return 1; }
     }
     check "a second run and an agent's run finish, add no line twice and ask apt for nothing" again
+
+    # HTTPS on the room's pages (docs/reference.md, "HTTPS on the room's pages"): the table screen given the room's HTTPS address.
+    # The room is a stand-in: a page served over TLS with a certificate from an authority of its own, made here with openssl in
+    # the shape the room software makes its own (name constraints, a server's certificate for 127.0.0.1). What is real is
+    # everything on the table screen's side: the installer learning the authority, certutil, Debian's own Chromium.
+    say "The table screen on the room's HTTPS address (a stand-in room with an authority of its own)"
+    local room=/opt/croom-check/https-room
+    make_https_room() {
+        mkdir -p "$room" && cd "$room" || return 1
+        cat > authority.cnf << 'AUTHORITY'
+[req]
+distinguished_name = dn
+x509_extensions = ca
+prompt = no
+[dn]
+O = Croom
+CN = Croom room authority (check)
+[ca]
+basicConstraints = critical,CA:TRUE,pathlen:0
+keyUsage = critical,keyCertSign,cRLSign
+nameConstraints = critical,permitted;DNS:local,permitted;DNS:localhost,permitted;IP:10.0.0.0/255.0.0.0,permitted;IP:172.16.0.0/255.240.0.0,permitted;IP:192.168.0.0/255.255.0.0,permitted;IP:127.0.0.0/255.0.0.0
+extendedKeyUsage = serverAuth
+subjectKeyIdentifier = hash
+AUTHORITY
+        printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n' > server.ext
+        openssl ecparam -name prime256v1 -genkey -noout -out authority-key.pem \
+            && openssl req -x509 -new -key authority-key.pem -sha256 -days 3650 -config authority.cnf -out authority.pem \
+            && openssl ecparam -name prime256v1 -genkey -noout -out server-key.pem \
+            && openssl req -new -key server-key.pem -subj "/O=Croom/CN=Croom room pages" -out server.csr \
+            && openssl x509 -req -in server.csr -CA authority.pem -CAkey authority-key.pem -CAcreateserial -days 397 -sha256 -extfile server.ext -out server.pem \
+            || return 1
+        cat > serve.py << 'SERVE'
+import http.server, ssl, sys
+
+class Room(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/api/https/authority.pem":
+            body, kind = open("authority.pem", "rb").read(), "application/x-pem-file"
+        elif self.path == "/api/status":
+            body, kind = b"{}", "application/json"
+        else:
+            body, kind = b"<h1>Croom room page over HTTPS (a stand-in)</h1>", "text/html"
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 8443), Room)
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+context.load_cert_chain("server.pem", "server-key.pem")
+server.socket = context.wrap_socket(server.socket, server_side=True)
+server.serve_forever()
+SERVE
+        (python3 "$room/serve.py" > /opt/croom-check/page-https.log 2>&1 &)
+        local _
+        for _ in $(seq 1 15); do
+            curl -fs --max-time 2 --cacert authority.pem -o /dev/null https://127.0.0.1:8443/api/status && return 0
+            sleep 1
+        done
+        cat /opt/croom-check/page-https.log
+        return 1
+    }
+    check "a stand-in room serves its page over HTTPS with a certificate from an authority of its own" make_https_room
+    wrong_fingerprint_stops() {
+        local output code
+        output=$(KIOSK_USER="$ROOM_USER" bash "$SOURCE/installer/install-kiosk.sh" --url https://127.0.0.1:8443/ --fingerprint "$(printf '00%.0s' $(seq 1 32))" 2>&1)
+        code=$?
+        [[ $code -eq 1 ]] || { echo "exit code $code, not 1"; echo "$output" | tail -n 5; return 1; }
+        grep -qF "which is not the one given with --fingerprint. Nothing was kept." <<< "$output" || { echo "$output" | tail -n 8; return 1; }
+        test ! -e /etc/croom-kiosk/room-authority.pem || { echo "an authority was kept"; return 1; }
+        grep -qF 'URL="'"$KIOSK_URL"'?keyboard=1"' /usr/local/bin/croom-kiosk || { echo "the kiosk command was changed"; return 1; }
+    }
+    check "with another fingerprint than the room's the setup stops, keeps no authority and leaves the kiosk as it was" wrong_fingerprint_stops
+    set_up_on_https() {
+        local fingerprint
+        fingerprint=$(openssl x509 -in "$room/authority.pem" -noout -fingerprint -sha256 | cut -d= -f2)
+        KIOSK_USER="$ROOM_USER" bash "$SOURCE/installer/install-kiosk.sh" --url https://127.0.0.1:8443/ --fingerprint "$fingerprint" > /opt/croom-check/install-https.log 2>&1 \
+            || { tail -n 40 /opt/croom-check/install-https.log; return 1; }
+        cmp -s /etc/croom-kiosk/room-authority.pem "$room/authority.pem" || { echo "the authority kept is not the room's"; return 1; }
+        [[ "$(stat -c %a /etc/croom-kiosk/room-authority.pem)" == 644 ]] || { echo "the kiosk's user cannot read the authority"; return 1; }
+        grep -qF "Its fingerprint is the one given with --fingerprint" /opt/croom-check/install-https.log || { tail -n 20 /opt/croom-check/install-https.log; return 1; }
+        runuser -u "$ROOM_USER" -- certutil -d "sql:$home/.pki/nssdb" -L | grep -q "Croom room authority" || { echo "the authority is not in $ROOM_USER's certificate database"; return 1; }
+        [[ "$(stat -c %U "$home/.pki/nssdb/cert9.db")" == "$ROOM_USER" ]] || { echo "the certificate database is not the user's own"; return 1; }
+        grep -qF -- '--cacert /etc/croom-kiosk/room-authority.pem "$URL"' /usr/local/bin/croom-kiosk || { echo "the kiosk command does not wait with the room's authority"; return 1; }
+        ! grep -q -- "ignore-certificate-errors" /usr/local/bin/croom-kiosk || { echo "the kiosk command tells Chromium to ignore certificates"; return 1; }
+        python3 -c 'import json; c = json.load(open("/var/lib/croom-kiosk/config.json")); assert c["url"] == "https://127.0.0.1:8443/" and c["authority"] == "/etc/croom-kiosk/room-authority.pem", c'
+    }
+    check "the setup with the HTTPS address learns the room's authority, keeps it and puts it in the user's certificate database (certutil)" set_up_on_https
+    agent_over_https() {
+        PYTHONPATH=/opt/croom-kiosk/good/tools/kiosk_agent python3 -c '
+import croom_kiosk_agent as agent
+assert agent.room_answers("https://127.0.0.1:8443/", "/etc/croom-kiosk/room-authority.pem") is True
+assert agent.room_answers("https://127.0.0.1:8443/", None) is False        # the system'"'"'s authorities do not know a room
+status, _ = agent.http_post("https://127.0.0.1:8443/api/devices/checkin", b"{}", {}, authority="/etc/croom-kiosk/room-authority.pem")
+print("the agent reached the room over HTTPS:", status)'
+    }
+    check "the table screen's agent reaches the room over HTTPS with that authority, and not without it" agent_over_https
+    (cd "$home" && runuser -u "$ROOM_USER" -- env HOME="$home" USER="$ROOM_USER" LOGNAME="$ROOM_USER" SHELL=/bin/bash XDG_RUNTIME_DIR="$runtime" \
+        WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman labwc > /opt/croom-check/labwc-https.log 2>&1 &)
+    # The kiosk command asks for the page once itself (curl, with the room's authority). The second request is Chromium's, which
+    # asks a server for a page only once it has accepted its certificate: a certificate it refused shows a warning and asks nothing.
+    kiosk_opens_over_https() {
+        local _
+        for _ in $(seq 1 45); do
+            if pgrep -u "$ROOM_USER" -f "chromium.*--kiosk" > /dev/null && [[ "$(grep -c "GET /?keyboard=1" /opt/croom-check/page-https.log)" -ge 2 ]]; then
+                return 0
+            fi
+            sleep 2
+        done
+        cat /opt/croom-check/labwc-https.log /opt/croom-check/page-https.log | tail -n 30
+        return 1
+    }
+    check "Chromium, in kiosk mode, accepts the room's certificate and asks for the room page over HTTPS" kiosk_opens_over_https
+    if [[ -n "$REPORT_DIR" ]]; then
+        cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
+    fi
+    pkill -u "$ROOM_USER" > /dev/null 2>&1
+    pkill -f "$room/serve.py" > /dev/null 2>&1
 }
 
 # =================================================================================================================================

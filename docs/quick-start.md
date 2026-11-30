@@ -119,6 +119,10 @@ You can also hide it yourself with **Hide this list** (two taps). Everything it 
 
 - **The room's pages are open on your network, over plain HTTP.** Anyone who can reach the room computer on port 8080
   can join and leave a meeting from it. **Settings** is the one part behind the PIN. Put the room on a network you trust.
+- **The same pages answer over HTTPS**, on port 8443, with a certificate from a certificate authority the room makes
+  for itself. A phone or a laptop is protected from someone listening on the network once it trusts that authority:
+  open the room page's address followed by `/trust` and compare the fingerprint with the one on the TV. Not yet tried
+  on real devices ([HTTPS on the room's pages](reference.md#https-on-the-rooms-pages)).
 - **A forgotten PIN** is reset on the room computer: `sudo rm /var/lib/croom/settings-pin.json`.
 - **To update the room**, open **Options**, **Settings**, **Software**, or run the installer again.
 - **Everything else** is in the [reference](reference.md): every screen, setting, file and known limitation. What a

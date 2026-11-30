@@ -117,7 +117,7 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
 3. **`tests/known_failures.txt` is the only list of tolerated failures.** Do not add to it to make a change pass.
    Delete a line when its test passes.
 4. **Say what is true.** Zoom and Google Meet are supported; Teams and Webex are not. The room's pages are open on the
-   local network over plain HTTP. Anything verified against a stand-in only says so where it is claimed. Do not write
+   local network over plain HTTP, and HTTPS protects only a screen that trusts the room's own authority. Anything verified against a stand-in only says so where it is claimed. Do not write
    copy that promises more than `docs/reference.md` does.
 5. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.
 6. **The name is Croom**, in text and in identifiers.

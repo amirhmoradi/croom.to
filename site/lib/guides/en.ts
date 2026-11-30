@@ -113,7 +113,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "warning",
-        text: "The room's pages are open on the local network by design, over plain HTTP. Anyone who can reach port 8080 can control a meeting and read its title. Only Settings is behind the PIN. Put rooms on a network you trust.",
+        text: "The room's pages are open on the local network by design, over plain HTTP on port 8080 and over HTTPS on port 8443. Anyone who can reach them can control a meeting and read its title. Only Settings is behind the PIN. HTTPS uses a certificate from the room's own authority and protects a screen that trusts it. It has not been tried on real devices. Put rooms on a network you trust.",
       },
     ],
     faq: [
@@ -1162,7 +1162,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Good to know" },
       {
         type: "warning",
-        text: "The room's pages are open on your network, over plain HTTP. Anyone who can reach the room computer on port 8080 can join and leave a meeting from it. Settings is the one part behind the PIN. Put the room on a network you trust.",
+        text: "The room's pages are open on your network, over plain HTTP. Anyone who can reach the room computer on port 8080 can join and leave a meeting from it. Settings is the one part behind the PIN. The same pages answer over HTTPS on port 8443, with a certificate from the room's own authority: a phone or laptop that trusts it is protected from someone listening on the network, and the room page's address followed by /trust says how. This has not been tried on real devices. Put the room on a network you trust.",
       },
       {
         type: "warning",
@@ -1210,7 +1210,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "p",
-        text: "Five wrong PINs lock the pad for 10 minutes. Security changes the PIN: the current one, then the new one twice. The everyday controls stay outside the PIN: Camera framing, Mic level, the Screensaver, the Door sign's look, the TV remote and Key click.",
+        text: "Five wrong PINs lock the pad for 10 minutes. Security changes the PIN: the current one, then the new one twice. It also shows the room's HTTPS addresses and the fingerprint of the room's own certificate authority, and can keep Settings to HTTPS. It also shows the room's HTTPS addresses and the fingerprint of the room's own certificate authority, and can keep Settings to HTTPS. The everyday controls stay outside the PIN: Camera framing, Mic level, the Screensaver, the Door sign's look, the TV remote and Key click.",
       },
       { type: "h2", text: "The pages" },
       {
@@ -1222,7 +1222,7 @@ export const GUIDES_EN: Guide[] = [
           "Devices: the speaker, the microphone and the camera, and the camera preset names.",
           "Laptop switch, and AI & dashboard: Laptop mode, auto framing, and the dashboard's address and enrollment token.",
           "Network: a card per device, with Change Wi-Fi.",
-          "Check: one button each for Calendar, TV, Laptop switch, Google sign-in, Zoom keys and Dashboard.",
+          "Check: one button each for Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard and HTTPS.",
           "Logs: the room software's log, newest first, as All or Warnings and errors.",
           "Software: a card per device, with its version, the newest on GitHub, Update and Reboot.",
         ],
@@ -1284,7 +1284,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "warning",
-        text: "To be honest about testing: saving and the undo, software updates and rollback, and Wi-Fi with its safety net are tested against stand-ins for the system's own tools, GitHub and Android, not yet on a room's own devices. The Settings pages are plain HTTP on the office network, so the PIN and an uploaded key cross it unencrypted.",
+        text: "To be honest about testing: saving and the undo, software updates and rollback, and Wi-Fi with its safety net are tested against stand-ins for the system's own tools, GitHub and Android, not yet on a room's own devices. Over plain HTTP the PIN and an uploaded key cross the office network unencrypted. Over the room's HTTPS address, on a screen that trusts the room's own authority, they do not. HTTPS is tested on a development machine and in containers, not yet on a room's own devices.",
       },
     ],
     faq: [
