@@ -11,15 +11,11 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "real-hardware": {
     title: "Checked on real hardware",
-    body: "The quick start, a PC as the room computer, TV control and the Microsoft 365 calendar are tested in containers or against stand-ins only. The next step is to confirm each of them in a real room.",
+    body: "The quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and booking in it, the system package and the SD card image are tested in containers or against stand-ins only. The SD card image has never been started on a Raspberry Pi. The next step is to confirm each of them in a real room.",
   },
   "zoom-outside-hosts": {
     title: "Zoom meetings hosted by other accounts, checked on a live meeting",
     body: "The way in is built: your own Meeting SDK app, approved by Zoom's review. It has not yet been verified against a live meeting hosted by an outside account.",
-  },
-  "sd-card-image": {
-    title: "A ready-made SD card image",
-    body: "An image to copy onto a memory card, so that a room starts without running the installer by hand.",
   },
   "self-hosted-meetings": {
     title: "Meetings on a service you host yourself",
@@ -33,21 +29,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Microsoft Teams and Webex",
     body: "Joining Teams and Webex meetings from the room itself. Today, Laptop mode covers those calls.",
   },
-  "microsoft-365-calendar": {
-    title: "Booking in a Microsoft 365 calendar",
-    body: "A room reads a Microsoft 365 room calendar today. Booking it from the room's screens still needs Google Calendar.",
-  },
   "screens-in-more-languages": {
     title: "The room's screens in more languages",
     body: "The table screen, the door sign and the TV page in languages other than English.",
-  },
-  "door-sign-photos": {
-    title: "Your own photographs on the door sign",
-    body: "Choosing the pictures behind the door sign yourself.",
-  },
-  "packaged-installer": {
-    title: "A packaged installer",
-    body: "Installing Croom as a system package, instead of running the install script.",
   },
 };
 

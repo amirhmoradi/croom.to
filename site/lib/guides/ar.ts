@@ -959,7 +959,6 @@ export const GUIDES_AR: Guide[] = [
           "الحجز الذي ليس فيه إلا رابط Teams أو Webex يُعرض حجزًا ولا يُعرض الانضمام إليه. فالغرفة تنضم إلى Zoom وGoogle Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "بصلاحية القراءة التي يعدّها هذا الدليل، الغرفة تقرأ هذا التقويم ولا تحجز فيه: تقول شاشاتها Book this room in Outlook: booking here is not set up (احجز هذه الغرفة في Outlook: الحجز هنا غير مُعَدّ)، ويحجز الناس الغرفة في Outlook. وتعمل Use now وBook room وCancel وEnd now حين يُسمح للتطبيق بالكتابة أيضًا في صندوق بريد الغرفة: الدور Application Calendars.ReadWrite، يُمنح بالنطاق نفسه، فيبقى لصناديق بريد الغرف وحدها. وعندئذ تبدأ الغرفة الحجز من تلقاء نفسها. وهذه الخطوة في docs/reference.md في المستودع، وهي أيضًا لم تُختبر إلا على بديل يحاكي الخدمة.",
@@ -1046,7 +1045,6 @@ export const GUIDES_AR: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "هل يستطيع الناس حجز الغرفة من لافتة الباب أو من الطاولة؟",
         a: "فقط حين يُسمح للتطبيق بالكتابة في صندوق بريد الغرفة. بصلاحية القراءة التي يعدّها هذا الدليل، الغرفة تقرأ التقويم وتقول شاشاتها Book this room in Outlook. ومع الدور Application Calendars.ReadWrite على صناديق بريد الغرف، تكتب Use now وBook وCancel وEnd now في ذلك التقويم. وهذا لم يُختبر إلا على بديل يحاكي الخدمة، لا على مستأجر (tenant) حقيقي قط.",

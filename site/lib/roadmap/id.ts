@@ -7,15 +7,11 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "real-hardware": {
     title: "Dicek pada perangkat keras sungguhan",
-    body: "Langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, dan kalender Microsoft 365 hanya diuji di container atau dengan simulasi. Langkah berikutnya adalah memastikan masing-masing di ruangan sungguhan.",
+    body: "Langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365 dan pemesanan di dalamnya, paket sistem, dan image kartu SD hanya diuji di container atau dengan simulasi. Image kartu SD belum pernah dijalankan di Raspberry Pi. Langkah berikutnya adalah memastikan masing-masing di ruangan sungguhan.",
   },
   "zoom-outside-hosts": {
     title: "Rapat Zoom yang diselenggarakan akun lain, dicek pada rapat sungguhan",
     body: "Jalurnya sudah dibuat: aplikasi Meeting SDK Anda sendiri, yang disetujui lewat tinjauan Zoom. Jalur ini belum diverifikasi pada rapat sungguhan yang diselenggarakan akun luar.",
-  },
-  "sd-card-image": {
-    title: "Image kartu SD siap pakai",
-    body: "Sebuah image untuk disalin ke kartu memori, supaya ruangan bisa mulai tanpa menjalankan installer secara manual.",
   },
   "self-hosted-meetings": {
     title: "Rapat di layanan yang Anda hosting sendiri",
@@ -29,21 +25,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Microsoft Teams dan Webex",
     body: "Bergabung ke rapat Teams dan Webex dari ruangan itu sendiri. Saat ini, panggilan itu ditangani Laptop mode.",
   },
-  "microsoft-365-calendar": {
-    title: "Memesan di kalender Microsoft 365",
-    body: "Saat ini ruangan sudah membaca kalender ruangan Microsoft 365. Memesannya dari layar ruangan masih memerlukan Google Calendar.",
-  },
   "screens-in-more-languages": {
     title: "Layar ruangan dalam lebih banyak bahasa",
     body: "Layar meja, papan pintu, dan halaman TV dalam bahasa selain Inggris.",
-  },
-  "door-sign-photos": {
-    title: "Foto Anda sendiri di papan pintu",
-    body: "Memilih sendiri gambar latar papan pintu.",
-  },
-  "packaged-installer": {
-    title: "Installer dalam bentuk paket",
-    body: "Menginstal Croom sebagai paket sistem, tanpa perlu menjalankan skrip instalasi.",
   },
 };
 

@@ -7,15 +7,11 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "real-hardware": {
     title: "Gecontroleerd op echte hardware",
-    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv en de Microsoft 365-agenda zijn alleen getest in containers of met nabootsingen. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
+    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket en de image voor de SD-kaart zijn alleen getest in containers of met nabootsingen. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
   },
   "zoom-outside-hosts": {
     title: "Zoom-vergaderingen van andere accounts, gecontroleerd met een echte vergadering",
     body: "De route is gebouwd: je eigen Meeting SDK-app, goedgekeurd in de beoordeling van Zoom. Ze is nog niet geverifieerd met een echte vergadering die door een extern account wordt gehost.",
-  },
-  "sd-card-image": {
-    title: "Een kant-en-klare image voor de SD-kaart",
-    body: "Een image om op een geheugenkaart te zetten, zodat een ruimte start zonder dat je het installatieprogramma met de hand uitvoert.",
   },
   "self-hosted-meetings": {
     title: "Vergaderingen op een dienst die je zelf host",
@@ -29,21 +25,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Microsoft Teams en Webex",
     body: "Deelnemen aan vergaderingen in Teams en Webex vanuit de ruimte zelf. Vandaag vangt Laptop mode die gesprekken op.",
   },
-  "microsoft-365-calendar": {
-    title: "Reserveren in een Microsoft 365-agenda",
-    body: "Een ruimte leest vandaag een ruimteagenda van Microsoft 365. Reserveren vanaf de schermen van de ruimte vereist nog steeds Google Agenda.",
-  },
   "screens-in-more-languages": {
     title: "De schermen van de ruimte in meer talen",
     body: "Het tafelscherm, het deurbord en de tv-pagina in andere talen dan het Engels.",
-  },
-  "door-sign-photos": {
-    title: "Je eigen foto's op het deurbord",
-    body: "Zelf de afbeeldingen achter het deurbord kiezen.",
-  },
-  "packaged-installer": {
-    title: "Een installatiepakket",
-    body: "Croom installeren als systeempakket, in plaats van het installatiescript uit te voeren.",
   },
 };
 

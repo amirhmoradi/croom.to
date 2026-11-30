@@ -958,7 +958,6 @@ export const GUIDES_EN: Guide[] = [
           "A booking that has only a Teams or Webex link is shown as a booking and is not offered to join. The room joins Zoom and Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "With the read access this guide sets up, the room reads this calendar and does not book in it: its screens say Book this room in Outlook: booking here is not set up, and people book the room in Outlook. Use now, Book room, Cancel and End now work once the application may also write to the room mailbox: the role Application Calendars.ReadWrite, given with the same scope, so still for the room mailboxes only. The room then starts booking by itself. That step is in docs/reference.md in the repository, and it too is tested against a stand-in only.",
@@ -1045,7 +1044,6 @@ export const GUIDES_EN: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Can people book the room at the door sign or the table?",
         a: "Only when the application is allowed to write to the room mailbox. With the read access this guide sets up, the room reads the calendar and its screens say Book this room in Outlook. With the role Application Calendars.ReadWrite on the room mailboxes, Use now, Book, Cancel and End now write to that calendar. That is tested against a stand-in only, never against a real tenant.",

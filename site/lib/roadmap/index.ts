@@ -27,14 +27,10 @@ const ITEMS: { id: RoadmapId; status: RoadmapStatus }[] = [
   { id: "https", status: "next" },
   { id: "real-hardware", status: "next" },
   { id: "zoom-outside-hosts", status: "next" },
-  { id: "sd-card-image", status: "next" },
   { id: "self-hosted-meetings", status: "next" },
   { id: "ai-with-your-provider", status: "next" },
   { id: "teams-webex", status: "idea" },
-  { id: "microsoft-365-calendar", status: "idea" },
   { id: "screens-in-more-languages", status: "idea" },
-  { id: "door-sign-photos", status: "idea" },
-  { id: "packaged-installer", status: "idea" },
 ];
 
 /** What a room does today: the home page's eight feature cards, in the same order. */
