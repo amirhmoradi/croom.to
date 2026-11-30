@@ -106,6 +106,12 @@ The room computer's installer also comes as a Debian package, for a Raspberry Pi
 
 The package is checked in Debian and Ubuntu containers at every change to it. It has not been installed on a Raspberry Pi or on a real PC yet, and there is no apt repository. Until the project publishes a release that carries the file, it is built from a clone with `bash packaging/build-deb.sh`. The reference has the details: [Install from the package](docs/reference.md#install-from-the-package).
 
+### From an SD card image
+
+For a Raspberry Pi there is also a card image, `croom-<version>-for-raspberry-pi-arm64.img.xz`: write it to a card, answer Raspberry Pi OS's first-start questions on the TV, and the card installs the room by itself and restarts. It is Raspberry Pi OS (64-bit, with the desktop) as Raspberry Pi publishes it, with the croom package and a first-start step added; the room's software is downloaded at that first start, which needs the internet. No user and no password is in the image.
+
+**The image has never been started on a Raspberry Pi.** It was built from Raspberry Pi's own image and inspected, and two tries at an emulator did not reach Raspberry Pi OS. Until the project publishes a release that carries the file, it is built from a clone with `bash image/build-image.sh`. The reference has the steps and what was verified: [Start from the SD card image](docs/reference.md#start-from-the-sd-card-image). Raspberry Pi is a trademark of Raspberry Pi Ltd.
+
 ### A PC instead of a Raspberry Pi
 
 The room computer can be an ordinary PC (a mini PC or NUC, x86-64) with **Debian 13** or **Ubuntu 24.04 LTS**, installed without a desktop environment. The commands are the same, followed by one reboot. The installer checks the PC first and changes nothing on one it cannot set up; it then adds the bare desktop the TV's browser needs and signs the room's user in to it at boot.

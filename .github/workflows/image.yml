@@ -1,0 +1,133 @@
+# Croom's SD card image for a Raspberry Pi (image/,
+# docs/superpowers/specs/2026-11-29-sd-card-image-design.md).
+#
+#   build    builds the croom package, then the image: Raspberry Pi OS as
+#            Raspberry Pi publishes it (its SHA-256 is checked), with the
+#            first-start files added; reads the packed image back and
+#            inspects it; keeps it as a workflow artifact
+#   release  on a tag v* only: attaches the image to the DRAFT release for
+#            the tag, beside the package (package.yml)
+#
+# When it runs: on demand, on a tag v*, and on a pull request that touches the
+# image's files. Nothing here tags or publishes: the owner tags, reads the
+# draft release and publishes it.
+#
+# The build needs no root, no loop device and no emulator: it writes inside
+# the image file (mtools, debugfs). The image is built and inspected here. It
+# is NOT started: not in an emulator, and never yet on a Raspberry Pi.
+#
+# House rules, as in ci.yml: the workflow only reads the repository (the
+# release job alone may write, and only on a tag), actions are pinned by
+# commit SHA, checkout leaves no credentials behind, every job has a time
+# limit.
+
+name: Image
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "image/**"
+      - ".github/workflows/image.yml"
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and inspect the image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # A tag names the version of the image and of the package in it
+      # (v2.1.0 -> 2.1.0). It reaches the scripts as a variable, never as
+      # shell text, and they refuse what cannot be a version.
+      CROOM_PACKAGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      CROOM_IMAGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      CROOM_PACKAGE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # xz, e2fsprogs and dpkg are on the runner; mtools writes the boot
+      # partition.
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mtools
+          df -h "$RUNNER_TEMP" .
+
+      - name: Build the package
+        run: bash packaging/build-deb.sh "$RUNNER_TEMP/package"
+
+      # The base image is downloaded from Raspberry Pi (1.4 GB) and held to
+      # the SHA-256 in image/base.env. The build prints what it made.
+      - name: Build the image
+        run: |
+          bash image/build-image.sh --package "$(ls "$RUNNER_TEMP"/package/*.deb)" --work "$RUNNER_TEMP/image-work" dist
+          ls -l dist
+          cat dist/*.sha256
+
+      # Read back from the packed file, as someone who downloaded it would.
+      - name: Inspect the packed image
+        run: |
+          rm -rf "$RUNNER_TEMP/image-work"
+          bash image/build-image.sh --inspect dist/*.img.xz --work "$RUNNER_TEMP/inspect-work"
+          rm -rf "$RUNNER_TEMP/inspect-work"
+
+      # GitHub refuses a release asset of 2 GiB or more.
+      - name: The image fits a release
+        run: |
+          size=$(stat -c %s dist/*.img.xz)
+          echo "The packed image is $size bytes"
+          test "$size" -lt 2147483648
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: croom-image
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  release:
+    # Only on a tag: the image and its SHA-256 go to the draft release for
+    # that tag. One at a time with package.yml's release job (the same
+    # concurrency group), so that both attach to one draft.
+    name: Attach to a draft release
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: croom-image
+          path: dist
+
+      - name: Attach the image
+        run: |
+          cd dist && sha256sum --check ./*.sha256
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./*.img.xz ./*.sha256 --clobber
+          else
+            gh release create "$TAG" ./*.img.xz ./*.sha256 --draft --verify-tag --title "Croom $TAG" \
+              --notes "Croom's SD card image for a Raspberry Pi 4 or 5: Raspberry Pi OS (64-bit, with the desktop) with a first start that installs the room. It was built and inspected, and has never yet been started on a Raspberry Pi. How to write the card, and what was checked: docs/reference.md, \"Start from the SD card image\". Raspberry Pi is a trademark of Raspberry Pi Ltd."
+          fi
