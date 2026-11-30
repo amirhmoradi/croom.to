@@ -2,8 +2,10 @@ import type { Guide } from "./types";
 
 // Indonesian guides, translated from lib/guides/en.ts. Addressed as "Anda".
 // Plain text only: no links, no HTML, no markdown.
-// Names of buttons and screens stay in English, as on the product's own screens
-// and in the Google, Zoom and TV menus the steps point to.
+// The room's screens follow the room's language, English by default. The guides keep the English names
+// of the room's buttons and screens, as a room shows them until its language is changed, with the word
+// the Indonesian screens show beside them (src/croom/control/static/i18n-id.js): keep the two the same.
+// Names in Google's, Zoom's and the TV makers' own consoles stay in English, as before.
 // 10.0.0.21 stands for the room device's address and 10.0.0.50 for the dashboard's, as in the manuals.
 
 export const GUIDES_ID: Guide[] = [
@@ -128,7 +130,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Bisakah ruangan bergabung ke Microsoft Teams atau Webex?",
-        a: "Belum. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
+        a: "Webex, belum. Teams, bisa, jika organisasi Anda menyiapkan Azure Communication Services; diuji dengan simulasi, belum pernah di rapat sungguhan. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     updated: "2026-11-29",
@@ -728,9 +730,9 @@ export const GUIDES_ID: Guide[] = [
     title: "Cara memakai kamera dan TV ruangan untuk panggilan Teams atau Webex dari laptop",
     metaTitle: "Kamera dan TV ruangan untuk panggilan Teams atau Webex",
     description:
-      "Ruangan Croom tidak bergabung ke Teams atau Webex. Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja dan memesan ruangannya.",
+      "Untuk Webex, atau rapat Teams yang tidak bisa diikuti ruangan: Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.",
     intro:
-      "Ruangan Croom bergabung ke Zoom dan Google Meet. Ruangan tidak bergabung ke Microsoft Teams atau Webex. Untuk panggilan itu, Laptop mode menyerahkan kamera, mikrofon, dan speaker ruangan ke laptop di meja dan menampilkan laptop di TV, tanpa ada yang perlu mencabut peralatan ruangan.",
+      "Ruangan Croom bergabung ke Zoom dan Google Meet, serta ke Microsoft Teams jika organisasi Anda sudah menyiapkan Azure Communication Services (diuji dengan simulasi, belum pernah di rapat sungguhan). Ruangan tidak bergabung ke Webex. Untuk panggilan Webex, atau rapat Teams yang tidak bisa diikuti ruangan, Laptop mode menyerahkan kamera, mikrofon, dan speaker ruangan ke laptop di meja dan menampilkan laptop di TV, tanpa ada yang perlu mencabut peralatan ruangan.",
     body: [
       { type: "h2", text: "Yang dilakukan Laptop mode" },
       {
@@ -796,7 +798,7 @@ export const GUIDES_ID: Guide[] = [
     faq: [
       {
         q: "Bisakah ruangan bergabung langsung ke rapat Teams atau Webex?",
-        a: "Tidak. Bergabung ke Teams dan Webex tidak didukung. Pemesanan Teams atau Webex tetap tampil di papan pintu dan meja, supaya semua orang tahu ruangan terpakai, tetapi tidak punya tombol Join.",
+        a: "Webex, tidak. Teams, hanya jika organisasi Anda sudah menyiapkannya lewat Azure Communication Services, dan itu hanya diuji dengan simulasi. Pemesanan Webex, atau pemesanan Teams yang tidak diikuti ruangan, tetap tampil di papan pintu dan meja, supaya semua orang tahu ruangan terpakai, tetapi tidak punya tombol Join.",
       },
       {
         q: "Bagaimana jika ruangan tidak punya switch USB?",
@@ -955,8 +957,8 @@ export const GUIDES_ID: Guide[] = [
         type: "list",
         items: [
           "Ruangan menampilkan pemesanan kotak surat ruangan untuk minggu itu, termasuk setiap kali rapat berulang berlangsung, dan memeriksa kalender setiap 15 detik.",
-          "Join now bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Tautan Zoom atau Meet yang diketik di undangan diutamakan daripada rapat Teams yang dilampirkan Outlook.",
-          "Pemesanan yang hanya punya tautan Teams atau Webex ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti. Ruangan bergabung ke Zoom dan Google Meet.",
+          "Join now bergabung ke pemesanan yang punya tautan Zoom atau Google Meet, dan ke rapat Teams yang dilampirkan Outlook jika ruangan bergabung ke Teams. Tautan Zoom atau Meet yang diketik di undangan diutamakan daripada rapat Teams.",
+          "Pemesanan yang hanya punya tautan Webex, atau hanya tautan Teams di ruangan yang tidak bergabung ke Teams, ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti.",
         ],
       },
       {
@@ -1029,7 +1031,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Periksa hasilnya" },
       {
         type: "p",
-        text: "Buka Settings, lalu Check, dan ketuk Calendar. Pemeriksaan ini login, menyebut kotak surat ruangan, dan mencantumkan pemesanan tujuh hari ke depan beserta tautan yang dimiliki masing-masing. Untuk rapat Teams, hasilnya menampilkan Teams link (the room does not join Teams). Jika kalender tidak terbaca, hasilnya menyebut alasannya: tenant, client ID, atau secret ditolak, disertai kode dari Microsoft, atau kotak surat ruangan tidak ditemukan atau tidak terbuka bagi aplikasi ini, dan itu berarti langkah Exchange. Pemeriksaan yang sama bisa dijalankan dari terminal di komputer ruangan:",
+        text: "Buka Settings, lalu Check, dan ketuk Calendar. Pemeriksaan ini login, menyebut kotak surat ruangan, dan mencantumkan pemesanan tujuh hari ke depan beserta tautan yang dimiliki masing-masing. Untuk rapat Teams di ruangan yang tidak bergabung ke Teams, hasilnya menampilkan Teams link (the room does not join Teams). Jika kalender tidak terbaca, hasilnya menyebut alasannya: tenant, client ID, atau secret ditolak, disertai kode dari Microsoft, atau kotak surat ruangan tidak ditemukan atau tidak terbuka bagi aplikasi ini, dan itu berarti langkah Exchange. Pemeriksaan yang sama bisa dijalankan dari terminal di komputer ruangan:",
       },
       {
         type: "code",
@@ -1051,7 +1053,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Apakah ruangan akan bergabung ke rapat Teams dari kalender?",
-        a: "Tidak. Pemesanan yang hanya punya tautan Teams ditampilkan sebagai pemesanan, tanpa tombol Join. Jika tautan Zoom atau Google Meet diketik di undangan, ruangan bergabung ke rapat itu.",
+        a: "Hanya jika ruangan bergabung ke Teams, yang memerlukan Azure Communication Services yang disiapkan organisasi Anda; itu hanya diuji dengan simulasi. Jika tidak, pemesanan yang hanya punya tautan Teams ditampilkan sebagai pemesanan, tanpa tombol Join. Jika tautan Zoom atau Google Meet diketik di undangan, ruangan bergabung ke rapat itu.",
       },
       {
         q: "Apa yang bisa dibaca aplikasi itu?",
@@ -1175,7 +1177,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Bisakah ruangan bergabung ke Microsoft Teams atau Webex?",
-        a: "Tidak. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, bergabunglah dari laptop Anda sendiri dengan kamera dan mikrofonnya.",
+        a: "Webex, tidak. Teams, bisa, jika organisasi Anda sudah menyiapkannya. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, bergabunglah dari laptop Anda sendiri dengan kamera dan mikrofonnya.",
       },
       {
         q: "Saya lupa PIN Settings. Lalu bagaimana?",
@@ -1309,5 +1311,145 @@ export const GUIDES_ID: Guide[] = [
       },
     ],
     updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "Cara bergabung ke Jitsi Meet di server Anda sendiri dari ruang rapat",
+    metaTitle: "Bergabung ke Jitsi Meet di server sendiri dari ruang rapat",
+    description:
+      "Croom bergabung ke Jitsi Meet di server yang Anda hosting: tentukan servernya di Settings, tekan Join now. Diuji di container, belum di ruangan sungguhan.",
+    intro:
+      "Jitsi Meet adalah perangkat lunak bebas yang bisa dijalankan sebuah organisasi di servernya sendiri. Ruangan Croom bergabung ke rapat di sana lewat Join now, atau lewat tautan yang diketik di meja, dan panggilannya lalu berjalan di server yang Anda tentukan. Terus terang sejak awal: ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, dan belum di ruangan sungguhan.",
+    body: [
+      { type: "h2", text: "Mengapa server milik Anda sendiri" },
+      {
+        type: "p",
+        text: "Panggilan Zoom berjalan di server Zoom, dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Jitsi Meet berbeda: servernya bisa Anda hosting sendiri, dan panggilan di server itu lalu berjalan di mesin Anda sendiri. Ruangan bergabung lewat antarmuka milik Jitsi sendiri untuk halaman yang menyematkannya, yaitu IFrame API. Setiap kontrol di meja adalah salah satu perintah antarmuka itu, dan yang ditampilkan meja sesudahnya adalah jawaban Jitsi.",
+      },
+      {
+        type: "warning",
+        text: "Status saat ini: bergabung ke Jitsi Meet diuji dengan simulasi server Jitsi Meet, dan dicoba dengan server yang dihosting sendiri di container, di mesin pengembangan dengan browser tanpa tampilan (headless). Ini belum dicoba di ruangan sungguhan dengan kamera, mikrofon, dan TV, dan tidak ada yang memeriksa suara maupun gambarnya.",
+      },
+      { type: "h2", text: "Sebelum mulai" },
+      {
+        type: "list",
+        items: [
+          "Server Jitsi Meet milik Anda sendiri yang bisa dijangkau ruangan lewat https, beserta namanya, misalnya meet.example.org.",
+          "PIN Settings ruangan.",
+          "Hanya jika server meminta token: ID aplikasi dan secret yang diberikan kepada server itu.",
+        ],
+      },
+      { type: "h2", text: "Tentukan servernya di Settings" },
+      {
+        type: "steps",
+        items: [
+          "Di halaman ruangan ketuk Options, lalu Settings, masukkan PIN, dan buka Meetings.",
+          "Di bawah Platforms, aktifkan Jitsi Meet.",
+          "Di bawah Jitsi Meet servers, ketik nama servernya, satu nama per baris: meet.example.org, atau meet.example.org:8443 untuk server di port tersendiri. Ketik namanya saja, tanpa https di depannya dan tanpa nama rapat di belakangnya.",
+          "Ketuk Save, lalu restart perangkat lunak ruangan saat halaman memintanya.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Daftar itu kosong sampai seseorang memasukkan nama sebuah server, dan sebuah tautan dianggap rapat Jitsi hanya jika servernya ada di daftar. Pencocokannya harus persis: sub.meet.example.org adalah server lain. Tautan ke server yang tidak ada di daftar tidak pernah dibuka. Pemesanan yang memuat tautan seperti itu ditampilkan tanpa Join now, dan tautan seperti itu yang diketik dijawab dengan “Unsupported meeting link”.",
+      },
+      { type: "h2", text: "Cantumkan tautannya di pemesanan, atau ketik di meja" },
+      {
+        type: "p",
+        text: "Tautan sebuah rapat terdiri dari nama server dan nama rapat:",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "Pada pemesanan, di Google Calendar atau Microsoft 365, ruangan membaca tautan dari lokasi dan deskripsinya, dan Join now bergabung ke rapat itu. Di meja, ketik atau tempel tautan lengkapnya ke kolom di layar siaga: tidak ada bentuk singkatnya, tidak seperti ID rapat Zoom. Ruangan membaca server dan nama rapat dari tautan itu dan tidak yang lain, karena ruangan bergabung dengan pengaturannya sendiri, sebagai dirinya sendiri. Namanya di dalam rapat adalah nama ruangan.",
+      },
+      { type: "h2", text: "Yang bisa dilakukan meja dalam rapat, dan yang tidak" },
+      {
+        type: "list",
+        items: [
+          "Mute, Turn camera off, dan Raise hand, seperti di platform lain.",
+          "Gallery view dan Speaker view: tampilan ubin (tile view) milik Jitsi, aktif dan nonaktif.",
+          "Participants: daftar milik Jitsi sendiri, dengan Muted, Video off, Hand raised, dan Host untuk moderator.",
+          "Chat: membaca, dan mengirim pesan.",
+          "Selama ruangan menjadi moderator: Mute all, serta Mute dan Remove di baris seorang peserta.",
+          "Leave, serta kontrol milik ruangan sendiri: Magnify, TV, Touchpad, volume, dan kamera.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Tidak ditawarkan, karena antarmuka Jitsi tidak menyediakan caranya: Reactions, Captions, Hide self view, Pin, mengizinkan orang masuk dari lobi lewat meja, merekam, mengunci rapat, dan mengakhirinya untuk semua orang. Ruangan tidak membagikan layarnya. Gambar langsung kamera di meja tidak tampil selama rapat Jitsi, dan Frame people serta Auto framing (pembingkaian otomatis) saat itu tidak punya gambar untuk diolah: ruangan mengambil gambar itu dari halaman panggilan itu sendiri, sedangkan Jitsi membuka kamera di dalam frame-nya. Preset dan tombol gerakan kecil tetap menggerakkan kamera seperti biasa. Kontrol yang perintahnya tidak dimiliki versi Jitsi Meet di server itu tidak ditampilkan.",
+      },
+      { type: "h2", text: "Kata sandi dan lobi" },
+      {
+        type: "list",
+        items: [
+          "Kata sandi. Tautan Jitsi tidak memuat kata sandi. Jika rapatnya punya kata sandi, upaya bergabung berakhir dengan “Jitsi needs the meeting password”, dan kartu di meja menampilkan kembali tautannya beserta kolom Passcode dan Join again.",
+          "Lobi. Ruangan meminta izin masuk sendiri, dengan namanya, dan meja menampilkan “Waiting for the host to let the room in.” sampai lima menit. Jika moderator menolak, upaya bergabung berakhir dengan “The meeting's moderator did not let the room in”.",
+          "Tidak diizinkan masuk, apa pun alasannya. Meja menyebut alasannya dengan kata-kata sederhana, dan TV kembali ke screensaver. Ruangan tidak pernah dibiarkan terus meminta izin masuk ke sebuah rapat sementara tidak ada orang di depan TV yang melihatnya.",
+        ],
+      },
+      { type: "h2", text: "Server yang meminta token" },
+      {
+        type: "p",
+        text: "Server Jitsi Meet bisa diatur agar hanya orang-orangnya sendiri yang boleh memulai atau bergabung ke rapat, dengan JSON Web Token (JWT). Ruangan lalu menyimpan sebuah file kunci, yang dijaga seperti kunci-kuncinya yang lain. File itu menyebut satu server yang menjadi tujuannya, dan memuat ID aplikasi beserta secret-nya:",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "Di halaman ruangan ketuk Options, lalu Settings, masukkan PIN, dan buka Meetings.",
+          "Di bawah Jitsi server key, berikan filenya dengan Upload dari laptop, atau dengan From USB stick.",
+          "Baca yang kemudian ditampilkan halaman: aplikasi dan server yang menjadi tujuan kunci itu, serta tanggalnya. Kuncinya sendiri tidak pernah ditampilkan lagi.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Dengan file itu, ruangan menandatangani sebuah token setiap kali bergabung: hanya untuk rapat itu, berlaku tiga jam, dan memuat nama ruangan. Kunci itu hanya dipakai untuk server yang disebutnya, tidak untuk server lain, dan di server lain mana pun yang ada di daftar, ruangan bergabung sebagai tamu. Hanya ada satu file kunci, jadi hanya satu server yang diamankan. Tanpa kunci, server seperti itu menolak ruangan, dan meja meminta agar kunci server ditambahkan di Settings, lalu Meetings.",
+      },
+      { type: "h2", text: "Yang dimuat halaman ruangan" },
+      {
+        type: "p",
+        text: "Rapat ditampilkan di halaman milik ruangan sendiri, yang disajikan kepada browser milik ruangan itu sendiri dan tidak kepada siapa pun selain itu. Kebijakan keamanannya mengizinkan halaman itu memuat skrip dan frame dari server yang Anda tentukan, dan tidak dari tempat lain. Halaman itu menyerahkan kamera, mikrofon, dan speaker hanya kepada server itu, dan tidak menyerahkan layar.",
+      },
+      {
+        type: "p",
+        text: "Yang tidak tercakup: halaman rapat di dalam frame itu milik server, dan tunduk pada aturan server itu sendiri. Apa yang dimuatnya, dan ke mana suara dan gambar panggilan mengalir, ditentukan oleh siapa pun yang menjalankan server itu. Itulah gunanya menentukan servernya.",
+      },
+      { type: "h2", text: "Mengapa bukan meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si adalah layanan publik milik Jitsi sendiri. Layanan itu hanya ada di daftar ruangan jika Anda mengetiknya, dan itu bukan server milik Anda. Layanan itu meminta orang pertama dalam sebuah rapat untuk login dengan akun Google, GitHub, atau Facebook. Tentang panggilan yang disematkan di halaman lain, seperti panggilan ruangan, antarmukanya sendiri menyatakan bahwa penyematan hanya dimaksudkan untuk keperluan demo, dan bahwa panggilan terputus setelah beberapa menit. Tidak ada yang dicoba dengan layanan itu. Jangan mengandalkannya untuk sebuah ruangan.",
+      },
+    ],
+    faq: [
+      {
+        q: "Apakah ruangan memerlukan akun untuk bergabung ke Jitsi Meet?",
+        a: "Tidak, kecuali server meminta token. Ruangan memerlukan nama server di Settings, dan bergabung dengan nama ruangan itu sendiri. Untuk server yang meminta token, ruangan menandatangani token dari file kunci yang Anda berikan di Settings.",
+      },
+      {
+        q: "Apakah ini sudah dicoba di ruang rapat sungguhan?",
+        a: "Belum. Ini diuji dengan simulasi server Jitsi Meet setiap kali ada perubahan, dan dicoba dengan server yang dihosting sendiri di container, di mesin pengembangan, dengan browser tanpa tampilan (headless) serta kamera dan mikrofon tiruan. Ini belum dicoba di ruangan sungguhan, dan tidak ada yang memeriksa suara maupun gambarnya.",
+      },
+      {
+        q: "Apakah panggilan Jitsi Meet tetap berada di mesin kami sendiri?",
+        a: "Panggilan berjalan di server yang Anda tentukan. Jika server itu Anda hosting sendiri, panggilan berjalan di mesin Anda sendiri. Apa yang dimuat halaman rapat milik server itu, dan ke mana suara dan gambar mengalir, ditentukan oleh siapa pun yang menjalankan server itu. Panggilan Zoom atau Google Meet berjalan di server Zoom atau Google.",
+      },
+      {
+        q: "Meja menampilkan “Unsupported meeting link”. Mengapa?",
+        a: "Server pada tautan itu tidak ada di daftar ruangan. Tambahkan namanya di Settings, lalu Meetings, lalu Jitsi Meet servers, persis seperti tertulis di tautan, lalu simpan dan restart perangkat lunak ruangan. Nama dengan tambahan di depannya, seperti sub.meet.example.org, adalah server lain.",
+      },
+      {
+        q: "Bisakah meja mengizinkan orang masuk dari lobi, atau merekam rapat?",
+        a: "Tidak. Antarmuka Jitsi untuk halaman yang menyematkannya tidak menyediakan caranya, jadi meja tidak menawarkan keduanya. Saat seseorang meminta izin masuk, pemberitahuan milik Jitsi sendiri muncul di TV, dan Touchpad di meja dipakai untuk menjawabnya.",
+      },
+    ],
+    updated: "2026-11-30",
   },
 ];

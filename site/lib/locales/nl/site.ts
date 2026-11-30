@@ -1,8 +1,11 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // Sitetekst in het Nederlands (Nederland en Vlaanderen), overal "je". Dezelfde
-// beloftes als in het Engels, niet meer en niet minder. De schermen van het
-// product zelf zijn Engelstalig: namen van knoppen en schermen blijven Engels.
+// beloftes als in het Engels, niet meer en niet minder. De schermen van de ruimte
+// volgen de taal van de ruimte, standaard Engels: namen van knoppen en schermen
+// blijven Engels, zoals een ruimte ze toont tot haar taal wordt gewijzigd, met
+// daarnaast het woord van de Nederlandse schermen (src/croom/control/static/i18n-nl.js)
+// tussen haakjes: houd die twee gelijk.
 
 export const SITE_NL: SiteCopy = {
   ui: {
@@ -119,7 +122,7 @@ export const SITE_NL: SiteCopy = {
       { title: "Een camera waar iedereen op past", body: "Draaien, kantelen, zoomen, drie voorkeurstanden en Frame people (iedereen in beeld), voor camera's die je kunt besturen." },
       { title: "Instellingen zonder terminal", body: "Sleutels, controles, logboeken, wifi en het aanmelden bij Google staan op het tafelscherm, achter een pincode." },
       { title: "Updates die zichzelf terugdraaien", body: "Een ruimte werk je bij vanaf de tafel. Komt ze daarna niet goed terug, dan keert ze vanzelf terug naar de vorige versie." },
-      { title: "Een laptop is welkom", body: "Voor een gesprek via Teams of Webex leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel." },
+      { title: "Een laptop is welkom", body: "Voor een gesprek via Webex, of een Teams-vergadering waaraan de ruimte niet kan deelnemen, leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel." },
     ],
     worksTitle: "Wat vandaag werkt, en wat niet",
     works: {
@@ -131,7 +134,8 @@ export const SITE_NL: SiteCopy = {
             { name: "Zoom, op je eigen account" },
             { name: "Zoom, gehost door een ander account", note: "Je Meeting SDK-app moet door de beoordeling van Zoom komen. Nog niet geverifieerd met een echte vergadering." },
             { name: "Google Meet", note: "De ruimte meldt zich aan bij haar eigen Google-account. Alleen geprobeerd met Google Workspace-accounts." },
-            { name: "Microsoft Teams", note: "Gebruik Laptop mode." },
+            { name: "Jitsi Meet, op een server die je opgeeft", note: "Geprobeerd met een zelfgehoste server in containers. Nog niet in een echte ruimte." },
+            { name: "Microsoft Teams", note: "Via Azure Communication Services, dat je organisatie zelf inricht en betaalt. Getest met een nabootsing, nooit in een echte vergadering." },
             { name: "Webex", note: "Gebruik Laptop mode." },
           ],
         },
@@ -170,7 +174,7 @@ export const SITE_NL: SiteCopy = {
     faqTitle: "Veelgestelde vragen",
     faq: [
       { q: "Is Croom echt gratis?", a: "Ja. De software is gratis en open source, onder de Apache 2.0-licentie. Je betaalt voor de hardware. Er is geen Croom-account, geen abonnement en geen betaalde versie." },
-      { q: "Welke accounts heb ik nodig?", a: "Bij Croom geen enkel. Om deel te nemen aan Google Meet heeft de ruimte een eigen Google-account nodig: de ruimtes van het project gebruiken Google Workspace-gebruikers, en een persoonlijk account is niet geprobeerd. Om deel te nemen aan Zoom heeft ze de sleutels van een Meeting SDK-app nodig, gemaakt met een ontwikkelaarsaccount van Zoom. Reserveren vanaf de schermen van de ruimte vereist een agenda waarin de ruimte mag schrijven: Google Workspace, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing)." },
+      { q: "Welke accounts heb ik nodig?", a: "Bij Croom geen enkel. Om deel te nemen aan Google Meet heeft de ruimte een eigen Google-account nodig: de ruimtes van het project gebruiken Google Workspace-gebruikers, en een persoonlijk account is niet geprobeerd. Om deel te nemen aan Zoom heeft ze de sleutels van een Meeting SDK-app nodig, gemaakt met een ontwikkelaarsaccount van Zoom. Om deel te nemen aan Jitsi Meet heeft ze in Settings (de instellingen) de naam van je server nodig, en geen account, tenzij de server om een token vraagt. Reserveren vanaf de schermen van de ruimte vereist een agenda waarin de ruimte mag schrijven: Google Workspace, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing)." },
       { q: "Luistert de ruimte mee, of neemt ze iets op?", a: "Nee. De camera en de microfoon worden gebruikt door de vergadering, op de eigen pagina van de vergadering, en door niets anders. Croom neemt niets op, schrijft niets uit en stuurt niets ergens heen." },
       { q: "Is het veilig om dit op mijn kantoornetwerk te zetten?", a: "De pagina's van de ruimte staan open voor iedereen op hetzelfde netwerk, zodat een tafelscherm en een deurbord zonder aanmelden werken. Settings (de instellingen) zit achter een pincode. De pagina's antwoorden over gewoon HTTP en over HTTPS, met een certificaat van de eigen autoriteit van de ruimte: een scherm dat die autoriteit vertrouwt, is beschermd tegen iemand die op het netwerk meeluistert. Dat is nog niet op echte apparaten geprobeerd. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen." },
     ],
@@ -252,7 +256,7 @@ export const SITE_NL: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Een ATEN US234 USB-switch en een relais dat op de Raspberry Pi is aangesloten. Een pc heeft geen laptopswitch.",
-        other: "Laat het weg als elk gesprek in de ruimte via Zoom of Google Meet loopt.",
+        other: "Laat het weg als elk gesprek in de ruimte via Zoom, Google Meet of je Jitsi Meet-server loopt.",
       },
     ],
     tvTitle: "Tv's die je vanaf de tafel kunt bedienen",
@@ -302,8 +306,8 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Eerlijk is eerlijk: het is jong",
         paras: [
-          "Croom neemt nog niet deel aan Microsoft Teams of Webex. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
-          "Het meeste van Croom is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi. Dit project heeft het zelf nog niet op echte hardware geverifieerd. De nieuwere onderdelen zijn alleen getest in containers of met nabootsingen: de snelle start, een pc als computer van de ruimte, de bediening van de tv en de Microsoft 365-agenda. Op de startpagina staat bij elk onderdeel aangegeven welke van de twee het is.",
+          "Croom neemt nog niet deel aan Webex, en heeft nog nooit deelgenomen aan een echte Teams-vergadering: de deelname aan Teams is alleen getest met een nabootsing. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
+          "Het meeste van Croom is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi. Dit project heeft het zelf nog niet op echte hardware geverifieerd. De nieuwere onderdelen zijn alleen getest in containers of met nabootsingen: de snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en Jitsi Meet. Op de startpagina staat bij elk onderdeel aangegeven welke van de twee het is.",
         ],
       },
       {
@@ -317,7 +321,7 @@ export const SITE_NL: SiteCopy = {
   },
   privacy: {
     title: "Privacy en beveiliging",
-    updated: "Bijgewerkt op 29 november 2026",
+    updated: "Bijgewerkt op 30 november 2026",
     lead: "Deze website bewaart niets over jou. Achter een Croom-ruimte zit geen cloud. Hier lees je wat elk van beide doet.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -340,12 +344,14 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Waar een ruimte mee praat",
         paras: [
-          "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte meldt nooit iets aan ons. Ze praat met:",
+          "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. Een ruimte meldt nooit iets aan ons. Ze praat met:",
         ],
         items: [
           "Zoom, om deel te nemen aan Zoom-vergaderingen.",
           "Google, voor de agenda van de ruimte en voor Google Meet.",
+          "Een Jitsi Meet-server, alleen als je er een opgeeft: de ruimte laadt de vergaderpagina van die server, en van geen andere.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
+          "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
           "Je eigen dashboard, als je er een hebt draaien.",
           "GitHub, om naar een nieuwere versie van Croom te zoeken.",
           "De openbare feed van ESPN, alleen als je op het deurbord de uitslagen van American football aanzet. Die staan standaard uit.",
@@ -428,7 +434,7 @@ export const SITE_NL: SiteCopy = {
   },
   guidesUi: {
     title: "Handleidingen",
-    lead: "Richt stap voor stap een ruimte in: de Raspberry Pi, de agenda, Zoom, Google Meet, het deurbord, de tv en het dashboard.",
+    lead: "Richt stap voor stap een ruimte in: de Raspberry Pi, de agenda, Zoom, Google Meet, Jitsi Meet, het deurbord, de tv en het dashboard.",
     read: "Lees de handleiding",
     faqTitle: "Veelgestelde vragen",
     related: "Lees ook",

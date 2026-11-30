@@ -7,7 +7,7 @@ import type { Comparison } from "./types";
 // The product's screens are in English: the names of buttons and screens stay as they are written there.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_ZH: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -54,7 +54,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams 和 Webex 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "Webex：不支持。Teams：通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "Zoom Rooms 套餐中列有加入 Teams 和 Webex 会议。功能说明文章中，两者都列有 SIP 和电话方式，Teams 还列有网页客户端方式。",
         edge: "other",
       },
@@ -83,7 +83,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "会议室在 Zoom 网页门户中添加和管理，归属于您的 Zoom 账号。",
       },
     ],
@@ -195,7 +195,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams 和 Webex 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "Webex：不支持。Teams：通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "对 Webex 和 Teams 内置互操作，默认开启。在 Teams 通话中，通过 HDMI 演示被列为不支持。",
         edge: "other",
       },
@@ -242,7 +242,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "没有 Google Workspace，Croom 能用吗？",
-        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历并在其中预订，不过这一点仅用模拟程序测试过。加入 Google Meet 则需要 Google：每间会议室一个 Google Workspace 用户。",
+        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历并在其中预订，不过这一点仅用模拟程序测试过。它也加入您指定的服务器上的 Jitsi Meet，这不需要 Google 账号（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。加入 Google Meet 则需要 Google：每间会议室一个 Google Workspace 用户。",
       },
       {
         q: "Croom 是 Google Meet 的官方设备吗？",
@@ -281,11 +281,11 @@ export const COMPARISONS_ZH: Comparison[] = [
     title: "Croom 与 Microsoft Teams Rooms 对比：开源会议室系统能取代 Teams Room 吗？",
     metaTitle: "Croom 与 Microsoft Teams Rooms：一份坦诚的对比",
     description:
-      "Teams Rooms 运行在认证设备上，需要 Basic 或 Pro 许可，可加入 Teams、Zoom、Webex 和 Meet。Croom 免费，但不能加入 Teams。",
+      "Teams Rooms 运行在认证设备上，需要 Basic 或 Pro 许可，可加入 Teams、Zoom、Webex 和 Meet。Croom 免费，它加入 Teams 的功能仅用模拟程序测试过。",
     intro:
       "Microsoft Teams Rooms 是 Microsoft 面向 Teams 会议的会议室系统，运行在经过认证的 Windows 或 Android 设备上，需要 Teams Rooms 许可。Croom 是免费的开源软件，运行在 Raspberry Pi 上，可加入 Zoom 和 Google Meet。简短的回答是：如果您的会议在 Teams 上，Croom 目前无法取代 Teams Room。",
     verdict:
-      "对于使用 Microsoft 365 的组织，Teams Rooms 是合适的工具。它原生加入 Teams 会议，读取 Exchange 会议室日历，还能以访客身份加入 Zoom、Webex 和 Google Meet 会议。Croom 不能加入 Teams，它的 Microsoft 365 日历（读取会议室邮箱并在其中预订）也还没有用真实的租户试过。只有当组织使用 Google Workspace、在 Zoom 或 Meet 上开会，并且愿意自己维护一个年轻的开源项目时，Croom 才是合理的选择。",
+      "对于使用 Microsoft 365 的组织，Teams Rooms 是合适的工具。它原生加入 Teams 会议，读取 Exchange 会议室日历，还能以访客身份加入 Zoom、Webex 和 Google Meet 会议。Croom 只能通过 Azure Communication Services 以外部参会者身份加入 Teams，还从未在真实的会议中试过；它的 Microsoft 365 日历（读取会议室邮箱并在其中预订）也还没有用真实的租户试过。只有当组织使用 Google Workspace、在 Zoom 或 Meet 上开会，并且愿意自己维护一个年轻的开源项目时，Croom 才是合理的选择。",
     table: [
       {
         criterion: "它是什么",
@@ -304,7 +304,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "原生支持：一键加入、近距离加入（proximity join）和通过会议 ID 加入。",
         edge: "other",
       },
@@ -343,12 +343,12 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "设备用它的资源账号登录 Microsoft 365，并且需要能通过网络访问 Microsoft 的服务。",
       },
     ],
     chooseOther: [
-      "贵组织在 Microsoft Teams 上开会。Croom 不能加入 Teams 会议。",
+      "贵组织在 Microsoft Teams 上开会。Croom 只能通过您自己开通的服务以外部参会者身份加入 Teams 会议，从未在真实的会议中试过。",
       "您的会议室日历在 Exchange 或 Microsoft 365 中。Croom 可以读取 Microsoft 365 的会议室邮箱并在其中预订，但还没有用真实的邮箱试过。",
       "您想要认证硬件和集中管理，并通过 Pro 许可获得 Conditional Access 和设备分析。",
       "您的会议室不超过 25 间，Basic 许可已能满足需要，且无需额外的许可费用。",
@@ -363,7 +363,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     faq: [
       {
         q: "Croom 能加入 Microsoft Teams 会议吗？",
-        a: "不能。Teams 不支持。遇到 Teams 会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑，并在这段时间内占住会议室的日历。",
+        a: "只能通过您的组织自己开通并付费的 Azure Communication Services：会议室以外部参会者身份加入，前提是会议的主办组织允许访客加入。这一点仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑，并在这段时间内占住会议室的日历。",
       },
       {
         q: "Teams Rooms Basic 是免费的吗？",
@@ -375,7 +375,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 支持 Microsoft 365 日历吗？",
-        a: "部分支持。会议室可以读取 Microsoft 365 的会议室邮箱：它会显示预订，并加入其中带有 Zoom 或 Google Meet 链接的会议。获准写入该邮箱后，它可以在自己的屏幕上向这个日历预订。只带 Teams 链接的预订会显示出来，但不会加入。这一点仅用模拟程序测试过，尚未用真实的租户测试。",
+        a: "部分支持。会议室可以读取 Microsoft 365 的会议室邮箱：它会显示预订，并加入其中带有 Zoom 或 Google Meet 链接的会议。获准写入该邮箱后，它可以在自己的屏幕上向这个日历预订。只带 Teams 链接的预订，在会议室加入 Teams 时会加入，否则只显示出来，不会加入。这一点仅用模拟程序测试过，尚未用真实的租户测试。",
       },
     ],
     sources: [
@@ -421,7 +421,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Cisco Room Kit 设备是专门设计的会议室系统：编解码器、摄像头和触控控制器，运行 Cisco 的 RoomOS，并通过 Control Hub 管理。Croom 是免费的开源软件，用一台 Raspberry Pi 和一个 USB 摄像头搭建一间更简单的会议室。两者面向的是截然不同的会议室。",
     verdict:
-      "对于较大的会议室、多平台混用的环境，以及需要集中管理、加密的管理方式和保修的 IT 团队，Cisco 的设备是合适的选择。Croom 能满足一间使用 Google Workspace、在 Zoom 或 Google Meet 上开会的小会议室，代价是零部件的费用和您自己的时间。Croom 不能加入 Webex 或 Teams，没有厂商支持，而且是一个年轻的项目。",
+      "对于较大的会议室、多平台混用的环境，以及需要集中管理、加密的管理方式和保修的 IT 团队，Cisco 的设备是合适的选择。Croom 能满足一间使用 Google Workspace、在 Zoom 或 Google Meet 上开会的小会议室，代价是零部件的费用和您自己的时间。Croom 不能加入 Webex，只能通过您自己开通的服务加入 Teams 且从未在真实的会议中试过，没有厂商支持，而且是一个年轻的项目。",
     table: [
       {
         criterion: "它是什么",
@@ -446,7 +446,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams 会议",
-        croom: "不支持。",
+        croom: "通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "在 Control Hub 中启用后，通过 WebRTC 或 Cisco 的视频集成（CVI）加入。部分型号可以直接运行 Microsoft Teams Rooms。",
         edge: "other",
       },
@@ -469,7 +469,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "注册到哪里",
-        croom: "不注册到任何地方。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "不注册到任何地方。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "注册到 Webex 云，或在本地注册到 Cisco Unified Communications Manager。",
       },
       {
@@ -486,7 +486,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
     ],
     chooseOther: [
-      "您在 Webex 或 Microsoft Teams 上开会。这两者 Croom 都不能加入。",
+      "您在 Webex 或 Microsoft Teams 上开会。Croom 不能加入 Webex，它加入 Teams 的功能从未在真实的会议中试过。",
       "您要装备一间大会议室，希望摄像头、音频和控制器是作为一个整体系统设计的。",
       "IT 部门要求加密的管理方式，并集中管理每一间会议室。",
       "您需要保修，并且需要会议室背后有厂商的支持团队。",
@@ -571,7 +571,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Neat 生产会议室设备，例如 Neat Bar，这些设备通过了 Zoom、Microsoft Teams 和 Google Meet 的认证。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头搭建会议室。一个是成品设备；另一个是要您自己运行的项目。",
     verdict:
-      "如果您想要一款带保修的成品，运行您所用平台自己的会议室软件（包括 Microsoft Teams），Neat 设备是更省事的途径。Croom 没有许可费，每个部件都由您来选，但要您自己组装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
+      "如果您想要一款带保修的成品，运行您所用平台自己的会议室软件（包括 Microsoft Teams），Neat 设备是更省事的途径。Croom 没有许可费，每个部件都由您来选，但要您自己组装和维护，而且只能加入 Zoom、Google Meet、您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己开通的服务加入的 Teams（仅用模拟程序测试过）。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
     table: [
       {
         criterion: "它是什么",
@@ -590,13 +590,13 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom 和 Google Meet。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。",
         other: "通过 Google Meet、Microsoft Teams 和 Zoom 的认证，另有 Neat Open，可在不绑定单一视频平台的情况下使用。",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "Neat Bar 页面把 Android 版 Microsoft Teams Rooms 列为原生平台。",
         edge: "other",
       },
@@ -624,7 +624,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "Neat Open 通过 Neat Pulse 配置。Zoom、Teams 和 Google Meet 设备使用相应平台的许可和管理工具。",
       },
     ],
@@ -657,7 +657,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能像运行 Teams Rooms 的 Neat 设备那样加入 Microsoft Teams 会议吗？",
-        a: "不能。Croom 不支持 Teams。遇到这类会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        a: "只能通过您的组织自己开通并付费的 Azure Communication Services：会议室以外部参会者身份加入，前提是会议的主办组织允许访客加入。这一点仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
       },
     ],
     sources: [
@@ -689,7 +689,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Logitech 的 Rally Bar 系列是一组一体式视频条（video bar）：Rally Bar Huddle 面向讨论室（huddle room）和小型会议室，Rally Bar 和 Rally Bar 2 面向中型到大型会议室。Logitech 把 CollabOS 称为其设备的统一操作系统。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
     verdict:
-      "如果您想要一台成品设备，内置摄像头、麦克风和扬声器，通过了 Microsoft Teams、Zoom 和 Google Meet 的认证，并带有两年保修和云管理，Rally Bar 是更省事的途径。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
+      "如果您想要一台成品设备，内置摄像头、麦克风和扬声器，通过了 Microsoft Teams、Zoom 和 Google Meet 的认证，并带有两年保修和云管理，Rally Bar 是更省事的途径。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom、Google Meet、您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己开通的服务加入的 Teams（仅用模拟程序测试过）。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
     table: [
       {
         criterion: "它是什么",
@@ -708,13 +708,13 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom 和 Google Meet。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。",
         other: "Rally Bar 2 页面说，它通过了认证，可用于 Microsoft Teams、Zoom 和 Google Meet。",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "Rally Bar 2 页面把 Microsoft Teams Rooms 列在它的平台之中。这款视频条配置成基于 PC 的会议室系统，或基于 Android 的会议室系统。",
         edge: "other",
       },
@@ -742,7 +742,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "设备通过云平台 Logitech Sync 管理。Logitech 说，配置为 Teams Rooms、Zoom Rooms 或 Google Meet 的 Rally Bar Huddle 还需要相应平台的许可。",
       },
     ],
@@ -775,7 +775,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能像运行 Teams Rooms 的 Rally Bar 那样加入 Microsoft Teams 会议吗？",
-        a: "不能。Croom 不支持 Teams。遇到这类会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        a: "只能通过您的组织自己开通并付费的 Azure Communication Services：会议室以外部参会者身份加入，前提是会议的主办组织允许访客加入。这一点仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
       },
     ],
     sources: [
@@ -792,7 +792,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -808,7 +808,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Poly Studio X 是 HP 的一体式视频条（video bar）系列：Studio X32 面向小型会议室，X52 面向中型会议室，X72 面向大型会议室，每款都内置摄像头、麦克风、扬声器和视频应用。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
     verdict:
-      "如果您想要一台通过 Microsoft Teams、Zoom 和 Google Meet 认证的成品设备，背后有云管理和厂商的支持套餐，Poly Studio X 视频条是更好的选择。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持；由其他账号主持的 Zoom 会议，需要您自己的 Meeting SDK 应用先获得 Zoom 的批准。",
+      "如果您想要一台通过 Microsoft Teams、Zoom 和 Google Meet 认证的成品设备，背后有云管理和厂商的支持套餐，Poly Studio X 视频条是更好的选择。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom、Google Meet、您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己开通的服务加入的 Teams（仅用模拟程序测试过）。Croom 是一个年轻的项目，没有厂商支持；由其他账号主持的 Zoom 会议，需要您自己的 Meeting SDK 应用先获得 Zoom 的批准。",
     table: [
       {
         criterion: "它是什么",
@@ -827,13 +827,13 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom 和 Google Meet。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。",
         other: "每款视频条的页面都把它列为通过 Microsoft Teams、Zoom 和 Google Meet 认证。HP 的指南还提到 Dialpad、GoToRoom、RingCentral Rooms 和 Tencent，但并非每套系统上都全有。",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "Microsoft Teams Rooms 是 HP 指南中的服务商模式之一。",
         edge: "other",
       },
@@ -867,7 +867,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "系统注册到云端的 HP Poly Lens。用于 Google Meet 时，按 HP 的指南，系统要在 Google Workspace 的管理门户中注册。",
       },
     ],
@@ -899,7 +899,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能发起 SIP 或 H.323 通话吗？",
-        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
       },
     ],
     sources: [
@@ -920,7 +920,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -955,7 +955,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams 会议",
-        croom: "不支持。作为替代，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        croom: "通过 Azure Communication Services 以外部参会者身份加入，这项服务由您的组织自己开通并付费；前提是会议的主办组织允许访客加入。仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode（笔记本模式）把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
         other: "A40 和 A50 作为 Android 版 Microsoft Teams Rooms 设备出售。Yealink 说，A40 及其 CTP25 控制台通过了 Microsoft Teams 的认证。",
         edge: "other",
       },
@@ -1000,12 +1000,12 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "Yealink Management Cloud Service 运行在 Microsoft Azure 上。配置为 Teams Rooms 或 Zoom Rooms 的视频条，要在相应平台上登录或激活。",
       },
     ],
     chooseOther: [
-      "贵组织在 Microsoft Teams 上开会。Croom 不能加入 Teams 会议。",
+      "贵组织在 Microsoft Teams 上开会。Croom 只能通过您自己开通的服务以外部参会者身份加入 Teams 会议，从未在真实的会议中试过。",
       "您想要一台通过认证的 Zoom Rooms 专用设备，而不是一间靠您自己提交的 SDK 应用加入 Zoom 的会议室。",
       "您想要带两年硬件保修的成品设备，而不是一套零部件。",
       "会议室必须能发起 SIP 或 H.323 通话。",
@@ -1032,7 +1032,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能像 MeetingBar 那样加入 Microsoft Teams 会议吗？",
-        a: "不能。Croom 不支持 Teams。遇到这类会议，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        a: "只能通过您的组织自己开通并付费的 Azure Communication Services：会议室以外部参会者身份加入，前提是会议的主办组织允许访客加入。这一点仅用模拟程序测试过，从未在真实的 Teams 会议中试过。其他情况下，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
       },
     ],
     sources: [
@@ -1062,7 +1062,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1100,7 +1100,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "视频会议",
-        croom: "会议室在自己的电视上加入 Zoom 和 Google Meet，会议控制在桌上屏幕上。",
+        croom: "会议室在自己的电视上加入 Zoom 和 Google Meet，会议控制在桌上屏幕上。它也加入您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "这不是 Joan 的用途。我们读到的页面没有介绍摄像头、麦克风，也没有介绍从 Joan 设备加入通话的方式。",
         edge: "croom",
       },
@@ -1141,7 +1141,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "数据存放在哪里",
-        croom: "在会议室主机上。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "在会议室主机上。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "在 Joan 的云端，托管在 Google Cloud 位于欧盟的数据中心。Joan 存储会议室日历未来三个月的活动，连同组织者和参会者的姓名和电子邮箱地址。",
       },
       {
@@ -1193,6 +1193,6 @@ export const COMPARISONS_ZH: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

@@ -55,6 +55,18 @@ Zoom user (`room_user`, for example `room1@example.com`). The guide "Connect
 Croom rooms to Zoom" covers creating all of it. Joining meetings hosted by
 other Zoom accounts is not yet verified against a live meeting; see the guide's step 5.
 
+A room joins Jitsi Meet on a server of your organization's own when its config names the server (`jitsi` among
+`meeting.platforms`, and the server under `meeting.jitsi_domains`), or when **Settings**, then **Meetings** does. Only a server
+that asks for a token needs a file, `jitsi-credentials.json`, made from `jitsi-credentials.example.json` and uploaded in
+**Settings**, then **Meetings** (the installer has no option for it). The reference's "Join Jitsi Meet on a server of your own"
+has the rest; it is tested against a stand-in and a self-hosted server in containers, and not yet in a real room.
+
+A room joins Microsoft Teams when its config names `teams` among `meeting.platforms` and it has the organization's Azure
+Communication Services key, `teams-credentials.json`, made from `teams-credentials.example.json` and uploaded in **Settings**,
+then **Meetings**, where Microsoft's calling library is downloaded too (the installer has no option for either). The reference's
+"Join Microsoft Teams through Azure Communication Services" has the rest; it is tested against a stand-in, never in a real
+Teams meeting.
+
 Install on the device with the room config and both credential files:
 
     sudo bash installer/install.sh --config /path/to/room-N.yaml --credentials /path/to/google-service-account.json --zoom-credentials /path/to/zoom-credentials.json

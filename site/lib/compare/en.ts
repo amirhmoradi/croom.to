@@ -8,7 +8,7 @@ import type { Comparison } from "./types";
 // Every claim about Croom comes from the product's own documentation.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_EN: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -55,7 +55,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams and Webex meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Webex: not supported. Teams: joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in; tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "The Zoom Rooms plan lists joining Teams and Webex meetings. The features article lists SIP and phone for both, and the web client for Teams.",
         edge: "other",
       },
@@ -84,7 +84,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one (that join is tested against a stand-in and a self-hosted server in containers, not yet in a real room).",
         other: "Rooms are added and administered in the Zoom web portal, under your Zoom account.",
       },
     ],
@@ -196,7 +196,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams and Webex meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Webex: not supported. Teams: joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in; tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "Built-in interoperability for Webex and Teams, on by default. Presenting over HDMI is listed as not supported on Teams calls.",
         edge: "other",
       },
@@ -243,7 +243,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Does Croom work without Google Workspace?",
-        a: "Partly. A room joins Zoom with the keys of a Zoom Meeting SDK app, and it can read a Microsoft 365 room calendar and book in it, though that is tested against a stand-in only. Joining Google Meet needs Google: a Google Workspace user for each room.",
+        a: "Partly. A room joins Zoom with the keys of a Zoom Meeting SDK app, and it can read a Microsoft 365 room calendar and book in it, though that is tested against a stand-in only. It also joins Jitsi Meet on a server you name, which needs no Google account (tested against a stand-in and a self-hosted server in containers, not yet in a real room). Joining Google Meet needs Google: a Google Workspace user for each room.",
       },
       {
         q: "Is Croom an official Google Meet device?",
@@ -282,11 +282,11 @@ export const COMPARISONS_EN: Comparison[] = [
     title: "Croom vs Microsoft Teams Rooms: can an open-source room system replace a Teams Room?",
     metaTitle: "Croom vs Microsoft Teams Rooms: An Honest Comparison",
     description:
-      "Teams Rooms runs on certified devices with a Basic or Pro license and joins Teams, Zoom, Webex and Meet. Croom is free but does not join Teams.",
+      "Teams Rooms runs on certified devices with a license and joins Teams, Zoom, Webex and Meet. Croom is free; its Teams join is tested against a stand-in only.",
     intro:
       "Microsoft Teams Rooms is Microsoft's room system for Teams meetings, run on certified Windows or Android devices with a Teams Rooms license. Croom is free open-source software for a Raspberry Pi that joins Zoom and Google Meet. The short answer: if your meetings are on Teams, Croom cannot replace a Teams Room today.",
     verdict:
-      "For an organization on Microsoft 365, Teams Rooms is the right tool. It joins Teams meetings natively, reads Exchange room calendars, and can join Zoom, Webex and Google Meet meetings as a guest. Croom does not join Teams, and its Microsoft 365 calendar, reading a room mailbox and booking in it, has not yet been tried against a real tenant. Croom makes sense only where the organization runs on Google Workspace, meets on Zoom or Meet, and is willing to maintain a young open-source project itself.",
+      "For an organization on Microsoft 365, Teams Rooms is the right tool. It joins Teams meetings natively, reads Exchange room calendars, and can join Zoom, Webex and Google Meet meetings as a guest. Croom joins Teams only as an external participant through Azure Communication Services, never yet in a real meeting, and its Microsoft 365 calendar, reading a room mailbox and booking in it, has not yet been tried against a real tenant. Croom makes sense only where the organization runs on Google Workspace, meets on Zoom or Meet, and is willing to maintain a young open-source project itself.",
     table: [
       {
         criterion: "What it is",
@@ -305,7 +305,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in. Tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "Native: one-touch join, proximity join and join by meeting ID.",
         edge: "other",
       },
@@ -344,12 +344,12 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one (that join is tested against a stand-in and a self-hosted server in containers, not yet in a real room).",
         other: "The device signs in to Microsoft 365 with its resource account and needs network access to Microsoft's services.",
       },
     ],
     chooseOther: [
-      "Your organization meets on Microsoft Teams. Croom does not join Teams meetings.",
+      "Your organization meets on Microsoft Teams. Croom joins Teams meetings only as an external participant, through a service you set up, and has never been tried in a real one.",
       "Your room calendars are in Exchange or Microsoft 365. Croom reads a Microsoft 365 room mailbox and books in it, but has not yet been tried against a real one.",
       "You want certified hardware and central management, with Conditional Access and device analytics on the Pro license.",
       "You have up to 25 rooms and the Basic license covers what you need at no additional license cost.",
@@ -364,7 +364,7 @@ export const COMPARISONS_EN: Comparison[] = [
     faq: [
       {
         q: "Can Croom join a Microsoft Teams meeting?",
-        a: "No. Teams is not supported. For a Teams call, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table, and blocks the room's calendar for that time.",
+        a: "Only through Azure Communication Services, which your organization sets up and pays for: the room then joins as an external participant, when the meeting's organization lets guests in. This is tested against a stand-in and has never been tried in a real Teams meeting. Otherwise Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table, and blocks the room's calendar for that time.",
       },
       {
         q: "Is Teams Rooms Basic free?",
@@ -376,7 +376,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Does Croom work with Microsoft 365 calendars?",
-        a: "Partly. A room can read a Microsoft 365 room mailbox: it shows the bookings and joins those with a Zoom or Google Meet link. It books in that calendar from its own screens when it is allowed to write to the mailbox. A booking with only a Teams link is shown but not joined. This is tested against a stand-in only, not yet against a real tenant.",
+        a: "Partly. A room can read a Microsoft 365 room mailbox: it shows the bookings and joins those with a Zoom or Google Meet link. It books in that calendar from its own screens when it is allowed to write to the mailbox. A booking with only a Teams link is joined when the room joins Teams, and shown but not joined otherwise. This is tested against a stand-in only, not yet against a real tenant.",
       },
     ],
     sources: [
@@ -422,7 +422,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Cisco Room Kit devices are purpose-built room systems: a codec, a camera and a touch controller running Cisco's RoomOS and managed from Control Hub. Croom is free open-source software that builds a simpler room from a Raspberry Pi and a USB camera. They are aimed at very different rooms.",
     verdict:
-      "Cisco's devices are the choice for larger rooms, mixed platforms and IT teams that need central management, encrypted administration and a warranty. Croom covers a small room on Google Workspace that meets on Zoom or Google Meet, for the cost of the parts and your own time. Croom does not join Webex or Teams, has no vendor support, and is a young project.",
+      "Cisco's devices are the choice for larger rooms, mixed platforms and IT teams that need central management, encrypted administration and a warranty. Croom covers a small room on Google Workspace that meets on Zoom or Google Meet, for the cost of the parts and your own time. Croom does not join Webex, joins Teams only through a service you set up and has never tried it in a real meeting, has no vendor support, and is a young project.",
     table: [
       {
         criterion: "What it is",
@@ -447,7 +447,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams meetings",
-        croom: "Not supported.",
+        croom: "Joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in. Tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "Joined by WebRTC or Cisco's video integration (CVI) once enabled in Control Hub. Some models can run Microsoft Teams Rooms itself.",
         edge: "other",
       },
@@ -470,7 +470,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Where it registers",
-        croom: "Nowhere. No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "Nowhere. No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one (that join is tested against a stand-in and a self-hosted server in containers, not yet in a real room).",
         other: "To the Webex cloud, or on premises to Cisco Unified Communications Manager.",
       },
       {
@@ -487,7 +487,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
     ],
     chooseOther: [
-      "You meet on Webex or Microsoft Teams. Croom joins neither.",
+      "You meet on Webex or Microsoft Teams. Croom does not join Webex, and its Teams join has never been tried in a real meeting.",
       "You are equipping a large room and want cameras, audio and a controller engineered as one system.",
       "IT requires encrypted administration and central management of every room.",
       "You need a warranty and a vendor's support organization behind the room.",
@@ -572,7 +572,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Neat makes meeting room devices, such as the Neat Bar, that are certified for Zoom, Microsoft Teams and Google Meet. Croom is free open-source software that builds a room from a Raspberry Pi and a USB camera you choose. One is a finished device; the other is a project you run yourself.",
     verdict:
-      "A Neat device is the simpler route if you want a finished product with a warranty that runs your platform's own room software, including Microsoft Teams. Croom has no license fee and lets you choose every part, but you assemble and maintain it, and it joins Zoom and Google Meet only. Croom is a young project with no vendor support, so it fits teams that want to tinker, not teams that want to forget the room exists.",
+      "A Neat device is the simpler route if you want a finished product with a warranty that runs your platform's own room software, including Microsoft Teams. Croom has no license fee and lets you choose every part, but you assemble and maintain it, and it joins only Zoom, Google Meet, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Teams through a service you set up (tested against a stand-in only). Croom is a young project with no vendor support, so it fits teams that want to tinker, not teams that want to forget the room exists.",
     table: [
       {
         criterion: "What it is",
@@ -591,13 +591,13 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Meeting platforms",
-        croom: "Zoom and Google Meet.",
+        croom: "Zoom, Google Meet, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Microsoft Teams through Azure Communication Services, which you set up (tested against a stand-in only).",
         other: "Certified for Google Meet, Microsoft Teams and Zoom, plus Neat Open for use without a single video platform.",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in. Tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "The Neat Bar page lists Microsoft Teams Rooms on Android as a native platform.",
         edge: "other",
       },
@@ -625,7 +625,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one.",
         other: "Neat Open is configured through Neat Pulse. Zoom, Teams and Google Meet devices use that platform's license and admin tools.",
       },
     ],
@@ -658,7 +658,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Can Croom join Microsoft Teams meetings like a Neat device running Teams Rooms?",
-        a: "No. Croom does not support Teams. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
+        a: "Only through Azure Communication Services, which your organization sets up and pays for: the room then joins as an external participant, when the meeting's organization lets guests in. This is tested against a stand-in and has never been tried in a real Teams meeting. Otherwise Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
       },
     ],
     sources: [
@@ -690,7 +690,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Logitech's Rally Bar family is a range of all-in-one video bars: Rally Bar Huddle for huddle and small rooms, Rally Bar and Rally Bar 2 for medium to large rooms. Logitech calls CollabOS the unifying operating system for its devices. Croom is free open-source software that builds a room from a Raspberry Pi and a USB camera and speakerphone you choose.",
     verdict:
-      "A Rally Bar is the simpler route if you want one finished device, with the camera, microphones and speakers built in, that is certified for Microsoft Teams, Zoom and Google Meet and comes with a two-year warranty and cloud management. Croom has no license fee and runs on parts you choose, but you install and maintain it, and it joins Zoom and Google Meet only. Croom is a young project with no vendor support, so it fits teams that want to tinker, not teams that want to forget the room exists.",
+      "A Rally Bar is the simpler route if you want one finished device, with the camera, microphones and speakers built in, that is certified for Microsoft Teams, Zoom and Google Meet and comes with a two-year warranty and cloud management. Croom has no license fee and runs on parts you choose, but you install and maintain it, and it joins only Zoom, Google Meet, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Teams through a service you set up (tested against a stand-in only). Croom is a young project with no vendor support, so it fits teams that want to tinker, not teams that want to forget the room exists.",
     table: [
       {
         criterion: "What it is",
@@ -709,13 +709,13 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Meeting platforms",
-        croom: "Zoom and Google Meet.",
+        croom: "Zoom, Google Meet, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Microsoft Teams through Azure Communication Services, which you set up (tested against a stand-in only).",
         other: "The Rally Bar 2 page says it is certified for use with Microsoft Teams, Zoom and Google Meet.",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in. Tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "The Rally Bar 2 page lists Microsoft Teams Rooms among its platforms. The bar is set up as a PC-based or an Android-based room system.",
         edge: "other",
       },
@@ -743,7 +743,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one.",
         other: "Devices are managed from Logitech Sync, a cloud platform. Logitech says a Rally Bar Huddle set up with Teams Rooms, Zoom Rooms or Google Meet also needs that platform's license.",
       },
     ],
@@ -776,7 +776,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Can Croom join Microsoft Teams meetings like a Rally Bar running Teams Rooms?",
-        a: "No. Croom does not support Teams. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
+        a: "Only through Azure Communication Services, which your organization sets up and pays for: the room then joins as an external participant, when the meeting's organization lets guests in. This is tested against a stand-in and has never been tried in a real Teams meeting. Otherwise Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
       },
     ],
     sources: [
@@ -793,7 +793,7 @@ export const COMPARISONS_EN: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -809,7 +809,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Poly Studio X is HP's family of all-in-one video bars: the Studio X32 for small rooms, the X52 for medium rooms and the X72 for large rooms, each with a camera, microphones, speakers and video apps built in. Croom is free open-source software that builds a room from a Raspberry Pi and a USB camera and speakerphone you choose.",
     verdict:
-      "A Poly Studio X bar is the better choice if you want a finished device certified for Microsoft Teams, Zoom and Google Meet, with cloud management and a vendor's support plans behind it. Croom has no license fee and runs on parts you choose, but you install and maintain it, and it joins Zoom and Google Meet only. Croom is a young project with no vendor support, and Zoom meetings hosted by other accounts need your own Meeting SDK app approved by Zoom first.",
+      "A Poly Studio X bar is the better choice if you want a finished device certified for Microsoft Teams, Zoom and Google Meet, with cloud management and a vendor's support plans behind it. Croom has no license fee and runs on parts you choose, but you install and maintain it, and it joins only Zoom, Google Meet, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Teams through a service you set up (tested against a stand-in only). Croom is a young project with no vendor support, and Zoom meetings hosted by other accounts need your own Meeting SDK app approved by Zoom first.",
     table: [
       {
         criterion: "What it is",
@@ -828,13 +828,13 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Meeting platforms",
-        croom: "Zoom and Google Meet.",
+        croom: "Zoom, Google Meet, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Microsoft Teams through Azure Communication Services, which you set up (tested against a stand-in only).",
         other: "Each bar's page lists it as certified for Microsoft Teams, Zoom and Google Meet. HP's guide also names Dialpad, GoToRoom, RingCentral Rooms and Tencent, not all on every system.",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in. Tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "Microsoft Teams Rooms is one of the provider modes in HP's guide.",
         edge: "other",
       },
@@ -868,7 +868,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one.",
         other: "Systems register with HP Poly Lens in the cloud. For Google Meet, HP's guide has the system registered in the Google Workspace admin portal.",
       },
     ],
@@ -900,7 +900,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Can Croom place SIP or H.323 calls?",
-        a: "No. Croom joins Zoom and Google Meet meetings only. For any other call, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table, in rooms fitted with its USB switch.",
+        a: "No. Croom joins only Zoom and Google Meet meetings, Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room), and Microsoft Teams through Azure Communication Services, which you set up (tested against a stand-in only). For any other call, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table, in rooms fitted with its USB switch.",
       },
     ],
     sources: [
@@ -921,7 +921,7 @@ export const COMPARISONS_EN: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -956,7 +956,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams meetings",
-        croom: "Not supported. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table instead.",
+        croom: "Joined as an external participant through Azure Communication Services, which your organization sets up and pays for, when the meeting's organization lets guests in. Tested against a stand-in, never in a real Teams meeting. For the rest, Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
         other: "The A40 and A50 are sold as Microsoft Teams Rooms on Android devices. Yealink says the A40 and its CTP25 console are certified for Microsoft Teams.",
         edge: "other",
       },
@@ -1001,12 +1001,12 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Accounts and servers",
-        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one (that join is tested against a stand-in and a self-hosted server in containers, not yet in a real room).",
         other: "Yealink Management Cloud Service runs on Microsoft Azure. A bar set up for Teams Rooms or Zoom Rooms is signed in or activated with that platform.",
       },
     ],
     chooseOther: [
-      "Your organization meets on Microsoft Teams. Croom does not join Teams meetings.",
+      "Your organization meets on Microsoft Teams. Croom joins Teams meetings only as an external participant, through a service you set up, and has never been tried in a real one.",
       "You want a certified Zoom Rooms appliance, not a room that joins Zoom through an SDK app you file yourself.",
       "You want a finished device with a two-year hardware warranty rather than a kit of parts.",
       "The room must place SIP or H.323 calls.",
@@ -1033,7 +1033,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Can Croom join Microsoft Teams meetings like a MeetingBar?",
-        a: "No. Croom does not support Teams. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
+        a: "Only through Azure Communication Services, which your organization sets up and pays for: the room then joins as an external participant, when the meeting's organization lets guests in. This is tested against a stand-in and has never been tried in a real Teams meeting. Otherwise Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table for those calls.",
       },
     ],
     sources: [
@@ -1063,7 +1063,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1101,7 +1101,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Video meetings",
-        croom: "The room joins Zoom and Google Meet on its TV, with the controls on the table screen.",
+        croom: "The room joins Zoom and Google Meet on its TV, with the controls on the table screen. It also joins Jitsi Meet on a server you name (tested against a stand-in and a self-hosted server in containers, not yet in a real room).",
         other: "Not what Joan is for. The pages we read describe no camera, no microphone and no way to join a call from a Joan device.",
         edge: "croom",
       },
@@ -1142,7 +1142,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Where the data is",
-        croom: "On the room computer. No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub.",
+        croom: "On the room computer. No Croom servers, account or telemetry. The room talks to Zoom, Google, your own dashboard and GitHub, and to a Jitsi Meet server if you name one.",
         other: "In Joan's cloud, hosted in EU data centers on Google Cloud. Joan stores room calendar events for the next three months, with organizers' and attendees' names and email addresses.",
       },
       {
@@ -1194,6 +1194,6 @@ export const COMPARISONS_EN: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

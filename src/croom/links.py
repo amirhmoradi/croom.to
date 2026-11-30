@@ -7,8 +7,9 @@ A meeting link is recognised by the host it names, never by a name found somewhe
 """
 
 import re
-from typing import Tuple
+from typing import Optional, Tuple
 from urllib.parse import urlsplit
+from urllib.parse import parse_qs
 
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 
@@ -36,7 +37,161 @@ def link_is_on(url: str, *domains: str) -> bool:
     return any(host == domain or host.endswith("." + domain) for domain in domains)
 
 
+# Microsoft Teams (spec 2026-11-29 Teams, decision 6). Teams meeting links have no custom domains: a link is a Teams meeting by rule, and
+# only in the forms Microsoft's calling library takes (it was tried offline on 2026-11-30): a meetup-join link with its `context`, or a
+# /meet/ link with its number. teams.live.com is Teams for personal use, which the library refuses.
+TEAMS_HOSTS = ("teams.microsoft.com", "teams.cloud.microsoft")
+_TEAMS_MEETUP = re.compile(r"^/l/meetup-join/(?P<thread>[^/\s]+)/(?P<n>[^/\s]+)/?$")
+_TEAMS_MEET = re.compile(r"^/meet/(?P<id>[0-9]{6,20})/?$")
+TEAMS_PERSONAL = "This is a Teams meeting for personal use (teams.live.com), which a room cannot join: use Laptop mode"
+TEAMS_INCOMPLETE = "This Teams link is incomplete: ask for the meeting's full invitation link"
+
+
+def _teams_parts(url: str):
+    text = (url or "").strip()
+    if not _SCHEME.match(text):
+        text = "https://" + text
+    try:
+        parts = urlsplit(text)
+        host = (parts.hostname or "").lower().rstrip(".")
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme.lower() not in ("http", "https") or parts.username or parts.password or port not in (None, 443):
+        return None
+    return host, parts
+
+
+def link_teams_meeting(url: str):
+    """The meeting a Teams link names, as the room joins it: {"link": the https link the library is given, "id": a short name for
+    the journal and the table}; None when the link is not a Teams meeting in a form the library takes. A link written with http:// is
+    joined over https; its fragment is dropped."""
+    found = _teams_parts(url)
+    if found is None:
+        return None
+    host, parts = found
+    if host not in TEAMS_HOSTS:
+        return None
+    query = parse_qs(parts.query, keep_blank_values=True)
+    meetup = _TEAMS_MEETUP.match(parts.path)
+    if meetup and (query.get("context") or [""])[0].strip():
+        return {"link": f"https://{host}{parts.path}?{parts.query}", "id": "meetup-join " + meetup.group("thread")[:48]}
+    meet = _TEAMS_MEET.match(parts.path)
+    if meet:
+        return {"link": f"https://{host}{parts.path}" + (f"?{parts.query}" if parts.query else ""), "id": meet.group("id")}
+    return None
+
+
+def teams_refusal(url: str) -> "Optional[str]":
+    """The words for a Teams link the room recognises and cannot join (Teams for personal use, a meetup-join link that lost its
+    `context`); None for any other link."""
+    found = _teams_parts(url)
+    if found is None:
+        return None
+    host, parts = found
+    if host == "teams.live.com" and parts.path.startswith("/meet/"):
+        return TEAMS_PERSONAL
+    if host in TEAMS_HOSTS and _TEAMS_MEETUP.match(parts.path) and link_teams_meeting(url) is None:
+        return TEAMS_INCOMPLETE
+    return None
+
+
 def link_is_google_meet(url: str) -> bool:
     """meet.google.com, or Google's short form g.co/meet/..."""
     host, path = link_host_and_path(url)
     return host == "meet.google.com" or (host == "g.co" and (path == "/meet" or path.startswith("/meet/")))
+
+
+# --- Jitsi Meet (spec 2026-11-29): a self-hosted server has any name, so a link is Jitsi's only when its host is on the room's list
+
+_HOST_LABEL = r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
+_JITSI_DOMAIN = re.compile(rf"^{_HOST_LABEL}(\.{_HOST_LABEL})*(:[0-9]{{1,5}})?$")
+# A meeting's name in a link's path: one segment, or a tenant and the meeting. Jitsi's own pages (static/, libs/, ...) are not meetings.
+_JITSI_SEGMENT = re.compile(r"^[^/\s]{1,200}$")
+_JITSI_OWN_PATHS = ("static", "libs", "css", "images", "sounds", "lang", "fonts", "config.js", "external_api.js", "interface_config.js")
+
+
+def _ascii_host(host: str) -> str:
+    """A host in the letters DNS uses: an international name becomes its xn-- form, so that the two ways of writing it are one."""
+    host = host.strip().lower().rstrip(".")
+    if host.isascii():
+        return host
+    try:
+        return host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return host
+
+
+def jitsi_domain(text) -> str:
+    """
+    An entry of the room's list of Jitsi Meet servers as the room compares it: the host in lower case, with its port when it names
+    one that is not 443 ("meet.example.org", "meet.example.org:8443"). An address pasted whole loses its scheme and its path.
+    "" for anything that is not a server's name.
+    """
+    if not isinstance(text, str):
+        return ""
+    value = text.strip()
+    if not value or any(ch.isspace() for ch in value):
+        return ""
+    if not _SCHEME.match(value):
+        value = "//" + value
+    try:
+        parts = urlsplit(value)
+        host = _ascii_host(parts.hostname or "")
+        port = parts.port
+    except ValueError:
+        return ""
+    if parts.username is not None or parts.password is not None:
+        return ""                       # "name@host" is a sign-in, not a server's name
+    domain = host if port in (None, 443) else f"{host}:{port}"
+    return domain if host and _JITSI_DOMAIN.match(domain) and (port is None or 0 < port < 65536) else ""
+
+
+def jitsi_domains(values) -> list:
+    """The list as the room keeps it: each entry as jitsi_domain reads it, once, in the order given; what is not a server's name is left out."""
+    if isinstance(values, str):
+        values = [values]
+    found = []
+    for value in values or ():
+        domain = jitsi_domain(value)
+        if domain and domain not in found:
+            found.append(domain)
+    return found
+
+
+def link_jitsi_room(url: str, domains) -> Optional[Tuple[str, str]]:
+    """
+    (server, meeting) for a link to a meeting on one of the room's Jitsi Meet servers, else None.
+
+    The server is the entry of the list, which the link's host (and port) must equal: a subdomain of a listed name is another
+    server, and so is a listed name found in a link's path, its query or before an @. The meeting is the link's path, one segment or
+    a tenant and the meeting ("WeeklyReview", "sales/WeeklyReview"), still percent-encoded as the link wrote it. A link's query and
+    fragment are not read: Jitsi takes settings and a token from them, and the room joins with its own.
+    """
+    text = (url or "").strip()
+    if not text or any(ch.isspace() for ch in text):
+        return None
+    if not _SCHEME.match(text):
+        text = "//" + text
+    try:
+        parts = urlsplit(text)
+        host = _ascii_host(parts.hostname or "")
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme not in ("", "http", "https") or not host or parts.username is not None or parts.password is not None:
+        return None                     # (a name before an @ is a sign-in: no meeting link has one)
+    server = host if port in (None, 443) else f"{host}:{port}"
+    if server not in jitsi_domains(domains):
+        return None
+    segments = [segment for segment in parts.path.split("/") if segment]
+    if not 1 <= len(segments) <= 2 or segments[0].lower() in _JITSI_OWN_PATHS:
+        return None
+    if not all(_JITSI_SEGMENT.match(segment) for segment in segments):
+        return None
+    return server, "/".join(segments)
+
+
+def link_is_jitsi(url: str, domains) -> bool:
+    """True when the link is to a meeting on one of the room's Jitsi Meet servers."""
+    return link_jitsi_room(url, domains) is not None

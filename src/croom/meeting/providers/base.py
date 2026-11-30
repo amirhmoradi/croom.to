@@ -11,7 +11,7 @@ from enum import Enum
 from typing import Optional, Dict, Any, List, Callable
 import re
 
-from croom.links import link_is_google_meet, link_is_on
+from croom.links import link_is_google_meet, link_is_on, link_teams_meeting, teams_refusal
 
 
 class MeetingState(Enum):
@@ -342,8 +342,8 @@ class MeetingProvider(ABC):
             display_name: Name to display in meeting
             camera_on: Start with camera enabled
             mic_on: Start with microphone enabled
-            passcode: The meeting's passcode, typed on the room page or read from the booking; only Zoom uses it,
-                and it wins over a link's own pwd
+            passcode: The meeting's passcode, typed on the room page or read from the booking; Zoom uses it, and
+                it wins over a link's own pwd; Jitsi Meet gives it when the meeting asks for its password
 
         Returns:
             MeetingInfo with connection details
@@ -442,7 +442,8 @@ def detect_platform(url: str) -> Optional[str]:
     # By the host the link names, not by a name somewhere in its text (croom.links)
     if link_is_google_meet(url):
         return "google_meet"
-    elif link_is_on(url, "teams.microsoft.com", "teams.live.com"):
+    elif link_teams_meeting(url) or teams_refusal(url):
+        # a Teams meeting by rule (spec 2026-11-29 Teams), or one the Teams provider refuses in words: not any page on Teams' hosts
         return "teams"
     elif link_is_on(url, "zoom.us", "zoomgov.com"):
         return "zoom"

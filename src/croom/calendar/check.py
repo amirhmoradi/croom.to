@@ -28,6 +28,7 @@ LINK_WORDS = {
     MeetingPlatform.GOOGLE_MEET: "Google Meet link",
     MeetingPlatform.MICROSOFT_TEAMS: "Teams link",
     MeetingPlatform.WEBEX: "Webex link",
+    MeetingPlatform.JITSI: "Jitsi Meet link",
 }
 
 
@@ -36,6 +37,16 @@ NOT_JOINED = {
     MeetingPlatform.MICROSOFT_TEAMS: "Teams link (the room does not join Teams)",
     MeetingPlatform.WEBEX: "Webex link (the room does not join Webex)",
 }
+
+
+def _jitsi_domains(config: Config) -> tuple:
+    """The room's Jitsi Meet servers, when it joins Jitsi (spec 2026-11-29)."""
+    return tuple(config.meeting.jitsi_domains) if "jitsi" in config.meeting.platforms else ()
+
+
+def _joins_teams(config: Config) -> bool:
+    """Whether the room joins Teams (spec 2026-11-29 Teams): the check reads a booking's Teams link as the room does."""
+    return "teams" in config.meeting.platforms
 
 
 def link_words(event: CalendarEvent) -> str:
@@ -72,6 +83,7 @@ async def check_calendar(
         return 1
     account = service_account_email(calendar.google_credentials_path) or "the service account"
     provider = (provider_factory or GoogleCalendarProvider)()
+    provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
     if not await provider.authenticate({"service_account_file": calendar.google_credentials_path}):
         print(f"Could not sign in with {calendar.google_credentials_path}: the key file is not a "
               "service account key, or the project's Calendar API is not enabled.", file=out)
@@ -127,6 +139,8 @@ async def check_microsoft_calendar(
         print(f"Microsoft 365 calendar not configured: {reason}", file=out)
         return 1
     provider = (provider_factory or MicrosoftCalendarProvider)()
+    provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
+    provider.joins_teams = _joins_teams(config)   # the check reads a booking's Teams link as the room does
     client_id, mailbox = calendar.microsoft_client_id.strip(), calendar.microsoft_room_mailbox.strip()
     signed_in = await provider.authenticate({"tenant_id": calendar.microsoft_tenant_id.strip(), "client_id": client_id,
                                              "client_secret_file": calendar.microsoft_credentials_path})

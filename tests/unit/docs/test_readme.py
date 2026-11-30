@@ -34,7 +34,7 @@ def test_the_front_page_is_croom_and_points_at_the_reference():
 
 def test_the_front_page_says_where_microsoft_365_stands():
     """Microsoft 365 is a calendar the room reads, and books in when its application may write, tested against a stand-in (specs
-    2026-11-29), and Teams keeps the row that says it is not supported. The fork whose design it follows is thanked in
+    2026-11-29), and Teams and Webex have rows of their own (spec 2026-11-29 Teams). The fork whose design it follows is thanked in
     ACKNOWLEDGEMENTS.md (test_acknowledgements.py)."""
     front = FRONT.read_text(encoding="utf-8")
     assert "| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph" in front
@@ -42,8 +42,22 @@ def test_the_front_page_says_where_microsoft_365_stands():
     assert ("Use now, Book, Cancel and End now at the room's screens write to that calendar when the application is allowed to; with "
             "the read permission alone the room stays read-only and says so.") in front
     assert "Tested against a stand-in for Microsoft Graph, not yet against a real tenant" in front
-    assert "| **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested." in front
+    assert "| **Microsoft Teams** | Joins as an external participant through Azure Communication Services" in front
+    assert "Tested against a stand-in for Microsoft's library; never in a real Teams meeting" in front
+    assert "| **Webex** | Not supported." in front
     assert "## Read a Microsoft 365 room calendar\n" in README.read_text(encoding="utf-8")
+
+
+def test_the_front_pages_privacy_list_says_what_joining_teams_sends_wherever_it_names_microsoft():
+    """The reference says Microsoft's calling library sends its own telemetry to Microsoft (spec 2026-11-29 Teams). The front
+    page's list of what the room talks to names Microsoft for the calendar, so it says what joining Teams sends too."""
+    assert "The library sends its own telemetry to\nMicrosoft, as its licence says." in README.read_text(encoding="utf-8")
+    front = FRONT.read_text(encoding="utf-8")
+    talks = next(line for line in front.splitlines() if line.startswith("- **Your meetings stay between the room and the meeting"))
+    assert "Microsoft 365 calendar" in talks
+    assert ("With joining Teams switched on, it talks to Microsoft's Azure Communication Services with your organisation's own key, "
+            "and Microsoft's calling library, which runs the meeting in the room's page, sends its own telemetry to Microsoft.") in talks
+    assert "Nothing is sent to the Croom project." in talks
 
 
 def test_every_relative_link_in_the_reference_leads_somewhere():
@@ -273,10 +287,11 @@ def test_readme_says_what_the_loader_does_with_the_platforms_and_with_a_section_
     text = README.read_text(encoding="utf-8")
     for needle in (
         "`platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, "
-        "`google_meet` and `zoom`, with a warning in the journal. Those two are the platforms the room joins.",
-        "A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, "
-        "and says so in the journal at each start; no default names them",
-        "| **Meetings** | The platforms, Zoom and Google Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
+        "`google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names more: "
+        "`jitsi` joins Jitsi Meet on the servers `jitsi_domains` names, and `teams` joins Teams",
+        "A config written by hand may also name `webex`: the room then tries its links with the first prototype's join code, which is untested and not supported, "
+        "and says so in the journal at each start; no default names it",
+        "| **Meetings** | The platforms, Zoom, Google Meet, Jitsi Meet and Microsoft Teams (Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
         "A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force",
     ):
         assert needle in text, needle
@@ -568,7 +583,7 @@ def test_readme_describes_the_redesigned_door_sign():
         # the features row
         "the status as a rail, a solid chip and a ring on the current booking, photographs of Austin under a navy overlay (nine backgrounds, eight photographs and plain, chosen on the room page), the company name, a week view, optional football scores for four schools (off by default)",
         # the config table: the organization's name, and the two settings that are not in the config file
-        "| `room` | `name`, `location`, `company` |",
+        "| `room` | `name`, `location`, `company`, `language` |",
         "A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets.",
         "`company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: \"\"`) shows the logo alone.",
         "| Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone).",

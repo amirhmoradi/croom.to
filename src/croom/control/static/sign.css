@@ -314,3 +314,22 @@ body[data-view="book"] .status { display: none; }
   .bk-times { gap: 6px; }
   .bk-time { padding: 8px 6px; }
 }
+
+/* Right to left (spec 2026-11-29 room screens languages): a room in Arabic or Persian is served with <html dir="rtl">. The flex rows and
+   the grids mirror by themselves; these are the rules that were drawn left to right. The rail and the words' inset go to the right edge,
+   the overlay is heaviest on the right where the words begin, the clock goes to the left, and the strip's padding follows. */
+[dir="rtl"] .sign { padding: var(--gutter) var(--inset) 0 var(--gutter); }
+[dir="rtl"] .rail { left: auto; right: 0; }
+[dir="rtl"] .glow { right: auto; left: -10%; }
+[dir="rtl"] body[data-photo] .sign::after {
+  background: linear-gradient(270deg, rgba(0, 22, 54, 0.94) 0%, rgba(0, 22, 54, 0.84) 45%, rgba(0, 22, 54, 0.55) 100%),
+              linear-gradient(180deg, rgba(0, 22, 54, 0.6) 0%, rgba(0, 22, 54, 0) 40%, rgba(0, 22, 54, 0.55) 100%);
+}
+[dir="rtl"] body[data-photo][data-own] .sign::after {
+  background: linear-gradient(270deg, rgba(0, 22, 54, 0.94) 0%, rgba(0, 22, 54, 0.84) 45%, rgba(0, 22, 54, 0.62) 100%),
+              linear-gradient(180deg, rgba(0, 22, 54, 0.6) 0%, rgba(0, 22, 54, 0) 40%, rgba(0, 22, 54, 0.55) 100%);
+}
+[dir="rtl"] .when { margin-left: 0; margin-right: auto; text-align: left; }
+[dir="rtl"] .score { margin: 0 calc(-1 * var(--inset)) 0 calc(-1 * var(--gutter)); padding: 14px var(--inset) 14px var(--gutter); }
+[dir="rtl"] .score .last:empty + .next { margin-left: 0; margin-right: auto; }
+@media (max-width: 1099px) { [dir="rtl"] .score .last:empty + .next { margin-right: 0; } }

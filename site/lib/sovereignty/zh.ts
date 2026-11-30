@@ -1,8 +1,9 @@
 // The sovereignty page, in Simplified Chinese (zh), translated from lib/sovereignty/en.ts.
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts: the translation says neither more nor less.
-// What is said of Croom is the reference's, with its limits: a call still runs
-// on Zoom's or Google's servers.
+// What is said of Croom is the reference's, with its limits: a Zoom or Google
+// Meet call still runs on Zoom's or Google's servers, and only a call on a Jitsi
+// Meet server you host runs on your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -59,9 +60,9 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "哪些仍然依赖别人",
-  othersLead: "实话实说，会议室是您的，会议却不是。下面是 Croom 会议室仍然需要别人提供的东西。",
+  othersLead: "实话实说，会议室是您的，而会议只有在您自己的 Jitsi Meet 服务器上才是您的。下面是 Croom 会议室仍然需要别人提供的东西。",
   others: [
-    { title: "会议本身", body: "Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上。Croom 加入这些会议。它不取代它们，目前也还不能加入您自己托管的会议服务。" },
+    { title: "会议本身", body: "Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上。Croom 加入这些会议，并不取代它们。会议室也加入您指定的服务器上的 Jitsi Meet：如果这台服务器由您自己托管，会议就运行在您自己的机器上。加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过。" },
     { title: "日历", body: "会议室读取 Google Calendar 或 Microsoft 365。没有日历也能用：用链接或会议 ID 加入。" },
     { title: "会议服务的规则", body: "要加入 Zoom，会议室需要一个 Zoom Meeting SDK 应用的密钥。这个应用要先经过 Zoom 审核，才可以加入由其他账号主持的会议。" },
     { title: "更新", body: "会议室会到 GitHub 上查找 Croom 的新版本。如果连不上 GitHub，会议室就继续运行现有的版本。" },
@@ -69,11 +70,11 @@ const COPY: SovereigntyCopy = {
   ],
   whatIfTitle: "如果出了问题",
   whatIf: [
-    { q: "互联网连接断了", a: "会议室自己的页面由会议室主机提供，就在您的网络上，所以桌上屏幕和门牌仍然打得开。会议需要互联网，因为 Zoom 和 Google Meet 都在互联网上。" },
+    { q: "互联网连接断了", a: "会议室自己的页面由会议室主机提供，就在您的网络上，所以桌上屏幕和门牌仍然打得开。Zoom 或 Google Meet 会议需要互联网，因为这些服务都在互联网上。" },
     { q: "管理面板停了", a: "没有它，会议室照样加入会议。管理面板显示会议室，并不运行它们。" },
     { q: "一台 Raspberry Pi 坏了", a: "再买一台，或者用一台 PC，然后用会议室的配置文件和密钥重新安装。" },
     { q: "一次更新出了问题", a: "如果更新后没有恢复正常，会议室会自己退回之前运行的版本。" },
-    { q: "某个会议服务改了价格或条款", a: "会议室不是那个服务的产品。它加入 Zoom 和 Google Meet，您可以停用其中任何一个，而不必更换会议室。" },
+    { q: "某个会议服务改了价格或条款", a: "会议室不是那个服务的产品。它加入 Zoom、Google Meet 以及您指定的服务器上的 Jitsi Meet，您可以停用其中任何一个，而不必更换会议室。" },
     { q: "Croom 项目停了", a: "会议室里没有任何东西会联系我们，所以什么都不会停。软件仍然在您手里，修改它的权利也在。" },
   ],
   privacyLink: "会议室与谁通信，逐项说明",
@@ -81,15 +82,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "对会议室来说，数字主权是什么意思？",
-      a: "就是会议室由您掌控：它运行在您自己拥有的硬件上，在您的网络里，用的是您可以阅读的软件，没有哪家厂商能把它关掉，或者决定它什么时候算太旧。Croom 就是这样做的。会议本身仍然运行在您加入的会议服务上。",
+      a: "就是会议室由您掌控：它运行在您自己拥有的硬件上，在您的网络里，用的是您可以阅读的软件，没有哪家厂商能把它关掉，或者决定它什么时候算太旧。Croom 就是这样做的。会议本身仍然运行在您加入的会议服务上。在您自己的 Jitsi Meet 服务器上，这项服务也是您的。",
     },
     {
       q: "Croom 能把我的会议留在内部吗？",
-      a: "不能。Croom 加入 Zoom 和 Google Meet，这些会议运行在 Zoom 和 Google 的服务器上。留在内部的是会议室：它的软件、密钥、设置和管理面板。",
+      a: "只有当会议运行在您自己托管的 Jitsi Meet 服务器上时才能。Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上，不管是用什么加入的。会议室也加入您指定的服务器上的 Jitsi Meet；如果这台服务器是您自己的，会议就运行在您自己的机器上。加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过。无论哪种情况，会议室本身都留在内部：它的软件、密钥、设置和管理面板。",
     },
     {
       q: "没有互联网，Croom 会议室还能用吗？",
-      a: "它自己的页面可以，在您的网络上：桌上屏幕和门牌仍然打得开。会议不行，因为会议服务都在互联网上。",
+      a: "它自己的页面可以，在您的网络上：桌上屏幕和门牌仍然打得开。Zoom 或 Google Meet 会议不行，因为这些服务都在互联网上。在您自己网络里的 Jitsi Meet 服务器上开会，还没有在断开互联网的情况下试过。",
     },
     {
       q: "Croom 会把数据发给它的开发者吗？",

@@ -2,7 +2,10 @@ import type { Guide } from "./types";
 
 // Japanese guides (ja): a faithful translation of lib/guides/en.ts.
 // Plain text only: no links, no HTML, no markdown.
-// The product's screens are in English: the names of its buttons and screens stay as written there.
+// The room's screens follow the room's language, English by default. The guides keep the English names of the room's buttons and
+// screens, as a room shows them until its language is changed, with the word the Japanese screens show beside them
+// (src/croom/control/static/i18n-ja.js): keep the two the same. Names in Google's, Zoom's and the TV makers' own consoles stay as
+// they were.
 // 10.0.0.21 stands for the room device's address and 10.0.0.50 for the dashboard's, as in the manuals.
 
 export const GUIDES_JA: Guide[] = [
@@ -127,7 +130,7 @@ export const GUIDES_JA: Guide[] = [
       },
       {
         q: "Microsoft Teams や Webex に参加できますか？",
-        a: "まだできません。会議室が参加できるのは Zoom と Google Meet です。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode で会議室のカメラとテレビをテーブルのノートパソコンに貸し出せます。",
+        a: "Webex には、まだ参加できません。Teams には、組織が Azure Communication Services を用意した場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際のミーティングでは試していません。会議室が参加できるのは Zoom と Google Meet です。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode で会議室のカメラとテレビをテーブルのノートパソコンに貸し出せます。",
       },
     ],
     updated: "2026-11-29",
@@ -727,9 +730,9 @@ export const GUIDES_JA: Guide[] = [
     title: "ノートパソコンでの Teams や Webex の通話に、会議室のカメラとテレビを使う方法",
     metaTitle: "Teams・Webex の通話で会議室のカメラとテレビを使う",
     description:
-      "Croom の会議室は Teams や Webex に参加しません。Laptop mode は、会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出し、そのあいだ会議室を予約します。",
+      "Webex の通話や、会議室が参加できない Teams ミーティングに。Laptop mode は、会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
     intro:
-      "Croom の会議室は、Zoom と Google Meet に参加します。Microsoft Teams と Webex には参加しません。そうした通話では、Laptop mode（ノートパソコンモード）が、会議室のカメラ、マイク、スピーカーをテーブルのノートパソコンに渡し、ノートパソコンの画面をテレビに映します。会議室の機器のケーブルを、誰かが抜く必要はありません。",
+      "Croom の会議室は、Zoom と Google Meet に参加します。組織が Azure Communication Services を用意していれば、Microsoft Teams にも参加します（模擬のライブラリを相手にテストしただけで、実際のミーティングでは試していません）。Webex には参加しません。Webex の通話や、会議室が参加できない Teams ミーティングでは、Laptop mode（ノートパソコンモード）が、会議室のカメラ、マイク、スピーカーをテーブルのノートパソコンに渡し、ノートパソコンの画面をテレビに映します。会議室の機器のケーブルを、誰かが抜く必要はありません。",
     body: [
       { type: "h2", text: "Laptop mode がすること" },
       {
@@ -795,7 +798,7 @@ export const GUIDES_JA: Guide[] = [
     faq: [
       {
         q: "会議室から Teams や Webex のミーティングに直接参加できますか？",
-        a: "いいえ。Teams と Webex への参加には対応していません。Teams や Webex の予約もドアサインとテーブルには表示されるので、会議室が使われることは全員にわかりますが、Join ボタンはありません。",
+        a: "Webex には参加できません。Teams には、組織が Azure Communication Services で用意した場合に限って参加でき、これは模擬のライブラリを相手にテストしただけです。Webex の予約や、会議室が参加しない Teams の予約もドアサインとテーブルには表示されるので、会議室が使われることは全員にわかりますが、Join ボタンはありません。",
       },
       {
         q: "会議室に USB 切替器がない場合はどうなりますか？",
@@ -954,8 +957,8 @@ export const GUIDES_JA: Guide[] = [
         type: "list",
         items: [
           "会議室メールボックスの1週間分の予約を、定期的なミーティングの各回も含めて表示し、15秒ごとにカレンダーを確認します。",
-          "Join now で、Zoom か Google Meet のリンクがある予約に参加します。招待に入力された Zoom か Meet のリンクは、Outlook が付ける Teams ミーティングより優先されます。",
-          "Teams か Webex のリンクしかない予約は、予約として表示されますが、参加の操作は出ません。会議室が参加するのは、Zoom と Google Meet です。",
+          "Join now で、Zoom か Google Meet のリンクがある予約に参加します。会議室が Teams に参加する設定なら、Outlook が付ける Teams ミーティングにも参加します。招待に入力された Zoom か Meet のリンクは、Teams ミーティングより優先されます。",
+          "Webex のリンクしかない予約や、Teams に参加しない会議室で Teams のリンクしかない予約は、予約として表示されますが、参加の操作は出ません。",
         ],
       },
       {
@@ -1028,7 +1031,7 @@ export const GUIDES_JA: Guide[] = [
       { type: "h2", text: "確認する" },
       {
         type: "p",
-        text: "Settings、Check の順に開き、Calendar をタップします。チェックはサインインし、会議室メールボックスの名前を示し、今後7日間の予約を、それぞれに付いているリンクとともに一覧表示します。Teams ミーティングには、Teams link (the room does not join Teams) と表示されます。会議室は Teams には参加しない、という意味です。カレンダーを読み取れないときは、理由が示されます。テナント、クライアント ID、シークレットのどれかが拒否された場合は、Microsoft のコードが付きます。会議室メールボックスが見つからない、またはこのアプリケーションに開かれていない場合は、Exchange の手順に原因があります。同じチェックは、会議室のコンピューターのターミナルからも実行できます。",
+        text: "Settings、Check の順に開き、Calendar をタップします。チェックはサインインし、会議室メールボックスの名前を示し、今後7日間の予約を、それぞれに付いているリンクとともに一覧表示します。Teams に参加しない会議室では、Teams ミーティングに Teams link (the room does not join Teams) と表示されます。会議室は Teams には参加しない、という意味です。カレンダーを読み取れないときは、理由が示されます。テナント、クライアント ID、シークレットのどれかが拒否された場合は、Microsoft のコードが付きます。会議室メールボックスが見つからない、またはこのアプリケーションに開かれていない場合は、Exchange の手順に原因があります。同じチェックは、会議室のコンピューターのターミナルからも実行できます。",
       },
       {
         type: "code",
@@ -1050,7 +1053,7 @@ export const GUIDES_JA: Guide[] = [
       },
       {
         q: "会議室は、カレンダーから Teams ミーティングに参加しますか？",
-        a: "いいえ。Teams のリンクしかない予約は、予約として表示されますが、Join ボタンはありません。招待に Zoom か Google Meet のリンクが入力されていれば、会議室はそちらに参加します。",
+        a: "会議室が Teams に参加する場合だけです。それには組織が Azure Communication Services を用意する必要があり、模擬のライブラリを相手にテストしただけです。それ以外では、Teams のリンクしかない予約は、予約として表示されますが、Join ボタンはありません。招待に Zoom か Google Meet のリンクが入力されていれば、会議室はそちらに参加します。",
       },
       {
         q: "アプリケーションは何を読み取れますか？",
@@ -1174,7 +1177,7 @@ export const GUIDES_JA: Guide[] = [
       },
       {
         q: "会議室は Microsoft Teams や Webex に参加できますか？",
-        a: "いいえ。会議室が参加するのは、Zoom と Google Meet です。それ以外の通話には、自分のノートパソコンから、そのカメラとマイクを使って参加してください。",
+        a: "Webex には参加しません。Teams には、組織が用意した場合に参加します。会議室が参加するのは、Zoom と Google Meet です。それ以外の通話には、自分のノートパソコンから、そのカメラとマイクを使って参加してください。",
       },
       {
         q: "Settings の PIN を忘れました。どうすればよいですか？",
@@ -1308,5 +1311,145 @@ export const GUIDES_JA: Guide[] = [
       },
     ],
     updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "会議室から、自分のサーバーの Jitsi Meet に参加する方法",
+    metaTitle: "会議室から自分のサーバーの Jitsi Meet に参加する方法",
+    description:
+      "Croom の会議室を、自分でホストするサーバーの Jitsi Meet に参加させる方法。Settings でサーバーを指定し、Join now を押します。コンテナの中でテストしたもので、実際の会議室ではまだ試していません。",
+    intro:
+      "Jitsi Meet は、組織が自分のサーバーで動かせるフリーソフトウェアです。Croom の会議室は、Join now から、またはテーブルで入力したリンクから、そこでのミーティングに参加します。そのとき通話は、指定したサーバーで動きます。最初に正直に言っておくと、これは模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません。",
+    body: [
+      { type: "h2", text: "なぜ自分のサーバーなのか" },
+      {
+        type: "p",
+        text: "参加するのが何であっても、Zoom の通話は Zoom のサーバーで、Google Meet の通話は Google のサーバーで動きます。Jitsi Meet は違います。サーバーを自分でホストでき、その場合、そこでの通話は自分のマシンで動きます。会議室は、Jitsi を埋め込むページのために Jitsi 自身が用意しているインターフェース、IFrame API を通して参加します。テーブルの操作ボタンは、どれもそのコマンドの1つです。操作のあとにテーブルに表示されるのは、Jitsi が返した答えです。",
+      },
+      {
+        type: "warning",
+        text: "現在の状況です。Jitsi Meet への参加は、Jitsi Meet サーバーの代わりの模擬のサーバーを相手にテストしています。また、開発用のマシンで、コンテナの中で自前でホストしたサーバーを相手に、ヘッドレスブラウザを使って試しました。カメラ、マイク、テレビのある実際の会議室では、まだ試していません。音声も映像も、確認したものは何もありません。",
+      },
+      { type: "h2", text: "始める前に" },
+      {
+        type: "list",
+        items: [
+          "会議室から https で届く、自分の Jitsi Meet サーバーと、その名前。たとえば meet.example.org です。",
+          "会議室の Settings の PIN。",
+          "サーバーがトークンを求める場合だけ：アプリケーションの ID と、サーバーに設定されているシークレット。",
+        ],
+      },
+      { type: "h2", text: "Settings でサーバーを指定する" },
+      {
+        type: "steps",
+        items: [
+          "会議室のページで Options、Settings の順にタップし、PIN を入力して Meetings を開きます。",
+          "Platforms の下にある Jitsi Meet をオンにします。",
+          "Jitsi Meet servers の下の欄に、サーバーの名前を1行に1つずつ入力します。たとえば meet.example.org です。独自のポートを使うサーバーなら、meet.example.org:8443 のように入力します。入力するのは名前だけです。前に https を付けず、後ろにミーティングの名前も付けません。",
+          "Save をタップします。ページに再起動を求める表示が出たら、会議室のソフトウェアを再起動します。",
+        ],
+      },
+      {
+        type: "p",
+        text: "誰かがサーバーを指定するまで、この一覧は空です。リンクが Jitsi のミーティングとして扱われるのは、そのサーバーが一覧にあるときだけです。名前は完全に一致しなければなりません。sub.meet.example.org は別のサーバーです。一覧にないサーバーへのリンクが開かれることは、決してありません。そうしたリンクのある予約は、Join now なしで表示されます。そうしたリンクを入力した場合は、「Unsupported meeting link」（対応していないミーティングリンクです）と返されます。",
+      },
+      { type: "h2", text: "リンクを予約に入れる、またはテーブルで入力する" },
+      {
+        type: "p",
+        text: "ミーティングのリンクは、サーバーの名前にミーティングの名前を続けたものです。",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "Google カレンダーや Microsoft 365 の予約では、会議室は場所と説明からリンクを読み取り、Join now でそこに参加します。テーブルでは、待機画面の欄に、リンク全体を入力するか貼り付けます。Zoom のミーティング ID のような短い形はありません。会議室がリンクから読み取るのは、サーバーとミーティングの名前だけで、ほかの部分は読み取りません。会議室は、会議室自身として、自身の設定で参加するからです。ミーティングでの名前は、会議室の名前になります。",
+      },
+      { type: "h2", text: "ミーティング中にテーブルからできること、できないこと" },
+      {
+        type: "list",
+        items: [
+          "Mute、Turn camera off、Raise hand：ほかのプラットフォームと同じです。",
+          "Gallery view と Speaker view：Jitsi のタイル表示のオンとオフです。",
+          "Participants：Jitsi 自身の一覧です。Muted、Video off、Hand raised が表示され、モデレーターには Host と表示されます。",
+          "Chat：読むことも、メッセージを送ることもできます。",
+          "会議室がモデレーターであるあいだ：Mute all と、参加者ごとの行にある Mute と Remove。",
+          "Leave と、会議室自身の Magnify、TV、Touchpad、音量とカメラの操作。",
+        ],
+      },
+      {
+        type: "p",
+        text: "Jitsi のインターフェースに方法がないので、次のものはありません。Reactions（リアクション）、Captions（字幕）、Hide self view（自分の映像を隠す）、Pin（固定）、テーブルからロビーの人を入室させること、録画、ミーティングのロック、全員に対するミーティングの終了です。会議室は、自分の画面を共有しません。Jitsi のミーティング中、テーブルにカメラのライブ映像は表示されません。そのあいだ、Frame people（全員を画面に収める）と Auto framing（自動フレーミング）には、もとにする映像がありません。会議室はこの映像を通話自身のページから取り出しますが、Jitsi はカメラを自分のフレームの中で開くからです。プリセットと、カメラを少しずつ動かすボタンは、いつもどおりカメラを動かします。サーバーの Jitsi Meet のバージョンにコマンドがない操作ボタンは、表示されません。",
+      },
+      { type: "h2", text: "パスワードとロビー" },
+      {
+        type: "list",
+        items: [
+          "パスワード。Jitsi のリンクには、パスワードが含まれていません。ミーティングにパスワードがある場合、参加は「Jitsi needs the meeting password」（Jitsi にはミーティングのパスワードが必要です）と表示されて終わります。テーブルのカードには、リンクが Passcode 欄と Join again とともに戻されます。",
+          "ロビー。会議室は、自身の名前で、自分から参加をリクエストします。テーブルには最大5分間、「Waiting for the host to let the room in.」（ホストが会議室を入室させるのを待っています）と表示されます。モデレーターが拒否すると、参加は「The meeting's moderator did not let the room in」（ミーティングのモデレーターが会議室を入室させませんでした）と表示されて終わります。",
+          "理由が何であれ、入れなかった場合。テーブルに、理由がわかりやすい言葉で表示され、テレビはスクリーンセーバーに戻ります。テレビの前で見ている人が誰もいないのに、会議室が参加をリクエストしたまま残されることはありません。",
+        ],
+      },
+      { type: "h2", text: "トークンを求めるサーバー" },
+      {
+        type: "p",
+        text: "Jitsi Meet サーバーは、JSON Web Token（JWT）を使って、そのサーバーの利用者だけがミーティングを開始したり参加したりできるように設定できます。その場合、会議室は鍵のファイルを持ちます。このファイルは、会議室のほかの鍵と同じように保管されます。ファイルには、対象となる1つのサーバーの名前と、アプリケーションの ID とそのシークレットが入っています。",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "会議室のページで Options、Settings の順にタップし、PIN を入力して Meetings を開きます。",
+          "Jitsi server key の下で、ノートパソコンからファイルを渡すなら Upload を、USB メモリからなら From USB stick をタップします。",
+          "そのあとページに表示される内容を読みます。アプリケーションと、鍵の対象のサーバー、そして日付です。鍵そのものが再び表示されることはありません。",
+        ],
+      },
+      {
+        type: "p",
+        text: "このファイルがあると、会議室は参加のたびにトークンに署名します。トークンはそのミーティング専用で、3時間有効で、会議室の名前が入っています。鍵は、ファイルに名前のあるサーバーにだけ使われ、ほかのサーバーには決して使われません。一覧にあるほかのサーバーには、ゲストとして参加します。鍵のファイルは1つなので、保護されたサーバーも1つです。鍵がないと、こうしたサーバーは会議室を拒否し、テーブルには、Settings、Meetings でサーバーの鍵を追加するよう表示されます。",
+      },
+      { type: "h2", text: "会議室のページが読み込むもの" },
+      {
+        type: "p",
+        text: "ミーティングは、会議室自身のページに表示されます。このページは、会議室自身のブラウザにだけ配信され、ほかの誰にも配信されません。ページのセキュリティポリシーが読み込みを許すのは、指定したサーバーからのスクリプトとフレームだけで、ほかのどこからも読み込めません。ページは、カメラ、マイク、スピーカーをそのサーバーにだけ渡し、画面は渡しません。",
+      },
+      {
+        type: "p",
+        text: "これが及ばない範囲もあります。フレームの中のミーティングのページはサーバーのもので、サーバー自身のルールに従います。そのページが何を読み込むか、通話の音声と映像がどこを通るかは、そのサーバーを運用する人が決めます。サーバーを指定することの意味は、そこにあります。",
+      },
+      { type: "h2", text: "なぜ meet.jit.si ではないのか" },
+      {
+        type: "p",
+        text: "meet.jit.si は、Jitsi 自身の公開サービスです。会議室の一覧に入るのは、あなたが入力した場合だけで、これはあなたのサーバーではありません。meet.jit.si は、ミーティングに最初に入る人に、Google、GitHub、Facebook のいずれかのアカウントでのサインインを求めます。会議室の通話のように、ほかのページに埋め込まれた通話について、meet.jit.si 自身の画面には、埋め込みはデモ目的だけのもので、通話は数分後に切断される、と書かれています。meet.jit.si を相手には、何も試していません。会議室のために、これをあてにしないでください。",
+      },
+    ],
+    faq: [
+      {
+        q: "Jitsi Meet に参加するのに、会議室にアカウントは必要ですか？",
+        a: "いいえ。ただし、サーバーがトークンを求める場合は別です。会議室に必要なのは、Settings に入れたサーバーの名前で、会議室は自身の名前で参加します。トークンを求めるサーバーには、Settings で渡した鍵のファイルを使って、会議室がトークンに署名します。",
+      },
+      {
+        q: "これは、実際の会議室で試されていますか？",
+        a: "いいえ。変更のたびに、Jitsi Meet サーバーの代わりの模擬のサーバーを相手にテストしています。また、開発用のマシンで、コンテナの中で自前でホストしたサーバーを相手に、ヘッドレスブラウザと、模擬のカメラとマイクを使って試しました。実際の会議室では、まだ試していません。音声も映像も、確認したものは何もありません。",
+      },
+      {
+        q: "Jitsi Meet の通話は、自分たちのマシンの中にとどまりますか？",
+        a: "通話は、指定したサーバーで動きます。そのサーバーを自分でホストしていれば、通話は自分のマシンで動きます。サーバーのミーティングのページが何を読み込むか、音声と映像がどこを通るかは、そのサーバーを運用する人が決めます。Zoom の通話は Zoom のサーバーで、Google Meet の通話は Google のサーバーで動きます。",
+      },
+      {
+        q: "テーブルに「Unsupported meeting link」（対応していないミーティングリンクです）と表示されます。なぜですか？",
+        a: "リンクのサーバーが、会議室の一覧にありません。Settings、Meetings、Jitsi Meet servers の順に開き、サーバーの名前を、リンクに書かれているとおりに追加します。そのあと保存して、会議室のソフトウェアを再起動します。sub.meet.example.org のように前に何かが付いた名前は、別のサーバーです。",
+      },
+      {
+        q: "テーブルから、ロビーの人を入室させたり、ミーティングを録画したりできますか？",
+        a: "いいえ。Jitsi を埋め込むページのためのインターフェースには、その方法がないので、テーブルにはどちらもありません。誰かが参加をリクエストすると、Jitsi 自身の通知がテレビに表示され、テーブルの Touchpad でそれに応じます。",
+      },
+    ],
+    updated: "2026-11-30",
   },
 ];

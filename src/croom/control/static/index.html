@@ -12,12 +12,12 @@
   <div class="brand">
     <img class="logo" src="/static/croom-logo-white.svg" alt="Croom">
     <div>
-      <h1 id="room-name">Room</h1>
+      <h1 id="room-name" data-i18n="room.room">Room</h1>
       <p id="room-location" class="location" hidden></p>
     </div>
   </div>
   <div class="top-right">
-    <p id="offline-note" class="offline-note" hidden>Can't reach the room</p>
+    <p id="offline-note" class="offline-note" hidden data-i18n="room.cant_reach">Can't reach the room</p>
     <p id="next-warning" class="next-warning" hidden></p>
     <p id="meeting-state" class="meeting-state" hidden></p>
     <p id="meeting-elapsed" class="meeting-elapsed" hidden></p>
@@ -26,32 +26,32 @@
       <p id="date" class="date"></p>
     </div>
     <!-- Magnify (Ben, 2026-11-22): in a meeting, the TV's picture made larger to read a shared screen; app.js shows it while the platform's page can be magnified. -->
-    <button type="button" id="open-magnify" class="button quiet nav" data-icon="zoom-in" hidden>Magnify</button>
-    <button type="button" id="open-touchpad" class="button quiet nav" data-icon="touchpad" hidden>Touchpad</button>
-    <button type="button" id="open-tv-remote" class="button quiet nav" data-icon="tv" hidden>TV Remote</button>
-    <button type="button" id="open-options" class="button quiet nav" data-icon="settings">Options</button>
+    <button type="button" id="open-magnify" class="button quiet nav" data-icon="zoom-in" hidden data-i18n="top.magnify">Magnify</button>
+    <button type="button" id="open-touchpad" class="button quiet nav" data-icon="touchpad" hidden data-i18n="top.touchpad">Touchpad</button>
+    <button type="button" id="open-tv-remote" class="button quiet nav" data-icon="tv" hidden data-i18n="top.tv_remote">TV Remote</button>
+    <button type="button" id="open-options" class="button quiet nav" data-icon="settings" data-i18n="top.options">Options</button>
   </div>
 </header>
 <main class="screen">
   <section class="view" data-view="idle">
     <section class="status-card" aria-live="polite">
-      <p id="kicker" class="kicker">Connecting</p>
-      <p id="headline" class="headline">Connecting to the room</p>
+      <p id="kicker" class="kicker" data-i18n="common.connecting">Connecting</p>
+      <p id="headline" class="headline" data-i18n="room.connecting">Connecting to the room</p>
       <p id="detail" class="detail"></p>
       <p id="laptop-problem" class="message" role="status"></p>
       <p id="message" class="message" role="status"></p>
       <div id="actions" class="actions"></div>
     </section>
     <section class="link">
-      <p class="kicker">Join with a link</p>
+      <p class="kicker" data-i18n="room.join_with_link">Join with a link</p>
       <form id="link-form" class="link-form">
-        <label class="visually-hidden" for="link-input">Zoom meeting ID, Meet code or link</label>
+        <label class="visually-hidden" for="link-input" data-i18n="room.link_placeholder">Zoom meeting ID, Meet code or link</label>
         <input id="link-input" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-               placeholder="Zoom meeting ID, Meet code or link">
+               placeholder="Zoom meeting ID, Meet code or link" data-i18n-placeholder="room.link_placeholder">
         <button type="button" id="keyboard-toggle" class="button quiet keyboard-toggle" aria-label="Show keyboard" aria-pressed="false" data-icon="keyboard"></button>
-        <button type="submit" class="button primary" data-icon="video">Join</button>
+        <button type="submit" class="button primary" data-icon="video" data-i18n="room.join">Join</button>
         <input id="passcode-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-               placeholder="Passcode, if the meeting has one" aria-label="Meeting passcode" hidden>
+               placeholder="Passcode, if the meeting has one" aria-label="Meeting passcode" hidden data-i18n-placeholder="room.passcode_placeholder" data-i18n-label="room.passcode_label">
       </form>
     </section>
     <section class="schedule">
@@ -67,7 +67,7 @@
           <p id="setup-message" class="message" role="status"></p>
         </div>
       </div>
-      <p class="kicker">Today</p>
+      <p class="kicker" data-i18n="schedule.today">Today</p>
       <ul id="events" class="events"></ul>
       <p id="calendar-note" class="note"></p>
     </section>
@@ -228,7 +228,7 @@
   </section>
 
   <section class="view" data-view="meeting">
-    <section class="meeting-hero" aria-label="The meeting">
+    <section class="meeting-hero" aria-label="The meeting" data-i18n-label="meeting.the_meeting_label">
       <p class="kicker meeting-live"><span class="live-dot" aria-hidden="true"></span><span id="meeting-kicker"></span></p>
       <p id="meeting-detail" class="detail"></p>
       <p id="meeting-clock" class="meeting-clock"></p>
@@ -253,9 +253,9 @@
       <section id="meeting-camera" class="meeting-camera" aria-label="Camera" hidden>
         <div class="meeting-camera-views">
           <div id="meeting-views" class="meeting-views">
-            <button type="button" id="meeting-frame-people" class="button quiet" data-icon="users">Frame people</button>
+            <button type="button" id="meeting-frame-people" class="button quiet" data-icon="users" data-i18n="camera.frame_people">Frame people</button>
             <!-- Tracking (Auto framing's, in a room with the AI HAT and a Rally): on or off for this call -->
-            <button type="button" id="meeting-tracking" class="button quiet" data-icon="users" aria-pressed="false" hidden>Tracking off</button>
+            <button type="button" id="meeting-tracking" class="button quiet" data-icon="users" aria-pressed="false" hidden data-i18n="camera.tracking_off">Tracking off</button>
           </div>
           <p id="meeting-camera-note" class="note"></p>
         </div>
@@ -277,36 +277,36 @@
       </section>
       <div class="meeting-dock">
         <section class="sound-section">
-          <p class="kicker">Sound</p>
+          <p class="kicker" data-i18n="meeting.sound">Sound</p>
           <p id="sound-note" class="note"></p>
           <div id="sound-panel" class="sound" hidden>
             <p id="sound-device" class="device"></p>
             <label class="visually-hidden" for="volume-slider">Volume</label>
             <input id="volume-slider" type="range" min="0" max="100" step="1" value="0">
             <div class="sound-buttons">
-              <button type="button" id="quieter" class="button quiet" data-icon="volume">Quieter</button>
+              <button type="button" id="quieter" class="button quiet" data-icon="volume" data-i18n="meeting.quieter">Quieter</button>
               <span id="volume-level" class="level" aria-live="polite"></span>
-              <button type="button" id="louder" class="button quiet" data-icon="volume">Louder</button>
-              <button type="button" id="speaker-mute" class="button quiet" aria-pressed="false" data-icon="volume">Mute speaker</button>
+              <button type="button" id="louder" class="button quiet" data-icon="volume" data-i18n="meeting.louder">Louder</button>
+              <button type="button" id="speaker-mute" class="button quiet" aria-pressed="false" data-icon="volume" data-i18n="meeting.mute_speaker">Mute speaker</button>
             </div>
           </div>
         </section>
         <!-- Mic level (spec 2026-10-29): its own screen, as the camera's: the dock has no height to spare at the table's 1280 by 800 -->
-        <button type="button" id="open-mic" class="button quiet menu-item" data-icon="mic" aria-label="Mic level">Mic</button>
+        <button type="button" id="open-mic" class="button quiet menu-item" data-icon="mic" aria-label="Mic level" data-i18n="meeting.mic" data-i18n-label="meeting.mic_level">Mic</button>
         <div class="menu">
-          <button type="button" id="open-camera-live" class="button quiet menu-item" data-icon="move">Camera</button>
-          <button type="button" id="open-upcoming" class="button quiet menu-item" data-icon="calendar">Upcoming meetings</button>
+          <button type="button" id="open-camera-live" class="button quiet menu-item" data-icon="move" data-i18n="meeting.camera">Camera</button>
+          <button type="button" id="open-upcoming" class="button quiet menu-item" data-icon="calendar" data-i18n="meeting.upcoming">Upcoming meetings</button>
         </div>
       </div>
     </div>
   </section>
 
   <section class="view" data-view="upcoming">
-    <button type="button" id="back-from-upcoming" class="button quiet back">Back</button>
+    <button type="button" id="back-from-upcoming" class="button quiet back" data-i18n="common.back">Back</button>
     <section class="upcoming-box">
-      <p class="kicker">Upcoming meetings</p>
+      <p class="kicker" data-i18n="meeting.upcoming">Upcoming meetings</p>
       <ul id="upcoming-list" class="events"></ul>
-      <p id="upcoming-empty" class="note" hidden>No more meetings today</p>
+      <p id="upcoming-empty" class="note" hidden data-i18n="meeting.no_more_today">No more meetings today</p>
     </section>
   </section>
 
@@ -339,13 +339,13 @@
   <!-- The meeting screen's sub-screens (spec 2026-10-13, section 6.1). Each has its way back and returns to the meeting screen on its own after two idle
        minutes; app.js draws what is in them. The heading and Back stay where they are while a list scrolls inside its box. -->
   <section class="view" data-view="participants">
-    <button type="button" id="back-from-participants" class="button quiet back">Back</button>
+    <button type="button" id="back-from-participants" class="button quiet back" data-i18n="common.back">Back</button>
     <section class="list-box">
-      <p class="kicker">Participants</p>
+      <p class="kicker" data-i18n="meeting.participants">Participants</p>
       <div class="list-scroll">
-        <p id="participants-empty" class="note" hidden>Reading the list from Meet</p>
+        <p id="participants-empty" class="note" hidden data-i18n="meeting.reading_list">Reading the list from Meet</p>
         <ul id="participant-list" class="participants"></ul>
-        <p id="waiting-kicker" class="kicker" hidden>Waiting room</p>
+        <p id="waiting-kicker" class="kicker" hidden data-i18n="meeting.waiting_room">Waiting room</p>
         <ul id="waiting-list" class="participants"></ul>
       </div>
       <p id="participants-message" class="message" role="status"></p>
@@ -353,26 +353,26 @@
   </section>
 
   <section class="view" data-view="chat">
-    <button type="button" id="back-from-chat" class="button quiet back">Back</button>
+    <button type="button" id="back-from-chat" class="button quiet back" data-i18n="common.back">Back</button>
     <section class="list-box">
-      <p class="kicker">Chat</p>
+      <p class="kicker" data-i18n="meeting.chat">Chat</p>
       <ul id="chat-list" class="chat"></ul>
-      <p id="chat-empty" class="note" hidden>No messages yet</p>
+      <p id="chat-empty" class="note" hidden data-i18n="meeting.no_messages">No messages yet</p>
       <form id="chat-form" class="chat-form" hidden>
         <label class="visually-hidden" for="chat-input">Message</label>
-        <input id="chat-input" type="text" data-keyboard="chat" maxlength="500" autocomplete="off" spellcheck="true" placeholder="Message to everyone">
-        <button type="submit" id="chat-send" class="button primary" data-icon="message">Send</button>
+        <input id="chat-input" type="text" data-keyboard="chat" maxlength="500" autocomplete="off" spellcheck="true" placeholder="Message to everyone" data-i18n-placeholder="meeting.message_placeholder">
+        <button type="submit" id="chat-send" class="button primary" data-icon="message" data-i18n="meeting.send">Send</button>
       </form>
       <p id="chat-message" class="message" role="status"></p>
     </section>
   </section>
 
   <section class="view" data-view="host">
-    <button type="button" id="back-from-host" class="button quiet back">Back</button>
+    <button type="button" id="back-from-host" class="button quiet back" data-i18n="common.back">Back</button>
     <section class="list-box">
-      <p class="kicker">Host controls</p>
+      <p class="kicker" data-i18n="meeting.host_controls">Host controls</p>
       <div id="host-actions" class="actions host-actions"></div>
-      <p id="host-switches-kicker" class="kicker" hidden>Meeting settings</p>
+      <p id="host-switches-kicker" class="kicker" hidden data-i18n="meeting.host_settings">Meeting settings</p>
       <div id="host-switches" class="actions host-switches"></div>
       <p id="host-message" class="message" role="status"></p>
     </section>
@@ -572,6 +572,7 @@
   <div id="touchpad-surface" class="touchpad-surface"><p id="touchpad-how" class="touchpad-how"></p></div>
 </div>
 <div id="keyboard" class="keyboard" role="group" aria-label="On-screen keyboard" hidden></div>
+<script src="/static/i18n.js"></script>
 <script src="/static/booking.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/devices.js"></script>

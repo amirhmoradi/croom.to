@@ -34,13 +34,15 @@ from croom.control.https import HttpsProblem, RoomHttps
 from croom.control.qr import matrix as qr_matrix
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
-from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, Config
+from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, room_language
 from croom.core.logs import logged
+from croom.links import link_is_jitsi, link_teams_meeting, teams_refusal
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
 from croom.laptop.errors import LaptopError
 from croom.laptop.switch import header_problem
+from croom.meeting import teams_library
 from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CAPTURE, newest_capture
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
@@ -76,6 +78,7 @@ def _a_bool(label: str) -> Callable[[Any], Any]:
 
 
 STATIC_DIR = Path(__file__).parent / "static"
+I18N_SCRIPT = '<script src="/static/i18n.js"></script>'   # each page's first script: the words of the room's language (spec 2026-11-29)
 MAX_BODY_BYTES = 4096                  # a JSON request, and a pointer message: what every route but Settings' saves reads at most
 MAX_SETTINGS_BODY = 128 * 1024         # a Settings page's save, at the schema's list limits (40 dialogs of 120 characters, escaped)
 MAX_UPLOAD_BYTES = MAX_SETTINGS_BODY   # the app's limit: a key file's upload (64 KB and the form around it) and a Settings save
@@ -86,6 +89,9 @@ ID_GROUP_GAPS = re.compile("[ \u00a0]+")   # between the groups of an ID as invi
 # Zoom's own alphabet for a passcode: letters, digits and @ - _ * (Zoom allows 10 of them; this allows 32).
 PASSCODE = re.compile(r"[A-Za-z0-9@_*-]{1,32}")
 BAD_PASSCODE = "Passcode must be letters, digits or @-_*, up to 32"
+# A Jitsi Meet meeting's password is whatever its moderator typed: one line of up to 64 characters (spec 2026-11-29).
+JITSI_PASSWORD_MAX = 64
+BAD_JITSI_PASSWORD = f"A Jitsi Meet password is one line of up to {JITSI_PASSWORD_MAX} characters"
 IN_PROGRESS_STATES = {"joining", "in_lobby", "connected", "leaving"}
 # A join while the root helper's update is under way (croom.admin.update.UNDER_WAY): its restart would cut the meeting off.
 UPDATING = "The room is updating: it restarts in a few minutes"
@@ -114,9 +120,10 @@ AUTHORITY_FILES = {"authority.pem": "application/x-pem-file", "authority.crt": "
 PLATFORM_HOSTS = {
     "zoom": ("zoom.us", "zoomgov.com"),
     "google_meet": ("meet.google.com", "g.co"),
-    "teams": ("teams.microsoft.com", "teams.live.com"),
     "webex": ("webex.com",),
 }
+# A Teams link is not known by its host alone (spec 2026-11-29 Teams, decision 6): croom.links.link_teams_meeting says whether it is a
+# meeting the room can join, and teams_refusal gives the words for one it recognises and cannot.
 # The only calendar fields the page needs; the rest stays off the network.
 EVENT_FIELDS = ("id", "title", "start_time", "end_time", "meeting_platform", "booking_id", "pending", "clash")
 # The week the door sign shows (spec 2026-10-13, section 2.3): today and the six days after it, named in English whatever the
@@ -235,6 +242,26 @@ def normalize_passcode(value: Any) -> Optional[str]:
     return passcode
 
 
+def normalize_jitsi_password(value: Any) -> Optional[str]:
+    """
+    The password a join body carries for a Jitsi Meet meeting, trimmed; None when it is absent, null or empty. Jitsi takes any text a
+    moderator typed, so this is not Zoom's alphabet: one line, up to JITSI_PASSWORD_MAX characters.
+
+    Raises:
+        ValueError: when it is not a string, is longer, or holds a control character
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError(BAD_JITSI_PASSWORD)
+    password = value.strip()
+    if not password:
+        return None
+    if len(password) > JITSI_PASSWORD_MAX or any(ord(ch) < 32 or ord(ch) == 127 for ch in password):
+        raise ValueError(BAD_JITSI_PASSWORD)
+    return password
+
+
 class _BadBody(Exception):
     """A request body that is no use, in words for whoever sent it (a 400)."""
 
@@ -265,11 +292,15 @@ async def _static_no_cache(
     return response
 
 
-def page_files_hash(static_dir: Path) -> str:
+def page_files_hash(static_dir: Path, language: str = DEFAULT_LANGUAGE) -> str:
     """A short hash of the pages' own files (HTML, CSS, JS), which /api/status gives as "page": a page open in a browser (the touch Pi's,
     the TV's, the door sign's) reloads itself when the room comes back with other ones. Update all reboots a touch Pi onto its update
-    while the TV Pi still builds its own, so the touch Pi loads the old page, and the TV Pi's switch to the new one comes after."""
+    while the TV Pi still builds its own, so the touch Pi loads the old page, and the TV Pi's switch to the new one comes after.
+    The room's language is part of it (spec 2026-11-29 room screens languages): a room that restarts in another language is served
+    other pages, and every open one reloads into it. An English room's hash is the files' alone, as it was."""
     digest = hashlib.sha256()
+    if language != DEFAULT_LANGUAGE:
+        digest.update(b"language\0" + language.encode() + b"\0")
     if static_dir.is_dir():
         for path in sorted(static_dir.iterdir()):
             if path.suffix in (".html", ".css", ".js") and path.is_file():
@@ -283,7 +314,7 @@ class ControlService(Service):
 
     Args:
         config: dict with host, port, room_name, room_location, room_company (the organization's name on the
-            door sign), static_dir, screensaver (the default idle style) and settings_file (where the chosen
+            door sign), language (the room's screens' language, croom.core.config.LANGUAGES; English when absent), static_dir, screensaver (the default idle style) and settings_file (where the chosen
             style is kept).
         meeting: the MeetingService instance, or None.
         calendar: the CalendarService instance, or None.
@@ -376,7 +407,8 @@ class ControlService(Service):
         self._sign_camera_sound = bool(self.config.get("sign_camera_sound", False))        # and its microphone (spec 2026-11-10)
         self._sign_camera_people = bool(self.config.get("sign_camera_people", False))      # and its people detection (spec 2026-11-22)
         self._static_dir = Path(self.config.get("static_dir", STATIC_DIR))
-        self._page_files = page_files_hash(self._static_dir)
+        self._language = room_language(self.config.get("language"))   # the room's screens' language (spec 2026-11-29 room screens languages)
+        self._page_files = page_files_hash(self._static_dir, self._language)
         self._store = store or SettingsStore(
             self.config.get("settings_file", "control-settings.json")
         )
@@ -504,6 +536,7 @@ class ControlService(Service):
                 "room_name": config.room.name,
                 "room_location": config.room.location,
                 "room_company": config.room.company,
+                "language": config.room.language,
                 "sign_camera_password": config.control.door_sign_camera_password,
                 "sign_camera_sound": config.control.door_sign_camera_sound,
                 "sign_camera_people": config.control.door_sign_camera_people,
@@ -518,6 +551,7 @@ class ControlService(Service):
                 "first_run_file": str(data_dir / "first-run"),
                 "https_port": config.control.https_port or None,   # 0 in the config turns HTTPS off
                 "https_dir": str(data_dir / "https"),
+                "data_dir": str(data_dir),   # where the room keeps Microsoft's calling library for Teams, once downloaded
                 "config_file": CONFIG_PATHS[0],
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
                 "laptop_unavailable": header_problem(),
@@ -646,6 +680,8 @@ class ControlService(Service):
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
         app.router.add_get("/api/settings/usb-files", self._handle_usb_files)
+        app.router.add_get("/api/settings/teams-library", self._handle_teams_library)
+        app.router.add_post("/api/settings/teams-library", self._handle_download_teams_library)
         app.router.add_post("/api/settings/laptop/test", self._handle_test_switch)
         app.router.add_get("/api/settings/google/sign-in/state", self._handle_sign_in_state)
         app.router.add_post("/api/settings/google/sign-in", self._handle_sign_in)
@@ -848,9 +884,15 @@ class ControlService(Service):
             return None
         if not host:
             return None
+        if link_teams_meeting(normalize_link(url)):
+            return "teams" if "teams" in self._meeting.get_available_platforms() else None
         for platform, domains in PLATFORM_HOSTS.items():
             if any(host == domain or host.endswith("." + domain) for domain in domains):
                 return platform if platform in self._meeting.get_available_platforms() else None
+        # Jitsi Meet (spec 2026-11-29): a self-hosted server has any name, so a link is Jitsi's only on a server the room's list
+        # names, and a link to any other host stays unsupported
+        if link_is_jitsi(normalize_link(url), getattr(self._meeting, "jitsi_domains", None) or ()):
+            return "jitsi" if "jitsi" in self._meeting.get_available_platforms() else None
         return None
 
     def _event_dict(self, event) -> Dict[str, Any]:
@@ -1909,7 +1951,7 @@ class ControlService(Service):
             else:
                 return self._error_response('Send {"to": "laptop"} or {"to": "room"}', 400)
         except (LaptopError, BookingError) as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, getattr(e, "code", ""))
         return web.json_response({"laptop": state})
 
     # ------------------------------------------------------------------
@@ -2202,8 +2244,8 @@ class ControlService(Service):
         try:
             self._credentials.kind(kind)
         except KeyError:
-            return self._error_response(f"There is no key {kind}: the room takes a Google service-account key, Zoom SDK keys or a "
-                                        "Microsoft 365 client secret", 404)
+            return self._error_response(f"There is no key {kind}: the room takes a Google service-account key, Zoom SDK keys, a "
+                                        "Microsoft 365 client secret, a Jitsi server key or a Teams key", 404)
         return None
 
     def _require_multipart(self, request: web.Request) -> Optional[web.Response]:
@@ -2308,6 +2350,35 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_microsoft(data.get("secret")))
+
+    def _teams_library_dir(self) -> Optional[Path]:
+        folder = self.config.get("data_dir")
+        return Path(folder) if folder else None
+
+    async def _handle_teams_library(self, request: web.Request) -> web.Response:
+        """Whether the room has Microsoft's calling library for Teams (spec 2026-11-29 Teams, decision 3): {"installed", "version",
+        "package", "saved", "licence"}."""
+        refused = self._require_unlock(request)
+        if refused is not None:
+            return refused
+        folder = self._teams_library_dir()
+        if folder is None:
+            return self._error_response("This room has no data folder to keep the library in", 409)
+        return web.json_response(teams_library.library_state(folder))
+
+    async def _handle_download_teams_library(self, request: web.Request) -> web.Response:
+        """Download Microsoft's calling library from npm, as the person in Settings asked: the one version Croom names, checked
+        against its SHA-512. Pressing the button accepts Microsoft's licence terms for the organization, as the page says beside it."""
+        refused = self._require_unlock(request)
+        if refused is not None:
+            return refused
+        folder = self._teams_library_dir()
+        if folder is None:
+            return self._error_response("This room has no data folder to keep the library in", 409)
+        try:
+            return web.json_response(await teams_library.download(folder))
+        except teams_library.TeamsLibraryError as e:
+            return self._error_response(str(e), 502)
 
     async def _handle_usb_files(self, request: web.Request) -> web.Response:
         """The key files on the USB sticks plugged into the TV Pi: {"files": [{"path", "name", "stick", "size"}]}."""
@@ -3274,23 +3345,29 @@ class ControlService(Service):
     # Handlers
     # ------------------------------------------------------------------
 
+    def _serve_page(self, name: str, missing: str) -> web.StreamResponse:
+        """One of the three pages, in the room's language (spec 2026-11-29 room screens languages). An English room is served the file
+        as it is. Any other language is written into the page before its first script runs: <html lang> (and dir="rtl" for a language
+        written right to left), and the language's word list (static/i18n-<lang>.js) just before static/i18n.js, which reads it."""
+        page = self._static_dir / name
+        if not page.is_file():
+            return web.Response(text=missing, status=500)
+        if self._language == DEFAULT_LANGUAGE:
+            return web.FileResponse(page, headers={"Cache-Control": "no-cache"})
+        html = page.read_text(encoding="utf-8")
+        direction = ' dir="rtl"' if self._language in RTL_LANGUAGES else ""
+        html = html.replace('<html lang="en">', f'<html lang="{self._language}"{direction}>', 1)
+        html = html.replace(I18N_SCRIPT, f'<script src="/static/i18n-{self._language}.js"></script>\n{I18N_SCRIPT}', 1)
+        return web.Response(text=html, content_type="text/html", charset="utf-8", headers={"Cache-Control": "no-cache"})
+
     async def _handle_index(self, request: web.Request) -> web.StreamResponse:
-        index = self._static_dir / "index.html"
-        if not index.is_file():
-            return web.Response(text="Room control page assets are missing.", status=500)
-        return web.FileResponse(index, headers={"Cache-Control": "no-cache"})
+        return self._serve_page("index.html", "Room control page assets are missing.")
 
     async def _handle_sign(self, request: web.Request) -> web.StreamResponse:
-        sign = self._static_dir / "sign.html"
-        if not sign.is_file():
-            return web.Response(text="Door sign assets are missing.", status=500)
-        return web.FileResponse(sign, headers={"Cache-Control": "no-cache"})
+        return self._serve_page("sign.html", "Door sign assets are missing.")
 
     async def _handle_tv(self, request: web.Request) -> web.StreamResponse:
-        tv = self._static_dir / "tv.html"
-        if not tv.is_file():
-            return web.Response(text="TV page assets are missing.", status=500)
-        return web.FileResponse(tv, headers={"Cache-Control": "no-cache"})
+        return self._serve_page("tv.html", "TV page assets are missing.")
 
     async def _handle_status(self, request: web.Request) -> web.Response:
         await self._refresh_devices()
@@ -3376,7 +3453,7 @@ class ControlService(Service):
         try:
             booking = await self._bookings.book(asked["start"], asked["minutes"], asked["title"], asked["source"])
         except BookingError as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, e.code)
         return self._booking_answer(booking, 201)
 
     async def _handle_book_now(self, request: web.Request) -> web.Response:
@@ -3386,7 +3463,7 @@ class ControlService(Service):
         try:
             booking = await self._bookings.start_now(asked["minutes"], asked["title"], asked["source"])
         except BookingError as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, e.code)
         return self._booking_answer(booking, 201)
 
     async def _booking_change(self, request: web.Request, change: str) -> web.Response:
@@ -3402,7 +3479,7 @@ class ControlService(Service):
         try:
             booking = await getattr(self._bookings, change)(request.match_info["key"])
         except BookingError as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, e.code)
         return self._booking_answer(booking)
 
     async def _handle_booking_end(self, request: web.Request) -> web.Response:
@@ -3435,8 +3512,10 @@ class ControlService(Service):
         return data if isinstance(data, dict) else None
 
     @staticmethod
-    def _error_response(message: str, status: int) -> web.Response:
-        return web.json_response({"error": message}, status=status)
+    def _error_response(message: str, status: int, code: str = "") -> web.Response:
+        """A refusal in words, and with its code when it has one: a page shown in another language words the code (a booking's refusal,
+        croom.calendar.bookings)."""
+        return web.json_response({"error": message, "code": code} if code else {"error": message}, status=status)
 
     async def _handle_join(self, request: web.Request) -> web.Response:
         rejection = self._require_json(request)
@@ -3448,28 +3527,36 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object with url or event_id", 400)
         try:
-            passcode = normalize_passcode(data.get("passcode"))
+            passcode, bad_passcode = normalize_passcode(data.get("passcode")), None
         except ValueError as e:
-            return self._error_response(str(e), 400)
+            passcode, bad_passcode = None, str(e)   # (refused below, unless the link is Jitsi's, whose passwords are not Zoom's)
         title = ""
         organizer = ""
         url = str(data.get("url") or "").strip()
         event_id = str(data.get("event_id") or "").strip()
         if event_id:
             event = self._calendar.get_event_by_id(event_id) if self._calendar is not None else None
-            if event is None:
-                return self._error_response("Unknown calendar event", 400)
+            if event is None:   # a passcode that is no one's is said first, as it was before Jitsi's passwords
+                return self._error_response(bad_passcode or "Unknown calendar event", 400)
             if not event.meeting_url:
-                return self._error_response("That meeting has no video link", 400)
+                return self._error_response(bad_passcode or "That meeting has no video link", 400)
             url = event.meeting_url
             title = event.title
             organizer = event.organizer
             passcode = passcode or event.meeting_passcode   # a passcode sent with the join wins over the booking's own
         if not url:
-            return self._error_response("Meeting link required", 400)
+            return self._error_response(bad_passcode or "Meeting link required", 400)
         url = normalize_link(url)
-        if self._platform_for(url) is None:
-            return self._error_response("Unsupported meeting link", 400)
+        platform = self._platform_for(url)
+        if platform == "jitsi":
+            try:
+                passcode = normalize_jitsi_password(data.get("passcode"))
+            except ValueError as e:
+                return self._error_response(str(e), 400)
+        elif bad_passcode:
+            return self._error_response(bad_passcode, 400)
+        if platform is None:
+            return self._error_response(teams_refusal(url) or "Unsupported meeting link", 400)
         refusal = self._laptop.join_refusal() if self._laptop is not None else None
         if refusal:
             return self._error_response(refusal, 409)

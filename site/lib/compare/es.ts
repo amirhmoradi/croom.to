@@ -8,7 +8,7 @@ import type { Comparison } from "./types";
 // Every claim about Croom comes from the product's own documentation.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_ES: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -55,7 +55,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Reuniones de Microsoft Teams y Webex",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Webex: no se admite. Teams: se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados; probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "El plan Zoom Rooms incluye en su lista unirse a reuniones de Teams y Webex. El artículo de funciones enumera SIP y teléfono para ambas, y el cliente web para Teams.",
         edge: "other",
       },
@@ -84,7 +84,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Cuentas y servidores",
-        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno (unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
         other: "Las salas se añaden y se administran en el portal web de Zoom, bajo tu cuenta de Zoom.",
       },
     ],
@@ -196,7 +196,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Reuniones de Microsoft Teams y Webex",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Webex: no se admite. Teams: se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados; probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "Interoperabilidad integrada para Webex y Teams, activada de forma predeterminada. Presentar por HDMI figura como no admitido en las llamadas de Teams.",
         edge: "other",
       },
@@ -243,7 +243,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Croom funciona sin Google Workspace?",
-        a: "En parte. Una sala se une a Zoom con las claves de una aplicación Meeting SDK de Zoom, y puede leer un calendario de sala de Microsoft 365 y reservar en él, aunque eso solo se ha probado con una simulación. Unirse a Google Meet requiere Google: un usuario de Google Workspace para cada sala.",
+        a: "En parte. Una sala se une a Zoom con las claves de una aplicación Meeting SDK de Zoom, y puede leer un calendario de sala de Microsoft 365 y reservar en él, aunque eso solo se ha probado con una simulación. También se une a Jitsi Meet en un servidor que tú indiques, para lo que no hace falta una cuenta de Google (unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real). Unirse a Google Meet requiere Google: un usuario de Google Workspace para cada sala.",
       },
       {
         q: "¿Es Croom un dispositivo oficial de Google Meet?",
@@ -282,11 +282,11 @@ export const COMPARISONS_ES: Comparison[] = [
     title: "Croom frente a Microsoft Teams Rooms: ¿puede un sistema de sala de código abierto sustituir a una Teams Room?",
     metaTitle: "Croom frente a Microsoft Teams Rooms: comparativa honesta",
     description:
-      "Teams Rooms funciona en dispositivos certificados con licencia Basic o Pro y se une a Teams, Zoom, Webex y Meet. Croom es gratis, pero no se une a Teams.",
+      "Teams Rooms usa dispositivos certificados con licencia y se une a Teams, Zoom, Webex y Meet. Croom es gratis; su unión a Teams solo se probó en simulación.",
     intro:
       "Microsoft Teams Rooms es el sistema de sala de Microsoft para las reuniones de Teams, que se ejecuta en dispositivos Windows o Android certificados con una licencia de Teams Rooms. Croom es un software gratuito y de código abierto para una Raspberry Pi que se une a Zoom y a Google Meet. La respuesta corta: si tus reuniones son en Teams, hoy Croom no puede sustituir a una Teams Room.",
     verdict:
-      "Para una organización que usa Microsoft 365, Teams Rooms es la herramienta adecuada. Se une a las reuniones de Teams de forma nativa, lee los calendarios de sala de Exchange y puede unirse como invitado a reuniones de Zoom, Webex y Google Meet. Croom no se une a Teams, y su calendario de Microsoft 365, la lectura de un buzón de sala y las reservas en él, todavía no se ha probado con un inquilino (tenant) real. Croom solo tiene sentido donde la organización trabaja con Google Workspace, se reúne en Zoom o en Meet, y está dispuesta a mantener ella misma un proyecto joven de código abierto.",
+      "Para una organización que usa Microsoft 365, Teams Rooms es la herramienta adecuada. Se une a las reuniones de Teams de forma nativa, lee los calendarios de sala de Exchange y puede unirse como invitado a reuniones de Zoom, Webex y Google Meet. Croom solo se une a Teams como participante externo a través de Azure Communication Services, todavía nunca en una reunión real, y su calendario de Microsoft 365, la lectura de un buzón de sala y las reservas en él, todavía no se ha probado con un inquilino (tenant) real. Croom solo tiene sentido donde la organización trabaja con Google Workspace, se reúne en Zoom o en Meet, y está dispuesta a mantener ella misma un proyecto joven de código abierto.",
     table: [
       {
         criterion: "Qué es",
@@ -305,7 +305,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Reuniones de Microsoft Teams",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados. Probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "Nativas: unirse con un toque, unirse por proximidad y unirse con el ID de la reunión.",
         edge: "other",
       },
@@ -344,12 +344,12 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Cuentas y servidores",
-        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno (unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
         other: "El dispositivo inicia sesión en Microsoft 365 con su cuenta de recurso y necesita acceso de red a los servicios de Microsoft.",
       },
     ],
     chooseOther: [
-      "Tu organización se reúne en Microsoft Teams. Croom no se une a reuniones de Teams.",
+      "Tu organización se reúne en Microsoft Teams. Croom solo se une a reuniones de Teams como participante externo, a través de un servicio que configuras tú, y nunca se ha probado en una real.",
       "Los calendarios de tus salas están en Exchange o Microsoft 365. Croom lee un buzón de sala de Microsoft 365 y reserva en él, pero todavía no se ha probado con uno real.",
       "Quieres hardware certificado y gestión centralizada, con Conditional Access y analíticas de dispositivos en la licencia Pro.",
       "Tienes hasta 25 salas y la licencia Basic cubre lo que necesitas sin coste de licencia adicional.",
@@ -364,7 +364,7 @@ export const COMPARISONS_ES: Comparison[] = [
     faq: [
       {
         q: "¿Puede Croom unirse a una reunión de Microsoft Teams?",
-        a: "No. Teams no se admite. Para una llamada de Teams, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa, y bloquea el calendario de la sala durante ese tiempo.",
+        a: "Solo a través de Azure Communication Services, que tu organización configura y paga: la sala se une entonces como participante externo, cuando la organización de la reunión admite invitados. Esto se ha probado con una simulación y nunca en una reunión real de Teams. Si no, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa, y bloquea el calendario de la sala durante ese tiempo.",
       },
       {
         q: "¿Teams Rooms Basic es gratis?",
@@ -376,7 +376,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Croom funciona con calendarios de Microsoft 365?",
-        a: "En parte. Una sala puede leer un buzón de sala de Microsoft 365: muestra las reservas y se une a las que tienen un enlace de Zoom o de Google Meet. Reserva en ese calendario desde sus propias pantallas cuando tiene permiso para escribir en el buzón. Una reserva que solo tiene un enlace de Teams se muestra, pero la sala no se une a ella. Esto solo se ha probado con una simulación, todavía no con un inquilino (tenant) real.",
+        a: "En parte. Una sala puede leer un buzón de sala de Microsoft 365: muestra las reservas y se une a las que tienen un enlace de Zoom o de Google Meet. Reserva en ese calendario desde sus propias pantallas cuando tiene permiso para escribir en el buzón. Una reserva que solo tiene un enlace de Teams: la sala se une a ella cuando se une a Teams, y si no, solo la muestra. Esto solo se ha probado con una simulación, todavía no con un inquilino (tenant) real.",
       },
     ],
     sources: [
@@ -422,7 +422,7 @@ export const COMPARISONS_ES: Comparison[] = [
     intro:
       "Los dispositivos Cisco Room Kit son sistemas de sala diseñados expresamente para ese fin: un códec, una cámara y un controlador táctil que ejecutan RoomOS, de Cisco, y se gestionan desde Control Hub. Croom es un software gratuito y de código abierto que monta una sala más sencilla con una Raspberry Pi y una cámara USB. Están pensados para salas muy distintas.",
     verdict:
-      "Los dispositivos de Cisco son la elección para salas más grandes, plataformas mixtas y equipos de TI que necesitan gestión centralizada, administración cifrada y una garantía. Croom cubre una sala pequeña con Google Workspace que se reúne en Zoom o en Google Meet, por el coste de las piezas y de tu propio tiempo. Croom no se une a Webex ni a Teams, no tiene soporte de un proveedor y es un proyecto joven.",
+      "Los dispositivos de Cisco son la elección para salas más grandes, plataformas mixtas y equipos de TI que necesitan gestión centralizada, administración cifrada y una garantía. Croom cubre una sala pequeña con Google Workspace que se reúne en Zoom o en Google Meet, por el coste de las piezas y de tu propio tiempo. Croom no se une a Webex, solo se une a Teams a través de un servicio que configuras tú y nunca lo ha probado en una reunión real, no tiene soporte de un proveedor y es un proyecto joven.",
     table: [
       {
         criterion: "Qué es",
@@ -447,7 +447,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Reuniones de Microsoft Teams",
-        croom: "No se admiten.",
+        croom: "Se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados. Probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "Se une mediante WebRTC o la integración de vídeo de Cisco (CVI), una vez habilitada en Control Hub. Algunos modelos pueden ejecutar el propio Microsoft Teams Rooms.",
         edge: "other",
       },
@@ -470,7 +470,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Dónde se registra",
-        croom: "En ningún sitio. Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "En ningún sitio. Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno (unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
         other: "En la nube de Webex, o en las instalaciones propias, en Cisco Unified Communications Manager.",
       },
       {
@@ -487,7 +487,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Te reúnes en Webex o en Microsoft Teams. Croom no se une a ninguno de los dos.",
+      "Te reúnes en Webex o en Microsoft Teams. Croom no se une a Webex, y su unión a Teams nunca se ha probado en una reunión real.",
       "Estás equipando una sala grande y quieres cámaras, audio y un controlador diseñados como un solo sistema.",
       "TI exige administración cifrada y gestión centralizada de todas las salas.",
       "Necesitas una garantía y la organización de soporte de un proveedor detrás de la sala.",
@@ -572,7 +572,7 @@ export const COMPARISONS_ES: Comparison[] = [
     intro:
       "Neat fabrica dispositivos para salas de reuniones, como la Neat Bar, que están certificados para Zoom, Microsoft Teams y Google Meet. Croom es un software gratuito y de código abierto que monta una sala con una Raspberry Pi y una cámara USB que tú eliges. Uno es un dispositivo terminado; el otro es un proyecto que llevas tú mismo.",
     verdict:
-      "Un dispositivo Neat es la vía más sencilla si quieres un producto terminado, con garantía, que ejecute el software de sala propio de tu plataforma, incluido Microsoft Teams. Croom no tiene cuota de licencia y te deja elegir cada pieza, pero lo montas y lo mantienes tú, y solo se une a Zoom y a Google Meet. Croom es un proyecto joven sin soporte de un proveedor, así que encaja con equipos que quieren trastear, no con equipos que quieren olvidarse de que la sala existe.",
+      "Un dispositivo Neat es la vía más sencilla si quieres un producto terminado, con garantía, que ejecute el software de sala propio de tu plataforma, incluido Microsoft Teams. Croom no tiene cuota de licencia y te deja elegir cada pieza, pero lo montas y lo mantienes tú, y solo se une a Zoom, a Google Meet, a Jitsi Meet en un servidor que tú indiques (probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real) y a Teams a través de un servicio que configuras tú (probado solo con una simulación). Croom es un proyecto joven sin soporte de un proveedor, así que encaja con equipos que quieren trastear, no con equipos que quieren olvidarse de que la sala existe.",
     table: [
       {
         criterion: "Qué es",
@@ -591,13 +591,13 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Plataformas de reuniones",
-        croom: "Zoom y Google Meet.",
+        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación).",
         other: "Certificados para Google Meet, Microsoft Teams y Zoom, además de Neat Open para usarlos sin una plataforma de vídeo única.",
         edge: "other",
       },
       {
         criterion: "Reuniones de Microsoft Teams",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados. Probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "La página de la Neat Bar incluye Microsoft Teams Rooms on Android como plataforma nativa.",
         edge: "other",
       },
@@ -625,7 +625,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Cuentas y servidores",
-        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno.",
         other: "Neat Open se configura a través de Neat Pulse. Los dispositivos para Zoom, Teams y Google Meet usan la licencia y las herramientas de administración de esa plataforma.",
       },
     ],
@@ -658,7 +658,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Puede Croom unirse a reuniones de Microsoft Teams como un dispositivo Neat con Teams Rooms?",
-        a: "No. Croom no admite Teams. Para esas llamadas, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        a: "Solo a través de Azure Communication Services, que tu organización configura y paga: la sala se une entonces como participante externo, cuando la organización de la reunión admite invitados. Esto se ha probado con una simulación y nunca en una reunión real de Teams. Si no, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa para esas llamadas.",
       },
     ],
     sources: [
@@ -690,7 +690,7 @@ export const COMPARISONS_ES: Comparison[] = [
     intro:
       "La familia Rally Bar de Logitech es una gama de barras de vídeo todo en uno: Rally Bar Huddle para huddle rooms y salas pequeñas, Rally Bar y Rally Bar 2 para salas de medianas a grandes. Logitech presenta CollabOS como el sistema operativo unificador de sus dispositivos. Croom es un software gratuito y de código abierto que monta una sala con una Raspberry Pi y con la cámara USB y el altavoz con micrófono que tú elijas.",
     verdict:
-      "Una Rally Bar es la vía más sencilla si quieres un solo dispositivo terminado, con la cámara, los micrófonos y los altavoces integrados, que esté certificado para Microsoft Teams, Zoom y Google Meet y que venga con dos años de garantía y gestión en la nube. Croom no tiene cuota de licencia y funciona con las piezas que tú elijas, pero lo instalas y lo mantienes tú, y solo se une a Zoom y a Google Meet. Croom es un proyecto joven sin soporte de un proveedor, así que encaja con equipos que quieren trastear, no con equipos que quieren olvidarse de que la sala existe.",
+      "Una Rally Bar es la vía más sencilla si quieres un solo dispositivo terminado, con la cámara, los micrófonos y los altavoces integrados, que esté certificado para Microsoft Teams, Zoom y Google Meet y que venga con dos años de garantía y gestión en la nube. Croom no tiene cuota de licencia y funciona con las piezas que tú elijas, pero lo instalas y lo mantienes tú, y solo se une a Zoom, a Google Meet, a Jitsi Meet en un servidor que tú indiques (probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real) y a Teams a través de un servicio que configuras tú (probado solo con una simulación). Croom es un proyecto joven sin soporte de un proveedor, así que encaja con equipos que quieren trastear, no con equipos que quieren olvidarse de que la sala existe.",
     table: [
       {
         criterion: "Qué es",
@@ -709,13 +709,13 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Plataformas de reuniones",
-        croom: "Zoom y Google Meet.",
+        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación).",
         other: "La página de la Rally Bar 2 dice que está certificada para su uso con Microsoft Teams, Zoom y Google Meet.",
         edge: "other",
       },
       {
         criterion: "Reuniones de Microsoft Teams",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados. Probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "La página de la Rally Bar 2 incluye Microsoft Teams Rooms entre sus plataformas. La barra se configura como un sistema de sala basado en PC o basado en Android.",
         edge: "other",
       },
@@ -743,7 +743,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Cuentas y servidores",
-        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno.",
         other: "Los dispositivos se gestionan desde Logitech Sync, una plataforma en la nube. Logitech dice que una Rally Bar Huddle configurada con Teams Rooms, Zoom Rooms o Google Meet necesita además la licencia de esa plataforma.",
       },
     ],
@@ -776,7 +776,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Puede Croom unirse a reuniones de Microsoft Teams como una Rally Bar con Teams Rooms?",
-        a: "No. Croom no admite Teams. Para esas llamadas, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        a: "Solo a través de Azure Communication Services, que tu organización configura y paga: la sala se une entonces como participante externo, cuando la organización de la reunión admite invitados. Esto se ha probado con una simulación y nunca en una reunión real de Teams. Si no, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa para esas llamadas.",
       },
     ],
     sources: [
@@ -793,7 +793,7 @@ export const COMPARISONS_ES: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -809,7 +809,7 @@ export const COMPARISONS_ES: Comparison[] = [
     intro:
       "Poly Studio X es la familia de barras de vídeo todo en uno de HP: la Studio X32 para salas pequeñas, la X52 para salas medianas y la X72 para salas grandes, cada una con cámara, micrófonos, altavoces y aplicaciones de vídeo integrados. Croom es un software gratuito y de código abierto que monta una sala con una Raspberry Pi y con la cámara USB y el altavoz con micrófono que tú elijas.",
     verdict:
-      "Una barra Poly Studio X es la mejor opción si quieres un dispositivo terminado y certificado para Microsoft Teams, Zoom y Google Meet, con gestión en la nube y los planes de soporte de un proveedor detrás. Croom no tiene cuota de licencia y funciona con las piezas que tú elijas, pero lo instalas y lo mantienes tú, y solo se une a Zoom y a Google Meet. Croom es un proyecto joven sin soporte de un proveedor, y las reuniones de Zoom organizadas por otras cuentas requieren antes que Zoom apruebe tu propia aplicación Meeting SDK.",
+      "Una barra Poly Studio X es la mejor opción si quieres un dispositivo terminado y certificado para Microsoft Teams, Zoom y Google Meet, con gestión en la nube y los planes de soporte de un proveedor detrás. Croom no tiene cuota de licencia y funciona con las piezas que tú elijas, pero lo instalas y lo mantienes tú, y solo se une a Zoom, a Google Meet, a Jitsi Meet en un servidor que tú indiques (probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real) y a Teams a través de un servicio que configuras tú (probado solo con una simulación). Croom es un proyecto joven sin soporte de un proveedor, y las reuniones de Zoom organizadas por otras cuentas requieren antes que Zoom apruebe tu propia aplicación Meeting SDK.",
     table: [
       {
         criterion: "Qué es",
@@ -828,13 +828,13 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Plataformas de reuniones",
-        croom: "Zoom y Google Meet.",
+        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación).",
         other: "La página de cada barra la presenta como certificada para Microsoft Teams, Zoom y Google Meet. La guía de HP nombra además Dialpad, GoToRoom, RingCentral Rooms y Tencent, no todos en todos los sistemas.",
         edge: "other",
       },
       {
         criterion: "Reuniones de Microsoft Teams",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados. Probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "Microsoft Teams Rooms es uno de los modos de proveedor de la guía de HP.",
         edge: "other",
       },
@@ -868,7 +868,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Cuentas y servidores",
-        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno.",
         other: "Los sistemas se registran en HP Poly Lens, en la nube. Para Google Meet, la guía de HP indica que el sistema se registra en el portal de administración de Google Workspace.",
       },
     ],
@@ -900,7 +900,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Puede Croom hacer llamadas SIP o H.323?",
-        a: "No. Croom solo se une a reuniones de Zoom y de Google Meet. Para cualquier otra llamada, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa, en las salas equipadas con su conmutador USB.",
+        a: "No. Croom solo se une a reuniones de Zoom y de Google Meet, y a Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y a Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación). Para cualquier otra llamada, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa, en las salas equipadas con su conmutador USB.",
       },
     ],
     sources: [
@@ -921,7 +921,7 @@ export const COMPARISONS_ES: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -956,7 +956,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Reuniones de Microsoft Teams",
-        croom: "No se admiten. En su lugar, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        croom: "Se une como participante externo a través de Azure Communication Services, que tu organización configura y paga, cuando la organización de la reunión admite invitados. Probado con una simulación, nunca en una reunión real de Teams. Para lo demás, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
         other: "La A40 y la A50 se venden como dispositivos Microsoft Teams Rooms on Android. Yealink dice que la A40 y su consola CTP25 están certificadas para Microsoft Teams.",
         edge: "other",
       },
@@ -1001,12 +1001,12 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Cuentas y servidores",
-        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno (unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
         other: "Yealink Management Cloud Service funciona sobre Microsoft Azure. Una barra configurada para Teams Rooms o Zoom Rooms inicia sesión o se activa en esa plataforma.",
       },
     ],
     chooseOther: [
-      "Tu organización se reúne en Microsoft Teams. Croom no se une a reuniones de Teams.",
+      "Tu organización se reúne en Microsoft Teams. Croom solo se une a reuniones de Teams como participante externo, a través de un servicio que configuras tú, y nunca se ha probado en una real.",
       "Quieres un dispositivo dedicado de Zoom Rooms certificado, no una sala que se une a Zoom mediante una aplicación SDK que presentas tú mismo a revisión.",
       "Quieres un dispositivo terminado con dos años de garantía del hardware, y no un kit de piezas.",
       "La sala tiene que hacer llamadas SIP o H.323.",
@@ -1033,7 +1033,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Puede Croom unirse a reuniones de Microsoft Teams como una MeetingBar?",
-        a: "No. Croom no admite Teams. Para esas llamadas, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa.",
+        a: "Solo a través de Azure Communication Services, que tu organización configura y paga: la sala se une entonces como participante externo, cuando la organización de la reunión admite invitados. Esto se ha probado con una simulación y nunca en una reunión real de Teams. Si no, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa para esas llamadas.",
       },
     ],
     sources: [
@@ -1063,7 +1063,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1101,7 +1101,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Reuniones por vídeo",
-        croom: "La sala se une a Zoom y a Google Meet en su televisor, con los controles en la pantalla de la mesa.",
+        croom: "La sala se une a Zoom y a Google Meet en su televisor, con los controles en la pantalla de la mesa. También se une a Jitsi Meet en un servidor que tú indiques (esto se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
         other: "Joan no está hecho para eso. Las páginas que leímos no describen ninguna cámara, ningún micrófono ni ninguna forma de unirse a una llamada desde un dispositivo Joan.",
         edge: "croom",
       },
@@ -1142,7 +1142,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Dónde están los datos",
-        croom: "En el ordenador de la sala. Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub.",
+        croom: "En el ordenador de la sala. Sin servidores de Croom, sin cuenta y sin telemetría. La sala habla con Zoom, Google, tu propio panel de control y GitHub, y con un servidor de Jitsi Meet si indicas uno.",
         other: "En la nube de Joan, alojada en centros de datos de la UE sobre Google Cloud. Joan guarda los eventos del calendario de las salas de los próximos tres meses, con los nombres y las direcciones de correo de los organizadores y de los asistentes.",
       },
       {
@@ -1194,6 +1194,6 @@ export const COMPARISONS_ES: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

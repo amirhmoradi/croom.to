@@ -19,7 +19,7 @@ Una sala de reuniones necesita una sola cosa: alguien entra, pulsa un botón y l
 Croom hace el mismo trabajo con una Raspberry Pi. No hay ninguna cuenta que crear con nosotros, ningún servicio en la nube entre la sala y sus reuniones, y nada que pagar por el software. Todo lo que hace la sala está en este repositorio, para leerlo y para cambiarlo.
 
 - **Lo que ahorras.** Una sala con licencia es su hardware, y después una cuota por cada sala, cada año. Una sala Croom es su hardware, una sola vez. [Cuánto cuesta una sala de reuniones](https://croom.to/es/cost) tiene los precios de lista, sus fuentes y una calculadora.
-- **Lo que sigue siendo tuyo.** Sin licencia que renovar, sin la nube de ningún proveedor, sin cuenta: nadie de fuera puede apagar una sala. La llamada en sí sigue funcionando en Zoom o en Google Meet. [Lo que queda en tus manos, y lo que no](https://croom.to/es/sovereignty).
+- **Lo que sigue siendo tuyo.** Sin licencia que renovar, sin la nube de ningún proveedor, sin cuenta: nadie de fuera puede apagar una sala. Una llamada de Zoom o de Google Meet sigue funcionando en sus servidores. Una llamada en tu propio servidor de Jitsi Meet funciona en el tuyo: eso está probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. [Lo que queda en tus manos, y lo que no](https://croom.to/es/sovereignty).
 - **Cómo se compara.** [Croom junto a Zoom Rooms, Google Meet hardware, Microsoft Teams Rooms, Cisco y Neat](https://croom.to/es/compare), con fuentes, y con los casos en los que el otro sistema es mejor opción.
 
 ## Una sala en tres pasos
@@ -41,9 +41,9 @@ Las [guías](https://croom.to/es/guides) recorren cada paso: el calendario, Zoom
 ## Siendo sinceros
 
 - Croom es joven. La mayor parte se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi, en el fork del que procede. Este proyecto todavía no lo ha verificado por sí mismo en hardware real.
-- Se une a Zoom y a Google Meet. No se une a Microsoft Teams ni a Webex: para esas llamadas, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa.
+- Se une a Zoom y a Google Meet. También se une a Jitsi Meet, en un servidor que tú indicas ([configuración](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)): eso está probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. Se une a Microsoft Teams como participante externo a través de Azure Communication Services, que tu organización configura y paga ([configuración](docs/reference.md#join-microsoft-teams-through-azure-communication-services)): eso está probado con una simulación, nunca en una reunión real de Teams. No se une a Webex: para esas llamadas, y para una reunión de Teams a la que la sala no puede unirse, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa.
 - Las páginas de la sala están abiertas en tu red, sin inicio de sesión, por HTTP sin cifrar y por HTTPS. El HTTPS usa un certificado de la autoridad de la propia sala y protege una pantalla en cuanto confía en esa autoridad; no se ha probado en dispositivos reales. Solo Settings (los ajustes) está protegido por un PIN. Pon las salas en una red de confianza.
-- Las pantallas propias de la sala (la pantalla de la mesa, el letrero de la puerta, el televisor) están en inglés.
+- Las pantallas propias de la sala (el letrero de la puerta, el televisor y lo que la pantalla de la mesa muestra a diario) hablan el idioma de la sala, que se elige en Settings (los ajustes), Room (sala), Language (idioma): inglés o uno de los diez idiomas de esta página. Settings y las pantallas que hay detrás de Options (opciones) siguen en inglés. Las traducciones todavía no las han revisado hablantes nativos, y solo se han probado en un navegador, todavía no en una sala real.
 
 ## Documentación
 

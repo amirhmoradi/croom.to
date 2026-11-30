@@ -2,8 +2,9 @@
 
 Held here: every language of the website has one, the line of languages is the same in all of them with the page's own language in
 bold, the links lead to that language's pages, the install command is the installer's own, and the limits the English README states
-are not lost on the way (the call is still Zoom's or Google's, Teams and Webex are not joined, plain HTTP, not verified on real hardware
-by this project)."""
+are not lost on the way (a Zoom or Meet call is still Zoom's or Google's, a call is yours only on a Jitsi Meet server of your own, Teams
+is joined only through Azure Communication Services and never yet in a real meeting, Webex is not joined, plain HTTP, not verified on
+real hardware by this project)."""
 import re
 from pathlib import Path
 
@@ -32,7 +33,10 @@ def test_the_english_readme_leads_to_every_language_and_to_the_pages_that_carry_
     assert ENGLISH.splitlines()[2] == links_line("en")
     for page in ("cost", "sovereignty", "compare"):
         assert f"](https://croom.to/en/{page})" in ENGLISH, page
-    assert "The call itself still runs on Zoom or Google Meet." in ENGLISH       # what stays yours is said with its limit
+    # What stays yours is said with its limit: a Zoom or Meet call is theirs, and a call on a Jitsi Meet server of your own is yours,
+    # which is tested against a stand-in and a server in containers and has not run in a real room
+    assert "A Zoom or Google Meet call still runs on their servers." in ENGLISH
+    assert "A call on a Jitsi Meet server of your own runs on yours: that join is tested against a stand-in and a self-hosted server in containers, not yet in a real room." in ENGLISH
 
 
 @pytest.mark.parametrize("code", sorted(LANGS))
@@ -48,6 +52,11 @@ def test_a_translated_readme_leads_to_its_own_languages_pages_and_keeps_the_limi
     for kept in ("Zoom", "Google Meet", "Microsoft Teams", "Webex", "HTTP", "Raspberry Pi 4", "Raspberry Pi OS", "AGPL-3.0", "Settings",
                  "Get started", "](README.md)", "](docs/quick-start.md)", "](docs/reference.md)", "](LICENSE)"):
         assert kept in text, kept
+    # Jitsi Meet on a server the room names is said twice, each time with how far it is verified: where the call runs, and what a
+    # room joins, with the way to set it up
+    assert text.count("Jitsi Meet") >= 2 and "](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)" in text
+    # Teams through Azure Communication Services, with the way to set it up (spec 2026-11-29 Teams)
+    assert "Azure Communication Services" in text and "](docs/reference.md#join-microsoft-teams-through-azure-communication-services)" in text
     assert re.search(r"Apache[^\n]{0,12}2\.0\]\(LICENSE\)", text)
     for picture in re.findall(r"\]\((deploy/zoom-marketplace/[\w.-]+)\)", text):
         assert (REPO / picture).is_file(), picture

@@ -39,6 +39,18 @@ def _writable_dir(path: Path) -> bool:
 
 PLACEHOLDER_PREFIX = "REPLACE_WITH_"
 DEFAULT_COMPANY = ""   # whose room it is, on the door sign, when a config does not say
+# The languages of the room's own screens (spec 2026-11-29 room screens languages), each named in its own words: the door sign, the TV
+# page and the table's everyday screens. English is the default, and a language not listed here is shown as English.
+LANGUAGES = (("en", "English"), ("fr", "Français"), ("de", "Deutsch"), ("es", "Español"), ("pt", "Português"), ("nl", "Nederlands"),
+             ("ja", "日本語"), ("zh", "简体中文"), ("ar", "العربية"), ("fa", "فارسی"), ("id", "Bahasa Indonesia"))
+RTL_LANGUAGES = ("ar", "fa")   # written right to left: the pages are served with dir="rtl"
+DEFAULT_LANGUAGE = "en"
+
+
+def room_language(value: Any) -> str:
+    """The language a room's screens are shown in: the config's, when it is one of LANGUAGES, else English."""
+    text = str(value or "").strip()
+    return text if text in dict(LANGUAGES) else DEFAULT_LANGUAGE
 
 
 def without_placeholder(value: Any) -> str:
@@ -56,6 +68,7 @@ class RoomConfig:
     # (croom.settings.zone). The field stays so that a config that has the line still loads.
     timezone: str = "UTC"
     company: str = DEFAULT_COMPANY   # the organization's name beside the logo on the door sign; "" shows the logo alone
+    language: str = DEFAULT_LANGUAGE   # the room's screens' language, one of LANGUAGES (Settings, Room, Language)
 
     def __post_init__(self):
         self.location = without_placeholder(self.location)
@@ -76,8 +89,9 @@ DEFAULT_REACTIONS = ["Thumbs Up", "Clap", "Heart", "Joy", "Open Mouth", "Tada"]
 # The platforms a room joins when its config does not say: the two it supports.
 DEFAULT_PLATFORMS = ["google_meet", "zoom"]
 # Platforms whose join code is the first prototype's: untested and not supported. A config written by hand may still name one (the
-# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one.
-UNSUPPORTED_PLATFORMS = ("teams", "webex")
+# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one. Teams
+# left this list when the room joined it through Azure Communication Services (spec 2026-11-29 Teams); Webex has not.
+UNSUPPORTED_PLATFORMS = ("webex",)
 
 
 def _listed(value: Any, defaults: List[str], where: str = "a list setting") -> Any:
@@ -152,6 +166,21 @@ def _section(cls, value: Any, where: str):
     return cls(**{key: setting for key, setting in value.items() if key in known})
 
 
+def _jitsi_domains(values: List[Any]) -> List[str]:
+    """The room's Jitsi Meet servers as the room compares them (croom.links.jitsi_domain): an entry that is not a server's name is left
+    out with a warning, so that a slip in a hand-written file can never widen what the room opens."""
+    from croom.links import jitsi_domain
+
+    kept: List[str] = []
+    for value in values:
+        domain = jitsi_domain(value)
+        if not domain:
+            logger.warning(f"meeting.jitsi_domains: {value!r} is not a server's name (such as meet.example.org): left out")
+        elif domain not in kept:
+            kept.append(domain)
+    return kept
+
+
 @dataclass
 class MeetingConfig:
     """Meeting service configuration."""
@@ -162,9 +191,14 @@ class MeetingConfig:
     camera_default_on: bool = True
     mic_default_on: bool = True
     zoom_credentials_path: str = ""  # /etc/croom/zoom-credentials.json on a room device
+    teams_credentials_path: str = ""  # /etc/croom/teams-credentials.json: the Azure Communication Services key Teams needs (spec 2026-11-29 Teams)
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
     kiosk: bool = True  # the TV browser fills the screen with no window chrome
     meet_api_domain: str = ""  # e.g. example.com: Meet's participants list from Google's API for meetings organized in this domain; blank is off
+    # Jitsi Meet (spec 2026-11-29): the organization's own servers, each a host with its port when it has one (meet.example.org). A link is
+    # a Jitsi meeting only on one of these; the list is empty until someone names a server, and meet.jit.si is on it only if typed.
+    jitsi_domains: List[str] = field(default_factory=list)
+    jitsi_credentials_path: str = ""  # /etc/croom/jitsi-credentials.json on a room device, for a server that asks for a token; blank joins as a guest
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -172,6 +206,7 @@ class MeetingConfig:
         # Read as the dialog settings are: a bare word is one platform (not its letters), and `platforms: no`, which YAML reads as False, is the defaults
         # with a warning and not a TypeError that stops the meeting service, and with it the agent.
         self.platforms = _listed(self.platforms, DEFAULT_PLATFORMS, "meeting.platforms")
+        self.jitsi_domains = _jitsi_domains(_listed(self.jitsi_domains, [], "meeting.jitsi_domains"))
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -386,7 +421,10 @@ class Config:
                 "camera_default_on": self.meeting.camera_default_on,
                 "mic_default_on": self.meeting.mic_default_on,
                 "zoom_credentials_path": self.meeting.zoom_credentials_path,
+                "teams_credentials_path": self.meeting.teams_credentials_path,
                 "google_profile_dir": self.meeting.google_profile_dir,
+                "jitsi_domains": list(self.meeting.jitsi_domains),
+                "jitsi_credentials_path": self.meeting.jitsi_credentials_path,
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},

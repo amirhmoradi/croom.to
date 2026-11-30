@@ -83,6 +83,30 @@ def test_zoom_credentials_template_is_all_placeholders():
     assert zoom_not_configured_reason(str(template)).startswith("sdk_client_id is missing or still REPLACE")
 
 
+def test_jitsi_credentials_template_is_all_placeholders_and_a_real_one_is_ignored():
+    # The key of a Jitsi Meet server that asks for a token (spec 2026-11-29): the template is no key, and a real one is never committed
+    from croom.meeting.jitsi_auth import jitsi_not_configured_reason
+    repo = Path(__file__).resolve().parents[3]
+    template = repo / "deploy" / "rooms" / "jitsi-credentials.example.json"
+    data = json.loads(template.read_text(encoding="utf-8"))
+    assert set(data) == {"domain", "app_id", "app_secret"}
+    assert all(value.startswith("REPLACE_") for value in data.values())
+    assert jitsi_not_configured_reason(str(template)).startswith("it does not name its server")
+    for name in ("jitsi-credentials.json", "deploy/rooms/jitsi-credentials.json"):
+        assert subprocess.run(["git", "check-ignore", "-q", name], cwd=repo).returncode == 0, name
+    assert subprocess.run(["git", "check-ignore", "-q", "deploy/rooms/jitsi-credentials.example.json"], cwd=repo).returncode == 1
+    readme = (repo / "deploy" / "rooms" / "README.md").read_text(encoding="utf-8")
+    assert "`jitsi-credentials.example.json`" in readme and "not yet in a real room" in readme
+
+
+def test_the_room_configs_join_no_jitsi_server_until_one_is_named():
+    from croom.core.config import load_config
+    repo = Path(__file__).resolve().parents[3]
+    for number in (1, 2, 3):
+        config = load_config(str(repo / "deploy" / "rooms" / f"room-{number}.yaml"))
+        assert config.meeting.jitsi_domains == [] and "jitsi" not in config.meeting.platforms
+
+
 def test_git_ignores_real_zoom_credentials():
     repo = Path(__file__).resolve().parents[3]
     for name in ("zoom-credentials.json", "deploy/rooms/zoom-credentials.json"):

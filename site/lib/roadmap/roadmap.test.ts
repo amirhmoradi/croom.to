@@ -20,23 +20,31 @@ describe("roadmap", () => {
     for (const id of ROADMAP_IDS) expect(ROADMAP.some((i) => i.id === id), id).toBe(true);
   });
 
-  test("next: five items, in their order; ideas: two; what a room does today: the home page's eight features", () => {
+  test("next: four items, in their order; ideas: two; what a room does today: the home page's eight features", () => {
     expect(ROADMAP.filter((i) => i.status === "next").map((i) => i.id)).toEqual([
-      "https",
       "real-hardware",
       "zoom-outside-hosts",
-      "self-hosted-meetings",
       "ai-with-your-provider",
+      "door-sign-https",
     ]);
     expect(ROADMAP.filter((i) => i.status === "idea").map((i) => i.id)).toEqual([
-      "teams-webex",
-      "screens-in-more-languages",
+      "webex",
+      "settings-in-more-languages",
     ]);
     const shipped = ROADMAP.filter((i) => i.status === "shipped");
     expect(shipped.map((i) => i.id)).toEqual([...SHIPPED_IDS]);
     for (const lang of LANG_CODES) {
       expect(shipped.map((i) => i.text[lang]), lang).toEqual(SITE_COPY[lang].landing.features);
     }
+  });
+
+  test("English: what is built is not promised again, and what is only tested says so", () => {
+    const en = Object.fromEntries(ROADMAP.map((i) => [i.id, i.text.en]));
+    expect(en["real-hardware"].body).toContain("HTTPS on the room's pages, the room's screens in other languages and joining Microsoft Teams are tested in containers or against stand-ins only");
+    expect(en["real-hardware"].body).toContain("no room has been in a real Teams meeting");
+    expect(en["door-sign-https"].body).toContain("The door sign app still talks to the room over plain HTTP.");
+    expect(en["webex"].body).not.toContain("Teams");
+    expect(en["settings-in-more-languages"].body).toContain("are still in English");
   });
 
   test("the page's metadata within limits (title 60 at most, description 50 to 160)", () => {

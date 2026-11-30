@@ -24,7 +24,7 @@ This page is where to begin. Read it once (about five minutes), then use the pag
 
 > **The room never joins a call by itself.** Someone in the room always taps **Join now** on the table screen. The button opens 10 minutes before the start.
 >
-> **The room joins Google Meet and Zoom.** For Microsoft Teams, Webex or anything else, use your laptop. See [Teams, Webex and laptop meetings].
+> **The room joins Google Meet and Zoom**, Jitsi Meet where IT has named your organization's own server, and Microsoft Teams where IT has set it up. For Webex, or a Teams meeting the room can't join, use your laptop. See [Teams, Webex and laptop meetings].
 >
 > **Meeting titles are public.** The title shows on the door sign and the TV. For a confidential meeting, use a plain title such as "Team meeting".
 

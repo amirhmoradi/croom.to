@@ -1,7 +1,8 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // Spanish (neutral, informal "tú"). The same promises as in English, not one more.
-// Names of buttons on the room's own screens stay in English: the screens are English only.
+// Names of buttons on the room's own screens stay in English, as a room shows them until its language is changed;
+// the Spanish screens' words are in src/croom/control/static/i18n-es.js.
 
 export const SITE_ES: SiteCopy = {
   ui: {
@@ -118,7 +119,7 @@ export const SITE_ES: SiteCopy = {
       { title: "Una cámara en la que caben todos", body: "Giro, inclinación, zoom, tres posiciones guardadas y Frame people (encuadrar a las personas), para cámaras orientables." },
       { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN." },
       { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa, y regresa por sí sola a la versión anterior si no vuelve a arrancar en buen estado." },
-      { title: "Un portátil es bienvenido", body: "Para una llamada de Teams o Webex, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
+      { title: "Un portátil es bienvenido", body: "Para una llamada de Webex, o una reunión de Teams a la que la sala no puede unirse, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
     ],
     worksTitle: "Qué funciona hoy y qué no",
     works: {
@@ -130,7 +131,8 @@ export const SITE_ES: SiteCopy = {
             { name: "Zoom, en tu propia cuenta" },
             { name: "Zoom, organizadas por otra cuenta", note: "Tu aplicación Meeting SDK debe superar la revisión de Zoom. Aún no se ha verificado en una reunión real." },
             { name: "Google Meet", note: "La sala inicia sesión con su propia cuenta de Google. Solo se ha probado con cuentas de Google Workspace." },
-            { name: "Microsoft Teams", note: "Usa Laptop mode." },
+            { name: "Jitsi Meet, en un servidor que tú indiques", note: "Probado con un servidor autoalojado en contenedores. Todavía no en una sala real." },
+            { name: "Microsoft Teams", note: "A través de Azure Communication Services, que tu organización configura y paga. Probado con una simulación, nunca en una reunión real." },
             { name: "Webex", note: "Usa Laptop mode." },
           ],
         },
@@ -169,7 +171,7 @@ export const SITE_ES: SiteCopy = {
     faqTitle: "Preguntas frecuentes",
     faq: [
       { q: "¿De verdad Croom es gratis?", a: "Sí. El software es gratuito y de código abierto, bajo la licencia Apache 2.0. Pagas el hardware. No hay cuenta de Croom, ni suscripción, ni versión de pago." },
-      { q: "¿Qué cuentas necesito?", a: "Ninguna de Croom. Para unirse a Google Meet, la sala necesita una cuenta de Google propia: las salas del proyecto usan usuarios de Google Workspace, y no se ha probado con una cuenta personal. Para unirse a Zoom, necesita las claves de una aplicación Meeting SDK, creada con una cuenta de desarrollador de Zoom. Reservar desde las pantallas de la sala requiere un calendario en el que la sala pueda escribir: Google Workspace, o un buzón de sala de Microsoft 365 (solo probado con una simulación)." },
+      { q: "¿Qué cuentas necesito?", a: "Ninguna de Croom. Para unirse a Google Meet, la sala necesita una cuenta de Google propia: las salas del proyecto usan usuarios de Google Workspace, y no se ha probado con una cuenta personal. Para unirse a Zoom, necesita las claves de una aplicación Meeting SDK, creada con una cuenta de desarrollador de Zoom. Para unirse a Jitsi Meet, necesita el nombre de tu servidor en Settings (los ajustes), y ninguna cuenta, salvo que el servidor pida un token. Reservar desde las pantallas de la sala requiere un calendario en el que la sala pueda escribir: Google Workspace, o un buzón de sala de Microsoft 365 (solo probado con una simulación)." },
       { q: "¿La sala escucha o graba?", a: "No. La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio." },
       { q: "¿Es seguro ponerlo en la red de mi oficina?", a: "Las páginas de la sala están abiertas a cualquiera que esté en la misma red, para que la pantalla de la mesa y el letrero de la puerta no necesiten iniciar sesión. Los ajustes están protegidos por un PIN. Las páginas responden por HTTP sin cifrar y por HTTPS, con un certificado de la autoridad de la propia sala: una pantalla que confía en esa autoridad queda protegida de quien escuche en la red. Eso todavía no se ha probado en dispositivos reales. Pon las salas en una red de confianza, como harías con una impresora." },
     ],
@@ -251,7 +253,7 @@ export const SITE_ES: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Un conmutador USB ATEN US234 y un relé cableado a la Raspberry Pi. Un PC no tiene conmutador para el portátil.",
-        other: "Prescinde de él si todas las llamadas de la sala son por Zoom o Google Meet.",
+        other: "Prescinde de él si todas las llamadas de la sala son por Zoom, por Google Meet o en tu servidor de Jitsi Meet.",
       },
     ],
     tvTitle: "Televisores que la mesa puede controlar",
@@ -301,8 +303,8 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Siendo sinceros, es joven",
         paras: [
-          "Croom todavía no se une a Microsoft Teams ni a Webex. Las páginas de la sala no piden inicio de sesión, y el HTTPS solo protege una pantalla que confía en la autoridad de la propia sala, así que las salas deben estar en una red de confianza.",
-          "La mayor parte de Croom se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi. Este proyecto todavía no lo ha verificado por sí mismo en hardware real. Las partes más recientes solo se han probado en contenedores o con simulaciones: el inicio rápido, un PC como ordenador de la sala, el control del televisor y el calendario de Microsoft 365. La página de inicio marca cuál es cuál.",
+          "Croom todavía no se une a Webex, y nunca se ha unido a una reunión real de Teams: su unión a Teams solo se ha probado con una simulación. Las páginas de la sala no piden inicio de sesión, y el HTTPS solo protege una pantalla que confía en la autoridad de la propia sala, así que las salas deben estar en una red de confianza.",
+          "La mayor parte de Croom se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi. Este proyecto todavía no lo ha verificado por sí mismo en hardware real. Las partes más recientes solo se han probado en contenedores o con simulaciones: el inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365 y Jitsi Meet. La página de inicio marca cuál es cuál.",
         ],
       },
       {
@@ -316,7 +318,7 @@ export const SITE_ES: SiteCopy = {
   },
   privacy: {
     title: "Privacidad y seguridad",
-    updated: "Actualizado el 29 de noviembre de 2026",
+    updated: "Actualizado el 30 de noviembre de 2026",
     lead: "Este sitio web no guarda nada sobre ti. Una sala Croom no tiene ninguna nube detrás. Aquí explicamos qué hace cada uno.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -339,12 +341,14 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Con quién habla una sala",
         paras: [
-          "No hay servidores de Croom, ni cuenta, ni telemetría. Una sala nunca nos informa de nada. Habla con:",
+          "No hay servidores de Croom, ni cuenta, ni telemetría nuestra. Una sala nunca nos informa de nada. Habla con:",
         ],
         items: [
           "Zoom, para unirse a las reuniones de Zoom.",
           "Google, para el calendario de la sala y para Google Meet.",
+          "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
+          "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
           "Tu propio panel de control, si tienes uno.",
           "GitHub, para buscar una versión más reciente de Croom.",
           "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
@@ -427,7 +431,7 @@ export const SITE_ES: SiteCopy = {
   },
   guidesUi: {
     title: "Guías",
-    lead: "Configura una sala paso a paso: la Raspberry Pi, el calendario, Zoom, Google Meet, el letrero de la puerta, el televisor y el panel de control.",
+    lead: "Configura una sala paso a paso: la Raspberry Pi, el calendario, Zoom, Google Meet, Jitsi Meet, el letrero de la puerta, el televisor y el panel de control.",
     read: "Leer la guía",
     faqTitle: "Preguntas frecuentes",
     related: "Sigue leyendo",

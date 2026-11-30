@@ -20,9 +20,13 @@ from datetime import datetime
 from typing import Any, Dict, Optional
 
 from croom.admin.client import AdminError
+from croom.meeting.jitsi_auth import problem_with as jitsi_problem
+from croom.meeting.teams_auth import problem_with as teams_problem
+from croom.meeting.teams_auth import summary as teams_summary
 from croom.meeting.zoom_auth import PLACEHOLDER as ZOOM_PLACEHOLDER
 from croom.meeting.zoom_auth import S2S_KEYS as ZOOM_S2S_KEYS
 from croom.meeting.zoom_auth import SDK_KEYS as ZOOM_SDK_KEYS
+from croom.links import jitsi_domain
 from croom.settings.schema import SettingError
 
 MAX_KEY_FILE = 64 * 1024          # a key file is a few KB
@@ -30,7 +34,7 @@ MAX_TYPED = 200                   # a typed SDK key or secret
 MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 credentials file (croom.calendar.providers.microsoft reads it)
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
-ANY_KEY = "The key must be a Google service-account key, Zoom credentials or a Microsoft 365 client secret"
+ANY_KEY = "The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key or a Teams key"
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,10 @@ KINDS: Dict[str, Kind] = {
     "google": Kind("google", "calendar.google_credentials_path", "calendar", "google-service-account.json", "Google service-account key"),
     "zoom": Kind("zoom", "meeting.zoom_credentials_path", "meetings", "zoom-credentials.json", "Zoom SDK keys"),
     "microsoft": Kind("microsoft", "calendar.microsoft_credentials_path", "calendar", "microsoft-credentials.json", "Microsoft 365 client secret"),
+    # The key of a Jitsi Meet server that asks for a token (spec 2026-11-29): {"domain", "app_id", "app_secret"} or {"domain", "token"}
+    "jitsi": Kind("jitsi", "meeting.jitsi_credentials_path", "meetings", "jitsi-credentials.json", "Jitsi server key"),
+    # The organization's Azure Communication Services key, for Teams (spec 2026-11-29 Teams): {"connection_string": "endpoint=...;accesskey=..."}
+    "teams": Kind("teams", "meeting.teams_credentials_path", "meetings", "teams-credentials.json", "Teams key"),
 }
 
 
@@ -77,6 +85,10 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a Google OAuth client file"
     if MICROSOFT_SECRET in data:
         return "a Microsoft 365 client secret"
+    if "domain" in data and any(key in data for key in ("app_id", "app_secret", "token")):
+        return "a Jitsi server key"
+    if "connection_string" in data or ("endpoint" in data and "access_key" in data):
+        return "a Teams key"
     return None
 
 
@@ -128,7 +140,29 @@ def _microsoft_summary(data: Dict[str, Any]) -> str:
     return "Client secret"
 
 
-_SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary}
+def _jitsi_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "a Jitsi server key":
+        raise CredentialError(f"This is {what}, not a Jitsi server key")
+    problem = jitsi_problem(data)
+    if problem:
+        raise CredentialError(f"This is not a Jitsi server key: {problem}")
+    server = jitsi_domain(data["domain"])
+    return f"Token for {server}" if isinstance(data.get("token"), str) and data["token"].strip() else f"Application {data['app_id'].strip()} on {server}"
+
+
+def _teams_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "a Teams key":
+        raise CredentialError(f"This is {what}, not a Teams key")
+    problem = teams_problem(data)
+    if problem:
+        raise CredentialError(f"This is not a Teams key: {problem}")
+    return teams_summary(data)
+
+
+_SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "jitsi": _jitsi_summary,
+              "teams": _teams_summary}
 
 
 def summary(kind: str, data: Any) -> str:
@@ -242,8 +276,8 @@ class Credentials:
         return self._editor.values(kind.page).get(kind.setting)
 
     def status(self) -> Dict[str, Optional[Dict[str, Any]]]:
-        """{"google": what its file is, or None, "zoom": …, "microsoft": …}: never what is in them. SettingError when the config can't be
-        read."""
+        """{"google": what its file is, or None, "zoom": …, "microsoft": …, "jitsi": …}: never what is in them. SettingError when the
+        config can't be read."""
         return {key: describe(key, self._path_of(kind)) for key, kind in KINDS.items()}
 
     async def usb_files(self) -> Dict[str, Any]:

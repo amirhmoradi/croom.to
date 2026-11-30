@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/site-meta";
  */
 export type GuideTopic =
   | "pi-room" | "google-calendar" | "google-meet" | "zoom" | "door-sign" | "tv-control" | "dashboard" | "laptop-mode"
-  | "pc-room" | "microsoft-365-calendar" | "quick-start" | "settings-updates";
+  | "pc-room" | "microsoft-365-calendar" | "quick-start" | "settings-updates" | "jitsi-meet";
 
 export type GuideBlock =
   | { type: "h2"; text: string } | { type: "p"; text: string }

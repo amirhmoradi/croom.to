@@ -90,7 +90,11 @@ describe("home page", () => {
   // The candour the page promises: what does not work is said, by name.
   test("English: the limits are on the page (Teams, Webex, HTTPS, and what is only tested against a stand-in)", () => {
     const w = SITE_COPY.en.landing.works;
-    for (const word of ["Teams", "Webex"]) expect(rowsIn("notYet")).toContain(word);
+    expect(rowsIn("notYet")).toContain("Webex");
+    // Teams is joined through Azure Communication Services, and only against a stand-in so far (spec 2026-11-29 Teams)
+    expect(rowsIn("notYet")).not.toContain("Teams");
+    expect(rowsIn("standIn")).toContain("Microsoft Teams");
+    expect(w.groups[0].rows.find((r) => r.name === "Microsoft Teams")!.note).toContain("Tested against a stand-in, never in a real meeting");
     // The library a Google TV is spoken to through is installed with the room software: built, and not yet tried on a TV.
     expect(rowsIn("notYet")).not.toContain("Google TV");
     for (const word of ["Microsoft 365", "PC with Debian 13 or Ubuntu 24.04 LTS", "LG", "Samsung", "Sony", "Roku", "Fire TV", "Google TV"]) {
@@ -243,6 +247,26 @@ describe("pages", () => {
       expect(all).toContain(word);
     }
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
+  });
+
+  // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
+  // Microsoft. A list that names Microsoft for the calendar and leaves Teams out would hide it.
+  test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const calendar = items.findIndex((i) => /Microsoft[ -]365/.test(i));
+      expect(calendar, l).toBeGreaterThanOrEqual(0);
+      const teams = items[calendar + 1] ?? "";
+      for (const word of ["Azure Communication Services", "Teams", "Microsoft"]) expect(teams, l).toContain(word);
+      expect(teams.split("Microsoft").length - 1, `${l}: the service and the library are both Microsoft's`).toBeGreaterThanOrEqual(3);
+    }
+    const en = SITE_COPY.en.privacy;
+    const teams = texts(en).find((t) => t.includes("Azure Communication Services")) ?? "";
+    expect(teams).toContain("only if you switch on joining Teams, with your organization's own key");
+    expect(teams).toContain("sends its own usage data to Microsoft");
+    const all = texts(en).join(" ");
+    expect(all).toContain("no telemetry of ours");
+    expect(all).not.toContain("no telemetry.");
   });
 
   test("contact: a label for each kind of message the relay accepts", () => {

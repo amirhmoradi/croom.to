@@ -1,8 +1,10 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // German site copy, informal "du" throughout (as on Cachety). The same promises as
-// the English source, not one more. Names of buttons and screens on the device stay
-// in English, in German quotation marks, because the product's screens are English only.
+// the English source, not one more. The room's screens follow the room's language, English
+// by default. Names of buttons and screens on the device stay in English, in German quotation
+// marks, as a room shows them until its language is changed, with the word the German screens
+// show beside them (src/croom/control/static/i18n-de.js): keep the two the same.
 
 export const SITE_DE: SiteCopy = {
   ui: {
@@ -119,7 +121,7 @@ export const SITE_DE: SiteCopy = {
       { title: "Eine Kamera, auf der alle Platz haben", body: "Schwenken, Neigen, Zoomen, drei Voreinstellungen und „Frame people“ (Personen ins Bild holen), für steuerbare Kameras." },
       { title: "Einstellungen ohne Terminal", body: "Schlüssel, Prüfungen, Protokolle, WLAN und die Google-Anmeldung findest du auf dem Tischbildschirm, hinter einer PIN." },
       { title: "Updates, die sich selbst zurücknehmen", body: "Ein Raum wird vom Tisch aus aktualisiert. Läuft er danach nicht einwandfrei, kehrt er von selbst zur vorherigen Version zurück." },
-      { title: "Ein Laptop ist willkommen", body: "Für ein Meeting in Teams oder Webex leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch." },
+      { title: "Ein Laptop ist willkommen", body: "Für ein Webex-Meeting oder ein Teams-Meeting, dem der Raum nicht beitreten kann, leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch." },
     ],
     worksTitle: "Was heute funktioniert und was nicht",
     works: {
@@ -131,7 +133,8 @@ export const SITE_DE: SiteCopy = {
             { name: "Zoom, über dein eigenes Konto" },
             { name: "Zoom, von einem anderen Konto gehostet", note: "Deine Meeting-SDK-App muss Zooms Prüfung bestehen. Noch nicht an einem echten Meeting geprüft." },
             { name: "Google Meet", note: "Der Raum meldet sich mit seinem eigenen Google-Konto an. Nur mit Google-Workspace-Konten ausprobiert." },
-            { name: "Microsoft Teams", note: "Nutze Laptop mode." },
+            { name: "Jitsi Meet, auf einem Server, den du angibst", note: "An einem selbst gehosteten Server in Containern ausprobiert. Noch nicht in einem echten Raum." },
+            { name: "Microsoft Teams", note: "Über Azure Communication Services, das deine Organisation einrichtet und bezahlt. An einer Simulation getestet, nie in einem echten Meeting." },
             { name: "Webex", note: "Nutze Laptop mode." },
           ],
         },
@@ -170,7 +173,7 @@ export const SITE_DE: SiteCopy = {
     faqTitle: "Häufige Fragen",
     faq: [
       { q: "Ist Croom wirklich kostenlos?", a: "Ja. Die Software ist kostenlos und Open Source unter der Apache-2.0-Lizenz. Du bezahlst die Hardware. Es gibt kein Croom-Konto, kein Abo und keine Bezahlversion." },
-      { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Buchen an den Bildschirmen des Raums braucht einen Kalender, in den der Raum schreiben darf: Google Workspace oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet)." },
+      { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Um Jitsi Meet beizutreten, braucht er den Namen deines Servers in „Settings“ (Einstellungen) und kein Konto, es sei denn, der Server verlangt ein Token. Buchen an den Bildschirmen des Raums braucht einen Kalender, in den der Raum schreiben darf: Google Workspace oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet)." },
       { q: "Hört der Raum mit oder nimmt er auf?", a: "Nein. Kamera und Mikrofon nutzt nur das Meeting, auf der Seite des Meetings selbst, und sonst nichts. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin." },
       { q: "Ist es sicher, Croom ins Büronetzwerk zu stellen?", a: "Die Seiten des Raums stehen jedem im selben Netzwerk offen, damit Tischbildschirm und Türschild ohne Anmeldung auskommen. Die Einstellungen liegen hinter einer PIN. Die Seiten antworten über unverschlüsseltes HTTP und über HTTPS, mit einem Zertifikat der eigenen Zertifizierungsstelle des Raums: Ein Bildschirm, der dieser Zertifizierungsstelle vertraut, ist vor jemandem geschützt, der im Netzwerk mitliest. Das wurde noch nicht auf echten Geräten ausprobiert. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker." },
     ],
@@ -252,7 +255,7 @@ export const SITE_DE: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Ein USB-Umschalter ATEN US234 und ein Relais, das mit dem Raspberry Pi verdrahtet ist. Ein PC hat keinen Laptop-Umschalter.",
-        other: "Lass es weg, wenn jedes Meeting im Raum über Zoom oder Google Meet läuft.",
+        other: "Lass es weg, wenn jedes Meeting im Raum über Zoom, Google Meet oder deinen Jitsi-Meet-Server läuft.",
       },
     ],
     tvTitle: "Fernseher, die der Tisch steuern kann",
@@ -302,8 +305,8 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Ehrlich gesagt: Es ist jung",
         paras: [
-          "Croom tritt Microsoft Teams und Webex noch nicht bei. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
-          "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung und der Microsoft-365-Kalender. Auf der Startseite ist gekennzeichnet, was was ist.",
+          "Croom tritt Webex noch nicht bei und ist nie einem echten Teams-Meeting beigetreten: Sein Teams-Beitritt ist nur an einer Simulation getestet. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
+          "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender und Jitsi Meet. Auf der Startseite ist gekennzeichnet, was was ist.",
         ],
       },
       {
@@ -317,7 +320,7 @@ export const SITE_DE: SiteCopy = {
   },
   privacy: {
     title: "Datenschutz und Sicherheit",
-    updated: "Aktualisiert am 29. November 2026",
+    updated: "Aktualisiert am 30. November 2026",
     lead: "Diese Website speichert nichts über dich. Hinter einem Croom-Raum steht keine Cloud. Hier steht, was beide tun.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -340,12 +343,14 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Womit ein Raum spricht",
         paras: [
-          "Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum meldet nie etwas an uns. Er spricht mit:",
+          "Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Ein Raum meldet nie etwas an uns. Er spricht mit:",
         ],
         items: [
           "Zoom, um Zoom-Meetings beizutreten.",
           "Google, für den Kalender des Raums und für Google Meet.",
+          "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
+          "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
           "Deinem eigenen Dashboard, falls du eines betreibst.",
           "GitHub, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
@@ -428,7 +433,7 @@ export const SITE_DE: SiteCopy = {
   },
   guidesUi: {
     title: "Anleitungen",
-    lead: "Richte einen Raum Schritt für Schritt ein: den Raspberry Pi, den Kalender, Zoom, Google Meet, das Türschild, den Fernseher und das Dashboard.",
+    lead: "Richte einen Raum Schritt für Schritt ein: den Raspberry Pi, den Kalender, Zoom, Google Meet, Jitsi Meet, das Türschild, den Fernseher und das Dashboard.",
     read: "Anleitung lesen",
     faqTitle: "Häufige Fragen",
     related: "Weiterlesen",

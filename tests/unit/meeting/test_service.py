@@ -128,8 +128,8 @@ class TestMeetingServiceStart:
         assert not [r for r in caplog.records if "not supported" in r.getMessage()]
 
     async def test_start_says_in_the_journal_that_a_platform_named_by_hand_is_not_supported_and_still_builds_it(self, monkeypatch, caplog):
-        """Teams and Webex are the first prototype's code. A config may name them by hand: the room does as the file says, and the
-        journal says what that is worth."""
+        """Webex is the first prototype's code. A config may name it by hand: the room does as the file says, and the journal says what
+        that is worth. Teams is a platform of its own now (spec 2026-11-29 Teams), and is not warned about."""
         import croom.meeting.service as service_module
 
         built = []
@@ -138,7 +138,7 @@ class TestMeetingServiceStart:
         await MeetingService(Config.from_dict({"meeting": {"platforms": ["zoom", "teams", "webex"]}}), display=MagicMock()).start()
         assert built == ["zoom", "teams", "webex"]
         warned = [r.getMessage() for r in caplog.records if "not supported" in r.getMessage()]
-        assert len(warned) == 2 and "meeting.platforms names teams" in warned[0] and "meeting.platforms names webex" in warned[1]
+        assert len(warned) == 1 and "meeting.platforms names webex" in warned[0]
         assert all("Take it off in Settings, Meetings" in words for words in warned)
 
 
@@ -154,12 +154,15 @@ class TestMeetingPlatformDetection:
         assert platform == "google_meet"
 
     def test_detect_teams(self):
-        """Test detection of Microsoft Teams URL."""
+        """A Teams meeting by rule (spec 2026-11-29 Teams): a meetup-join link with its context, a /meet/ link, and the two forms the
+        Teams provider refuses in words; not any page on Teams' hosts."""
         from croom.meeting.providers.base import detect_platform
 
-        url = "https://teams.microsoft.com/l/meetup-join/123"
-        platform = detect_platform(url)
-        assert platform == "teams"
+        assert detect_platform("https://teams.microsoft.com/l/meetup-join/19%3ameeting_x%40thread.v2/0?context=%7b%7d") == "teams"
+        assert detect_platform("https://teams.microsoft.com/meet/123456789012?p=AbCdEf") == "teams"
+        assert detect_platform("https://teams.live.com/meet/9876543210987") == "teams"
+        assert detect_platform("https://teams.microsoft.com/l/meetup-join/123/0") == "teams"
+        assert detect_platform("https://teams.microsoft.com/l/channel/19%3aabc/General") is None
 
     def test_detect_zoom(self):
         """Test detection of Zoom URL."""

@@ -2,8 +2,10 @@ import type { Guide } from "./types";
 
 // French guides (fr), translated from lib/guides/en.ts.
 // Plain text only: no links, no HTML, no markdown.
-// The product’s screens are in English: the names of its buttons and screens stay in English,
-// between guillemets, with a French gloss in parentheses on first mention.
+// The room’s screens follow the room’s language, English by default. The guides keep the English names of the room’s buttons
+// and screens, as a room shows them until its language is changed, between guillemets, with a French gloss in parentheses on
+// first mention: the gloss is the word the French screens show (src/croom/control/static/i18n-fr.js), so keep the two the same.
+// Names in Google’s, Zoom’s and the TV makers’ own consoles stay as they were.
 // 10.0.0.21 stands for the room device’s address and 10.0.0.50 for the dashboard’s, as in the manuals.
 
 export const GUIDES_FR: Guide[] = [
@@ -128,7 +130,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "Peut-elle rejoindre Microsoft Teams ou Webex ?",
-        a: "Pas encore. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
+        a: "Webex, pas encore. Teams, là où votre organisation met en place Azure Communication Services, testé sur un simulateur et jamais dans une vraie réunion. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
       },
     ],
     updated: "2026-11-29",
@@ -728,9 +730,9 @@ export const GUIDES_FR: Guide[] = [
     title: "Comment utiliser la caméra et le téléviseur de la salle pour un appel Teams ou Webex depuis un ordinateur portable",
     metaTitle: "Caméra et téléviseur de la salle pour Teams ou Webex",
     description:
-      "Une salle Croom ne rejoint ni Teams ni Webex. Laptop mode prête sa caméra, son haut-parleur et son téléviseur à un ordinateur portable et réserve la salle.",
+      "Pour Webex, ou une réunion Teams que la salle ne peut pas rejoindre : Laptop mode prête sa caméra, son haut-parleur et son téléviseur à un portable.",
     intro:
-      "Une salle Croom rejoint Zoom et Google Meet. Elle ne rejoint ni Microsoft Teams ni Webex. Pour ces appels, Laptop mode (le mode ordinateur portable) confie la caméra, les micros et le haut-parleur de la salle à un ordinateur portable posé sur la table et affiche l’ordinateur sur le téléviseur, sans que personne ne débranche le matériel de la salle.",
+      "Une salle Croom rejoint Zoom et Google Meet, et Microsoft Teams là où votre organisation a mis en place Azure Communication Services (testé sur un simulateur, jamais dans une vraie réunion). Elle ne rejoint pas Webex. Pour un appel Webex, ou une réunion Teams que la salle ne peut pas rejoindre, Laptop mode (le mode ordinateur portable) confie la caméra, les micros et le haut-parleur de la salle à un ordinateur portable posé sur la table et affiche l’ordinateur sur le téléviseur, sans que personne ne débranche le matériel de la salle.",
     body: [
       { type: "h2", text: "Ce que fait Laptop mode" },
       {
@@ -796,7 +798,7 @@ export const GUIDES_FR: Guide[] = [
     faq: [
       {
         q: "La salle peut-elle rejoindre directement une réunion Teams ou Webex ?",
-        a: "Non. Rejoindre Teams ou Webex n’est pas pris en charge. Une réservation Teams ou Webex s’affiche quand même sur l’afficheur de porte et sur la table, pour que chacun sache que la salle est prise, mais elle n’a pas de bouton « Join ».",
+        a: "Webex, non. Teams, seulement là où votre organisation l’a mis en place via Azure Communication Services, et cela n’est testé que sur un simulateur. Une réservation Webex, ou une réservation Teams que la salle ne rejoint pas, s’affiche quand même sur l’afficheur de porte et sur la table, pour que chacun sache que la salle est prise, mais elle n’a pas de bouton « Join ».",
       },
       {
         q: "Et si la salle n’a pas de commutateur USB ?",
@@ -955,8 +957,8 @@ export const GUIDES_FR: Guide[] = [
         type: "list",
         items: [
           "Elle affiche les réservations de la boîte aux lettres de salle pour la semaine, avec chaque occurrence d’une réunion périodique, et consulte le calendrier toutes les 15 secondes.",
-          "« Join now » rejoint une réservation qui a un lien Zoom ou Google Meet. Un lien Zoom ou Meet saisi dans l’invitation l’emporte sur la réunion Teams qu’Outlook y attache.",
-          "Une réservation qui n’a qu’un lien Teams ou Webex est affichée comme une réservation, sans qu’il soit proposé de la rejoindre. La salle rejoint Zoom et Google Meet.",
+          "« Join now » rejoint une réservation qui a un lien Zoom ou Google Meet, et la réunion Teams qu’Outlook y attache quand la salle rejoint Teams. Un lien Zoom ou Meet saisi dans l’invitation l’emporte sur la réunion Teams.",
+          "Une réservation qui n’a qu’un lien Webex, ou qu’un lien Teams dans une salle qui ne rejoint pas Teams, est affichée comme une réservation, sans qu’il soit proposé de la rejoindre.",
         ],
       },
       {
@@ -1029,7 +1031,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Vérifier" },
       {
         type: "p",
-        text: "Ouvrez « Settings », puis « Check », et touchez « Calendar ». La vérification se connecte, nomme la boîte aux lettres de salle et liste les réservations des sept prochains jours, avec le lien de chacune. Pour une réunion Teams, elle indique « Teams link (the room does not join Teams) » : un lien Teams, que la salle ne rejoint pas. Quand le calendrier n’est pas lu, elle dit pourquoi : le locataire, l’identifiant client ou le secret refusé, avec le code de Microsoft, ou la boîte aux lettres de salle introuvable ou fermée à cette application, ce qui renvoie à l’étape Exchange. La même vérification se lance depuis un terminal sur l’ordinateur de la salle :",
+        text: "Ouvrez « Settings », puis « Check », et touchez « Calendar ». La vérification se connecte, nomme la boîte aux lettres de salle et liste les réservations des sept prochains jours, avec le lien de chacune. Pour une réunion Teams, dans une salle qui ne rejoint pas Teams, elle indique « Teams link (the room does not join Teams) » : un lien Teams, que la salle ne rejoint pas. Quand le calendrier n’est pas lu, elle dit pourquoi : le locataire, l’identifiant client ou le secret refusé, avec le code de Microsoft, ou la boîte aux lettres de salle introuvable ou fermée à cette application, ce qui renvoie à l’étape Exchange. La même vérification se lance depuis un terminal sur l’ordinateur de la salle :",
       },
       {
         type: "code",
@@ -1051,7 +1053,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "La salle rejoindra-t-elle une réunion Teams du calendrier ?",
-        a: "Non. Une réservation qui n’a qu’un lien Teams est affichée comme une réservation, sans bouton « Join ». Si un lien Zoom ou Google Meet est saisi dans l’invitation, la salle rejoint celui-là.",
+        a: "Seulement quand la salle rejoint Teams, ce qui demande Azure Communication Services mis en place par votre organisation et n’est testé que sur un simulateur. Sinon, une réservation qui n’a qu’un lien Teams est affichée comme une réservation, sans bouton « Join ». Si un lien Zoom ou Google Meet est saisi dans l’invitation, la salle rejoint celui-là.",
       },
       {
         q: "Que peut lire l’application ?",
@@ -1175,7 +1177,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "La salle peut-elle rejoindre Microsoft Teams ou Webex ?",
-        a: "Non. La salle rejoint Zoom et Google Meet. Pour un autre appel, rejoignez-le depuis votre propre ordinateur portable, avec sa caméra et son micro.",
+        a: "Webex, non. Teams, là où votre organisation l’a mis en place. La salle rejoint Zoom et Google Meet. Pour un autre appel, rejoignez-le depuis votre propre ordinateur portable, avec sa caméra et son micro.",
       },
       {
         q: "J’ai oublié le code PIN de « Settings ». Que faire ?",
@@ -1309,5 +1311,145 @@ export const GUIDES_FR: Guide[] = [
       },
     ],
     updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "Comment rejoindre Jitsi Meet sur votre propre serveur depuis une salle de réunion",
+    metaTitle: "Rejoindre Jitsi Meet sur votre serveur en salle de réunion",
+    description:
+      "Croom rejoint Jitsi Meet sur un serveur que vous hébergez : indiquez-le dans Settings, puis Join now. Testé en conteneurs, pas encore dans une vraie salle.",
+    intro:
+      "Jitsi Meet est un logiciel libre qu’une organisation peut faire tourner sur un serveur à elle. Une salle Croom y rejoint une réunion avec « Join now » (rejoindre maintenant), ou avec un lien saisi à la table, et l’appel passe alors par le serveur que vous avez indiqué. Soyons honnêtes d’emblée : cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, et pas encore dans une vraie salle.",
+    body: [
+      { type: "h2", text: "Pourquoi un serveur à vous" },
+      {
+        type: "p",
+        text: "Un appel Zoom passe par les serveurs de Zoom, et un appel Google Meet par ceux de Google, quel que soit le système qui les rejoint. Jitsi Meet est différent : vous pouvez héberger le serveur vous-même, et un appel sur ce serveur passe alors par vos propres machines. La salle rejoint la réunion par l’interface que Jitsi prévoit pour les pages qui l’intègrent, l’IFrame API. Chaque commande de la table correspond à l’une des commandes de cette interface, et ce que la table affiche ensuite est ce que Jitsi a répondu.",
+      },
+      {
+        type: "warning",
+        text: "Où cela en est : rejoindre Jitsi Meet est testé sur un simulateur de serveur Jitsi Meet, et a été essayé avec un serveur auto-hébergé dans des conteneurs, sur une machine de développement, avec un navigateur sans interface graphique. Cela n’a pas encore été essayé dans une vraie salle, avec une caméra, un micro et un téléviseur, et ni le son ni l’image n’ont été vérifiés.",
+      },
+      { type: "h2", text: "Avant de commencer" },
+      {
+        type: "list",
+        items: [
+          "Un serveur Jitsi Meet à vous, que la salle peut joindre en https, et son nom, par exemple meet.example.org.",
+          "Le code PIN de « Settings » (les réglages) de la salle.",
+          "Seulement si le serveur demande un jeton : l’identifiant de l’application et le secret qui a été donné au serveur.",
+        ],
+      },
+      { type: "h2", text: "Indiquer le serveur dans « Settings »" },
+      {
+        type: "steps",
+        items: [
+          "Sur la page de la salle, touchez « Options », puis « Settings », saisissez le code PIN et ouvrez « Meetings ».",
+          "Sous « Platforms » (les plateformes), activez Jitsi Meet.",
+          "Sous « Jitsi Meet servers » (les serveurs Jitsi Meet), saisissez le nom du serveur, un par ligne : meet.example.org, ou meet.example.org:8443 pour un serveur qui a son propre port. Saisissez le nom seul, sans https devant et sans nom de réunion derrière.",
+          "Touchez « Save » (enregistrer), et redémarrez le logiciel de la salle quand la page le demande.",
+        ],
+      },
+      {
+        type: "p",
+        text: "La liste est vide tant que personne n’y a indiqué de serveur, et un lien n’est une réunion Jitsi que si son serveur est dans la liste. La correspondance est exacte : sub.meet.example.org est un autre serveur. Un lien vers un serveur qui n’est pas dans la liste n’est jamais ouvert. Une réservation qui en contient un est affichée sans « Join now », et un lien saisi à la table reçoit la réponse « Unsupported meeting link » (lien de réunion non pris en charge).",
+      },
+      { type: "h2", text: "Mettre le lien dans une réservation, ou le saisir à la table" },
+      {
+        type: "p",
+        text: "Le lien d’une réunion, c’est le nom du serveur suivi du nom de la réunion :",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "Dans une réservation, dans Google Agenda ou dans Microsoft 365, la salle lit le lien dans le lieu et dans la description, et « Join now » le rejoint. À la table, saisissez ou collez le lien entier dans le champ de l’écran d’accueil : il n’existe pas de forme courte, comme l’est un identifiant de réunion Zoom. La salle lit dans le lien le serveur et le nom de la réunion, et rien d’autre, parce qu’elle rejoint la réunion avec ses propres réglages, sous sa propre identité. Son nom dans la réunion est le nom de la salle.",
+      },
+      { type: "h2", text: "Ce que la table peut faire pendant la réunion, et ce qu’elle ne peut pas faire" },
+      {
+        type: "list",
+        items: [
+          "« Mute » (couper le micro), « Turn camera off » (couper la caméra) et « Raise hand » (lever la main), comme sur les autres plateformes.",
+          "« Gallery view » (vue galerie) et « Speaker view » (vue intervenant) : la vue en mosaïque de Jitsi, activée ou désactivée.",
+          "« Participants » : la liste de Jitsi lui-même, avec « Muted » (micro coupé), « Video off » (caméra coupée), « Hand raised » (main levée), et « Host » (organisateur) pour un modérateur.",
+          "« Chat » (la discussion) : lire, et envoyer un message.",
+          "Tant que la salle est modératrice : « Mute all » (couper tous les micros), ainsi que « Mute » et « Remove » (retirer) sur la ligne d’une personne.",
+          "« Leave » (quitter), et les commandes propres à la salle : « Magnify » (agrandir), « TV », « Touchpad » (pavé tactile), le volume et la caméra.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Ne sont pas proposés, parce que l’interface de Jitsi n’en donne pas le moyen : « Reactions » (les réactions), « Captions » (les sous-titres), « Hide self view » (masquer sa propre image), « Pin » (épingler), l’admission, depuis la table, des personnes qui patientent dans une salle d’attente, l’enregistrement, le verrouillage de la réunion et sa clôture pour tout le monde. La salle ne partage pas son écran. L’image en direct de la caméra ne s’affiche pas sur la table pendant une réunion Jitsi, et « Frame people » (cadrer les personnes) et « Auto framing » (le cadrage automatique) n’ont alors aucune image sur laquelle travailler : la salle prend cette image dans la page même de l’appel, et Jitsi ouvre la caméra à l’intérieur de son cadre (iframe). Les préréglages et les boutons de déplacement font bouger la caméra comme d’habitude. Une commande de la table que la version de Jitsi Meet du serveur ne propose pas n’est pas affichée.",
+      },
+      { type: "h2", text: "Un mot de passe et une salle d’attente" },
+      {
+        type: "list",
+        items: [
+          "Un mot de passe. Un lien Jitsi n’en contient pas. Quand la réunion en a un, la tentative s’arrête avec le message « Jitsi needs the meeting password » (Jitsi a besoin du mot de passe de la réunion), et la carte affichée sur la table reprend le lien, avec le champ « Passcode » (code secret) et « Join again » (rejoindre de nouveau).",
+          "Une salle d’attente. La salle demande d’elle-même à entrer, sous son nom, et la table indique « Waiting for the host to let the room in. » (en attente que l’organisateur laisse entrer la salle) pendant cinq minutes au plus. Si un modérateur refuse, la tentative s’arrête avec le message « The meeting’s moderator did not let the room in » (le modérateur de la réunion n’a pas laissé entrer la salle).",
+          "Un refus, quelle qu’en soit la raison. La table dit pourquoi en mots simples, et le téléviseur retrouve son écran de veille. La salle ne reste jamais à attendre à la porte d’une réunion, sans personne devant le téléviseur pour le voir.",
+        ],
+      },
+      { type: "h2", text: "Un serveur qui demande un jeton" },
+      {
+        type: "p",
+        text: "Un serveur Jitsi Meet peut être réglé pour que seuls ses propres utilisateurs puissent démarrer ou rejoindre des réunions, au moyen d’un JSON Web Token (JWT). La salle détient alors un fichier de clé, conservé comme ses autres clés. Le fichier désigne le seul serveur auquel il est destiné, et contient l’identifiant de l’application et son secret :",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "Sur la page de la salle, touchez « Options », puis « Settings », saisissez le code PIN et ouvrez « Meetings ».",
+          "Sous « Jitsi server key » (la clé du serveur Jitsi), touchez « Upload » pour fournir le fichier depuis un ordinateur portable, ou « From USB stick » (depuis une clé USB).",
+          "Lisez ce que la page affiche ensuite : l’application et le serveur auxquels la clé est destinée, et la date. La clé elle-même n’est plus jamais affichée.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Avec ce fichier, la salle signe un jeton chaque fois qu’elle rejoint une réunion : pour cette réunion seulement, valable trois heures, et portant le nom de la salle. La clé va au serveur qu’elle désigne et à aucun autre, et sur tout autre serveur de la liste, la salle entre comme invitée. Il n’y a qu’un fichier de clé, donc un seul serveur protégé. Sans clé, un tel serveur refuse la salle, et la table dit d’ajouter la clé du serveur dans « Settings », puis « Meetings ».",
+      },
+      { type: "h2", text: "Ce que charge la page de la salle" },
+      {
+        type: "p",
+        text: "La réunion est affichée sur une page qui appartient à la salle, servie au navigateur de la salle et à personne d’autre. Sa politique de sécurité lui permet de charger un script et un cadre depuis le serveur que vous avez indiqué, et de nulle part ailleurs. Elle confie la caméra, le micro et les haut-parleurs à ce seul serveur, et elle ne lui confie pas l’écran.",
+      },
+      {
+        type: "p",
+        text: "Ce que cela ne couvre pas : la page de réunion à l’intérieur du cadre est celle du serveur, et elle suit les règles du serveur. Ce qu’elle charge, et par où passent le son et l’image de l’appel, sont décidés par celui qui gère ce serveur. C’est précisément pour cela que vous l’indiquez.",
+      },
+      { type: "h2", text: "Pourquoi pas meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si est le service public de Jitsi lui-même. Il n’est dans la liste de la salle que si vous l’y saisissez, et ce n’est pas un serveur à vous. Il demande à la première personne d’une réunion de se connecter avec un compte Google, GitHub ou Facebook. Sa propre interface dit, d’un appel intégré dans une autre page, comme l’est celui de la salle, que l’intégration n’est prévue que pour des démonstrations, et que l’appel est coupé au bout de quelques minutes. Rien n’a été essayé avec ce service. Ne comptez pas sur lui pour une salle.",
+      },
+    ],
+    faq: [
+      {
+        q: "La salle a-t-elle besoin d’un compte pour rejoindre Jitsi Meet ?",
+        a: "Non, sauf si le serveur demande un jeton. La salle a besoin du nom du serveur dans « Settings » (les réglages), et elle rejoint la réunion sous le nom de la salle. Pour un serveur qui demande un jeton, la salle en signe un à partir du fichier de clé que vous lui avez fourni dans « Settings ».",
+      },
+      {
+        q: "Cela a-t-il été essayé dans une vraie salle de réunion ?",
+        a: "Non. C’est testé sur un simulateur de serveur Jitsi Meet à chaque modification, et cela a été essayé avec un serveur auto-hébergé dans des conteneurs, sur une machine de développement, avec un navigateur sans interface graphique et une caméra et un micro factices. Cela n’a pas encore été essayé dans une vraie salle, et ni le son ni l’image n’ont été vérifiés.",
+      },
+      {
+        q: "Un appel Jitsi Meet reste-t-il sur nos propres machines ?",
+        a: "L’appel passe par le serveur que vous avez indiqué. Si vous hébergez ce serveur vous-même, l’appel passe par vos propres machines. Ce que charge la page de réunion du serveur, et par où passent le son et l’image, sont décidés par celui qui gère le serveur. Un appel Zoom ou Google Meet passe par les serveurs de Zoom ou de Google.",
+      },
+      {
+        q: "La table indique « Unsupported meeting link ». Pourquoi ?",
+        a: "Le serveur du lien n’est pas dans la liste de la salle. Ajoutez son nom sous « Settings », puis « Meetings », puis « Jitsi Meet servers », exactement comme il est écrit dans le lien, puis enregistrez et redémarrez le logiciel de la salle. Un nom avec quelque chose devant, comme sub.meet.example.org, est un autre serveur.",
+      },
+      {
+        q: "La table peut-elle faire entrer les personnes qui patientent dans la salle d’attente, ou enregistrer la réunion ?",
+        a: "Non. L’interface de Jitsi pour les pages qui l’intègrent n’en donne pas le moyen : la table ne propose donc ni l’un ni l’autre. Quand quelqu’un demande à entrer, la notification de Jitsi lui-même s’affiche sur le téléviseur, et le « Touchpad » de la table permet d’y répondre.",
+      },
+    ],
+    updated: "2026-11-30",
   },
 ];

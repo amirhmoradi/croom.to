@@ -2,7 +2,7 @@
 
 *Part of [Conference rooms: getting started].*
 
-The room joins only Google Meet and Zoom. A Teams or Webex meeting still shows on the door sign and the table, so everyone knows the room is taken, but it has no Join button. Pasting a Teams link shows "Unsupported meeting link". Reserve the room in Google Calendar as usual (see [Reserve a room in Google Calendar]), then use one of these options.
+The room joins Google Meet and Zoom, Jitsi Meet where IT has named your organization's own server, and Microsoft Teams where IT has set it up. For Webex, or a Teams meeting the room can't join, use your laptop. A Webex meeting still shows on the door sign and the table, so everyone knows the room is taken, but it has no Join button; so does a Teams meeting in a room where IT hasn't set Teams up. Pasting a Webex link shows "Unsupported meeting link". Even where Teams is set up, some Teams meetings can't be joined by the room: personal Teams meetings (teams.live.com), meetings whose organization doesn't let guests in, webinars and town halls. The table then says why. Reserve the room in Google Calendar as usual (see [Reserve a room in Google Calendar]), then use one of these options.
 
 ## If the table screen shows a Laptop button
 

@@ -1,7 +1,9 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // Indonesian, addressed as "Anda". The same promises as the English text, no more and no less.
-// Names of buttons and screens stay in English, as on the product's own screens.
+// The room's screens follow the room's language, English by default. Names of buttons and screens stay in English,
+// as a room shows them until its language is changed, with the word the Indonesian screens show beside them
+// (src/croom/control/static/i18n-id.js): keep the two the same.
 
 export const SITE_ID: SiteCopy = {
   ui: {
@@ -118,7 +120,7 @@ export const SITE_ID: SiteCopy = {
       { title: "Kamera yang memuat semua orang", body: "Gerakan kiri-kanan, atas-bawah, zoom, tiga preset, dan Frame people, untuk kamera yang bisa digerakkan." },
       { title: "Pengaturan tanpa terminal", body: "Kunci, pemeriksaan, log, Wi-Fi, dan login Google ada di layar meja, dilindungi PIN." },
       { title: "Pembaruan yang membatalkan dirinya sendiri", body: "Ruangan diperbarui dari meja, dan kembali sendiri ke versi sebelumnya jika tidak kembali berjalan normal." },
-      { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Teams atau Webex, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja." },
+      { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Webex, atau rapat Teams yang tidak bisa diikuti ruangan, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja." },
     ],
     worksTitle: "Yang sudah berfungsi hari ini, dan yang belum",
     works: {
@@ -130,7 +132,8 @@ export const SITE_ID: SiteCopy = {
             { name: "Zoom, di akun Anda sendiri" },
             { name: "Zoom, diselenggarakan akun lain", note: "Aplikasi Meeting SDK Anda harus lolos tinjauan Zoom. Belum diverifikasi pada rapat sungguhan." },
             { name: "Google Meet", note: "Ruangan login ke akun Google miliknya sendiri. Hanya dicoba dengan akun Google Workspace." },
-            { name: "Microsoft Teams", note: "Gunakan Laptop mode." },
+            { name: "Jitsi Meet, di server yang Anda tentukan", note: "Dicoba dengan server yang dihosting sendiri di container. Belum di ruangan sungguhan." },
+            { name: "Microsoft Teams", note: "Lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri. Diuji dengan simulasi, belum pernah di rapat sungguhan." },
             { name: "Webex", note: "Gunakan Laptop mode." },
           ],
         },
@@ -169,7 +172,7 @@ export const SITE_ID: SiteCopy = {
     faqTitle: "Pertanyaan umum",
     faq: [
       { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya. Tidak ada akun Croom, tidak ada langganan, dan tidak ada versi berbayar." },
-      { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Memesan dari layar ruangan memerlukan kalender yang boleh ditulisi ruangan: Google Workspace, atau kotak surat ruangan Microsoft 365 (hanya diuji dengan simulasi)." },
+      { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Untuk bergabung ke Jitsi Meet, ruangan memerlukan nama server Anda di Settings, dan tidak memerlukan akun kecuali server itu meminta token. Memesan dari layar ruangan memerlukan kalender yang boleh ditulisi ruangan: Google Workspace, atau kotak surat ruangan Microsoft 365 (hanya diuji dengan simulasi)." },
       { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
       { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS, dengan sertifikat dari otoritas sertifikat milik ruangan itu sendiri: layar yang memercayai otoritas itu terlindungi dari orang yang menyadap jaringan. Hal itu belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
     ],
@@ -251,7 +254,7 @@ export const SITE_ID: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Switch USB ATEN US234 dan relay yang disambungkan ke Raspberry Pi. PC tidak punya switch laptop.",
-        other: "Tidak perlu dipasang jika semua panggilan di ruangan itu memakai Zoom atau Google Meet.",
+        other: "Tidak perlu dipasang jika semua panggilan di ruangan itu memakai Zoom, Google Meet, atau server Jitsi Meet Anda.",
       },
     ],
     tvTitle: "TV yang bisa dikendalikan dari meja",
@@ -301,8 +304,8 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Terus terang, Croom masih muda",
         paras: [
-          "Croom belum bisa bergabung ke Microsoft Teams atau Webex. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
-          "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, dan kalender Microsoft 365. Beranda menandai mana yang mana.",
+          "Croom belum bisa bergabung ke Webex, dan belum pernah bergabung ke rapat Teams sungguhan: bergabung ke Teams hanya diuji dengan simulasi. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
+          "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365, dan Jitsi Meet. Beranda menandai mana yang mana.",
         ],
       },
       {
@@ -316,7 +319,7 @@ export const SITE_ID: SiteCopy = {
   },
   privacy: {
     title: "Privasi dan keamanan",
-    updated: "Diperbarui 29 November 2026",
+    updated: "Diperbarui 30 November 2026",
     lead: "Situs ini tidak menyimpan apa pun tentang Anda. Ruangan Croom tidak punya cloud di belakangnya. Berikut yang dilakukan masing-masing.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -339,12 +342,14 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Dengan siapa ruangan berkomunikasi",
         paras: [
-          "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan tidak pernah melapor kepada kami. Ruangan berhubungan dengan:",
+          "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri dari kami. Ruangan tidak pernah melapor kepada kami. Ruangan berhubungan dengan:",
         ],
         items: [
           "Zoom, untuk bergabung ke rapat Zoom.",
           "Google, untuk kalender ruangan dan untuk Google Meet.",
+          "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
+          "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
           "GitHub, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
@@ -427,7 +432,7 @@ export const SITE_ID: SiteCopy = {
   },
   guidesUi: {
     title: "Panduan",
-    lead: "Siapkan ruangan langkah demi langkah: Raspberry Pi, kalender, Zoom, Google Meet, papan pintu, TV, dan dasbor.",
+    lead: "Siapkan ruangan langkah demi langkah: Raspberry Pi, kalender, Zoom, Google Meet, Jitsi Meet, papan pintu, TV, dan dasbor.",
     read: "Baca panduan",
     faqTitle: "Pertanyaan umum",
     related: "Baca juga",

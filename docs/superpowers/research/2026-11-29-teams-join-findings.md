@@ -1,8 +1,9 @@
 # Teams in a browser: what an outside fork found on a real room
 
-Research note, 2026-11-29. This page records findings and their evidence. It is not a design, and nothing is built from it:
-**Croom does not join Teams.** The room joins Zoom and Google Meet; a Teams link in a booking is shown and not offered to join
-(spec `2026-11-29-microsoft-365-calendar-design.md`), and the README and the reference go on saying that Teams is not supported.
+Research note, 2026-11-29. This page records findings and their evidence. It is not a design, and nothing is built from it.
+When it was written **Croom did not join Teams**; it now joins through Azure Communication Services, not through Teams' own web
+page (spec `../specs/2026-11-29-teams-and-webex-design.md`), and what follows is kept as what driving that page met. At the time the room joined Zoom and Google Meet, and a Teams link in a booking was shown and not offered to join
+(spec `2026-11-29-microsoft-365-calendar-design.md`).
 
 Everything here is John MacFadyen's work ([johnmacfadyen](https://github.com/johnmacfadyen)), read from his fork's branch
 `codex/microsoft-room-calendar` (head `14811d0cc8fe7ca1e0fe36049020491e06f89c33`, all of it dated 2026-09-15). His notes are in that
@@ -154,3 +155,8 @@ waiting room is not a timeout) are worth having if Teams is ever attempted, and 
 Before any of it could be called support, a real room would have to be admitted to a real Teams call and heard in it. Until
 then: Teams and Webex calls are run from a laptop, with [Laptop mode](../../reference.md#configure-a-room) lending it the room's
 camera and the TV.
+
+**Since then.** Croom joins Teams another way: Microsoft's calling library, through the organization's own Azure Communication
+Services resource, in a page of the room's own ([spec](../specs/2026-11-29-teams-and-webex-design.md)). Two of the lessons above
+hold there too, in the library's own terms: the lobby is a state of its own (`InLobby`) that extends the wait, and admission is
+the call's `Connected` state, never a button on a page. That route has not been admitted to a real Teams call either.

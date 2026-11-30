@@ -23,7 +23,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 
 **CAN**
 
-- **Join and run calls**: Zoom and Google Meet, by booking or by link, with mute, camera, hand, reactions, captions, layout, participants, chat and host controls.
+- **Join and run calls**: Zoom and Google Meet, by booking or by link, with mute, camera, hand, reactions, captions, layout, participants, chat and host controls; and Jitsi Meet on a server the room names, with mute, camera, hand, the view, participants, chat and a moderator's mute and remove (no reactions or captions; not yet tried in a real room).
 - **Book the room**, use it now, end a booking made at the room, or cancel one that has not started.
 - **Drive the camera, sound and TV**: presets, mic level, volume, a TV remote and a touchpad.
 - **Change room Settings** behind a PIN, including the door sign and the touch Pi itself.
@@ -315,7 +315,7 @@ To point the touch Pi at a new TV Pi address, re-run the installer with the new 
 
 | Page | What it holds |
 | --- | --- |
-| Room | Name (required, up to 80 characters), location, company (shown on the door sign; blank shows the logo alone), time zone. |
+| Room | Name (required, up to 80 characters), location, company (shown on the door sign; blank shows the logo alone), time zone, and the language of the door sign, the TV and the table's everyday screens (English or one of ten more; Settings itself stays English). |
 | Calendar | Which calendar the room reads: Google Calendar, Microsoft 365 or No calendar, and the booking hours for either. For Google: the room calendar address; the service-account key, by **Upload** or **From USB stick** (a `.json` at the top of a stick in the **TV Pi**), then shown only as "Key for …, saved …". For Microsoft 365: Directory (tenant) ID, Application (client) ID, Room mailbox, and the Client secret by **Type the secret**, **Upload** or **From USB stick**. |
 | Meetings | Platforms, camera and mic on at join, kiosk mode, the dialogs the room answers, ask about every dialog, reactions, Zoom SDK keys (upload, USB or **Type the keys**), Meet participants domain, **Sign in to Google**. |
 | Devices | Speaker, microphone and camera on the TV Pi (or Automatic), camera travel time (1 to 60 s), the three camera preset names, the door sign camera password (UniFi Protect adopts the door signs' cameras with user `camera` and it; applies at once), Door sign camera sound (off: on, the door signs send their microphones to Protect too; applies at once; check the consent law first), and Door sign camera people detection (off: on, the door signs tell Protect when someone is in their picture, as motion; applies at once; adopt the cameras again in Protect). |

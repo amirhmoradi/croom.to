@@ -61,7 +61,7 @@ const COPY: CostCopy = {
     items: [
       "De tv, de bevestiging, de kabels, belasting en verzendkosten. Elke ruimte heeft ze nodig, welk systeem er ook op draait.",
       "Je tijd. Een Croom-ruimte installeer en onderhoud je zelf. Bij een ruimte met licentie krijg je de ondersteuning van een leverancier, garantie en gecertificeerde hardware. Dat is geld waard, en het zit niet in deze cijfers.",
-      "Waaraan elke ruimte deelneemt. Zoom Rooms en Teams Rooms nemen deel aan meer soorten vergaderingen dan Croom, dat deelneemt aan Zoom en Google Meet. Op elke vergelijkingspagina staat wanneer het andere systeem de betere keuze is.",
+      "Waaraan elke ruimte deelneemt. Zoom Rooms en Teams Rooms nemen deel aan meer soorten vergaderingen dan Croom, dat deelneemt aan Zoom, aan Google Meet, aan Jitsi Meet op een server die je opgeeft, en aan Teams via Azure Communication Services (alleen getest met een nabootsing). Op elke vergelijkingspagina staat wanneer het andere systeem de betere keuze is.",
       "De abonnementen die je mensen al hebben bij Zoom, Google of Microsoft. Die betaal je hoe dan ook.",
       "Kortingen. Wederverkopers verkopen vaak onder de catalogusprijs, en leveranciers onderhandelen als het om veel ruimtes gaat.",
       "Het verschil tussen de camerabalken. Voor de ruimtes met licentie is gerekend met een videobar waarin de computer is ingebouwd. De Croom-ruimte heeft een USB-balk van dezelfde fabrikant, en een Raspberry Pi als computer.",

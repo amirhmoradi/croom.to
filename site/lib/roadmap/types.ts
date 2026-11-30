@@ -2,13 +2,12 @@ export type RoadmapStatus = "next" | "idea" | "shipped";
 
 /** Stable identifiers of what is next and what is only an idea. Each has a text in every language. */
 export const ROADMAP_IDS = [
-  "https",
   "real-hardware",
   "zoom-outside-hosts",
-  "self-hosted-meetings",
   "ai-with-your-provider",
-  "teams-webex",
-  "screens-in-more-languages",
+  "door-sign-https",
+  "webex",
+  "settings-in-more-languages",
 ] as const;
 export type RoadmapId = (typeof ROADMAP_IDS)[number];
 

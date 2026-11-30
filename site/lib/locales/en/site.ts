@@ -122,7 +122,7 @@ export const SITE_EN = {
       { title: "A camera that fits everyone in", body: "Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered." },
       { title: "Settings without a terminal", body: "Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN." },
       { title: "Updates that undo themselves", body: "A room updates from the table, and goes back by itself if it does not come back healthy." },
-      { title: "A laptop is welcome", body: "For a Teams or Webex call, Laptop mode lends the room's camera and TV to a laptop at the table." },
+      { title: "A laptop is welcome", body: "For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table." },
     ],
     worksTitle: "What works today, and what does not",
     works: {
@@ -134,7 +134,8 @@ export const SITE_EN = {
             { name: "Zoom, on your own account" },
             { name: "Zoom, hosted by another account", note: "Your Meeting SDK app must pass Zoom's review. Not yet verified on a live meeting." },
             { name: "Google Meet", note: "The room signs in to its own Google account. Tried with Google Workspace accounts only." },
-            { name: "Microsoft Teams", note: "Use Laptop mode." },
+            { name: "Jitsi Meet, on a server you name", note: "Tried against a self-hosted server in containers. Not yet in a real room." },
+            { name: "Microsoft Teams", note: "Through Azure Communication Services, which your organization sets up and pays for. Tested against a stand-in, never in a real meeting." },
             { name: "Webex", note: "Use Laptop mode." },
           ],
         },
@@ -173,7 +174,7 @@ export const SITE_EN = {
     faqTitle: "Frequently asked questions",
     faq: [
       { q: "Is Croom really free?", a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware. There is no Croom account, no subscription and no paid tier." },
-      { q: "Which accounts do I need?", a: "None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. Booking from the room's screens needs a calendar the room may write to: Google Workspace, or a Microsoft 365 room mailbox (tested against a stand-in only)." },
+      { q: "Which accounts do I need?", a: "None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. To join Jitsi Meet, it needs your server's name in Settings, and no account unless the server asks for a token. Booking from the room's screens needs a calendar the room may write to: Google Workspace, or a Microsoft 365 room mailbox (tested against a stand-in only)." },
       { q: "Does the room listen or record?", a: "No. The camera and the microphone are used by the meeting, in the meeting's own page, and by nothing else. Croom does not record, transcribe or send anything anywhere." },
       { q: "Is it safe to put on my office network?", a: "The room's pages are open to anyone on the same network, so that a table screen and a door sign need no sign-in. Settings are behind a PIN. The pages answer over plain HTTP and over HTTPS, with a certificate from the room's own authority: a screen that trusts that authority is protected from someone listening on the network. That has not been tried on real devices yet. Put rooms on a network you trust, as you would a printer." },
     ],
@@ -255,7 +256,7 @@ export const SITE_EN = {
       {
         part: "Laptop mode",
         reference: "An ATEN US234 USB switch and a relay wired to the Raspberry Pi. A PC has no laptop switch.",
-        other: "Leave it out if every call in the room is on Zoom or Google Meet.",
+        other: "Leave it out if every call in the room is on Zoom, Google Meet or your Jitsi Meet server.",
       },
     ],
     tvTitle: "TVs the table can control",
@@ -305,8 +306,8 @@ export const SITE_EN = {
       {
         title: "To be honest, it is young",
         paras: [
-          "Croom does not join Microsoft Teams or Webex yet. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
-          "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control and the Microsoft 365 calendar. The home page marks which is which.",
+          "Croom does not join Webex yet, and has never joined a real Teams meeting: its Teams join is tested against a stand-in only. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
+          "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and Jitsi Meet. The home page marks which is which.",
         ],
       },
       {
@@ -320,7 +321,7 @@ export const SITE_EN = {
   },
   privacy: {
     title: "Privacy and security",
-    updated: "Updated November 29, 2026",
+    updated: "Updated November 30, 2026",
     lead: "This website keeps nothing about you. A Croom room has no cloud behind it. Here is what each of them does.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -343,12 +344,14 @@ export const SITE_EN = {
       {
         title: "What a room talks to",
         paras: [
-          "There are no Croom servers, no account and no telemetry. A room never reports to us. It talks to:",
+          "There are no Croom servers, no account and no telemetry of ours. A room never reports to us. It talks to:",
         ],
         items: [
           "Zoom, to join Zoom meetings.",
           "Google, for the room's calendar and for Google Meet.",
+          "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
+          "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
           "Your own dashboard, if you run one.",
           "GitHub, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",
@@ -431,7 +434,7 @@ export const SITE_EN = {
   },
   guidesUi: {
     title: "Guides",
-    lead: "Set up a room step by step: the Raspberry Pi, the calendar, Zoom, Google Meet, the door sign, the TV and the dashboard.",
+    lead: "Set up a room step by step: the Raspberry Pi, the calendar, Zoom, Google Meet, Jitsi Meet, the door sign, the TV and the dashboard.",
     read: "Read the guide",
     faqTitle: "Frequently asked questions",
     related: "Read next",

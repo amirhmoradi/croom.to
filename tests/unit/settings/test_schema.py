@@ -57,13 +57,25 @@ def test_live_settings_are_the_booking_hours_the_camera_preset_names_auto_framin
 
 
 def test_the_room_page_has_name_location_company_and_the_systems_time_zones():
-    assert [s.path for s in settings_of("room")] == ["room.name", "room.location", "room.company", "room.timezone"]
+    assert [s.path for s in settings_of("room")] == ["room.name", "room.location", "room.company", "room.timezone", "room.language"]
     zones = [value for value, _ in time_zones()]
     assert zones == sorted(zoneinfo.available_timezones()) and "Europe/London" in zones
     entry = BY_PATH["room.timezone"].describe()
     assert entry["kind"] == "choice" and {"value": "America/New_York", "label": "America/New York"} in entry["choices"]
     assert entry["help"] == "The room computer's own: the times on the TV and the booking hours follow it" and entry["live"] is False
     assert [s.path for s in SCHEMA if s.system] == ["room.timezone"]       # the one setting that is the machine's and not the file's
+
+
+def test_the_room_page_offers_the_screens_language_each_named_in_its_own_words():
+    """Spec 2026-11-29 room screens languages: one language per room, English by default, applied when the room software restarts."""
+    entry = BY_PATH["room.language"].describe()
+    assert entry["kind"] == "choice" and entry["live"] is False and entry["label"] == "Language"
+    assert [c["value"] for c in entry["choices"]] == ["en", "fr", "de", "es", "pt", "nl", "ja", "zh", "ar", "fa", "id"]
+    assert {"value": "fr", "label": "Fran\u00e7ais"} in entry["choices"] and {"value": "ar", "label": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629"} in entry["choices"]
+    assert "Settings stays in English" in entry["help"]
+    assert validate("room.language", "de") == "de"
+    with pytest.raises(SettingError):
+        validate("room.language", "klingon")
 
 
 def test_a_described_setting_carries_what_the_form_needs():
@@ -252,7 +264,8 @@ def admin(config_file):
 def test_values_come_from_the_file_with_the_defaults_for_what_it_leaves_out(config_file, admin):
     editor = ConfigEditor(config_file, admin, system_zone=lambda: "Europe/Paris")
     assert editor.values("room") == {"room.name": "Conference A", "room.location": "", "room.company": "",
-                                     "room.timezone": "Europe/Paris"}      # the machine's zone, not the line the file has
+                                     "room.timezone": "Europe/Paris",      # the machine's zone, not the line the file has
+                                     "room.language": "en"}                # English unless the file says otherwise
     calendar = editor.values("calendar")
     assert calendar["calendar.booking_start"] == "08:00" and calendar["calendar.booking_end"] == "17:00"   # 17:00 unquoted is 1020 to YAML
 
@@ -441,19 +454,21 @@ async def test_saves_are_one_at_a_time(config_file, admin):
 
 
 def test_every_meeting_platform_the_room_builds_is_accepted_and_only_the_supported_ones_are_offered():
-    """The Meetings page offers what the room joins: Zoom and Google Meet. Teams and Webex, which a file written by hand may name, are
-    accepted (or every save of every page would be refused over them) and described apart, for the page to show where the file has one."""
+    """The Meetings page offers what the room joins: Zoom, Google Meet, Jitsi Meet on servers the room names, and Microsoft Teams
+    (spec 2026-11-29 Teams); neither of the last two is a default. Webex, which a file written by hand may name, is accepted (or every
+    save of every page would be refused over it) and described apart, for the page to show where the file has it."""
     from croom.core.config import DEFAULT_PLATFORMS, UNSUPPORTED_PLATFORMS
     from croom.meeting.providers import get_all_providers
     assert validate("meeting.platforms", list(get_all_providers())) == list(get_all_providers())
     assert validate("meeting.platforms", DEFAULT_PLATFORMS) == DEFAULT_PLATFORMS
     entry = BY_PATH["meeting.platforms"].describe()
-    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet"]
-    assert entry["kept"] == [{"value": "teams", "label": "Teams (not supported)"}, {"value": "webex", "label": "Webex (not supported)"}]
+    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet", "jitsi", "teams"]
+    assert entry["kept"] == [{"value": "webex", "label": "Webex (not supported)"}]
     assert tuple(c["value"] for c in entry["kept"]) == UNSUPPORTED_PLATFORMS
-    assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"])
+    assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"] if c["value"] not in ("jitsi", "teams"))
     assert set(get_all_providers()) == {c["value"] for c in entry["choices"] + entry["kept"]}
-    assert entry["max_items"] == 4 and "does not join Teams or Webex" in entry["help"]
+    assert entry["max_items"] == 5 and "It does not join Webex" in entry["help"]
+    assert "Jitsi Meet needs a server named below" in entry["help"]
     assert config_errors({"meeting": {"platforms": ["zoom", "teams"]}}) == {}
     assert "kept" not in BY_PATH["meeting.controls.reactions"].describe()
 

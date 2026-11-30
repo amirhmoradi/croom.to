@@ -35,6 +35,8 @@ body:
       options:
         - label: Zoom
         - label: Google Meet
+        - label: Jitsi Meet (on a server of your own)
+        - label: Microsoft Teams
         - label: None yet
   - type: textarea
     id: worked

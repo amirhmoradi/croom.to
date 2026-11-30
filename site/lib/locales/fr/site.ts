@@ -115,7 +115,7 @@ export const SITE_FR: SiteCopy = {
       { title: "Une caméra qui cadre tout le monde", body: "Panoramique, inclinaison, zoom, trois positions mémorisées et « Frame people » (cadrer les personnes), pour les caméras orientables." },
       { title: "Des réglages sans terminal", body: "Les clés, les vérifications, les journaux, le Wi-Fi et la connexion à Google sont sur l’écran de table, derrière un code PIN." },
       { title: "Des mises à jour qui s’annulent toutes seules", body: "Une salle se met à jour depuis la table, et revient d’elle-même à la version précédente si elle ne redémarre pas en bon état." },
-      { title: "Les ordinateurs portables sont les bienvenus", body: "Pour un appel Teams ou Webex, Laptop mode (le mode ordinateur portable) prête la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table." },
+      { title: "Les ordinateurs portables sont les bienvenus", body: "Pour un appel Webex, ou une réunion Teams que la salle ne peut pas rejoindre, Laptop mode (le mode ordinateur portable) prête la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table." },
     ],
     worksTitle: "Ce qui marche aujourd’hui, et ce qui ne marche pas",
     works: {
@@ -127,7 +127,8 @@ export const SITE_FR: SiteCopy = {
             { name: "Zoom, sur votre propre compte" },
             { name: "Zoom, organisé par un autre compte", note: "Votre application Meeting SDK doit passer l’examen de Zoom. Pas encore vérifié sur une vraie réunion." },
             { name: "Google Meet", note: "La salle se connecte à son propre compte Google. Essayé uniquement avec des comptes Google Workspace." },
-            { name: "Microsoft Teams", note: "Utilisez Laptop mode." },
+            { name: "Jitsi Meet, sur un serveur que vous indiquez", note: "Essayé avec un serveur auto-hébergé dans des conteneurs. Pas encore dans une vraie salle." },
+            { name: "Microsoft Teams", note: "Via Azure Communication Services, que votre organisation met en place et paie. Testé sur un simulateur, jamais dans une vraie réunion." },
             { name: "Webex", note: "Utilisez Laptop mode." },
           ],
         },
@@ -166,7 +167,7 @@ export const SITE_FR: SiteCopy = {
     faqTitle: "Questions fréquentes",
     faq: [
       { q: "Croom est-il vraiment gratuit ?", a: "Oui. Le logiciel est gratuit et open source, sous licence Apache 2.0. Vous payez le matériel. Il n’y a ni compte Croom, ni abonnement, ni formule payante." },
-      { q: "De quels comptes ai-je besoin ?", a: "D’aucun compte chez Croom. Pour rejoindre Google Meet, la salle a besoin de son propre compte Google : les salles du projet utilisent des utilisateurs Google Workspace, et un compte personnel n’a pas été essayé. Pour rejoindre Zoom, elle a besoin des clés d’une application Meeting SDK, créée avec un compte de développeur Zoom. Réserver sur les écrans de la salle demande un agenda dans lequel la salle peut écrire : Google Workspace, ou une boîte aux lettres de salle Microsoft 365 (testée sur un simulateur seulement)." },
+      { q: "De quels comptes ai-je besoin ?", a: "D’aucun compte chez Croom. Pour rejoindre Google Meet, la salle a besoin de son propre compte Google : les salles du projet utilisent des utilisateurs Google Workspace, et un compte personnel n’a pas été essayé. Pour rejoindre Zoom, elle a besoin des clés d’une application Meeting SDK, créée avec un compte de développeur Zoom. Pour rejoindre Jitsi Meet, elle a besoin du nom de votre serveur dans « Settings » (les réglages), et d’aucun compte, sauf si le serveur demande un jeton. Réserver sur les écrans de la salle demande un agenda dans lequel la salle peut écrire : Google Workspace, ou une boîte aux lettres de salle Microsoft 365 (testée sur un simulateur seulement)." },
       { q: "La salle écoute-t-elle ou enregistre-t-elle ?", a: "Non. La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même, et par rien d’autre. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part." },
       { q: "Puis-je l’installer sans risque sur le réseau du bureau ?", a: "Les pages de la salle sont ouvertes à toute personne présente sur le même réseau, pour qu’un écran de table et un afficheur de porte fonctionnent sans identification. Les réglages sont derrière un code PIN. Les pages répondent en HTTP non chiffré et en HTTPS, avec un certificat de l’autorité propre à la salle : un écran qui fait confiance à cette autorité est protégé contre quelqu’un qui écoute sur le réseau. Cela n’a pas encore été essayé sur de vrais appareils. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante." },
     ],
@@ -248,7 +249,7 @@ export const SITE_FR: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "Un commutateur USB ATEN US234 et un relais câblé sur le Raspberry Pi. Un PC n’a pas de commutateur pour Laptop mode.",
-        other: "Inutile si tous les appels de la salle passent par Zoom ou Google Meet.",
+        other: "Inutile si tous les appels de la salle passent par Zoom, Google Meet ou votre serveur Jitsi Meet.",
       },
     ],
     tvTitle: "Les téléviseurs que la table peut commander",
@@ -298,8 +299,8 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Soyons honnêtes : il est jeune",
         paras: [
-          "Croom ne rejoint pas encore Microsoft Teams ni Webex. Les pages de la salle ne demandent aucune identification, et le HTTPS ne protège qu’un écran qui fait confiance à l’autorité propre à la salle : la place d’une salle est donc sur un réseau de confiance.",
-          "L’essentiel de Croom a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel. Les parties les plus récentes ne sont testées que dans des conteneurs ou sur des simulateurs : le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur et le calendrier Microsoft 365. La page d’accueil indique ce qu’il en est pour chacune.",
+          "Croom ne rejoint pas encore Webex, et n’a jamais rejoint une vraie réunion Teams : son accès à Teams n’est testé que sur un simulateur. Les pages de la salle ne demandent aucune identification, et le HTTPS ne protège qu’un écran qui fait confiance à l’autorité propre à la salle : la place d’une salle est donc sur un réseau de confiance.",
+          "L’essentiel de Croom a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel. Les parties les plus récentes ne sont testées que dans des conteneurs ou sur des simulateurs : le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365 et Jitsi Meet. La page d’accueil indique ce qu’il en est pour chacune.",
         ],
       },
       {
@@ -313,7 +314,7 @@ export const SITE_FR: SiteCopy = {
   },
   privacy: {
     title: "Confidentialité et sécurité",
-    updated: "Mis à jour le 29 novembre 2026",
+    updated: "Mis à jour le 30 novembre 2026",
     lead: "Ce site ne garde rien sur vous. Une salle Croom n’a aucun cloud derrière elle. Voici ce que fait chacun des deux.",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -336,12 +337,14 @@ export const SITE_FR: SiteCopy = {
       {
         title: "À qui parle une salle",
         paras: [
-          "Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle ne nous envoie jamais rien. Elle parle à :",
+          "Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. Une salle ne nous envoie jamais rien. Elle parle à :",
         ],
         items: [
           "Zoom, pour rejoindre les réunions Zoom.",
           "Google, pour l’agenda de la salle et pour Google Meet.",
+          "Un serveur Jitsi Meet, uniquement si vous en indiquez un : la salle charge la page de la réunion depuis ce serveur, et depuis aucun autre.",
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
+          "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",
           "Votre propre tableau de bord, si vous en avez un.",
           "GitHub, pour chercher une version plus récente de Croom.",
           "Le flux public d’ESPN, uniquement si vous activez les scores de football américain sur l’afficheur de porte. Ils sont désactivés par défaut.",
@@ -424,7 +427,7 @@ export const SITE_FR: SiteCopy = {
   },
   guidesUi: {
     title: "Guides",
-    lead: "Installez une salle pas à pas : le Raspberry Pi, l’agenda, Zoom, Google Meet, l’afficheur de porte, le téléviseur et le tableau de bord.",
+    lead: "Installez une salle pas à pas : le Raspberry Pi, l’agenda, Zoom, Google Meet, Jitsi Meet, l’afficheur de porte, le téléviseur et le tableau de bord.",
     read: "Lire le guide",
     faqTitle: "Questions fréquentes",
     related: "À lire ensuite",

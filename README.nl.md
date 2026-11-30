@@ -19,7 +19,7 @@ Een vergaderruimte heeft één ding nodig: iemand loopt binnen, drukt op een kno
 Croom doet hetzelfde werk met een Raspberry Pi. Je hoeft bij ons geen account aan te maken, er zit geen clouddienst tussen de ruimte en haar vergaderingen, en voor de software betaal je niets. Alles wat de ruimte doet staat in deze repository, om te lezen en aan te passen.
 
 - **Wat het bespaart.** Een ruimte met licentie is haar hardware, en daarna kosten voor elke ruimte, elk jaar. Een Croom-ruimte is haar hardware, één keer. Op [Wat een vergaderruimte kost](https://croom.to/nl/cost) staan de catalogusprijzen, hun bronnen en een rekentool.
-- **Wat van jou blijft.** Geen licentie om te verlengen, geen cloud van een leverancier, geen account: niemand van buitenaf kan een ruimte uitzetten. Het gesprek zelf draait nog steeds op Zoom of Google Meet. [Wat je in eigen hand houdt, en wat niet](https://croom.to/nl/sovereignty).
+- **Wat van jou blijft.** Geen licentie om te verlengen, geen cloud van een leverancier, geen account: niemand van buitenaf kan een ruimte uitzetten. Een gesprek op Zoom of Google Meet draait nog steeds op hun servers. Een gesprek op je eigen Jitsi Meet-server draait op die van jou: dat is getest met een nabootsing en met een zelf gehoste server in containers, nog niet in een echte ruimte. [Wat je in eigen hand houdt, en wat niet](https://croom.to/nl/sovereignty).
 - **Hoe het zich verhoudt tot andere systemen.** [Croom naast Zoom Rooms, Google Meet hardware, Microsoft Teams Rooms, Cisco en Neat](https://croom.to/nl/compare), met bronnen, en met de gevallen waarin het andere systeem de betere keuze is.
 
 ## Eén ruimte in drie stappen
@@ -41,9 +41,9 @@ De [handleidingen](https://croom.to/nl/guides) lopen elke stap door: de agenda, 
 ## Eerlijk is eerlijk
 
 - Croom is jong. Het meeste is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi, in de fork waar het uit voortkomt. Dit project heeft het zelf nog niet op echte hardware geverifieerd.
-- Het neemt deel aan Zoom en Google Meet. Het neemt niet deel aan Microsoft Teams of Webex: voor die gesprekken leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel.
+- Het neemt deel aan Zoom en Google Meet. Het neemt ook deel aan Jitsi Meet, op een server die jij opgeeft ([instellen](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)): dat is getest met een nabootsing en met een zelf gehoste server in containers, nog niet in een echte ruimte. Het neemt deel aan Microsoft Teams als externe deelnemer via Azure Communication Services, dat je organisatie zelf inricht en betaalt ([instellen](docs/reference.md#join-microsoft-teams-through-azure-communication-services)): dat is getest met een nabootsing, nooit in een echte Teams-vergadering. Het neemt niet deel aan Webex: voor die gesprekken, en voor een Teams-vergadering waaraan de ruimte niet kan deelnemen, leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel.
 - De pagina's van de ruimte staan open op je netwerk, zonder aanmelden, over gewoon HTTP en over HTTPS. HTTPS gebruikt een certificaat van de eigen autoriteit van de ruimte en beschermt een scherm zodra het die autoriteit vertrouwt; het is niet op echte apparaten geprobeerd. Alleen Settings zit achter een pincode. Zet ruimtes op een netwerk dat je vertrouwt.
-- De eigen schermen van de ruimte (het tafelscherm, het deurbord, de tv) zijn in het Engels.
+- De eigen schermen van de ruimte (het deurbord, de tv en de dagelijkse schermen van het tafelscherm) spreken de taal van de ruimte, die je kiest onder Settings, Room, Language: Engels of een van de tien talen van deze pagina. Settings en de schermen achter Options blijven Engels. De vertalingen zijn nog niet door moedertaalsprekers gelezen, en alleen in een browser geprobeerd, nog niet in een echte ruimte.
 
 ## Documentatie
 

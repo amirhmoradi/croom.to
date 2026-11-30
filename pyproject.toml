@@ -81,7 +81,7 @@ where = ["src"]
 include = ["croom*"]
 
 [tool.setuptools.package-data]
-croom = ["py.typed", "control/static/*", "control/static/fonts/*", "control/static/backgrounds/*", "devices/models/*", "meeting/providers/zoom_sdk_page/*"]
+croom = ["py.typed", "control/static/*", "control/static/fonts/*", "control/static/backgrounds/*", "devices/models/*", "meeting/providers/zoom_sdk_page/*", "meeting/providers/jitsi_page/*"]
 
 [tool.black]
 line-length = 100

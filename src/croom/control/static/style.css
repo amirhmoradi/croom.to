@@ -1167,3 +1167,13 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
   .setting-label { padding-top: 0; }
   .credential-typed { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Right to left (spec 2026-11-29 room screens languages): a room in Arabic or Persian is served with <html dir="rtl">. Flex rows and grids
+   mirror by themselves; these are the everyday screens' rules that were drawn left to right: the error card's bar, the meeting tiles'
+   words and their badge's corner, and the room left for a scroll bar beside the bookings and the lists. */
+[dir="rtl"] body[data-state="error"] .status-card { border-left: 0; border-right: 6px solid var(--warn-bar); }
+[dir="rtl"] .meeting-main .meeting-actions .button { text-align: right; }
+[dir="rtl"] .meeting-main .meeting-actions .button[data-badge]::after { right: auto; left: 14px; }
+[dir="rtl"] .schedule .events, [dir="rtl"] .upcoming-box .events { padding-right: 0; padding-left: 4px; }
+@media (min-width: 1024px) { [dir="rtl"] .list-scroll, [dir="rtl"] .list-box .chat { padding-right: 0; padding-left: 4px; } }
+[dir="rtl"] .arrow-pad, [dir="rtl"] .tv-dpad { direction: ltr; }   /* a camera's and a TV's arrows point where they point: left stays on the left */

@@ -343,7 +343,9 @@ class TestCalendarServiceAsService:
         config.meeting.join_early_minutes = 3
         service = CalendarService.from_config(config)
         assert service.config == {
+            "jitsi_domains": [],
             "provider": "google",
+            "joins_teams": False,    # the room does not join Teams unless it names it (spec 2026-11-29 Teams)
             "credentials": {"service_account_file": "/etc/croom/google-sa.json"},
             "calendar_ids": [],
             "poll_interval": 120,
