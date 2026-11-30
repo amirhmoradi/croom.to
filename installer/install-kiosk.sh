@@ -300,7 +300,7 @@ write_kiosk_command() {
     local url wait_for="curl -fs --max-time 2"
     url=$(page_url)
     # An HTTPS room page is waited for with the room's own authority: the browser opens once the room answers and its
-    # certificate checks (a table Pi whose clock is not set yet waits here, not on a certificate warning)
+    # certificate checks (a table Pi whose clock is not set yet waits here, for up to two minutes, before any certificate warning)
     if over_https; then wait_for="curl -fs --max-time 2 --cacert $AUTHORITY_FILE"; fi
     mkdir -p "$BIN_DIR"
     cat > "$BIN_DIR/croom-kiosk" << KIOSK_COMMAND

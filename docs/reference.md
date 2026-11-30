@@ -911,6 +911,14 @@ What the fakes in the tests cannot prove, to try once on a real room:
   Watch for NetworkManager on Bookworm taking the SSID written as bytes, `connection
   load` and WPA3 (`sae`).
 - **Laptop switch:** **Test the switch** moves the MeetUp over and back.
+- **HTTPS:** **Check**, then **HTTPS** passes on the TV Pi. On a phone, open `/trust`, compare the fingerprint with
+  **Security**, install the certificate (Android, and an iPhone): the HTTPS address then opens with no warning, and a
+  phone without it shows one. Set a table Pi up with `--url https://<TV Pi>:8443/`: the fingerprint it prints is the one
+  on **Security**, the room page opens after a reboot, and the Pi checks in. Give the TV Pi another address (a DHCP
+  lease, or its Wi-Fi): within a minute or so the HTTPS address by the new one opens with no warning. **Make a new
+  authority**: the table Pi no longer reaches the room until its setup is run again. Unplug a table Pi for a day and
+  start it: note what it shows until the network has set its clock (the kiosk command waits two minutes for the room's
+  certificate to check, and then opens the browser whatever the answer).
 - **The door sign:** the checklist in `android/door-sign/README.md`.
 
 ## HTTPS on the room's pages

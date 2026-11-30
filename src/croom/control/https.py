@@ -18,6 +18,7 @@ import re
 import socket
 import ssl
 import tempfile
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
@@ -74,6 +75,9 @@ class RoomHttps:
         self._loaded: Optional[bytes] = None      # the certificate the context serves now
         self._problem: Optional[str] = None
         self._left_out: List[str] = []
+        # One at a time: the look every minute and Settings' new authority run off the loop, each in a thread of its own, and a
+        # certificate and its key are two files. Whoever writes them, or loads them, has all four to itself meanwhile.
+        self._lock = threading.RLock()
 
     @property
     def folder(self) -> Path:
@@ -182,6 +186,10 @@ class RoomHttps:
         serves (reload() then puts it in). HttpsProblem, kept as `problem`, when the room cannot have a certificate now.
 
         `new_authority` makes a new authority first, whatever the state of the one there is (Settings › Security)."""
+        with self._lock:
+            return self._ensure(new_authority)
+
+    def _ensure(self, new_authority: bool) -> bool:
         try:
             authority_key, authority_cert = self._new_authority() if new_authority else self._authority(make=True)
             try:
@@ -220,14 +228,15 @@ class RoomHttps:
         """Put the certificate on the disk into the context. Called on the listener's own thread, never beside a handshake."""
         if self._context is None:
             return
-        cert = self._read(SERVER_CERT)
-        if cert is None:
-            raise HttpsProblem("The room has no certificate yet")
-        try:
-            self._context.load_cert_chain(str(self._folder / SERVER_CERT), str(self._folder / SERVER_KEY))
-        except (ssl.SSLError, OSError) as e:
-            raise HttpsProblem(f"The room's certificate in {self._folder} cannot be loaded: {e}") from e
-        self._loaded = cert
+        with self._lock:
+            cert = self._read(SERVER_CERT)
+            if cert is None:
+                raise HttpsProblem("The room has no certificate yet")
+            try:
+                self._context.load_cert_chain(str(self._folder / SERVER_CERT), str(self._folder / SERVER_KEY))
+            except (ssl.SSLError, OSError) as e:
+                raise HttpsProblem(f"The room's certificate in {self._folder} cannot be loaded: {e}") from e
+            self._loaded = cert
 
     # --- what the pages and the check say
 
