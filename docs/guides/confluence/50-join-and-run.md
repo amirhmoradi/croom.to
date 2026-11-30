@@ -43,3 +43,7 @@
 2. Tap **Tap again to leave** within 5 seconds.
 
 *The table goes back to its main screen and the TV to its idle screen. **Always leave from the table**, even if the host has ended a Google Meet call, so the room is ready for the next person.*
+
+## Notes of a meeting with no call
+
+Where IT has switched Meeting notes on, the table's main screen has **Take notes** when no call is on. It says where the sound and the words go and how long the notes are kept. **Tell everyone before you tap** **Start taking notes**. The TV then says "This room is taking notes", and the table shows a code: scan it with your phone to read the notes when the meeting is over. Anyone at the table can tap **Pause**, **Stop and write the notes** or **Stop and throw away**. Joining a call stops the notes. The notes are written by a language model: check them against what you remember.
