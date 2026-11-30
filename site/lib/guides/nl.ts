@@ -809,4 +809,507 @@ export const GUIDES_NL: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "mini-pc-conference-room-system-debian-ubuntu",
+    topic: "pc-room",
+    title: "Zo gebruik je een mini-pc als computer van de vergaderruimte, met Debian of Ubuntu",
+    metaTitle: "Mini-pc als computer van de vergaderruimte: Debian, Ubuntu",
+    description:
+      "Een mini-pc in plaats van een Raspberry Pi: Debian 13 of Ubuntu 24.04 LTS zonder desktop, één installatieprogramma, en wat nog niet is geverifieerd.",
+    intro:
+      "De computer van de ruimte achter de tv kan een gewone pc zijn, zoals een mini-pc of een NUC, in plaats van de Raspberry Pi. De software van de ruimte is op beide dezelfde. Eerlijk is eerlijk, en meteen aan het begin: een pc is nog niet in een ruimte geprobeerd. De installatie op een pc is alleen geverifieerd in containers, dus beschouw de eerste ruimte met een pc als een proef.",
+    body: [
+      { type: "h2", text: "Wat je nodig hebt" },
+      {
+        type: "list",
+        items: [
+          "Een pc met een 64-bit processor van Intel of AMD (x86-64), zoals een mini-pc of een NUC, en een HDMI-kabel naar de tv van de ruimte.",
+          "Debian 13 (trixie) of Ubuntu 24.04 LTS (noble), geïnstalleerd zonder desktopomgeving. Elk ander systeem, en elke andere release van deze twee, wordt geweigerd. macOS en Windows worden niet ondersteund.",
+          "Een USB-camera en speakerphone. Croom is gebouwd op de Logitech MeetUp; elke USB-camera en speakerphone neemt deel aan vergaderingen.",
+          "Je telefoon of laptop op hetzelfde netwerk en, voor het eerste gesprek, een Google-account voor de ruimte of de sleutels van een Zoom Meeting SDK-app.",
+        ],
+      },
+      { type: "h2", text: "Installeer het systeem zonder desktop" },
+      {
+        type: "steps",
+        items: [
+          "Voor Debian 13: vink in het installatieprogramma van Debian bij Software selection de desktop uit, en laat SSH server en standard system utilities aangevinkt.",
+          "Voor Ubuntu 24.04 LTS: installeer Ubuntu Server, niet de desktopeditie.",
+          "Maak tijdens de installatie één gebruikersaccount aan. De ruimte draait als dat account.",
+          "Sluit de tv aan via HDMI en de camera en de speakerphone via USB, en verbind de pc met het netwerk.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Waarom zonder desktop: het installatieprogramma voegt zelf de desktop toe waarop de browser van de tv opent. Een pc die al een eigen desktop start, zoals die van GNOME of KDE, wordt geweigerd met de woorden This PC already starts a desktop of its own (deze pc start al een eigen desktop), en er wordt niets aan veranderd.",
+      },
+      { type: "h2", text: "Installeer Croom" },
+      {
+        type: "p",
+        text: "Voor één ruimte is er geen bestand om te bewerken. Meld je aan als het account dat je hebt gemaakt, aan het toetsenbord of via SSH, haal de repository op en voer het installatieprogramma uit. Zonder naam krijgt de ruimte de naam van de machine:",
+      },
+      {
+        type: "code",
+        text: "sudo apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nsudo bash installer/install.sh --name \"Board room\"\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Debian installeert geen sudo als root een wachtwoord krijgt. Word op zo'n pc root en voer het installatieprogramma uit met de naam van de gebruiker van de ruimte:",
+      },
+      {
+        type: "code",
+        text: "apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nbash installer/install.sh --user <name>\nreboot",
+      },
+      {
+        type: "p",
+        text: "Na de herstart toont de tv Set up this room (deze ruimte instellen) en het adres van de pagina van de ruimte, met een QR-code ernaast. Een pc die zonder desktop is geïnstalleerd, antwoordt niet op een naam die op .local eindigt, dus de tv toont het adres alleen in cijfers. Open het op je telefoon of laptop: al het andere staat onder Options (opties), dan Settings (instellingen), net als op een Raspberry Pi. Voor meerdere ruimtes geef je elke pc een voorbereide configuratie, zoals de handleiding voor de Raspberry Pi beschrijft.",
+      },
+      { type: "h2", text: "Wat het installatieprogramma op een pc doet" },
+      {
+        type: "steps",
+        items: [
+          "Het controleert de pc, en verandert niets aan een pc die het niet kan inrichten. Het systeem moet Debian 13 of Ubuntu 24.04 LTS zijn, gestart door systemd, zonder eigen desktop, en elk pakket dat de ruimte nodig heeft, moet te installeren zijn. Elke weigering eindigt met Nothing was changed (er is niets veranderd).",
+          "Het haalt de software van de ruimte op: de systeempakketten, de software van de ruimte als release, de vergaderbrowser, en de configuratie en de sleutels van de ruimte. Stopt deze stap, dan is er niets ingeschakeld en start de pc zoals voorheen. Voer het installatieprogramma opnieuw uit.",
+          "Pas daarna stelt het de pc zo in dat hij de ruimte start. De gebruiker van de ruimte wordt bij het opstarten aangemeld, rechtstreeks in een kale desktop zonder paneel en zonder pictogrammen, de tv wordt ingesteld op 1920 bij 1080 op 60 Hz, en de twee services van de ruimte worden ingeschakeld.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Het installatieprogramma opnieuw uitvoeren is op elk moment veilig, en zo werk je een pc ook met de hand bij.",
+      },
+      { type: "h2", text: "Wat anders is dan op een Raspberry Pi" },
+      {
+        type: "list",
+        items: [
+          "Geen laptopswitch. Een pc heeft geen GPIO-header voor het relais, dus Settings, dan Laptop switch zegt waarom, zonder velden en zonder Test the switch.",
+          "Geen VNC en geen pictogram Start Croom. Meld de ruimte vanaf de tafel aan bij Google, onder Settings, dan Meetings, dan Sign in to Google.",
+          "Sleutels alleen via uploaden. Een kale desktop koppelt uit zichzelf geen USB-stick aan, dus From USB stick vindt er geen: gebruik Upload from a laptop.",
+          "Settings, dan Network heeft misschien niets te tonen. Een pc die zonder desktop is geïnstalleerd, stelt zijn netwerk in zonder NetworkManager, en het installatieprogramma blijft daarvan af. Is NetworkManager geïnstalleerd en beheert het de interface, dan werkt de pagina zoals op een Pi.",
+          "Blijft de tv na een software-update vanuit Settings zwart, voer dan het installatieprogramma opnieuw uit. Alleen het installatieprogramma voegt de systeembibliotheken toe die een nieuwere vergaderbrowser nodig kan krijgen.",
+          "Op de schermen staat nog steeds TV Pi, Room Pi mouse en Touch Pi. Dat zijn namen op de pagina, geen controles van de hardware.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Stopt de service van de ruimte ooit, start hem dan via SSH:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl start croom",
+      },
+      { type: "h2", text: "Het tafelscherm op een pc" },
+      {
+        type: "p",
+        text: "Een tweede pc kan het tafelscherm zijn, alleen op Debian 13. Ubuntu wordt daar geweigerd, omdat Chromium er een snap is. Kloon de repository op die pc en voer deze opdracht uit met het adres van de computer van de ruimte, en herstart de pc daarna één keer:",
+      },
+      {
+        type: "code",
+        text: "sudo bash installer/install-kiosk.sh --url http://<device>:8080/",
+      },
+      {
+        type: "p",
+        text: "De pagina van de ruimte opent daarna bij elke start op volledig scherm. Ze draait op een schaal van 1,5 keer, gekozen voor een aanraakpaneel van 1920 bij 1200, en daar is nog geen instelling voor: op een aanraakscherm van een ander formaat past de pagina mogelijk niet.",
+      },
+      { type: "h2", text: "Wat is geverifieerd, en wat niet" },
+      {
+        type: "p",
+        text: "Alles hier is bij elke wijziging uitgevoerd in wegwerpcontainers met Debian 13 en Ubuntu 24.04: de weigeringen, de pakketten, de installatie als release, de unitbestanden van de services, de pagina van de ruimte, het deurbord en de tv-pagina die antwoorden op poort 8080, en de browser van de tv die opent op een desktop zonder scherm. Niets is uitgevoerd op echte pc-hardware.",
+      },
+      {
+        type: "warning",
+        text: "Niet geverifieerd, omdat een container het niet kan laten zien: de aanmelding bij het opstarten, het beeld op een echte tv, een echte camera, microfoon en luidspreker, geluid via HDMI, de virtuele muis, een echt gesprek in Zoom of Google Meet, Sign in to Google, een software-update vanuit Settings, en wat de pc doet na een stroomstoring. Het installatieprogramma wijzigt geen enkele energie-instelling: stel de firmware van de pc zo in dat hij start zodra de stroom terugkomt.",
+      },
+    ],
+    faq: [
+      {
+        q: "Kan ik een pc gebruiken die al een desktop heeft, zoals Ubuntu Desktop?",
+        a: "Nee. Het installatieprogramma weigert een pc die al een eigen desktop start, en verandert er niets aan. Installeer Debian 13 zonder desktop, of Ubuntu Server 24.04 LTS.",
+      },
+      {
+        q: "Werkt het op Windows, macOS of een andere Linux?",
+        a: "Nee. Op een pc wordt Croom geïnstalleerd op Debian 13 of Ubuntu 24.04 LTS, 64-bit. Elk ander systeem, en elke andere release van deze twee, wordt geweigerd. macOS en Windows worden niet ondersteund.",
+      },
+      {
+        q: "Is een pc een betere computer voor de ruimte dan een Raspberry Pi?",
+        a: "Dat weet nog niemand. De software van de ruimte heeft in echte ruimtes gedraaid op een Raspberry Pi. Op een pc is nog niets op echte hardware geprobeerd, en een pc heeft geen laptopswitch. Kies een pc als je er een over hebt en bereid bent te vertellen hoe het ging.",
+      },
+      {
+        q: "Hoe wordt een ruimte met een pc bijgewerkt?",
+        a: "Vanaf het tafelscherm, onder Options, dan Settings, dan Software, net als op een Raspberry Pi, of door het installatieprogramma opnieuw uit te voeren op de pc. Een update vanuit Settings is op een pc nog niet geverifieerd.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "microsoft-365-room-calendar-meeting-room-display",
+    topic: "microsoft-365-calendar",
+    title: "Zo toon je een ruimteagenda van Microsoft 365 op de schermen van een vergaderruimte",
+    metaTitle: "Een ruimteagenda van Microsoft 365 op de schermen tonen",
+    description:
+      "Laat een Croom-ruimte een ruimtepostvak van Microsoft 365 lezen: een app-registratie, leestoegang tot alleen die postvakken, vier waarden en de controle.",
+    intro:
+      "Een Croom-ruimte kan de reserveringen van een ruimtepostvak van Microsoft 365 lezen, in plaats van een Google-agenda. Ze staan op het tafelscherm, het deurbord en de tv, en met Join now (nu deelnemen) neem je deel aan de reserveringen met een link van Zoom of Google Meet. Eerlijk is eerlijk, en meteen aan het begin: dit is alleen geverifieerd met een nabootsing van Microsoft Graph, nooit met een echte tenant.",
+    body: [
+      { type: "h2", text: "Wat een ruimte met Microsoft 365 doet, en wat niet" },
+      {
+        type: "list",
+        items: [
+          "Ze toont de reserveringen van het ruimtepostvak voor de week, met elke keer dat een terugkerende vergadering plaatsvindt, en controleert de agenda elke 15 seconden.",
+          "Met Join now neem je deel aan een reservering met een link van Zoom of Google Meet. Een link van Zoom of Meet die in de uitnodiging is getypt, gaat voor op de Teams-vergadering die Outlook toevoegt.",
+          "Een reservering met alleen een link van Teams of Webex wordt getoond als reservering, en deelnemen wordt niet aangeboden. De ruimte neemt deel aan Zoom en Google Meet.",
+        ],
+      },
+      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
+      {
+        type: "p",
+        text: "De ruimte leest deze agenda en reserveert er niet in. Voor Use now, Book room en End now is Google Agenda nodig, dus een ruimte met Microsoft 365 heeft geen van die drie. Op haar schermen staat Book this room in Outlook: booking here needs Google Calendar (reserveer deze ruimte in Outlook: hier reserveren vereist Google Agenda). Mensen reserveren de ruimte in Outlook.",
+      },
+      {
+        type: "p",
+        text: "Zolang Microsoft niet bereikbaar is, houdt de ruimte de laatste reserveringen aan die ze heeft gelezen en zegt ze Calendar offline since (agenda offline sinds), met de tijd. Ze bewaart ze alleen in het geheugen, dus een ruimte die herstart terwijl Microsoft onbereikbaar is, heeft geen reserveringen om te tonen totdat Microsoft antwoordt.",
+      },
+      { type: "h2", text: "Registreer de applicatie" },
+      {
+        type: "p",
+        text: "Dit doe je één keer, in het Microsoft Entra-beheercentrum. De eigen pagina van Microsoft, Register an application, heeft de actuele benamingen van de portal.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Open Identity, dan Applications, dan App registrations, dan New registration. Geef de app een naam, bijvoorbeeld Croom rooms, kies Accounts in this organizational directory only, laat de redirect URI leeg en druk op Register.",
+          "Kopieer op de pagina Overview van de app de Application (client) ID en de Directory (tenant) ID.",
+          "Open Certificates & secrets, dan New client secret. Kopieer meteen de Value van het geheim: die wordt alleen dan getoond. De Secret ID ernaast is niet het geheim.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "Voeg onder API permissions niet de applicatiemachtiging Calendars.Read van Microsoft Graph toe. Als die daar wordt verleend, kan de applicatie de agenda van elk postvak in de organisatie lezen. De machtiging wordt in de volgende stap gegeven, alleen voor de ruimtepostvakken.",
+      },
+      { type: "h2", text: "Laat de applicatie de ruimtepostvakken lezen, en geen andere" },
+      {
+        type: "p",
+        text: "De manier van Microsoft om een applicatie een machtiging op slechts enkele postvakken te geven, is RBAC for Applications in Exchange Online. Daarvoor is een lid van de rolgroep Organization Management nodig. In Exchange Online PowerShell, na Connect-ExchangeOnline:",
+      },
+      {
+        type: "code",
+        text: "New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName \"Croom rooms\"\nSet-Mailbox -Identity room1@example.com -CustomAttribute1 \"CroomRoom\"\nNew-ManagementScope -Name \"Croom rooms\" -RecipientRestrictionFilter \"CustomAttribute1 -eq 'CroomRoom'\"\nNew-ManagementRoleAssignment -App <Application ID> -Role \"Application Calendars.Read\" -CustomResourceScope \"Croom rooms\"\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com",
+      },
+      {
+        type: "list",
+        items: [
+          "De eerste regel maakt de applicatie bekend bij Exchange. Beide ID's komen van de pagina Enterprise applications van Entra, niet van App registrations, waar de Object ID een andere is.",
+          "De volgende twee markeren de ruimtepostvakken die Croom leest en maken er een bereik van. Voer de regel met Set-Mailbox één keer uit voor elke ruimte.",
+          "De vierde geeft alleen-lezentoegang tot de agenda's van die postvakken.",
+          "De laatste twee bewijzen het: InScope is True voor een ruimte, en False voor het postvak van ieder ander.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Volgens Microsoft kan het 30 minuten tot 2 uur duren voordat een wijziging in de machtigingen van een applicatie van kracht is. Mislukt de controle van de ruimte direct na deze stap, wacht dan en probeer het opnieuw.",
+      },
+      { type: "h2", text: "Bewaar de uitnodiging in de agenda van de ruimte" },
+      {
+        type: "p",
+        text: "Een ruimtepostvak, zoals Exchange het aanmaakt, verwijdert de tekst van elke uitnodiging en vervangt het onderwerp door de naam van de organisator. De ruimte toont dan bij elke vergadering de naam van de organisator en vindt geen link van Zoom of Meet om aan deel te nemen. Wil je beide behouden, voer dan voor elke ruimte dit uit:",
+      },
+      {
+        type: "code",
+        text: "Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false",
+      },
+      { type: "h2", text: "Zet de waarden op de ruimte" },
+      {
+        type: "steps",
+        items: [
+          "Tik op het tafelscherm, of in de browser van een laptop op het adres van de pagina van de ruimte, waar plakken makkelijker gaat, op Options (opties) en dan op Settings (instellingen). Voer de pincode in en open Calendar.",
+          "Kies onder Calendar de optie Microsoft 365. De pagina toont dan de instellingen van Microsoft 365 in plaats van die van Google.",
+          "Voer de Directory (tenant) ID, de Application (client) ID en de Room mailbox in, bijvoorbeeld room1@example.com.",
+          "Tik bij Client secret op Type the secret en plak de Value van het geheim. Die wordt nooit meer getoond: de pagina zegt alleen wanneer het geheim is opgeslagen.",
+          "Tik op Save en dan op Restart now.",
+        ],
+      },
+      { type: "h2", text: "Controleer het" },
+      {
+        type: "p",
+        text: "Open Settings, dan Check, en tik op Calendar. De controle meldt zich aan, noemt het ruimtepostvak en somt de reserveringen van de komende zeven dagen op, met de link die elke reservering heeft. Bij een Teams-vergadering zegt ze Teams link (the room does not join Teams): de ruimte neemt niet deel aan Teams. Wordt de agenda niet gelezen, dan zegt ze waarom: de tenant, de client-ID of het geheim is geweigerd, met de code van Microsoft, of het ruimtepostvak is niet gevonden of staat niet open voor deze applicatie, en dat is de stap in Exchange. Dezelfde controle kun je uitvoeren vanuit een terminal op de computer van de ruimte:",
+      },
+      {
+        type: "code",
+        text: "/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml",
+      },
+      {
+        type: "p",
+        text: "Leg daarna de reserveringen van de eerste dagen op de schermen van de ruimte naast Outlook. Nog niemand heeft een ruimte met Microsoft 365 laten draaien, dus deze eerste vergelijking is belangrijk.",
+      },
+      {
+        type: "warning",
+        text: "Een clientgeheim verloopt op de datum die is gekozen toen het werd gemaakt, en vanaf die dag wordt de agenda niet meer gelezen. Maak voor die tijd een nieuw geheim en sla het op in Settings. Nationale clouds, zoals US Government en China, worden niet ondersteund.",
+      },
+    ],
+    faq: [
+      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
+      {
+        q: "Kunnen mensen de ruimte reserveren op het deurbord of aan tafel?",
+        a: "Niet met een Microsoft 365-agenda. De ruimte leest die en reserveert er niet in, en op haar schermen staat Book this room in Outlook. Voor reserveren vanaf de schermen van de ruimte is Google Agenda nodig.",
+      },
+      {
+        q: "Neemt de ruimte vanuit de agenda deel aan een Teams-vergadering?",
+        a: "Nee. Een reservering met alleen een Teams-link wordt getoond als reservering, zonder knop Join. Is er een link van Zoom of Google Meet in de uitnodiging getypt, dan neemt de ruimte daaraan deel.",
+      },
+      {
+        q: "Wat kan de applicatie lezen?",
+        a: "Alleen de agenda's van de ruimtepostvakken die je in haar bereik hebt gezet, en ze schrijft nooit. De rol is Application Calendars.Read omdat de ruimte de tekst van elke uitnodiging nodig heeft om de link van Zoom of Meet en de toegangscode te vinden.",
+      },
+      {
+        q: "Waar wordt het clientgeheim bewaard?",
+        a: "Op de computer van de ruimte, in /etc/croom/microsoft-credentials.json, alleen leesbaar voor de gebruiker van de ruimte. Het wordt nooit in het configuratiebestand geschreven, nooit gelogd en nooit meer getoond.",
+      },
+      {
+        q: "Hoe worden privévergaderingen getoond?",
+        a: "Een ruimtepostvak wist de privémarkering van een uitnodiging, tenzij RemovePrivateProperty met Set-CalendarProcessing op false is gezet. Een reservering die de markering nog heeft, staat als Private meeting op de schermen van de ruimte.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "small-meeting-room-huddle-room-setup",
+    topic: "quick-start",
+    title: "Zo richt je een kleine vergaderruimte of huddle room in voor videogesprekken",
+    metaTitle: "Een kleine vergaderruimte of huddle room inrichten",
+    description:
+      "Richt één kleine vergaderruimte in met een Raspberry Pi, een tv en een USB-camera: één opdracht, geen dashboard, dan een eerste gesprek in Zoom of Meet.",
+    intro:
+      "Een kleine vergaderruimte of huddle room heeft weinig nodig: een tv, een camera met een microfoon, en iets dat aan het gesprek deelneemt. Bij Croom is dat een Raspberry Pi achter de tv, met je telefoon als afstandsbediening. Dit is de snelle start voor één ruimte: geen dashboard, geen tafelscherm, geen deurbord, geen agenda en geen bestand om te bewerken.",
+    body: [
+      { type: "h2", text: "Wat een kleine ruimte nodig heeft" },
+      {
+        type: "list",
+        items: [
+          "Een computer voor de ruimte: een Raspberry Pi 4 (4 GB) of Pi 5 met Raspberry Pi OS, 64-bit, met desktop. Een pc met Debian 13 of Ubuntu 24.04 LTS kan zijn plaats innemen; die installatie is alleen geverifieerd in containers.",
+          "Een tv op de HDMI-poort van die computer.",
+          "Een USB-camera met een microfoon, en een luidspreker: die van de camera zelf, of die van de tv.",
+          "Je netwerk. De computer van de ruimte en je telefoon of laptop moeten op hetzelfde netwerk zitten.",
+          "Voor het eerste gesprek een van deze twee: een Google-account voor de ruimte, om deel te nemen aan Google Meet, of de sleutels van een Zoom Meeting SDK-app, om deel te nemen aan Zoom.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Zonder een van die twee start de ruimte en toont ze haar pagina's, maar neemt ze aan geen enkel gesprek deel. Google Meet weigert een gast die via een geautomatiseerde browser binnenkomt, en Zoom blokkeert zo'n gast in zijn webclient. Croom vermomt zijn browser niet om daar omheen te komen. De ruimtes van het project gebruiken een Google Workspace-gebruiker; een persoonlijk Google-account is niet geprobeerd.",
+      },
+      { type: "h2", text: "Installeren: één opdracht" },
+      {
+        type: "p",
+        text: "Op de computer van de ruimte, aangemeld als de gewone gebruiker ervan, met een toetsenbord of via SSH:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Dat is de hele installatie. Ze duurt een paar minuten: de opdracht downloadt de software van de ruimte en een browser. Het installatieprogramma schrijft de configuratie van de ruimte zelf: één ruimte, geen dashboard, geen agenda, geen bediening van de tv. Zonder naam krijgt de ruimte de naam van de machine. Wil je haar een naam geven, geef de eerste regel dan dit einde:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Huddle room\"",
+      },
+      {
+        type: "tip",
+        text: "Wil je het script lezen voordat je het als root uitvoert, kloon dan de repository en voer installer/install.sh van daaruit uit met dezelfde optie --name, en herstart daarna.",
+      },
+      { type: "h2", text: "Wat je ziet" },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Na de herstart toont de tv Set up this room (deze ruimte instellen) en een adres in grote letters, bijvoorbeeld http://192.168.1.20:8080, met daarnaast hetzelfde adres als QR-code.",
+          "Open het adres op je telefoon of laptop, of richt de camera van je telefoon op de code. Dit is de pagina van de ruimte.",
+          "Bij een nieuwe ruimte toont de pagina van de ruimte Get started (aan de slag): Sign in to Google, Add Zoom keys, Choose a Settings PIN, Connect a calendar en Pair the TV. Elke regel zegt hoe het er nu voor staat, en een tik opent het scherm waarop je het regelt.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Toont de tv een paar minuten na de herstart niets nieuws, kijk dan op de computer van de ruimte naar de software van de ruimte:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl status croom\nsudo journalctl -u croom -n 50",
+      },
+      { type: "h2", text: "Het eerste gesprek" },
+      {
+        type: "steps",
+        items: [
+          "Met Google Meet: tik op Sign in to Google (aanmelden bij Google). De eerste keer kies je een pincode van 4 tot 8 cijfers. De aanmeldpagina van Google opent op de tv, je telefoon wordt er een touchpad voor, en Type on the TV toont een toetsenbord. Meld je aan als het Google-account van de ruimte en tik dan op Done.",
+          "Met Zoom: tik op Add Zoom keys en dan op Type the keys. Voer de SDK-sleutel en het SDK-geheim in, tik op Save the keys en dan op Restart now.",
+          "Plak onder Join with a link een link, of typ een Zoom-vergader-ID of een Meet-code, en tik op Join (deelnemen).",
+          "Tijdens het gesprek toont je telefoon de bediening van de vergadering: dempen, camera en Leave (verlaten).",
+        ],
+      },
+      {
+        type: "p",
+        text: "Bij een Meet-gesprek dat door iemand anders wordt gehost, kan de host worden gevraagd om de ruimte toe te laten. Zoom-vergaderingen op je eigen account werken met alleen de twee sleutels; voor vergaderingen die door een ander account worden gehost, is ook de beoordeling van je app door Zoom nodig. Na het eerste gesprek van de ruimte keert de tv terug naar de screensaver en verdwijnt Get started van de pagina van de ruimte, voorgoed.",
+      },
+      { type: "h2", text: "Wat je daarna kunt toevoegen" },
+      {
+        type: "list",
+        items: [
+          "Een agenda, zodat de ruimte haar reserveringen en Join now toont: Options, dan Settings, dan Calendar.",
+          "De bediening van de tv, voor aan/uit, ingang, volume en een afstandsbediening: Options, dan TV, dan Find TVs.",
+          "Een tafelscherm: de browser van een willekeurige tablet op hetzelfde adres.",
+          "Een deurbord: een willekeurig klein scherm met een browser op hetzelfde adres met /sign erachter.",
+          "Het dashboard, om meerdere ruimtes in de gaten te houden: dat wordt op een andere machine geïnstalleerd.",
+        ],
+      },
+      { type: "h2", text: "Goed om te weten" },
+      {
+        type: "warning",
+        text: "De pagina's van de ruimte staan open op je netwerk, over gewoon HTTP. Iedereen die de computer van de ruimte op poort 8080 kan bereiken, kan de ruimte aan een vergadering laten deelnemen en die laten verlaten. Settings is het enige deel achter de pincode. Zet de ruimte op een netwerk dat je vertrouwt.",
+      },
+      {
+        type: "warning",
+        text: "Eerlijk is eerlijk: het project heeft de snelle start nog niet op echte hardware geprobeerd. Hij wordt bij elke wijziging uitgevoerd in een Debian 13-container, tot en met het adres op de tv en Get started op de pagina van de ruimte. De software van de ruimte die hij installeert, heeft in echte ruimtes gedraaid op een Raspberry Pi.",
+      },
+    ],
+    faq: [
+      {
+        q: "Heb ik eerst een dashboard, een tafelscherm of een agenda nodig?",
+        a: "Nee. Elk daarvan is een volgende stap, niet iets wat je voor het eerste gesprek nodig hebt. Alles wat Get started opsomde, blijft staan onder Options, dan Settings.",
+      },
+      {
+        q: "Kan de ruimte deelnemen aan Microsoft Teams of Webex?",
+        a: "Nee. De ruimte neemt deel aan Zoom en Google Meet. Voor een ander gesprek neem je deel vanaf je eigen laptop, met de camera en de microfoon daarvan.",
+      },
+      {
+        q: "Ik ben de pincode van Settings vergeten. Wat nu?",
+        a: "Die wordt gereset op de computer van de ruimte, aan het toetsenbord ervan of via SSH: verwijder het bestand /var/lib/croom/settings-pin.json met sudo. De volgende persoon die Settings opent, kiest een nieuwe pincode.",
+      },
+      {
+        q: "Hoe werk ik de ruimte later bij?",
+        a: "Open Options, dan Settings, dan Software, of voer het installatieprogramma opnieuw uit. Opnieuw uitvoeren werkt de software bij en laat je instellingen staan.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-settings-updates-rollback-no-terminal",
+    topic: "settings-updates",
+    title: "Zo wijzig je de instellingen van een ruimte, werk je haar bij en draai je een update terug vanaf het tafelscherm",
+    metaTitle: "Instellingen, updates en terugdraaien vanaf het tafelscherm",
+    description:
+      "Beheer een Croom-ruimte zonder terminal: Settings achter een pincode, opslaan met ongedaan maken, updates die vanzelf teruggaan, en wifi met een vangnet.",
+    intro:
+      "Na de installatie zorg je voor een Croom-ruimte vanaf het tafelscherm. Onder Options (opties), dan Settings (instellingen) staat elke instelling van de ruimte waarvoor vroeger SSH nodig was: de configuratie, de sleutels, de aanmelding bij Google, de controles, het logboek, herstarten, software-updates en wifi. Dezelfde pagina's werken in de browser van een laptop, op het adres van de pagina van de ruimte.",
+    body: [
+      { type: "h2", text: "De pincode" },
+      {
+        type: "steps",
+        items: [
+          "Tik op het tafelscherm op Options en dan op Settings. De eerste keer vraagt het scherm je om een pincode van 4 tot 8 cijfers te kiezen en die nog een keer in te voeren.",
+          "Daarna vraagt het om de pincode, en blijft Settings ontgrendeld tot 5 minuten na het laatste wat je er hebt gedaan. De bovenste balk telt af, bijvoorbeeld Locks in 4 min (vergrendelt over 4 min).",
+          "Tik op Lock om Settings meteen te vergrendelen. Dat gebeurt ook als je Settings verlaat voor het beginscherm of een vergadering, of als je de pagina opnieuw laadt.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Na vijf verkeerde pincodes is het toetsenblok 10 minuten vergrendeld. Onder Security wijzig je de pincode: de huidige, dan twee keer de nieuwe. De dagelijkse bediening blijft buiten de pincode: Camera framing, Mic level, de Screensaver, het uiterlijk van de Door sign, de afstandsbediening van de tv en Key click.",
+      },
+      { type: "h2", text: "De pagina's" },
+      {
+        type: "list",
+        items: [
+          "Room: de naam, de locatie en het bedrijf van de ruimte, en de tijdzone.",
+          "Calendar: Google Agenda, Microsoft 365 of geen, met de instellingen en de sleutel van de gekozen agenda.",
+          "Meetings: de platforms, de Zoom SDK-sleutels, en Sign in to Google.",
+          "Devices: de luidspreker, de microfoon en de camera, en de namen van de camerapresets.",
+          "Laptop switch, en AI & dashboard: Laptop mode, automatisch kaderen, en het adres en het registratietoken van het dashboard.",
+          "Network: een kaart per apparaat, met Change Wi-Fi.",
+          "Check: één knop voor elk van Calendar, TV, Laptop switch, Google sign-in, Zoom keys en Dashboard.",
+          "Logs: het logboek van de software van de ruimte, het nieuwste eerst, als All of Warnings and errors.",
+          "Software: een kaart per apparaat, met de versie ervan, de nieuwste op GitHub, Update en Reboot.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "De schermen noemen de computer van de ruimte de TV Pi en een tafelscherm de Touch Pi, wat voor computers het ook zijn.",
+      },
+      { type: "h2", text: "Opslaan, herstarten en ongedaan maken" },
+      {
+        type: "p",
+        text: "Elk veld wordt gecontroleerd voordat er iets wordt weggeschreven. Bij een geweigerde waarde staat ernaast waarom, en er wordt niets opgeslagen. Een instelling die de ruimte meteen toepast, zoals de reserveringstijden, zegt Saved (opgeslagen). Elke andere zegt Saved: applies after a restart (opgeslagen: geldt na een herstart), en de pagina toont Restart now.",
+      },
+      {
+        type: "p",
+        text: "Na Restart now wordt de ruimte 2 minuten in de gaten gehouden. Antwoordt ze niet en wachtte er een opgeslagen wijziging op de herstart, dan wordt de configuratie waarmee de ruimte het laatst is gestart teruggezet en herstart de ruimte opnieuw. De pagina zegt dan Your last change was undone: the room did not start with it (je laatste wijziging is ongedaan gemaakt: de ruimte startte er niet mee). Een wijziging wordt maar één keer ongedaan gemaakt. Bij elke keer opslaan blijven de vijf vorige versies naast het configuratiebestand bewaard.",
+      },
+      { type: "h2", text: "De ruimte bijwerken" },
+      {
+        type: "steps",
+        items: [
+          "Open Options, dan Settings, dan Software. Elk apparaat heeft een kaart met zijn versie, de nieuwste op GitHub en de wijzigingen daartussen.",
+          "Tik op Update op de kaart van een apparaat, of op Update all. Update all werkt de computer van de ruimte als laatste bij, omdat de update daarvan de ruimte herstart.",
+          "Volg de voortgang op de kaart. De computer van de ruimte bouwt de nieuwe versie naast de versie die draait, stapt er dan in één keer op over en herstart de ruimte.",
+          "De Pi van het tafelscherm installeert de nieuwe versie en herstart vanzelf. Een paneel van het deurbord waarop de app is ingesteld als device owner (apparaateigenaar), installeert de nieuwste release van zijn app zonder te vragen.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Versies zijn commits van de main-branch op GitHub. De computer van de ruimte vraagt GitHub naar de nieuwste, zonder account, en bewaart het antwoord 10 minuten. Antwoordt GitHub niet, dan zegt Software Can't check for updates right now (kan nu niet op updates controleren), en werkt al het andere gewoon. Een update wordt geweigerd tijdens een vergadering, en zolang een opgeslagen wijziging op een herstart wacht: eerst Restart now, dan bijwerken.",
+      },
+      { type: "h2", text: "Wat vanzelf teruggaat, en Switch back to" },
+      {
+        type: "list",
+        items: [
+          "De computer van de ruimte: antwoordt de ruimte niet binnen 3 minuten na een update, dan gaat hij terug naar de vorige versie, herstart hij, en zegt hij dat de update ongedaan is gemaakt omdat de ruimte er niet mee startte.",
+          "Een build die mislukt, of die door een stroomstoring wordt afgebroken, heeft de draaiende versie nooit aangeraakt.",
+          "De Pi van het tafelscherm: heeft hij zich binnen 5 minuten na zijn herstart niet gemeld met de nieuwe versie, dan schakelt hij terug en herstart hij opnieuw.",
+          "Het paneel van het deurbord: teruggaan kan niet, omdat Android alleen een nieuwere versie installeert.",
+        ],
+      },
+      {
+        type: "p",
+        text: "De computer van de ruimte bewaart de twee nieuwste versies. Met Switch back to (terugschakelen naar), op zijn kaart, ga je met de hand naar de vorige.",
+      },
+      { type: "h2", text: "Wifi met een vangnet" },
+      {
+        type: "p",
+        text: "Met Change Wi-Fi op de kaart van een apparaat verplaats je dat apparaat naar een ander netwerk. Het apparaat onthoudt het netwerk waarop het zit, maakt verbinding met het nieuwe, en moet daar binnen 90 seconden zijn werk kunnen doen: een tafelscherm of een deurbord moet de computer van de ruimte bereiken, en de computer van de ruimte zijn gateway en zijn tafelscherm. Lukt dat niet, dan gaat het terug naar het oude netwerk en zegt het waarom. Netwerken met WPA-Enterprise en WEP worden geweigerd, en een wifi-wijziging tijdens een vergadering ook.",
+      },
+      { type: "h2", text: "Wanneer je nog een terminal nodig hebt" },
+      {
+        type: "p",
+        text: "De eerste installatie is een opdracht, en een vergeten pincode reset je alleen op de computer van de ruimte, aan het toetsenbord ervan of via SSH. Herstarten is niet nodig: de volgende persoon die Settings opent, kiest een nieuwe pincode.",
+      },
+      {
+        type: "code",
+        text: "sudo rm /var/lib/croom/settings-pin.json",
+      },
+      {
+        type: "warning",
+        text: "Eerlijk is eerlijk over het testen: opslaan en ongedaan maken, software-updates en terugdraaien, en wifi met het vangnet zijn getest met nabootsingen van de eigen hulpprogramma's van het systeem, van GitHub en van Android, nog niet op de eigen apparaten van een ruimte. De pagina's van Settings gebruiken gewoon HTTP op het kantoornetwerk, dus de pincode en een geüploade sleutel gaan er onversleuteld overheen.",
+      },
+    ],
+    faq: [
+      {
+        q: "Wat als een update de ruimte stukmaakt?",
+        a: "De computer van de ruimte gaat vanzelf terug: antwoordt de ruimte niet binnen 3 minuten, dan keert hij terug naar de vorige versie en herstart hij. Je kunt ook met de hand teruggaan met Switch back to op zijn kaart. Een update van de app op een paneel van het deurbord kan niet ongedaan worden gemaakt.",
+      },
+      {
+        q: "Kan ik bijwerken tijdens een vergadering?",
+        a: "Nee. Herstarten, het apparaat opnieuw opstarten, bijwerken, wifi wijzigen en aanmelden bij Google worden tijdens een vergadering geweigerd, met de woorden Leave the meeting first (verlaat eerst de vergadering). Voordat een update op een nieuwe versie overstapt, wacht ze ook tot een lopende vergadering is afgelopen, maximaal 30 minuten.",
+      },
+      {
+        q: "Werken dezelfde pagina's vanaf een laptop?",
+        a: "Ja. Open het adres van de pagina van de ruimte, bijvoorbeeld http://10.0.0.21:8080, in de browser van een laptop op het kantoornetwerk, en dan Options, dan Settings. Sleutels plakken gaat daar makkelijker. Alleen het schermtoetsenbord ontbreekt.",
+      },
+      {
+        q: "Wie kan Settings openen?",
+        a: "Iedereen op het netwerk die de pincode kent. De rest van de pagina van de ruimte vraagt geen aanmelding. Na vijf verkeerde pincodes is het toetsenblok 10 minuten vergrendeld.",
+      },
+      {
+        q: "Werkt dit als de computer van de ruimte een pc is?",
+        a: "Dezelfde pagina's zijn er. Een software-update vanuit Settings is op een pc niet geverifieerd, en Network kan zeggen dat het netwerk van de pc op een andere manier is ingesteld. Blijft de tv na een update op een pc zwart, voer dan het installatieprogramma opnieuw uit.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
 ];

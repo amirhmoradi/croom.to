@@ -688,4 +688,525 @@ export const COMPARISONS_JA: Comparison[] = [
     checked: CHECKED,
     updated: UPDATED,
   },
+
+  // ───────────────────────── Logitech Rally Bar ─────────────────────────
+  // The four comparisons from here on were read on 2026-11-29: their dates are written out, not CHECKED.
+  {
+    slug: "croom-vs-logitech-rally-bar",
+    competitor: "logitech-rally-bar",
+    competitorName: "Logitech Rally Bar",
+    competitorUrl: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2",
+    title: "Croom と Logitech Rally Bar の比較：ビデオバーを買うか、Raspberry Pi で会議室を作るか",
+    metaTitle: "Croom と Logitech Rally Bar の比較：ビデオバーか Raspberry Pi か",
+    description:
+      "Logitech Rally Bar のビデオバーは、Microsoft Teams、Zoom、Google Meet の認定を受けています。Croom は Raspberry Pi 用の無料ソフトウェアで、Zoom と Meet に参加します。",
+    intro:
+      "Logitech の Rally Bar ファミリーは、オールインワンのビデオバーのシリーズです。Rally Bar Huddle はハドルルームと小さな会議室向け、Rally Bar と Rally Bar 2 は中規模から大規模の会議室向けです。Logitech は CollabOS を、同社のデバイスを統合するオペレーティングシステムと呼んでいます。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
+    verdict:
+      "カメラ、マイク、スピーカーを内蔵し、Microsoft Teams、Zoom、Google Meet の認定を受け、2年間の保証とクラウド管理が付いた完成品が1台ほしいなら、Rally Bar のほうが簡単な道です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加できるのは Zoom と Google Meet だけです。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
+    table: [
+      {
+        criterion: "どんなものか",
+        croom: C.what,
+        other: "ハードウェア。カメラ、マイク、スピーカーを備えた、オールインワンのビデオバーです。Logitech は CollabOS を、同社のデバイスを統合するオペレーティングシステムと呼んでいます。",
+      },
+      {
+        criterion: "ライセンスと料金",
+        croom: C.fee,
+        other: "ハードウェアの購入。Logitech によると、Rally Bar Huddle を Microsoft Teams Rooms、Zoom Rooms、または Google Meet で構成する場合はプラットフォームのライセンスが必要で、BYOD モードでは必要ありません。",
+      },
+      {
+        criterion: "ハードウェア",
+        croom: "Raspberry Pi 4（4 GB）または Pi 5、あるいは PC。PC へのインストールは、コンテナの中でだけ検証しています。任意の USB カメラとスピーカーフォン。Logitech MeetUp をもとに作られています。",
+        other: "Logitech 自身のバー。Rally Bar Huddle はハドルルームと小さな会議室向け、Rally Bar と Rally Bar 2 は中規模から大規模の会議室向けです。",
+      },
+      {
+        criterion: "ミーティングプラットフォーム",
+        croom: "Zoom と Google Meet。",
+        other: "Rally Bar 2 のページには、Microsoft Teams、Zoom、Google Meet での使用について認定を受けていると記載されています。",
+        edge: "other",
+      },
+      {
+        criterion: "Microsoft Teams のミーティング",
+        croom: C.laptop,
+        other: "Rally Bar 2 のページには、対応するプラットフォームの1つとして Microsoft Teams Rooms が挙げられています。バーは、PC ベースまたは Android ベースの会議室システムとして構成します。",
+        edge: "other",
+      },
+      {
+        criterion: "自分のノートパソコンを使う",
+        croom: "Laptop mode。ルーム端末に付けた USB 切替器とリレーを使います。その時間、会議室のカレンダーを押さえます。",
+        other: "Rally Bar 2 には BYOD モードがあります。Rally Bar Huddle は、会議室の PC またはノートパソコンに、そのカメラ、マイク、スピーカーとして接続します。",
+      },
+      {
+        criterion: "テーブルのコントローラーとドアの表示",
+        croom: "ルーム端末が配信するテーブルの画面とドアサイン。2台目の Pi、タブレット、または壁掛けパネルで表示します。",
+        other: "タッチコントローラーの Tap IP と、スケジュール表示パネルの Tap Scheduler。Tap Scheduler には色付きの LED ライトがあり、離れたところからも空き状況がわかります。",
+      },
+      {
+        criterion: "管理とアクセス",
+        croom: C.management,
+        other: "クラウドプラットフォームの Logitech Sync。監視、設定、更新は、購入に含まれるプランにあります。デバイスの画面へのリモートアクセスと、メールでのアラートには、有料のサービスプランが必要です。",
+        edge: "other",
+      },
+      {
+        criterion: "保証とサポート",
+        croom: C.support,
+        other: "標準で2年間の保証と、営業時間内のヘルプデスクサポート。部屋ごとに年単位で支払う Select サービスプランでは、週7日24時間のサポートと、可能な場合の翌営業日交換が加わります。",
+        edge: "other",
+      },
+      {
+        criterion: "アカウントとサーバー",
+        croom: C.servers,
+        other: "デバイスは、クラウドプラットフォームの Logitech Sync から管理します。Logitech によると、Teams Rooms、Zoom Rooms、または Google Meet で構成した Rally Bar Huddle には、そのプラットフォームのライセンスも必要です。",
+      },
+    ],
+    chooseOther: [
+      "部品のキットではなく、カメラ、マイク、スピーカーを内蔵した完成したデバイスが1台ほしい。",
+      "組織が Microsoft Teams でミーティングを行っていて、Teams Rooms のデバイスを求めている。",
+      "自分が使うプラットフォーム自身の認定済み会議室用ソフトウェアを、2年間の保証が付いたハードウェアで使いたい。",
+      "クラウド管理と、24時間いつでもサポートを受けられる有料のサービスプランを求めている。",
+      "セキュリティポリシーが、サインインなしの暗号化なしの HTTP で提供される会議室の操作画面を認めていない。",
+    ],
+    chooseCroom: [
+      "Logitech MeetUp のような USB カメラとスピーカーフォンをすでに持っていて、その裏に Raspberry Pi を置きたい。",
+      "どのプラットフォームの会議室ライセンスも、会議室システム用のベンダーのアカウントも持ちたくない。",
+      "組織が Google Workspace を使い、Google Meet か自分の Zoom アカウントでミーティングを行っている。",
+      "読んで変更できるオープンソースソフトウェアを求めている。",
+      "会議室が信頼できるネットワークにあり、ベンダーのサポートがない若いプロジェクトであることを受け入れられる。",
+    ],
+    faq: [
+      {
+        q: "Logitech Rally Bar にライセンスは必要ですか？",
+        a: "Logitech の Rally Bar Huddle のページによると、バーを Microsoft Teams Rooms、Zoom Rooms、Google Meet などのサードパーティのビデオ会議サービスで構成する場合は、プラットフォームのライセンスが必要です。BYOD モードでは、追加のライセンスは必要ないとあります。Logitech Sync の基本プランは、購入に含まれています。",
+      },
+      {
+        q: "Croom で Logitech のカメラは使えますか？",
+        a: "はい、USB 経由で使えます。Croom は Logitech MeetUp をもとに作られていて、USB カメラとスピーカーフォンならどれでもミーティングに参加できます。Croom は Rally Bar の上では動きません。カメラの横に置いた Raspberry Pi か PC で動きます。Rally Bar を USB カメラとして使うことは、Croom ではまだ試していません。",
+      },
+      {
+        q: "CollabOS とは何ですか？",
+        a: "Logitech は CollabOS を、同社のデバイスを統合するオペレーティングシステムと呼んでいます。そのページによると、CollabOS は映像、音声、タッチパネル、センサーを統合するもので、フレーミングとノイズ抑制の機能には RightSight 2 と RightSound 2 という名前が付いています。Croom に、これに並ぶものはありません。カメラのフレーミングは、テーブルの画面からプリセットで行います。自動フレーミングは、模擬の環境でテストしただけです。",
+      },
+      {
+        q: "Teams Rooms を動かす Rally Bar のように、Croom は Microsoft Teams のミーティングに参加できますか？",
+        a: "いいえ。Croom は Teams に対応していません。そうした通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+      },
+    ],
+    sources: [
+      { label: "Logitech Rally Bar 2 product page", url: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2" },
+      { label: "Logitech Rally Bar product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybar" },
+      { label: "Logitech Rally Bar Huddle product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle" },
+      { label: "Logitech CollabOS", url: "https://www.logitech.com/en-us/business/video-collaboration/collabos" },
+      { label: "Logitech Sync and its service plans", url: "https://www.logitech.com/en-us/business/video-collaboration/logitech-sync" },
+      {
+        label: "Logitech Select service plan",
+        url: "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/select-comprehensive-service-plan.html",
+      },
+      { label: "Logitech Tap Scheduler product page", url: "https://www.logitech.com/en-us/business/shop/p/tap-scheduler" },
+      { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
+  {
+    slug: "croom-vs-poly-studio-x",
+    competitor: "poly-studio-x",
+    competitorName: "Poly Studio X",
+    competitorUrl: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
+    title: "Croom と Poly Studio X の比較：Raspberry Pi の会議室は、HP のビデオバーの妥当な代わりになるか",
+    metaTitle: "Croom と Poly Studio X の比較：オープンソースの会議室",
+    description:
+      "HP Poly Studio X のビデオバーは、Teams、Zoom、Google Meet のアプリを内蔵していて、各プロバイダーのライセンスを付けて使います。Croom は無料で、Zoom と Meet に参加します。",
+    intro:
+      "Poly Studio X は、HP のオールインワンのビデオバーのシリーズです。Studio X32 は小さな会議室向け、X52 は中規模の会議室向け、X72 は大きな会議室向けで、どれもカメラ、マイク、スピーカー、ビデオアプリを内蔵しています。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
+    verdict:
+      "Microsoft Teams、Zoom、Google Meet の認定を受け、クラウド管理とベンダーのサポートプランが後ろ盾にある完成したデバイスがほしいなら、Poly Studio X のバーのほうがよい選択です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加できるのは Zoom と Google Meet だけです。Croom はベンダーのサポートがない若いプロジェクトで、ほかのアカウントが主催する Zoom ミーティングには、まず自前の Meeting SDK アプリが Zoom に承認される必要があります。",
+    table: [
+      {
+        criterion: "どんなものか",
+        croom: C.what,
+        other: "ハードウェア。HP が Poly の名前で出している、オールインワンのビデオバーです。カメラ、マイク、スピーカー、ビデオアプリを内蔵しています。",
+      },
+      {
+        criterion: "ライセンスと料金",
+        croom: C.fee,
+        other: "ハードウェアの購入。HP のガイドによると、Teams Rooms、Zoom Rooms、Google Meet などのプロバイダーモードには、そのプロバイダーの要件に沿ったアカウントとライセンスが必要です。",
+      },
+      {
+        criterion: "ハードウェア",
+        croom: C.hardware,
+        other: "HP 自身のバー。Studio X32 はハドルルームや小さな会議室向け、X52 は中規模の会議室向け、X72 は大きな会議室向けで、TC8 または TC10 タッチコントローラーを使います。",
+      },
+      {
+        criterion: "ミーティングプラットフォーム",
+        croom: "Zoom と Google Meet。",
+        other: "各バーのページには、Microsoft Teams、Zoom、Google Meet の認定を受けていると記載されています。HP のガイドには、Dialpad、GoToRoom、RingCentral Rooms、Tencent の名前も挙がっていますが、すべてのシステムで使えるわけではありません。",
+        edge: "other",
+      },
+      {
+        criterion: "Microsoft Teams のミーティング",
+        croom: C.laptop,
+        other: "Microsoft Teams Rooms は、HP のガイドにあるプロバイダーモードの1つです。",
+        edge: "other",
+      },
+      {
+        criterion: "SIP と H.323 の通話",
+        croom: "非対応。",
+        other: "初期設定の Poly Video Mode は、SIP と H.323 による、標準規格に基づくビデオ会議を提供します。",
+        edge: "other",
+      },
+      {
+        criterion: "自分のノートパソコンを使う",
+        croom: "Laptop mode。ルーム端末に付けた USB 切替器とリレーを使います。その時間、会議室のカレンダーを押さえます。",
+        other: "Poly Device Mode。USB でつないだノートパソコンが、バーを外付けのカメラ、マイク、スピーカーとして使います。",
+      },
+      {
+        criterion: "テーブルのコントローラーとドアの表示",
+        croom: "ルーム端末が配信するテーブルの画面とドアサイン。2台目の Pi、タブレット、または壁掛けパネルで表示します。",
+        other: "TC10 タッチコントローラー。ビデオシステムとペアリングすると、会議室を操作します。会議室の外で単体で使うと、Zoom Rooms Scheduler または Microsoft Teams のパネルを動かします。",
+      },
+      {
+        criterion: "管理とアクセス",
+        croom: C.management,
+        other: "クラウドサービスの HP Poly Lens。HP Poly デバイスの一覧管理、監視、トラブルシューティング、ソフトウェア更新を1か所で行え、シングルサインオンがあります。",
+        edge: "other",
+      },
+      {
+        criterion: "保証とサポート",
+        croom: C.support,
+        other: "HP は HP Poly+ サポートを販売していて、週7日24時間の技術サポートとハードウェアの先出し交換があります。私たちが読んだページに、保証期間の記載はありません。",
+        edge: "other",
+      },
+      {
+        criterion: "アカウントとサーバー",
+        croom: C.servers,
+        other: "システムは、クラウドの HP Poly Lens に登録します。Google Meet については、HP のガイドでは、システムを Google Workspace の管理ポータルに登録します。",
+      },
+    ],
+    chooseOther: [
+      "部品のキットではなく、会議室の大きさに合った完成したビデオバーがほしい。",
+      "組織が Microsoft Teams でミーティングを行っている。または、会議室から SIP か H.323 の通話をかける必要がある。",
+      "自分が使うプラットフォーム自身の認定済み会議室用ソフトウェアと、その管理ツールを使いたい。",
+      "すべてのデバイスのクラウド管理と、ハードウェアの交換が付いたベンダーのサポートプランを求めている。",
+      "チームの誰にも、会議室システムを組み立て、インストールし、保守する時間がない。",
+    ],
+    chooseCroom: [
+      "会議室が小さく、Raspberry Pi と USB カメラ、スピーカーフォンで足りる。",
+      "組織が Google Workspace を使い、Google Meet か自分の Zoom アカウントでミーティングを行っている。",
+      "どのプラットフォームの会議室ライセンスも、会議室システム用のベンダーのアカウントも持ちたくない。",
+      "読んで変更できるオープンソースソフトウェアを求めていて、自分で保守する用意がある。",
+    ],
+    faq: [
+      {
+        q: "Poly Studio X にライセンスは必要ですか？",
+        a: "HP の Poly Partner Mode のガイドによると、システムを Teams Rooms、Zoom Rooms、Google Meet などのサードパーティのプロバイダーモードで使うには、そのプロバイダーの要件に沿ったアカウントとライセンスが必要です。Google Meet については、Google Meet のライセンスがある Google Workspace アカウントが必要だと書かれています。初期設定では、システムは Poly Video Mode になっています。",
+      },
+      {
+        q: "Poly Studio X は Zoom、Teams、Google Meet に参加できますか？",
+        a: "Studio X の各ページには、バーが Microsoft Teams、Zoom、Google Meet の認定を受けていると記載されています。Studio X32 のページには、クラウドのビデオアプリが内蔵されていて、PC も別のゲートウェイも必要ないとあります。HP のガイドは、セットアップのときにプロバイダーを1つ選び、あとからシステムのウェブインターフェースで変更する手順を説明しています。変更すると、システムは再起動します。",
+      },
+      {
+        q: "Croom は Zoom や Google Meet の認定を受けていますか？",
+        a: "いいえ。Croom は独立したオープンソースプロジェクトです。Zoom には Zoom の Meeting SDK を通して、Google Meet にはサインインした Google Workspace ユーザーとして参加しますが、どちらの会社の認定も受けていません。",
+      },
+      {
+        q: "Croom は SIP や H.323 の通話をかけられますか？",
+        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティングだけです。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+      },
+    ],
+    sources: [
+      { label: "HP Poly: all-in-one video bars", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html" },
+      { label: "HP Poly Studio X32", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x32.html" },
+      { label: "Poly Studio X52", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html" },
+      { label: "HP Poly Studio X72", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x72.html" },
+      { label: "HP Poly Lens", url: "https://www.hp.com/us-en/poly/software-and-services/software/poly-lens.html" },
+      { label: "HP Poly: software and services", url: "https://www.hp.com/us-en/poly/software-and-services.html" },
+      {
+        label: "HP: Poly Partner Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12912761_en-US-1.pdf",
+      },
+      {
+        label: "HP: Poly Video Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12832044_en-US-1.pdf",
+      },
+      { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Yealink MeetingBar ───────────────────────────
+  {
+    slug: "croom-vs-yealink-meetingbar",
+    competitor: "yealink-meetingbar",
+    competitorName: "Yealink MeetingBar",
+    competitorUrl: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+    title: "Croom と Yealink MeetingBar の比較：Teams や Zoom の認定バーか、自分で作るオープンソースの会議室か",
+    metaTitle: "Croom と Yealink MeetingBar の公平な比較",
+    description:
+      "Yealink MeetingBar のビデオバーは、Microsoft Teams と Zoom の認定を受け、Android で動きます。Croom は Raspberry Pi 用の無料ソフトウェアで、Zoom と Google Meet に参加します。",
+    intro:
+      "Yealink の MeetingBar は、Android をベースにしたオールインワンのビデオバーのシリーズです。MeetingBar A40 は小さな会議室向け、A50 は中規模から大規模の会議室向けで、どちらも Microsoft Teams Rooms on Android のデバイスとして販売されています。A40 は、Zoom Rooms アプライアンスとしても販売されています。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
+    verdict:
+      "組織が Microsoft Teams でミーティングを行っている場合や、2年間のハードウェア保証が付いた、認定済みの完成した Zoom Rooms デバイスを求める場合は、MeetingBar のほうがよい選択です。Croom が向いているのは、Google Workspace を使い、Google Meet か自分の Zoom アカウントでミーティングを行う小さなチームです。私たちが読んだ MeetingBar のページは、プラットフォームとして Microsoft Teams と Zoom を挙げていて、Google Meet には触れていません。Croom はベンダーのサポートがない若いプロジェクトで、インストールと保守は自分で行います。",
+    table: [
+      {
+        criterion: "どんなものか",
+        croom: C.what,
+        other: "ハードウェア。Android 13 をベースにしたオールインワンのビデオバーで、Microsoft Teams Rooms on Android のデバイス、または Zoom Rooms アプライアンスとして販売されています。",
+      },
+      {
+        criterion: "ライセンスと料金",
+        croom: C.fee,
+        other: "ハードウェアの購入。Yealink の手順ページによると、Zoom Rooms にも Microsoft Teams Rooms にも、それぞれのプラットフォームのライセンスが必要です。",
+      },
+      {
+        criterion: "ハードウェア",
+        croom: C.hardware,
+        other: "Yealink 自身のバー。MeetingBar A40 は小さな会議室向け、A50 は中規模から大規模の会議室向けで、CTP25 タッチコンソールを使います。",
+      },
+      {
+        criterion: "Microsoft Teams のミーティング",
+        croom: C.laptop,
+        other: "A40 と A50 は、Microsoft Teams Rooms on Android のデバイスとして販売されています。Yealink によると、A40 とその CTP25 コンソールは Microsoft Teams の認定を受けています。",
+        edge: "other",
+      },
+      {
+        criterion: "Zoom ミーティング",
+        croom: C.zoom,
+        other: "MeetingBar A40 は Zoom Rooms アプライアンスとしても販売されていて、Yealink によると Zoom の認定を受けています。",
+        edge: "other",
+      },
+      {
+        criterion: "Google Meet のミーティング",
+        croom: C.meet,
+        other: "私たちが読んだ MeetingBar のページは、Google Meet に触れていません。ほかの会議アプリについての Yealink の答えは、BYOD モードです。ノートパソコンで通話を行い、バーをそのカメラと音声機器として使います。",
+      },
+      {
+        criterion: "SIP と H.323 の通話",
+        croom: "非対応。",
+        other: "General Mode では、SIP と H.323 の通話の発信と着信ができます。Yealink は、これを MeetingBar A10、A30、A40 と MeetingBoard シリーズについて挙げています。",
+        edge: "other",
+      },
+      {
+        criterion: "自分のノートパソコンを使う",
+        croom: "Laptop mode。ルーム端末に付けた USB 切替器とリレーを使います。その時間、会議室のカレンダーを押さえます。",
+        other: "有線の BYOD モード。USB-C ケーブルでつないだノートパソコンが、バーをカメラ、マイク、スピーカーとして使います。",
+      },
+      {
+        criterion: "テーブルのコントローラーとドアの表示",
+        croom: "ルーム端末が配信するテーブルの画面とドアサイン。2台目の Pi、タブレット、または壁掛けパネルで表示します。",
+        other: "CTP25 タッチコンソール。机の上にも壁にも設置できます。Yealink の製品一覧には、会議室のスケジュール表示パネルの RoomPanel E2 もあります。",
+      },
+      {
+        criterion: "管理とアクセス",
+        croom: C.management,
+        other: "Yealink Management Cloud Service、または Teams 管理センターのような、プラットフォーム自身のコンソール。ファームウェアの一括更新、メールでのアラーム、スケジュールされたタスクがあります。",
+        edge: "other",
+      },
+      {
+        criterion: "保証とサポート",
+        croom: C.support,
+        other: "Teams と Zoom の会議室システムについての Yealink の PrimeCare のページによると、標準で2年間のハードウェア保証が付きます。PrimeCare は、一部の地域で認定パートナーが再販していて、優先サポートと翌営業日交換が加わります。",
+        edge: "other",
+      },
+      {
+        criterion: "アカウントとサーバー",
+        croom: C.servers,
+        other: "Yealink Management Cloud Service は Microsoft Azure 上で動きます。Teams Rooms または Zoom Rooms 用に構成したバーは、そのプラットフォームにサインインするか、そのプラットフォームでアクティベートします。",
+      },
+    ],
+    chooseOther: [
+      "組織が Microsoft Teams でミーティングを行っている。Croom は Teams ミーティングに参加しません。",
+      "自分で申請する SDK アプリを通して Zoom に参加する会議室ではなく、認定済みの Zoom Rooms アプライアンスがほしい。",
+      "部品のキットではなく、2年間のハードウェア保証が付いた完成したデバイスがほしい。",
+      "会議室から SIP か H.323 の通話をかける必要がある。",
+      "セキュリティポリシーが、サインインなしの暗号化なしの HTTP で提供される会議室の操作画面を認めていない。",
+    ],
+    chooseCroom: [
+      "組織が Google Workspace を使い、Google Meet でミーティングを行っている。私たちが読んだ MeetingBar のページは、Google Meet に触れていません。",
+      "どのプラットフォームの会議室ライセンスも、会議室システム用のベンダーのアカウントも持ちたくない。",
+      "すでに持っている、または自由に選べる Raspberry Pi と USB カメラ、スピーカーフォンを使いたい。",
+      "読んで変更できるオープンソースソフトウェアを求めていて、自分で保守する用意がある。",
+    ],
+    faq: [
+      {
+        q: "Yealink MeetingBar にライセンスは必要ですか？",
+        a: "デバイスの接続についての Yealink の手順ページによると、Zoom Rooms にも Microsoft Teams Rooms にも、それぞれのプラットフォーム専用のライセンスが必要です。Zoom Rooms ライセンス、または Microsoft 365 管理センターで取得する Microsoft Teams Rooms ライセンスです。",
+      },
+      {
+        q: "MeetingBar は Google Meet に参加できますか？",
+        a: "私たちが読んだ MeetingBar A40 と A50 のページは、Microsoft Teams と Zoom を挙げていて、Google Meet には触れていません。サードパーティの会議アプリについて、Yealink の A50 のページは BYOD モードを答えとしています。ノートパソコンをバーにつなぎ、アプリを開き、音声とビデオのデバイスとしてバーを選びます。",
+      },
+      {
+        q: "Croom は Zoom や Google Meet の認定を受けていますか？",
+        a: "いいえ。Croom は独立したオープンソースプロジェクトです。Zoom には Zoom の Meeting SDK を通して、Google Meet にはサインインした Google Workspace ユーザーとして参加しますが、どちらの会社の認定も受けていません。",
+      },
+      {
+        q: "MeetingBar のように、Croom は Microsoft Teams のミーティングに参加できますか？",
+        a: "いいえ。Croom は Teams に対応していません。そうした通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+      },
+    ],
+    sources: [
+      {
+        label: "Yealink MeetingBar A40, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+      },
+      { label: "Yealink MeetingBar A40, Zoom Rooms appliance", url: "https://www.yealink.com/en/product-detail/zoom-rooms-meetingbar-a40" },
+      {
+        label: "Yealink MeetingBar A50, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      },
+      { label: "Yealink General Mode", url: "https://www.yealink.com/en/onepage/generalmode" },
+      { label: "Yealink Management Cloud Service", url: "https://www.yealink.com/en/product-detail/management-cloud-service" },
+      { label: "Yealink Partner PrimeCare Service", url: "https://www.yealink.com/en/onepage/prime-care-service" },
+      {
+        label: "Yealink: How to connect to Zoom Rooms and Microsoft Teams Rooms",
+        url: "https://www.yealink.com/en/onepage/how-to-connect-conference",
+      },
+      {
+        label: "Yealink Support: Wired BYOD mode",
+        url: "https://support.yealink.com/docs/a50/wired-byod-mode/9287cc9fb5fa402c85fcc9f489d13cea",
+      },
+      {
+        label: "Yealink: Space IoT devices",
+        url: "https://www.yealink.com/en/product-list/microsoft-zoom-device?filter=space-iot-devices",
+      },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ───────────────────────────── Joan ─────────────────────────────
+  // Joan books rooms and shows them at the door; it does not run the meeting. The page compares it with Croom's door sign and booking.
+  {
+    slug: "croom-vs-joan",
+    competitor: "joan",
+    competitorName: "Joan",
+    competitorUrl: "https://getjoan.com/",
+    title: "Croom と Joan の比較：会議室の予約ディスプレイか、ドアサイン付きの会議室システムか",
+    metaTitle: "Croom と Joan の比較：予約ディスプレイか会議室システムか",
+    description:
+      "Joan は会議室予約のプラットフォームで、ePaper のドア用ディスプレイがあり、デバイスごとにサブスクリプションが必要です。Croom は無料の会議室システムで、ドアサインから Google カレンダーに予約できます。",
+    intro:
+      "Joan は、会議室、デスク、駐車場、備品を予約するためのワークプレイス向けプラットフォームで、会議室のドア用に自社の ePaper ディスプレイがあります。Joan のページが説明しているのは予約とディスプレイで、カメラや、ビデオ通話に参加する方法ではありません。Croom は、会議室のテレビでミーティングを行い、ドアサインも配信する、無料のオープンソースソフトウェアです。そのためこのページでは、Croom の一部分であるドアサインと予約を、Joan が本来の目的としているものと比べます。",
+    verdict:
+      "予約だけなら、Joan は Croom よりずっと多くのことができます。Google Workspace、Microsoft 365、Exchange と同期し、誰もチェックインしなかった会議室を解放し、利用状況の分析を表示します。ePaper ディスプレイは、ケーブルなしでバッテリーで動きます。Croom のドアサインは、会議室のコンピューターが配信する1枚のページです。予約できるのは Google カレンダーだけで、画面は自分で用意して電源をつなぎ、ページはローカルネットワーク上で暗号化なしの HTTP のまま開かれています。Croom が意味を持つのは、会議室のビデオシステムとドアサインを、自分でホストする1つの無料のプロジェクトでまかないたくて、ベンダーのサポートがない若いプロジェクトであることを受け入れられる場合です。",
+    table: [
+      {
+        criterion: "どんなものか",
+        croom: "テレビの裏の会議室のコンピューターで動かす、オープンソースソフトウェア（Apache License 2.0）。ミーティングに参加し、テーブルの画面とドアサインを配信します。",
+        other: "会議室、デスク、駐車場、備品を予約するクラウドプラットフォーム。来訪者管理とデジタルサイネージがあり、Joan 自身の ePaper のドア用ディスプレイもあります。",
+      },
+      {
+        criterion: "ライセンスと料金",
+        croom: C.fee,
+        other: "サブスクリプション。1つのプランにユーザーとデバイスライセンスが含まれ、Joan につなぐ画面には、1台ごとにデバイスライセンスが必要です。ハードウェアは別に購入します。Joan は30日間の無料トライアルを提供しています。",
+        edge: "croom",
+      },
+      {
+        criterion: "ドア用ディスプレイのハードウェア",
+        croom: "ブラウザのある小さな画面なら、どれでも使えます。電源とネットワークが必要です。SMT1019 壁掛けパネルでは、アプリがパネルの縁も状態の色で光らせます。",
+        other: "Joan の ePaper ディスプレイ。Joan 6 Pro はワイヤレスで、Joan によると1回の充電で最大6か月もつバッテリーがあり、オプションで PoE マウントもあります。Joan は、タブレットや LCD ディスプレイでも動きます。",
+        edge: "other",
+      },
+      {
+        criterion: "ビデオミーティング",
+        croom: "会議室は、テレビで Zoom と Google Meet に参加します。操作はテーブルの画面で行います。",
+        other: "Joan の目的ではありません。私たちが読んだページには、カメラも、マイクも、Joan のデバイスから通話に参加する方法も説明されていません。",
+        edge: "croom",
+      },
+      {
+        criterion: "カレンダー",
+        croom: C.calendar,
+        other: "Google Workspace、Microsoft 365、Exchange、iCal。",
+        edge: "other",
+      },
+      {
+        criterion: "ドアの前での予約",
+        croom: "ドアサインの Use now と Book。15分から4時間まで、今日または翌日からの6日間のどれかを予約できます。Google カレンダーが必要です。",
+        other: "ディスプレイ上で、その場で15分、30分、45分、60分の予約ができます。アプリもログインも必要ありません。",
+      },
+      {
+        criterion: "チェックインと、使われない会議室の解放",
+        croom: "誰も来なかった予約を解放する機能はあります。カメラが会議室にいる人数を数えます。初期設定ではオフで、模擬の環境でテストしただけです。",
+        other: "ドアの前でのチェックイン。設定した時間内に誰もチェックインしなければ、会議室は自動で解放されます。",
+        edge: "other",
+      },
+      {
+        criterion: "そのほかの予約方法",
+        croom: "Google カレンダーそのものと、会議室のテーブルの画面。",
+        other: "モバイルアプリ、MyJoan ウェブポータル、Outlook または Google カレンダー、Microsoft Teams と Slack 用のボット。",
+        edge: "other",
+      },
+      {
+        criterion: "利用状況の分析",
+        croom: "予約の分析はありません。自分でホストするダッシュボードには、各会議室の状態とそのミーティングが表示されます。人数を数える機能をオンにした会議室では、カメラが数えた人数も表示されます。",
+        other: "会議室、フロア、建物ごとの稼働率、需要のピーク、予約したのに誰も来なかったケースの傾向。",
+        edge: "other",
+      },
+      {
+        criterion: "管理とアクセス",
+        croom: C.management,
+        other: "MyJoan ウェブポータル。Google または Microsoft 365 によるシングルサインオンと、ロールに基づくアクセス制御があります。デバイスとサーバーは TLS 1.3 で通信します。",
+        edge: "other",
+      },
+      {
+        criterion: "データのある場所",
+        croom: "会議室のコンピューターの中。Croom のサーバー、アカウント、テレメトリーはありません。会議室が通信する相手は、Zoom、Google、自分のダッシュボード、GitHub です。",
+        other: "Joan のクラウドの中。EU のデータセンターにあり、Google Cloud でホストされています。Joan は、今後3か月分の会議室のカレンダーの予定を、主催者と出席者の名前とメールアドレスとともに保存します。",
+      },
+      {
+        criterion: "認定とサポート",
+        croom: C.support,
+        other: "Visionect の商用製品。Visionect は ISO/IEC 27001:2022 の認証を取得しています。Joan 6 Pro のページには、1年間の限定保証が記載されています。",
+        edge: "other",
+      },
+    ],
+    chooseOther: [
+      "必要なのは、会議室の予約とドア用ディスプレイだけである。会議室にはすでにビデオシステムがあるか、そもそも必要ない。",
+      "会議室のカレンダーが Microsoft 365 か Exchange にある。Croom は Microsoft 365 の会議室メールボックスを読み取るだけで、実際のメールボックスではまだ試していません。",
+      "ドアまでケーブルを引かずに、バッテリーで何か月も動くディスプレイがほしい。",
+      "チェックイン、使われない会議室の自動解放、多数の会議室にまたがる利用状況の分析を求めている。",
+      "同じ製品で、デスクの予約、来訪者管理、デジタルサイネージも使いたい。",
+      "セキュリティポリシーが、サインインなしの暗号化なしの HTTP で提供されるページを認めていない。",
+    ],
+    chooseCroom: [
+      "会議室のビデオシステムとドアサインを1つのプロジェクトでまかない、どちらにもサブスクリプションを持ちたくない。",
+      "会議室の予約は Google カレンダーで行っていて、ドアの前とテーブルで予約できれば十分である。",
+      "予約を、会議室のコンピューターと Google のあいだだけにとどめ、ほかのクラウドサービスを間に入れたくない。",
+      "ドアの横に置けるタブレットか壁掛けパネルがあり、そこに電源とネットワークがある。",
+      "会議室が信頼できるネットワークにあり、ベンダーのサポートがない若いプロジェクトであることを受け入れられる。",
+    ],
+    faq: [
+      {
+        q: "Joan はビデオミーティングに参加しますか？",
+        a: "Joan のページが説明しているのは、会議室、デスク、駐車場、備品を予約するプラットフォームで、来訪者管理とデジタルサイネージがあります。私たちが読んだページには、カメラも、マイクも、Joan のデバイスから通話に参加する方法も説明されていません。Zoom との連携は、Zoom Room のカレンダーの予定を Joan のデバイスに表示するものと説明されています。",
+      },
+      {
+        q: "Joan のディスプレイにサブスクリプションは必要ですか？",
+        a: "Joan のページによれば、必要です。Joan 6 Pro のページには、このデバイスにはサブスクリプションが必要で、画面またはパネル1台ごとに Joan のデバイスライセンスが1つ必要だとあります。料金ページには、ディスプレイ本体は別に購入すること、Outlook や Google カレンダーから会議室を予約する人はユーザーとして請求されないことが書かれています。",
+      },
+      {
+        q: "Croom のドアサインは、Croom のほかの部分なしで使えますか？",
+        a: "いいえ。ドアサインは、会議室のコンピューターが配信するページで、そのアドレスの末尾に /sign を付けたところにあり、その1部屋を表示します。ホスティング版も、中央の予約サービスもありません。会議室がそれぞれ、自分のサインを配信します。",
+      },
+      {
+        q: "Croom は Microsoft 365 のカレンダーで会議室を予約できますか？",
+        a: "いいえ。会議室は Microsoft 365 の会議室メールボックスを読み取り、その予約を表示できます。その場合、ドアサインには、ボタンがあるはずの場所に Book this room in Outlook と表示されます。Microsoft 365 のカレンダーの読み取りは、模擬のサービスを相手にテストしただけで、実際のテナントではまだ試していません。",
+      },
+    ],
+    sources: [
+      { label: "Joan: home page", url: "https://getjoan.com/" },
+      { label: "Joan: room booking solution", url: "https://getjoan.com/room-booking-solution/" },
+      { label: "Joan pricing", url: "https://getjoan.com/pricing/" },
+      { label: "Joan 6 Pro product page", url: "https://getjoan.com/shop/joan-6-pro/" },
+      { label: "Joan on any device brand", url: "https://getjoan.com/any-display-brand/" },
+      { label: "Joan security center", url: "https://getjoan.com/security/" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
 ];

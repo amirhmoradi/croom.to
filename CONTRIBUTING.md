@@ -223,5 +223,5 @@ the reference's [Known limitations](docs/reference.md#known-limitations) say whe
    looks for its key service on a machine that has just started").
 5. Open the pull request, and say what you ran it on: real hardware, a container, or stand-ins.
 
-Maintainer: [@amirhmoradi](https://github.com/amirhmoradi). The people and projects Croom stands on are thanked in the
-README's [Thanks and acknowledgements](README.md#thanks-and-acknowledgements).
+Maintainer: [@amirhmoradi](https://github.com/amirhmoradi). The people and projects Croom stands on are thanked in
+[ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).

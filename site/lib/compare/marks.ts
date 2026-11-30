@@ -78,4 +78,58 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // Warranty and support
     null, // Accounts and servers
   ],
+  "logitech-rally-bar": [
+    null, // What it is
+    null, // License and fee
+    null, // Hardware
+    null, // Meeting platforms
+    ["no", "yes"], // Microsoft Teams meetings
+    null, // Using your own laptop
+    ["yes", "yes"], // Table controller and door display
+    null, // Management and access
+    null, // Warranty and support
+    null, // Accounts and servers
+  ],
+  "poly-studio-x": [
+    null, // What it is
+    null, // License and fee
+    null, // Hardware
+    null, // Meeting platforms
+    ["no", "yes"], // Microsoft Teams meetings
+    ["no", "yes"], // SIP and H.323 calls
+    null, // Using your own laptop
+    ["yes", "yes"], // Table controller and door display
+    null, // Management and access
+    null, // Warranty and support
+    null, // Accounts and servers
+  ],
+  "yealink-meetingbar": [
+    null, // What it is
+    null, // License and fee
+    null, // Hardware
+    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Zoom meetings
+    null, // Google Meet meetings: the vendor's pages do not say, so the row keeps to its words
+    ["no", "yes"], // SIP and H.323 calls
+    null, // Using your own laptop
+    ["yes", "yes"], // Table controller and door display
+    null, // Management and access
+    null, // Warranty and support
+    null, // Accounts and servers
+  ],
+  // Joan books rooms and does not run meetings: its rows are about the door sign and booking.
+  joan: [
+    null, // What it is
+    null, // License and fee
+    null, // Door display hardware
+    ["yes", "no"], // Video meetings
+    ["partly", "yes"], // Calendar
+    ["yes", "yes"], // Booking at the door
+    ["partly", "yes"], // Check-in and release of unused rooms
+    null, // Other ways to book
+    null, // Usage analytics
+    null, // Management and access
+    null, // Where the data is
+    null, // Certification and support
+  ],
 };

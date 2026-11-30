@@ -810,4 +810,507 @@ export const GUIDES_ES: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "mini-pc-conference-room-system-debian-ubuntu",
+    topic: "pc-room",
+    title: "Cómo usar un mini PC como ordenador de la sala de reuniones, con Debian o Ubuntu",
+    metaTitle: "Un mini PC como ordenador de la sala: Debian o Ubuntu",
+    description:
+      "Pon un mini PC detrás del televisor en lugar de una Raspberry Pi: Debian 13 o Ubuntu 24.04 LTS sin escritorio, un instalador, y lo que falta por verificar.",
+    intro:
+      "El ordenador de la sala que va detrás del televisor puede ser un PC corriente, como un mini PC o un NUC, en lugar de la Raspberry Pi. El software de la sala es el mismo en los dos. Siendo sinceros desde el principio: todavía no se ha probado un PC en una sala. La instalación en un PC está verificada solo en contenedores, así que trata la primera sala con PC como un ensayo.",
+    body: [
+      { type: "h2", text: "Qué necesitas" },
+      {
+        type: "list",
+        items: [
+          "Un PC con un procesador Intel o AMD de 64 bits (x86-64), como un mini PC o un NUC, y un cable HDMI hasta el televisor de la sala.",
+          "Debian 13 (trixie) o Ubuntu 24.04 LTS (noble), instalado sin entorno de escritorio. Cualquier otro sistema, y cualquier otra versión de estos dos, se rechaza. macOS y Windows no se admiten.",
+          "Una cámara USB y un altavoz con micrófono. Croom está desarrollado sobre la Logitech MeetUp; cualquier cámara USB y altavoz con micrófono sirve para unirse a reuniones.",
+          "Tu móvil o tu portátil en la misma red y, para la primera llamada, una cuenta de Google para la sala o las claves de una aplicación Meeting SDK de Zoom.",
+        ],
+      },
+      { type: "h2", text: "Instala el sistema sin escritorio" },
+      {
+        type: "steps",
+        items: [
+          "Para Debian 13: en el instalador de Debian, desmarca el escritorio en Software selection (selección de programas), y deja marcados SSH server y standard system utilities.",
+          "Para Ubuntu 24.04 LTS: instala Ubuntu Server, no la edición de escritorio.",
+          "Crea una sola cuenta de usuario durante la instalación. La sala se ejecuta con esa cuenta.",
+          "Conecta el televisor por HDMI y la cámara y el altavoz con micrófono por USB, y conecta el PC a la red.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Por qué sin escritorio: el instalador añade el escritorio sobre el que se abre el navegador del televisor. Un PC que ya arranca un escritorio propio, como el de GNOME o el de KDE, se rechaza con el mensaje This PC already starts a desktop of its own (este PC ya arranca un escritorio propio), y no se cambia nada en él.",
+      },
+      { type: "h2", text: "Instala Croom" },
+      {
+        type: "p",
+        text: "Para una sola sala, no hay ningún archivo que editar. Inicia sesión con la cuenta que creaste, desde el teclado o por SSH, descarga el repositorio y ejecuta el instalador. Si no le das un nombre, la sala toma el nombre de la máquina:",
+      },
+      {
+        type: "code",
+        text: "sudo apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nsudo bash installer/install.sh --name \"Board room\"\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Debian no instala sudo cuando se le pone una contraseña a root. En un PC así, hazte root y ejecuta el instalador con el nombre del usuario de la sala:",
+      },
+      {
+        type: "code",
+        text: "apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nbash installer/install.sh --user <name>\nreboot",
+      },
+      {
+        type: "p",
+        text: "Después del reinicio, el televisor muestra Set up this room (configura esta sala) y la dirección de la página de la sala, con un código QR al lado. Un PC instalado sin escritorio no responde a ningún nombre .local, así que el televisor muestra la dirección solo en números. Ábrela en tu móvil o en tu portátil: todo lo demás está en Options (opciones) y después Settings (ajustes), como en una Raspberry Pi. Para varias salas, da a cada PC una configuración preparada, como describe la guía de la Raspberry Pi.",
+      },
+      { type: "h2", text: "Qué hace el instalador en un PC" },
+      {
+        type: "steps",
+        items: [
+          "Comprueba el PC, y no cambia nada en uno que no puede configurar. El sistema debe ser Debian 13 o Ubuntu 24.04 LTS, arrancado por systemd, sin escritorio propio, y todos los paquetes que necesita la sala deben poder instalarse. Cada rechazo termina con Nothing was changed (no se ha cambiado nada).",
+          "Descarga el software de la sala: los paquetes del sistema, el software de la sala como una versión publicada, el navegador de las reuniones, y la configuración y las claves de la sala. Si este paso se interrumpe, no se ha activado nada y el PC arranca como antes. Ejecuta de nuevo el instalador.",
+          "Solo entonces configura el PC para que arranque la sala. El usuario de la sala inicia sesión solo al arrancar, directamente en un escritorio vacío, sin panel y sin iconos, el televisor se pone a 1920 por 1080 a 60 Hz, y se activan los dos servicios de la sala.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Ejecutar de nuevo el instalador es seguro en cualquier momento, y es también la forma de actualizar un PC a mano.",
+      },
+      { type: "h2", text: "En qué se diferencia de una Raspberry Pi" },
+      {
+        type: "list",
+        items: [
+          "Sin conmutador para el portátil. Un PC no tiene conector GPIO para el relé, así que Settings y después Laptop switch dice por qué, sin campos y sin Test the switch (probar el conmutador).",
+          "Sin VNC y sin el icono Start Croom. Inicia la sesión de Google de la sala desde la mesa, en Settings, después Meetings, después Sign in to Google (iniciar sesión en Google).",
+          "Las claves, solo subiéndolas. Un escritorio vacío no monta por sí solo ninguna memoria USB, así que From USB stick (desde una memoria USB) no encuentra ninguna: usa Upload from a laptop (subir desde un portátil).",
+          "Settings y después Network puede no tener nada que mostrar. Un PC instalado sin escritorio configura su red sin NetworkManager, y el instalador no toca eso. Con NetworkManager instalado y gestionando la interfaz, la página funciona como en una Pi.",
+          "Después de una actualización del software desde Settings, si el televisor se queda en negro, ejecuta de nuevo el instalador. Solo el instalador añade las bibliotecas del sistema que un navegador de reuniones más reciente puede llegar a necesitar.",
+          "Las pantallas siguen diciendo TV Pi, Room Pi mouse y Touch Pi. Son nombres en la página, no comprobaciones del hardware.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Si alguna vez el servicio de la sala se detiene, arráncalo por SSH:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl start croom",
+      },
+      { type: "h2", text: "La pantalla de la mesa en un PC" },
+      {
+        type: "p",
+        text: "Un segundo PC puede ser la pantalla de la mesa, solo con Debian 13. Ubuntu se rechaza ahí, porque su Chromium es un snap. Clona en él el repositorio y ejecuta esto con la dirección del ordenador de la sala, y después reinícialo una vez:",
+      },
+      {
+        type: "code",
+        text: "sudo bash installer/install-kiosk.sh --url http://<device>:8080/",
+      },
+      {
+        type: "p",
+        text: "A partir de entonces, la página de la sala se abre a pantalla completa en cada arranque. Se muestra a una escala de 1,5, elegida para un panel táctil de 1920 por 1200, y todavía no hay ningún ajuste para cambiarla: en una pantalla táctil de otro tamaño, puede que la página no quepa.",
+      },
+      { type: "h2", text: "Qué está verificado y qué no" },
+      {
+        type: "p",
+        text: "Todo lo que hay aquí se ha ejecutado en contenedores desechables de Debian 13 y Ubuntu 24.04, con cada cambio: los rechazos, los paquetes, la instalación como versión publicada, los archivos de unidad de los servicios, la página de la sala, el letrero de puerta y la página del televisor respondiendo en el puerto 8080, y el navegador del televisor abriéndose en un escritorio sin pantalla. Nada se ha ejecutado en el hardware de un PC real.",
+      },
+      {
+        type: "warning",
+        text: "No está verificado, porque un contenedor no puede mostrarlo: el inicio de sesión al arrancar, la imagen en un televisor real, una cámara, un micrófono y un altavoz reales, el sonido por HDMI, el ratón virtual, una llamada real de Zoom o de Google Meet, Sign in to Google, una actualización del software desde Settings, y lo que hace el PC después de un corte de luz. El instalador no cambia ningún ajuste de energía: configura el firmware del PC para que arranque cuando vuelva la corriente.",
+      },
+    ],
+    faq: [
+      {
+        q: "¿Puedo usar un PC que ya tiene escritorio, como Ubuntu Desktop?",
+        a: "No. El instalador rechaza un PC que ya arranca un escritorio propio, y no cambia nada en él. Instala Debian 13 sin escritorio, o Ubuntu Server 24.04 LTS.",
+      },
+      {
+        q: "¿Funciona en Windows, en macOS o en otro Linux?",
+        a: "No. En un PC, Croom se instala en Debian 13 o Ubuntu 24.04 LTS, de 64 bits. Cualquier otro sistema, y cualquier otra versión de estos dos, se rechaza. macOS y Windows no se admiten.",
+      },
+      {
+        q: "¿Es un PC mejor ordenador de sala que una Raspberry Pi?",
+        a: "Nadie lo sabe todavía. El software de la sala ha funcionado en salas reales con una Raspberry Pi. En un PC no se ha probado nada en hardware real, y un PC no tiene conmutador para el portátil. Elige un PC si tienes uno de sobra y estás dispuesto a contar cómo te ha ido.",
+      },
+      {
+        q: "¿Cómo se actualiza una sala con PC?",
+        a: "Desde la pantalla de la mesa, en Options, después Settings, después Software, como en una Raspberry Pi, o ejecutando de nuevo el instalador en el PC. Una actualización desde Settings todavía no se ha verificado en un PC.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "microsoft-365-room-calendar-meeting-room-display",
+    topic: "microsoft-365-calendar",
+    title: "Cómo mostrar un calendario de sala de Microsoft 365 en las pantallas de una sala de reuniones",
+    metaTitle: "Un calendario de sala de Microsoft 365 en las pantallas",
+    description:
+      "Haz que una sala Croom lea un buzón de sala de Microsoft 365: registrar la aplicación, leer solo los buzones de sala, cuatro valores y la comprobación.",
+    intro:
+      "Una sala Croom puede leer las reservas de un buzón de sala de Microsoft 365 en lugar de un calendario de Google. Aparecen en la pantalla de la mesa, en el letrero de la puerta y en el televisor, y Join now (unirse ahora) se une a las que tienen un enlace de Zoom o de Google Meet. Siendo sinceros desde el principio: esto está verificado solo con una simulación de Microsoft Graph, nunca con un inquilino (tenant) real.",
+    body: [
+      { type: "h2", text: "Qué hace una sala con Microsoft 365, y qué no" },
+      {
+        type: "list",
+        items: [
+          "Muestra las reservas de la semana del buzón de sala, con cada repetición de una reunión periódica, y consulta el calendario cada 15 segundos.",
+          "Join now se une a una reserva que tiene un enlace de Zoom o de Google Meet. Un enlace de Zoom o de Meet escrito en la invitación tiene prioridad sobre la reunión de Teams que adjunta Outlook.",
+          "Una reserva que solo tiene un enlace de Teams o de Webex se muestra como reserva y no se ofrece unirse a ella. La sala se une a Zoom y a Google Meet.",
+        ],
+      },
+      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
+      {
+        type: "p",
+        text: "La sala lee este calendario y no reserva en él. Use now (usar ahora), Book room (reservar la sala) y End now (terminar ahora) necesitan Google Calendar, así que una sala con Microsoft 365 no tiene ninguno de ellos. Sus pantallas dicen Book this room in Outlook: booking here needs Google Calendar (reserva esta sala en Outlook: para reservar aquí hace falta Google Calendar). Las personas reservan la sala en Outlook.",
+      },
+      {
+        type: "p",
+        text: "Mientras no se puede conectar con Microsoft, la sala conserva las últimas reservas que leyó y dice Calendar offline since (calendario sin conexión desde), con la hora. Las guarda solo en memoria, así que una sala que se reinicia mientras Microsoft está fuera de alcance no tiene reservas que mostrar hasta que responde.",
+      },
+      { type: "h2", text: "Registra la aplicación" },
+      {
+        type: "p",
+        text: "Esto se hace una sola vez, en el centro de administración de Microsoft Entra. La página del propio Microsoft, Register an application, tiene los nombres actuales del portal.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Abre Identity, después Applications, después App registrations, después New registration. Ponle un nombre, por ejemplo Croom rooms, elige Accounts in this organizational directory only (solo las cuentas de este directorio de la organización), deja vacío el URI de redirección y pulsa Register.",
+          "En Overview, la página de resumen de la aplicación, copia el Application (client) ID y el Directory (tenant) ID.",
+          "Abre Certificates & secrets y después New client secret. Copia enseguida el Value (valor) del secreto: solo se muestra en ese momento. El Secret ID que hay al lado no es el secreto.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "No añadas el permiso de aplicación de Microsoft Graph Calendars.Read en API permissions. Concedido ahí, permite a la aplicación leer el calendario de todos los buzones de la organización. El permiso se da solo para los buzones de sala, en el paso siguiente.",
+      },
+      { type: "h2", text: "Deja que lea los buzones de sala, y ningún otro" },
+      {
+        type: "p",
+        text: "La forma que ofrece Microsoft de dar a una aplicación un permiso solo sobre algunos buzones es RBAC for Applications, en Exchange Online. Hace falta un miembro del grupo de roles Organization Management. En Exchange Online PowerShell, después de Connect-ExchangeOnline:",
+      },
+      {
+        type: "code",
+        text: "New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName \"Croom rooms\"\nSet-Mailbox -Identity room1@example.com -CustomAttribute1 \"CroomRoom\"\nNew-ManagementScope -Name \"Croom rooms\" -RecipientRestrictionFilter \"CustomAttribute1 -eq 'CroomRoom'\"\nNew-ManagementRoleAssignment -App <Application ID> -Role \"Application Calendars.Read\" -CustomResourceScope \"Croom rooms\"\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com",
+      },
+      {
+        type: "list",
+        items: [
+          "La primera línea da a conocer la aplicación a Exchange. Los dos ID salen de la página Enterprise applications de Entra, no de App registrations, cuyo Object ID es otro distinto.",
+          "Las dos siguientes marcan los buzones de sala que lee Croom y hacen con ellos un ámbito (scope). Ejecuta la línea de Set-Mailbox una vez por cada sala.",
+          "La cuarta da acceso de solo lectura a los calendarios de esos buzones.",
+          "Las dos últimas lo demuestran: InScope es True para una sala, y False para el buzón de cualquier otra persona.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Microsoft dice que un cambio en los permisos de una aplicación puede tardar de 30 minutos a 2 horas en aplicarse. Si la comprobación de la sala falla justo después de este paso, espera e inténtalo de nuevo.",
+      },
+      { type: "h2", text: "Conserva la invitación en el calendario de la sala" },
+      {
+        type: "p",
+        text: "Un buzón de sala, tal como lo crea Exchange, borra el texto de cada invitación y sustituye su asunto por el nombre del organizador. Entonces la sala muestra el nombre del organizador en todas las reuniones y no encuentra ningún enlace de Zoom o de Meet al que unirse. Para conservar ambos, para cada sala:",
+      },
+      {
+        type: "code",
+        text: "Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false",
+      },
+      { type: "h2", text: "Pon los valores en la sala" },
+      {
+        type: "steps",
+        items: [
+          "En la pantalla de la mesa, o en el navegador de un portátil en la dirección de la página de la sala, que es más cómodo para pegar, toca Options (opciones), después Settings (ajustes), introduce el PIN y abre Calendar.",
+          "En Calendar, elige Microsoft 365. La página muestra entonces los ajustes de Microsoft 365 en lugar de los de Google.",
+          "Introduce el Directory (tenant) ID, el Application (client) ID y el Room mailbox (buzón de sala), por ejemplo room1@example.com.",
+          "En Client secret, toca Type the secret (escribir el secreto) y pega el Value del secreto. No se vuelve a mostrar nunca: la página solo dice cuándo se guardó.",
+          "Toca Save (guardar) y después Restart now (reiniciar ahora).",
+        ],
+      },
+      { type: "h2", text: "Compruébalo" },
+      {
+        type: "p",
+        text: "Abre Settings, después Check (comprobar), y toca Calendar. La comprobación inicia sesión, nombra el buzón de sala y enumera las reservas de los próximos siete días con el enlace que tiene cada una. Para una reunión de Teams dice Teams link (the room does not join Teams), es decir, enlace de Teams (la sala no se une a Teams). Cuando el calendario no se puede leer, dice por qué: el inquilino, el ID de cliente o el secreto rechazados, con el código de Microsoft, o el buzón de sala no encontrado o no abierto a esta aplicación, que es el paso de Exchange. La misma comprobación se ejecuta desde un terminal en el ordenador de la sala:",
+      },
+      {
+        type: "code",
+        text: "/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml",
+      },
+      {
+        type: "p",
+        text: "Después compara con Outlook las reservas de los primeros días en las pantallas de la sala. Nadie ha hecho funcionar todavía una sala con Microsoft 365, así que esta primera comparación importa.",
+      },
+      {
+        type: "warning",
+        text: "Un secreto de cliente caduca en la fecha que se eligió al crearlo, y ese día el calendario deja de leerse. Crea uno nuevo y guárdalo en Settings antes de esa fecha. Las nubes nacionales, como US Government y China, no se admiten.",
+      },
+    ],
+    faq: [
+      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
+      {
+        q: "¿Se puede reservar la sala desde el letrero de la puerta o desde la mesa?",
+        a: "No con un calendario de Microsoft 365. La sala lo lee y no reserva en él, y sus pantallas dicen Book this room in Outlook (reserva esta sala en Outlook). Para reservar desde las pantallas de la sala hace falta Google Calendar.",
+      },
+      {
+        q: "¿Se unirá la sala a una reunión de Teams desde el calendario?",
+        a: "No. Una reserva que solo tiene un enlace de Teams se muestra como reserva, sin botón Join. Si en la invitación se escribe un enlace de Zoom o de Google Meet, la sala se une a ese.",
+      },
+      {
+        q: "¿Qué puede leer la aplicación?",
+        a: "Solo los calendarios de los buzones de sala que pongas en su ámbito, y nunca escribe. El rol es Application Calendars.Read porque la sala necesita el texto de cada invitación para encontrar su enlace de Zoom o de Meet y su código de acceso.",
+      },
+      {
+        q: "¿Dónde se guarda el secreto de cliente?",
+        a: "En el ordenador de la sala, en /etc/croom/microsoft-credentials.json, legible solo por el usuario de la sala. Nunca se escribe en el archivo de configuración, nunca aparece en los registros y nunca se vuelve a mostrar.",
+      },
+      {
+        q: "¿Cómo se muestran las reuniones privadas?",
+        a: "Un buzón de sala quita la marca de privada de una invitación, salvo que RemovePrivateProperty se ponga en false con Set-CalendarProcessing. Una reserva que conserva la marca se muestra como Private meeting (reunión privada) en las pantallas de la sala.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "small-meeting-room-huddle-room-setup",
+    topic: "quick-start",
+    title: "Cómo montar una sala de reuniones pequeña o huddle room para videollamadas",
+    metaTitle: "Montar una sala pequeña o huddle room para videollamadas",
+    description:
+      "Monta una sala pequeña con una Raspberry Pi, un televisor y una cámara USB: un comando, sin panel ni archivo de configuración, y una primera llamada.",
+    intro:
+      "Una sala de reuniones pequeña, o huddle room, necesita poco: un televisor, una cámara con micrófono y algo que se una a la llamada. Con Croom, ese algo es una Raspberry Pi detrás del televisor, con tu móvil como mando. Este es el inicio rápido para una sola sala: sin panel de control, sin pantalla de mesa, sin letrero de puerta, sin calendario y sin ningún archivo que editar.",
+    body: [
+      { type: "h2", text: "Qué necesita una sala pequeña" },
+      {
+        type: "list",
+        items: [
+          "Un ordenador de sala: una Raspberry Pi 4 (4 GB) o una Pi 5 con Raspberry Pi OS de 64 bits con escritorio. Un PC con Debian 13 o Ubuntu 24.04 LTS puede ocupar su lugar; esa instalación está verificada solo en contenedores.",
+          "Un televisor, en su puerto HDMI.",
+          "Una cámara USB con micrófono, y un altavoz: el de la propia cámara o el del televisor.",
+          "Tu red. El ordenador de la sala y tu móvil o tu portátil deben estar en la misma.",
+          "Para la primera llamada, una de estas dos cosas: una cuenta de Google para la sala, para unirse a Google Meet, o las claves de una aplicación Meeting SDK de Zoom, para unirse a Zoom.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Sin ninguna de las dos, la sala arranca y muestra sus páginas, pero no se une a ninguna llamada. Google Meet rechaza a un invitado que llega mediante un navegador automatizado, y Zoom lo bloquea en su cliente web. Croom no disfraza su navegador para esquivarlo. Las salas del proyecto usan un usuario de Google Workspace; una cuenta personal de Google no se ha probado.",
+      },
+      { type: "h2", text: "Instalar: un comando" },
+      {
+        type: "p",
+        text: "En el ordenador de la sala, con la sesión iniciada como su usuario habitual, con un teclado o por SSH:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Esa es toda la instalación. Tarda varios minutos: descarga el software de la sala y un navegador. El instalador escribe él mismo la configuración de la sala: una sala, sin panel de control, sin calendario, sin control del televisor. Si no le das un nombre, la sala toma el nombre de la máquina. Para ponerle uno, termina la primera línea de esta otra manera:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Huddle room\"",
+      },
+      {
+        type: "tip",
+        text: "Para leer el script antes de ejecutarlo como root, clona el repositorio y ejecuta installer/install.sh desde ahí con la misma opción --name, y después reinicia.",
+      },
+      { type: "h2", text: "Qué ves" },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Después del reinicio, el televisor muestra Set up this room (configura esta sala) y una dirección en letras grandes, por ejemplo http://192.168.1.20:8080, con la misma dirección en forma de código QR al lado.",
+          "Abre la dirección en tu móvil o en tu portátil, o apunta al código con la cámara del móvil. Esta es la página de la sala.",
+          "En una sala nueva, la página de la sala muestra Get started (primeros pasos): Sign in to Google, Add Zoom keys, Choose a Settings PIN, Connect a calendar y Pair the TV. Cada fila dice en qué punto está, y un toque abre la pantalla donde se hace.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Si el televisor no muestra nada nuevo unos minutos después del reinicio, mira el software de la sala en el ordenador de la sala:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl status croom\nsudo journalctl -u croom -n 50",
+      },
+      { type: "h2", text: "La primera llamada" },
+      {
+        type: "steps",
+        items: [
+          "Con Google Meet: toca Sign in to Google (iniciar sesión en Google). La primera vez, eliges un PIN de 4 a 8 dígitos. La página de inicio de sesión de Google se abre en el televisor, tu móvil se convierte en un panel táctil para manejarla, y Type on the TV (escribir en el televisor) hace aparecer un teclado. Inicia sesión con la cuenta de Google de la sala y después toca Done (listo).",
+          "Con Zoom: toca Add Zoom keys (añadir las claves de Zoom) y después Type the keys (escribir las claves). Introduce la clave del SDK y el secreto del SDK, toca Save the keys (guardar las claves) y después Restart now (reiniciar ahora).",
+          "En Join with a link (unirse con un enlace), pega un enlace o escribe un ID de reunión de Zoom o un código de Meet, y toca Join (unirse).",
+          "Durante la llamada, tu móvil muestra los controles de la reunión: silenciar, cámara y Leave (salir).",
+        ],
+      },
+      {
+        type: "p",
+        text: "Una llamada de Meet organizada por otra persona puede pedir a su anfitrión que deje entrar a la sala. Las reuniones de Zoom de tu propia cuenta funcionan solo con las dos claves; las reuniones organizadas por otra cuenta necesitan además que Zoom revise tu aplicación. Después de la primera llamada de la sala, el televisor vuelve a su protector de pantalla y Get started desaparece de la página de la sala, para siempre.",
+      },
+      { type: "h2", text: "Qué añadir después" },
+      {
+        type: "list",
+        items: [
+          "Un calendario, para que la sala muestre sus reservas y Join now (unirse ahora): Options (opciones), después Settings (ajustes), después Calendar.",
+          "El control del televisor, para el encendido, la entrada, el volumen y un mando a distancia: Options, después TV, después Find TVs (buscar televisores).",
+          "Una pantalla de mesa: el navegador de cualquier tableta en la misma dirección.",
+          "Un letrero de puerta: cualquier pantalla pequeña con navegador en la misma dirección terminada en /sign.",
+          "El panel de control, para vigilar varias salas: se instala en otra máquina.",
+        ],
+      },
+      { type: "h2", text: "Conviene saberlo" },
+      {
+        type: "warning",
+        text: "Las páginas de la sala están abiertas en tu red, por HTTP sin cifrar. Cualquiera que pueda llegar al ordenador de la sala por el puerto 8080 puede unirse a una reunión y salir de ella desde ahí. Settings es la única parte protegida por el PIN. Pon la sala en una red de confianza.",
+      },
+      {
+        type: "warning",
+        text: "Siendo sinceros, el proyecto todavía no ha probado el inicio rápido en hardware real. Se ejecuta en un contenedor de Debian 13 con cada cambio, hasta la dirección en el televisor y Get started en la página de la sala. El software de sala que instala ha funcionado en salas reales con una Raspberry Pi.",
+      },
+    ],
+    faq: [
+      {
+        q: "¿Necesito antes un panel de control, una pantalla de mesa o un calendario?",
+        a: "No. Cada uno de ellos es un paso siguiente, no algo que necesites antes de la primera llamada. Todo lo que enumeraba Get started sigue en Options y después Settings.",
+      },
+      {
+        q: "¿Puede la sala unirse a Microsoft Teams o Webex?",
+        a: "No. La sala se une a Zoom y a Google Meet. Para otra llamada, únete desde tu propio portátil con su cámara y su micrófono.",
+      },
+      {
+        q: "He olvidado el PIN de Settings. ¿Y ahora?",
+        a: "Se restablece en el ordenador de la sala, desde su teclado o por SSH: borra el archivo /var/lib/croom/settings-pin.json con sudo. La siguiente persona que abra Settings elige un PIN nuevo.",
+      },
+      {
+        q: "¿Cómo actualizo la sala más adelante?",
+        a: "Abre Options, después Settings, después Software, o ejecuta de nuevo el instalador. Ejecutarlo de nuevo actualiza el software y conserva tus ajustes.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-settings-updates-rollback-no-terminal",
+    topic: "settings-updates",
+    title: "Cómo cambiar los ajustes de una sala, actualizarla y volver a la versión anterior desde la pantalla de la mesa",
+    metaTitle: "Ajustes, actualizaciones y vuelta atrás desde la mesa",
+    description:
+      "Cuida una sala Croom sin terminal: Settings protegido por un PIN, guardar con deshacer, actualizaciones que se deshacen solas y wifi con red de seguridad.",
+    intro:
+      "Después de la instalación, una sala Croom se cuida desde su pantalla de mesa. Options (opciones) y después Settings (ajustes) reúne todos los ajustes de la sala que antes exigían SSH: la configuración, las claves, el inicio de sesión de Google, las comprobaciones, el registro, los reinicios, las actualizaciones del software y la wifi. Las mismas páginas funcionan en el navegador de un portátil, en la dirección de la página de la sala.",
+    body: [
+      { type: "h2", text: "El PIN" },
+      {
+        type: "steps",
+        items: [
+          "En la pantalla de la mesa, toca Options y después Settings. La primera vez, te pide que elijas un PIN de 4 a 8 dígitos y que lo introduzcas otra vez.",
+          "A partir de entonces pide el PIN, y sigue desbloqueado durante 5 minutos después de lo último que se haya hecho en él. La barra superior muestra la cuenta atrás, por ejemplo Locks in 4 min (se bloquea en 4 min).",
+          "Toca Lock (bloquear) para terminarlo enseguida. Salir de Settings hacia la pantalla de reposo o hacia una reunión, o recargar la página, también lo termina.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Cinco PIN incorrectos bloquean el teclado del PIN durante 10 minutos. Security cambia el PIN: el actual, y después el nuevo dos veces. Los controles de todos los días quedan fuera del PIN: Camera framing (encuadre de la cámara), Mic level (nivel del micrófono), Screensaver (protector de pantalla), el aspecto de Door sign (letrero de puerta), el mando del televisor y Key click (clic de las teclas).",
+      },
+      { type: "h2", text: "Las páginas" },
+      {
+        type: "list",
+        items: [
+          "Room: el nombre, la ubicación y la empresa de la sala, y la zona horaria.",
+          "Calendar: Google Calendar, Microsoft 365 o ninguno, con los ajustes del elegido y su clave.",
+          "Meetings: las plataformas, las claves del SDK de Zoom y Sign in to Google.",
+          "Devices: el altavoz, el micrófono y la cámara, y los nombres de las posiciones guardadas de la cámara.",
+          "Laptop switch, y AI & dashboard: Laptop mode, el encuadre automático, y la dirección del panel de control y su token de registro.",
+          "Network: una tarjeta por dispositivo, con Change Wi-Fi (cambiar de wifi).",
+          "Check: un botón para cada uno de Calendar, TV, Laptop switch, Google sign-in, Zoom keys y Dashboard.",
+          "Logs: el registro del software de la sala, lo más reciente primero, como All (todo) o Warnings and errors (avisos y errores).",
+          "Software: una tarjeta por dispositivo, con su versión, la más reciente en GitHub, Update (actualizar) y Reboot (reiniciar el equipo).",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Las pantallas llaman TV Pi al ordenador de la sala y Touch Pi a una pantalla de mesa, sean cuales sean los ordenadores.",
+      },
+      { type: "h2", text: "Guardar, reiniciar y deshacer" },
+      {
+        type: "p",
+        text: "Cada campo se comprueba antes de escribir nada. Un valor rechazado dice por qué a su lado, y no se guarda nada. Un ajuste que la sala aplica al momento, como el horario de reservas, dice Saved (guardado). Cualquier otro dice Saved: applies after a restart (guardado: se aplica tras reiniciar), y la página muestra Restart now (reiniciar ahora).",
+      },
+      {
+        type: "p",
+        text: "Después de Restart now, la sala se vigila durante 2 minutos. Si no responde y había un cambio guardado esperando el reinicio, se restaura la configuración con la que la sala arrancó por última vez y la sala se reinicia de nuevo. La página dice entonces Your last change was undone: the room did not start with it (tu último cambio se ha deshecho: la sala no arrancó con él). Un cambio se deshace una sola vez. Las cinco versiones anteriores a cada guardado se conservan junto al archivo de configuración.",
+      },
+      { type: "h2", text: "Actualiza la sala" },
+      {
+        type: "steps",
+        items: [
+          "Abre Options, después Settings, después Software. Cada dispositivo tiene una tarjeta con su versión, la más reciente en GitHub y los cambios entre una y otra.",
+          "Toca Update en la tarjeta de un dispositivo, o Update all (actualizar todo). Update all actualiza el ordenador de la sala en último lugar, porque su actualización reinicia la sala.",
+          "Sigue el progreso en la tarjeta. El ordenador de la sala prepara la nueva versión junto a la que está en marcha, después pasa a ella en un solo paso y reinicia la sala.",
+          "La Pi de la pantalla de la mesa instala la nueva versión y se reinicia sola. Un panel de letrero de puerta cuya aplicación está configurada como propietaria del dispositivo (device owner) instala la última versión publicada de su aplicación sin preguntar.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Las versiones son commits de la rama main en GitHub. El ordenador de la sala pregunta a GitHub por la más reciente, sin cuenta, y conserva la respuesta 10 minutos. Cuando GitHub no responde, Software dice Can't check for updates right now (ahora mismo no se pueden buscar actualizaciones), y todo lo demás funciona. Una actualización se rechaza durante una reunión, y mientras un cambio guardado espera un reinicio: primero Restart now, y después actualiza.",
+      },
+      { type: "h2", text: "Lo que se deshace solo, y Switch back to" },
+      {
+        type: "list",
+        items: [
+          "El ordenador de la sala: si la sala no responde en los 3 minutos siguientes a una actualización, vuelve a la versión anterior, se reinicia y dice que la actualización se ha deshecho porque la sala no arrancó con ella.",
+          "Una preparación que falla, o que un corte de luz interrumpe, nunca ha tocado la versión en marcha.",
+          "La Pi de la pantalla de la mesa: si no ha dado señales con la nueva versión en los 5 minutos siguientes a su reinicio, vuelve a la anterior y se reinicia de nuevo.",
+          "El panel del letrero de puerta: no hay vuelta atrás, porque Android solo instala una versión más reciente.",
+        ],
+      },
+      {
+        type: "p",
+        text: "El ordenador de la sala conserva las dos versiones más recientes. Switch back to (volver a), en su tarjeta, pasa a mano a la anterior.",
+      },
+      { type: "h2", text: "Wifi con red de seguridad" },
+      {
+        type: "p",
+        text: "Change Wi-Fi, en la tarjeta de un dispositivo, pasa ese dispositivo a otra red. El dispositivo conserva la red en la que está, se une a la nueva y, en 90 segundos, tiene que poder hacer allí su trabajo: una pantalla de mesa o un letrero de puerta debe llegar al ordenador de la sala, y el ordenador de la sala a su puerta de enlace y a su pantalla de mesa. Si no, vuelve a la red anterior y dice por qué. Las redes WPA-Enterprise y WEP se rechazan, y también un cambio de wifi durante una reunión.",
+      },
+      { type: "h2", text: "Cuándo sigue haciendo falta un terminal" },
+      {
+        type: "p",
+        text: "La primera instalación es un comando, y un PIN olvidado solo se restablece en el ordenador de la sala, desde su teclado o por SSH. No hace falta reiniciar: la siguiente persona que abra Settings elige un PIN nuevo.",
+      },
+      {
+        type: "code",
+        text: "sudo rm /var/lib/croom/settings-pin.json",
+      },
+      {
+        type: "warning",
+        text: "Siendo sinceros sobre las pruebas: guardar y deshacer, las actualizaciones del software y la vuelta a la versión anterior, y la wifi con su red de seguridad se han probado con simulaciones de las herramientas del propio sistema, de GitHub y de Android, todavía no en los dispositivos propios de una sala. Las páginas de Settings van por HTTP sin cifrar en la red de la oficina, así que el PIN y una clave subida la cruzan sin cifrar.",
+      },
+    ],
+    faq: [
+      {
+        q: "¿Y si una actualización estropea la sala?",
+        a: "El ordenador de la sala vuelve atrás por sí solo: si la sala no responde en 3 minutos, regresa a la versión anterior y se reinicia. También puedes volver atrás a mano con Switch back to, en su tarjeta. La actualización de la aplicación de un panel de letrero de puerta no se puede deshacer.",
+      },
+      {
+        q: "¿Puedo actualizar durante una reunión?",
+        a: "No. Reiniciar la sala, reiniciar el equipo, actualizar, cambiar de wifi e iniciar sesión en Google se rechazan durante una reunión, con el mensaje Leave the meeting first (sal primero de la reunión). Antes de pasar a una nueva versión, una actualización espera además a que termine una reunión en curso, hasta 30 minutos.",
+      },
+      {
+        q: "¿Funcionan las mismas páginas desde un portátil?",
+        a: "Sí. Abre la dirección de la página de la sala, por ejemplo http://10.0.0.21:8080, en el navegador de un portátil conectado a la red de la oficina, y después Options y Settings. Es más cómodo para pegar claves. Solo falta el teclado en pantalla.",
+      },
+      {
+        q: "¿Quién puede abrir Settings?",
+        a: "Cualquiera que esté en la red y conozca el PIN. El resto de la página de la sala no pide inicio de sesión. Cinco PIN incorrectos bloquean el teclado del PIN durante 10 minutos.",
+      },
+      {
+        q: "¿Funciona esto cuando el ordenador de la sala es un PC?",
+        a: "Las mismas páginas están ahí. Una actualización del software desde Settings no se ha verificado en un PC, y Network puede decir que la red del PC está configurada de otra manera. Si el televisor se queda en negro después de una actualización en un PC, ejecuta de nuevo el instalador.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
 ];

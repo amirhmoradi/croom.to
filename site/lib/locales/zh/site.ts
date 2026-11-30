@@ -172,9 +172,9 @@ export const SITE_ZH: SiteCopy = {
     ],
     guidesTitle: "指南",
     guidesAll: "全部指南",
-    originTitle: "始于法国，公开开发",
+    originTitle: "在法国公开开发",
     originBody: "Croom 起初是为了不再向卖会议服务的公司租会议室。它由使用它的人开发。",
-    originBy: "发起人：",
+    originBy: "开发者：",
     supportTitle: "一起把它做得更好",
     supportBody: "在我们没试过的电视、摄像头或面板上用过 Croom？请告诉我们结果如何。",
     supportIssue: "提交问题反馈",
@@ -303,10 +303,10 @@ export const SITE_ZH: SiteCopy = {
         ],
       },
       {
-        title: "它从哪里来",
+        title: "谁在开发它",
         paras: [
-          "Croom 脱胎于 Peter Mansour 的 PiMeet，是 PiMeet 最早证明了一台 Raspberry Pi 可以运行一间会议室。Amir Moradi 在法国发起了 Croom。",
-          "如今会议室能做的大部分事情，都是 Ben 在真实的会议室里运行 Croom 的过程中做出来的。它由使用它的人开发。搭建一间会议室，您就是其中一员。",
+          "Croom 由 Amir Moradi 在法国公开开发：每一次改动都是公开的。",
+          "它建立在他人的工作之上，对他们的致谢写在代码仓库里。搭建一间会议室，告诉我们结果如何，您也就参与了它的开发。",
         ],
       },
     ],
@@ -455,12 +455,11 @@ export const SITE_ZH: SiteCopy = {
     tagline: "用一台 Raspberry Pi 运行的会议室。免费、开源。",
     /** One line that explains the name. */
     name: "Croom：属于您自己的会议室（conference room）",
-    startedBy: "始于法国，发起人：",
-    builtOn: "基于",
-    by: "开发，原作者",
-    roomSoftware: "会议室软件开发：",
+    builtBy: "在法国开发，开发者：",
     icons: "图标",
     typeface: "字体",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "致谢",
     source: "源代码",
     /** Followed by a link to Cachety. */
     licenseSite: "网站代码采用 AGPL-3.0，源自",

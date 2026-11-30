@@ -808,4 +808,507 @@ export const GUIDES_JA: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "mini-pc-conference-room-system-debian-ubuntu",
+    topic: "pc-room",
+    title: "ミニ PC を会議室のコンピューターにする方法（Debian または Ubuntu）",
+    metaTitle: "ミニ PC を会議室のコンピューターにする方法：Debian、Ubuntu",
+    description:
+      "Raspberry Pi の代わりに、ミニ PC を会議室のテレビの裏に置く方法。デスクトップなしの Debian 13 または Ubuntu 24.04 LTS、インストーラー1つ、そしてまだ検証できていないこと。",
+    intro:
+      "テレビの裏に置く会議室のコンピューターは、Raspberry Pi の代わりに、ミニ PC や NUC のようなふつうの PC でもかまいません。会議室のソフトウェアは、どちらでも同じです。最初に正直に言っておくと、PC はまだ実際の会議室で試していません。PC へのインストールは、コンテナの中でだけ検証しています。最初の PC の会議室は、試験運用として扱ってください。",
+    body: [
+      { type: "h2", text: "必要なもの" },
+      {
+        type: "list",
+        items: [
+          "64 ビットの Intel または AMD プロセッサー（x86-64）を搭載した PC。たとえばミニ PC や NUC です。それに、会議室のテレビにつなぐ HDMI ケーブル。",
+          "Debian 13（trixie）または Ubuntu 24.04 LTS（noble）を、デスクトップ環境なしでインストールしたもの。これ以外のシステムと、この2つのほかのリリースは、インストーラーに拒否されます。macOS と Windows には対応していません。",
+          "USB カメラとスピーカーフォン。Croom は Logitech MeetUp をもとに作られていますが、USB カメラとスピーカーフォンならどれでもミーティングに参加できます。",
+          "同じネットワークにつないだ、自分のスマートフォンかノートパソコン。最初の通話には、会議室用の Google アカウントか、Zoom Meeting SDK アプリの鍵も必要です。",
+        ],
+      },
+      { type: "h2", text: "システムをデスクトップなしでインストールする" },
+      {
+        type: "steps",
+        items: [
+          "Debian 13 の場合：Debian のインストーラーの Software selection（ソフトウェアの選択）でデスクトップのチェックを外し、SSH server と standard system utilities は残します。",
+          "Ubuntu 24.04 LTS の場合：デスクトップ版ではなく、Ubuntu Server をインストールします。",
+          "インストール中に、ユーザーアカウントを1つ作ります。会議室は、そのアカウントで動きます。",
+          "テレビを HDMI で、カメラとスピーカーフォンを USB でつなぎ、PC をネットワークに接続します。",
+        ],
+      },
+      {
+        type: "p",
+        text: "デスクトップなしにするのは、テレビのブラウザが開くデスクトップを、インストーラーが自分で追加するからです。GNOME や KDE のような独自のデスクトップをすでに起動する PC は、This PC already starts a desktop of its own（この PC は、すでに独自のデスクトップを起動しています）というメッセージで拒否され、その PC では何も変更されません。",
+      },
+      { type: "h2", text: "Croom をインストールする" },
+      {
+        type: "p",
+        text: "会議室が1つなら、編集するファイルはありません。作ったアカウントで、キーボードから、または SSH でサインインし、リポジトリを取得して、インストーラーを実行します。名前を指定しなければ、会議室にはマシンの名前が付きます。",
+      },
+      {
+        type: "code",
+        text: "sudo apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nsudo bash installer/install.sh --name \"Board room\"\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Debian は、root にパスワードを設定すると、sudo をインストールしません。そうした PC では、root になり、代わりに会議室のユーザーの名前を指定してインストーラーを実行します。",
+      },
+      {
+        type: "code",
+        text: "apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nbash installer/install.sh --user <name>\nreboot",
+      },
+      {
+        type: "p",
+        text: "再起動のあと、テレビに Set up this room と会議室のページのアドレスが表示され、その横に QR コードが出ます。デスクトップなしでインストールした PC は .local の名前に応答しないので、テレビにはアドレスが数字だけで表示されます。そのアドレスを、スマートフォンかノートパソコンで開きます。残りはすべて、Raspberry Pi の場合と同じく、Options、Settings の順に開いたところにあります。会議室が複数ある場合は、Raspberry Pi のガイドにあるとおり、PC ごとに用意した設定ファイルを渡します。",
+      },
+      { type: "h2", text: "インストーラーが PC で行うこと" },
+      {
+        type: "steps",
+        items: [
+          "PC を確認し、セットアップできない PC では何も変更しません。システムは Debian 13 または Ubuntu 24.04 LTS で、systemd で起動し、独自のデスクトップがなく、会議室に必要なパッケージがすべてインストールできなければなりません。拒否するときのメッセージは、どれも Nothing was changed.（何も変更していません）で終わります。",
+          "会議室のソフトウェアを取得します。システムのパッケージ、リリースとしての会議室のソフトウェア、ミーティング用のブラウザ、会議室の設定と鍵です。この段階で止まった場合は、まだ何も有効になっておらず、PC は以前と同じように起動します。インストーラーをもう一度実行してください。",
+          "そのあとで初めて、PC が会議室を起動するように設定します。起動時に会議室のユーザーが自動でサインインし、パネルもアイコンもない最小限のデスクトップに直接入ります。テレビは 1920×1080、60 Hz に設定され、会議室の2つのサービスが有効になります。",
+        ],
+      },
+      {
+        type: "p",
+        text: "インストーラーは、いつもう一度実行しても安全です。PC を手動で更新するときも、同じようにインストーラーを実行します。",
+      },
+      { type: "h2", text: "Raspberry Pi と違うところ" },
+      {
+        type: "list",
+        items: [
+          "ノートパソコンへの切替はありません。PC にはリレー用の GPIO ヘッダーがないので、Settings、Laptop switch の順に開くと、その理由が表示されます。入力欄も Test the switch もありません。",
+          "VNC も、Start Croom のアイコンもありません。会議室の Google へのサインインは、テーブルから Settings、Meetings、Sign in to Google の順に進んで行います。",
+          "鍵は、アップロードでだけ渡せます。最小限のデスクトップは USB メモリを自動ではマウントしないので、From USB stick では何も見つかりません。ノートパソコンから Upload を使ってください。",
+          "Settings、Network の順に開いても、何も表示されないことがあります。デスクトップなしでインストールした PC は、NetworkManager を使わずにネットワークを設定していて、インストーラーはそこには手を付けません。NetworkManager がインストールされていて、インターフェースを管理していれば、このページは Pi と同じように動きます。",
+          "Settings からソフトウェアを更新したあと、テレビに何も映らないままなら、インストーラーをもう一度実行します。新しいミーティング用ブラウザが必要とするかもしれないシステムライブラリを追加するのは、インストーラーだけです。",
+          "画面には、PC でも TV Pi、Room Pi mouse、Touch Pi と表示されます。これらはページ上の名前であって、ハードウェアを調べた結果ではありません。",
+        ],
+      },
+      {
+        type: "p",
+        text: "会議室のサービスが止まってしまったときは、SSH から起動します。",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl start croom",
+      },
+      { type: "h2", text: "PC をテーブルの画面にする" },
+      {
+        type: "p",
+        text: "2台目の PC をテーブルの画面にできますが、Debian 13 に限ります。Ubuntu は、Chromium が snap なので、ここでは拒否されます。その PC にリポジトリをクローンし、会議室のコンピューターのアドレスを指定して次のコマンドを実行してから、一度再起動します。",
+      },
+      {
+        type: "code",
+        text: "sudo bash installer/install-kiosk.sh --url http://<device>:8080/",
+      },
+      {
+        type: "p",
+        text: "これで、起動のたびに会議室のページが全画面で開きます。ページは 1.5 倍に拡大して表示されます。これは 1920×1200 のタッチパネルに合わせて選んだ倍率で、変更する設定はまだありません。ほかの大きさのタッチ画面では、ページが収まらないことがあります。",
+      },
+      { type: "h2", text: "検証できていること、できていないこと" },
+      {
+        type: "p",
+        text: "ここに書いたことはすべて、変更のたびに、使い捨ての Debian 13 と Ubuntu 24.04 のコンテナの中で実行しています。拒否の動作、パッケージ、リリースとしてのインストール、サービスのユニットファイル、ポート 8080 で応答する会議室のページ、ドアサイン、テレビのページ、そして画面のないデスクトップで開くテレビのブラウザです。実機の PC では、何も実行していません。",
+      },
+      {
+        type: "warning",
+        text: "コンテナでは確かめられないので、次のことは検証できていません。起動時のサインイン、実際のテレビでの映像、実際のカメラ、マイク、スピーカー、HDMI 経由の音声、仮想マウス、実際の Zoom や Google Meet の通話、Sign in to Google、Settings からのソフトウェアの更新、そして停電のあとの PC の動作です。インストーラーは、電源の設定を何も変更しません。電源が戻ったら起動するように、PC のファームウェアを設定してください。",
+      },
+    ],
+    faq: [
+      {
+        q: "Ubuntu Desktop のように、すでにデスクトップがある PC は使えますか？",
+        a: "いいえ。インストーラーは、独自のデスクトップをすでに起動する PC を拒否し、その PC では何も変更しません。Debian 13 をデスクトップなしでインストールするか、Ubuntu Server 24.04 LTS をインストールしてください。",
+      },
+      {
+        q: "Windows、macOS、ほかの Linux でも動きますか？",
+        a: "いいえ。PC では、Croom は 64 ビットの Debian 13 または Ubuntu 24.04 LTS にインストールします。これ以外のシステムと、この2つのほかのリリースは拒否されます。macOS と Windows には対応していません。",
+      },
+      {
+        q: "会議室のコンピューターとして、PC は Raspberry Pi より優れていますか？",
+        a: "まだ誰にもわかりません。会議室のソフトウェアは、Raspberry Pi では実際の会議室で動いてきました。PC では、実機で試したことは何もなく、ノートパソコンへの切替もありません。余っている PC があり、結果がどうだったかを知らせてもよいと思えるなら、PC を選んでください。",
+      },
+      {
+        q: "PC の会議室は、どうやって更新しますか？",
+        a: "Raspberry Pi の場合と同じく、テーブルの画面で Options、Settings、Software の順に開いて行います。または、PC でインストーラーをもう一度実行します。Settings からの更新は、PC ではまだ検証できていません。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "microsoft-365-room-calendar-meeting-room-display",
+    topic: "microsoft-365-calendar",
+    title: "Microsoft 365 の会議室カレンダーを、会議室の画面に表示する方法",
+    metaTitle: "Microsoft 365 の会議室カレンダーを会議室の画面に表示する方法",
+    description:
+      "Croom の会議室に、Microsoft 365 の会議室メールボックスを読み取らせる方法。アプリの登録、会議室メールボックスだけの読み取り権限、Settings に入れる4つの値、動作の確認まで。",
+    intro:
+      "Croom の会議室は、Google カレンダーの代わりに、Microsoft 365 の会議室メールボックスの予約を読み取れます。予約はテーブルの画面、ドアサイン、テレビに表示され、Zoom か Google Meet のリンクがある予約には Join now で参加できます。最初に正直に言っておくと、これは Microsoft Graph の代わりの模擬のサービスを相手に検証しただけで、実際のテナントでは一度も検証していません。",
+    body: [
+      { type: "h2", text: "Microsoft 365 の会議室ができること、できないこと" },
+      {
+        type: "list",
+        items: [
+          "会議室メールボックスの1週間分の予約を、定期的なミーティングの各回も含めて表示し、15秒ごとにカレンダーを確認します。",
+          "Join now で、Zoom か Google Meet のリンクがある予約に参加します。招待に入力された Zoom か Meet のリンクは、Outlook が付ける Teams ミーティングより優先されます。",
+          "Teams か Webex のリンクしかない予約は、予約として表示されますが、参加の操作は出ません。会議室が参加するのは、Zoom と Google Meet です。",
+        ],
+      },
+      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
+      {
+        type: "p",
+        text: "会議室はこのカレンダーを読み取りますが、そこに予約はしません。Use now、Book room、End now には Google カレンダーが必要なので、Microsoft 365 の会議室にはどれもありません。会議室の画面には、Book this room in Outlook: booking here needs Google Calendar と表示されます。この会議室は Outlook で予約してください、ここでの予約には Google カレンダーが必要です、という意味です。利用者は、Outlook で会議室を予約します。",
+      },
+      {
+        type: "p",
+        text: "Microsoft につながらないあいだ、会議室は最後に読み取った予約を保持し、Calendar offline since と時刻を表示します。予約はメモリの中にしか保持しないので、Microsoft につながらないあいだに再起動した会議室には、Microsoft が応答するまで、表示できる予約がありません。",
+      },
+      { type: "h2", text: "アプリケーションを登録する" },
+      {
+        type: "p",
+        text: "これは、Microsoft Entra 管理センターで一度だけ行います。ポータルの現在の表示名は、Microsoft 自身のページ Register an application（アプリケーションの登録）にあります。",
+      },
+      {
+        type: "steps",
+        items: [
+          "Identity、Applications、App registrations、New registration の順に開きます。名前を付け（たとえば Croom rooms）、Accounts in this organizational directory only を選び、リダイレクト URI は空のままにして、Register を押します。",
+          "アプリの Overview で、Application (client) ID と Directory (tenant) ID をコピーします。",
+          "Certificates & secrets、New client secret の順に開きます。シークレットの Value を、その場ですぐにコピーします。表示されるのは、このときだけです。その横にある Secret ID は、シークレットではありません。",
+        ],
+      },
+      {
+        type: "warning",
+        text: "API permissions で、Microsoft Graph のアプリケーションのアクセス許可 Calendars.Read を追加しないでください。そこで付与すると、アプリケーションは組織内のすべてのメールボックスのカレンダーを読み取れるようになります。この権限は、次の手順で、会議室メールボックスに対してだけ与えます。",
+      },
+      { type: "h2", text: "会議室メールボックスだけを読み取れるようにする" },
+      {
+        type: "p",
+        text: "アプリケーションに、一部のメールボックスに対してだけ権限を与える Microsoft の方法が、Exchange Online の RBAC for Applications です。これには、Organization Management 役割グループのメンバーが必要です。Exchange Online PowerShell で、Connect-ExchangeOnline のあとに次を実行します。",
+      },
+      {
+        type: "code",
+        text: "New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName \"Croom rooms\"\nSet-Mailbox -Identity room1@example.com -CustomAttribute1 \"CroomRoom\"\nNew-ManagementScope -Name \"Croom rooms\" -RecipientRestrictionFilter \"CustomAttribute1 -eq 'CroomRoom'\"\nNew-ManagementRoleAssignment -App <Application ID> -Role \"Application Calendars.Read\" -CustomResourceScope \"Croom rooms\"\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com",
+      },
+      {
+        type: "list",
+        items: [
+          "1行目は、アプリケーションを Exchange に知らせます。2つの ID はどちらも、Entra の Enterprise applications のページのものです。App registrations のページのものではありません。そちらの Object ID は、別のものです。",
+          "次の2行は、Croom が読み取る会議室メールボックスに印を付け、それらを1つのスコープにまとめます。Set-Mailbox の行は、会議室ごとに1回実行します。",
+          "4行目は、それらのメールボックスのカレンダーに、読み取り専用のアクセスを与えます。",
+          "最後の2行で、それを確かめます。InScope は、会議室では True、ほかの人のメールボックスでは False になります。",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Microsoft によると、アプリケーションの権限の変更が反映されるまでに、30分から2時間かかることがあります。この手順の直後に会議室のチェックが失敗したら、待ってからもう一度試してください。",
+      },
+      { type: "h2", text: "招待の内容を会議室のカレンダーに残す" },
+      {
+        type: "p",
+        text: "Exchange が作ったままの会議室メールボックスは、招待の本文を削除し、件名を主催者の名前に置き換えます。すると会議室は、どのミーティングにも主催者の名前を表示し、参加に使う Zoom や Meet のリンクを見つけられません。両方を残すには、会議室ごとに次を実行します。",
+      },
+      {
+        type: "code",
+        text: "Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false",
+      },
+      { type: "h2", text: "値を会議室に入れる" },
+      {
+        type: "steps",
+        items: [
+          "テーブルの画面で、または会議室のページのアドレスを開いたノートパソコンのブラウザで、Options、Settings の順にタップし、PIN を入力して Calendar を開きます。貼り付けには、ノートパソコンのほうが簡単です。",
+          "Calendar で Microsoft 365 を選びます。ページには、Google の設定の代わりに Microsoft 365 の設定が表示されます。",
+          "Directory (tenant) ID、Application (client) ID、Room mailbox を入力します。Room mailbox は、たとえば room1@example.com です。",
+          "Client secret では、Type the secret をタップし、シークレットの Value を貼り付けます。これが再び表示されることはありません。ページに出るのは、いつ保存したかだけです。",
+          "Save、Restart now の順にタップします。",
+        ],
+      },
+      { type: "h2", text: "確認する" },
+      {
+        type: "p",
+        text: "Settings、Check の順に開き、Calendar をタップします。チェックはサインインし、会議室メールボックスの名前を示し、今後7日間の予約を、それぞれに付いているリンクとともに一覧表示します。Teams ミーティングには、Teams link (the room does not join Teams) と表示されます。会議室は Teams には参加しない、という意味です。カレンダーを読み取れないときは、理由が示されます。テナント、クライアント ID、シークレットのどれかが拒否された場合は、Microsoft のコードが付きます。会議室メールボックスが見つからない、またはこのアプリケーションに開かれていない場合は、Exchange の手順に原因があります。同じチェックは、会議室のコンピューターのターミナルからも実行できます。",
+      },
+      {
+        type: "code",
+        text: "/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml",
+      },
+      {
+        type: "p",
+        text: "次に、最初の数日分の予約を、会議室の画面と Outlook で見比べます。会議室を Microsoft 365 につないで動かした人はまだいないので、この最初の見比べが大切です。",
+      },
+      {
+        type: "warning",
+        text: "クライアントシークレットは、作成時に選んだ日に期限が切れ、その日からカレンダーは読み取られなくなります。その前に新しいシークレットを作り、Settings で保存してください。US Government や China などのナショナルクラウドには対応していません。",
+      },
+    ],
+    faq: [
+      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
+      {
+        q: "ドアサインやテーブルから、会議室を予約できますか？",
+        a: "Microsoft 365 のカレンダーでは、できません。会議室はカレンダーを読み取りますが、そこに予約はせず、画面には Book this room in Outlook と表示されます。会議室の画面からの予約には、Google カレンダーが必要です。",
+      },
+      {
+        q: "会議室は、カレンダーから Teams ミーティングに参加しますか？",
+        a: "いいえ。Teams のリンクしかない予約は、予約として表示されますが、Join ボタンはありません。招待に Zoom か Google Meet のリンクが入力されていれば、会議室はそちらに参加します。",
+      },
+      {
+        q: "アプリケーションは何を読み取れますか？",
+        a: "スコープに入れた会議室メールボックスのカレンダーだけで、書き込みは一切しません。ロールが Application Calendars.Read なのは、Zoom や Meet のリンクとパスコードを見つけるために、会議室が招待の本文を必要とするからです。",
+      },
+      {
+        q: "クライアントシークレットはどこに保存されますか？",
+        a: "会議室のコンピューターの /etc/croom/microsoft-credentials.json です。読めるのは、会議室のユーザーだけです。設定ファイルに書き込まれることも、ログに記録されることも、再び表示されることもありません。",
+      },
+      {
+        q: "非公開のミーティングはどう表示されますか？",
+        a: "会議室メールボックスは、Set-CalendarProcessing で RemovePrivateProperty を false にしないかぎり、招待の非公開の印を外します。印が残っている予約は、会議室の画面に Private meeting と表示されます。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "small-meeting-room-huddle-room-setup",
+    topic: "quick-start",
+    title: "小さな会議室やハドルルームを、ビデオ通話用にセットアップする方法",
+    metaTitle: "小さな会議室・ハドルルームをビデオ通話用にセットアップする方法",
+    description:
+      "Raspberry Pi、テレビ、USB カメラで、小さな会議室を1つセットアップする方法。コマンド1つで、ダッシュボードも設定ファイルもいりません。最初の Zoom か Meet の通話まで。",
+    intro:
+      "小さな会議室やハドルルームに必要なものは、わずかです。テレビ、マイク付きのカメラ、そして通話に参加する何かです。Croom では、それがテレビの裏の Raspberry Pi で、リモコンは自分のスマートフォンです。これは、会議室1つのためのクイックスタートです。ダッシュボードも、テーブルの画面も、ドアサインも、カレンダーも、編集するファイルもありません。",
+    body: [
+      { type: "h2", text: "小さな会議室に必要なもの" },
+      {
+        type: "list",
+        items: [
+          "会議室のコンピューター。Raspberry Pi 4（4 GB）または Pi 5 で、デスクトップ付きの Raspberry Pi OS 64 ビット版を動かします。Debian 13 か Ubuntu 24.04 LTS の PC でも代わりになります。このインストールは、コンテナの中でだけ検証しています。",
+          "その HDMI 端子につなぐテレビ。",
+          "マイク付きの USB カメラと、スピーカー。スピーカーは、カメラのものでもテレビのものでもかまいません。",
+          "自分のネットワーク。会議室のコンピューターと、自分のスマートフォンかノートパソコンは、同じネットワークにつなぎます。",
+          "最初の通話には、次のどちらかが必要です。Google Meet に参加するための会議室用の Google アカウント、または Zoom に参加するための Zoom Meeting SDK アプリの鍵です。",
+        ],
+      },
+      {
+        type: "p",
+        text: "どちらもない場合、会議室は起動してページを表示しますが、通話には参加しません。Google Meet は、自動操作されたブラウザから来るゲストを拒否し、Zoom はウェブクライアントでそうしたゲストをブロックします。Croom は、これをすり抜けるためにブラウザを偽装することはしません。プロジェクトの会議室は、Google Workspace ユーザーを使っています。個人の Google アカウントは、まだ試していません。",
+      },
+      { type: "h2", text: "インストール：コマンド1つ" },
+      {
+        type: "p",
+        text: "会議室のコンピューターに、ふだんのユーザーでサインインし、キーボードから、または SSH で実行します。",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "インストールは、これですべてです。数分かかります。会議室のソフトウェアとブラウザをダウンロードするからです。会議室の設定は、インストーラーが自分で書き込みます。会議室1つ、ダッシュボードなし、カレンダーなし、テレビの操作なしです。名前を指定しなければ、会議室にはマシンの名前が付きます。名前を付けるには、1行目の末尾を次のものに置き換えます。",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Huddle room\"",
+      },
+      {
+        type: "tip",
+        text: "root として実行する前にスクリプトを読みたい場合は、リポジトリをクローンし、そこから installer/install.sh を同じ --name オプションを付けて実行して、再起動します。",
+      },
+      { type: "h2", text: "表示されるもの" },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "再起動のあと、テレビに Set up this room と、アドレスが大きな文字で表示されます。たとえば http://192.168.1.20:8080 です。その横には、同じアドレスの QR コードがあります。",
+          "スマートフォンかノートパソコンでそのアドレスを開くか、スマートフォンのカメラをコードに向けます。これが会議室のページです。",
+          "新しい会議室では、会議室のページに Get started が表示されます。Sign in to Google、Add Zoom keys、Choose a Settings PIN、Connect a calendar、Pair the TV の5行です。各行にはいまの状態が表示され、タップすると、それを行う画面が開きます。",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "再起動から数分たっても、テレビに新しいものが何も出ない場合は、会議室のコンピューターで、会議室のソフトウェアの様子を確認します。",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl status croom\nsudo journalctl -u croom -n 50",
+      },
+      { type: "h2", text: "最初の通話" },
+      {
+        type: "steps",
+        items: [
+          "Google Meet の場合：Sign in to Google（Google にサインイン）をタップします。初回は、4〜8桁の PIN を決めます。Google のサインインページがテレビに開き、スマートフォンがそのタッチパッドになり、Type on the TV でキーボードが出ます。会議室の Google アカウントでサインインし、Done をタップします。",
+          "Zoom の場合：Add Zoom keys、続けて Type the keys をタップします。SDK key と SDK secret を入力し、Save the keys、Restart now の順にタップします。",
+          "Join with a link の下の欄に、リンクを貼り付けるか、Zoom のミーティング ID か Meet のコードを入力して、Join をタップします。",
+          "通話中、スマートフォンにはミーティングの操作ボタンが表示されます。ミュート、カメラ、Leave です。",
+        ],
+      },
+      {
+        type: "p",
+        text: "ほかの人が主催する Meet の通話では、会議室を入れてよいか、主催者に確認が求められることがあります。自分のアカウントの Zoom ミーティングは、2つの鍵だけで動作します。ほかのアカウントが主催するミーティングには、それに加えて、自分のアプリが Zoom の審査を通っている必要があります。会議室の最初の通話が終わると、テレビはスクリーンセーバーに戻り、会議室のページから Get started が消えます。その後、再び出ることはありません。",
+      },
+      { type: "h2", text: "次に追加するもの" },
+      {
+        type: "list",
+        items: [
+          "カレンダー。会議室に予約と Join now が表示されるようになります。Options、Settings、Calendar の順に開きます。",
+          "テレビの操作。電源、入力、音量、リモコンが使えます。Options、TV、Find TVs の順に開きます。",
+          "テーブルの画面。タブレットのブラウザで、同じアドレスを開きます。タブレットはどれでもかまいません。",
+          "ドアサイン。ブラウザのある小さな画面ならどれでも使えます。同じアドレスの末尾に /sign を付けたものを開きます。",
+          "ダッシュボード。複数の会議室を見渡すためのもので、別のマシンにインストールします。",
+        ],
+      },
+      { type: "h2", text: "知っておくとよいこと" },
+      {
+        type: "warning",
+        text: "会議室のページは、自分のネットワーク上で、暗号化なしの HTTP のまま開かれています。ポート 8080 で会議室のコンピューターに届く人なら誰でも、そこからミーティングに参加し、退出できます。PIN で守られているのは Settings だけです。会議室は信頼できるネットワークに置いてください。",
+      },
+      {
+        type: "warning",
+        text: "正直に言うと、プロジェクトはこのクイックスタートを、実機ではまだ試していません。変更のたびに、Debian 13 のコンテナの中で、テレビにアドレスが出て、会議室のページに Get started が出るところまで実行しています。クイックスタートがインストールする会議室のソフトウェアは、Raspberry Pi では実際の会議室で動いてきました。",
+      },
+    ],
+    faq: [
+      {
+        q: "先にダッシュボード、テーブルの画面、カレンダーが必要ですか？",
+        a: "いいえ。どれも次のステップで、最初の通話の前に必要なものではありません。Get started に並んでいた項目はすべて、Options、Settings の順に開いたところに残ります。",
+      },
+      {
+        q: "会議室は Microsoft Teams や Webex に参加できますか？",
+        a: "いいえ。会議室が参加するのは、Zoom と Google Meet です。それ以外の通話には、自分のノートパソコンから、そのカメラとマイクを使って参加してください。",
+      },
+      {
+        q: "Settings の PIN を忘れました。どうすればよいですか？",
+        a: "PIN は、会議室のコンピューターで、キーボードから、または SSH でリセットします。sudo を付けて、ファイル /var/lib/croom/settings-pin.json を削除します。次に Settings を開いた人が、新しい PIN を決めます。",
+      },
+      {
+        q: "あとで会議室を更新するには、どうすればよいですか？",
+        a: "Options、Settings、Software の順に開くか、インストーラーをもう一度実行します。もう一度実行すると、ソフトウェアが更新され、設定はそのまま残ります。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-settings-updates-rollback-no-terminal",
+    topic: "settings-updates",
+    title: "会議室の設定の変更、更新、前のバージョンへの切り戻しを、テーブルの画面から行う方法",
+    metaTitle: "会議室の設定・更新・切り戻しをテーブルの画面から行う方法",
+    description:
+      "Croom の会議室を、ターミナルなしで管理する方法。PIN で守られた Settings、取り消しのきく保存、自動で元に戻る更新、安全網のある Wi-Fi の変更。",
+    intro:
+      "インストールのあと、Croom の会議室は、テーブルの画面から管理します。Options、Settings の順に開いたところに、以前は SSH が必要だった会議室の設定がすべてあります。設定ファイル、鍵、Google へのサインイン、チェック、ログ、再起動、ソフトウェアの更新、Wi-Fi です。同じページは、会議室のページのアドレスを開いたノートパソコンのブラウザでも使えます。",
+    body: [
+      { type: "h2", text: "PIN" },
+      {
+        type: "steps",
+        items: [
+          "テーブルの画面で Options、Settings の順にタップします。初回は、4〜8桁の PIN を決めて、もう一度入力するよう求められます。",
+          "それ以降は PIN を求められ、Settings の中で最後に何かをしてから5分間は、ロックが解除されたままです。上部のバーに、たとえば Locks in 4 min のように、残り時間が表示されます。",
+          "すぐに終わらせるには、Lock をタップします。Settings を離れて待機画面やミーティングに移ったときや、ページを再読み込みしたときにも終わります。",
+        ],
+      },
+      {
+        type: "p",
+        text: "PIN を5回間違えると、入力パッドが10分間ロックされます。PIN の変更は Security で行います。現在の PIN を入力し、次に新しい PIN を2回入力します。ふだん使う操作は、PIN の外にあります。Camera framing、Mic level、Screensaver、Door sign の見た目、テレビのリモコン、Key click です。",
+      },
+      { type: "h2", text: "各ページ" },
+      {
+        type: "list",
+        items: [
+          "Room：会議室の名前、場所、会社名と、タイムゾーン。",
+          "Calendar：Google カレンダー、Microsoft 365、またはなし。選んだものの設定と、その鍵。",
+          "Meetings：プラットフォーム、Zoom SDK の鍵、Sign in to Google。",
+          "Devices：スピーカー、マイク、カメラと、カメラのプリセットの名前。",
+          "Laptop switch と AI & dashboard：Laptop mode、自動フレーミング、ダッシュボードのアドレスと登録トークン。",
+          "Network：端末ごとのカードと、Change Wi-Fi。",
+          "Check：Calendar、TV、Laptop switch、Google sign-in、Zoom keys、Dashboard のそれぞれにボタンが1つ。",
+          "Logs：会議室のソフトウェアのログ。新しい順に並び、All または Warnings and errors を選べます。",
+          "Software：端末ごとのカード。そのバージョン、GitHub 上の最新バージョン、Update、Reboot があります。",
+        ],
+      },
+      {
+        type: "tip",
+        text: "画面では、実際のコンピューターが何であっても、会議室のコンピューターを TV Pi、テーブルの画面を Touch Pi と呼びます。",
+      },
+      { type: "h2", text: "保存、再起動、取り消し" },
+      {
+        type: "p",
+        text: "どの欄も、何かを書き込む前に確認されます。受け付けられなかった値には、その横に理由が表示され、何も保存されません。予約できる時間帯のように、会議室がすぐに反映する設定には、Saved と表示されます。それ以外の設定には Saved: applies after a restart と表示され、ページに Restart now が出ます。",
+      },
+      {
+        type: "p",
+        text: "Restart now のあと、会議室は2分間見守られます。会議室が応答せず、保存した変更が再起動を待っていた場合は、会議室が最後に起動したときの設定に戻され、会議室はもう一度再起動します。そのときページには、Your last change was undone: the room did not start with it と表示されます。最後の変更は取り消されました、その変更では会議室が起動しませんでした、という意味です。変更が取り消されるのは、一度だけです。保存のたびに、それより前の5つのバージョンが、設定ファイルの横に保管されます。",
+      },
+      { type: "h2", text: "会議室を更新する" },
+      {
+        type: "steps",
+        items: [
+          "Options、Settings、Software の順に開きます。端末ごとにカードがあり、そのバージョン、GitHub 上の最新バージョン、そのあいだの変更が表示されます。",
+          "端末のカードの Update、または Update all をタップします。Update all は、会議室のコンピューターを最後に更新します。その更新で、会議室が再起動するからです。",
+          "カードで進み具合を追います。会議室のコンピューターは、動いているバージョンの横に新しいバージョンをビルドし、そのあと一度の操作で新しいバージョンに切り替えて、会議室を再起動します。",
+          "テーブルの画面の Pi は、新しいバージョンをインストールして、自分で再起動します。デバイスオーナーとして設定したドアサインのパネルは、アプリの最新のリリースを、確認を求めずにインストールします。",
+        ],
+      },
+      {
+        type: "p",
+        text: "バージョンは、GitHub 上の main ブランチのコミットです。会議室のコンピューターは、アカウントなしで GitHub に最新のものを問い合わせ、その答えを10分間保持します。GitHub が応答しないとき、Software には Can't check for updates right now と表示され、ほかのことはすべて使えます。更新は、ミーティング中と、保存した変更が再起動を待っているあいだは受け付けられません。先に Restart now を行い、それから更新してください。",
+      },
+      { type: "h2", text: "自動で元に戻るものと、Switch back to" },
+      {
+        type: "list",
+        items: [
+          "会議室のコンピューター：更新から3分以内に会議室が応答しなければ、前のバージョンに戻って再起動し、会議室が起動しなかったので更新を取り消したと知らせます。",
+          "ビルドが失敗したり、停電で中断されたりしても、動いているバージョンには一切触れていません。",
+          "テーブルの画面の Pi：再起動から5分以内に新しいバージョンで報告してこなければ、元のバージョンに切り替えて、もう一度再起動します。",
+          "ドアサインのパネル：元には戻せません。Android は新しいバージョンしかインストールしないからです。",
+        ],
+      },
+      {
+        type: "p",
+        text: "会議室のコンピューターは、最新の2つのバージョンを保持しています。そのカードにある Switch back to で、1つ前のバージョンに手動で戻せます。",
+      },
+      { type: "h2", text: "安全網のある Wi-Fi の変更" },
+      {
+        type: "p",
+        text: "端末のカードの Change Wi-Fi は、その端末を別のネットワークに移します。端末は、いまのネットワークを覚えたまま新しいネットワークに接続し、90秒以内に、そこで自分の役目を果たせなければなりません。テーブルの画面とドアサインは、会議室のコンピューターに届くこと。会議室のコンピューターは、ゲートウェイとテーブルの画面に届くことです。そうでなければ、元のネットワークに戻り、理由を知らせます。WPA-Enterprise と WEP のネットワークは受け付けられません。ミーティング中の Wi-Fi の変更も、受け付けられません。",
+      },
+      { type: "h2", text: "それでもターミナルが必要なとき" },
+      {
+        type: "p",
+        text: "最初のインストールは、コマンドで行います。忘れた PIN のリセットも、会議室のコンピューターで、キーボードから、または SSH でしか行えません。再起動は必要ありません。次に Settings を開いた人が、新しい PIN を決めます。",
+      },
+      {
+        type: "code",
+        text: "sudo rm /var/lib/croom/settings-pin.json",
+      },
+      {
+        type: "warning",
+        text: "テストについて正直に言うと、保存と取り消し、ソフトウェアの更新と切り戻し、安全網のある Wi-Fi の変更は、システム自身のツール、GitHub、Android の代わりの模擬のものを相手にテストしただけで、会議室の実際の端末ではまだテストしていません。Settings のページは、オフィスのネットワーク上で暗号化なしの HTTP です。そのため、PIN もアップロードした鍵も、暗号化されずにネットワークを通ります。",
+      },
+    ],
+    faq: [
+      {
+        q: "更新で会議室が動かなくなったら、どうなりますか？",
+        a: "会議室のコンピューターは、自動で元に戻ります。会議室が3分以内に応答しなければ、前のバージョンに戻って再起動します。そのカードの Switch back to で、手動で戻すこともできます。ドアサインのパネルのアプリの更新は、元に戻せません。",
+      },
+      {
+        q: "ミーティング中に更新できますか？",
+        a: "いいえ。ミーティング中は、再起動（Restart と Reboot のどちらも）、更新、Wi-Fi の変更、Google へのサインインは受け付けられず、Leave the meeting first（先にミーティングから退出してください）と表示されます。また更新は、新しいバージョンに切り替える前に、進行中のミーティングが終わるのを最大30分待ちます。",
+      },
+      {
+        q: "同じページは、ノートパソコンからも使えますか？",
+        a: "はい。オフィスのネットワークにあるノートパソコンのブラウザで、会議室のページのアドレスを開きます。たとえば http://10.0.0.21:8080 です。そこから Options、Settings の順に進みます。鍵を貼り付けるには、このほうが簡単です。ないのは、画面キーボードだけです。",
+      },
+      {
+        q: "Settings は誰が開けますか？",
+        a: "ネットワーク上にいて、PIN を知っている人なら誰でも開けます。会議室のページのほかの部分には、サインインがありません。PIN を5回間違えると、入力パッドが10分間ロックされます。",
+      },
+      {
+        q: "会議室のコンピューターが PC でも、これは使えますか？",
+        a: "同じページがあります。Settings からのソフトウェアの更新は、PC では検証できていません。また Network には、PC のネットワークが別の方法で設定されていると表示されることがあります。PC で更新のあとテレビに何も映らないままなら、インストーラーをもう一度実行してください。",
+      },
+    ],
+    updated: "2026-11-29",
+  },
 ];

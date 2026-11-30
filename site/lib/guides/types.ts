@@ -9,7 +9,8 @@ import type { Lang } from "@/lib/site-meta";
  * by hreflang.
  */
 export type GuideTopic =
-  | "pi-room" | "google-calendar" | "google-meet" | "zoom" | "door-sign" | "tv-control" | "dashboard" | "laptop-mode";
+  | "pi-room" | "google-calendar" | "google-meet" | "zoom" | "door-sign" | "tv-control" | "dashboard" | "laptop-mode"
+  | "pc-room" | "microsoft-365-calendar" | "quick-start" | "settings-updates";
 
 export type GuideBlock =
   | { type: "h2"; text: string } | { type: "p"; text: string }
