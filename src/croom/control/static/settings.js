@@ -24,6 +24,7 @@
   const AREA = ["settings-pin", "settings", "tv", "options"];   // the views Settings stays unlocked in (its TV page is Options > TV)
   const LOCKED_AGAIN = "Settings locked: enter the PIN again";
   const NO_ROOM = "Can't reach the room";
+  const HTTPS_ONLY = "Settings is open over HTTPS only in this room";
   const lockedWords = (minutes) => "Too many wrong PINs: try again in " + minutes + " minute" + (minutes === 1 ? "" : "s");
 
   // The pages of spec section 3, in the menu's order.
@@ -256,6 +257,12 @@
     if (asked !== openings || P.view() !== "settings-pin") return;
     if (!answer || !answer.ok) { showPad("enter", NO_ROOM); return; }   // its OK will tell whether a PIN is to be chosen
     const s = answer.data;
+    if (typeof s.https_only === "string") {                             // Settings is kept to HTTPS, and this screen is on plain HTTP
+      forgetToken();
+      showPad("enter", HTTPS_ONLY + (s.https_only ? ": open " + s.https_only : ""));
+      pad.lock(true);                                                   // no digit is taken: a PIN typed here would cross the network as it is
+      return;
+    }
     if (s.unlocked) { used(); enterSettings(); return; }                // this tab is unlocked still, and that request used it
     forgetToken();
     if (s.locked_minutes) showPad("enter", lockedWords(s.locked_minutes), s.locked_minutes);
@@ -373,6 +380,101 @@
       securityPad.busy(false);
     }
     begin();
+    return drawHttps(securityPad.root);
+  }
+
+  // Security's second part (spec 2026-11-29 HTTPS on the room's pages, section 7): whether the room's pages are on HTTPS and where,
+  // whether this very screen is, the authority's fingerprint to compare by eye, and two controls: Make a new authority (a second
+  // tap: every screen that trusted the room must trust it again) and Settings over HTTPS only.
+  // It sits in the pad's own block, under its words and beside its keys, so that the whole page is on the screen at once.
+  const day = (iso) => (iso || "").slice(0, 10);
+  function drawHttps(host) {
+    host.classList.add("with-more");
+    const box = make("section", "https-card");
+    box.setAttribute("aria-label", "HTTPS");
+    const state = make("p", "https-state");
+    const print = make("p", "https-print");
+    const detail = make("p", "note https-detail");
+    const actions = make("div", "https-actions");
+    const renew = make("button", "button quiet", "Make a new authority");
+    const only = make("button", "button quiet");
+    const message = make("p", "message https-message");
+    message.setAttribute("role", "status");
+    renew.type = only.type = "button";
+    renew.dataset.action = "new-authority";
+    only.dataset.action = "https-only";
+    actions.append(renew, only);
+    box.append(make("h3", "https-title", "HTTPS"), state, print, detail, actions, message);
+    host.append(box);
+    let shown = null;
+    let confirmTimer = null;
+
+    function show(a) {
+      shown = a;
+      if (!a.on) state.textContent = "Off. " + (a.problem || "");
+      else {
+        state.textContent = "On" + (a.urls.length ? " at " + a.urls.join(" and ") : ", port " + a.port) + ". "
+          + (a.secure ? "This screen is on it." : "This screen is on plain HTTP: what it sends is not encrypted.");
+      }
+      box.dataset.secure = a.secure ? "yes" : "no";
+      print.textContent = a.fingerprint ? "Authority's fingerprint: " + a.fingerprint : "";
+      const names = (a.names || []).filter((n) => n !== "localhost" && !/^127\./.test(n));
+      let words = "";
+      if (a.on && a.certificate_until) {
+        words = "The certificate names " + names.join(", ") + " until " + day(a.certificate_until) + " and is renewed by the room itself; "
+          + "the authority lasts until " + day(a.authority_until) + ".";
+        if (a.left_out && a.left_out.length) words += " Not in it, because it is not a local address: " + a.left_out.join(", ") + ".";
+        if (a.trust_url) words += " For a phone or a laptop to trust this room, open " + a.trust_url + " on it.";
+      }
+      detail.textContent = words;
+      renew.hidden = !a.configured;
+      only.hidden = !a.on && !a.settings_only;
+      only.textContent = "Settings over HTTPS only: " + (a.settings_only ? "On" : "Off");
+      only.setAttribute("aria-pressed", a.settings_only ? "true" : "false");
+    }
+    function unconfirm() {
+      clearTimeout(confirmTimer);
+      renew.classList.remove("confirm");
+      renew.textContent = "Make a new authority";
+    }
+    async function load() {
+      try {
+        const response = await fetch("/api/https", { cache: "no-store" });
+        if (!response.ok) throw new Error("Request failed (" + response.status + ")");
+        show(await response.json());
+      } catch (e) {
+        state.textContent = NO_ROOM;
+      }
+    }
+    async function act(button, path, body) {
+      button.disabled = true;
+      message.textContent = "";
+      try {
+        show(await post(path, body));
+        return true;
+      } catch (e) {
+        if (!e.locked) message.textContent = e.message;
+        return false;
+      } finally {
+        button.disabled = false;
+      }
+    }
+    renew.addEventListener("click", async () => {
+      if (!renew.classList.contains("confirm")) {
+        renew.classList.add("confirm");
+        renew.textContent = "Tap again: every screen must trust the room again";
+        confirmTimer = setTimeout(unconfirm, P.CONFIRM_MS);
+        return;
+      }
+      unconfirm();
+      if (await act(renew, "/api/settings/https/authority", {})) message.textContent = "A new authority was made. Screens that trusted the room must trust it again.";
+    });
+    only.addEventListener("click", () => {
+      unconfirm();
+      act(only, "/api/settings/https/only", { on: !(shown && shown.settings_only) });
+    });
+    load();
+    return () => clearTimeout(confirmTimer);
   }
 
   // --- The minutes left, in the top bar; at none the page locks itself, as the agent has.

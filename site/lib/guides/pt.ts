@@ -113,7 +113,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         type: "warning",
-        text: "As páginas da sala ficam abertas na rede local de propósito, em HTTP simples. Qualquer pessoa que consiga acessar a porta 8080 pode controlar uma reunião e ler o título dela. Só Settings fica protegido pelo PIN. Coloque as salas em uma rede em que você confia.",
+        text: "As páginas da sala ficam abertas na rede local de propósito, em HTTP simples na porta 8080 e em HTTPS na porta 8443. Qualquer pessoa que consiga acessá-las pode controlar uma reunião e ler o título dela. Só Settings fica protegido pelo PIN. O HTTPS usa um certificado da autoridade da própria sala e protege uma tela que confia nela. Ele não foi experimentado em aparelhos reais. Coloque as salas em uma rede em que você confia.",
       },
     ],
     faq: [
@@ -1160,7 +1160,7 @@ export const GUIDES_PT: Guide[] = [
       { type: "h2", text: "Bom saber" },
       {
         type: "warning",
-        text: "As páginas da sala ficam abertas na sua rede, em HTTP simples. Qualquer pessoa que consiga acessar o computador da sala na porta 8080 pode entrar em uma reunião e sair dela por ali. Settings é a única parte protegida pelo PIN. Coloque a sala em uma rede em que você confia.",
+        text: "As páginas da sala ficam abertas na sua rede, em HTTP simples. Qualquer pessoa que consiga acessar o computador da sala na porta 8080 pode entrar em uma reunião e sair dela por ali. Settings é a única parte protegida pelo PIN. As mesmas páginas respondem em HTTPS na porta 8443, com um certificado da autoridade da própria sala: um celular ou notebook que confia nela fica protegido de alguém que esteja escutando a rede, e o endereço da página da sala seguido de /trust explica como fazer isso. Isso não foi experimentado em aparelhos reais. Coloque a sala em uma rede em que você confia.",
       },
       {
         type: "warning",
@@ -1208,7 +1208,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         type: "p",
-        text: "Cinco PINs errados bloqueiam o teclado numérico por 10 minutos. Security troca o PIN: o atual e depois o novo, duas vezes. Os controles do dia a dia ficam fora do PIN: Camera framing, Mic level, o Screensaver, a aparência do Door sign, o controle remoto da TV e Key click.",
+        text: "Cinco PINs errados bloqueiam o teclado numérico por 10 minutos. Security troca o PIN: o atual e depois o novo, duas vezes. Também mostra os endereços HTTPS da sala e a impressão digital da autoridade certificadora da própria sala, e pode restringir Settings ao HTTPS. Os controles do dia a dia ficam fora do PIN: Camera framing, Mic level, o Screensaver, a aparência do Door sign, o controle remoto da TV e Key click.",
       },
       { type: "h2", text: "As páginas" },
       {
@@ -1220,7 +1220,7 @@ export const GUIDES_PT: Guide[] = [
           "Devices: o alto-falante, o microfone e a câmera, e os nomes das predefinições da câmera.",
           "Laptop switch e AI & dashboard: o Laptop mode, o enquadramento automático, e o endereço e o token de registro do painel de controle.",
           "Network: um cartão por aparelho, com Change Wi-Fi.",
-          "Check: um botão para cada verificação (Calendar, TV, Laptop switch, Google sign-in, Zoom keys e Dashboard).",
+          "Check: um botão para cada verificação (Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard e HTTPS).",
           "Logs: o registro do software da sala, do mais recente para o mais antigo, em All ou Warnings and errors.",
           "Software: um cartão por aparelho, com a versão dele, a mais nova no GitHub, Update e Reboot.",
         ],
@@ -1282,7 +1282,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         type: "warning",
-        text: "Sendo honestos sobre os testes: salvar e desfazer, as atualizações de software e a volta à versão anterior, e o Wi-Fi com a rede de segurança dele são testados com simuladores das ferramentas do próprio sistema, do GitHub e do Android, ainda não nos aparelhos de uma sala. As páginas de Settings usam HTTP simples na rede do escritório, então o PIN e uma chave enviada por upload passam por ela sem criptografia.",
+        text: "Sendo honestos sobre os testes: salvar e desfazer, as atualizações de software e a volta à versão anterior, e o Wi-Fi com a rede de segurança dele são testados com simuladores das ferramentas do próprio sistema, do GitHub e do Android, ainda não nos aparelhos de uma sala. Em HTTP simples, o PIN e uma chave enviada por upload passam pela rede do escritório sem criptografia. Pelo endereço HTTPS da sala, em uma tela que confia na autoridade da própria sala, isso não acontece. O HTTPS é testado em uma máquina de desenvolvimento e em contêineres, ainda não nos aparelhos de uma sala.",
       },
     ],
     faq: [

@@ -42,7 +42,7 @@ Les [guides](https://croom.to/fr/guides) détaillent chaque étape : l’agend
 
 - Croom est jeune. L’essentiel a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi, dans le fork dont il est issu. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel.
 - Il rejoint Zoom et Google Meet. Il ne rejoint ni Microsoft Teams ni Webex : pour ces appels, Laptop mode (le mode ordinateur portable) prête la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table.
-- Les pages de la salle sont ouvertes sur votre réseau en HTTP non chiffré, sans identification. Seul « Settings » (les réglages) est derrière un code PIN. Placez les salles sur un réseau de confiance.
+- Les pages de la salle sont ouvertes sur votre réseau, sans identification, en HTTP non chiffré et en HTTPS. Le HTTPS utilise un certificat de l’autorité propre à la salle et protège un écran dès qu’il fait confiance à cette autorité ; il n’a pas été essayé sur de vrais appareils. Seul « Settings » (les réglages) est derrière un code PIN. Placez les salles sur un réseau de confiance.
 - Les écrans de la salle (l’écran de table, l’afficheur de porte, le téléviseur) sont en anglais.
 
 ## Documentation
