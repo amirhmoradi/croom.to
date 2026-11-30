@@ -168,7 +168,9 @@ Jitsi's dialogs.
 
 ## 6. Not built
 
-Sharing the room's screen. Breakout rooms. End-to-end encryption keys. A token taken from a link. More than one secured server
+Sharing the room's screen. The camera's live picture on the table during a Jitsi meeting, and with it **Frame people** and Auto
+framing in the call: the camera view's tap (spec 2026-11-01) looks at the top document of the call's page, where Zoom and Meet
+open the camera, and Jitsi opens it inside its frame. Breakout rooms. End-to-end encryption keys. A token taken from a link. More than one secured server
 (one key file, one server). A typed key (the file is uploaded). A check command. A password read from an invitation. Jitsi as a
 Service (8x8): it is the same interface on a hosted service, it may work when its domain is listed and its token uploaded, and
 nothing of it was tried. A PDF guide.

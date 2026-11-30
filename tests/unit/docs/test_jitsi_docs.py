@@ -96,6 +96,10 @@ def test_what_is_hidden_is_said_and_is_not_offered():
     for words in ("**Reactions**", "**Captions**", "**Hide self view**", "**Pin**", "the lobby's list with **Admit**",
                   "**Start recording**, **Lock meeting** and **End meeting for everyone**", "The room does not share its screen."):
         assert words in SECTION_FLAT.split("Not offered, because Jitsi's interface gives no way:", 1)[1], words
+    # The camera's live picture is taken from the top document of the call's page (the camera view's tap), and Jitsi's camera is in its frame
+    tap = (REPO / "src/croom/meeting/camera_view.py").read_text(encoding="utf-8")
+    assert "if (window !== window.top || window.__croomTap) return;" in tap
+    assert "The camera's live picture on the table does not show during a Jitsi meeting" in SECTION_FLAT
 
 
 def test_the_page_s_policy_is_as_the_reference_says():

@@ -782,6 +782,32 @@ class TestSelection:
         assert provider.can_handle_url(f"https://{OTHER}:8443/Standup") and not provider.can_handle_url(f"https://{OTHER}/Standup")
         assert provider.extract_meeting_id(LINK) == "WeeklyReview" and provider.extract_meeting_id("https://zoom.us/j/123456789") is None
 
+    async def test_the_meeting_service_gives_a_link_on_a_listed_server_to_this_provider_and_no_other_link(self):
+        from croom.meeting.providers.google_meet import GoogleMeetProvider
+        from croom.meeting.providers.zoom import ZoomProvider
+        from croom.meeting.service import MeetingService
+        config = Config()
+        config.room.name = "Room 1"
+        config.meeting.platforms = ["zoom", "google_meet", "jitsi"]
+        config.meeting.jitsi_domains = [SERVER]
+        service = MeetingService(config)
+        provider = build_provider("jitsi", config)
+        asked = []
+
+        async def join(url, **how):
+            asked.append((url, how["display_name"], how["passcode"]))
+            return provider.current_meeting
+
+        provider.join_meeting = join
+        # (Zoom's and Meet's own rules for a link, as the service asks them, with nothing of theirs started)
+        service._providers = {"zoom": ZoomProvider, "google_meet": GoogleMeetProvider, "jitsi": provider}
+        await service.join_meeting(LINK, passcode="4821")
+        assert asked == [(LINK, "Room 1", "4821")]
+        for link in (f"https://{OTHER}/WeeklyReview", f"https://sub.{SERVER}/WeeklyReview", f"https://evil.test/{SERVER}/WeeklyReview"):
+            with pytest.raises(ValueError, match="Cannot determine meeting platform"):
+                await service.join_meeting(link)
+        assert len(asked) == 1 and service.jitsi_domains == [SERVER]
+
     def test_no_server_named_is_said_once_in_the_journal(self, caplog):
         config = Config()
         config.meeting.platforms = ["jitsi"]
