@@ -254,7 +254,7 @@ describe("pages", () => {
   test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
     for (const l of LANG_CODES) {
       const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
-      const calendar = items.findIndex((i) => i.includes("Microsoft 365"));
+      const calendar = items.findIndex((i) => /Microsoft[ -]365/.test(i));
       expect(calendar, l).toBeGreaterThanOrEqual(0);
       const teams = items[calendar + 1] ?? "";
       for (const word of ["Azure Communication Services", "Teams", "Microsoft"]) expect(teams, l).toContain(word);
