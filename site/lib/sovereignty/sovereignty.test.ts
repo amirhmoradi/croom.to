@@ -75,8 +75,8 @@ describe("sovereignty", () => {
     expect(c.faq.find((f) => f.q === "Does a Croom room work without the internet?")!.a).toContain(
       "A call on a Jitsi Meet server on your own network has not been tried without the internet"
     );
-    // No language is left saying less: the lead, the meeting itself, the what-if on terms and three answers each name Jitsi Meet.
-    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Jitsi Meet")).length, lang).toBe(6);
+    // No language is left saying less: the lead, the meeting itself, the what-if on terms, three answers and the keys each name Jitsi Meet.
+    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Jitsi Meet")).length, lang).toBe(7);
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");
   });

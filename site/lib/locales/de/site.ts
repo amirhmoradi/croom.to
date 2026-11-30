@@ -174,7 +174,7 @@ export const SITE_DE: SiteCopy = {
     faq: [
       { q: "Ist Croom wirklich kostenlos?", a: "Ja. Die Software ist kostenlos und Open Source unter der Apache-2.0-Lizenz. Du bezahlst die Hardware. Es gibt kein Croom-Konto, kein Abo und keine Bezahlversion." },
       { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Um Jitsi Meet beizutreten, braucht er den Namen deines Servers in „Settings“ (Einstellungen) und kein Konto, es sei denn, der Server verlangt ein Token. Buchen an den Bildschirmen des Raums braucht einen Kalender, in den der Raum schreiben darf: Google Workspace oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet)." },
-      { q: "Hört der Raum mit oder nimmt er auf?", a: "Nein. Kamera und Mikrofon nutzt nur das Meeting, auf der Seite des Meetings selbst, und sonst nichts. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin." },
+      { q: "Hört der Raum mit oder nimmt er auf?", a: "Nein. Kamera und Mikrofon nutzt das Meeting, auf der Seite des Meetings selbst. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin." },
       { q: "Ist es sicher, Croom ins Büronetzwerk zu stellen?", a: "Die Seiten des Raums stehen jedem im selben Netzwerk offen, damit Tischbildschirm und Türschild ohne Anmeldung auskommen. Die Einstellungen liegen hinter einer PIN. Die Seiten antworten über unverschlüsseltes HTTP und über HTTPS, mit einem Zertifikat der eigenen Zertifizierungsstelle des Raums: Ein Bildschirm, der dieser Zertifizierungsstelle vertraut, ist vor jemandem geschützt, der im Netzwerk mitliest. Das wurde noch nicht auf echten Geräten ausprobiert. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker." },
     ],
     guidesTitle: "Anleitungen",
@@ -359,7 +359,8 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Kamera und Mikrofon",
         paras: [
-          "Kamera und Mikrofon nutzt nur das Meeting, auf der Seite des Meetings selbst, und sonst nichts. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin.",
+          "Kamera und Mikrofon nutzt das Meeting, auf der Seite des Meetings selbst. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin.",
+          "Wenn du „Auto framing“ (automatische Kameraausrichtung) oder das Zählen der Personen einschaltest, schaut sich der Raumcomputer das Bild der Kamera auch selbst an, um zu finden, wo Personen sind oder wie viele es sind. Er behält eine Zahl, nie ein Bild.",
           "Auf dem Wandpanel SMT1019 kann die App Door Sign als Kamera für UniFi Protect dienen. Das ist standardmäßig aus und bleibt aus, bis du es einschaltest.",
         ],
       },
@@ -375,7 +376,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Kopplungsschlüssel des Fernsehers und der eigene Dashboard-Schlüssel des Raums bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {
