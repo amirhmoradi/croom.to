@@ -135,7 +135,7 @@ def test_the_fingerprint_is_the_sha256_of_the_file_a_phone_installs(made):
 
 
 class TlsServer:
-    """A TLS server on the loopback that serves one certificate and says "ok" to whoever gets through."""
+    """A TLS server on the loopback that serves one certificate and answers "ok", as a web page, to whoever gets through."""
 
     def __init__(self, folder, key, cert):
         (folder / "key.pem").write_bytes(key)
@@ -155,7 +155,7 @@ class TlsServer:
                 return
             try:
                 with self._context.wrap_socket(raw, server_side=True) as tls:
-                    tls.sendall(b"ok")
+                    tls.sendall(b"HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok")
             except (ssl.SSLError, OSError):
                 pass
 
@@ -167,7 +167,13 @@ def handshake(port, authority_file, name):
     """What a client that trusts only `authority_file` gets from the server when it asks for `name`."""
     context = ssl.create_default_context(cafile=str(authority_file))
     with socket.create_connection(("127.0.0.1", port), timeout=5) as raw, context.wrap_socket(raw, server_hostname=name) as tls:
-        return tls.recv(2)
+        answer = b""
+        while not answer.endswith(b"ok"):
+            more = tls.recv(256)
+            if not more:
+                break
+            answer += more
+        return answer[-2:]
 
 
 def today():

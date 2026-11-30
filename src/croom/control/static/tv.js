@@ -234,7 +234,8 @@
     const found = (model.setup && model.setup.addresses) || {};
     const url = el("first-run-url");
     const name = el("first-run-name");
-    const key = JSON.stringify([found.url || null, found.name_url || null, Boolean(model.setup), found.qr || null]);
+    const https = (model.setup && model.setup.https) || null;
+    const key = JSON.stringify([found.url || null, found.name_url || null, Boolean(model.setup), found.qr || null, https]);
     if (url.dataset.key === key) { fitAddresses(); return; }   // drawn already: nothing on the screen is replaced while it has not changed
     url.dataset.key = key;
     el("first-run-lead").hidden = !found.url;
@@ -244,6 +245,15 @@
     name.hidden = !found.name_url;
     if (found.name_url) writeAddress(name, "or ", found.name_url);
     drawCode(found.url ? found.qr : null);
+    // The room's pages are on HTTPS too: where a phone learns to trust the room, and the fingerprint to compare there by eye
+    const line = el("first-run-https");
+    line.hidden = !(https && https.fingerprint);
+    if (!line.hidden) {
+      const print = document.createElement("span");
+      print.className = "print";
+      print.textContent = https.fingerprint;
+      line.replaceChildren("For HTTPS, add /trust to that address. The fingerprint of this room's authority: ", print);
+    }
     fitAddresses();
   }
 

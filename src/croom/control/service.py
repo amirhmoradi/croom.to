@@ -436,8 +436,9 @@ class ControlService(Service):
         self._capturing = False
         self._last_capture: Optional[Dict[str, Any]] = None
         self._arm = CaptureArm(meeting, self._armed_capture) if meeting is not None else None
-        self._checks = checks if checks is not None else Checks(self._editor.config, tv=tv, laptop=laptop, meeting=meeting,
-                                                                discover=discover, dashboard=dashboard)
+        self._checks = checks if checks is not None else Checks(
+            self._editor.config, tv=tv, laptop=laptop, meeting=meeting, discover=discover, dashboard=dashboard,
+            https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only))
         # The settings the room applies at once (spec 2026-10-29, section 4): the rest wait for a restart
         self._editor.on_change(("calendar.booking_start", "calendar.booking_end"), self._apply_booking_hours)
         self._editor.on_change(("control.camera_presets",), self._apply_preset_names)
@@ -1107,10 +1108,12 @@ class ControlService(Service):
         return self._https_url(host, port) if host and port else None
 
     async def _https_answer(self, request: web.Request) -> Dict[str, Any]:
-        """What GET /api/https answers, which tells no secret: whether HTTPS is on and where, what the certificate names and until
-        when, the authority's fingerprint, whether Settings is kept to HTTPS, and whether this very request came over it."""
+        """What GET /api/https answers, which tells no secret: whether HTTPS is on and where (`configured` is false in a room
+        whose config turns it off), what the certificate names and until when, the authority's fingerprint, whether Settings is
+        kept to HTTPS, and whether this very request came over it."""
         on = self._https_socket is not None
-        answer: Dict[str, Any] = {"on": on, "port": self.https_bound_port, "urls": [], "trust_url": None, "names": [], "left_out": [],
+        answer: Dict[str, Any] = {"on": on, "configured": self._https is not None, "port": self.https_bound_port, "urls": [],
+                                  "trust_url": None, "names": [], "left_out": [],
                                   "fingerprint": None, "authority_until": None, "certificate_until": None,
                                   "settings_only": self._settings_https_only, "secure": bool(request.secure),
                                   "problem": None if on else (self._https_problem or HTTPS_OFF)}
@@ -2332,8 +2335,8 @@ class ControlService(Service):
     # --- Check and Logs (spec 2026-10-29, sections 3 and 5)
 
     async def _handle_check(self, request: web.Request) -> web.Response:
-        """Run one of Settings › Check's checks (calendar, tv, laptop, google, zoom, dashboard): {"ok", "text"}, the words the
-        `croom --check-…` command prints (the dashboard's are the dashboard client's own), within a minute. 409 "Already running" while that check runs; never refused for a meeting (none disturbs one:
+        """Run one of Settings › Check's checks (calendar, tv, laptop, google, zoom, dashboard, https): {"ok", "text"}, the words the
+        `croom --check-…` command prints (the dashboard's are the dashboard client's own, and HTTPS has no command either), within a minute. 409 "Already running" while that check runs; never refused for a meeting (none disturbs one:
         croom.settings.checks). Needs no helper."""
         refused = self._require_unlock(request)
         if refused is None:

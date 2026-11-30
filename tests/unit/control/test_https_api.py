@@ -458,3 +458,22 @@ async def test_without_https_the_routes_of_before_answer_exactly_as_before(clien
     client = await client_factory(service)
     assert "https" not in await (await client.get("/api/setup")).json()
     assert await (await client.get("/api/settings/pin")).json() == {"set": False, "locked_minutes": 0, "unlocked": False}
+
+
+# --- Settings › Check › HTTPS, on the running room
+
+
+async def test_the_rooms_own_check_passes_on_its_own_listener(tmp_path, started):
+    service = await started(room(tmp_path, pin="2468"))
+    async with aiohttp.ClientSession() as session:
+        base = f"http://127.0.0.1:{service.bound_port}"
+        async with session.post(f"{base}/api/settings/checks/https", json={}) as response:
+            assert response.status == 401                                   # behind the PIN, as every check
+        async with session.post(f"{base}/api/settings/unlock", json={"pin": "2468"}) as response:
+            token = (await response.json())["token"]
+        async with session.post(f"{base}/api/settings/checks/https", json={}, headers=unlock(token)) as response:
+            answer = await response.json()
+    assert answer["ok"] is True, answer
+    assert answer["text"].startswith(f"HTTPS is on, port {service.https_bound_port} (TLSv1.3): the room's certificate checks against its own authority.")
+    assert "The certificate names 192.168.1.20, croom-room.local." in answer["text"]
+    assert "PRIVATE" not in answer["text"]

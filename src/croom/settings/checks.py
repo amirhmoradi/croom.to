@@ -18,6 +18,9 @@ What each one looks at:
 - **dashboard**: where the running dashboard client stands (`DashboardClient.status`): connected and as which device, or why not, in
   the client's own words, which end with what to do (for a room enrolled before device keys, the dashboard's refusal and how to
   enrol again). It opens no connection of its own, and the room's device key is never part of what it says.
+- **https**: the room's own HTTPS listener (spec 2026-11-29): one real connection to it on the loopback, as a screen that trusts the
+  room's authority and no other, and then what the certificate names, until when it and the authority last, and the authority's
+  fingerprint. No key is part of what it says.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
@@ -27,7 +30,10 @@ calendar and Zoom checks ask Google and Zoom over the network; the dashboard che
 import asyncio
 import io
 import logging
+import socket
+import ssl
 import time
+from datetime import datetime, timezone
 from typing import Any, Awaitable, Callable, Dict, Optional, Set, TextIO
 
 from croom.core.config import Config
@@ -38,7 +44,9 @@ logger = logging.getLogger(__name__)
 
 CHECK_TIMEOUT_S = 60.0
 ALREADY_RUNNING = "Already running"
-NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard")
+NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https")
+HTTPS_CONNECT_S = 5.0             # the HTTPS check's own connection, to the room device itself
+AUTHORITY_WARN_DAYS = 90          # the check does not pass once the authority has this little left: someone must make a new one
 
 
 class CheckBusy(Exception):
@@ -48,10 +56,14 @@ class CheckBusy(Exception):
 class Checks:
     """The checks of one room. `load_config` gives the room's settings as the file has them now (ConfigEditor.config); `tv`, `laptop`,
     `meeting` and `dashboard` are the agent's running services (None where the room has none). `calendar_provider`, `zoom_api`, `tv_service_factory` and
-    `discover` are what the checks reach Google, Zoom and the TV with (the real ones unless a test stands in for them)."""
+    `discover` are what the checks reach Google, Zoom and the TV with (the real ones unless a test stands in for them). `https` gives
+    where the room's HTTPS stands now: (its croom.control.https.RoomHttps or None when the config turns it off, the port it listens on
+    or None, why it does not, whether Settings is kept to it)."""
 
     def __init__(self, load_config: Callable[[], Config], tv=None, laptop=None, meeting=None, calendar_provider=None, zoom_api=None,
-                 tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None):
+                 tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None, https=None, now=None):
+        self._https = https
+        self._now = now or (lambda: datetime.now(timezone.utc))
         self._load_config = load_config
         self._tv, self._laptop, self._meeting = tv, laptop, meeting
         self._dashboard = dashboard
@@ -61,7 +73,7 @@ class Checks:
         self._running: Set[str] = set()
         self._runs: Dict[str, Callable[[TextIO], Awaitable[int]]] = {
             "calendar": self._calendar, "tv": self._tv_check, "laptop": self._laptop_check, "google": self._google, "zoom": self._zoom,
-            "dashboard": self._dashboard_check,
+            "dashboard": self._dashboard_check, "https": self._https_check,
         }
 
     def running(self, name: str) -> bool:
@@ -175,6 +187,57 @@ class Checks:
         else:
             print(f"Not enrolled yet ({status['state']}): the room is sending its enrollment token, and keeps trying.", file=out)
         return 1
+
+
+    async def _https_check(self, out: TextIO) -> int:
+        """HTTPS on the room's pages (spec 2026-11-29): a real connection to the room's own HTTPS port, as a screen that trusts the
+        room's authority and nothing else, and what the certificate and the authority are. It has no command: it looks at the
+        listener that is running."""
+        room, port, problem, settings_only = self._https() if self._https is not None else (None, None, None, False)
+        if room is None:
+            print("HTTPS is turned off in this room's config (control.https_port): the room's pages are on plain HTTP only.", file=out)
+            return 1
+        if port is None:
+            print(f"HTTPS is off: {problem or 'the room software has not opened it yet'}", file=out)
+            print("The room's pages are on plain HTTP only.", file=out)
+            return 1
+
+        def connect() -> str:
+            context = ssl.create_default_context(cafile=str(room.authority_file))
+            with socket.create_connection(("127.0.0.1", port), timeout=HTTPS_CONNECT_S) as raw:
+                with context.wrap_socket(raw, server_hostname="127.0.0.1") as tls:
+                    return tls.version() or "TLS"
+
+        try:
+            version = await asyncio.to_thread(connect)
+        except ssl.SSLCertVerificationError as e:
+            print(f"The room's certificate does not check against its own authority: {e.verify_message}.", file=out)
+            print("Make a new authority (Security): every screen must then trust the room again.", file=out)
+            return 1
+        except (OSError, ssl.SSLError) as e:
+            print(f"Port {port} did not answer over HTTPS: {e}", file=out)
+            return 1
+        status = room.status()
+        now = self._now()
+        code = 0
+        print(f"HTTPS is on, port {port} ({version}): the room's certificate checks against its own authority.", file=out)
+        names = [name for name in status["names"] if name != "localhost" and not name.startswith("127.")]
+        ends = datetime.fromisoformat(status["certificate_until"])
+        print(f"The certificate names {', '.join(names) or 'no address yet'}. It ends on {ends:%Y-%m-%d} (in {(ends - now).days} days); the "
+              "room replaces it by itself before then, and when its address changes.", file=out)
+        if status["left_out"]:
+            print(f"Not in the certificate, because the authority signs for local names only: {', '.join(status['left_out'])}.", file=out)
+        ends = datetime.fromisoformat(status["authority_until"])
+        left = ends - now
+        print(f"The authority ends on {ends:%Y-%m-%d} (in {left.days} days). Nothing renews it.", file=out)
+        if left.days <= AUTHORITY_WARN_DAYS:
+            print("Make a new authority soon (Security): every screen must then trust the room again.", file=out)
+            code = 1
+        print(f"The authority's fingerprint: {status['fingerprint']}", file=out)
+        print("Settings is open over HTTPS only." if settings_only else
+              "Settings answers plain HTTP too (Security: Settings over HTTPS only).", file=out)
+        print("A screen is protected only when it opens the HTTPS address and trusts this authority.", file=out)
+        return code
 
 
 def _platforms(meeting: Any) -> Optional[list]:

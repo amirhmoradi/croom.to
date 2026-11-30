@@ -2,7 +2,9 @@
 --check-…` command prints, with the fakes each command's own tests use; one at a time per check ("Already running"), a minute at most."""
 
 import asyncio
+import socket
 import time
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -23,7 +25,7 @@ from tests.unit.tv.helpers import service_for, silent_tv, until
 
 
 def test_the_checks_and_their_minute():
-    assert NAMES == ("calendar", "tv", "laptop", "google", "zoom", "dashboard") and CHECK_TIMEOUT_S == 60.0
+    assert NAMES == ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https") and CHECK_TIMEOUT_S == 60.0
 
 
 # --- each check, as its command says it
@@ -242,6 +244,91 @@ async def test_the_dashboard_check_tells_out_of_reach_from_not_enrolled_and_off(
     config.dashboard.enabled, config.dashboard.url = True, "http://10.0.0.50:3001"
     waiting = await Checks(lambda: config).run("dashboard")
     assert waiting["ok"] is False and waiting["text"].startswith("The dashboard is on in the settings, but the room software has not started it")
+
+
+# --- HTTPS (spec 2026-11-29): the check opens a real connection to a real TLS listener that serves the room's certificate
+
+
+class TlsListener:
+    """What the room's HTTPS listener is to the check: an asyncio TLS server on the loopback with the room's own context."""
+
+    def __init__(self, context):
+        self._context = context
+        self._server = None
+        self.port = None
+
+    async def __aenter__(self):
+        async def answer(reader, writer):
+            writer.close()
+        self._server = await asyncio.start_server(answer, "127.0.0.1", 0, ssl=self._context)
+        self.port = self._server.sockets[0].getsockname()[1]
+        return self
+
+    async def __aexit__(self, *exc):
+        self._server.close()
+        await self._server.wait_closed()
+
+
+def a_rooms_https(tmp_path, names=("192.168.1.20", "croom-room.local", "127.0.0.1", "localhost")):
+    from croom.control.https import RoomHttps
+    room = RoomHttps(tmp_path / "https", names=lambda: list(names), hostname="croom-room")
+    room.ensure()
+    return room, room.context()
+
+
+async def test_the_https_check_connects_as_a_screen_that_trusts_the_room_and_says_what_it_found(tmp_path):
+    room, context = a_rooms_https(tmp_path, names=("192.168.1.20", "203.0.113.7", "croom-room.local", "127.0.0.1", "localhost"))
+    now = datetime.now(timezone.utc)
+    async with TlsListener(context) as listener:
+        answer = await Checks(lambda: Config(), https=lambda: (room, listener.port, None, False), now=lambda: now).run("https")
+    lines = answer["text"].splitlines()
+    assert answer["ok"] is True
+    assert lines[0] == f"HTTPS is on, port {listener.port} (TLSv1.3): the room's certificate checks against its own authority."
+    assert lines[1] == (f"The certificate names 192.168.1.20, croom-room.local. It ends on {now + timedelta(days=397):%Y-%m-%d} (in 396 days); "
+                        "the room replaces it by itself before then, and when its address changes.")
+    assert lines[2] == "Not in the certificate, because the authority signs for local names only: 203.0.113.7."
+    assert lines[3] == f"The authority ends on {now + timedelta(days=3650):%Y-%m-%d} (in 3649 days). Nothing renews it."
+    assert lines[4] == "The authority's fingerprint: " + room.status()["fingerprint"]
+    assert lines[5] == "Settings answers plain HTTP too (Security: Settings over HTTPS only)."
+    assert lines[6] == "A screen is protected only when it opens the HTTPS address and trusts this authority."   # no more is promised
+    assert "PRIVATE" not in answer["text"]
+    async with TlsListener(context) as listener:
+        kept = await Checks(lambda: Config(), https=lambda: (room, listener.port, None, True)).run("https")
+    assert "Settings is open over HTTPS only." in kept["text"].splitlines()
+
+
+async def test_the_https_check_does_not_pass_when_the_certificate_is_not_the_authoritys(tmp_path):
+    (tmp_path / "other").mkdir()
+    room, _ = a_rooms_https(tmp_path)
+    _, strangers = a_rooms_https(tmp_path / "other")                       # the listener serves another authority's certificate
+    async with TlsListener(strangers) as listener:
+        answer = await Checks(lambda: Config(), https=lambda: (room, listener.port, None, False)).run("https")
+    assert answer["ok"] is False
+    assert answer["text"].startswith("The room's certificate does not check against its own authority: ")
+    assert answer["text"].endswith("Make a new authority (Security): every screen must then trust the room again.")
+
+
+async def test_the_https_check_warns_in_the_authoritys_last_ninety_days(tmp_path):
+    room, context = a_rooms_https(tmp_path)
+    later = datetime.now(timezone.utc) + timedelta(days=3650 - 90)
+    async with TlsListener(context) as listener:                           # (the handshake itself is by today's clock)
+        answer = await Checks(lambda: Config(), https=lambda: (room, listener.port, None, False), now=lambda: later).run("https")
+    assert answer["ok"] is False and "(in 89 days). Nothing renews it." in answer["text"]
+    assert "Make a new authority soon (Security): every screen must then trust the room again." in answer["text"].splitlines()
+
+
+async def test_the_https_check_says_why_a_room_has_no_https(tmp_path):
+    room, _ = a_rooms_https(tmp_path)
+    off = await Checks(lambda: Config()).run("https")
+    assert off == {"ok": False, "text": "HTTPS is turned off in this room's config (control.https_port): the room's pages are on plain HTTP only."}
+    closed = await Checks(lambda: Config(), https=lambda: (room, None, "Port 8443 cannot be opened for HTTPS: Address already in use", False)).run("https")
+    assert closed == {"ok": False, "text": "HTTPS is off: Port 8443 cannot be opened for HTTPS: Address already in use\n"
+                                           "The room's pages are on plain HTTP only."}
+    with socket.socket() as taken:                                          # a port nothing listens on
+        taken.bind(("127.0.0.1", 0))
+        port = taken.getsockname()[1]
+        silent = await Checks(lambda: Config(), https=lambda: (room, port, None, False)).run("https")
+    assert silent["ok"] is False and silent["text"].startswith(f"Port {port} did not answer over HTTPS: ")
 
 
 async def test_a_check_there_is_none_of(tmp_path):
