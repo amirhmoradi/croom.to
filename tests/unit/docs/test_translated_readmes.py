@@ -51,6 +51,9 @@ def test_a_translated_readme_leads_to_its_own_languages_pages_and_keeps_the_limi
     for kept in ("Zoom", "Google Meet", "Microsoft Teams", "Webex", "HTTP", "Raspberry Pi 4", "Raspberry Pi OS", "AGPL-3.0", "Settings",
                  "Get started", "](README.md)", "](docs/quick-start.md)", "](docs/reference.md)", "](LICENSE)"):
         assert kept in text, kept
+    # Jitsi Meet on a server the room names is said twice, each time with how far it is verified: where the call runs, and what a
+    # room joins, with the way to set it up
+    assert text.count("Jitsi Meet") >= 2 and "](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)" in text
     assert re.search(r"Apache[^\n]{0,12}2\.0\]\(LICENSE\)", text)
     for picture in re.findall(r"\]\((deploy/zoom-marketplace/[\w.-]+)\)", text):
         assert (REPO / picture).is_file(), picture

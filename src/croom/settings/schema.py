@@ -304,7 +304,7 @@ def _list(s: Setting, value: Any) -> List[str]:
         if not text:
             continue                # an empty line in the list editor
         if s.pattern and not re.fullmatch(s.pattern, text):
-            raise SettingError(f"Each of {s.label[0].lower()}{s.label[1:]} is {s.pattern_words}")
+            raise SettingError(f"{s.label}: each is {s.pattern_words}")
         if allowed is not None and text not in allowed:
             raise SettingError(f"{s.label}: {text!r} is not one of the choices")
         if text not in items:

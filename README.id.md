@@ -19,7 +19,7 @@ Ruang rapat hanya perlu satu hal: seseorang masuk, menekan satu tombol, dan pang
 Croom melakukan pekerjaan yang sama dengan sebuah Raspberry Pi. Tidak ada akun yang perlu dibuat pada kami, tidak ada layanan cloud di antara ruangan dan rapatnya, dan perangkat lunaknya tidak perlu dibayar. Semua yang dilakukan ruangan ada di repositori ini, untuk dibaca dan diubah.
 
 - **Yang dihemat.** Ruangan berlisensi berarti perangkat kerasnya, lalu biaya untuk setiap ruangan, setiap tahun. Ruangan Croom hanya perangkat kerasnya, satu kali. [Berapa biaya sebuah ruang rapat](https://croom.to/id/cost) memuat harga resmi, sumbernya, dan sebuah kalkulator.
-- **Yang tetap milik Anda.** Tanpa lisensi yang perlu diperpanjang, tanpa cloud vendor, tanpa akun: tidak ada pihak luar yang bisa mematikan ruangan. Panggilannya sendiri tetap berjalan di Zoom atau Google Meet. [Yang tetap di tangan Anda, dan yang tidak](https://croom.to/id/sovereignty).
+- **Yang tetap milik Anda.** Tanpa lisensi yang perlu diperpanjang, tanpa cloud vendor, tanpa akun: tidak ada pihak luar yang bisa mematikan ruangan. Panggilan Zoom atau Google Meet tetap berjalan di server mereka. Panggilan di server Jitsi Meet milik Anda sendiri berjalan di server Anda: hal ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. [Yang tetap di tangan Anda, dan yang tidak](https://croom.to/id/sovereignty).
 - **Perbandingannya.** [Croom berdampingan dengan Zoom Rooms, Google Meet hardware, Microsoft Teams Rooms, Cisco, dan Neat](https://croom.to/id/compare), disertai sumber, dan kasus-kasus ketika sistem lain lebih cocok.
 
 ## Satu ruangan dalam tiga langkah
@@ -41,7 +41,7 @@ Anda memerlukan Raspberry Pi 4 (4 GB) atau 5 dengan Raspberry Pi OS (64-bit, den
 ## Terus terang
 
 - Croom masih muda. Sebagian besarnya dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi, di fork asalnya. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.
-- Croom bergabung ke Zoom dan Google Meet. Croom tidak bergabung ke Microsoft Teams atau Webex: untuk panggilan itu, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja.
+- Croom bergabung ke Zoom dan Google Meet. Croom juga bergabung ke Jitsi Meet, di server yang Anda tentukan ([penyiapan](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)): hal ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Croom tidak bergabung ke Microsoft Teams atau Webex: untuk panggilan itu, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja.
 - Halaman ruangan terbuka di jaringan Anda lewat HTTP biasa, tanpa login. Hanya Settings yang dilindungi PIN. Tempatkan ruangan di jaringan yang Anda percayai.
 - Layar milik ruangan itu sendiri (layar meja, papan pintu, TV) berbahasa Inggris.
 
