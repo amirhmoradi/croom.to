@@ -59,6 +59,21 @@ async def test_a_model_that_read_only_the_first_part_is_told_to_raise_its_contex
     assert text.lines[-1] == "The model read only the first part of a text as long as an hour's meeting (4,096 tokens): raise its context length"
 
 
+async def test_a_server_that_refuses_a_text_longer_than_its_context_is_told_to_raise_it(services):
+    services.misbehave["completions"] = "too_long"
+    text = await check_text(notes(services), KEY)
+    assert text.ok is False and text.lines[0].startswith("Answered in ")
+    assert text.lines[-1] == "A text as long as an hour's meeting is longer than the model's context: raise its context length"
+
+
+async def test_a_model_that_read_it_all_but_cannot_give_back_the_code_words_does_not_pass(services):
+    services.misbehave["completions"] = "forgetful"
+    text = await check_text(notes(services), KEY)
+    assert text.ok is False and text.lines[-1].startswith("The model read the whole of a text as long as an hour's meeting (")
+    assert text.lines[-1].endswith("tokens), but did not give back the two code words it was asked for: a model that cannot do that "
+                                   "may not write good notes")
+
+
 async def test_a_model_that_does_not_count_passes_by_the_code_words(services):
     services.misbehave["completions"] = "no_count"
     text = await check_text(notes(services), KEY)

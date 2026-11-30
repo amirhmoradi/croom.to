@@ -11,7 +11,9 @@ documents (and its Python package reads), and misbehaves on request. No real pro
     "filtered"    OpenAI's finish_reason "content_filter"
     "cut"         the reply stops at the length limit (finish_reason "length", stop_reason "max_tokens")
     "short_read"  the model read only the last 4,096 tokens: it says so in its usage, and knows only the last code word
+    "too_long"    a text of more than 4,096 tokens is refused with a 400, as llama.cpp's server refuses it
     "no_count"    the model's answer has no usage
+    "forgetful"   the model reads it all and answers something else than the code words (as a 0.5-billion-parameter model did)
     "no_times"    the transcription has no segments (as Ollama's has none)
     "no_verbose"  verbose_json is refused with a 400, plain json answered
     "empty"       an empty reply, or a transcription with no words
@@ -130,8 +132,13 @@ class Services:
             return misbehaved
         what = self._what(request)
         text = "\n".join(m["content"] for m in body["messages"])
+        if what == "too_long" and tokens_of(text) > 4096:      # as llama.cpp's server answered in a container, with -c 4096
+            return web.json_response({"error": {"code": 400, "message": f"request ({tokens_of(text)} tokens) exceeds the available "
+                                                "context size (4096 tokens), try increasing it", "type": "exceed_context_size_error",
+                                                "n_prompt_tokens": tokens_of(text), "n_ctx": 4096}}, status=400)
         read = 4096 if what == "short_read" else tokens_of(text)
-        message: Dict[str, Any] = {"role": "assistant", "content": reply_to(text, what == "short_read"), "refusal": None}
+        reply = SHORT_REPLY if what == "forgetful" else reply_to(text, what == "short_read")
+        message: Dict[str, Any] = {"role": "assistant", "content": reply, "refusal": None}
         finish = "stop"
         if what == "refusal":
             message.update(content=None, refusal="I can't help with that.")

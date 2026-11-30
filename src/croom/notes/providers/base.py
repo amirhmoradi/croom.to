@@ -35,7 +35,8 @@ class Written:
 class NotesError(Exception):
     """A provider's failure, in words. `kind` is one of: key (the key was refused or is missing), busy (429: too many requests, or no
     credit), timeout, unreachable, missing (no such address or model), refusal (the model declined), cut (the reply stopped at the
-    length limit), answer (the reply could not be read), refused (any other status), library (Anthropic's package is missing)."""
+    length limit), context (the text is longer than the model's context), answer (the reply could not be read), refused (any other
+    status), library (Anthropic's package is missing)."""
 
     def __init__(self, words: str, kind: str = "answer"):
         super().__init__(words)

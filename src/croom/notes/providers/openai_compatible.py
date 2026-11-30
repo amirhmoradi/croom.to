@@ -8,7 +8,8 @@ never against a real provider.
 The transcription asks for times with each piece of text (`response_format=verbose_json`, `timestamp_granularities[]=segment`). A
 server that refuses that format (400) is asked again for plain `json`, and one that gives no times (Ollama gives none) is used without
 them. The model's reply is a failure when it is a refusal (`message.refusal`, or `finish_reason` "content_filter") or stopped at the
-length limit (`finish_reason` "length"). `usage.prompt_tokens` is how many tokens the model says it read.
+length limit (`finish_reason` "length"). `usage.prompt_tokens` is how many tokens the model says it read. A text longer than the
+model's context is refused by some servers outright (a 400 that says so): that is said as such.
 """
 
 import asyncio
@@ -78,9 +79,18 @@ class OpenAICompatible(Provider):
     async def write(self, instructions: str, text: str) -> Written:
         body = {"model": self.model, "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": text}]}
         status, answer = await self._post("/chat/completions", json=body)
+        if status == 400 and too_long(answer):
+            raise NotesError("The text is longer than the model's context: raise its context length", "context")
         if not 200 <= status < 300:
             raise status_error(status)
         return written_of(answer)
+
+
+def too_long(answer: Any) -> bool:
+    """Whether a 400 says the text did not fit the model's context: llama.cpp's server answers `"type":
+    "exceed_context_size_error"` (seen against a real one in a container), OpenAI documents the code `context_length_exceeded`."""
+    error = answer.get("error") if isinstance(answer, dict) else None
+    return isinstance(error, dict) and (error.get("type") == "exceed_context_size_error" or error.get("code") == "context_length_exceeded")
 
 
 def segments_of(answer: Any) -> List[Segment]:

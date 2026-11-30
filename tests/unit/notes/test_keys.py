@@ -33,6 +33,13 @@ def test_what_is_not_a_key_file_is_refused_in_words_that_repeat_no_key(data, wor
     assert str(refused.value).startswith(words) and "two words" not in str(refused.value)
 
 
+def test_the_example_file_holds_no_key_until_its_placeholders_are_replaced():
+    from pathlib import Path
+    example = json.loads((Path(__file__).parents[3] / "deploy/rooms/notes-credentials.example.json").read_text())
+    assert set(example) == set(keys.FIELDS) and keys.problem_with(example) == keys.NO_KEY
+    assert keys.summary({**example, "text_key": TEXT}) == "Key for the language model"
+
+
 def test_a_notes_key_file_given_as_another_kind_of_key_is_named():
     assert what_it_is({"speech_key": SPEECH}) == "a meeting notes key file"
     with pytest.raises(CredentialError, match="^This is a meeting notes key file, not a Teams key$"):

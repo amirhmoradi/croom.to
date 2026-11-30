@@ -177,7 +177,10 @@ async def check_text(notes: NotesConfig, key: Optional[str], resolver=network.re
     try:
         written = await provider.write(LONG_INSTRUCTIONS, text)
     except NotesError as e:
-        result.lines.append(f"A text as long as an hour's meeting: {e}")
+        if e.kind == "context":
+            result.lines.append("A text as long as an hour's meeting is longer than the model's context: raise its context length")
+        else:
+            result.lines.append(f"A text as long as an hour's meeting: {e}")
         return result
     reply = written.text.lower()
     named = first.lower() in reply and last.lower() in reply
@@ -187,9 +190,9 @@ async def check_text(notes: NotesConfig, key: Optional[str], resolver=network.re
         result.lines.append("The model read only the first part of a text as long as an hour's meeting"
                             f"{counted}: raise its context length")
         return result
-    if not named:
-        result.lines.append(f"The model read a text as long as an hour's meeting{counted}, but did not name the code words at its "
-                            "start and its end: it may have read only part of it")
+    if not named:          # it says it read it all: a model that cannot give back two words it was asked for
+        result.lines.append(f"The model read the whole of a text as long as an hour's meeting{counted}, but did not give back the "
+                            "two code words it was asked for: a model that cannot do that may not write good notes")
         return result
     result.ok = True
     result.lines.append(f"Read a text as long as an hour's meeting whole{counted}")

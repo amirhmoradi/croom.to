@@ -18,7 +18,8 @@ from typing import Any, Dict, Optional
 SPEECH_KEY = "speech_key"
 TEXT_KEY = "text_key"
 FIELDS = (SPEECH_KEY, TEXT_KEY)
-MAX_KEY = 512                     # a provider's key is one word of a few hundred characters at most
+PLACEHOLDER = "REPLACE_WITH_"
+MAX_KEY = 512                    # a provider's key is one word of a few hundred characters at most
 MAX_FILE = 64 * 1024
 NO_KEY = ('it holds no key: a meeting notes key file is {"speech_key": "the speech service\'s key", '
           '"text_key": "the language model\'s key"}, either of them alone')
@@ -33,7 +34,9 @@ class KeyProblem(ValueError):
 
 
 def _key(value: Any) -> str:
-    return value.strip() if isinstance(value, str) else ""
+    """A key as the file has it: "" for none, and for the example file's placeholder (deploy/rooms/notes-credentials.example.json)."""
+    text = value.strip() if isinstance(value, str) else ""
+    return "" if text.startswith(PLACEHOLDER) else text
 
 
 def _bad(text: str) -> bool:
