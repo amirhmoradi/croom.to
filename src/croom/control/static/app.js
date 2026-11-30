@@ -288,12 +288,17 @@
   // box since: a Meet link has no passcode to ask for.
   function askForPasscode(m, landing) {
     if (landing && !model.lastLink && !linkInput.value.trim()) model.lastLink = m.url || "";
+    let putBack = false;
     if (model.lastLink && !linkInput.value.trim()) {
       linkInput.value = restoredLink = model.lastLink;
       syncPasscodeField();
+      putBack = true;
     }
     const value = linkInput.value;
     if (landing && (!value.trim() || value === restoredLink || looksLikeZoomWithoutPasscode(value))) showPasscodeField(true);
+    // A Jitsi link has no shape that shows the field (syncPasscodeField hides it): each time Jitsi asks again, a wrong password
+    // after the first, the field comes back with the link the card puts back.
+    if (putBack && (m.error || "").startsWith(PASSCODE_ASKED[1])) showPasscodeField(true);
   }
 
   // The card has gone (Dismiss, a join that began, or another page): the link it put back goes with it, unless the person has

@@ -191,4 +191,42 @@ as a Service; a token checked against a public key.
 
 ## 8. The real join
 
-*(Written after the experiment; see the plan's last task.)*
+Run by hand on 2026-11-30, on a development machine, with the two files in `experiments/jitsi/`. `up.sh` starts Jitsi's own
+Docker setup (the release `stable-11509-1`: its web, Prosody, Jicofo and videobridge containers) with every port on the loopback
+address and a self-signed certificate. `real_join.py` drives the room's real provider, loopback site and page in a headless
+Chromium with a made-up camera and microphone (`--use-fake-device-for-media-stream`), told to accept the container's
+certificate. A second headless browser is the other person: a page on the Jitsi server itself that uses the IFrame API as the
+handbook shows, so that it can be the moderator. Afterwards the containers, their network, their config and their images were
+removed.
+
+**What it showed, 41 steps of 41 as expected on the last run:**
+
+- Alone in a meeting it starts: the join; the script lists all ten commands the room uses; microphone off and camera on at the
+  start, as asked; the roster holds the room, by its name; the first in a meeting on that server is its moderator; Jitsi says
+  which view it shows at the join (`tileViewChanged`), so the view's button is there from the start; the meeting is in a frame
+  of the named server; unmute, mute, camera off and on, raise and lower the hand, gallery and speaker view, a chat message
+  sent; leaving.
+- Beside a moderator: the roster of two, the other person seeing the room by its name; chat in both directions; the other
+  person seeing the room's raised hand; the moderator's mute of the room reaching the table; the room removed, said at the
+  table ("A moderator removed the room from the meeting"), and the TV's page given back.
+- A lobby the moderator turns on: the table says waiting, the moderator is told the room knocks by its name, lets it in; and,
+  in a second meeting, refuses it ("The meeting's moderator did not let the room in").
+- A password the moderator sets: asked of the table; a wrong one said; the right one lets the room in.
+- The room as moderator: **Mute** on a person, **Mute all**, **Remove**, and the other person removed.
+- On the same server set to ask for a token (`up.sh up jwt`): a guest refused ("…asks for a sign-in: add the server's key in
+  Settings, Meetings"); let in with a token the room signed; refused with a wrong secret ("…did not accept the room's key…").
+  A signed token also opened meetings named `CroomExp-Weekly_Review…`, `Team%20Sync…` and `R%C3%A9union…`.
+
+**What it changed.** The first run had three steps that did not go as expected, each a difference between the server and its
+documentation or the stand-in, and each is now in the code and in the stand-in:
+
+1. `isAudioMuted()` went on answering the old state for a moment after `audioMuteStatusChanged` had said the new one, so a
+   reading taken at once put the old state back on the table. A control now answers only once the read agrees with the event,
+   and every change is read once more a second later.
+2. `getRoomsInfo()` lists the room itself with its role and without `audioMuted` and `videoMuted`. The room's own row is filled
+   from the room's own state.
+3. `participantMuted` names the person `id`; the handbook says `participantId`. Both are taken.
+
+**What it did not show.** Sound or picture: nothing looked at either, and with two people on one machine the media never crossed
+a network. A real camera, microphone, TV or Raspberry Pi. A certificate a browser trusts by itself. A meeting of more than two,
+a recording, a transcription, a token checked against a public key, `meet.jit.si`, Jitsi as a Service.

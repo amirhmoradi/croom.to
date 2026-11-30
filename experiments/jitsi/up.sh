@@ -1,10 +1,15 @@
 #!/bin/sh
-# A throwaway self-hosted Jitsi Meet for one real join: Jitsi's own docker compose (the release named below), on the loopback
-# address only, with its config in the scratchpad. `jitsi_up.sh up [guest|jwt]` starts it, `jitsi_up.sh down` removes the containers, the
-# network, the config and the images. Nothing is installed on this machine and no port is opened to the network.
+# A throwaway self-hosted Jitsi Meet for one real join (docs/superpowers/specs/2026-11-29-jitsi-meet-design.md, section 8): Jitsi's
+# own docker compose, the release named below, on the loopback address only (https://localhost:18443, a self-signed certificate),
+# with its files in a folder of the temporary directory (CROOM_JITSI_DIR names another).
+#
+#   up.sh up [guest|jwt]   start it: open to guests, or asking for a token (the application "croom" and the secret below)
+#   up.sh ps | logs [service] [lines]
+#   up.sh down [images]    remove the containers, their network and their config; with `images`, the images too
+#
+# Nothing is installed on this machine and no port is opened to the network. It needs Docker with the compose plugin.
 set -eu
-S=/tmp/claude-1000/-home-kasm-user-workspace-projects-croom-to/9382ccf0-3250-4b69-abaf-d4e5041f38ee/scratchpad
-D="$S/jitsi-real"
+D="${CROOM_JITSI_DIR:-${TMPDIR:-/tmp}/croom-jitsi-experiment}"
 RELEASE=stable-11509-1
 PROJECT=croomjitsi
 HTTPS_PORT=18443
@@ -73,5 +78,5 @@ logs)
   cd "$D" && docker compose -p "$PROJECT" -f compose.local.yml --env-file .env logs --tail "${3:-30}" "${2:-web}" 2>&1 | tail -"${3:-30}"
   ;;
 *)
-  echo "usage: jitsi_up.sh up [guest|jwt] | down [images] | ps | logs [service] [lines]"; exit 2 ;;
+  echo "usage: up.sh up [guest|jwt] | down [images] | ps | logs [service] [lines]"; exit 2 ;;
 esac

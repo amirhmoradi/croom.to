@@ -105,8 +105,10 @@ def test_the_room_joins_zoom_and_google_meet_and_teams_is_neither_a_default_nor_
 
 def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
     for text in (MANUAL, MANUAL_COPY):
-        assert "Settings offers Zoom and Google Meet. Teams or Webex is shown there, marked not supported, only where the config names it" in text
-        assert "Platforms (Zoom and Google Meet), camera" in text
+        assert "Settings offers Zoom, Google Meet and Jitsi Meet; jitsi joins meetings only on the servers meeting.jitsi_domains names" in text
+        assert "a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room." in text
+        assert "Teams or Webex is shown there, marked not supported, only where the config names it" in text
+        assert "Platforms (Zoom, Google Meet and Jitsi Meet), the Jitsi Meet servers and the Jitsi server key, camera" in text
         assert "The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper" in text
         assert "Name, location, company, and the Pi's own time zone." in text
         assert "nothing reads it" not in text and "also lists Teams" not in text and "also offers Teams" not in text
