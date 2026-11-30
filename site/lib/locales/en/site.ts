@@ -175,7 +175,7 @@ export const SITE_EN = {
     faq: [
       { q: "Is Croom really free?", a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware. There is no Croom account, no subscription and no paid tier." },
       { q: "Which accounts do I need?", a: "None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. To join Jitsi Meet, it needs your server's name in Settings, and no account unless the server asks for a token. Booking from the room's screens needs a calendar the room may write to: Google Workspace, or a Microsoft 365 room mailbox (tested against a stand-in only)." },
-      { q: "Does the room listen or record?", a: "No. The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record, transcribe or send anything anywhere." },
+      { q: "Does the room listen or record?", a: "Not unless you switch it on. The camera and the microphone are used by the meeting. With Meeting notes switched on in Settings, a person in the room can have the room take notes of one meeting: the TV says so, the sound goes to the speech service you chose and nowhere else, and it is deleted once it is words." },
       { q: "Is it safe to put on my office network?", a: "The room's pages are open to anyone on the same network, so that a table screen and a door sign need no sign-in. Settings are behind a PIN. The pages answer over plain HTTP and over HTTPS, with a certificate from the room's own authority: a screen that trusts that authority is protected from someone listening on the network. That has not been tried on real devices yet. Put rooms on a network you trust, as you would a printer." },
     ],
     guidesTitle: "Guides",
@@ -352,7 +352,7 @@ export const SITE_EN = {
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
-          "The speech service and the language model you name for meeting notes, only when someone presses Check in Settings. The room sends them a recording that ships with it and fixed texts, never its microphone. This version cannot take notes yet.",
+          "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
           "Your own dashboard, if you run one.",
           "GitHub, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",
@@ -361,7 +361,9 @@ export const SITE_EN = {
       {
         title: "Camera and microphone",
         paras: [
-          "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record, transcribe or send anything anywhere.",
+          "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record or transcribe a meeting unless Meeting notes is switched on in the room's Settings and a person in the room then starts it for that one meeting.",
+          "Meeting notes is off until you switch it on. While a room takes notes, its TV and its table screen say so. The room then sends the sound of that meeting to the speech service you chose, and its words to the language model you chose, and to nobody else. If both run on your own network, nothing leaves it. If you chose a hosted service, that service receives the sound or the words and keeps them under its own terms, and the table screen names it before anyone starts.",
+          "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard.",
           "If you switch on Auto framing or the people count, the room computer also looks at the camera's picture itself, to find where people are or how many there are. It keeps a number, never a picture.",
           "On the SMT1019 wall panel, the Door Sign app can act as a camera for UniFi Protect. This is off by default, and it stays off until you switch it on.",
         ],

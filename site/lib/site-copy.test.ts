@@ -289,17 +289,29 @@ describe("pages", () => {
       expect(keys).toContain(key);
   });
 
-  test("privacy: the meeting notes services are reached only by Check in Settings, nothing takes notes yet, and their keys are named", () => {
-    // Phase 1 of the AI design note (docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md): the services and no microphone.
-    // The bigger privacy words of its section 12 wait for phase 2.
-    const en = SITE_COPY.en.privacy;
-    expect(texts(en)).toContain(
-      "The speech service and the language model you name for meeting notes, only when someone presses Check in Settings. The room sends them a recording that ships with it and fixed texts, never its microphone. This version cannot take notes yet."
+  test("privacy: meeting notes as section 12 of the AI design note words them, the services named, and their keys", () => {
+    // Phase 2 of the AI design note (docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md): notes of a meeting in the room, with no
+    // call. Its section 12's words, with "in a call" left out: no call allows notes yet.
+    const en = SITE_COPY.en;
+    const privacy = texts(en.privacy);
+    for (const words of [
+      "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record or transcribe a meeting unless Meeting notes is switched on in the room's Settings and a person in the room then starts it for that one meeting.",
+      "Meeting notes is off until you switch it on. While a room takes notes, its TV and its table screen say so. The room then sends the sound of that meeting to the speech service you chose, and its words to the language model you chose, and to nobody else. If both run on your own network, nothing leaves it. If you chose a hosted service, that service receives the sound or the words and keeps them under its own terms, and the table screen names it before anyone starts.",
+      "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard.",
+      "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
+    ])
+      expect(privacy).toContain(words);
+    expect(privacy.join(" ")).not.toContain("does not record, transcribe or send anything anywhere");
+    expect(privacy.join(" ")).not.toContain("in a call the room tells");
+    expect(en.landing.faq.find((f) => f.q === "Does the room listen or record?")?.a).toBe(
+      "Not unless you switch it on. The camera and the microphone are used by the meeting. With Meeting notes switched on in Settings, a person in the room can have the room take notes of one meeting: the TV says so, the sound goes to the speech service you chose and nowhere else, and it is deleted once it is words."
     );
     for (const l of LANG_CODES) {
       const all = texts(SITE_COPY[l].privacy);
       const item = all.find((t) => t.includes("Check") && t.includes("Settings")) ?? "";
-      expect(item, `${l}: the services, reached by Check in Settings`).not.toBe("");
+      expect(item, `${l}: the services, while a room takes notes and at Check in Settings`).not.toBe("");
+      const camera = SITE_COPY[l].privacy.sections.find((s) => s.paras.some((p) => p.includes("24")))?.paras ?? [];
+      expect(camera.length, `${l}: the camera section has the three paragraphs of section 12, Auto framing and the wall panel`).toBe(5);
       const keys = all.find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the meeting notes services' keys`).toContain(NOTES_KEYS[l]);
     }
