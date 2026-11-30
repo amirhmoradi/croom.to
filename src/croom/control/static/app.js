@@ -157,7 +157,7 @@
     ["pool", "Hamilton Pool"], ["star", "Texas star"], ["hills", "Hill Country"], ["stadium", "DKR stadium"], ["plain", "Plain"]];
   const SIGN_SCHOOLS = [["texas", "Texas"], ["michigan", "Michigan"], ["texas_am", "Texas A&M"], ["missouri", "Missouri"]];
 
-  const platformNames = { zoom: "Zoom", google_meet: "Google Meet", teams: "Teams", webex: "Webex" };
+  const platformNames = { zoom: "Zoom", google_meet: "Google Meet", jitsi: "Jitsi Meet", teams: "Teams", webex: "Webex" };
   const platformName = (key) => platformNames[key] || key || "";
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "October 13, 2026"
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
@@ -248,7 +248,9 @@
   const linkInput = el("link-input");
   const passcodeInput = el("passcode-input");
   const ZOOM_DOMAINS = ["zoom.us", "zoomgov.com"];
-  const PASSCODE_ASKED = "Zoom needs the meeting passcode";   // how the agent's reason starts when Zoom refuses a join over the passcode
+  // How the agent's reason starts when a join is refused over the passcode: Zoom's, and a Jitsi Meet meeting's password (a Jitsi link
+  // carries none, so the field comes only with this card)
+  const PASSCODE_ASKED = ["Zoom needs the meeting passcode", "Jitsi needs the meeting password"];
 
   // A Zoom meeting ID: 9 to 11 digits, written in groups as an invitation prints it ("559 000 0559") or not. The digits, or "".
   function meetingId(text) {
@@ -293,12 +295,17 @@
   // box since: a Meet link has no passcode to ask for.
   function askForPasscode(m, landing) {
     if (landing && !model.lastLink && !linkInput.value.trim()) model.lastLink = m.url || "";
+    let putBack = false;
     if (model.lastLink && !linkInput.value.trim()) {
       linkInput.value = restoredLink = model.lastLink;
       syncPasscodeField();
+      putBack = true;
     }
     const value = linkInput.value;
     if (landing && (!value.trim() || value === restoredLink || looksLikeZoomWithoutPasscode(value))) showPasscodeField(true);
+    // A Jitsi link has no shape that shows the field (syncPasscodeField hides it): each time Jitsi asks again, a wrong password
+    // after the first, the field comes back with the link the card puts back.
+    if (putBack && (m.error || "").startsWith(PASSCODE_ASKED[1])) showPasscodeField(true);
   }
 
   // The card has gone (Dismiss, a join that began, or another page): the link it put back goes with it, unless the person has
@@ -1245,7 +1252,7 @@
     const s = model.status;
     const m = s.meeting;
     const cal = s.calendar;
-    const asking = m.state === "error" && (m.error || "").startsWith(PASSCODE_ASKED);
+    const asking = m.state === "error" && PASSCODE_ASKED.some((start) => (m.error || "").startsWith(start));
     if (m.state !== lastMeetingState) {
       // A join that failed while someone was on Options: the "Couldn't join" card is on the idle screen.
       if (m.state === "error" && view() !== "idle") applyView("idle", true);

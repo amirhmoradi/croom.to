@@ -1,7 +1,9 @@
 // The sovereignty page, in Spanish (neutral, informal address), translated from lib/sovereignty/en.ts.
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
-// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+// reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
+// or Google's servers, and only a call on a Jitsi Meet server you host runs on
+// your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -58,9 +60,9 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Lo que sigue dependiendo de otros",
-  othersLead: "Siendo sinceros, la sala es tuya, y la llamada no. Esto es lo que una sala Croom sigue necesitando de otros.",
+  othersLead: "Siendo sinceros, la sala es tuya, y una llamada solo es tuya en un servidor de Jitsi Meet propio. Esto es lo que una sala Croom sigue necesitando de otros.",
   others: [
-    { title: "La reunión en sí", body: "Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google. Croom se une a ellas. No las sustituye, y todavía no se une a un servicio de reuniones que alojes tú mismo." },
+    { title: "La reunión en sí", body: "Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google. Croom se une a ellas y no las sustituye. Una sala también se une a Jitsi Meet en un servidor que tú indiques: si alojas tú mismo ese servidor, la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real." },
     { title: "El calendario", body: "Una sala lee Google Calendar o Microsoft 365. También funciona sin calendario: únete con un enlace o con un ID de reunión." },
     { title: "Las reglas de los servicios de reuniones", body: "Para unirse a Zoom, una sala necesita las claves de una aplicación Meeting SDK de Zoom. Zoom revisa esa aplicación antes de que pueda unirse a reuniones organizadas por otras cuentas." },
     { title: "Las actualizaciones", body: "Una sala busca en GitHub una versión más reciente de Croom. Si no se puede llegar a GitHub, la sala sigue funcionando con la versión que tiene." },
@@ -68,11 +70,11 @@ const COPY: SovereigntyCopy = {
   ],
   whatIfTitle: "Si algo va mal",
   whatIf: [
-    { q: "Se cae la conexión a internet", a: "Las páginas propias de la sala salen del ordenador de la sala, en tu red, así que la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada necesita internet, porque Zoom y Google Meet están en internet." },
+    { q: "Se cae la conexión a internet", a: "Las páginas propias de la sala salen del ordenador de la sala, en tu red, así que la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada de Zoom o de Google Meet necesita internet, porque esos servicios están en internet." },
     { q: "El panel de control no funciona", a: "Las salas se unen a las reuniones sin él. El panel de control muestra las salas; no las hace funcionar." },
     { q: "Falla una Raspberry Pi", a: "Compra otra, o usa un PC, y vuelve a instalar la sala con su archivo de configuración y sus claves." },
     { q: "Una actualización sale mal", a: "Una sala regresa por sí sola a la versión que tenía antes si no vuelve a arrancar en buen estado." },
-    { q: "Un servicio de reuniones cambia su precio o sus condiciones", a: "La sala no es un producto de ese servicio. Se une a Zoom y a Google Meet, y puedes dejar de usar cualquiera de los dos sin cambiar de sala." },
+    { q: "Un servicio de reuniones cambia su precio o sus condiciones", a: "La sala no es un producto de ese servicio. Se une a Zoom, a Google Meet y a Jitsi Meet en un servidor que tú indiques, y puedes dejar de usar cualquiera de ellos sin cambiar de sala." },
     { q: "El proyecto Croom se detiene", a: "Nada en una sala se conecta con nosotros, así que nada se detiene. Te quedas con el software, y con el derecho a cambiarlo." },
   ],
   privacyLink: "Con quién habla una sala, línea por línea",
@@ -80,15 +82,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "¿Qué significa la soberanía digital en una sala de reuniones?",
-      a: "Que la sala está bajo tu control: funciona con hardware que es tuyo, en tu red, con software que puedes leer, y ningún proveedor puede apagarla ni decidir cuándo es demasiado vieja. Croom está hecho así. Las llamadas en sí siguen funcionando en el servicio de reuniones al que te unes.",
+      a: "Que la sala está bajo tu control: funciona con hardware que es tuyo, en tu red, con software que puedes leer, y ningún proveedor puede apagarla ni decidir cuándo es demasiado vieja. Croom está hecho así. Una llamada sigue funcionando en el servicio de reuniones al que te unes. En un servidor de Jitsi Meet propio, ese servicio también es tuyo.",
     },
     {
       q: "¿Croom mantiene mis reuniones dentro de mi organización?",
-      a: "No. Croom se une a Zoom y a Google Meet, y esas llamadas funcionan en los servidores de Zoom y de Google. Lo que se queda dentro es la sala: su software, sus claves, sus ajustes y su panel de control.",
+      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control.",
     },
     {
       q: "¿Una sala Croom funciona sin internet?",
-      a: "Sus propias páginas sí, en tu red: la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada no, porque los servicios de reuniones están en internet.",
+      a: "Sus propias páginas sí, en tu red: la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada de Zoom o de Google Meet no, porque esos servicios están en internet. Una llamada en un servidor de Jitsi Meet que esté en tu propia red no se ha probado sin internet.",
     },
     {
       q: "¿Croom envía datos a quienes lo hacen?",

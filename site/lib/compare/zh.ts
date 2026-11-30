@@ -7,7 +7,7 @@ import type { Comparison } from "./types";
 // The product's screens are in English: the names of buttons and screens stay as they are written there.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_ZH: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -83,7 +83,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "会议室在 Zoom 网页门户中添加和管理，归属于您的 Zoom 账号。",
       },
     ],
@@ -242,7 +242,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "没有 Google Workspace，Croom 能用吗？",
-        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历并在其中预订，不过这一点仅用模拟程序测试过。加入 Google Meet 则需要 Google：每间会议室一个 Google Workspace 用户。",
+        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历并在其中预订，不过这一点仅用模拟程序测试过。它也加入您指定的服务器上的 Jitsi Meet，这不需要 Google 账号（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。加入 Google Meet 则需要 Google：每间会议室一个 Google Workspace 用户。",
       },
       {
         q: "Croom 是 Google Meet 的官方设备吗？",
@@ -343,7 +343,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "设备用它的资源账号登录 Microsoft 365，并且需要能通过网络访问 Microsoft 的服务。",
       },
     ],
@@ -469,7 +469,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "注册到哪里",
-        croom: "不注册到任何地方。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "不注册到任何地方。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "注册到 Webex 云，或在本地注册到 Cisco Unified Communications Manager。",
       },
       {
@@ -571,7 +571,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Neat 生产会议室设备，例如 Neat Bar，这些设备通过了 Zoom、Microsoft Teams 和 Google Meet 的认证。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头搭建会议室。一个是成品设备；另一个是要您自己运行的项目。",
     verdict:
-      "如果您想要一款带保修的成品，运行您所用平台自己的会议室软件（包括 Microsoft Teams），Neat 设备是更省事的途径。Croom 没有许可费，每个部件都由您来选，但要您自己组装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
+      "如果您想要一款带保修的成品，运行您所用平台自己的会议室软件（包括 Microsoft Teams），Neat 设备是更省事的途径。Croom 没有许可费，每个部件都由您来选，但要您自己组装和维护，而且只能加入 Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
     table: [
       {
         criterion: "它是什么",
@@ -590,7 +590,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom 和 Google Meet。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "通过 Google Meet、Microsoft Teams 和 Zoom 的认证，另有 Neat Open，可在不绑定单一视频平台的情况下使用。",
         edge: "other",
       },
@@ -624,7 +624,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "Neat Open 通过 Neat Pulse 配置。Zoom、Teams 和 Google Meet 设备使用相应平台的许可和管理工具。",
       },
     ],
@@ -689,7 +689,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Logitech 的 Rally Bar 系列是一组一体式视频条（video bar）：Rally Bar Huddle 面向讨论室（huddle room）和小型会议室，Rally Bar 和 Rally Bar 2 面向中型到大型会议室。Logitech 把 CollabOS 称为其设备的统一操作系统。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
     verdict:
-      "如果您想要一台成品设备，内置摄像头、麦克风和扬声器，通过了 Microsoft Teams、Zoom 和 Google Meet 的认证，并带有两年保修和云管理，Rally Bar 是更省事的途径。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
+      "如果您想要一台成品设备，内置摄像头、麦克风和扬声器，通过了 Microsoft Teams、Zoom 和 Google Meet 的认证，并带有两年保修和云管理，Rally Bar 是更省事的途径。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。Croom 是一个年轻的项目，没有厂商支持，所以它适合喜欢动手折腾的团队，而不适合希望忘掉会议室存在的团队。",
     table: [
       {
         criterion: "它是什么",
@@ -708,7 +708,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom 和 Google Meet。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "Rally Bar 2 页面说，它通过了认证，可用于 Microsoft Teams、Zoom 和 Google Meet。",
         edge: "other",
       },
@@ -742,7 +742,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "设备通过云平台 Logitech Sync 管理。Logitech 说，配置为 Teams Rooms、Zoom Rooms 或 Google Meet 的 Rally Bar Huddle 还需要相应平台的许可。",
       },
     ],
@@ -792,7 +792,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -808,7 +808,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Poly Studio X 是 HP 的一体式视频条（video bar）系列：Studio X32 面向小型会议室，X52 面向中型会议室，X72 面向大型会议室，每款都内置摄像头、麦克风、扬声器和视频应用。Croom 是免费的开源软件，用一台 Raspberry Pi 和您自己选的 USB 摄像头、全向麦克风扬声器搭建会议室。",
     verdict:
-      "如果您想要一台通过 Microsoft Teams、Zoom 和 Google Meet 认证的成品设备，背后有云管理和厂商的支持套餐，Poly Studio X 视频条是更好的选择。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom 和 Google Meet。Croom 是一个年轻的项目，没有厂商支持；由其他账号主持的 Zoom 会议，需要您自己的 Meeting SDK 应用先获得 Zoom 的批准。",
+      "如果您想要一台通过 Microsoft Teams、Zoom 和 Google Meet 认证的成品设备，背后有云管理和厂商的支持套餐，Poly Studio X 视频条是更好的选择。Croom 没有许可费，运行在您自己选的部件上，但要您自己安装和维护，而且只能加入 Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。Croom 是一个年轻的项目，没有厂商支持；由其他账号主持的 Zoom 会议，需要您自己的 Meeting SDK 应用先获得 Zoom 的批准。",
     table: [
       {
         criterion: "它是什么",
@@ -827,7 +827,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom 和 Google Meet。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "每款视频条的页面都把它列为通过 Microsoft Teams、Zoom 和 Google Meet 认证。HP 的指南还提到 Dialpad、GoToRoom、RingCentral Rooms 和 Tencent，但并非每套系统上都全有。",
         edge: "other",
       },
@@ -867,7 +867,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "系统注册到云端的 HP Poly Lens。用于 Google Meet 时，按 HP 的指南，系统要在 Google Workspace 的管理门户中注册。",
       },
     ],
@@ -899,7 +899,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能发起 SIP 或 H.323 通话吗？",
-        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
       },
     ],
     sources: [
@@ -920,7 +920,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1000,7 +1000,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "账号与服务器",
-        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "Yealink Management Cloud Service 运行在 Microsoft Azure 上。配置为 Teams Rooms 或 Zoom Rooms 的视频条，要在相应平台上登录或激活。",
       },
     ],
@@ -1062,7 +1062,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1100,7 +1100,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "视频会议",
-        croom: "会议室在自己的电视上加入 Zoom 和 Google Meet，会议控制在桌上屏幕上。",
+        croom: "会议室在自己的电视上加入 Zoom 和 Google Meet，会议控制在桌上屏幕上。它也加入您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
         other: "这不是 Joan 的用途。我们读到的页面没有介绍摄像头、麦克风，也没有介绍从 Joan 设备加入通话的方式。",
         edge: "croom",
       },
@@ -1141,7 +1141,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "数据存放在哪里",
-        croom: "在会议室主机上。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信。",
+        croom: "在会议室主机上。没有 Croom 服务器、账号或遥测。会议室与 Zoom、Google、您自己的管理面板和 GitHub 通信；如果您指定了 Jitsi Meet 服务器，也与它通信。",
         other: "在 Joan 的云端，托管在 Google Cloud 位于欧盟的数据中心。Joan 存储会议室日历未来三个月的活动，连同组织者和参会者的姓名和电子邮箱地址。",
       },
       {
@@ -1193,6 +1193,6 @@ export const COMPARISONS_ZH: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

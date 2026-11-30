@@ -1312,4 +1312,144 @@ export const GUIDES_ZH: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "如何让会议室加入您自己服务器上的 Jitsi Meet",
+    metaTitle: "让会议室加入您自己服务器上的 Jitsi Meet",
+    description:
+      "让 Croom 会议室加入您自己托管的服务器上的 Jitsi Meet：在 Settings 中指定服务器，再按 Join now。已在容器中测试，尚未在真实的会议室里试过。",
+    intro:
+      "Jitsi Meet 是免费软件，组织可以把它运行在自己的服务器上。Croom 会议室通过 Join now，或者通过在桌上输入的链接，加入那里的会议，会议随后就运行在您指定的服务器上。先把实话说在前头：这一点用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过。",
+    body: [
+      { type: "h2", text: "为什么要用自己的服务器" },
+      {
+        type: "p",
+        text: "Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上，不管是用什么加入的。Jitsi Meet 不一样：服务器可以由您自己托管，这样上面的会议就运行在您自己的机器上。会议室通过 Jitsi 自己为嵌入它的页面提供的接口加入，也就是 IFrame API。桌上的每个控制都是这个接口的一条命令，桌上随后显示的，则是 Jitsi 给出的回答。",
+      },
+      {
+        type: "warning",
+        text: "目前的情况：加入 Jitsi Meet 这一点，是用代替 Jitsi Meet 服务器的模拟程序测试的，并在一台开发用的机器上，用无头浏览器对着一台运行在容器中的自托管服务器试过。它尚未在配有摄像头、麦克风和电视的真实会议室里试过，声音和画面也都没有经过任何检查。",
+      },
+      { type: "h2", text: "开始之前" },
+      {
+        type: "list",
+        items: [
+          "一台您自己的、会议室能通过 https 访问的 Jitsi Meet 服务器，以及它的名称，例如 meet.example.org。",
+          "会议室 Settings 的 PIN 码。",
+          "仅当服务器要求令牌时：应用的 ID，以及配置在服务器上的那个密钥（secret）。",
+        ],
+      },
+      { type: "h2", text: "在 Settings 中指定服务器" },
+      {
+        type: "steps",
+        items: [
+          "在会议室页面上点 Options（选项），再点 Settings（设置），输入 PIN 码，然后打开 Meetings。",
+          "在 Platforms（平台）下，打开 Jitsi Meet。",
+          "在 Jitsi Meet servers（Jitsi Meet 服务器）下，输入服务器的名称，每行一个：meet.example.org；如果服务器用的是自己的端口，则是 meet.example.org:8443。只输入名称本身，前面不加 https，后面也不加会议的名称。",
+          "点 Save；页面提示需要重启时，重启会议室软件。",
+        ],
+      },
+      {
+        type: "p",
+        text: "在有人指定服务器之前，这份列表是空的；一个链接只有当它的服务器在列表上时，才算 Jitsi 会议。匹配是精确的：sub.meet.example.org 是另一台服务器。指向不在列表上的服务器的链接，绝不会被打开。带有这种链接的预订，显示时没有 Join now；在桌上输入这种链接，得到的回答是「Unsupported meeting link」（不支持的会议链接）。",
+      },
+      { type: "h2", text: "把链接放进预订，或者在桌上输入" },
+      {
+        type: "p",
+        text: "会议的链接由服务器的名称和会议的名称组成：",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "在 Google Calendar 或 Microsoft 365 的预订里，会议室从地点和说明中读取链接，Join now 加入的就是它。在桌上，把完整的链接输入或粘贴到待机界面的输入框里：这里没有简短的写法，不像 Zoom 有会议 ID。会议室只读取链接中的服务器和会议名称，其余一概不读，因为它用自己的设置、以自己的身份加入。它在会议里的名字就是会议室的名称。",
+      },
+      { type: "h2", text: "会议中桌上能做什么，不能做什么" },
+      {
+        type: "list",
+        items: [
+          "Mute（静音）、Turn camera off（关闭摄像头）和 Raise hand（举手），与其他平台上一样。",
+          "Gallery view（画廊视图）和 Speaker view（演讲者视图）：打开和关闭 Jitsi 的平铺视图。",
+          "Participants（参会者）：Jitsi 自己的列表，带有 Muted（已静音）、Video off（视频已关闭）和 Hand raised（已举手），主持人（moderator）则标为 Host。",
+          "Chat（聊天）：阅读消息，以及发送消息。",
+          "会议室是主持人时：Mute all（全部静音），以及某个人所在行上的 Mute 和 Remove（移除）。",
+          "Leave（离开），以及会议室自己的 Magnify（放大）、TV、Touchpad（触控板）、音量和摄像头控制。",
+        ],
+      },
+      {
+        type: "p",
+        text: "以下各项不提供，因为 Jitsi 的接口没有给出办法：Reactions（表情回应）、Captions（字幕）、Hide self view（隐藏自己的画面）、Pin（固定）、在桌上准许等候室里的人进入、录制、锁定会议，以及为所有人结束会议。会议室不共享自己的屏幕。在 Jitsi 会议期间，桌上不显示摄像头的实时画面，Frame people（框住所有人）和 Auto framing（自动取景）这时也没有画面可用：会议室是从通话自己的页面上取得这个画面的，而 Jitsi 在它自己的框架里打开摄像头。预设位和微调按钮照常移动摄像头。如果服务器上那个版本的 Jitsi Meet 没有某个控制所需的命令，这个控制就不会显示。",
+      },
+      { type: "h2", text: "密码和等候室" },
+      {
+        type: "list",
+        items: [
+          "密码。Jitsi 的链接里不带密码。如果会议设了密码，加入会以「Jitsi needs the meeting password」（Jitsi 需要会议密码）结束，桌上的卡片会把链接放回去，并带有 Passcode 栏和 Join again（再次加入）。",
+          "等候室（lobby）。会议室会自己敲门，报上自己的名字，桌上显示「Waiting for the host to let the room in.」（正在等待主持人让会议室进入），最长五分钟。如果主持人拒绝，加入会以「The meeting's moderator did not let the room in」（会议的主持人没有让会议室进入）结束。",
+          "因任何原因没能进入。桌上会用平实的话说明原因，电视回到屏保。电视前没有人看着，会议室绝不会被留在某场会议门外一直敲门。",
+        ],
+      },
+      { type: "h2", text: "要求令牌的服务器" },
+      {
+        type: "p",
+        text: "Jitsi Meet 服务器可以设置为只允许自己的人发起或加入会议，凭的是 JSON Web Token（JWT）。这时会议室要保存一个密钥文件，和它的其他密钥一样保管。文件里写明它对应的那一台服务器，并包含应用的 ID 及其密钥（secret）：",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "在会议室页面上点 Options，再点 Settings，输入 PIN 码，然后打开 Meetings。",
+          "在 Jitsi server key（Jitsi 服务器密钥）下，点 Upload 从笔记本电脑上传文件，或者点 From USB stick。",
+          "看一看页面随后显示的内容：这个密钥对应的应用和服务器，以及日期。密钥本身不会再显示。",
+        ],
+      },
+      {
+        type: "p",
+        text: "有了这个文件，会议室每次加入时都会签发一个令牌：只用于那一场会议，有效期三小时，带有会议室的名称。密钥只用在它写明的那台服务器上，不用于其他任何服务器；在列表上的其他服务器上，会议室以访客身份加入。密钥文件只有一个，所以受保护的服务器也只能有一台。没有密钥时，这样的服务器会拒绝会议室，桌上会提示到 Settings 的 Meetings 中添加服务器的密钥。",
+      },
+      { type: "h2", text: "会议室的页面加载什么" },
+      {
+        type: "p",
+        text: "会议显示在会议室自己的一个页面上，这个页面只提供给会议室自己的浏览器，不提供给其他任何人。它的安全策略允许它从您指定的服务器加载一个脚本和一个框架（frame），不允许从别处加载。它只把摄像头、麦克风和扬声器交给这台服务器，并且不交出屏幕。",
+      },
+      {
+        type: "p",
+        text: "这些并不涵盖以下部分：框架里的会议页面是服务器的，遵循服务器自己的规则。它加载什么，会议的声音和画面经过哪里，都由运行这台服务器的人决定。指定服务器的意义正在于此。",
+      },
+      { type: "h2", text: "为什么不用 meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si 是 Jitsi 自己的公共服务。只有您输入了它，它才会在会议室的列表上，而且它不是您的服务器。它要求会议里的第一个人用 Google、GitHub 或 Facebook 账号登录。对于嵌入在其他页面里的通话（会议室的通话正是这样），它自己的界面说，嵌入只用于演示目的，通话会在几分钟后断开。本项目没有用它试过任何东西。不要指望把它用在会议室上。",
+      },
+    ],
+    faq: [
+      {
+        q: "会议室加入 Jitsi Meet 需要账号吗？",
+        a: "不需要，除非服务器要求令牌。会议室需要的是 Settings 中填好的服务器名称，它以会议室自己的名称加入。如果服务器要求令牌，会议室会用您在 Settings 中提供的密钥文件签发一个。",
+      },
+      {
+        q: "这在真实的会议室里试过吗？",
+        a: "没有。每次改动时，它都会用代替 Jitsi Meet 服务器的模拟程序测试一遍；它还在一台开发用的机器上，用无头浏览器以及虚构的摄像头和麦克风，对着一台运行在容器中的自托管服务器试过。它尚未在真实的会议室里试过，声音和画面也都没有经过任何检查。",
+      },
+      {
+        q: "Jitsi Meet 会议会留在我们自己的机器上吗？",
+        a: "会议运行在您指定的服务器上。如果这台服务器由您自己托管，会议就运行在您自己的机器上。服务器的会议页面加载什么，声音和画面经过哪里，都由运行这台服务器的人决定。Zoom 或 Google Meet 会议则运行在 Zoom 或 Google 的服务器上。",
+      },
+      {
+        q: "桌上显示「Unsupported meeting link」。为什么？",
+        a: "链接里的服务器不在会议室的列表上。请依次进入 Settings、Meetings，在 Jitsi Meet servers 下添加它的名称，写法要与链接中的完全一致，然后保存并重启会议室软件。前面多了东西的名称，例如 sub.meet.example.org，是另一台服务器。",
+      },
+      {
+        q: "桌上能准许等候室里的人进入，或者录制会议吗？",
+        a: "不能。Jitsi 为嵌入它的页面提供的接口没有给出办法，所以这两项桌上都不提供。有人敲门时，电视上会显示 Jitsi 自己的通知，用桌上的 Touchpad 来回应它。",
+      },
+    ],
+    updated: "2026-11-30",
+  },
 ];

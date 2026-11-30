@@ -18,6 +18,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [Start from the SD card image](#start-from-the-sd-card-image): a card that installs the room at its first start
   - [A PC as the room computer](#a-pc-as-the-room-computer)
   - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
+  - [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own): name the server, links, passwords and lobbies, a server that asks for a token
 - **Run a room**
   - [Configure a room](#configure-a-room): every section of `config.yaml`, and the room's files
   - [Settings on the table screen](#settings-on-the-table-screen): [the PIN](#the-pin), [the pages](#the-pages),
@@ -541,8 +542,9 @@ every occurrence of a recurring meeting, checked every 15 seconds like a Google 
 
 **What a Microsoft 365 room does, and does not.** It shows the room mailbox's bookings on the room page, the door sign and the TV,
 and **Join now** joins a booking that has a Zoom or Google Meet link (a Zoom or Meet link typed into the invitation wins over the
-Teams meeting Outlook attaches). A booking that has only a Teams or Webex link is shown as a booking and is not offered to join:
-the room joins Zoom and Google Meet.
+Teams meeting Outlook attaches), or a link on one of the room's Jitsi Meet servers
+([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)). A booking that has only a Teams or Webex
+link is shown as a booking and is not offered to join: the room does not join Teams or Webex.
 
 **Booking is by permission.** A room whose application may only read the room mailbox reads it and does not book in it: the room
 page and the door sign say "Book this room in Outlook: booking here is not set up." under today's bookings, show no booking
@@ -707,6 +709,163 @@ booking from an application scoped this way, and leaves one with no guests alone
 calendar and survives an edit in Outlook; and that showing the room's copy of a meeting as Free frees the room for Outlook's
 scheduling and mails nobody. Make a booking at the room and look at it in Outlook before relying on it.
 
+## Join Jitsi Meet on a server of your own
+
+A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. [Jitsi Meet](https://jitsi.org/jitsi-meet/) is free
+software that an organization can run on a server of its own, and a room can join a meeting there: from **Join now**, when a
+booking's link is on one of the room's Jitsi Meet servers, and from a link typed at the table. The call then runs on the server
+you named.
+
+**Where this stands:** it is tested against a stand-in for a Jitsi Meet server, and was tried against a self-hosted server in
+containers on a development machine. It has never run in a real room, with a camera, a microphone and a TV.
+[What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how) says exactly what.
+
+### Name the server
+
+On the room page: **Options**, **Settings**, the PIN, then **Meetings**.
+
+1. Under **Platforms**, turn on **Jitsi Meet**.
+2. Under **Jitsi Meet servers**, type the server's name, one a line: `meet.example.org`, or `meet.example.org:8443` for a server
+   on a port of its own. No `https://`, and no meeting's name.
+3. **Save**, and restart the room software when the page says so.
+
+In `config.yaml` that is:
+
+```yaml
+meeting:
+  platforms: [zoom, google_meet, jitsi]
+  jitsi_domains: [meet.example.org]
+```
+
+A self-hosted server has any name, so nothing in a link's shape says "Jitsi Meet". **A link is a Jitsi meeting only when its host
+is on this list**, and the match is exact: `sub.meet.example.org` is another server, and so is a listed name that appears in a
+link's path, in its query or before an `@`. The list is empty until someone names a server. A link to a host that is not on it
+is never opened: a booking that has one is shown as a booking with no **Join now**, and a typed one is answered "Unsupported
+meeting link". An entry that is not a server's name is left out, with a line in the journal.
+
+`meet.jit.si`, Jitsi's own public service, is on the list only if you type it, and it is not a server of yours: it asks the first
+person in a meeting to sign in with a Google, GitHub or Facebook account, and its interface says of a call embedded in another
+page, as the room's is, that embedding "is only meant for demo purposes" and that the call disconnects after some minutes.
+Nothing was tried against it.
+
+### The link, in a booking and at the table
+
+A meeting's link is the server and the meeting's name, `https://meet.example.org/WeeklyReview` (or a tenant and a name,
+`https://meet.example.org/sales/WeeklyReview`). The room reads nothing else of it: a link's query and its fragment are dropped,
+because Jitsi takes settings (`#config.…`) and a token (`?jwt=…`) from them, and the room joins with its own settings, as
+itself. A link written with `http://` is joined over `https`.
+
+In a booking, the link is read from the location and the description. In Google Calendar a Jitsi link typed into an event wins
+over the Meet link Workspace attaches by itself, as a Zoom link does; in a Microsoft 365 booking it is joinable, as Zoom's and
+Meet's are. At the table, type or paste the whole link into the box on the idle screen (there is no short form, as a Zoom
+meeting ID is).
+
+The room joins as the room: its name in the meeting is the room's name, and its camera and microphone start as **Camera on at
+join** and **Microphone on at join** say. Jitsi's own page before a meeting, where a person presses **Join meeting**, is turned
+off, because nobody is at the TV.
+
+- **A password.** A Jitsi link carries none. When the meeting has one, the join ends with "Jitsi needs the meeting password",
+  and the "Couldn't join" card puts the link back with the **Passcode** field and **Join again**. A wrong one brings the same
+  card, saying so. A password is one line of up to 64 characters, and is never read from an invitation's text.
+- **A lobby.** The room knocks by itself, with its name, and the table says "Waiting for the host to let the room in." for up to
+  five minutes. A moderator's refusal ends the join with "The meeting's moderator did not let the room in". A server whose
+  guests wait for a moderator to start the meeting is the same wait.
+- **Not let in, for any reason:** the table says why in plain words, the meeting's frame is taken out and the TV goes back to
+  its screensaver. The room is never left knocking at a meeting with nobody at the TV to see it.
+
+### In the meeting
+
+The room's page talks to Jitsi through Jitsi's own interface for pages that embed it (the IFrame API): each control is one of
+its commands, and what the table shows afterwards is what Jitsi's event or its own answer said, never what was asked. A command
+that brings no confirmation within five seconds is said as a refusal ("Jitsi did not unmute the microphone (a moderator may
+have to allow it)"), and a control whose command the server's version of Jitsi Meet does not have is not drawn.
+
+| The table | In a Jitsi Meet meeting |
+|---|---|
+| **Mute**, **Turn camera off**, **Raise hand** | As on the other platforms. A moderator's mute of the room shows on the table within a second or two. |
+| **Gallery view**, **Speaker view** | Jitsi's tile view, on and off. |
+| **Participants** | Jitsi's own list: names, **Muted**, **Video off**, **Hand raised**, and **Host** for a moderator. |
+| **Chat** | Read, and send a message. |
+| **Host**, while the room is a moderator | **Mute all**; **Mute** and **Remove** on a person's row. Jitsi's moderator is shown as the host. On a server with no sign-in the first to enter a meeting is usually its moderator. |
+| Under the meeting's title | "This meeting is being recorded." and "This meeting is being transcribed.", from Jitsi's own events. |
+| **Magnify**, **TV**, **Touchpad**, the volume, the camera's presets and nudges | The room's own, as ever. |
+| **Leave** | Hangs up, and the frame is taken out whether Jitsi confirms or not. |
+
+Not offered, because Jitsi's interface gives no way: **Reactions**; **Captions** (nothing says whether the server has a
+transcriber); **Hide self view**; **Pin**; the lobby's list with **Admit** (Jitsi says when someone knocks, never that they went
+away, so the list could not be kept true: the knock shows on the TV as Jitsi's own notice, and the **Touchpad** answers it);
+**Start recording**, **Lock meeting** and **End meeting for everyone**; and Jitsi's own dialogs, which it draws inside its frame
+where the room's page cannot read them. The room does not share its screen.
+
+The camera's live picture on the table does not show during a Jitsi meeting, and **Frame people** and Auto framing have no
+picture to work from then: the room takes that picture from the call's own page, and Jitsi opens the camera inside its frame,
+where the room does not look yet. The presets and the nudges move the camera as ever.
+
+A connection Jitsi loses for good ends the meeting on the room's side: the frame is taken out, the table says "Jitsi Meet on
+meet.example.org lost the meeting", and **Join again** is one tap. The room does not sit behind a page that is trying again.
+
+### A server that asks for a token
+
+A Jitsi Meet server can be set to let only its own people start or join meetings, with a JSON Web Token. The room then holds a
+key, kept like its other keys: a file that names the one server it is for and holds either the application's ID and secret, or
+a token made elsewhere (`deploy/rooms/jitsi-credentials.example.json`).
+
+```json
+{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}
+```
+
+**Settings**, then **Meetings**, then **Jitsi server key**: **Upload** the file from a laptop, or **From USB stick**. The root
+helper checks it and saves it as `/etc/croom/jitsi-credentials.json`, for the room's user only (mode 600), and the config's
+`meeting.jitsi_credentials_path` points at it. It is never in `config.yaml`, never logged and never read back: the page shows
+"Application croom on meet.example.org" and the date.
+
+- With the ID and the secret, **the room signs a token for each join**: for that meeting only, good for three hours, carrying
+  the room's name (HS256; `iss` and `aud` are the application's ID, `sub` is `*`, `room` is the meeting's name). Add
+  `"audience"` or `"sub"` to the file when the server accepts others.
+- With `{"domain": "meet.example.org", "token": "…"}` the token is sent as it is. This is for a server that checks tokens
+  against a public key, where the room cannot sign.
+- **The key goes to the server it names and to no other.** A join on any other listed server is made as a guest. One key file,
+  so one secured server.
+- Without a key such a server answers "The Jitsi server meet.example.org asks for a sign-in: add the server's key in Settings,
+  Meetings", and with a key it refuses, "The Jitsi server meet.example.org did not accept the room's key: check the key in
+  Settings, Meetings".
+
+### What the room's page may load
+
+The page is the room's own, served on the loopback address (`127.0.0.1`) to the room's own browser and to nobody else. It is
+served for one server, and only for one on the room's list. Its content security policy lets it load a script and a frame from
+`https://<that server>` and from nowhere else, and its permissions policy hands the camera, the microphone, the speakers,
+full screen and autoplay to that server's origin and to no other; it does not hand over the screen. So a mistake elsewhere in
+the room software could still not make the page load another server's script. The join's parameters, which may hold the token
+and the password, are handed to the page once and never cached, and the page asks the server to make no requests to third
+parties.
+
+What this does not cover: the meeting page inside the frame is the server's, under the server's own rules. What it loads, and
+where the call's sound and picture travel, are decided by whoever runs that server, which is the point of naming it.
+
+### What was verified of Jitsi Meet, and how
+
+- **Against a stand-in**, at every change (`tests/unit/meeting/jitsi_stub.py`): a script served in the place of the server's
+  `external_api.js`, with the commands, events and functions Jitsi's handbook documents. The real page, the real loopback site
+  and the real provider run against it in a headless Chromium: joining, a lobby, a refusal, a password, a server that asks for
+  a token, each control and each refusal, the page's policy, leaving, the meeting ending, being removed.
+- **Against a self-hosted server in containers**, by hand, on 2026-11-30 (`experiments/jitsi/`): Jitsi's own Docker setup, the
+  release `stable-11509-1`, on a development machine's loopback address with a self-signed certificate, and the room's real
+  provider in a headless Chromium with a made-up camera and microphone. A second browser was the other person. As expected, 41
+  steps of 41: the join and the room's name; microphone off and camera on at the start; mute, camera, raise hand and both views;
+  the roster; chat both ways; a moderator's mute reaching the table; the room being removed; a lobby, let in and refused; a
+  password asked for, wrong, and right; the room as moderator using **Mute all**, **Mute** and **Remove**; leaving. On the same
+  server set to ask for a token: refused without a key, let in with it (also for meeting names with capitals, a space and an
+  accent), refused with a wrong one.
+- **That run changed the code three times**, where the server differed from its documentation or from the stand-in: Jitsi's own
+  answer to "is the microphone muted" lags its event for a moment, so a control waits until the two agree; its roster says
+  nothing of the room's own microphone and camera, so the room's row is filled from the room's own state; and the event for a
+  muted participant names the person `id` where the handbook says `participantId`, so both are taken.
+- **Never verified:** a real room with a camera, a microphone and a TV; whether people hear and see each other (nothing checked
+  the sound or the picture); a Raspberry Pi's Chromium; a server on the internet behind a real certificate, or behind a
+  firewall; a server older or newer than that release; a server that checks tokens against a public key; `meet.jit.si`; Jitsi
+  as a Service; a recording or a transcription (the server tried had neither); a meeting of more than two.
+
 ## Configure a room
 
 `deploy/rooms/` holds one config per room with placeholders, and its README
@@ -721,7 +880,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `room` | `name`, `location`, `company`, `language` | The name is shown on the page, the sign and the dashboard. `language` is the language of the room's own screens, `en` (the default), `fr`, `de`, `es`, `pt`, `nl`, `ja`, `zh`, `ar`, `fa` or `id` ([The room's language](#the-rooms-language)); any other value is English. A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets. `company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: ""`) shows the logo alone. |
 | Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone). Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it. The photographs are in `src/croom/control/static/backgrounds/`, with their authors and licences in `CREDITS.md`. A room that has photographs of its own ([Your own photographs on the door sign](#your-own-photographs-on-the-door-sign)) offers them on the same screen, under **Your pictures**, and the setting then holds the picture's key (`own-` and 16 hex digits). |
 | Door sign settings (not in the config file) | `sign_scores` | The schools whose football scores run along the bottom of the sign, any of `texas`, `michigan`, `texas_am` and `missouri`; empty, the default, is off. Chosen under **Options**, **Door sign**, **Football scores** and kept in `control-settings.json`. While any is on, the agent reads each school's schedule from ESPN's public feed (`site.api.espn.com`, no account or key) every ten minutes, so the device needs outbound HTTPS to it. |
-| `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain` | Which links the room can join; joins are limited to those platforms' hostnames. `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms the room joins. A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, and says so in the journal at each start; no default names them (`teams` was in the default list until November 2026, so a config with no `platforms` line no longer tries Teams links). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
+| `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain`, `jitsi_domains`, `jitsi_credentials_path` | Which links the room can join; joins are limited to those platforms' hostnames, and for `jitsi` to the servers `jitsi_domains` names (none by default; `jitsi_credentials_path` is the key of a server that asks for a token), see [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own). `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names a third: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names. A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, and says so in the journal at each start; no default names them (`teams` was in the default list until November 2026, so a config with no `platforms` line no longer tries Teams links). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
 | `meeting.dialogs` | `acknowledge`, `ask_everything` | What the agent does with a dialog Zoom or Google Meet draws over the TV (the stock config and `deploy/rooms/` write the defaults out). A dialog whose title or words contain a phrase of `acknowledge` (any case), and which has one button besides any that leaves or ends the meeting, has that button pressed at once and its sentence is kept under the meeting's title (Zoom's recording notice, **Leave Meeting** and **OK**, is answered with OK), except that a notice which only says a state changed (`has been muted`, `has been unmuted`, `recording has stopped`) refreshes the state and discloses nothing, and that a button which leaves or ends the meeting (the whole word `Leave`, `End`, `Exit` or `Quit` in its label, in any case) is never pressed for the room, whatever the words say, so a dialog with no other button waits; every other dialog waits for a tap on the room page, and `ask_everything: true` (default `false`) makes every dialog wait for a tap. Every dialog Zoom or Meet draws is written to the journal (`journalctl -u croom`) with its title, words and buttons and what was done with it, whether or not the agent runs with `-v`, so a new one can be judged and added to the list. The default `acknowledge` list is `is being recorded`, `is being transcribed`, `AI Companion`, `Zoom AI is on`, `has been muted`, `has been unmuted`, `recording has started`, `recording has stopped` and `others may see your video differently` (Google Meet's notice as the room joins; Meet's boxes are answered by the same policy, and it is pressed with no line under the title: it is a tip, not a disclosure). **Upgrading:** a room whose `acknowledge` is exactly the first eight phrases (installed or saved from mid-October 2026 on, and not edited) is given `others may see your video differently` as the agent starts, in memory (the file is not written); a room whose list was edited must add it under **Settings**, **Meetings**, **Dialogs the room answers**, or Meet's notice waits on the table for a tap. A mistake under `dialogs:` or `controls:` costs only its own setting, with a warning in the journal: a value that is not a list (`acknowledge: no`, which YAML reads as false) is replaced by its default; an `ask_everything` that is not true or false is read as false (the words yes, no, on and off, in quotes, are read as they say); an unknown key is ignored; a section that is not a set of settings gives the defaults. Without a warning: a bare word is a one-item list, a setting with nothing after it takes its default, and `acknowledge: []` acknowledges nothing, so every dialog waits. A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force. Inside any other section an unknown key makes the agent set the whole file aside: none of the file's settings take effect and the agent runs on its built-in defaults (the one line it prints about it is block-buffered and reaches the journal only when the service stops); an unknown key at the top of the file, outside every section, is ignored without a word. |
 | `meeting.controls` | `reactions` | The reactions the **Reactions** button offers, by the names Zoom's picker gives them: `Thumbs Up`, `Clap`, `Heart`, `Joy`, `Open Mouth` and `Tada` by default (shown on the table as Thumbs up, Clap, Heart, Laugh, Wow and Celebrate); `reactions: []` offers none, and the **Reactions** button is not drawn. |
 | `calendar` | `providers: [google]`, `google_credentials_path`, `google_calendar_id`, `sync_interval_seconds`, `booking_start`, `booking_end`; for Microsoft 365, `providers: [microsoft]`, `microsoft_tenant_id`, `microsoft_client_id`, `microsoft_room_mailbox`, `microsoft_credentials_path` | The first provider named is the one the room reads. For a Microsoft 365 room mailbox see [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar): the room reads it, and books in it once its application may write to the mailbox (the booking hours here are then its hours too, and its bookings are kept in `microsoft/` under the data directory). The room's calendar address looks like `c_1885...@resource.calendar.google.com`. A placeholder or a missing key logs one line and the room works with pasted links only. `booking_start` and `booking_end` (`"08:00"` and `"18:00"` unless set, on the quarter hour) are the hours the door sign and the room page offer start times in; the room books its calendar from them only when the calendar is shared with the service account with **Make changes to events**. What is booked there is kept in `bookings.json` under the data directory and sent to Google, and the last calendar read in `calendar-cache.json`, so the room books and shows its day while Google is out of reach. **Settings**, then **Calendar** saves the key (to `/etc/croom/google-service-account.json`, and `google_credentials_path` with it) and the address; the booking hours saved there apply at once, with no restart. |
@@ -745,7 +904,7 @@ config names another.
 | Path | What it is |
 |---|---|
 | `/etc/croom/config.yaml` | The room's config (owner the room's user, mode 640), with `config.yaml.1` to `.5`, the five versions before, and `config.yaml.good`, the one the room last started with. |
-| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json` | The Google service-account key, the Zoom keys and the Microsoft 365 client secret, each readable by the room's user only (mode 600). |
+| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret and the key of a Jitsi Meet server that asks for a token, each readable by the room's user only (mode 600). |
 | `/opt/croom/releases/<commit>/venv`, `/opt/croom/venv` | The room software's releases (root's, the two newest) and the link to the running one. `/opt/croom/browsers` holds the meeting browser. |
 | `/var/lib/croom/first-run` | The mark of a room on its first run ([A room's first run](#a-rooms-first-run)). |
 | `/var/lib/croom/meet-profile/` | The TV browser's profile, with the room's Google sign-in. |
@@ -799,7 +958,7 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 |---|---|
 | **Room** | The room's name, location and company (the name beside the logo on the door sign), the time zone, and the **Language** of the room's own screens ([The room's language](#the-rooms-language)), in force after a restart. The time zone is the room computer's own and not a line of the config: the page shows the zone the system is in and, when another is chosen, the root helper sets it (`timedatectl set-timezone`), in force for the room software after a restart. The times on the TV and the booking hours follow it. Every other screen of the room (a table Pi, a door sign, a phone) shows times in its own device's time zone. |
 | **Calendar** | Which calendar the room reads, **Google Calendar**, **Microsoft 365** or none: the page shows the chosen one's settings. For Microsoft 365, the tenant and client IDs, the room mailbox and the client secret ([Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)). For Google: the room calendar's address; the Google service-account key, by **Upload** (from a laptop) or **From USB stick** (a `.json` file at the top of a stick plugged into the TV Pi), shown afterwards only as "Key for <client_email>, saved <date>". For both: the booking hours. A file that is not what it is uploaded as is refused, naming what it is. |
-| **Meetings** | The platforms, Zoom and Google Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off), camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
+| **Meetings** | The platforms, Zoom, Google Meet and Jitsi Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off); the **Jitsi Meet servers** and the **Jitsi server key** ([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)); camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
 | **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names; and, for door signs that serve their camera to UniFi Protect, the **Door sign camera password**, **Door sign camera sound** and **Door sign camera people detection** ([android/door-sign/README.md](../android/door-sign/README.md)). |
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
 | **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says why there is no switch, in place of all that. |
@@ -1313,7 +1472,10 @@ What stays in English in this release: the `/trust` page, **Options** and the sc
 remote and the touchpad, Key click), **Settings** and its PIN, **Get started**, **Magnify**'s own screen and the on-screen keyboard,
 whose letters are Latin (a name typed at the table for a booking is typed in Latin letters; a phone or a laptop types any script, and
 the sign shows any name). The words of the room software itself stay English too: why a join failed, a control's refusal, the
-calendar's own warning, the laptop switch's problem. The refusals a person meets when booking at a screen (that time is taken, the room
+calendar's own warning, the laptop switch's problem, and, in a Jitsi Meet meeting, what the room says of Jitsi (that it needs
+the meeting's password or that the one typed is not it, a moderator who did not let the room in, a server's refusal, and
+"This meeting is being recorded." under the meeting's title); the card, its buttons, the password field and the lobby's wait
+around them are in the room's language. The refusals a person meets when booking at a screen (that time is taken, the room
 is booked now, a length the time does not allow, a booking that has started or ended) are in the room's language. The meeting
 platform's own words, a dialog's title, text and buttons, the line about recording and the name of its join button, are Zoom's or
 Meet's, in whatever language the platform shows.
@@ -1796,6 +1958,7 @@ the plan holds the how, step by step with the code.
 | Booking in a Microsoft 365 calendar: Use now, Book room, Cancel and End now written to the room mailbox through Microsoft Graph with the application's own sign-in; the permission is the switch (`Application Calendars.ReadWrite` on the room mailboxes alone), proven by a write on January 1, 2000 and tried every 10 minutes, so a room with the read role stays read-only and says so; the room's own bookings told apart by `transactionId`; End now on an Outlook meeting shows the room's copy as Free; a refused write turns the room back to reading. Verified against a stand-in only | [spec](../docs/superpowers/specs/2026-11-29-microsoft-365-booking-design.md) | [plan](../docs/superpowers/plans/2026-11-29-microsoft-365-booking.md) |
 | Rooms prove themselves to the dashboard: a device key for every room, handed out once at enrolment and kept as a hash; enrolment tokens that work once; the WebSocket authenticated within 10 seconds and every message recorded for the room that authenticated; no start without a real `JWT_SECRET`; the room's status, name and location from the dashboard, each acknowledged by the room; the database upgraded at start, and rooms from before enrolling again once. The design is Matt Hanley's, from the fork [Inflection-Space-Systems/croom.to](https://github.com/Inflection-Space-Systems/croom.to) | [spec](../docs/superpowers/specs/2026-11-29-dashboard-device-authentication-design.md) | built without a separate plan |
 | Your own photographs on the door sign: **Settings**, then **Door sign pictures** adds up to twelve (JPEG, PNG or WebP by content, 20 MB and 50 megapixels at most), each decoded in a process of its own and kept as a JPEG of the room's own making in the data directory; chosen there or under **Options**, then **Door sign**; a slightly heavier overlay so that every word reads over any picture. Run against real files and a desktop Chromium, not on a Raspberry Pi, a wall panel or a phone | [spec](../docs/superpowers/specs/2026-11-29-door-sign-photos-design.md) | [plan](../docs/superpowers/plans/2026-11-29-door-sign-photos.md) |
+| Jitsi Meet on a server the organization names: a link is a Jitsi meeting only when its host is on the room's list (`meeting.jitsi_domains`, **Settings**, then **Meetings**); a page of the room's own on the loopback address embeds Jitsi's IFrame API from that server under a content security policy that names it alone; the table's controls are the API's commands, each answered from the event that follows; a lobby, a password typed at the table, and a secured server's key as a fourth key file from which the room signs a token for each join. Tested against a stand-in, and tried against a self-hosted server in containers; never in a real room | [spec](../docs/superpowers/specs/2026-11-29-jitsi-meet-design.md) | [plan](../docs/superpowers/plans/2026-11-29-jitsi-meet.md) |
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
 | HTTPS on the room's pages: each room makes a certificate authority of its own (it may sign for `.local` names and private addresses only) and serves its pages a second time on port 8443, beside plain HTTP on 8080; the certificate renews itself and follows the room's address; `/trust` for a phone or a laptop, `install-kiosk.sh` for the table screen, the fingerprint on **Security** and on the TV's first-run screen, **Settings over HTTPS only**; the door sign app is not on it. Run on a development machine and in containers, not on a Raspberry Pi, a phone or a wall panel | [spec](../docs/superpowers/specs/2026-11-29-https-room-pages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-https-room-pages.md) |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
@@ -1826,6 +1989,7 @@ the plan holds the how, step by step with the code.
 - With a calendar address configured, only that calendar is read; the room resource's declined (double-booked) and cancelled bookings are dropped; a link typed into an event wins over an automatically added Meet.
 - Google Meet refuses guests that arrive through an automated browser, so each room joins Meet signed in as its own Workspace user from a persistent browser profile (`meeting.google_profile_dir`); the browser is never disguised. `croom --sign-in-meet` does the one-time sign-in on the room's screen, and **Sign in to Google** under **Settings**, then **Meetings** does it from the table, on the TV, with the service running.
 - Zoom is joined through Zoom's Meeting SDK, never by driving the public web client, which blocks automated guests. Meetings on your own account need only the SDK app's signature; meetings hosted elsewhere need Zoom's review of the SDK app (it may stay unlisted; its production credentials are the approved ones) plus the room's Zoom user and its ZAK, fetched with the Server-to-Server credential.
+- Jitsi Meet is joined through Jitsi's own interface for pages that embed it (the IFrame API, from `https://<server>/external_api.js`), on a page of the room's own, as Zoom is joined through its SDK: commands and events, where driving Jitsi's page as the room drives Meet's would mean finding and pressing buttons that change from one server's version to the next. A self-hosted server has any name, so a link is a Jitsi meeting only when its host is on the room's list, which is empty until someone names a server; `meet.jit.si` is never guessed from a link. What Jitsi's interface gives no way to (reactions, captions, the lobby's list) is not offered at the table.
 - The MeetUp reports no pan or tilt position, so presets are timed moves from a home found against the end stops: Set up on the room page is **Find the stops**, nudge to the view, **Save as Home**, then save the presets. The camera homes at service start once a home is saved, on Home, and before a recall that finds its position unknown; the position is tracked in seconds of travel and recalls move only the difference, so Home and a recall take seconds and the page says Moving… meanwhile. Volume goes through PipeWire's own tools (`pw-dump`, `wpctl`), never through the original audio service.
 - The room page is two modes, not one column: the idle screen shows how to join and what is booked, the meeting screen shows the call's controls; everything else is a screen behind Options or a button, with Back, so every screen fits without the page scrolling (the bookings boxes scroll inside themselves). A room config that still has `location: "REPLACE_WITH_LOCATION"` shows the room's name alone.
 
@@ -1847,6 +2011,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | The SD card image for a Raspberry Pi | Built from Raspberry Pi's image, read back and compared with it. Two tries at an emulator did not reach Raspberry Pi OS. Never yet started on a Raspberry Pi. | [What was verified of the image](#what-was-verified-of-the-image) |
 | The package (`croom_<version>_all.deb`) and `croom-setup` | Installed, upgraded, removed and purged in containers (Debian 12 and 13, Ubuntu 24.04; x86-64 and arm64). Never yet on a Raspberry Pi or on real PC hardware. | [What was verified of the package](#what-was-verified-of-the-package) |
 | A Microsoft 365 room calendar, read and booked in | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
+| Jitsi Meet, on a server you name | Tested against a stand-in for a Jitsi Meet server, and tried against a self-hosted server in containers with a headless browser. Never in a real room with a camera, a microphone and a TV. | [What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | The dashboard's Helm chart | Rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas. Never installed on a real cluster. | [The dashboard on Kubernetes](#the-dashboard-on-kubernetes) |
@@ -1873,6 +2038,7 @@ Mostly inherited from the first prototype, or work not yet done:
 - The touch UI (`croom-ui`) is untested.
 - `--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run in the PC's containers over an install that had its units already. It has not been run on a Raspberry Pi or on a machine that never had the services, and a room started by hand from the two commands was not run for a day.
 - The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. Booking in a Microsoft 365 calendar from the room's screens is tested the same way and no further (`tests/unit/calendar/test_microsoft_bookings.py`): the create, the change and the delete of an event, a refusal for an application that may only read, a busy Graph and a lost answer. Still to be seen on a real tenant: that a room mailbox takes and keeps a booking written this way, that `transactionId` comes back with the calendar, and that showing a meeting as Free frees the room in Outlook. A Microsoft 365 room whose application may only read its mailbox does not book: people book it in Outlook.
+- Jitsi Meet has never run in a real room: it is tested against a stand-in, and was tried against a self-hosted server in containers with a headless browser and a made-up camera and microphone, where nothing checked the sound or the picture ([What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how)). The table has no **Reactions**, **Captions**, **Hide self view** or **Pin** in a Jitsi meeting, cannot admit from a lobby, record, lock or end the meeting for everyone, and the room does not share its screen. The camera's live picture on the table, **Frame people** and Auto framing do not work during a Jitsi meeting (the picture is taken from the call's own page, and Jitsi's camera is inside its frame). A link's own token (`?jwt=`) is not used, one server at most can have a key, and the key is a file to upload (it cannot be typed). A password is asked for at the table and never read from an invitation.
 - Teams and Webex are not supported. A Microsoft 365 booking with a Teams link is shown and not offered to join; what an outside fork found when it tried Teams on a real room is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md), and nothing is built from it.
 - The browser path and boot-ordering fixes in the installer are verified by tests of the generated unit files, not yet on a Pi.
 - The football scores come from a public ESPN feed that ESPN does not document for this use: what it lists, and whether it keeps working, is ESPN's to change (the fetcher is one file, `src/croom/scores/espn.py`). While it cannot be reached the strip keeps the last answer it read, which may be days old. The parser was checked against live answers from a development machine; a Pi's network, the postseason and the off-season have not been seen yet. A room name goes down to 1.3 rem and no further. Room names over about 150 characters (five lines of the smallest type on a 7-inch 800 by 480 sign) run off the sign; use a shorter name.

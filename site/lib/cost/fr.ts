@@ -61,7 +61,7 @@ const COPY: CostCopy = {
     items: [
       "Le téléviseur, la fixation, les câbles, les taxes et la livraison. Toute salle en a besoin, quel que soit le système qui la fait tourner.",
       "Votre temps. Une salle Croom, c’est vous qui l’installez et qui vous en occupez. Une salle sous licence vient avec l’assistance d’un fournisseur, une garantie et du matériel certifié. Cela a une valeur, et elle n’est pas dans ces chiffres.",
-      "Ce que chaque salle rejoint. Zoom Rooms et Teams Rooms rejoignent plus de types de réunions que Croom, qui rejoint Zoom et Google Meet. Chaque comparatif dit quand l’autre système est le meilleur choix.",
+      "Ce que chaque salle rejoint. Zoom Rooms et Teams Rooms rejoignent plus de types de réunions que Croom, qui rejoint Zoom, Google Meet et Jitsi Meet sur un serveur que vous indiquez. Chaque comparatif dit quand l’autre système est le meilleur choix.",
       "Les abonnements que vos équipes ont déjà chez Zoom, Google ou Microsoft. Vous les payez dans les deux cas.",
       "Les remises. Les revendeurs vendent souvent en dessous du prix catalogue, et les fournisseurs négocient quand il y a beaucoup de salles.",
       "La différence entre les barres. Les salles sous licence sont chiffrées avec une barre vidéo qui a son ordinateur intégré. La salle Croom a une barre USB du même fabricant, et un Raspberry Pi comme ordinateur.",

@@ -215,3 +215,45 @@ def test_a_count_takes_the_language_s_plural_form(browser):  # noqa: F811
             number = page.evaluate("(n) => new Intl.NumberFormat('ar').format(n)", n)
             assert shown == forms[category].replace("{n}", number), (n, category)
         page.close()
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A Jitsi Meet meeting (spec 2026-11-29 Jitsi Meet) in each language: the password card, the lobby's wait and a notice under the
+# meeting's title. The words Jitsi's provider makes (the password asked for, a refusal, "This meeting is being recorded.") are the
+# room software's own and stay English, as every agent's refusal does; everything the page says around them is the language's.
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_jitsi_meeting_s_password_card_lobby_and_notice_fit_and_are_in_the_language(browser, lang):  # noqa: F811
+    from croom.meeting.providers.base import MeetingState
+    from croom.meeting.providers.jitsi import PASSWORD_ASKED, RECORDED
+    from tests.unit.control.test_jitsi_page import LINK, a_jitsi_room, join_by_link
+
+    words = catalog(lang)["words"]
+    label = words["meeting.platform_meeting"].replace("{platform}", "Jitsi Meet")
+    with PageServer(language=lang) as server:
+        meeting = a_jitsi_room(server, role="host")
+        meeting.fail_before_joining = RuntimeError(PASSWORD_ASKED)
+        page = room_page(browser, server)
+        page.fill("#link-input", LINK)
+        page.click("#link-form button[type=submit]")
+        page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000)
+        named = (label, words["meeting.the_meeting"])          # the platform is named once the room knows it, else "the meeting"
+        assert page.locator("#headline").text_content() in [words["meeting.couldnt_join_label"].replace("{label}", n) for n in named]
+        assert page.locator("#actions button").all_text_contents() == [words["meeting.dismiss"], words["meeting.join_again"]]
+        assert page.locator("#passcode-input").is_visible()
+        assert page.get_attribute("#passcode-input", "placeholder") == words["room.passcode_placeholder"]
+        assert fits(page) and english_left(page, lang) == [], (lang, "password")
+        meeting.fail_before_joining = None
+        meeting.notice = RECORDED
+        page.fill("#passcode-input", "4821")
+        page.click("#actions button >> nth=1")         # Join again
+        page.wait_for_function("document.body.dataset.state === 'meeting'", timeout=5000)
+        page.wait_for_function("document.getElementById('meeting-notice').textContent !== ''", timeout=5000)
+        assert page.locator("#meeting-detail").text_content() == label
+        assert fits(page) and english_left(page, lang) == [], (lang, "meeting")
+        meeting.set_state(MeetingState.IN_LOBBY)
+        page.wait_for_function("(w) => document.getElementById('meeting-state').textContent === w", arg=words["meeting.state.in_lobby"], timeout=5000)
+        assert page.locator("#meeting-detail").text_content() == words["meeting.in_lobby_detail"]
+        assert fits(page) and english_left(page, lang) == [], (lang, "lobby")
+        page.close()

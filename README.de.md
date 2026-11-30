@@ -19,7 +19,7 @@ Ein Besprechungsraum braucht eines: Jemand kommt herein, drückt eine Schaltflä
 Croom erledigt dieselbe Aufgabe mit einem Raspberry Pi. Du musst bei uns kein Konto anlegen, zwischen dem Raum und seinen Meetings steht kein Cloud-Dienst, und die Software kostet nichts. Alles, was der Raum tut, steht in diesem Repository, zum Lesen und zum Ändern.
 
 - **Was du sparst.** Ein lizenzierter Raum ist seine Hardware und danach eine Gebühr für jeden Raum, jedes Jahr. Ein Croom-Raum ist seine Hardware, einmal. [Was ein Besprechungsraum kostet](https://croom.to/de/cost) nennt die Listenpreise und ihre Quellen und hat einen Rechner.
-- **Was deins bleibt.** Keine Lizenz, die du verlängern musst, keine Hersteller-Cloud, kein Konto: Niemand von außen kann einen Raum abschalten. Das Meeting selbst läuft weiterhin bei Zoom oder Google Meet. [Was in deiner Hand bleibt und was nicht](https://croom.to/de/sovereignty).
+- **Was deins bleibt.** Keine Lizenz, die du verlängern musst, keine Hersteller-Cloud, kein Konto: Niemand von außen kann einen Raum abschalten. Ein Meeting bei Zoom oder Google Meet läuft weiterhin auf deren Servern. Ein Meeting auf deinem eigenen Jitsi Meet-Server läuft auf deinem: Das ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. [Was in deiner Hand bleibt und was nicht](https://croom.to/de/sovereignty).
 - **Wie es im Vergleich dasteht.** [Croom neben Zoom Rooms, Google Meet-Hardware, Microsoft Teams Rooms, Cisco und Neat](https://croom.to/de/compare), mit Quellen und mit den Fällen, in denen das andere System die bessere Wahl ist.
 
 ## Ein Raum in drei Schritten
@@ -41,7 +41,7 @@ Die [Anleitungen](https://croom.to/de/guides) gehen jeden Schritt durch: den Kal
 ## Ehrlich gesagt
 
 - Croom ist jung. Das meiste davon wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi, in dem Fork, aus dem es stammt. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft.
-- Es tritt Zoom und Google Meet bei. Microsoft Teams und Webex tritt es nicht bei: Für diese Meetings leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch.
+- Es tritt Zoom und Google Meet bei. Es tritt auch Jitsi Meet bei, auf einem Server, den du angibst ([Einrichtung](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)): Das ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. Microsoft Teams und Webex tritt es nicht bei: Für diese Meetings leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch.
 - Die Seiten des Raums stehen in deinem Netzwerk offen, ohne Anmeldung, über unverschlüsseltes HTTP und über HTTPS. HTTPS nutzt ein Zertifikat der eigenen Zertifizierungsstelle des Raums und schützt einen Bildschirm, sobald er dieser Zertifizierungsstelle vertraut; es wurde nicht auf echten Geräten ausprobiert. Nur „Settings“ (Einstellungen) liegt hinter einer PIN. Stell Räume in ein Netzwerk, dem du vertraust.
 - Die eigenen Bildschirme des Raums (das Türschild, der Fernseher und die alltäglichen Bildschirme des Tischbildschirms) sprechen die Sprache des Raums, die du unter „Settings“ (Einstellungen), „Room“ (Raum), „Language“ (Sprache) wählst: Englisch oder eine der zehn Sprachen dieser Seite. „Settings“ und die Bildschirme hinter „Options“ (Optionen) bleiben auf Englisch. Die Übersetzungen hat noch kein Muttersprachler gelesen, und sie wurden bisher nur im Browser ausprobiert, noch nicht in einem echten Raum.
 

@@ -192,7 +192,7 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
         meet = page.locator(".setting-choice[data-value='google_meet']")
         assert zoom.get_attribute("aria-pressed") == "true" and meet.get_attribute("aria-pressed") == "true"
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet"]      # what the room joins: no Teams, no Webex
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet"]      # what the room joins: no Teams, no Webex
         meet.click()
         kiosk = page.locator("#setting-meeting-kiosk")
         assert kiosk.get_attribute("role") == "switch" and kiosk.get_attribute("aria-checked") == "true"
@@ -252,8 +252,8 @@ def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_na
         page.on("pageerror", lambda e: errors.append(str(e)))
         draw_form(page, "meetings")
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Teams (not supported)"]
-        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "true"]
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Teams (not supported)"]
+        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "false", "true"]
         assert fits(page)
         page.locator("#setting-meeting-kiosk").click()                   # another setting of the page saved: Teams stays in the file
         assert save_and_wait(page) == "Saved: applies after a restart"
@@ -264,7 +264,7 @@ def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_na
         draw_form(page, "room")
         draw_form(page, "meetings")                                      # drawn again: the choice is gone with the line in the file
         page.wait_for_selector(".setting-row[data-path='meeting.platforms'] .setting-choice", timeout=5000)
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet"]
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet"]
         assert errors == []
         page.close()
 

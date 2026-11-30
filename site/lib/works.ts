@@ -17,6 +17,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "works", // Zoom, on your own account
     "partly", // Zoom, hosted by another account
     "works", // Google Meet
+    "standIn", // Jitsi Meet, on a server you name
     "notYet", // Microsoft Teams
     "notYet", // Webex
   ],

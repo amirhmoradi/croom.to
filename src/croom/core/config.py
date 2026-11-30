@@ -165,6 +165,21 @@ def _section(cls, value: Any, where: str):
     return cls(**{key: setting for key, setting in value.items() if key in known})
 
 
+def _jitsi_domains(values: List[Any]) -> List[str]:
+    """The room's Jitsi Meet servers as the room compares them (croom.links.jitsi_domain): an entry that is not a server's name is left
+    out with a warning, so that a slip in a hand-written file can never widen what the room opens."""
+    from croom.links import jitsi_domain
+
+    kept: List[str] = []
+    for value in values:
+        domain = jitsi_domain(value)
+        if not domain:
+            logger.warning(f"meeting.jitsi_domains: {value!r} is not a server's name (such as meet.example.org): left out")
+        elif domain not in kept:
+            kept.append(domain)
+    return kept
+
+
 @dataclass
 class MeetingConfig:
     """Meeting service configuration."""
@@ -178,6 +193,10 @@ class MeetingConfig:
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
     kiosk: bool = True  # the TV browser fills the screen with no window chrome
     meet_api_domain: str = ""  # e.g. example.com: Meet's participants list from Google's API for meetings organized in this domain; blank is off
+    # Jitsi Meet (spec 2026-11-29): the organization's own servers, each a host with its port when it has one (meet.example.org). A link is
+    # a Jitsi meeting only on one of these; the list is empty until someone names a server, and meet.jit.si is on it only if typed.
+    jitsi_domains: List[str] = field(default_factory=list)
+    jitsi_credentials_path: str = ""  # /etc/croom/jitsi-credentials.json on a room device, for a server that asks for a token; blank joins as a guest
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -185,6 +204,7 @@ class MeetingConfig:
         # Read as the dialog settings are: a bare word is one platform (not its letters), and `platforms: no`, which YAML reads as False, is the defaults
         # with a warning and not a TypeError that stops the meeting service, and with it the agent.
         self.platforms = _listed(self.platforms, DEFAULT_PLATFORMS, "meeting.platforms")
+        self.jitsi_domains = _jitsi_domains(_listed(self.jitsi_domains, [], "meeting.jitsi_domains"))
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -400,6 +420,8 @@ class Config:
                 "mic_default_on": self.meeting.mic_default_on,
                 "zoom_credentials_path": self.meeting.zoom_credentials_path,
                 "google_profile_dir": self.meeting.google_profile_dir,
+                "jitsi_domains": list(self.meeting.jitsi_domains),
+                "jitsi_credentials_path": self.meeting.jitsi_credentials_path,
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},

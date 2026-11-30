@@ -62,7 +62,7 @@ const COPY: CostCopy = {
     items: [
       "TV, pemasangannya, kabel, pajak, dan ongkos kirim. Setiap ruangan memerlukannya, apa pun sistem yang menjalankannya.",
       "Waktu Anda. Ruangan Croom Anda instal dan rawat sendiri. Ruangan berlisensi disertai dukungan vendor, garansi, dan perangkat keras bersertifikat. Itu ada nilainya, dan tidak termasuk dalam angka-angka ini.",
-      "Rapat apa yang bisa diikuti tiap ruangan. Zoom Rooms dan Teams Rooms bergabung ke lebih banyak jenis rapat daripada Croom, yang bergabung ke Zoom dan Google Meet. Setiap halaman perbandingan menyebutkan kapan sistem lain lebih cocok.",
+      "Rapat apa yang bisa diikuti tiap ruangan. Zoom Rooms dan Teams Rooms bergabung ke lebih banyak jenis rapat daripada Croom, yang bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan. Setiap halaman perbandingan menyebutkan kapan sistem lain lebih cocok.",
       "Langganan yang sudah dimiliki orang-orang Anda di Zoom, Google, atau Microsoft. Itu tetap Anda bayar, apa pun pilihan Anda.",
       "Diskon. Reseller sering menjual di bawah harga resmi, dan vendor bersedia bernegosiasi untuk banyak ruangan.",
       "Perbedaan antara bar kameranya. Ruangan berlisensi dihitung dengan video bar yang komputernya sudah terpasang di dalamnya. Ruangan Croom memakai bar USB dari pembuat yang sama, dan Raspberry Pi sebagai komputernya.",
