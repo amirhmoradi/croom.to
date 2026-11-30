@@ -6,7 +6,7 @@ a long-term or production-ready solution for most use cases". It answers `write`
 The organization types the address (Anthropic's is https://api.anthropic.com; the package adds /v1/messages, so a /v1 typed at its
 end is taken off) and the model's name: the room ships neither. The call is plain: a system text, one user message, `max_tokens`, and
 nothing else (no thinking setting, no tools, no fallback to another model than the one the organization named). A reply whose
-`stop_reason` is "refusal" or "max_tokens" is a failure, never notes. `usage.input_tokens` (with the cache's counts, when any) is how
+`stop_reason` is "refusal", "max_tokens" or "model_context_window_exceeded" is a failure, never notes. `usage.input_tokens` (with the cache's counts, when any) is how
 many tokens the model read.
 
 The package retries nothing here (`max_retries=0`): the room says what happened, and Check is pressed again. Tested against a stand-in
@@ -62,7 +62,7 @@ class AnthropicProvider(Provider):
             raise NotesError("The service's answer is not a model's reply", "answer") from None
         if message.stop_reason == "refusal":
             raise NotesError("The model declined to answer", "refusal")
-        if message.stop_reason == "max_tokens":
+        if message.stop_reason in ("max_tokens", "model_context_window_exceeded"):
             raise NotesError("The model's reply stopped at the length limit, before its end", "cut")
         reply = "".join(block.text for block in message.content if getattr(block, "type", "") == "text").strip()
         if not reply:

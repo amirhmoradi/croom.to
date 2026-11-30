@@ -327,3 +327,81 @@ def test_on_a_pc_a_switch_the_config_has_on_can_be_turned_off_on_the_page(browse
         wait_message(page, "Saved: applies after a restart")
         assert config_of(admin)["laptop"]["enabled"] is False and fits(page)
         page.close()
+
+
+def test_the_ai_page_has_meeting_notes_which_says_it_cannot_take_notes_yet_and_refuses_an_outside_address(browser, tmp_path):  # noqa: F811
+    """Meeting notes (spec 2026-11-30 AI in the room, phase 1): the group's heading and the words that say this version sets up and
+    checks the services and records nothing; an address outside this network refused under its field while the switch is off."""
+    admin = helper(tmp_path)
+    with PageServer(admin=admin, config_file=admin.config) as server:
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        open_settings_page(page, "ai")
+        group = page.locator(".setting-group[data-group='notes']")
+        assert group.locator(".setting-group-title").inner_text() == "Meeting notes"
+        assert group.locator(".setting-group-words").inner_text().startswith(
+            "This version of Croom sets up and checks the services. It cannot take notes yet: nothing is recorded, the room's "
+            "microphone is not used, and there is no Take notes on the table.")
+        assert page.locator("#setting-notes-enabled").get_attribute("aria-checked") == "false"       # off until switched on
+        assert page.locator("#setting-notes-allow-outside").get_attribute("aria-checked") == "false"
+        assert page.input_value("#setting-notes-keep-hours") == "24" and page.input_value("#setting-notes-language") == "any"
+        assert page.locator("#setting-notes-keep-words").get_attribute("aria-checked") == "true"
+        assert [o.get_attribute("value") for o in page.locator("#setting-notes-text-kind option").all()] == ["openai_compatible", "anthropic"]
+        assert page.input_value("#setting-notes-speech-address") == "" and page.input_value("#setting-notes-text-model") == ""   # none shipped
+        assert fits(page)                                                     # the long page scrolls in its own box
+        page.fill("#setting-notes-speech-address", "https://203.0.113.5/v1")
+        page.click(".settings-save")
+        refusal = row(page, "notes.speech_address").locator(".setting-error")
+        refusal.wait_for(state="visible", timeout=8000)
+        assert refusal.inner_text() == "203.0.113.5 is outside this network: switch on Allow services outside this network to use it"
+        assert "notes" not in config_of(admin)
+        page.click("#setting-notes-allow-outside")
+        page.click(".settings-save")
+        wait_message(page, "Saved: applies after a restart")
+        assert config_of(admin)["notes"] == {"speech_address": "https://203.0.113.5/v1", "allow_outside": True}
+        assert errors == [] and fits(page)
+        page.close()
+
+
+def test_the_services_keys_are_typed_and_check_says_what_each_service_answered_and_where(browser, tmp_path):  # noqa: F811
+    from tests.unit.notes.stand_in import KEY, SENTENCE, ServicesThread
+
+    admin = helper(tmp_path)
+    with ServicesThread() as services, PageServer(admin=admin, config_file=admin.config) as server:
+        admin.config.write_text(CONFIG + f"notes:\n  speech_address: {services.openai_address}\n  speech_model: whisper-1\n"
+                                         f"  text_kind: anthropic\n  text_address: {services.anthropic_address}\n"
+                                         "  text_model: claude-haiku-5-5\n")
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        open_settings_page(page, "ai")
+        key = row(page, "notes.credentials_path")
+        assert key.locator(".credential-summary").inner_text() == "Not set"
+        assert [b.inner_text() for b in key.locator(".credential-actions .button").all()] == ["Upload", "From USB stick", "Type the keys"]
+        key.locator(".credential-type").click()
+        assert key.locator(".credential-key").get_attribute("type") == "password"
+        assert key.locator(".credential-secret").get_attribute("type") == "password"
+        key.locator(".credential-key").fill(KEY)
+        key.locator(".credential-secret").fill(KEY)
+        key.locator(".credential-save-typed").click()
+        page.wait_for_function("document.querySelector(\".setting-row[data-path='notes.credentials_path'] .credential-summary\")"
+                               ".textContent.startsWith('Keys for')", timeout=8000)
+        assert key.locator(".credential-summary").inner_text() == (
+            f"Keys for the speech service and the language model, saved {today_in_words()}")
+        page.click(".notes-check")
+        page.wait_for_function("document.querySelector('.notes-check-verdict') !== null", timeout=15000)
+        assert page.locator(".notes-check-verdict").inner_text() == "Both services answered"
+        speech = page.locator(".notes-service[data-service='speech']")
+        assert speech.locator(".notes-service-title").inner_text() == "Speech service: answered"
+        assert speech.locator(".notes-service-where").inner_text() == "127.0.0.1, on this network"
+        assert SENTENCE in speech.locator(".notes-service-line").first.inner_text()
+        text = page.locator(".notes-service[data-service='text']")
+        assert text.locator(".notes-service-title").inner_text() == "Language model: answered"
+        assert text.locator(".notes-service-line").nth(1).inner_text().startswith("Read a text as long as an hour's meeting whole")
+        assert page.locator(".notes-check-result .notes-service-line").nth(0).inner_text() == (
+            "Meeting notes is off: the services were checked all the same")
+        assert services.paths() == ["/v1/audio/transcriptions", "/v1/messages", "/v1/messages"]
+        assert KEY not in page.content() and KEY not in admin.config.read_text()
+        assert errors == [] and fits(page)
+        page.close()
