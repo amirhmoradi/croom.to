@@ -3,7 +3,8 @@
 Held here: every language of the website has one, the line of languages is the same in all of them with the page's own language in
 bold, the links lead to that language's pages, the install command is the installer's own, and the limits the English README states
 are not lost on the way (a Zoom or Meet call is still Zoom's or Google's, a call is yours only on a Jitsi Meet server of your own, Teams
-and Webex are not joined, plain HTTP, not verified on real hardware by this project)."""
+is joined only through Azure Communication Services and never yet in a real meeting, Webex is not joined, plain HTTP, not verified on
+real hardware by this project)."""
 import re
 from pathlib import Path
 
@@ -54,6 +55,8 @@ def test_a_translated_readme_leads_to_its_own_languages_pages_and_keeps_the_limi
     # Jitsi Meet on a server the room names is said twice, each time with how far it is verified: where the call runs, and what a
     # room joins, with the way to set it up
     assert text.count("Jitsi Meet") >= 2 and "](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)" in text
+    # Teams through Azure Communication Services, with the way to set it up (spec 2026-11-29 Teams)
+    assert "Azure Communication Services" in text and "](docs/reference.md#join-microsoft-teams-through-azure-communication-services)" in text
     assert re.search(r"Apache[^\n]{0,12}2\.0\]\(LICENSE\)", text)
     for picture in re.findall(r"\]\((deploy/zoom-marketplace/[\w.-]+)\)", text):
         assert (REPO / picture).is_file(), picture

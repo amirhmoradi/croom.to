@@ -56,7 +56,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meetings in Microsoft Teams und Webex",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Webex: nicht unterstützt. Teams: Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt; an einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Der Zoom-Rooms-Tarif führt den Beitritt zu Teams- und Webex-Meetings auf. Der Funktionsartikel nennt für beide SIP und Telefon, und für Teams den Webclient.",
         edge: "other",
       },
@@ -197,7 +197,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meetings in Microsoft Teams und Webex",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Webex: nicht unterstützt. Teams: Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt; an einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Eingebaute Interoperabilität für Webex und Teams, standardmäßig eingeschaltet. Das Präsentieren über HDMI ist für Teams-Meetings als nicht unterstützt aufgeführt.",
         edge: "other",
       },
@@ -283,11 +283,11 @@ export const COMPARISONS_DE: Comparison[] = [
     title: "Croom vs. Microsoft Teams Rooms: Kann ein Open-Source-Raumsystem einen Teams Room ersetzen?",
     metaTitle: "Croom vs. Microsoft Teams Rooms: ein ehrlicher Vergleich",
     description:
-      "Teams Rooms läuft auf zertifizierten Geräten mit Basic- oder Pro-Lizenz und tritt Teams, Zoom, Webex und Meet bei. Croom ist gratis, jedoch ohne Teams.",
+      "Teams Rooms läuft auf zertifizierten Geräten mit Lizenz und tritt Teams, Zoom, Webex und Meet bei. Croom ist gratis, Teams nur an einer Simulation getestet.",
     intro:
       "Microsoft Teams Rooms ist Microsofts Raumsystem für Teams-Meetings. Es läuft auf zertifizierten Windows- oder Android-Geräten mit einer Teams-Rooms-Lizenz. Croom ist kostenlose Open-Source-Software für einen Raspberry Pi, die Zoom und Google Meet beitritt. Die kurze Antwort: Wenn deine Meetings in Teams stattfinden, kann Croom einen Teams Room heute nicht ersetzen.",
     verdict:
-      "Für eine Organisation mit Microsoft 365 ist Teams Rooms das richtige Werkzeug. Es tritt Teams-Meetings nativ bei, liest Exchange-Raumkalender und kann Meetings in Zoom, Webex und Google Meet als Gast beitreten. Croom tritt Teams nicht bei, und sein Microsoft-365-Kalender, das Lesen eines Raumpostfachs und das Buchen darin, wurde noch nicht an einem echten Mandanten ausprobiert. Croom ist nur dort sinnvoll, wo die Organisation mit Google Workspace arbeitet, sich in Zoom oder Meet trifft und bereit ist, ein junges Open-Source-Projekt selbst zu pflegen.",
+      "Für eine Organisation mit Microsoft 365 ist Teams Rooms das richtige Werkzeug. Es tritt Teams-Meetings nativ bei, liest Exchange-Raumkalender und kann Meetings in Zoom, Webex und Google Meet als Gast beitreten. Croom tritt Teams nur als externer Teilnehmer über Azure Communication Services bei, noch nie in einem echten Meeting, und sein Microsoft-365-Kalender, das Lesen eines Raumpostfachs und das Buchen darin, wurde noch nicht an einem echten Mandanten ausprobiert. Croom ist nur dort sinnvoll, wo die Organisation mit Google Workspace arbeitet, sich in Zoom oder Meet trifft und bereit ist, ein junges Open-Source-Projekt selbst zu pflegen.",
     table: [
       {
         criterion: "Was es ist",
@@ -306,7 +306,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meetings in Microsoft Teams",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt. An einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Nativ: Beitritt mit einem Tippen (One-Touch Join), Beitritt aus der Nähe (Proximity Join) und Beitritt per Meeting-ID.",
         edge: "other",
       },
@@ -350,7 +350,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Deine Organisation trifft sich in Microsoft Teams. Croom tritt Teams-Meetings nicht bei.",
+      "Deine Organisation trifft sich in Microsoft Teams. Croom tritt Teams-Meetings nur als externer Teilnehmer bei, über einen Dienst, den du einrichtest, und wurde nie in einem echten ausprobiert.",
       "Deine Raumkalender liegen in Exchange oder Microsoft 365. Croom liest ein Microsoft-365-Raumpostfach und bucht darin, wurde aber noch nicht an einem echten ausprobiert.",
       "Du willst zertifizierte Hardware und zentrale Verwaltung, mit Conditional Access und Geräteauswertungen in der Pro-Lizenz.",
       "Du hast bis zu 25 Räume, und die Basic-Lizenz deckt ohne zusätzliche Lizenzkosten ab, was du brauchst.",
@@ -365,7 +365,7 @@ export const COMPARISONS_DE: Comparison[] = [
     faq: [
       {
         q: "Kann Croom einem Meeting in Microsoft Teams beitreten?",
-        a: "Nein. Teams wird nicht unterstützt. Für ein Teams-Meeting leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch und blockiert für diese Zeit den Kalender des Raums.",
+        a: "Nur über Azure Communication Services, das deine Organisation einrichtet und bezahlt: Der Raum tritt dann als externer Teilnehmer bei, wenn die Organisation des Meetings Gäste zulässt. Das ist an einer Simulation getestet und wurde nie in einem echten Teams-Meeting ausprobiert. Sonst leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch und blockiert für diese Zeit den Kalender des Raums.",
       },
       {
         q: "Ist Teams Rooms Basic kostenlos?",
@@ -377,7 +377,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Funktioniert Croom mit Microsoft-365-Kalendern?",
-        a: "Teilweise. Ein Raum kann ein Microsoft-365-Raumpostfach lesen: Er zeigt die Buchungen und tritt denen bei, die einen Link zu Zoom oder Google Meet haben. In diesem Kalender bucht er an seinen eigenen Bildschirmen, wenn er in das Postfach schreiben darf. Eine Buchung, die nur einen Teams-Link hat, wird angezeigt, aber der Raum tritt ihr nicht bei. Das ist nur an einer Simulation getestet, noch nicht an einem echten Mandanten.",
+        a: "Teilweise. Ein Raum kann ein Microsoft-365-Raumpostfach lesen: Er zeigt die Buchungen und tritt denen bei, die einen Link zu Zoom oder Google Meet haben. In diesem Kalender bucht er an seinen eigenen Bildschirmen, wenn er in das Postfach schreiben darf. Einer Buchung, die nur einen Teams-Link hat, tritt der Raum bei, wenn er Teams beitritt; sonst wird sie angezeigt, aber der Raum tritt ihr nicht bei. Das ist nur an einer Simulation getestet, noch nicht an einem echten Mandanten.",
       },
     ],
     sources: [
@@ -423,7 +423,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Cisco-Room-Kit-Geräte sind eigens dafür gebaute Raumsysteme: ein Codec, eine Kamera und ein Touch-Controller, die mit Ciscos RoomOS laufen und über Control Hub verwaltet werden. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera einen einfacheren Raum baut. Sie zielen auf sehr unterschiedliche Räume.",
     verdict:
-      "Ciscos Geräte sind die Wahl für größere Räume, gemischte Plattformen und IT-Teams, die zentrale Verwaltung, verschlüsselte Administration und eine Garantie brauchen. Croom deckt einen kleinen Raum mit Google Workspace ab, der sich in Zoom oder Google Meet trifft, für die Kosten der Teile und deine eigene Zeit. Croom tritt Webex und Teams nicht bei, hat keinen Hersteller-Support und ist ein junges Projekt.",
+      "Ciscos Geräte sind die Wahl für größere Räume, gemischte Plattformen und IT-Teams, die zentrale Verwaltung, verschlüsselte Administration und eine Garantie brauchen. Croom deckt einen kleinen Raum mit Google Workspace ab, der sich in Zoom oder Google Meet trifft, für die Kosten der Teile und deine eigene Zeit. Croom tritt Webex nicht bei, Teams nur über einen Dienst, den du einrichtest, und nie in einem echten Meeting ausprobiert, hat keinen Hersteller-Support und ist ein junges Projekt.",
     table: [
       {
         criterion: "Was es ist",
@@ -448,7 +448,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meetings in Microsoft Teams",
-        croom: "Nicht unterstützt.",
+        croom: "Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt. An einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Beitritt per WebRTC oder über Ciscos Video-Integration (CVI), sobald das in Control Hub aktiviert ist. Auf einigen Modellen kann Microsoft Teams Rooms selbst laufen.",
         edge: "other",
       },
@@ -488,7 +488,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Du triffst dich in Webex oder Microsoft Teams. Croom tritt keinem von beiden bei.",
+      "Du triffst dich in Webex oder Microsoft Teams. Croom tritt Webex nicht bei, und sein Teams-Beitritt wurde nie in einem echten Meeting ausprobiert.",
       "Du stattest einen großen Raum aus und willst Kameras, Audio und einen Controller, die als ein System entwickelt wurden.",
       "Die IT verlangt verschlüsselte Administration und zentrale Verwaltung jedes Raums.",
       "Du brauchst eine Garantie und die Support-Organisation eines Herstellers hinter dem Raum.",
@@ -573,7 +573,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Neat baut Geräte für Besprechungsräume, etwa die Neat Bar, die für Zoom, Microsoft Teams und Google Meet zertifiziert sind. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera deiner Wahl einen Raum baut. Das eine ist ein fertiges Gerät; das andere ist ein Projekt, das du selbst betreibst.",
     verdict:
-      "Ein Neat-Gerät ist der einfachere Weg, wenn du ein fertiges Produkt mit Garantie willst, auf dem die eigene Raumsoftware deiner Plattform läuft, auch Microsoft Teams. Croom hat keine Lizenzgebühr und lässt dich jedes Teil auswählen, aber du baust es zusammen und pflegst es, und es tritt nur Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
+      "Ein Neat-Gerät ist der einfachere Weg, wenn du ein fertiges Produkt mit Garantie willst, auf dem die eigene Raumsoftware deiner Plattform läuft, auch Microsoft Teams. Croom hat keine Lizenzgebühr und lässt dich jedes Teil auswählen, aber du baust es zusammen und pflegst es, und es tritt nur Zoom und Google Meet bei, Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Teams über einen Dienst, den du einrichtest (nur an einer Simulation getestet). Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
     table: [
       {
         criterion: "Was es ist",
@@ -592,13 +592,13 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meeting-Plattformen",
-        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
+        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Microsoft Teams über Azure Communication Services, das du einrichtest (nur an einer Simulation getestet).",
         other: "Zertifiziert für Google Meet, Microsoft Teams und Zoom, dazu Neat Open für die Nutzung ohne eine einzelne Videoplattform.",
         edge: "other",
       },
       {
         criterion: "Meetings in Microsoft Teams",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt. An einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Die Seite der Neat Bar führt Microsoft Teams Rooms auf Android als native Plattform auf.",
         edge: "other",
       },
@@ -659,7 +659,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Kann Croom Meetings in Microsoft Teams beitreten wie ein Neat-Gerät mit Teams Rooms?",
-        a: "Nein. Croom unterstützt Teams nicht. Für diese Meetings leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        a: "Nur über Azure Communication Services, das deine Organisation einrichtet und bezahlt: Der Raum tritt dann als externer Teilnehmer bei, wenn die Organisation des Meetings Gäste zulässt. Das ist an einer Simulation getestet und wurde nie in einem echten Teams-Meeting ausprobiert. Sonst leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch für diese Meetings.",
       },
     ],
     sources: [
@@ -691,7 +691,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Logitechs Rally-Bar-Familie ist eine Reihe von All-in-one-Videobars: die Rally Bar Huddle für Huddle Rooms und kleine Räume, Rally Bar und Rally Bar 2 für mittelgroße bis große Räume. Logitech nennt CollabOS das vereinheitlichende Betriebssystem für seine Geräte. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera und Freisprecheinrichtung deiner Wahl einen Raum baut.",
     verdict:
-      "Eine Rally Bar ist der einfachere Weg, wenn du ein einziges fertiges Gerät willst, in dem Kamera, Mikrofone und Lautsprecher eingebaut sind, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist und mit zwei Jahren Garantie und Cloud-Verwaltung kommt. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
+      "Eine Rally Bar ist der einfachere Weg, wenn du ein einziges fertiges Gerät willst, in dem Kamera, Mikrofone und Lautsprecher eingebaut sind, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist und mit zwei Jahren Garantie und Cloud-Verwaltung kommt. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei, Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Teams über einen Dienst, den du einrichtest (nur an einer Simulation getestet). Croom ist ein junges Projekt ohne Hersteller-Support. Es passt also zu Teams, die gern tüfteln, nicht zu Teams, die vergessen wollen, dass es den Raum gibt.",
     table: [
       {
         criterion: "Was es ist",
@@ -710,13 +710,13 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meeting-Plattformen",
-        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
+        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Microsoft Teams über Azure Communication Services, das du einrichtest (nur an einer Simulation getestet).",
         other: "Laut der Seite der Rally Bar 2 ist sie für die Nutzung mit Microsoft Teams, Zoom und Google Meet zertifiziert.",
         edge: "other",
       },
       {
         criterion: "Meetings in Microsoft Teams",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt. An einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Die Seite der Rally Bar 2 führt Microsoft Teams Rooms unter ihren Plattformen auf. Die Videobar wird als PC-basiertes oder als Android-basiertes Raumsystem eingerichtet.",
         edge: "other",
       },
@@ -777,7 +777,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Kann Croom Meetings in Microsoft Teams beitreten wie eine Rally Bar mit Teams Rooms?",
-        a: "Nein. Croom unterstützt Teams nicht. Für diese Meetings leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        a: "Nur über Azure Communication Services, das deine Organisation einrichtet und bezahlt: Der Raum tritt dann als externer Teilnehmer bei, wenn die Organisation des Meetings Gäste zulässt. Das ist an einer Simulation getestet und wurde nie in einem echten Teams-Meeting ausprobiert. Sonst leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch für diese Meetings.",
       },
     ],
     sources: [
@@ -810,7 +810,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Poly Studio X ist HPs Familie von All-in-one-Videobars: die Studio X32 für kleine Räume, die X52 für mittelgroße Räume und die X72 für große Räume, jeweils mit Kamera, Mikrofonen, Lautsprechern und Video-Apps, alles eingebaut. Croom ist kostenlose Open-Source-Software, die aus einem Raspberry Pi und einer USB-Kamera und Freisprecheinrichtung deiner Wahl einen Raum baut.",
     verdict:
-      "Eine Videobar Poly Studio X ist die bessere Wahl, wenn du ein fertiges Gerät willst, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist, mit Cloud-Verwaltung und den Supportplänen eines Herstellers dahinter. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Croom ist ein junges Projekt ohne Hersteller-Support, und für Zoom-Meetings, die andere Konten hosten, muss zuerst deine eigene Meeting-SDK-App von Zoom freigegeben werden.",
+      "Eine Videobar Poly Studio X ist die bessere Wahl, wenn du ein fertiges Gerät willst, das für Microsoft Teams, Zoom und Google Meet zertifiziert ist, mit Cloud-Verwaltung und den Supportplänen eines Herstellers dahinter. Croom hat keine Lizenzgebühr und läuft auf Teilen, die du auswählst, aber du installierst und pflegst es, und es tritt nur Zoom und Google Meet bei, Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Teams über einen Dienst, den du einrichtest (nur an einer Simulation getestet). Croom ist ein junges Projekt ohne Hersteller-Support, und für Zoom-Meetings, die andere Konten hosten, muss zuerst deine eigene Meeting-SDK-App von Zoom freigegeben werden.",
     table: [
       {
         criterion: "Was es ist",
@@ -829,13 +829,13 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meeting-Plattformen",
-        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum).",
+        croom: "Zoom und Google Meet sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Microsoft Teams über Azure Communication Services, das du einrichtest (nur an einer Simulation getestet).",
         other: "Die Seite jeder Videobar führt sie als zertifiziert für Microsoft Teams, Zoom und Google Meet auf. HPs Handbuch nennt außerdem Dialpad, GoToRoom, RingCentral Rooms und Tencent, nicht alle auf jedem System.",
         edge: "other",
       },
       {
         criterion: "Meetings in Microsoft Teams",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt. An einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Microsoft Teams Rooms ist einer der Anbietermodi in HPs Handbuch.",
         edge: "other",
       },
@@ -901,7 +901,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Kann Croom Anrufe über SIP oder H.323 führen?",
-        a: "Nein. Croom tritt nur Meetings in Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum). Für jeden anderen Anruf leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
+        a: "Nein. Croom tritt nur Meetings in Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst (der Beitritt zu Jitsi Meet ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum), und Microsoft Teams über Azure Communication Services, das du einrichtest (nur an einer Simulation getestet). Für jeden anderen Anruf leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
       },
     ],
     sources: [
@@ -957,7 +957,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Meetings in Microsoft Teams",
-        croom: "Nicht unterstützt. Stattdessen leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        croom: "Beitritt als externer Teilnehmer über Azure Communication Services, das deine Organisation einrichtet und bezahlt, wenn die Organisation des Meetings Gäste zulässt. An einer Simulation getestet, nie in einem echten Teams-Meeting. Für den Rest leiht Laptop mode (Laptop-Modus) Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
         other: "Die A40 und die A50 werden als Geräte für Microsoft Teams Rooms auf Android verkauft. Laut Yealink sind die A40 und ihre Konsole CTP25 für Microsoft Teams zertifiziert.",
         edge: "other",
       },
@@ -1007,7 +1007,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Deine Organisation trifft sich in Microsoft Teams. Croom tritt Teams-Meetings nicht bei.",
+      "Deine Organisation trifft sich in Microsoft Teams. Croom tritt Teams-Meetings nur als externer Teilnehmer bei, über einen Dienst, den du einrichtest, und wurde nie in einem echten ausprobiert.",
       "Du willst eine zertifizierte Zoom-Rooms-Appliance, nicht einen Raum, der Zoom über eine SDK-App beitritt, die du selbst einreichst.",
       "Du willst ein fertiges Gerät mit zwei Jahren Hardware-Garantie statt eines Bausatzes aus Einzelteilen.",
       "Der Raum muss Anrufe über SIP oder H.323 führen.",
@@ -1034,7 +1034,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Kann Croom Meetings in Microsoft Teams beitreten wie eine MeetingBar?",
-        a: "Nein. Croom unterstützt Teams nicht. Für diese Meetings leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch.",
+        a: "Nur über Azure Communication Services, das deine Organisation einrichtet und bezahlt: Der Raum tritt dann als externer Teilnehmer bei, wenn die Organisation des Meetings Gäste zulässt. Das ist an einer Simulation getestet und wurde nie in einem echten Teams-Meeting ausprobiert. Sonst leiht Laptop mode Kamera, Freisprecheinrichtung und Fernseher des Raums an einen Laptop am Tisch für diese Meetings.",
       },
     ],
     sources: [

@@ -90,7 +90,11 @@ describe("home page", () => {
   // The candour the page promises: what does not work is said, by name.
   test("English: the limits are on the page (Teams, Webex, HTTPS, and what is only tested against a stand-in)", () => {
     const w = SITE_COPY.en.landing.works;
-    for (const word of ["Teams", "Webex"]) expect(rowsIn("notYet")).toContain(word);
+    expect(rowsIn("notYet")).toContain("Webex");
+    // Teams is joined through Azure Communication Services, and only against a stand-in so far (spec 2026-11-29 Teams)
+    expect(rowsIn("notYet")).not.toContain("Teams");
+    expect(rowsIn("standIn")).toContain("Microsoft Teams");
+    expect(w.groups[0].rows.find((r) => r.name === "Microsoft Teams")!.note).toContain("Tested against a stand-in, never in a real meeting");
     // The library a Google TV is spoken to through is installed with the room software: built, and not yet tried on a TV.
     expect(rowsIn("notYet")).not.toContain("Google TV");
     for (const word of ["Microsoft 365", "PC with Debian 13 or Ubuntu 24.04 LTS", "LG", "Samsung", "Sony", "Roku", "Fire TV", "Google TV"]) {

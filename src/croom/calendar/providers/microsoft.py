@@ -16,8 +16,9 @@ it named. Every other failure is raised, in words that hold no secret and no tok
 keeps the last bookings it read.
 
 A booking's link is the one the room can join: a Zoom or Google Meet link typed into the invitation wins over the Teams meeting
-Outlook attaches. A booking that has only a Teams or Webex link keeps its platform's name and no link, so it is shown as a
-booking and never offered to join (the room joins Zoom and Google Meet).
+Outlook attaches, and the Teams meeting is the booking's link when the room joins Teams (spec 2026-11-29 Teams). A booking that
+has only a link the room does not join (Webex, or Teams when the room does not join it) keeps its platform's name and no link,
+so it is shown as a booking and never offered to join.
 
 Verified against a stand-in for Graph only (tests/unit/calendar/test_microsoft_provider.py), never against a real tenant: the reads
 and the writes alike.
@@ -46,6 +47,7 @@ from croom.calendar.providers.base import (
     extract_meeting_urls,
     invitation_passcode,
 )
+from croom.links import link_teams_meeting
 
 logger = logging.getLogger(__name__)
 
@@ -221,15 +223,21 @@ def _text_of(body: Any) -> str:
     return content
 
 
-def choose_link(conference_url: Optional[str], *texts: str, jitsi_domains: Sequence[str] = ()):
+def choose_link(conference_url: Optional[str], *texts: str, jitsi_domains: Sequence[str] = (), joins_teams: bool = False):
     """(link, platform) for a booking: the first link the room can join, the Teams meeting Outlook attaches or one typed into the
-    location or the invitation. A booking with only a link the room cannot join (Teams, Webex) gives (None, that platform). A link on
-    one of the room's Jitsi Meet servers (jitsi_domains, spec 2026-11-29) is one the room can join."""
+    location or the invitation. A link on one of the room's Jitsi Meet servers (jitsi_domains, spec 2026-11-29) is one the room can
+    join. A Teams meeting is one when the room joins Teams (joins_teams, spec 2026-11-29 Teams), after the others: a Zoom, Meet or
+    Jitsi link typed into a Teams invitation is still the one joined. A booking with only a link the room cannot join (Webex, or Teams
+    when the room does not join it) gives (None, that platform)."""
     found = ([conference_url] if conference_url else []) + [url for text in texts for url in extract_meeting_urls(text, jitsi_domains)]
     platforms = [(url, detect_meeting_platform(url, jitsi_domains)) for url in found]
     for url, platform in platforms:
         if platform in JOINABLE:
             return url, platform
+    if joins_teams:
+        for url, platform in platforms:
+            if platform == MeetingPlatform.MICROSOFT_TEAMS and link_teams_meeting(url):
+                return url, platform
     for _, platform in platforms:
         if platform != MeetingPlatform.UNKNOWN:
             return None, platform
@@ -612,7 +620,7 @@ class MicrosoftCalendarProvider(CalendarProvider):
             invitation = _text_of(item.get("body")) or item.get("bodyPreview") or ""
             online = item.get("onlineMeeting") or {}
             meeting_url, platform = choose_link(online.get("joinUrl") or item.get("onlineMeetingUrl"), location, invitation,
-                                                 jitsi_domains=self.jitsi_domains)
+                                                 jitsi_domains=self.jitsi_domains, joins_teams=self.joins_teams)
             private = item.get("sensitivity") in ("private", "confidential")
             attendees = [(a.get("emailAddress") or {}).get("address", "") for a in item.get("attendees") or []]
             response = (item.get("responseStatus") or {}).get("response") or "accepted"

@@ -36,12 +36,13 @@ from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, room_language
 from croom.core.logs import logged
-from croom.links import link_is_jitsi
+from croom.links import link_is_jitsi, link_teams_meeting, teams_refusal
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
 from croom.laptop.errors import LaptopError
 from croom.laptop.switch import header_problem
+from croom.meeting import teams_library
 from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CAPTURE, newest_capture
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
@@ -119,9 +120,10 @@ AUTHORITY_FILES = {"authority.pem": "application/x-pem-file", "authority.crt": "
 PLATFORM_HOSTS = {
     "zoom": ("zoom.us", "zoomgov.com"),
     "google_meet": ("meet.google.com", "g.co"),
-    "teams": ("teams.microsoft.com", "teams.live.com"),
     "webex": ("webex.com",),
 }
+# A Teams link is not known by its host alone (spec 2026-11-29 Teams, decision 6): croom.links.link_teams_meeting says whether it is a
+# meeting the room can join, and teams_refusal gives the words for one it recognises and cannot.
 # The only calendar fields the page needs; the rest stays off the network.
 EVENT_FIELDS = ("id", "title", "start_time", "end_time", "meeting_platform", "booking_id", "pending", "clash")
 # The week the door sign shows (spec 2026-10-13, section 2.3): today and the six days after it, named in English whatever the
@@ -549,6 +551,7 @@ class ControlService(Service):
                 "first_run_file": str(data_dir / "first-run"),
                 "https_port": config.control.https_port or None,   # 0 in the config turns HTTPS off
                 "https_dir": str(data_dir / "https"),
+                "data_dir": str(data_dir),   # where the room keeps Microsoft's calling library for Teams, once downloaded
                 "config_file": CONFIG_PATHS[0],
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
                 "laptop_unavailable": header_problem(),
@@ -677,6 +680,8 @@ class ControlService(Service):
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
         app.router.add_get("/api/settings/usb-files", self._handle_usb_files)
+        app.router.add_get("/api/settings/teams-library", self._handle_teams_library)
+        app.router.add_post("/api/settings/teams-library", self._handle_download_teams_library)
         app.router.add_post("/api/settings/laptop/test", self._handle_test_switch)
         app.router.add_get("/api/settings/google/sign-in/state", self._handle_sign_in_state)
         app.router.add_post("/api/settings/google/sign-in", self._handle_sign_in)
@@ -879,6 +884,8 @@ class ControlService(Service):
             return None
         if not host:
             return None
+        if link_teams_meeting(normalize_link(url)):
+            return "teams" if "teams" in self._meeting.get_available_platforms() else None
         for platform, domains in PLATFORM_HOSTS.items():
             if any(host == domain or host.endswith("." + domain) for domain in domains):
                 return platform if platform in self._meeting.get_available_platforms() else None
@@ -2238,7 +2245,7 @@ class ControlService(Service):
             self._credentials.kind(kind)
         except KeyError:
             return self._error_response(f"There is no key {kind}: the room takes a Google service-account key, Zoom SDK keys, a "
-                                        "Microsoft 365 client secret or a Jitsi server key", 404)
+                                        "Microsoft 365 client secret, a Jitsi server key or a Teams key", 404)
         return None
 
     def _require_multipart(self, request: web.Request) -> Optional[web.Response]:
@@ -2343,6 +2350,35 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_microsoft(data.get("secret")))
+
+    def _teams_library_dir(self) -> Optional[Path]:
+        folder = self.config.get("data_dir")
+        return Path(folder) if folder else None
+
+    async def _handle_teams_library(self, request: web.Request) -> web.Response:
+        """Whether the room has Microsoft's calling library for Teams (spec 2026-11-29 Teams, decision 3): {"installed", "version",
+        "package", "saved", "licence"}."""
+        refused = self._require_unlock(request)
+        if refused is not None:
+            return refused
+        folder = self._teams_library_dir()
+        if folder is None:
+            return self._error_response("This room has no data folder to keep the library in", 409)
+        return web.json_response(teams_library.library_state(folder))
+
+    async def _handle_download_teams_library(self, request: web.Request) -> web.Response:
+        """Download Microsoft's calling library from npm, as the person in Settings asked: the one version Croom names, checked
+        against its SHA-512. Pressing the button accepts Microsoft's licence terms for the organization, as the page says beside it."""
+        refused = self._require_unlock(request)
+        if refused is not None:
+            return refused
+        folder = self._teams_library_dir()
+        if folder is None:
+            return self._error_response("This room has no data folder to keep the library in", 409)
+        try:
+            return web.json_response(await teams_library.download(folder))
+        except teams_library.TeamsLibraryError as e:
+            return self._error_response(str(e), 502)
 
     async def _handle_usb_files(self, request: web.Request) -> web.Response:
         """The key files on the USB sticks plugged into the TV Pi: {"files": [{"path", "name", "stick", "size"}]}."""
@@ -3520,7 +3556,7 @@ class ControlService(Service):
         elif bad_passcode:
             return self._error_response(bad_passcode, 400)
         if platform is None:
-            return self._error_response("Unsupported meeting link", 400)
+            return self._error_response(teams_refusal(url) or "Unsupported meeting link", 400)
         refusal = self._laptop.join_refusal() if self._laptop is not None else None
         if refusal:
             return self._error_response(refusal, 409)

@@ -4,7 +4,7 @@
 
 | What you see | What to do |
 | --- | --- |
-| No Join now button for my meeting | If it's more than 10 minutes early, wait: the button says when it opens. Otherwise the event has no Meet or Zoom link the room can use, or it's a Teams or Webex meeting. Paste the link into **Join with a link**, or see [Teams, Webex and laptop meetings]. |
+| No Join now button for my meeting | If it's more than 10 minutes early, wait: the button says when it opens. Otherwise the event has no link the room can use: a Webex meeting, or a Teams meeting in a room where IT hasn't set Teams up. Paste the link into **Join with a link**, or see [Teams, Webex and laptop meetings]. |
 | My booking isn't on the screens | Wait a minute or two. Check that the room was added under **Rooms**, that it didn't decline, and that the meeting is within 7 days. |
 | "Couldn't join… Zoom needs the meeting passcode" | Type the passcode in the box that appears and tap **Join again**. |
 | "Waiting for the host to let the room in." | Ask the host to admit the room (it appears as "Room 1" or similar). After 5 minutes the room gives up. |

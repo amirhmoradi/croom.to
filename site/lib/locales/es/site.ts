@@ -119,7 +119,7 @@ export const SITE_ES: SiteCopy = {
       { title: "Una cámara en la que caben todos", body: "Giro, inclinación, zoom, tres posiciones guardadas y Frame people (encuadrar a las personas), para cámaras orientables." },
       { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN." },
       { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa, y regresa por sí sola a la versión anterior si no vuelve a arrancar en buen estado." },
-      { title: "Un portátil es bienvenido", body: "Para una llamada de Teams o Webex, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
+      { title: "Un portátil es bienvenido", body: "Para una llamada de Webex, o una reunión de Teams a la que la sala no puede unirse, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
     ],
     worksTitle: "Qué funciona hoy y qué no",
     works: {
@@ -132,7 +132,7 @@ export const SITE_ES: SiteCopy = {
             { name: "Zoom, organizadas por otra cuenta", note: "Tu aplicación Meeting SDK debe superar la revisión de Zoom. Aún no se ha verificado en una reunión real." },
             { name: "Google Meet", note: "La sala inicia sesión con su propia cuenta de Google. Solo se ha probado con cuentas de Google Workspace." },
             { name: "Jitsi Meet, en un servidor que tú indiques", note: "Probado con un servidor autoalojado en contenedores. Todavía no en una sala real." },
-            { name: "Microsoft Teams", note: "Usa Laptop mode." },
+            { name: "Microsoft Teams", note: "A través de Azure Communication Services, que tu organización configura y paga. Probado con una simulación, nunca en una reunión real." },
             { name: "Webex", note: "Usa Laptop mode." },
           ],
         },
@@ -303,7 +303,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Siendo sinceros, es joven",
         paras: [
-          "Croom todavía no se une a Microsoft Teams ni a Webex. Las páginas de la sala no piden inicio de sesión, y el HTTPS solo protege una pantalla que confía en la autoridad de la propia sala, así que las salas deben estar en una red de confianza.",
+          "Croom todavía no se une a Webex, y nunca se ha unido a una reunión real de Teams: su unión a Teams solo se ha probado con una simulación. Las páginas de la sala no piden inicio de sesión, y el HTTPS solo protege una pantalla que confía en la autoridad de la propia sala, así que las salas deben estar en una red de confianza.",
           "La mayor parte de Croom se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi. Este proyecto todavía no lo ha verificado por sí mismo en hardware real. Las partes más recientes solo se han probado en contenedores o con simulaciones: el inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365 y Jitsi Meet. La página de inicio marca cuál es cuál.",
         ],
       },

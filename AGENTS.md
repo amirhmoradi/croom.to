@@ -46,7 +46,9 @@ the same locally when you need all of it.
 4. **The name is Croom**, in text and in identifiers. One old name remains on purpose: `sign.js` accepts
    `window.CrystalPanel` from door sign apps up to version 5.
 5. **Say what is true.** Zoom and Google Meet are supported, and Jitsi Meet on a server the room names (tested against a stand-in
-   and a self-hosted server in containers, never in a real room); Teams and Webex are not. The room's pages are open on
+   and a self-hosted server in containers, never in a real room). Teams is joined through the organization's own Azure
+   Communication Services resource, tested against a stand-in for Microsoft's library and never in a real Teams meeting; Webex
+   is not supported. The room's pages are open on
    the local network over plain HTTP, and HTTPS protects only a screen that trusts the room's own authority. Do not write
    copy that promises more than `docs/reference.md` does.
 6. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.

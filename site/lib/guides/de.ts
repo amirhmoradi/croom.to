@@ -132,7 +132,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         q: "Kann er Microsoft Teams oder Webex beitreten?",
-        a: "Noch nicht. Der Raum tritt Zoom und Google Meet bei. Für andere Meetings kann Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch leihen, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
+        a: "Webex noch nicht. Teams dort, wo deine Organisation Azure Communication Services einrichtet, an einer Simulation getestet und nie in einem echten Meeting. Der Raum tritt Zoom und Google Meet bei. Für andere Meetings kann Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch leihen, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
       },
     ],
     updated: "2026-11-29",
@@ -732,9 +732,9 @@ export const GUIDES_DE: Guide[] = [
     title: "So nutzt du Kamera und Fernseher des Raums für ein Teams- oder Webex-Meeting vom Laptop aus",
     metaTitle: "Raumkamera und Fernseher für Teams oder Webex nutzen",
     description:
-      "Croom tritt Teams und Webex nicht bei. Laptop mode leiht Kamera, Freisprecheinrichtung und Fernseher einem Laptop am Tisch und bucht so lange den Raum.",
+      "Für Webex oder ein Teams-Meeting, dem der Raum nicht beitreten kann: Laptop mode leiht Kamera, Freisprecheinrichtung und Fernseher einem Laptop am Tisch.",
     intro:
-      "Ein Croom-Raum tritt Zoom und Google Meet bei. Microsoft Teams und Webex tritt er nicht bei. Für diese Meetings übergibt Laptop mode (Laptop-Modus) Kamera, Mikrofone und Lautsprecher des Raums an einen Laptop am Tisch und bringt den Laptop auf den Fernseher, ohne dass jemand die Geräte des Raums aussteckt.",
+      "Ein Croom-Raum tritt Zoom und Google Meet bei, und Microsoft Teams dort, wo deine Organisation Azure Communication Services eingerichtet hat (an einer Simulation getestet, nie in einem echten Meeting). Webex tritt er nicht bei. Für ein Webex-Meeting oder ein Teams-Meeting, dem der Raum nicht beitreten kann, übergibt Laptop mode (Laptop-Modus) Kamera, Mikrofone und Lautsprecher des Raums an einen Laptop am Tisch und bringt den Laptop auf den Fernseher, ohne dass jemand die Geräte des Raums aussteckt.",
     body: [
       { type: "h2", text: "Was Laptop mode macht" },
       {
@@ -800,7 +800,7 @@ export const GUIDES_DE: Guide[] = [
     faq: [
       {
         q: "Kann der Raum einem Teams- oder Webex-Meeting direkt beitreten?",
-        a: "Nein. Beitritte zu Teams und Webex werden nicht unterstützt. Eine Teams- oder Webex-Buchung erscheint trotzdem auf dem Türschild und dem Tisch, damit alle wissen, dass der Raum belegt ist, aber sie hat keine Schaltfläche „Join“ (Beitreten).",
+        a: "Webex nein. Teams nur dort, wo deine Organisation es über Azure Communication Services eingerichtet hat, und das ist nur an einer Simulation getestet. Eine Webex-Buchung oder eine Teams-Buchung, der der Raum nicht beitritt, erscheint trotzdem auf dem Türschild und dem Tisch, damit alle wissen, dass der Raum belegt ist, aber sie hat keine Schaltfläche „Join“ (Beitreten).",
       },
       {
         q: "Was, wenn der Raum keinen USB-Umschalter hat?",
@@ -959,8 +959,8 @@ export const GUIDES_DE: Guide[] = [
         type: "list",
         items: [
           "Er zeigt die Buchungen des Raumpostfachs für die Woche, mit jedem einzelnen Termin eines Serienmeetings, und prüft den Kalender alle 15 Sekunden.",
-          "„Join now“ tritt einer Buchung bei, die einen Link zu Zoom oder Google Meet hat. Ein Zoom- oder Meet-Link, der in die Einladung getippt wurde, hat Vorrang vor dem Teams-Meeting, das Outlook anhängt.",
-          "Eine Buchung, die nur einen Link zu Teams oder Webex hat, wird als Buchung angezeigt und nicht zum Beitreten angeboten. Der Raum tritt Zoom und Google Meet bei.",
+          "„Join now“ tritt einer Buchung bei, die einen Link zu Zoom oder Google Meet hat, und dem Teams-Meeting, das Outlook anhängt, wenn der Raum Teams beitritt. Ein Zoom- oder Meet-Link, der in die Einladung getippt wurde, hat Vorrang vor dem Teams-Meeting.",
+          "Eine Buchung, die nur einen Link zu Webex hat, oder nur einen Teams-Link in einem Raum, der Teams nicht beitritt, wird als Buchung angezeigt und nicht zum Beitreten angeboten.",
         ],
       },
       {
@@ -1033,7 +1033,7 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Prüfen" },
       {
         type: "p",
-        text: "Öffne „Settings“, dann „Check“ (Prüfen), und tippe auf „Calendar“. Die Prüfung meldet sich an, nennt das Raumpostfach und listet die Buchungen der nächsten sieben Tage auf, jede mit ihrem Link. Bei einem Teams-Meeting steht dort „Teams link (the room does not join Teams)“ (Teams-Link: Der Raum tritt Teams nicht bei). Wird der Kalender nicht gelesen, sagt sie, warum: Der Mandant, die Client-ID oder das Secret wurde abgelehnt, mit Microsofts Code, oder das Raumpostfach wurde nicht gefunden oder ist für diese Anwendung nicht freigegeben, und das ist der Exchange-Schritt. Dieselbe Prüfung läuft auch in einem Terminal auf dem Raumcomputer:",
+        text: "Öffne „Settings“, dann „Check“ (Prüfen), und tippe auf „Calendar“. Die Prüfung meldet sich an, nennt das Raumpostfach und listet die Buchungen der nächsten sieben Tage auf, jede mit ihrem Link. Bei einem Teams-Meeting in einem Raum, der Teams nicht beitritt, steht dort „Teams link (the room does not join Teams)“ (Teams-Link: Der Raum tritt Teams nicht bei). Wird der Kalender nicht gelesen, sagt sie, warum: Der Mandant, die Client-ID oder das Secret wurde abgelehnt, mit Microsofts Code, oder das Raumpostfach wurde nicht gefunden oder ist für diese Anwendung nicht freigegeben, und das ist der Exchange-Schritt. Dieselbe Prüfung läuft auch in einem Terminal auf dem Raumcomputer:",
       },
       {
         type: "code",
@@ -1055,7 +1055,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         q: "Tritt der Raum einem Teams-Meeting aus dem Kalender bei?",
-        a: "Nein. Eine Buchung, die nur einen Teams-Link hat, wird als Buchung angezeigt, ohne Schaltfläche „Join“ (Beitreten). Wird ein Link zu Zoom oder Google Meet in die Einladung getippt, tritt der Raum diesem bei.",
+        a: "Nur wenn der Raum Teams beitritt, was Azure Communication Services braucht, von deiner Organisation eingerichtet, und nur an einer Simulation getestet ist. Sonst wird eine Buchung, die nur einen Teams-Link hat, als Buchung angezeigt, ohne Schaltfläche „Join“ (Beitreten). Wird ein Link zu Zoom oder Google Meet in die Einladung getippt, tritt der Raum diesem bei.",
       },
       {
         q: "Was kann die Anwendung lesen?",
@@ -1179,7 +1179,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         q: "Kann der Raum Microsoft Teams oder Webex beitreten?",
-        a: "Nein. Der Raum tritt Zoom und Google Meet bei. Einem anderen Meeting trittst du von deinem eigenen Laptop aus bei, mit dessen Kamera und Mikrofon.",
+        a: "Webex nein. Teams dort, wo deine Organisation es eingerichtet hat. Der Raum tritt Zoom und Google Meet bei. Einem anderen Meeting trittst du von deinem eigenen Laptop aus bei, mit dessen Kamera und Mikrofon.",
       },
       {
         q: "Ich habe die PIN für „Settings“ vergessen. Was nun?",

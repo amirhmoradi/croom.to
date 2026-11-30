@@ -38,7 +38,7 @@ const NO_SIGN_IN =
   "Kebijakan keamanan Anda tidak mengizinkan kontrol ruangan yang disajikan tanpa login, atau mewajibkan sertifikat dari otoritas yang dikelola organisasi Anda.";
 
 // Cells and sentences that repeat on the later pages, in the words of the Neat, Teams Rooms and Google Meet hardware pages above.
-const CROOM_PLATFORMS = `Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan ${JITSI_CAVEAT}.`;
+const CROOM_PLATFORMS = `Zoom, Google Meet, Jitsi Meet di server yang Anda tentukan ${JITSI_CAVEAT}, dan Microsoft Teams melalui Azure Communication Services yang Anda siapkan (baru diuji dengan simulasi).`;
 const CROOM_OWN_LAPTOP =
   "Laptop mode, lewat switch USB dan relay di perangkat ruangan. Laptop mode memblokir kalender ruangan selama waktu itu.";
 const CROOM_TABLE_DOOR =
@@ -55,7 +55,12 @@ const NOT_CERTIFIED_QUESTION = "Apakah Croom bersertifikat untuk Zoom atau Googl
 const NOT_CERTIFIED_ANSWER =
   "Tidak. Croom adalah proyek open source independen. Croom bergabung ke Zoom lewat Meeting SDK milik Zoom dan ke Google Meet sebagai pengguna Google Workspace yang sudah login, tanpa sertifikasi apa pun dari kedua perusahaan itu.";
 const NO_TEAMS_ANSWER =
-  "Tidak. Croom tidak mendukung Teams. Untuk panggilan itu, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.";
+  "Hanya lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri: ruangan lalu bergabung sebagai peserta eksternal, jika organisasi penyelenggara rapat mengizinkan tamu. Ini diuji dengan simulasi dan belum pernah dicoba di rapat Teams sungguhan. Jika tidak, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja untuk panggilan itu.";
+// Teams through Azure Communication Services: in the same words wherever a table says it, as in English.
+const CROOM_TEAMS =
+  "Bergabung sebagai peserta eksternal lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri, jika organisasi penyelenggara rapat mengizinkan tamu. Diuji dengan simulasi, belum pernah di rapat Teams sungguhan. Untuk selebihnya, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.";
+const CROOM_TEAMS_WEBEX =
+  "Webex: tidak didukung. Teams: bergabung sebagai peserta eksternal lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri, jika organisasi penyelenggara rapat mengizinkan tamu; diuji dengan simulasi, belum pernah di rapat Teams sungguhan. Untuk selebihnya, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.";
 
 export const COMPARISONS_ID: Comparison[] = [
   // Zoom Rooms
@@ -102,7 +107,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams dan Webex",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS_WEBEX,
         other: "Paket Zoom Rooms mencantumkan bergabung ke rapat Teams dan Webex. Artikel fiturnya mencantumkan SIP dan telepon untuk keduanya, dan klien web untuk Teams.",
         edge: "other",
       },
@@ -243,7 +248,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams dan Webex",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS_WEBEX,
         other: "Interoperabilitas bawaan untuk Webex dan Teams, aktif secara default. Presentasi lewat HDMI tercantum sebagai tidak didukung pada panggilan Teams.",
         edge: "other",
       },
@@ -329,11 +334,11 @@ export const COMPARISONS_ID: Comparison[] = [
     title: "Croom vs Microsoft Teams Rooms: bisakah sistem ruangan open source menggantikan Teams Room?",
     metaTitle: "Croom vs Microsoft Teams Rooms: perbandingan yang jujur",
     description:
-      "Teams Rooms: perangkat bersertifikat, lisensi Basic atau Pro, bergabung ke Teams, Zoom, Webex, dan Meet. Croom gratis tetapi tidak bergabung ke Teams.",
+      "Teams Rooms: perangkat bersertifikat berlisensi, bergabung ke Teams, Zoom, Webex, dan Meet. Croom gratis; Teams-nya hanya diuji dengan simulasi.",
     intro:
       "Microsoft Teams Rooms adalah sistem ruangan Microsoft untuk rapat Teams, dijalankan di perangkat Windows atau Android bersertifikat dengan lisensi Teams Rooms. Croom adalah perangkat lunak open source gratis untuk Raspberry Pi yang bergabung ke Zoom dan Google Meet. Jawaban singkatnya: jika rapat Anda di Teams, Croom saat ini tidak bisa menggantikan Teams Room.",
     verdict:
-      "Bagi organisasi pengguna Microsoft 365, Teams Rooms adalah alat yang tepat. Teams Rooms bergabung ke rapat Teams secara native, membaca kalender ruangan Exchange, dan bisa bergabung ke rapat Zoom, Webex, dan Google Meet sebagai tamu. Croom tidak bergabung ke Teams, dan kalender Microsoft 365-nya, yaitu membaca kotak surat ruangan dan memesan di dalamnya, belum pernah dicoba dengan tenant sungguhan. Croom hanya masuk akal jika organisasinya memakai Google Workspace, rapat di Zoom atau Meet, dan bersedia merawat sendiri sebuah proyek open source yang masih muda.",
+      "Bagi organisasi pengguna Microsoft 365, Teams Rooms adalah alat yang tepat. Teams Rooms bergabung ke rapat Teams secara native, membaca kalender ruangan Exchange, dan bisa bergabung ke rapat Zoom, Webex, dan Google Meet sebagai tamu. Croom bergabung ke Teams hanya sebagai peserta eksternal lewat Azure Communication Services, belum pernah di rapat sungguhan, dan kalender Microsoft 365-nya, yaitu membaca kotak surat ruangan dan memesan di dalamnya, belum pernah dicoba dengan tenant sungguhan. Croom hanya masuk akal jika organisasinya memakai Google Workspace, rapat di Zoom atau Meet, dan bersedia merawat sendiri sebuah proyek open source yang masih muda.",
     table: [
       {
         criterion: "Apa itu",
@@ -352,7 +357,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS,
         other: "Native: bergabung dengan satu sentuhan, bergabung lewat kedekatan (proximity join), dan bergabung dengan ID rapat.",
         edge: "other",
       },
@@ -396,7 +401,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Organisasi Anda rapat di Microsoft Teams. Croom tidak bergabung ke rapat Teams.",
+      "Organisasi Anda rapat di Microsoft Teams. Croom bergabung ke rapat Teams hanya sebagai peserta eksternal, lewat layanan yang Anda siapkan sendiri, dan belum pernah dicoba di rapat sungguhan.",
       "Kalender ruangan Anda ada di Exchange atau Microsoft 365. Croom membaca kotak surat ruangan Microsoft 365 dan memesan di dalamnya, tetapi belum pernah dicoba dengan yang sungguhan.",
       "Anda menginginkan perangkat keras bersertifikat dan pengelolaan terpusat, dengan Conditional Access dan analitik perangkat pada lisensi Pro.",
       "Anda punya hingga 25 ruangan dan lisensi Basic mencakup kebutuhan Anda tanpa biaya lisensi tambahan.",
@@ -411,7 +416,7 @@ export const COMPARISONS_ID: Comparison[] = [
     faq: [
       {
         q: "Bisakah Croom bergabung ke rapat Microsoft Teams?",
-        a: "Tidak. Teams tidak didukung. Untuk panggilan Teams, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, dan memblokir kalender ruangan selama waktu itu.",
+        a: "Hanya lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri: ruangan lalu bergabung sebagai peserta eksternal, jika organisasi penyelenggara rapat mengizinkan tamu. Ini diuji dengan simulasi dan belum pernah dicoba di rapat Teams sungguhan. Jika tidak, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, dan memblokir kalender ruangan selama waktu itu.",
       },
       {
         q: "Apakah Teams Rooms Basic gratis?",
@@ -423,7 +428,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Apakah Croom berfungsi dengan kalender Microsoft 365?",
-        a: "Sebagian. Ruangan bisa membaca kotak surat ruangan Microsoft 365: ruangan menampilkan pemesanannya dan bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Ruangan memesan di kalender itu dari layarnya sendiri jika diizinkan menulis ke kotak surat itu. Pemesanan yang hanya punya tautan Teams ditampilkan tetapi tidak diikuti. Ini hanya diuji dengan simulasi, belum dengan tenant sungguhan.",
+        a: "Sebagian. Ruangan bisa membaca kotak surat ruangan Microsoft 365: ruangan menampilkan pemesanannya dan bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Ruangan memesan di kalender itu dari layarnya sendiri jika diizinkan menulis ke kotak surat itu. Pemesanan yang hanya punya tautan Teams diikuti jika ruangan bergabung ke Teams, dan selain itu ditampilkan tetapi tidak diikuti. Ini hanya diuji dengan simulasi, belum dengan tenant sungguhan.",
       },
     ],
     sources: [
@@ -469,7 +474,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Perangkat Cisco Room Kit adalah sistem ruangan yang dirancang khusus: codec, kamera, dan pengontrol sentuh yang menjalankan RoomOS dari Cisco dan dikelola dari Control Hub. Croom adalah perangkat lunak open source gratis yang membangun ruangan yang lebih sederhana dari sebuah Raspberry Pi dan kamera USB. Keduanya ditujukan untuk ruangan yang sangat berbeda.",
     verdict:
-      "Perangkat Cisco adalah pilihan untuk ruangan yang lebih besar, platform campuran, dan tim IT yang memerlukan pengelolaan terpusat, administrasi terenkripsi, dan garansi. Croom mencukupi untuk ruangan kecil pengguna Google Workspace yang rapat di Zoom atau Google Meet, seharga komponennya dan waktu Anda sendiri. Croom tidak bergabung ke Webex atau Teams, tidak punya dukungan vendor, dan merupakan proyek yang masih muda.",
+      "Perangkat Cisco adalah pilihan untuk ruangan yang lebih besar, platform campuran, dan tim IT yang memerlukan pengelolaan terpusat, administrasi terenkripsi, dan garansi. Croom mencukupi untuk ruangan kecil pengguna Google Workspace yang rapat di Zoom atau Google Meet, seharga komponennya dan waktu Anda sendiri. Croom tidak bergabung ke Webex, bergabung ke Teams hanya lewat layanan yang Anda siapkan sendiri dan belum pernah mencobanya di rapat sungguhan, tidak punya dukungan vendor, dan merupakan proyek yang masih muda.",
     table: [
       {
         criterion: "Apa itu",
@@ -494,7 +499,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams",
-        croom: "Tidak didukung.",
+        croom: CROOM_TEAMS,
         other: "Bergabung lewat WebRTC atau integrasi video Cisco (CVI) setelah diaktifkan di Control Hub. Beberapa model bisa menjalankan Microsoft Teams Rooms itu sendiri.",
         edge: "other",
       },
@@ -534,7 +539,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Anda rapat di Webex atau Microsoft Teams. Croom tidak bergabung ke keduanya.",
+      "Anda rapat di Webex atau Microsoft Teams. Croom tidak bergabung ke Webex, dan bergabung ke Teams belum pernah dicoba di rapat sungguhan.",
       "Anda sedang melengkapi ruangan besar dan menginginkan kamera, audio, dan pengontrol yang direkayasa sebagai satu sistem.",
       "IT mewajibkan administrasi terenkripsi dan pengelolaan terpusat untuk setiap ruangan.",
       "Anda memerlukan garansi dan organisasi dukungan vendor di belakang ruangan.",
@@ -619,7 +624,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Neat membuat perangkat ruang rapat, seperti Neat Bar, yang bersertifikat untuk Zoom, Microsoft Teams, dan Google Meet. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi dan kamera USB pilihan Anda. Yang satu perangkat jadi; yang lain proyek yang Anda jalankan sendiri.",
     verdict:
-      "Perangkat Neat adalah jalur yang lebih sederhana jika Anda menginginkan produk jadi bergaransi yang menjalankan perangkat lunak ruangan milik platform Anda sendiri, termasuk Microsoft Teams. Croom tidak punya biaya lisensi dan membiarkan Anda memilih setiap komponen, tetapi Anda yang merakit dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
+      "Perangkat Neat adalah jalur yang lebih sederhana jika Anda menginginkan produk jadi bergaransi yang menjalankan perangkat lunak ruangan milik platform Anda sendiri, termasuk Microsoft Teams. Croom tidak punya biaya lisensi dan membiarkan Anda memilih setiap komponen, tetapi Anda yang merakit dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan), dan Teams lewat layanan yang Anda siapkan sendiri (hanya diuji dengan simulasi). Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
     table: [
       {
         criterion: "Apa itu",
@@ -644,7 +649,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS,
         other: "Halaman Neat Bar mencantumkan Microsoft Teams Rooms di Android sebagai platform native.",
         edge: "other",
       },
@@ -705,7 +710,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Bisakah Croom bergabung ke rapat Microsoft Teams seperti perangkat Neat yang menjalankan Teams Rooms?",
-        a: "Tidak. Croom tidak mendukung Teams. Untuk panggilan itu, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.",
+        a: NO_TEAMS_ANSWER,
       },
     ],
     sources: [
@@ -737,7 +742,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Keluarga Rally Bar dari Logitech adalah jajaran video bar all-in-one: Rally Bar Huddle untuk huddle room dan ruangan kecil, Rally Bar dan Rally Bar 2 untuk ruangan sedang hingga besar. Logitech menyebut CollabOS sebagai sistem operasi pemersatu untuk perangkat-perangkatnya. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "Rally Bar adalah jalur yang lebih sederhana jika Anda menginginkan satu perangkat jadi, dengan kamera, mikrofon, dan speaker terpasang di dalamnya, yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet serta disertai garansi dua tahun dan pengelolaan cloud. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
+      "Rally Bar adalah jalur yang lebih sederhana jika Anda menginginkan satu perangkat jadi, dengan kamera, mikrofon, dan speaker terpasang di dalamnya, yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet serta disertai garansi dua tahun dan pengelolaan cloud. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan), dan Teams lewat layanan yang Anda siapkan sendiri (hanya diuji dengan simulasi). Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
     table: [
       {
         criterion: "Apa itu",
@@ -762,7 +767,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS,
         other: "Halaman Rally Bar 2 mencantumkan Microsoft Teams Rooms di antara platformnya. Bar itu disiapkan sebagai sistem ruangan berbasis PC atau berbasis Android.",
         edge: "other",
       },
@@ -856,7 +861,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Poly Studio X adalah keluarga video bar all-in-one dari HP: Studio X32 untuk ruangan kecil, X52 untuk ruangan sedang, dan X72 untuk ruangan besar, masing-masing dengan kamera, mikrofon, speaker, dan aplikasi video bawaan. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "Bar Poly Studio X adalah pilihan yang lebih baik jika Anda menginginkan perangkat jadi yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet, dengan pengelolaan cloud dan paket dukungan vendor di belakangnya. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Croom adalah proyek yang masih muda tanpa dukungan vendor, dan rapat Zoom yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui Zoom lebih dulu.",
+      "Bar Poly Studio X adalah pilihan yang lebih baik jika Anda menginginkan perangkat jadi yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet, dengan pengelolaan cloud dan paket dukungan vendor di belakangnya. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan), dan Teams lewat layanan yang Anda siapkan sendiri (hanya diuji dengan simulasi). Croom adalah proyek yang masih muda tanpa dukungan vendor, dan rapat Zoom yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui Zoom lebih dulu.",
     table: [
       {
         criterion: "Apa itu",
@@ -881,7 +886,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS,
         other: "Microsoft Teams Rooms adalah salah satu mode penyedia dalam panduan HP.",
         edge: "other",
       },
@@ -947,7 +952,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Bisakah Croom melakukan panggilan SIP atau H.323?",
-        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet, serta ke Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
+        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet, serta ke Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan), serta ke Microsoft Teams melalui Azure Communication Services yang Anda siapkan (baru diuji dengan simulasi). Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     sources: [
@@ -1003,7 +1008,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat Microsoft Teams",
-        croom: CROOM_LAPTOP,
+        croom: CROOM_TEAMS,
         other: "A40 dan A50 dijual sebagai perangkat Microsoft Teams Rooms on Android. Yealink menyatakan A40 dan konsol CTP25-nya bersertifikat untuk Microsoft Teams.",
         edge: "other",
       },
@@ -1053,7 +1058,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Organisasi Anda rapat di Microsoft Teams. Croom tidak bergabung ke rapat Teams.",
+      "Organisasi Anda rapat di Microsoft Teams. Croom bergabung ke rapat Teams hanya sebagai peserta eksternal, lewat layanan yang Anda siapkan sendiri, dan belum pernah dicoba di rapat sungguhan.",
       "Anda menginginkan appliance Zoom Rooms bersertifikat, bukan ruangan yang bergabung ke Zoom lewat aplikasi SDK yang Anda ajukan sendiri.",
       "Anda menginginkan perangkat jadi dengan garansi perangkat keras dua tahun, bukan sekumpulan komponen.",
       "Ruangan harus melakukan panggilan SIP atau H.323.",

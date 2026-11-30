@@ -132,7 +132,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         q: "Kan de ruimte deelnemen aan Microsoft Teams of Webex?",
-        a: "Nog niet. De ruimte neemt deel aan Zoom en Google Meet. Voor andere gesprekken kan Laptop mode de camera en de tv van de ruimte uitlenen aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
+        a: "Aan Webex nog niet. Aan Teams wel, waar je organisatie Azure Communication Services inricht; getest met een nabootsing, nooit in een echte vergadering. De ruimte neemt deel aan Zoom en Google Meet. Voor andere gesprekken kan Laptop mode de camera en de tv van de ruimte uitlenen aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
       },
     ],
     updated: "2026-11-29",
@@ -732,9 +732,9 @@ export const GUIDES_NL: Guide[] = [
     title: "Zo gebruik je de camera en de tv van de ruimte voor een Teams- of Webex-gesprek vanaf een laptop",
     metaTitle: "Camera en tv van de ruimte voor een Teams- of Webex-gesprek",
     description:
-      "Croom-ruimtes doen niet mee aan Teams of Webex. Laptop mode leent camera, speakerphone en tv uit aan een laptop op tafel en reserveert intussen de ruimte.",
+      "Voor Webex, of een Teams-vergadering waaraan de ruimte niet kan deelnemen: Laptop mode leent camera, speakerphone en tv uit aan een laptop op tafel.",
     intro:
-      "Een Croom-ruimte neemt deel aan Zoom en Google Meet. Aan Microsoft Teams of Webex neemt ze niet deel. Voor die gesprekken geeft Laptop mode de camera, de microfoons en de luidspreker van de ruimte aan een laptop op tafel en zet de laptop op de tv, zonder dat iemand de apparatuur van de ruimte hoeft los te koppelen.",
+      "Een Croom-ruimte neemt deel aan Zoom en Google Meet, en aan Microsoft Teams waar je organisatie Azure Communication Services heeft ingericht (getest met een nabootsing, nooit in een echte vergadering). Aan Webex neemt ze niet deel. Voor een Webex-gesprek, of een Teams-vergadering waaraan de ruimte niet kan deelnemen, geeft Laptop mode de camera, de microfoons en de luidspreker van de ruimte aan een laptop op tafel en zet de laptop op de tv, zonder dat iemand de apparatuur van de ruimte hoeft los te koppelen.",
     body: [
       { type: "h2", text: "Wat Laptop mode doet" },
       {
@@ -800,7 +800,7 @@ export const GUIDES_NL: Guide[] = [
     faq: [
       {
         q: "Kan de ruimte rechtstreeks deelnemen aan een Teams- of Webex-vergadering?",
-        a: "Nee. Deelnemen aan Teams en Webex wordt niet ondersteund. Een reservering met Teams of Webex staat wel op het deurbord en op de tafel, zodat iedereen weet dat de ruimte bezet is, maar ze heeft geen knop Join.",
+        a: "Aan Webex niet. Aan Teams alleen waar je organisatie het heeft ingericht via Azure Communication Services, en dat is alleen getest met een nabootsing. Een reservering met Webex, of een Teams-reservering waaraan de ruimte niet deelneemt, staat wel op het deurbord en op de tafel, zodat iedereen weet dat de ruimte bezet is, maar ze heeft geen knop Join.",
       },
       {
         q: "Wat als de ruimte geen USB-switch heeft?",
@@ -959,8 +959,8 @@ export const GUIDES_NL: Guide[] = [
         type: "list",
         items: [
           "Ze toont de reserveringen van het ruimtepostvak voor de week, met elke keer dat een terugkerende vergadering plaatsvindt, en controleert de agenda elke 15 seconden.",
-          "Met Join now neem je deel aan een reservering met een link van Zoom of Google Meet. Een link van Zoom of Meet die in de uitnodiging is getypt, gaat voor op de Teams-vergadering die Outlook toevoegt.",
-          "Een reservering met alleen een link van Teams of Webex wordt getoond als reservering, en deelnemen wordt niet aangeboden. De ruimte neemt deel aan Zoom en Google Meet.",
+          "Met Join now neem je deel aan een reservering met een link van Zoom of Google Meet, en aan de Teams-vergadering die Outlook toevoegt wanneer de ruimte deelneemt aan Teams. Een link van Zoom of Meet die in de uitnodiging is getypt, gaat voor op de Teams-vergadering.",
+          "Een reservering met alleen een link van Webex, of alleen een Teams-link in een ruimte die niet deelneemt aan Teams, wordt getoond als reservering, en deelnemen wordt niet aangeboden.",
         ],
       },
       {
@@ -1033,7 +1033,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Controleer het" },
       {
         type: "p",
-        text: "Open Settings, dan Check, en tik op Calendar. De controle meldt zich aan, noemt het ruimtepostvak en somt de reserveringen van de komende zeven dagen op, met de link die elke reservering heeft. Bij een Teams-vergadering zegt ze Teams link (the room does not join Teams): de ruimte neemt niet deel aan Teams. Wordt de agenda niet gelezen, dan zegt ze waarom: de tenant, de client-ID of het geheim is geweigerd, met de code van Microsoft, of het ruimtepostvak is niet gevonden of staat niet open voor deze applicatie, en dat is de stap in Exchange. Dezelfde controle kun je uitvoeren vanuit een terminal op de computer van de ruimte:",
+        text: "Open Settings, dan Check, en tik op Calendar. De controle meldt zich aan, noemt het ruimtepostvak en somt de reserveringen van de komende zeven dagen op, met de link die elke reservering heeft. Bij een Teams-vergadering in een ruimte die niet deelneemt aan Teams zegt ze Teams link (the room does not join Teams). Wordt de agenda niet gelezen, dan zegt ze waarom: de tenant, de client-ID of het geheim is geweigerd, met de code van Microsoft, of het ruimtepostvak is niet gevonden of staat niet open voor deze applicatie, en dat is de stap in Exchange. Dezelfde controle kun je uitvoeren vanuit een terminal op de computer van de ruimte:",
       },
       {
         type: "code",
@@ -1055,7 +1055,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         q: "Neemt de ruimte vanuit de agenda deel aan een Teams-vergadering?",
-        a: "Nee. Een reservering met alleen een Teams-link wordt getoond als reservering, zonder knop Join. Is er een link van Zoom of Google Meet in de uitnodiging getypt, dan neemt de ruimte daaraan deel.",
+        a: "Alleen wanneer de ruimte deelneemt aan Teams, waarvoor je organisatie Azure Communication Services inricht; dat is alleen getest met een nabootsing. Anders wordt een reservering met alleen een Teams-link getoond als reservering, zonder knop Join. Is er een link van Zoom of Google Meet in de uitnodiging getypt, dan neemt de ruimte daaraan deel.",
       },
       {
         q: "Wat kan de applicatie lezen?",
@@ -1179,7 +1179,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         q: "Kan de ruimte deelnemen aan Microsoft Teams of Webex?",
-        a: "Nee. De ruimte neemt deel aan Zoom en Google Meet. Voor een ander gesprek neem je deel vanaf je eigen laptop, met de camera en de microfoon daarvan.",
+        a: "Aan Webex niet. Aan Teams wel, waar je organisatie het heeft ingericht. De ruimte neemt deel aan Zoom en Google Meet. Voor een ander gesprek neem je deel vanaf je eigen laptop, met de camera en de microfoon daarvan.",
       },
       {
         q: "Ik ben de pincode van Settings vergeten. Wat nu?",

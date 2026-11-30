@@ -2,8 +2,8 @@
 // AI & dashboard, each drawn by settings-form.js from the fields the agent gives (the Devices page's choices are the speakers,
 // microphones and cameras the room has now). The TV page is Options > TV (settings.js).
 //
-// A key file (the Google service-account key or the Microsoft 365 client secret on Calendar, the Zoom SDK keys and a Jitsi server's
-// key on Meetings) is never
+// A key file (the Google service-account key or the Microsoft 365 client secret on Calendar, the Zoom SDK keys, a Jitsi server's
+// key and the Teams key on Meetings, the Teams key with Microsoft's calling library under it) is never
 // shown: its row says what it is and when it was saved ("Key for <client_email>, saved <date>"), or what is wrong with the file the
 // config names, and offers Upload (from this browser: a laptop's own files), From USB stick (a stick in the TV Pi) and, for Zoom, Type
 // the keys, or, for Microsoft 365, Type the secret. A key saved applies after a restart, as the form says.
@@ -17,7 +17,8 @@
 
   const MAX_KEY_BYTES = 64 * 1024;
   const KIND_OF = { "calendar.google_credentials_path": "google", "meeting.zoom_credentials_path": "zoom",
-                    "calendar.microsoft_credentials_path": "microsoft", "meeting.jitsi_credentials_path": "jitsi" };
+                    "calendar.microsoft_credentials_path": "microsoft", "meeting.jitsi_credentials_path": "jitsi",
+                    "meeting.teams_credentials_path": "teams" };
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";
@@ -192,8 +193,58 @@
       }
     })();
 
+    if (kind === "teams") box.append(teamsLibrary(page));
     return { node: box, read: () => value, readOnly: true, focus: uploadButton };
   };
+
+  // --- Meetings: Microsoft's calling library, which Teams needs and Croom does not ship (spec 2026-11-29 Teams, decision 3). Under the
+  // Teams key: whether the room has it, and Download from npm, beside the words that say whose licence the download accepts.
+  const LIBRARY_ROUTE = "/api/settings/teams-library";
+  const LIBRARY_TERMS = "Microsoft's calling library is not part of Croom. Downloading it accepts Microsoft's licence terms for your organization.";
+  function teamsLibrary(page) {
+    const box = make("div", "setting-library");
+    const state = make("p", "library-state", "Looking for Microsoft's calling library…");
+    const terms = make("p", "note library-terms", LIBRARY_TERMS + " ");
+    const licence = make("a", "library-licence", "The licence");
+    licence.target = "_blank";
+    licence.rel = "noopener";
+    terms.append(licence);
+    const download = button("Download from npm", "quiet library-download");
+    const message = make("p", "setting-error library-message");
+    message.setAttribute("role", "alert");
+    box.append(state, terms, download, message);
+    const draw = (library) => {
+      state.textContent = library.installed
+        ? `Microsoft's calling library ${library.version} is on the room` + (library.saved ? ", saved " + fmtDate(library.saved) : "")
+        : `Microsoft's calling library ${library.version} is not on the room yet`;
+      download.textContent = library.installed ? "Download again" : "Download from npm";
+      if (library.licence) licence.href = library.licence;
+    };
+    download.addEventListener("click", async () => {
+      message.textContent = "";
+      download.disabled = true;
+      state.textContent = "Downloading Microsoft's calling library from npm…";
+      try {
+        const library = await S.post(LIBRARY_ROUTE, {});
+        if (!page.gone()) draw(library);
+      } catch (e) {
+        if (page.gone() || e.locked) return;
+        message.textContent = e.message;
+        state.textContent = "";
+      } finally {
+        download.disabled = false;
+      }
+    });
+    (async () => {
+      try {
+        const library = await S.api(LIBRARY_ROUTE);
+        if (!page.gone()) draw(library);
+      } catch (e) {
+        if (!page.gone() && !e.locked) state.textContent = e.message;
+      }
+    })();
+    return box;
+  }
 
   // --- Meetings: the room's Google sign-in (spec 2026-10-29, section 3). The row says whom the room is signed in to Google as, and Sign in
   // to Google closes the TV's meeting browser and opens Google's sign-in there: this screen becomes the touchpad (the room Pi's mouse), with

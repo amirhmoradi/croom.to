@@ -89,8 +89,9 @@ DEFAULT_REACTIONS = ["Thumbs Up", "Clap", "Heart", "Joy", "Open Mouth", "Tada"]
 # The platforms a room joins when its config does not say: the two it supports.
 DEFAULT_PLATFORMS = ["google_meet", "zoom"]
 # Platforms whose join code is the first prototype's: untested and not supported. A config written by hand may still name one (the
-# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one.
-UNSUPPORTED_PLATFORMS = ("teams", "webex")
+# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one. Teams
+# left this list when the room joined it through Azure Communication Services (spec 2026-11-29 Teams); Webex has not.
+UNSUPPORTED_PLATFORMS = ("webex",)
 
 
 def _listed(value: Any, defaults: List[str], where: str = "a list setting") -> Any:
@@ -190,6 +191,7 @@ class MeetingConfig:
     camera_default_on: bool = True
     mic_default_on: bool = True
     zoom_credentials_path: str = ""  # /etc/croom/zoom-credentials.json on a room device
+    teams_credentials_path: str = ""  # /etc/croom/teams-credentials.json: the Azure Communication Services key Teams needs (spec 2026-11-29 Teams)
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
     kiosk: bool = True  # the TV browser fills the screen with no window chrome
     meet_api_domain: str = ""  # e.g. example.com: Meet's participants list from Google's API for meetings organized in this domain; blank is off
@@ -419,6 +421,7 @@ class Config:
                 "camera_default_on": self.meeting.camera_default_on,
                 "mic_default_on": self.meeting.mic_default_on,
                 "zoom_credentials_path": self.meeting.zoom_credentials_path,
+                "teams_credentials_path": self.meeting.teams_credentials_path,
                 "google_profile_dir": self.meeting.google_profile_dir,
                 "jitsi_domains": list(self.meeting.jitsi_domains),
                 "jitsi_credentials_path": self.meeting.jitsi_credentials_path,

@@ -17,6 +17,8 @@ const C = {
   zoom: "Zoom の Meeting SDK を通して参加します。自分の Zoom アカウントのミーティングは動作します。ほかのアカウントが主催するミーティングには、Zoom の審査で承認された自前の Meeting SDK アプリが必要です。",
   meet: "会議室は、専用の Google Workspace ユーザーとしてサインインした状態で参加します。ミュート、カメラ、字幕、レイアウト、チャット、主催者の操作をテーブルから行えます。",
   laptop: "非対応。代わりに、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+  teams: "Azure Communication Services を通して、外部の参加者として参加します。Azure Communication Services は組織が自分で用意し、費用も払います。ミーティングの主催組織がゲストを受け入れる場合に限ります。模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。それ以外の通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+  teamsWebex: "Webex：非対応。Teams：Azure Communication Services を通して、外部の参加者として参加します。Azure Communication Services は組織が自分で用意し、費用も払います。ミーティングの主催組織がゲストを受け入れる場合に限ります。模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。それ以外の通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
   calendar: "Google カレンダー、または Microsoft 365 の会議室メールボックス。会議室の画面から予約できます。Microsoft 365 のほうは、模擬のサービスを相手にテストしただけです。",
   management: "自分でホストするダッシュボード。会議室のページは、ローカルネットワーク上の誰にでも、サインインなしで開かれています。PIN で守られているのは Settings だけです。ページは、暗号化なしの HTTP と、会議室自身の認証局を使う HTTPS で応答します。この認証局は、画面ごとに信頼させる必要があります。",
   support: "なし。ベンダーのサポートも、認定も、保証もない、若いコミュニティプロジェクトです。このプロジェクト自身は、まだ実機で検証していません。",
@@ -69,7 +71,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams と Webex のミーティング",
-        croom: C.laptop,
+        croom: C.teamsWebex,
         other: "Zoom Rooms のプランには、Teams と Webex のミーティングへの参加が記載されています。機能の記事には、両方について SIP と電話が、Teams についてはウェブクライアントも挙げられています。",
         edge: "other",
       },
@@ -210,7 +212,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams と Webex のミーティング",
-        croom: C.laptop,
+        croom: C.teamsWebex,
         other: "Webex と Teams 向けの組み込みの相互運用機能。初期設定でオンです。Teams の通話では、HDMI 経由でのプレゼンテーションは非対応と記載されています。",
         edge: "other",
       },
@@ -296,11 +298,11 @@ export const COMPARISONS_JA: Comparison[] = [
     title: "Croom と Microsoft Teams Rooms の比較：オープンソースの会議室システムは Teams Room の代わりになるか",
     metaTitle: "Croom と Microsoft Teams Rooms の率直な比較",
     description:
-      "Teams Rooms は、Basic または Pro ライセンスを付けた認定デバイスで動き、Teams、Zoom、Webex、Meet に参加できます。Croom は無料ですが、Teams には参加しません。",
+      "Teams Rooms は、Basic または Pro ライセンスを付けた認定デバイスで動き、Teams、Zoom、Webex、Meet に参加できます。Croom は無料で、Teams への参加は模擬のライブラリでテストしただけです。",
     intro:
       "Microsoft Teams Rooms は、Teams ミーティングのための Microsoft の会議室システムです。Teams Rooms ライセンスを付けた、認定済みの Windows または Android デバイスで動かします。Croom は、Zoom と Google Meet に参加する、Raspberry Pi 用の無料のオープンソースソフトウェアです。手短に答えると、ミーティングが Teams で行われているなら、現時点で Croom は Teams Room の代わりにはなりません。",
     verdict:
-      "Microsoft 365 を使う組織には、Teams Rooms が適した道具です。Teams ミーティングにネイティブに参加し、Exchange の会議室カレンダーを読み取り、Zoom、Webex、Google Meet のミーティングにゲストとして参加できます。Croom は Teams には参加せず、Microsoft 365 のカレンダー（会議室メールボックスの読み取りと、そこへの予約）は、実際のテナントではまだ試していません。Croom が意味を持つのは、組織が Google Workspace を使い、Zoom か Meet でミーティングを行い、若いオープンソースプロジェクトを自分たちで保守する意思がある場合だけです。",
+      "Microsoft 365 を使う組織には、Teams Rooms が適した道具です。Teams ミーティングにネイティブに参加し、Exchange の会議室カレンダーを読み取り、Zoom、Webex、Google Meet のミーティングにゲストとして参加できます。Croom は Teams には Azure Communication Services を通した外部の参加者としてだけ参加し、実際のミーティングではまだ試していません。Microsoft 365 のカレンダー（会議室メールボックスの読み取りと、そこへの予約）は、実際のテナントではまだ試していません。Croom が意味を持つのは、組織が Google Workspace を使い、Zoom か Meet でミーティングを行い、若いオープンソースプロジェクトを自分たちで保守する意思がある場合だけです。",
     table: [
       {
         criterion: "どんなものか",
@@ -319,7 +321,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams のミーティング",
-        croom: C.laptop,
+        croom: C.teams,
         other: "ネイティブ対応：ワンタッチ参加、近接参加、ミーティング ID での参加。",
         edge: "other",
       },
@@ -363,7 +365,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
     ],
     chooseOther: [
-      "組織が Microsoft Teams でミーティングを行っている。Croom は Teams ミーティングに参加しません。",
+      "組織が Microsoft Teams でミーティングを行っている。Croom は、自分で用意するサービスを通した外部の参加者としてだけ Teams ミーティングに参加し、実際のミーティングでは一度も試していません。",
       "会議室のカレンダーが Exchange か Microsoft 365 にある。Croom は Microsoft 365 の会議室メールボックスを読み取り、そこに予約もしますが、実際のメールボックスではまだ試していません。",
       "認定ハードウェアと一元管理を求めていて、Pro ライセンスの条件付きアクセスとデバイス分析も使いたい。",
       "会議室が25部屋までで、必要なことは Basic ライセンスで足り、追加のライセンス料がかからない。",
@@ -378,7 +380,7 @@ export const COMPARISONS_JA: Comparison[] = [
     faq: [
       {
         q: "Croom は Microsoft Teams のミーティングに参加できますか？",
-        a: "いいえ。Teams には対応していません。Teams の通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出し、その時間、会議室のカレンダーを押さえます。",
+        a: "組織が自分で用意し、費用を払う Azure Communication Services を通してだけ参加できます。会議室は外部の参加者として、ミーティングの主催組織がゲストを受け入れる場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。それ以外の場合は、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出し、その時間、会議室のカレンダーを押さえます。",
       },
       {
         q: "Teams Rooms Basic は無料ですか？",
@@ -390,7 +392,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は Microsoft 365 のカレンダーで使えますか？",
-        a: "一部は使えます。会議室は Microsoft 365 の会議室メールボックスを読み取れます。予約を表示し、Zoom か Google Meet のリンクがある予約には参加します。メールボックスへの書き込みを許可されていれば、会議室の画面からそのカレンダーに予約できます。Teams のリンクしかない予約は、表示されますが参加はできません。これは模擬のサービスを相手にテストしただけで、実際のテナントではまだ試していません。",
+        a: "一部は使えます。会議室は Microsoft 365 の会議室メールボックスを読み取れます。予約を表示し、Zoom か Google Meet のリンクがある予約には参加します。メールボックスへの書き込みを許可されていれば、会議室の画面からそのカレンダーに予約できます。Teams のリンクしかない予約は、会議室が Teams に参加する場合は参加し、そうでなければ表示されるだけで参加しません。これは模擬のサービスを相手にテストしただけで、実際のテナントではまだ試していません。",
       },
     ],
     sources: [
@@ -436,7 +438,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Cisco Room Kit のデバイスは、会議室専用に作られたシステムです。コーデック、カメラ、タッチコントローラーで構成され、Cisco の RoomOS で動き、Control Hub から管理します。Croom は、Raspberry Pi と USB カメラで、よりシンプルな会議室を作る無料のオープンソースソフトウェアです。この2つは、まったく違う会議室を対象としています。",
     verdict:
-      "Cisco のデバイスは、広い会議室、複数のプラットフォームが混在する環境、そして一元管理、暗号化された管理、保証を必要とする IT チームのための選択肢です。Croom は、Google Workspace を使い、Zoom か Google Meet でミーティングを行う小さな会議室を、部品代と自分の時間だけでまかないます。Croom は Webex にも Teams にも参加せず、ベンダーのサポートがなく、若いプロジェクトです。",
+      "Cisco のデバイスは、広い会議室、複数のプラットフォームが混在する環境、そして一元管理、暗号化された管理、保証を必要とする IT チームのための選択肢です。Croom は、Google Workspace を使い、Zoom か Google Meet でミーティングを行う小さな会議室を、部品代と自分の時間だけでまかないます。Croom は Webex には参加せず、Teams には自分で用意するサービスを通してだけ参加し、実際のミーティングではまだ試しておらず、ベンダーのサポートがなく、若いプロジェクトです。",
     table: [
       {
         criterion: "どんなものか",
@@ -461,7 +463,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams のミーティング",
-        croom: "非対応。",
+        croom: C.teams,
         other: "Control Hub で有効にすると、WebRTC または Cisco のビデオ連携（CVI）で参加できます。一部のモデルは、Microsoft Teams Rooms そのものを動かせます。",
         edge: "other",
       },
@@ -501,7 +503,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
     ],
     chooseOther: [
-      "Webex か Microsoft Teams でミーティングを行っている。Croom はどちらにも参加しません。",
+      "Webex か Microsoft Teams でミーティングを行っている。Croom は Webex には参加せず、Teams への参加は実際のミーティングでは一度も試していません。",
       "広い会議室に機器を入れるところで、カメラ、音響、コントローラーが1つのシステムとして設計されたものを求めている。",
       "IT 部門が、暗号化された管理と、すべての会議室の一元管理を求めている。",
       "会議室の後ろ盾として、保証とベンダーのサポート組織が必要である。",
@@ -586,7 +588,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Neat は、Neat Bar など、Zoom、Microsoft Teams、Google Meet の認定を受けた会議室用デバイスを作っています。Croom は、Raspberry Pi と自分で選んだ USB カメラで会議室を作る、無料のオープンソースソフトウェアです。一方は完成したデバイスで、もう一方は自分で運用するプロジェクトです。",
     verdict:
-      "Microsoft Teams を含め、自分が使うプラットフォーム自身の会議室用ソフトウェアが動く、保証付きの完成品がほしいなら、Neat のデバイスのほうが簡単な道です。Croom はライセンス料がなく、すべての部品を自分で選べますが、組み立てと保守は自分で行い、参加するのは Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
+      "Microsoft Teams を含め、自分が使うプラットフォーム自身の会議室用ソフトウェアが動く、保証付きの完成品がほしいなら、Neat のデバイスのほうが簡単な道です。Croom はライセンス料がなく、すべての部品を自分で選べますが、組み立てと保守は自分で行い、参加するのは Zoom、Google Meet、自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）、そして自分で用意するサービスを通した Teams（模擬のライブラリを相手にテストしただけ）だけです。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
     table: [
       {
         criterion: "どんなものか",
@@ -605,13 +607,13 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じて Microsoft Teams にも参加します（模擬を相手にテストしただけです）。",
         other: "Google Meet、Microsoft Teams、Zoom の認定を受けています。加えて、単一のビデオプラットフォームなしで使うための Neat Open があります。",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams のミーティング",
-        croom: C.laptop,
+        croom: C.teams,
         other: "Neat Bar のページには、ネイティブのプラットフォームとして Android 版の Microsoft Teams Rooms が記載されています。",
         edge: "other",
       },
@@ -672,7 +674,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Teams Rooms を動かす Neat のデバイスのように、Croom は Microsoft Teams のミーティングに参加できますか？",
-        a: "いいえ。Croom は Teams に対応していません。そうした通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+        a: "組織が自分で用意し、費用を払う Azure Communication Services を通してだけ参加できます。会議室は外部の参加者として、ミーティングの主催組織がゲストを受け入れる場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。それ以外の場合は、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
       },
     ],
     sources: [
@@ -704,7 +706,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Logitech の Rally Bar ファミリーは、オールインワンのビデオバーのシリーズです。Rally Bar Huddle はハドルルームと小さな会議室向け、Rally Bar と Rally Bar 2 は中規模から大規模の会議室向けです。Logitech は CollabOS を、同社のデバイスを統合するオペレーティングシステムと呼んでいます。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
     verdict:
-      "カメラ、マイク、スピーカーを内蔵し、Microsoft Teams、Zoom、Google Meet の認定を受け、2年間の保証とクラウド管理が付いた完成品が1台ほしいなら、Rally Bar のほうが簡単な道です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加するのは Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
+      "カメラ、マイク、スピーカーを内蔵し、Microsoft Teams、Zoom、Google Meet の認定を受け、2年間の保証とクラウド管理が付いた完成品が1台ほしいなら、Rally Bar のほうが簡単な道です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加するのは Zoom、Google Meet、自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）、そして自分で用意するサービスを通した Teams（模擬のライブラリを相手にテストしただけ）だけです。Croom はベンダーのサポートがない若いプロジェクトなので、会議室の存在を忘れていたいチームではなく、自分で手を入れたいチームに向いています。",
     table: [
       {
         criterion: "どんなものか",
@@ -723,13 +725,13 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じて Microsoft Teams にも参加します（模擬を相手にテストしただけです）。",
         other: "Rally Bar 2 のページには、Microsoft Teams、Zoom、Google Meet での使用について認定を受けていると記載されています。",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams のミーティング",
-        croom: C.laptop,
+        croom: C.teams,
         other: "Rally Bar 2 のページには、対応するプラットフォームの1つとして Microsoft Teams Rooms が挙げられています。バーは、PC ベースまたは Android ベースの会議室システムとして構成します。",
         edge: "other",
       },
@@ -790,7 +792,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Teams Rooms を動かす Rally Bar のように、Croom は Microsoft Teams のミーティングに参加できますか？",
-        a: "いいえ。Croom は Teams に対応していません。そうした通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+        a: "組織が自分で用意し、費用を払う Azure Communication Services を通してだけ参加できます。会議室は外部の参加者として、ミーティングの主催組織がゲストを受け入れる場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。それ以外の場合は、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
       },
     ],
     sources: [
@@ -823,7 +825,7 @@ export const COMPARISONS_JA: Comparison[] = [
     intro:
       "Poly Studio X は、HP のオールインワンのビデオバーのシリーズです。Studio X32 は小さな会議室向け、X52 は中規模の会議室向け、X72 は大きな会議室向けで、どれもカメラ、マイク、スピーカー、ビデオアプリを内蔵しています。Croom は、Raspberry Pi と自分で選んだ USB カメラ、スピーカーフォンで会議室を作る、無料のオープンソースソフトウェアです。",
     verdict:
-      "Microsoft Teams、Zoom、Google Meet の認定を受け、クラウド管理とベンダーのサポートプランが後ろ盾にある完成したデバイスがほしいなら、Poly Studio X のバーのほうがよい選択です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加するのは Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。Croom はベンダーのサポートがない若いプロジェクトで、ほかのアカウントが主催する Zoom ミーティングには、まず自前の Meeting SDK アプリが Zoom に承認される必要があります。",
+      "Microsoft Teams、Zoom、Google Meet の認定を受け、クラウド管理とベンダーのサポートプランが後ろ盾にある完成したデバイスがほしいなら、Poly Studio X のバーのほうがよい選択です。Croom はライセンス料がなく、自分で選んだ部品で動きますが、インストールと保守は自分で行い、参加するのは Zoom、Google Meet、自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）、そして自分で用意するサービスを通した Teams（模擬のライブラリを相手にテストしただけ）だけです。Croom はベンダーのサポートがない若いプロジェクトで、ほかのアカウントが主催する Zoom ミーティングには、まず自前の Meeting SDK アプリが Zoom に承認される必要があります。",
     table: [
       {
         criterion: "どんなものか",
@@ -842,13 +844,13 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じて Microsoft Teams にも参加します（模擬を相手にテストしただけです）。",
         other: "各バーのページには、Microsoft Teams、Zoom、Google Meet の認定を受けていると記載されています。HP のガイドには、Dialpad、GoToRoom、RingCentral Rooms、Tencent の名前も挙がっていますが、すべてのシステムで使えるわけではありません。",
         edge: "other",
       },
       {
         criterion: "Microsoft Teams のミーティング",
-        croom: C.laptop,
+        croom: C.teams,
         other: "Microsoft Teams Rooms は、HP のガイドにあるプロバイダーモードの1つです。",
         edge: "other",
       },
@@ -914,7 +916,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は SIP や H.323 の通話をかけられますか？",
-        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティング、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティング、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じた Microsoft Teams にも参加します（模擬を相手にテストしただけです）。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
       },
     ],
     sources: [
@@ -970,7 +972,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "Microsoft Teams のミーティング",
-        croom: C.laptop,
+        croom: C.teams,
         other: "A40 と A50 は、Microsoft Teams Rooms on Android のデバイスとして販売されています。Yealink によると、A40 とその CTP25 コンソールは Microsoft Teams の認定を受けています。",
         edge: "other",
       },
@@ -1020,7 +1022,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
     ],
     chooseOther: [
-      "組織が Microsoft Teams でミーティングを行っている。Croom は Teams ミーティングに参加しません。",
+      "組織が Microsoft Teams でミーティングを行っている。Croom は、自分で用意するサービスを通した外部の参加者としてだけ Teams ミーティングに参加し、実際のミーティングでは一度も試していません。",
       "自分で申請する SDK アプリを通して Zoom に参加する会議室ではなく、認定済みの Zoom Rooms アプライアンスがほしい。",
       "部品のキットではなく、2年間のハードウェア保証が付いた完成したデバイスがほしい。",
       "会議室から SIP か H.323 の通話をかける必要がある。",
@@ -1047,7 +1049,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "MeetingBar のように、Croom は Microsoft Teams のミーティングに参加できますか？",
-        a: "いいえ。Croom は Teams に対応していません。そうした通話では、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+        a: "組織が自分で用意し、費用を払う Azure Communication Services を通してだけ参加できます。会議室は外部の参加者として、ミーティングの主催組織がゲストを受け入れる場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。それ以外の場合は、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
       },
     ],
     sources: [

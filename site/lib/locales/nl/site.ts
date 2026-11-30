@@ -122,7 +122,7 @@ export const SITE_NL: SiteCopy = {
       { title: "Een camera waar iedereen op past", body: "Draaien, kantelen, zoomen, drie voorkeurstanden en Frame people (iedereen in beeld), voor camera's die je kunt besturen." },
       { title: "Instellingen zonder terminal", body: "Sleutels, controles, logboeken, wifi en het aanmelden bij Google staan op het tafelscherm, achter een pincode." },
       { title: "Updates die zichzelf terugdraaien", body: "Een ruimte werk je bij vanaf de tafel. Komt ze daarna niet goed terug, dan keert ze vanzelf terug naar de vorige versie." },
-      { title: "Een laptop is welkom", body: "Voor een gesprek via Teams of Webex leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel." },
+      { title: "Een laptop is welkom", body: "Voor een gesprek via Webex, of een Teams-vergadering waaraan de ruimte niet kan deelnemen, leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel." },
     ],
     worksTitle: "Wat vandaag werkt, en wat niet",
     works: {
@@ -135,7 +135,7 @@ export const SITE_NL: SiteCopy = {
             { name: "Zoom, gehost door een ander account", note: "Je Meeting SDK-app moet door de beoordeling van Zoom komen. Nog niet geverifieerd met een echte vergadering." },
             { name: "Google Meet", note: "De ruimte meldt zich aan bij haar eigen Google-account. Alleen geprobeerd met Google Workspace-accounts." },
             { name: "Jitsi Meet, op een server die je opgeeft", note: "Geprobeerd met een zelfgehoste server in containers. Nog niet in een echte ruimte." },
-            { name: "Microsoft Teams", note: "Gebruik Laptop mode." },
+            { name: "Microsoft Teams", note: "Via Azure Communication Services, dat je organisatie zelf inricht en betaalt. Getest met een nabootsing, nooit in een echte vergadering." },
             { name: "Webex", note: "Gebruik Laptop mode." },
           ],
         },
@@ -306,7 +306,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Eerlijk is eerlijk: het is jong",
         paras: [
-          "Croom neemt nog niet deel aan Microsoft Teams of Webex. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
+          "Croom neemt nog niet deel aan Webex, en heeft nog nooit deelgenomen aan een echte Teams-vergadering: de deelname aan Teams is alleen getest met een nabootsing. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
           "Het meeste van Croom is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi. Dit project heeft het zelf nog niet op echte hardware geverifieerd. De nieuwere onderdelen zijn alleen getest in containers of met nabootsingen: de snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en Jitsi Meet. Op de startpagina staat bij elk onderdeel aangegeven welke van de twee het is.",
         ],
       },

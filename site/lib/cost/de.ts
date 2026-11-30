@@ -62,7 +62,7 @@ const COPY: CostCopy = {
     items: [
       "Der Fernseher, die Halterung, die Kabel, Steuern und Versand. Jeder Raum braucht sie, egal womit er läuft.",
       "Deine Zeit. Einen Croom-Raum installierst du selbst, und du kümmerst dich selbst um ihn. Ein lizenzierter Raum kommt mit dem Support eines Herstellers, einer Garantie und zertifizierter Hardware. Das ist Geld wert, und es steht nicht in diesen Zahlen.",
-      "Welchen Meetings ein Raum beitritt. Zoom Rooms und Teams Rooms treten mehr Arten von Meetings bei als Croom, das Zoom und Google Meet beitritt sowie Jitsi Meet auf einem Server, den du angibst. Jede Vergleichsseite sagt, wann das andere System die bessere Wahl ist.",
+      "Welchen Meetings ein Raum beitritt. Zoom Rooms und Teams Rooms treten mehr Arten von Meetings bei als Croom, das Zoom und Google Meet beitritt, Jitsi Meet auf einem Server, den du angibst, und Teams über Azure Communication Services (nur an einer Simulation getestet). Jede Vergleichsseite sagt, wann das andere System die bessere Wahl ist.",
       "Die Abos, die deine Leute schon bei Zoom, Google oder Microsoft haben. Die bezahlst du so oder so.",
       "Rabatte. Händler verkaufen oft unter dem Listenpreis, und bei vielen Räumen lassen Hersteller mit sich verhandeln.",
       "Der Unterschied zwischen den Kameraleisten. Die lizenzierten Räume sind mit einer Videobar gerechnet, in die der Computer eingebaut ist. Der Croom-Raum hat eine USB-Leiste desselben Herstellers und einen Raspberry Pi als Computer.",

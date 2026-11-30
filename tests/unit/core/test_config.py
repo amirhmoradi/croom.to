@@ -607,8 +607,10 @@ class TestMeetingPlatformsAndEmptySections:
 
     def test_no_default_names_a_platform_the_room_is_not_supported_on_and_a_file_may_still_name_one(self):
         """Teams was in the defaults from the first prototype: a config with no `platforms` line then tried Teams links with code
-        nobody had tested. A file that names it by hand is read as it is written."""
-        assert UNSUPPORTED_PLATFORMS == ("teams", "webex") and not set(UNSUPPORTED_PLATFORMS) & set(DEFAULT_PLATFORMS)
+        nobody had tested. It is a platform of its own now (spec 2026-11-29 Teams), and still not a default; Webex is the one the room
+        is not supported on. A file that names either by hand is read as it is written."""
+        assert UNSUPPORTED_PLATFORMS == ("webex",) and not set(UNSUPPORTED_PLATFORMS) & set(DEFAULT_PLATFORMS)
+        assert "teams" not in DEFAULT_PLATFORMS
         assert Config.from_dict({}).meeting.platforms == ["google_meet", "zoom"]
         assert Config.from_dict({"meeting": {"platforms": ["zoom", "teams"]}}).meeting.platforms == ["zoom", "teams"]
 

@@ -265,10 +265,11 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | Time zone (not in the config) | The Pi's own | Room | The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (`timedatectl set-timezone`), for the room software from its next start; a `room.timezone` line in an older config is not read. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |
 | room.language | en | Room | Language of the door sign, the TV page and the table's everyday screens: en, fr, de, es, pt, nl, ja, zh, ar, fa or id, from the next start; any other value is English. Japanese and Chinese need a typeface for them on the Pi (`fonts-noto-cjk`). |
-| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom, Google Meet and Jitsi Meet; jitsi joins meetings only on the servers meeting.jitsi_domains names (Jitsi Meet servers in Settings: none until one is typed), and a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room. Teams or Webex is shown there, marked not supported, only where the config names it: their join code is the first prototype's, untested. |
+| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom, Google Meet, Jitsi Meet and Microsoft Teams; jitsi joins meetings only on the servers meeting.jitsi_domains names (Jitsi Meet servers in Settings: none until one is typed), and a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room. teams joins Teams meetings through your organization's Azure Communication Services resource (meeting.teams_credentials_path) and Microsoft's calling library, downloaded in Settings; it is tested against a stand-in, never in a real Teams meeting. Webex is shown there, marked not supported, only where the config names it: its join code is the first prototype's, untested. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
+| meeting.teams_credentials_path | "" | Meetings | The Azure Communication Services key Teams needs, `/etc/croom/teams-credentials.json`. Without it, or without Microsoft's calling library, a Teams link is refused in words. |
 | meeting.google_profile_dir | room files /var/lib/croom/meet-profile | Meetings | Without it the TV browser is a guest and Meet refuses it. |
 | meeting.meet_api_domain | "" | Meetings | For example `example.com`; blank means off. |
 | meeting.dialogs.acknowledge | 9 phrases | Meetings | One-button notices the room presses at once. |
@@ -309,6 +310,8 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | --- | --- | --- | --- |
 | /etc/croom/google-service-account.json | The Google Cloud service-account key (calendar; also the Meet API). | Installer `--credentials`, or **Settings › Calendar**: Upload or From USB stick. | `croom --check-calendar`; **Check › Calendar** |
 | /etc/croom/zoom-credentials.json | Zoom SDK pair, plus the server-to-server values and room user. | Installer `--zoom-credentials`, or **Settings › Meetings**: upload, USB or Type the keys. | `croom --check-zoom`; **Check › Zoom keys** |
+| /etc/croom/teams-credentials.json | The Azure Communication Services connection string Teams needs, `{"connection_string": "endpoint=…;accesskey=…"}`. | **Settings › Meetings**: Teams key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Key for <resource>" |
+| /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
 | /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
 | Google session | Cookies in `/var/lib/croom/meet-profile`. | **Sign in to Google**, or `croom --sign-in-meet`. | **Check › Google sign-in** |
 | TV keys | `tv-client-key` or `tv-<hash>-key` in the data folder, one per brand and address. | Pairing from the table. | `croom --check-tv`; **Check › TV** |
@@ -329,7 +332,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 | --- | --- |
 | Room | Name, location, company, the Pi's own time zone, and the language of the room's screens. |
 | Calendar | Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live). |
-| Meetings | Platforms (Zoom, Google Meet and Jitsi Meet), the Jitsi Meet servers and the Jitsi server key, camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
+| Meetings | Platforms (Zoom, Google Meet, Jitsi Meet and Microsoft Teams), the Jitsi Meet servers and the Jitsi server key, the Teams key and the Teams calling library (Download from npm), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
 | Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
 | Laptop switch | On or off, GPIO pin, active low, press length, USB id, wait; **Test the switch**. |
@@ -423,7 +426,7 @@ The check also writes and deletes a test event, "Croom booking check", dated 200
 
 ### A Microsoft 365 room mailbox instead
 
-**Settings › Calendar** offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and **Join now** joins the ones with a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet servers. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role `Application Calendars.ReadWrite` on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in `microsoft/` under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.
+**Settings › Calendar** offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and **Join now** joins the ones with a Zoom or Google Meet link, a link on one of the room's Jitsi Meet servers, or a Teams meeting when the room joins Teams. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role `Application Calendars.ReadWrite` on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in `microsoft/` under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.
 
 ## Google Meet
 
@@ -948,6 +951,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/google-service-account.json | room user, 600 | Google service-account key |
 | /etc/croom/zoom-credentials.json | room user, 600 | Zoom keys |
 | /etc/croom/microsoft-credentials.json | room user, 600 | Microsoft 365 client secret, only for a Microsoft 365 calendar |
+| /etc/croom/teams-credentials.json | room user, 600 | Azure Communication Services key, only for a room that joins Teams |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
 | /opt/croom/releases/<commit>/ | root | A release: its venv and `VERSION` |
 | /opt/croom/VERSION | root, 644 | Running release's commit |
@@ -1041,7 +1045,7 @@ Every POST must be `Content-Type: application/json` (else 415), except key uploa
 
 - **scripts/ and services/** (`startup.sh`, `tv-on.sh`, `tv-standby.sh`, `tv-lifecycle.service`, `firstboot.service`…): from the earlier "minimeet" setup; not installed.
 - **The package:** `packaging/` builds the installer as a Debian package, with the command `croom-setup`. It is checked in containers and has not been installed on a Raspberry Pi yet: install the TV Pi with the script, as this manual does.
-- **Unused code:** `croom.ai`, `croom.display` controls, `meeting/controls.py`, `quality.py`, the Teams and Webex providers, `croom-ui`.
+- **Unused code:** `croom.ai`, `croom.display` controls, `meeting/controls.py`, `quality.py`, the Webex provider, `croom-ui`.
 - **Older text:** the setup guide's Brio and Jabra example; `--check-tv` help saying "LG".
 
 ### Source map

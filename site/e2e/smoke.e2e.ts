@@ -294,7 +294,7 @@ describe("the pictures that stand in for text", () => {
       const m = SITE_COPY.en.marks;
       const row = page.locator("tbody tr", { has: page.locator("th", { hasText: "Microsoft Teams meetings" }) });
       const cells = await row.locator("td").allInnerTexts();
-      expect(cells[0].startsWith(m.no)).toBe(true);
+      expect(cells[0].startsWith(m.partly)).toBe(true);     // Teams through Azure Communication Services, a service you set up
       expect(cells[1].startsWith(m.yes)).toBe(true);
       expect(await page.locator("article h2").allInnerTexts()).not.toContain("The real differences");
       expect(problems).toEqual([]);

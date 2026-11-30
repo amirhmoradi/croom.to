@@ -120,7 +120,7 @@ export const SITE_ID: SiteCopy = {
       { title: "Kamera yang memuat semua orang", body: "Gerakan kiri-kanan, atas-bawah, zoom, tiga preset, dan Frame people, untuk kamera yang bisa digerakkan." },
       { title: "Pengaturan tanpa terminal", body: "Kunci, pemeriksaan, log, Wi-Fi, dan login Google ada di layar meja, dilindungi PIN." },
       { title: "Pembaruan yang membatalkan dirinya sendiri", body: "Ruangan diperbarui dari meja, dan kembali sendiri ke versi sebelumnya jika tidak kembali berjalan normal." },
-      { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Teams atau Webex, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja." },
+      { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Webex, atau rapat Teams yang tidak bisa diikuti ruangan, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja." },
     ],
     worksTitle: "Yang sudah berfungsi hari ini, dan yang belum",
     works: {
@@ -133,7 +133,7 @@ export const SITE_ID: SiteCopy = {
             { name: "Zoom, diselenggarakan akun lain", note: "Aplikasi Meeting SDK Anda harus lolos tinjauan Zoom. Belum diverifikasi pada rapat sungguhan." },
             { name: "Google Meet", note: "Ruangan login ke akun Google miliknya sendiri. Hanya dicoba dengan akun Google Workspace." },
             { name: "Jitsi Meet, di server yang Anda tentukan", note: "Dicoba dengan server yang dihosting sendiri di container. Belum di ruangan sungguhan." },
-            { name: "Microsoft Teams", note: "Gunakan Laptop mode." },
+            { name: "Microsoft Teams", note: "Lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri. Diuji dengan simulasi, belum pernah di rapat sungguhan." },
             { name: "Webex", note: "Gunakan Laptop mode." },
           ],
         },
@@ -304,7 +304,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Terus terang, Croom masih muda",
         paras: [
-          "Croom belum bisa bergabung ke Microsoft Teams atau Webex. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
+          "Croom belum bisa bergabung ke Webex, dan belum pernah bergabung ke rapat Teams sungguhan: bergabung ke Teams hanya diuji dengan simulasi. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
           "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365, dan Jitsi Meet. Beranda menandai mana yang mana.",
         ],
       },

@@ -192,7 +192,7 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
         meet = page.locator(".setting-choice[data-value='google_meet']")
         assert zoom.get_attribute("aria-pressed") == "true" and meet.get_attribute("aria-pressed") == "true"
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet"]      # what the room joins: no Teams, no Webex
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams"]      # what the room joins: no Webex
         meet.click()
         kiosk = page.locator("#setting-meeting-kiosk")
         assert kiosk.get_attribute("role") == "switch" and kiosk.get_attribute("aria-checked") == "true"
@@ -242,29 +242,30 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
 
 
 def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_names_it_and_can_be_taken_off(browser, tmp_path):  # noqa: F811
-    """Settings offered Teams and Webex, which the room does not join. A config written by hand may still name one: the page then
-    shows it, marked, so that saving the page does not drop it unseen and a tap takes it off for good."""
+    """Settings offered Teams and Webex when the room joined neither. A config written by hand may still name Webex, which the room
+    still does not join: the page then shows it, marked, so that saving the page does not drop it unseen and a tap takes it off for
+    good."""
     server, admin, config_file = room_server(tmp_path)
-    config_file.write_text(CONFIG + "meeting:\n  platforms: [zoom, teams]\n")
+    config_file.write_text(CONFIG + "meeting:\n  platforms: [zoom, webex]\n")
     with server:
         page = unlocked_page(browser, server)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         draw_form(page, "meetings")
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Teams (not supported)"]
-        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "false", "true"]
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "Webex (not supported)"]
+        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "false", "false", "true"]
         assert fits(page)
-        page.locator("#setting-meeting-kiosk").click()                   # another setting of the page saved: Teams stays in the file
+        page.locator("#setting-meeting-kiosk").click()                   # another setting of the page saved: Webex stays in the file
         assert save_and_wait(page) == "Saved: applies after a restart"
-        assert yaml.safe_load(config_file.read_text())["meeting"] == {"platforms": ["zoom", "teams"], "kiosk": False}
-        page.locator(".setting-choice[data-value='teams']").click()
+        assert yaml.safe_load(config_file.read_text())["meeting"] == {"platforms": ["zoom", "webex"], "kiosk": False}
+        page.locator(".setting-choice[data-value='webex']").click()
         assert save_and_wait(page) == "Saved: applies after a restart"
         assert yaml.safe_load(config_file.read_text())["meeting"]["platforms"] == ["zoom"]
         draw_form(page, "room")
         draw_form(page, "meetings")                                      # drawn again: the choice is gone with the line in the file
         page.wait_for_selector(".setting-row[data-path='meeting.platforms'] .setting-choice", timeout=5000)
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet"]
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams"]
         assert errors == []
         page.close()
 
