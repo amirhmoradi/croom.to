@@ -20,7 +20,7 @@ One TV Pi per room. It owns the single browser page on the TV, reads the room's 
 - Link: HTTP :8080 page, check-in
 - Link: HTTPS out only
 
-- **8080**: Port for every page and API, plain HTTP on the LAN
+- **8080**: Port for every page and API, plain HTTP on the LAN (8443: the same over HTTPS)
 - **15 s**: Calendar poll interval
 - **2 min**: Watch after a restart before a saved change is undone
 - **3 min**: Watch after an update before it is undone
@@ -64,7 +64,7 @@ systemd
 
 - **Join or leave by itself.** No auto-join, no auto-leave.
 - **Control the TV over HDMI-CEC.** TV control is over the network.
-- **Lock its pages.** Everything on 8080 is open to the LAN but the camera's live picture; only Settings has a PIN.
+- **Lock its pages.** Everything on 8080, and on 8443 over HTTPS, is open to the LAN but the camera's live picture; only Settings has a PIN.
 - **Refresh its installer pieces on update.** Units, udev rules, sudoers and apt packages need the installer.
 
 ## Hardware and connections
@@ -108,7 +108,7 @@ systemd
 
 ### Network
 
-- **In:** TCP 8080 from the touch Pi, door sign and laptops on the LAN; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.
+- **In:** TCP 8080 from the touch Pi, door sign and laptops on the LAN, and TCP 8443 for the same pages over HTTPS; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.
 - **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, and ESPN for door sign scores. The full list is under Reference.
 - **Never to the other screens.** The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.
 
@@ -280,6 +280,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path | "" | Calendar | A Microsoft 365 room mailbox, read only (Google Calendar and bookings). The secret's file is `/etc/croom/microsoft-credentials.json`. |
 | calendar.booking_start, booking_end | 08:00, 18:00 | Calendar (live) | On the quarter hour; end after start. |
 | control.enabled, host, port | true, 0.0.0.0, 8080 | Refused | Settings refuses to change them. |
+| control.https_port | 8443 | By hand | The same pages over HTTPS; 0 turns it off. No page of Settings offers it. |
 | control.screensaver | info | — | First style only; the table's choice is kept in `control-settings.json`. |
 | control.camera_presets | Wide, Table, Whiteboard | Devices (live) | Names of preset slots 1 to 3. |
 | control.camera_auto_framing | off | AI & dashboard (live) | `off`, `call_start`, `dynamic` or `track` (TV control, camera and audio). |
@@ -334,10 +335,10 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 | Door sign pictures | The room's own photographs for the door sign, kept in `/var/lib/croom/sign-pictures/`: add (from a laptop or a phone), put one on the sign, remove. Live; no root helper. |
 | AI & dashboard | Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token. |
 | Network | Each device's Wi-Fi or Ethernet, network, signal, address; **Change Wi-Fi** with a 90-second safety net; **Forget**. |
-| Check | Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard (each up to 60 s); **Capture the next Google Meet call**. |
+| Check | Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard, HTTPS (each up to 60 s); **Capture the next Google Meet call**. |
 | Logs | The croom journal, newest first, 200 lines a page, All or Warnings and errors. |
 | Software | Each device's version and the newest; **Update**, **Reboot**, **Restart room software**, **Switch back to**, **Update all**; Devices waiting to join. |
-| Security | Change the PIN. |
+| Security | Change the PIN. HTTPS: its addresses, the authority's fingerprint, **Make a new authority**, **Settings over HTTPS only**. |
 
 - **Refused in a meeting:** restart, reboot, update, Wi-Fi changes and Google sign-in answer "Leave the meeting first".
 - **Refused in Laptop mode:** restart, reboot, update and sign-in answer "The camera is on the laptop: press Back to room first".
@@ -346,6 +347,21 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 > **NOT YET VERIFIED**
 >
 > Settings' room-management jobs (NetworkManager, systemd, journald, pip, git, GitHub) are verified against stand-ins, not yet on a room's own Pis. The README's hands-on checklist is still to be run.
+
+### HTTPS on the room's pages
+
+The TV Pi serves the same pages a second time, over HTTPS on port **8443**, with a certificate from a certificate authority it makes for itself (`/var/lib/croom/https/`). Port 8080 goes on answering over plain HTTP and does not redirect.
+
+- **What it protects:** a screen that opens the HTTPS address and trusts the room's authority. Nobody on the network then reads the PIN or a key. The pages still need no sign-in.
+- **The touch Pi:** run `sudo bash installer/install-kiosk.sh --url https://<TV Pi>:8443/` on it. It fetches the authority and prints its fingerprint: compare it with **Settings › Security**.
+- **A phone or a laptop:** open `http://<TV Pi>:8080/trust` and follow it. Without that, the browser shows a warning.
+- **The door sign app:** stays on plain HTTP. It does not use HTTPS yet.
+- **By itself:** the room replaces its certificate before it ends (397 days) and when its address changes. Nothing renews the authority (10 years): **Make a new authority** does, and every screen must then trust the room again.
+- **Turn it off:** `control.https_port: 0` in config.yaml. Take that line out before switching back to a version from before HTTPS.
+
+> **NOT YET VERIFIED**
+>
+> HTTPS was run on a development machine and in containers, not yet on a Raspberry Pi, a phone or a wall panel.
 
 ### The table's own choices: control-settings.json
 
@@ -748,6 +764,7 @@ sudo systemctl daemon-reload && sudo systemctl restart croom
 | Google sign-in | Reads the profile's cookies: "Signed in as …" or "Not signed in: the profile holds no Google session". |
 | Zoom keys | The same as `croom --check-zoom`. |
 | Dashboard | Says whether the room is connected to the dashboard and as which device, or why not and what to do. Opens no connection of its own. It has no `croom` command. |
+| HTTPS | Opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. It has no `croom` command. |
 
 Each check stops after 60 seconds. Checks run side by side but not twice at once ("Already running"). None is refused during a meeting.
 
@@ -943,6 +960,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | …/tv-settings.json, tv-<hash>-key, tv-client-key | 600 | Chosen TV; pairing keys, one per brand and address |
 | …/calendar-cache.json, bookings.json, ended-early.json | 600 | Last calendar read; room bookings and their sync state; meetings ended early with End now |
 | …/laptop.json | 600 | Laptop mode state |
+| …/https/ | 700 | The room's own certificate authority and the certificate its HTTPS port serves (four files, each 600). Deleting the folder makes a new authority at the next start: every screen must then trust the room again |
 | …/dashboard-state.json | 600 | The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI & dashboard and restart; no need to delete it |
 | …/door-sign/, meet-capture-*.zip |  | Door sign APKs (two newest); Meet captures (three newest) |
 | …/sign-pictures/ | room user, files 600 | The room's own photographs for the door sign, twelve at most: `own-<16 hex>.jpg` and its `-small.jpg`, each made by the room from an upload. One deleted by hand is gone from the room at its next start |
@@ -962,6 +980,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Direction | Port or address | Purpose |
 | --- | --- | --- |
 | In, LAN | TCP 8080 | Room page `/`, door sign `/sign`, TV page `/tv`, `/api/…`, WebSocket `/ws/pointer` |
+| In, LAN | TCP 8443 | The same pages and routes over HTTPS, with a certificate from the room's own authority; `/trust` says how a phone or laptop comes to trust it |
 | In, loopback | 127.0.0.1, any free port | The page Zoom's SDK runs in; refuses anyone but the Pi itself |
 | In, local socket | /run/croom-admin.sock | The root helper (mode 660, the room user's group) |
 | In, LAN UDP | any port | Replies from TVs during Find TVs: a firewall that blocks inbound UDP hides every TV |

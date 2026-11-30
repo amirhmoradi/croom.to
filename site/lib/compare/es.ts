@@ -72,7 +72,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "Gestión centralizada de las salas en el portal web de Zoom, para los administradores cuyo rol incluye Zoom Rooms, con supervisión remota, actualizaciones y analíticas.",
         edge: "other",
       },
@@ -92,7 +92,7 @@ export const COMPARISONS_ES: Comparison[] = [
       "Tus reuniones las organizan a menudo otras organizaciones en Zoom, Teams o Webex, y la sala tiene que unirse a ellas desde la invitación del calendario.",
       "Los calendarios de tus salas están en Microsoft 365 o Exchange. Croom solo lee un buzón de sala de Microsoft 365, y todavía no se ha probado con uno real.",
       "Quieres hardware certificado, un proveedor detrás del producto y gestión centralizada para muchas salas.",
-      "Tu política de seguridad no permite controles de sala servidos por HTTP sin cifrar y sin inicio de sesión.",
+      "Tu política de seguridad no permite controles de sala servidos sin inicio de sesión, o exige certificados de una autoridad que gestiona tu organización.",
       "Nadie en el equipo quiere instalar y mantener software en una Raspberry Pi.",
     ],
     chooseCroom: [
@@ -207,7 +207,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "Los dispositivos se inscriben, se licencian y se gestionan desde la consola de administración de Google.",
         edge: "other",
       },
@@ -222,7 +222,7 @@ export const COMPARISONS_ES: Comparison[] = [
       "Quieres el producto de sala del propio Google, inscrito y gestionado en la consola de administración de Google.",
       "La sala debe unirse a reuniones de Teams o Webex, o a reuniones de Zoom organizadas por otras organizaciones.",
       "Tienes muchas salas y quieres una sola consola para todas.",
-      "Tu política de seguridad no permite controles de sala servidos por HTTP sin cifrar y sin inicio de sesión.",
+      "Tu política de seguridad no permite controles de sala servidos sin inicio de sesión, o exige certificados de una autoridad que gestiona tu organización.",
       "Prefieres comprar un dispositivo terminado antes que montar y mantener uno.",
     ],
     chooseCroom: [
@@ -332,7 +332,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y seguridad",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "El centro de administración de Teams y el Pro Management Portal. Arranque seguro y Assigned Access con ambas licencias; configuración remota, analíticas y Conditional Access con Pro.",
         edge: "other",
       },
@@ -475,7 +475,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y seguridad",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "Control Hub para el aprovisionamiento, la supervisión y las analíticas. Administración por HTTPS y SSH, y medios cifrados, según las fichas técnicas.",
         edge: "other",
       },
@@ -514,7 +514,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Es una sala Croom tan segura como un dispositivo de Cisco?",
-        a: "No. Las fichas técnicas de Cisco enumeran la administración por HTTPS y SSH y los medios cifrados. Las páginas de las salas de Croom están abiertas en la red local por HTTP sin cifrar, con solo Settings (los ajustes) protegido por un PIN, así que cualquiera que pueda llegar al dispositivo puede controlar una reunión. Pon las salas Croom en una red de confianza.",
+        a: "No. Las fichas técnicas de Cisco enumeran la administración por HTTPS y SSH y los medios cifrados. Las páginas de las salas de Croom están abiertas en la red local sin inicio de sesión, con solo Settings (los ajustes) protegido por un PIN, así que cualquiera que pueda llegar al dispositivo puede controlar una reunión. Croom también las sirve por HTTPS, con un certificado de la autoridad de la propia sala, en la que hay que hacer que cada pantalla confíe, y eso no se ha probado en dispositivos reales. Pon las salas Croom en una red de confianza.",
       },
     ],
     sources: [
@@ -613,7 +613,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "Neat Pulse, un servicio de gestión en la nube: actualizaciones automáticas, control remoto y registros de auditoría en el plan gratuito Starter; inicio de sesión único y acceso a la API en los planes de pago.",
         edge: "other",
       },
@@ -731,7 +731,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "Logitech Sync, una plataforma en la nube. La supervisión, los ajustes y las actualizaciones están en el plan incluido con la compra; el acceso remoto a la pantalla del dispositivo y las alertas por correo requieren un plan de servicio de pago.",
         edge: "other",
       },
@@ -752,7 +752,7 @@ export const COMPARISONS_ES: Comparison[] = [
       "Tu organización se reúne en Microsoft Teams y quiere un dispositivo Teams Rooms.",
       "Quieres el software de sala certificado propio de tu plataforma, en un hardware con dos años de garantía.",
       "Quieres gestión en la nube, y un plan de servicio de pago con soporte a cualquier hora del día.",
-      "Tu política de seguridad no permite controles de sala servidos por HTTP sin cifrar y sin inicio de sesión.",
+      "Tu política de seguridad no permite controles de sala servidos sin inicio de sesión, o exige certificados de una autoridad que gestiona tu organización.",
     ],
     chooseCroom: [
       "Ya tienes una cámara USB y un altavoz con micrófono, por ejemplo una Logitech MeetUp, y quieres poner una Raspberry Pi detrás.",
@@ -856,7 +856,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "HP Poly Lens, un servicio en la nube: inventario, supervisión, resolución de problemas y actualizaciones de software de los dispositivos HP Poly desde un solo lugar, con inicio de sesión único.",
         edge: "other",
       },
@@ -989,7 +989,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "Yealink Management Cloud Service, o la consola propia de la plataforma, como el centro de administración de Teams: actualizaciones de firmware en bloque, alarmas por correo y tareas programadas.",
         edge: "other",
       },
@@ -1010,7 +1010,7 @@ export const COMPARISONS_ES: Comparison[] = [
       "Quieres un dispositivo dedicado de Zoom Rooms certificado, no una sala que se une a Zoom mediante una aplicación SDK que presentas tú mismo a revisión.",
       "Quieres un dispositivo terminado con dos años de garantía del hardware, y no un kit de piezas.",
       "La sala tiene que hacer llamadas SIP o H.323.",
-      "Tu política de seguridad no permite controles de sala servidos por HTTP sin cifrar y sin inicio de sesión.",
+      "Tu política de seguridad no permite controles de sala servidos sin inicio de sesión, o exige certificados de una autoridad que gestiona tu organización.",
     ],
     chooseCroom: [
       "Tu organización trabaja con Google Workspace y se reúne en Google Meet, que las páginas de la MeetingBar que leímos no mencionan.",
@@ -1080,7 +1080,7 @@ export const COMPARISONS_ES: Comparison[] = [
     intro:
       "Joan es una plataforma para el lugar de trabajo con la que se reservan salas, puestos de trabajo, aparcamiento y activos, con sus propias pantallas ePaper para las puertas de las salas de reuniones. Sus páginas describen reservas y pantallas, no una cámara ni una forma de unirse a una videollamada. Croom es un software gratuito y de código abierto que lleva la reunión en el televisor de la sala y además sirve un letrero de puerta. Por eso esta página compara una parte de Croom, su letrero de puerta y sus reservas, con aquello para lo que Joan está hecho.",
     verdict:
-      "Solo para reservar, Joan hace mucho más que Croom. Se sincroniza con Google Workspace, Microsoft 365 y Exchange, libera las salas en las que nadie registró su llegada (check-in), muestra analíticas de uso, y sus pantallas ePaper funcionan con batería, sin cable. El letrero de puerta de Croom es una sola página servida por el ordenador de la sala. Solo reserva en un calendario de Google, en una pantalla que pones y alimentas tú, y está abierto en la red local por HTTP sin cifrar. Croom tiene sentido cuando quieres el sistema de vídeo de la sala y su letrero de puerta con un solo proyecto gratuito que alojas tú mismo, y aceptas un proyecto joven sin soporte de un proveedor.",
+      "Solo para reservar, Joan hace mucho más que Croom. Se sincroniza con Google Workspace, Microsoft 365 y Exchange, libera las salas en las que nadie registró su llegada (check-in), muestra analíticas de uso, y sus pantallas ePaper funcionan con batería, sin cable. El letrero de puerta de Croom es una sola página servida por el ordenador de la sala. Solo reserva en un calendario de Google, en una pantalla que pones y alimentas tú, y está abierto en la red local sin inicio de sesión. Croom tiene sentido cuando quieres el sistema de vídeo de la sala y su letrero de puerta con un solo proyecto gratuito que alojas tú mismo, y aceptas un proyecto joven sin soporte de un proveedor.",
     table: [
       {
         criterion: "Qué es",
@@ -1136,7 +1136,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Gestión y acceso",
-        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local por HTTP sin cifrar; solo Settings (los ajustes) está protegido por un PIN.",
+        croom: "Un panel de control que alojas tú mismo. Las páginas de la sala están abiertas a cualquiera en la red local, sin inicio de sesión; solo Settings (los ajustes) está protegido por un PIN. Responden por HTTP sin cifrar y por HTTPS con la autoridad de certificación de la propia sala, en la que hay que hacer que cada pantalla confíe.",
         other: "El portal web MyJoan, con inicio de sesión único mediante Google o Microsoft 365 y acceso basado en roles. Los dispositivos y los servidores se comunican por TLS 1.3.",
         edge: "other",
       },
@@ -1158,7 +1158,7 @@ export const COMPARISONS_ES: Comparison[] = [
       "Quieres pantallas que funcionen durante meses con batería, sin cable hasta la puerta.",
       "Quieres registro de llegada, liberación automática de las salas sin usar y analíticas de uso de muchas salas.",
       "Quieres además reserva de puestos de trabajo, gestión de visitantes o cartelería digital con el mismo producto.",
-      "Tu política de seguridad no permite páginas servidas por HTTP sin cifrar y sin inicio de sesión.",
+      "Tu política de seguridad no permite páginas servidas sin inicio de sesión, o exige certificados de una autoridad que gestiona tu organización.",
     ],
     chooseCroom: [
       "Quieres el sistema de vídeo de la sala y su letrero de puerta con un solo proyecto, sin suscripción para ninguno de los dos.",

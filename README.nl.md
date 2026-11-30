@@ -42,7 +42,7 @@ De [handleidingen](https://croom.to/nl/guides) lopen elke stap door: de agenda, 
 
 - Croom is jong. Het meeste is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi, in de fork waar het uit voortkomt. Dit project heeft het zelf nog niet op echte hardware geverifieerd.
 - Het neemt deel aan Zoom en Google Meet. Het neemt niet deel aan Microsoft Teams of Webex: voor die gesprekken leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel.
-- De pagina's van de ruimte staan open op je netwerk, over gewoon HTTP en zonder aanmelden. Alleen Settings zit achter een pincode. Zet ruimtes op een netwerk dat je vertrouwt.
+- De pagina's van de ruimte staan open op je netwerk, zonder aanmelden, over gewoon HTTP en over HTTPS. HTTPS gebruikt een certificaat van de eigen autoriteit van de ruimte en beschermt een scherm zodra het die autoriteit vertrouwt; het is niet op echte apparaten geprobeerd. Alleen Settings zit achter een pincode. Zet ruimtes op een netwerk dat je vertrouwt.
 - De eigen schermen van de ruimte (het tafelscherm, het deurbord, de tv) zijn in het Engels.
 
 ## Documentatie

@@ -1210,7 +1210,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "p",
-        text: "Five wrong PINs lock the pad for 10 minutes. Security changes the PIN: the current one, then the new one twice. It also shows the room's HTTPS addresses and the fingerprint of the room's own certificate authority, and can keep Settings to HTTPS. It also shows the room's HTTPS addresses and the fingerprint of the room's own certificate authority, and can keep Settings to HTTPS. The everyday controls stay outside the PIN: Camera framing, Mic level, the Screensaver, the Door sign's look, the TV remote and Key click.",
+        text: "Five wrong PINs lock the pad for 10 minutes. Security changes the PIN: the current one, then the new one twice. It also shows the room's HTTPS addresses and the fingerprint of the room's own certificate authority, and can keep Settings to HTTPS. The everyday controls stay outside the PIN: Camera framing, Mic level, the Screensaver, the Door sign's look, the TV remote and Key click.",
       },
       { type: "h2", text: "The pages" },
       {

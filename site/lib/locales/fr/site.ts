@@ -160,7 +160,7 @@ export const SITE_FR: SiteCopy = {
         },
       ],
       tvNote: "N’importe quel écran HDMI affiche la réunion. Le contrôle depuis la table ne concerne que ces six-là.",
-      network: "Les pages de la salle sont ouvertes sur votre réseau en HTTP non chiffré, sans identification. Seul « Settings » (les réglages) est derrière un code PIN, et le HTTPS n’est pas encore développé. Gardez les salles sur un réseau de confiance.",
+      network: "Les pages de la salle sont ouvertes sur votre réseau, sans identification. Seul « Settings » (les réglages) est derrière un code PIN. Les pages répondent en HTTP non chiffré et en HTTPS : chaque salle a sa propre autorité de certification, et un écran est protégé dès qu’il fait confiance à cette autorité. L’application de l’afficheur de porte n’est pas encore en HTTPS, et le HTTPS n’a pas été essayé sur de vrais appareils. Gardez les salles sur un réseau de confiance.",
       closing: "Soyons honnêtes : Croom est jeune. L’essentiel a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi, dans le fork dont il est issu. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel.",
     },
     faqTitle: "Questions fréquentes",
@@ -168,7 +168,7 @@ export const SITE_FR: SiteCopy = {
       { q: "Croom est-il vraiment gratuit ?", a: "Oui. Le logiciel est gratuit et open source, sous licence Apache 2.0. Vous payez le matériel. Il n’y a ni compte Croom, ni abonnement, ni formule payante." },
       { q: "De quels comptes ai-je besoin ?", a: "D’aucun compte chez Croom. Pour rejoindre Google Meet, la salle a besoin de son propre compte Google : les salles du projet utilisent des utilisateurs Google Workspace, et un compte personnel n’a pas été essayé. Pour rejoindre Zoom, elle a besoin des clés d’une application Meeting SDK, créée avec un compte de développeur Zoom. Réserver sur les écrans de la salle demande Google Workspace." },
       { q: "La salle écoute-t-elle ou enregistre-t-elle ?", a: "Non. La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même, et par rien d’autre. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part." },
-      { q: "Puis-je l’installer sans risque sur le réseau du bureau ?", a: "Les pages de la salle sont ouvertes à toute personne présente sur le même réseau, pour qu’un écran de table et un afficheur de porte fonctionnent sans identification. Les réglages sont derrière un code PIN. Pour l’instant, les pages utilisent HTTP non chiffré. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante." },
+      { q: "Puis-je l’installer sans risque sur le réseau du bureau ?", a: "Les pages de la salle sont ouvertes à toute personne présente sur le même réseau, pour qu’un écran de table et un afficheur de porte fonctionnent sans identification. Les réglages sont derrière un code PIN. Les pages répondent en HTTP non chiffré et en HTTPS, avec un certificat de l’autorité propre à la salle : un écran qui fait confiance à cette autorité est protégé contre quelqu’un qui écoute sur le réseau. Cela n’a pas encore été essayé sur de vrais appareils. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante." },
     ],
     guidesTitle: "Guides",
     guidesAll: "Tous les guides",
@@ -298,7 +298,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Soyons honnêtes : il est jeune",
         paras: [
-          "Croom ne rejoint pas encore Microsoft Teams ni Webex. Les pages de la salle utilisent HTTP non chiffré : la place d’une salle est donc sur un réseau de confiance.",
+          "Croom ne rejoint pas encore Microsoft Teams ni Webex. Les pages de la salle ne demandent aucune identification, et le HTTPS ne protège qu’un écran qui fait confiance à l’autorité propre à la salle : la place d’une salle est donc sur un réseau de confiance.",
           "L’essentiel de Croom a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel. Les parties les plus récentes ne sont testées que dans des conteneurs ou sur des simulateurs : le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur et le calendrier Microsoft 365. La page d’accueil indique ce qu’il en est pour chacune.",
         ],
       },
@@ -359,7 +359,7 @@ export const SITE_FR: SiteCopy = {
         paras: [
           "Les pages de la salle sont ouvertes à toute personne présente sur le même réseau. C’est voulu : un écran de table et un afficheur de porte fonctionnent sans identification.",
           "Cela veut dire aussi que toute personne capable de joindre l’appareil de la salle sur le port 8080 peut piloter une réunion, et lire son titre, son lien et la liste des personnes présentes. Seul « Settings » (les réglages) est derrière un code PIN, de 4 à 8 chiffres.",
-          "Pour l’instant, les appareils communiquent en HTTP non chiffré. Le HTTPS sur les appareils n’est pas encore développé. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante.",
+          "Les appareils communiquent en HTTP non chiffré et en HTTPS. Pour le HTTPS, chaque salle crée sa propre autorité de certification, sans service extérieur : un écran qui lui fait confiance échange avec la salle de façon chiffrée, et un écran qui ne lui fait pas confiance reçoit l’avertissement de son navigateur. L’application de l’afficheur de porte utilise encore HTTP non chiffré, et le HTTPS n’a pas été essayé sur de vrais appareils. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante.",
           "Le tableau de bord communique lui aussi en HTTP non chiffré. Un proxy inverse à vous peut placer devant lui TLS et l’authentification de votre organisation. Cela ne protège pas les pages de la salle sur le port 8080.",
         ],
       },

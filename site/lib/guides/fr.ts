@@ -114,7 +114,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         type: "warning",
-        text: "Les pages de la salle sont ouvertes sur le réseau local, c’est voulu, et en HTTP non chiffré. Toute personne capable de joindre le port 8080 peut piloter une réunion et lire son titre. Seul « Settings » est derrière le code PIN. Placez les salles sur un réseau de confiance.",
+        text: "Les pages de la salle sont ouvertes sur le réseau local, c’est voulu, en HTTP non chiffré sur le port 8080 et en HTTPS sur le port 8443. Toute personne capable de les joindre peut piloter une réunion et lire son titre. Seul « Settings » est derrière le code PIN. Le HTTPS utilise un certificat de l’autorité propre à la salle et protège un écran qui lui fait confiance. Il n’a pas été essayé sur de vrais appareils. Placez les salles sur un réseau de confiance.",
       },
     ],
     faq: [
@@ -1163,7 +1163,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Bon à savoir" },
       {
         type: "warning",
-        text: "Les pages de la salle sont ouvertes sur votre réseau, en HTTP non chiffré. Toute personne capable de joindre l’ordinateur de la salle sur le port 8080 peut lui faire rejoindre et quitter une réunion. Seul « Settings » est derrière le code PIN. Placez la salle sur un réseau de confiance.",
+        text: "Les pages de la salle sont ouvertes sur votre réseau, en HTTP non chiffré. Toute personne capable de joindre l’ordinateur de la salle sur le port 8080 peut lui faire rejoindre et quitter une réunion. Seul « Settings » est derrière le code PIN. Les mêmes pages répondent en HTTPS sur le port 8443, avec un certificat de l’autorité propre à la salle : un téléphone ou un ordinateur portable qui lui fait confiance est protégé contre quelqu’un qui écoute sur le réseau, et l’adresse de la page de la salle suivie de /trust explique comment faire. Cela n’a pas été essayé sur de vrais appareils. Placez la salle sur un réseau de confiance.",
       },
       {
         type: "warning",
@@ -1211,7 +1211,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         type: "p",
-        text: "Cinq codes PIN erronés bloquent le pavé pendant 10 minutes. « Security » change le code PIN : l’actuel, puis le nouveau deux fois. Les commandes de tous les jours restent en dehors du code PIN : « Camera framing » (cadrage de la caméra), « Mic level » (niveau du micro), « Screensaver » (écran de veille), l’apparence de l’afficheur de porte sous « Door sign », la télécommande du téléviseur et « Key click » (clic des touches).",
+        text: "Cinq codes PIN erronés bloquent le pavé pendant 10 minutes. « Security » change le code PIN : l’actuel, puis le nouveau deux fois. « Security » affiche aussi les adresses HTTPS de la salle et l’empreinte de l’autorité de certification propre à la salle, et peut limiter « Settings » au HTTPS. Les commandes de tous les jours restent en dehors du code PIN : « Camera framing » (cadrage de la caméra), « Mic level » (niveau du micro), « Screensaver » (écran de veille), l’apparence de l’afficheur de porte sous « Door sign », la télécommande du téléviseur et « Key click » (clic des touches).",
       },
       { type: "h2", text: "Les pages" },
       {
@@ -1223,7 +1223,7 @@ export const GUIDES_FR: Guide[] = [
           "« Devices » : le haut-parleur, le micro et la caméra, et les noms des préréglages de la caméra.",
           "« Laptop switch » et « AI & dashboard » : Laptop mode, le cadrage automatique, et l’adresse et le jeton d’inscription du tableau de bord.",
           "« Network » : une carte par appareil, avec « Change Wi-Fi » (changer de Wi-Fi).",
-          "« Check » : un bouton pour chacun de ces points, « Calendar », « TV », « Laptop switch », « Google sign-in », « Zoom keys » et « Dashboard ».",
+          "« Check » : un bouton pour chacun de ces points, « Calendar », « TV », « Laptop switch », « Google sign-in », « Zoom keys », « Dashboard » et « HTTPS ».",
           "« Logs » : le journal du logiciel de la salle, du plus récent au plus ancien, avec « All » (tout) ou « Warnings and errors » (avertissements et erreurs).",
           "« Software » : une carte par appareil, avec sa version, la plus récente sur GitHub, « Update » (mettre à jour) et « Reboot » (redémarrer l’appareil).",
         ],
@@ -1285,7 +1285,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         type: "warning",
-        text: "Soyons honnêtes sur les tests : l’enregistrement et l’annulation, les mises à jour logicielles et le retour en arrière, et le Wi-Fi avec son filet de sécurité sont testés sur des simulateurs des outils du système, de GitHub et d’Android, pas encore sur les appareils mêmes d’une salle. Les pages de « Settings » sont en HTTP non chiffré sur le réseau du bureau : le code PIN et une clé envoyée le traversent donc en clair.",
+        text: "Soyons honnêtes sur les tests : l’enregistrement et l’annulation, les mises à jour logicielles et le retour en arrière, et le Wi-Fi avec son filet de sécurité sont testés sur des simulateurs des outils du système, de GitHub et d’Android, pas encore sur les appareils mêmes d’une salle. En HTTP non chiffré, le code PIN et une clé envoyée traversent le réseau du bureau en clair. Par l’adresse HTTPS de la salle, sur un écran qui fait confiance à l’autorité propre à la salle, ce n’est pas le cas. Le HTTPS est testé sur une machine de développement et dans des conteneurs, pas encore sur les appareils mêmes d’une salle.",
       },
     ],
     faq: [

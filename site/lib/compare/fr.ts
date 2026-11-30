@@ -73,7 +73,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Une gestion centralisée des salles dans le portail Web de Zoom, pour les administrateurs dont le rôle inclut Zoom Rooms, avec surveillance à distance, mises à jour et statistiques.",
         edge: "other",
       },
@@ -93,7 +93,7 @@ export const COMPARISONS_FR: Comparison[] = [
       "Vos réunions sont souvent organisées par d’autres organisations sur Zoom, Teams ou Webex, et la salle doit les rejoindre à partir de l’invitation de l’agenda.",
       "Les agendas de vos salles sont dans Microsoft 365 ou Exchange. Croom ne fait que lire une boîte aux lettres de salle Microsoft 365, et n’a pas encore été essayé sur une vraie.",
       "Vous voulez du matériel certifié, un fournisseur derrière le produit et une gestion centralisée pour de nombreuses salles.",
-      "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
+      "Votre politique de sécurité n’autorise pas des commandes de salle servies sans identification, ou exige des certificats d’une autorité gérée par votre organisation.",
       "Personne dans l’équipe ne veut installer et maintenir un logiciel sur un Raspberry Pi.",
     ],
     chooseCroom: [
@@ -208,7 +208,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Les appareils sont inscrits, dotés d’une licence et gérés depuis la console d’administration Google.",
         edge: "other",
       },
@@ -223,7 +223,7 @@ export const COMPARISONS_FR: Comparison[] = [
       "Vous voulez le produit de salle de Google lui-même, inscrit et géré dans la console d’administration Google.",
       "La salle doit rejoindre des réunions Teams ou Webex, ou des réunions Zoom organisées par d’autres organisations.",
       "Vous avez beaucoup de salles et voulez une seule console pour toutes.",
-      "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
+      "Votre politique de sécurité n’autorise pas des commandes de salle servies sans identification, ou exige des certificats d’une autorité gérée par votre organisation.",
       "Vous préférez acheter un appareil fini plutôt que d’en assembler et d’en maintenir un.",
     ],
     chooseCroom: [
@@ -333,7 +333,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et sécurité",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Le centre d’administration Teams et le Pro Management Portal. Démarrage sécurisé et accès affecté (Assigned Access) avec les deux licences ; configuration à distance, statistiques et accès conditionnel avec Pro.",
         edge: "other",
       },
@@ -476,7 +476,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et sécurité",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Control Hub pour le provisionnement, la surveillance et les statistiques. Administration par HTTPS et SSH, et médias chiffrés, d’après les fiches techniques.",
         edge: "other",
       },
@@ -515,7 +515,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         q: "Une salle Croom est-elle aussi sûre qu’un appareil Cisco ?",
-        a: "Non. Les fiches techniques de Cisco mentionnent l’administration par HTTPS et SSH et les médias chiffrés. Les pages des salles Croom sont ouvertes sur le réseau local en HTTP non chiffré, seul « Settings » (les réglages) étant derrière un code PIN : toute personne capable de joindre l’appareil peut donc piloter une réunion. Placez les salles Croom sur un réseau de confiance.",
+        a: "Non. Les fiches techniques de Cisco mentionnent l’administration par HTTPS et SSH et les médias chiffrés. Les pages des salles Croom sont ouvertes sur le réseau local sans identification, seul « Settings » (les réglages) étant derrière un code PIN : toute personne capable de joindre l’appareil peut donc piloter une réunion. Croom les sert aussi en HTTPS, avec un certificat de l’autorité propre à la salle, à laquelle chaque écran doit être amené à faire confiance, et cela n’a pas été essayé sur de vrais appareils. Placez les salles Croom sur un réseau de confiance.",
       },
     ],
     sources: [
@@ -614,7 +614,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Neat Pulse, un service de gestion dans le cloud : mises à jour automatiques, contrôle à distance et journaux d’audit dans l’offre gratuite Starter ; authentification unique (SSO) et accès à l’API dans les offres payantes.",
         edge: "other",
       },
@@ -732,7 +732,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Logitech Sync, une plateforme dans le cloud. La surveillance, les réglages et les mises à jour font partie de l’offre incluse dans l’achat ; l’accès à distance à l’écran de l’appareil et les alertes par e-mail demandent une offre de service payante.",
         edge: "other",
       },
@@ -753,7 +753,7 @@ export const COMPARISONS_FR: Comparison[] = [
       "Votre organisation se réunit sur Microsoft Teams et veut un appareil Teams Rooms.",
       "Vous voulez le logiciel de salle certifié de votre plateforme, sur du matériel garanti deux ans.",
       "Vous voulez une gestion dans le cloud, et une offre de service payante avec une assistance à toute heure.",
-      "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
+      "Votre politique de sécurité n’autorise pas des commandes de salle servies sans identification, ou exige des certificats d’une autorité gérée par votre organisation.",
     ],
     chooseCroom: [
       "Vous possédez déjà une caméra et un haut-parleur de conférence USB, comme une Logitech MeetUp, et vous voulez placer un Raspberry Pi derrière.",
@@ -857,7 +857,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "HP Poly Lens, un service dans le cloud : inventaire, surveillance, dépannage et mises à jour logicielles des appareils HP Poly depuis un seul endroit, avec authentification unique.",
         edge: "other",
       },
@@ -990,7 +990,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Yealink Management Cloud Service, ou la console propre à la plateforme, comme le centre d’administration Teams : mises à jour du micrologiciel par lots, alarmes par e-mail et tâches planifiées.",
         edge: "other",
       },
@@ -1011,7 +1011,7 @@ export const COMPARISONS_FR: Comparison[] = [
       "Vous voulez un appareil dédié Zoom Rooms certifié, pas une salle qui rejoint Zoom par une application SDK que vous déposez vous-même.",
       "Vous voulez un appareil fini avec une garantie matérielle de deux ans plutôt qu’un kit de pièces.",
       "La salle doit passer des appels SIP ou H.323.",
-      "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
+      "Votre politique de sécurité n’autorise pas des commandes de salle servies sans identification, ou exige des certificats d’une autorité gérée par votre organisation.",
     ],
     chooseCroom: [
       "Votre organisation fonctionne sous Google Workspace et se réunit sur Google Meet, que les pages de la MeetingBar que nous avons lues ne mentionnent pas.",
@@ -1081,7 +1081,7 @@ export const COMPARISONS_FR: Comparison[] = [
     intro:
       "Joan est une plateforme pour le lieu de travail, qui sert à réserver des salles, des bureaux, des places de parking et des équipements, avec ses propres écrans à encre électronique (ePaper) pour les portes des salles de réunion. Ses pages décrivent la réservation et l’affichage, pas une caméra ni un moyen de rejoindre un appel vidéo. Croom est un logiciel gratuit et open source qui fait tourner la réunion sur le téléviseur de la salle et sert aussi un afficheur de porte. Cette page compare donc une partie de Croom, son afficheur de porte et sa réservation, avec ce pour quoi Joan est fait.",
     verdict:
-      "Pour la seule réservation, Joan fait bien plus que Croom. Il se synchronise avec Google Workspace, Microsoft 365 et Exchange, libère les salles où personne n’a confirmé sa présence, affiche des statistiques d’utilisation, et ses écrans ePaper fonctionnent sur batterie, sans câble. L’afficheur de porte de Croom est une seule page servie par l’ordinateur de la salle. Il ne réserve que dans un agenda Google, sur un écran que vous fournissez et alimentez, et il est ouvert sur le réseau local en HTTP non chiffré. Croom a du sens quand vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet gratuit que vous hébergez vous-même, et que vous acceptez un projet jeune sans assistance d’un fournisseur.",
+      "Pour la seule réservation, Joan fait bien plus que Croom. Il se synchronise avec Google Workspace, Microsoft 365 et Exchange, libère les salles où personne n’a confirmé sa présence, affiche des statistiques d’utilisation, et ses écrans ePaper fonctionnent sur batterie, sans câble. L’afficheur de porte de Croom est une seule page servie par l’ordinateur de la salle. Il ne réserve que dans un agenda Google, sur un écran que vous fournissez et alimentez, et il est ouvert sur le réseau local sans identification. Croom a du sens quand vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet gratuit que vous hébergez vous-même, et que vous acceptez un projet jeune sans assistance d’un fournisseur.",
     table: [
       {
         criterion: "Ce que c’est",
@@ -1137,7 +1137,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Gestion et accès",
-        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, sans identification ; seul « Settings » (les réglages) est derrière un code PIN. Elles répondent en HTTP non chiffré et en HTTPS avec l’autorité de certification propre à la salle, à laquelle chaque écran doit être amené à faire confiance.",
         other: "Le portail Web MyJoan, avec authentification unique par Google ou Microsoft 365 et accès selon les rôles. Les appareils et les serveurs communiquent en TLS 1.3.",
         edge: "other",
       },
@@ -1159,7 +1159,7 @@ export const COMPARISONS_FR: Comparison[] = [
       "Vous voulez des écrans qui tiennent des mois sur batterie, sans câble jusqu’à la porte.",
       "Vous voulez la confirmation de présence, la libération automatique des salles inutilisées et des statistiques d’utilisation sur de nombreuses salles.",
       "Vous voulez aussi la réservation de bureaux, la gestion des visiteurs ou l’affichage dynamique dans le même produit.",
-      "Votre politique de sécurité n’autorise pas des pages servies en HTTP non chiffré, sans identification.",
+      "Votre politique de sécurité n’autorise pas des pages servies sans identification, ou exige des certificats d’une autorité gérée par votre organisation.",
     ],
     chooseCroom: [
       "Vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet, sans abonnement ni pour l’un ni pour l’autre.",

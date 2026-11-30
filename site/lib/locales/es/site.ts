@@ -163,7 +163,7 @@ export const SITE_ES: SiteCopy = {
         },
       ],
       tvNote: "Cualquier pantalla HDMI muestra la reunión. El control desde la mesa es para estos seis.",
-      network: "Las páginas de la sala están abiertas en tu red por HTTP sin cifrar, sin inicio de sesión. Solo Settings (los ajustes) está protegido por un PIN, y el HTTPS todavía no está hecho. Mantén las salas en una red de confianza.",
+      network: "Las páginas de la sala están abiertas en tu red, sin inicio de sesión. Solo Settings (los ajustes) está protegido por un PIN. Las páginas responden por HTTP sin cifrar y por HTTPS: cada sala tiene su propia autoridad de certificación, y una pantalla queda protegida en cuanto confía en esa autoridad. La aplicación del letrero de la puerta todavía no usa HTTPS, y el HTTPS no se ha probado en dispositivos reales. Mantén las salas en una red de confianza.",
       closing: "Siendo sinceros, Croom es joven. La mayor parte se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi, en el fork del que procede. Este proyecto todavía no lo ha verificado por sí mismo en hardware real.",
     },
     faqTitle: "Preguntas frecuentes",
@@ -171,7 +171,7 @@ export const SITE_ES: SiteCopy = {
       { q: "¿De verdad Croom es gratis?", a: "Sí. El software es gratuito y de código abierto, bajo la licencia Apache 2.0. Pagas el hardware. No hay cuenta de Croom, ni suscripción, ni versión de pago." },
       { q: "¿Qué cuentas necesito?", a: "Ninguna de Croom. Para unirse a Google Meet, la sala necesita una cuenta de Google propia: las salas del proyecto usan usuarios de Google Workspace, y no se ha probado con una cuenta personal. Para unirse a Zoom, necesita las claves de una aplicación Meeting SDK, creada con una cuenta de desarrollador de Zoom. Reservar desde las pantallas de la sala requiere Google Workspace." },
       { q: "¿La sala escucha o graba?", a: "No. La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio." },
-      { q: "¿Es seguro ponerlo en la red de mi oficina?", a: "Las páginas de la sala están abiertas a cualquiera que esté en la misma red, para que la pantalla de la mesa y el letrero de la puerta no necesiten iniciar sesión. Los ajustes están protegidos por un PIN. Por ahora, las páginas usan HTTP sin cifrar. Pon las salas en una red de confianza, como harías con una impresora." },
+      { q: "¿Es seguro ponerlo en la red de mi oficina?", a: "Las páginas de la sala están abiertas a cualquiera que esté en la misma red, para que la pantalla de la mesa y el letrero de la puerta no necesiten iniciar sesión. Los ajustes están protegidos por un PIN. Las páginas responden por HTTP sin cifrar y por HTTPS, con un certificado de la autoridad de la propia sala: una pantalla que confía en esa autoridad queda protegida de quien escuche en la red. Eso todavía no se ha probado en dispositivos reales. Pon las salas en una red de confianza, como harías con una impresora." },
     ],
     guidesTitle: "Guías",
     guidesAll: "Todas las guías",
@@ -301,7 +301,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Siendo sinceros, es joven",
         paras: [
-          "Croom todavía no se une a Microsoft Teams ni a Webex. Las páginas de la sala usan HTTP sin cifrar, así que las salas deben estar en una red de confianza.",
+          "Croom todavía no se une a Microsoft Teams ni a Webex. Las páginas de la sala no piden inicio de sesión, y el HTTPS solo protege una pantalla que confía en la autoridad de la propia sala, así que las salas deben estar en una red de confianza.",
           "La mayor parte de Croom se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi. Este proyecto todavía no lo ha verificado por sí mismo en hardware real. Las partes más recientes solo se han probado en contenedores o con simulaciones: el inicio rápido, un PC como ordenador de la sala, el control del televisor y el calendario de Microsoft 365. La página de inicio marca cuál es cuál.",
         ],
       },
@@ -362,7 +362,7 @@ export const SITE_ES: SiteCopy = {
         paras: [
           "Las páginas de la sala están abiertas a cualquiera que esté en la misma red. Es así a propósito: la pantalla de la mesa y el letrero de la puerta no necesitan iniciar sesión.",
           "También significa que cualquiera que pueda llegar al dispositivo de la sala por el puerto 8080 puede controlar una reunión y leer su título, su enlace y quién participa. Solo Settings (los ajustes) está protegido por un PIN, de 4 a 8 dígitos.",
-          "Por ahora, los dispositivos se comunican por HTTP sin cifrar. El HTTPS en los dispositivos todavía no está hecho. Pon las salas en una red de confianza, como harías con una impresora.",
+          "Los dispositivos se comunican por HTTP sin cifrar y por HTTPS. Para el HTTPS, cada sala crea una autoridad de certificación propia, sin ningún servicio externo: una pantalla que confía en ella habla con la sala de forma cifrada, y una pantalla que no confía en ella recibe la advertencia de su navegador. La aplicación del letrero de la puerta sigue usando HTTP sin cifrar, y el HTTPS no se ha probado en dispositivos reales. Pon las salas en una red de confianza, como harías con una impresora.",
           "El panel de control también se comunica por HTTP sin cifrar. Un proxy inverso propio puede poner delante TLS y el inicio de sesión de tu organización. Eso no protege las páginas de la sala en el puerto 8080.",
         ],
       },

@@ -69,7 +69,7 @@
   </div>
 
   <div class="grid c4">
-    <div class="card tint"><div class="stat">8080</div><div class="stat-label">Port for every page and API, plain HTTP on the LAN</div></div>
+    <div class="card tint"><div class="stat">8080</div><div class="stat-label">Port for every page and API, plain HTTP on the LAN (8443: the same over HTTPS)</div></div>
     <div class="card tint"><div class="stat">15 s</div><div class="stat-label">Calendar poll interval</div></div>
     <div class="card tint"><div class="stat">2 min</div><div class="stat-label">Watch after a restart before a saved change is undone</div></div>
     <div class="card tint"><div class="stat">3 min</div><div class="stat-label">Watch after an update before it is undone</div></div>
@@ -111,7 +111,7 @@
     <div class="card"><p class="kicker">Cannot</p><ul>
       <li><strong>Join or leave by itself.</strong> No auto-join, no auto-leave.</li>
       <li><strong>Control the TV over HDMI-CEC.</strong> TV control is over the network.</li>
-      <li><strong>Lock its pages.</strong> Everything on 8080 is open to the LAN but the camera's live picture; only Settings has a PIN.</li>
+      <li><strong>Lock its pages.</strong> Everything on 8080, and on 8443 over HTTPS, is open to the LAN but the camera's live picture; only Settings has a PIN.</li>
       <li><strong>Refresh its installer pieces on update.</strong> Units, udev rules, sudoers and apt packages need the installer.</li>
     </ul></div>
   </div>
@@ -156,7 +156,7 @@
   <div class="keep">
   <h3 class="sub">Network</h3>
   <ul>
-    <li><strong>In:</strong> TCP 8080 from the touch Pi, door sign and laptops on the LAN; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.</li>
+    <li><strong>In:</strong> TCP 8080 from the touch Pi, door sign and laptops on the LAN, and TCP 8443 for the same pages over HTTPS; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.</li>
     <li><strong>Out:</strong> the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, and ESPN for door sign scores. The full list is in Section 13.</li>
     <li><strong>Never to the other screens.</strong> The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.</li>
   </ul>
@@ -320,6 +320,7 @@ sudo reboot</pre>
       <tr><td>calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path</td><td>""</td><td>Calendar</td><td>A Microsoft 365 room mailbox, read only (Section 05). The secret's file is <span class="chip">/etc/croom/microsoft-credentials.json</span>.</td></tr>
       <tr><td>calendar.booking_start, booking_end</td><td>08:00, 18:00</td><td>Calendar (live)</td><td>On the quarter hour; end after start.</td></tr>
       <tr><td>control.enabled, host, port</td><td>true, 0.0.0.0, 8080</td><td>Refused</td><td>Settings refuses to change them.</td></tr>
+      <tr><td>control.https_port</td><td>8443</td><td>By hand</td><td>The same pages over HTTPS; 0 turns it off. No page of Settings offers it.</td></tr>
       <tr><td>control.screensaver</td><td>info</td><td>—</td><td>First style only; the table's choice is kept in <span class="chip">control-settings.json</span>.</td></tr>
       <tr><td>control.camera_presets</td><td>Wide, Table, Whiteboard</td><td>Devices (live)</td><td>Names of preset slots 1 to 3.</td></tr>
       <tr><td>control.camera_auto_framing</td><td>off</td><td>AI &amp; dashboard (live)</td><td><span class="chip">off</span>, <span class="chip">call_start</span>, <span class="chip">dynamic</span> or <span class="chip">track</span> (Section 08).</td></tr>
@@ -375,10 +376,10 @@ sudo reboot</pre>
       <tr><td>Door sign pictures</td><td>The room's own photographs for the door sign, kept in <span class="chip">/var/lib/croom/sign-pictures/</span>: add (from a laptop or a phone), put one on the sign, remove. Live; no root helper.</td></tr>
       <tr><td>AI &amp; dashboard</td><td>Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token.</td></tr>
       <tr><td>Network</td><td>Each device's Wi-Fi or Ethernet, network, signal, address; <span class="ui">Change Wi-Fi</span> with a 90-second safety net; <span class="ui">Forget</span>.</td></tr>
-      <tr><td>Check</td><td>Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard (each up to 60 s); <span class="ui">Capture the next Google Meet call</span>.</td></tr>
+      <tr><td>Check</td><td>Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard, HTTPS (each up to 60 s); <span class="ui">Capture the next Google Meet call</span>.</td></tr>
       <tr><td>Logs</td><td>The croom journal, newest first, 200 lines a page, All or Warnings and errors.</td></tr>
       <tr><td>Software</td><td>Each device's version and the newest; <span class="ui">Update</span>, <span class="ui">Reboot</span>, <span class="ui">Restart room software</span>, <span class="ui">Switch back to</span>, <span class="ui">Update all</span>; Devices waiting to join.</td></tr>
-      <tr><td>Security</td><td>Change the PIN.</td></tr>
+      <tr><td>Security</td><td>Change the PIN. HTTPS: its addresses, the authority's fingerprint, <span class="ui">Make a new authority</span>, <span class="ui">Settings over HTTPS only</span>.</td></tr>
     </tbody>
   </table>
   <ul>
@@ -387,6 +388,20 @@ sudo reboot</pre>
     <li><strong>No helper:</strong> pages that need the root helper say "Not available on this device" (Section 10).</li>
   </ul>
   <div class="callout"><p class="kicker">Not yet verified</p><p>Settings' room-management jobs (NetworkManager, systemd, journald, pip, git, GitHub) are verified against stand-ins, not yet on a room's own Pis. The README's hands-on checklist is still to be run.</p></div>
+
+  <div class="keep">
+  <h3 class="sub">HTTPS on the room's pages</h3>
+  <p>The TV Pi serves the same pages a second time, over HTTPS on port <strong>8443</strong>, with a certificate from a certificate authority it makes for itself (<span class="chip">/var/lib/croom/https/</span>). Port 8080 goes on answering over plain HTTP and does not redirect.</p>
+  <ul>
+    <li><strong>What it protects:</strong> a screen that opens the HTTPS address and trusts the room's authority. Nobody on the network then reads the PIN or a key. The pages still need no sign-in.</li>
+    <li><strong>The touch Pi:</strong> run <span class="chip">sudo bash installer/install-kiosk.sh --url https://&lt;TV Pi&gt;:8443/</span> on it. It fetches the authority and prints its fingerprint: compare it with <span class="ui">Settings › Security</span>.</li>
+    <li><strong>A phone or a laptop:</strong> open <span class="chip">http://&lt;TV Pi&gt;:8080/trust</span> and follow it. Without that, the browser shows a warning.</li>
+    <li><strong>The door sign app:</strong> stays on plain HTTP. It does not use HTTPS yet.</li>
+    <li><strong>By itself:</strong> the room replaces its certificate before it ends (397 days) and when its address changes. Nothing renews the authority (10 years): <span class="ui">Make a new authority</span> does, and every screen must then trust the room again.</li>
+    <li><strong>Turn it off:</strong> <span class="chip">control.https_port: 0</span> in config.yaml. Take that line out before switching back to a version from before HTTPS.</li>
+  </ul>
+  <div class="callout"><p class="kicker">Not yet verified</p><p>HTTPS was run on a development machine and in containers, not yet on a Raspberry Pi, a phone or a wall panel.</p></div>
+  </div>
 
   <div class="keep">
   <h3 class="sub">The table's own choices: control-settings.json</h3>
@@ -767,6 +782,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>Google sign-in</td><td>Reads the profile's cookies: "Signed in as …" or "Not signed in: the profile holds no Google session".</td></tr>
       <tr><td>Zoom keys</td><td>The same as <span class="chip">croom --check-zoom</span>.</td></tr>
       <tr><td>Dashboard</td><td>Says whether the room is connected to the dashboard and as which device, or why not and what to do. Opens no connection of its own. It has no <span class="chip">croom</span> command.</td></tr>
+      <tr><td>HTTPS</td><td>Opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. It has no <span class="chip">croom</span> command.</td></tr>
     </tbody>
   </table>
   <p>Each check stops after 60 seconds. Checks run side by side but not twice at once ("Already running"). None is refused during a meeting.</p>
@@ -980,6 +996,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>…/tv-settings.json, tv-&lt;hash&gt;-key, tv-client-key</td><td>600</td><td>Chosen TV; pairing keys, one per brand and address</td></tr>
       <tr><td>…/calendar-cache.json, bookings.json, ended-early.json</td><td>600</td><td>Last calendar read; room bookings and their sync state; meetings ended early with End now</td></tr>
       <tr><td>…/laptop.json</td><td>600</td><td>Laptop mode state</td></tr>
+      <tr><td>…/https/</td><td>700</td><td>The room's own certificate authority and the certificate its HTTPS port serves (four files, each 600). Deleting the folder makes a new authority at the next start: every screen must then trust the room again</td></tr>
       <tr><td>…/dashboard-state.json</td><td>600</td><td>The room's device id and device key for the dashboard. To enrol again, save a new token in Settings › AI &amp; dashboard and restart; no need to delete it</td></tr>
       <tr><td>…/door-sign/, meet-capture-*.zip</td><td></td><td>Door sign APKs (two newest); Meet captures (three newest)</td></tr>
       <tr><td>…/sign-pictures/</td><td>room user, files 600</td><td>The room's own photographs for the door sign, twelve at most: <span class="chip">own-&lt;16 hex&gt;.jpg</span> and its <span class="chip">-small.jpg</span>, each made by the room from an upload. One deleted by hand is gone from the room at its next start</td></tr>
@@ -1001,6 +1018,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
     <thead><tr><th>Direction</th><th>Port or address</th><th>Purpose</th></tr></thead>
     <tbody>
       <tr><td>In, LAN</td><td>TCP 8080</td><td>Room page <span class="chip">/</span>, door sign <span class="chip">/sign</span>, TV page <span class="chip">/tv</span>, <span class="chip">/api/…</span>, WebSocket <span class="chip">/ws/pointer</span></td></tr>
+      <tr><td>In, LAN</td><td>TCP 8443</td><td>The same pages and routes over HTTPS, with a certificate from the room's own authority; <span class="chip">/trust</span> says how a phone or laptop comes to trust it</td></tr>
       <tr><td>In, loopback</td><td>127.0.0.1, any free port</td><td>The page Zoom's SDK runs in; refuses anyone but the Pi itself</td></tr>
       <tr><td>In, local socket</td><td>/run/croom-admin.sock</td><td>The root helper (mode 660, the room user's group)</td></tr>
       <tr><td>In, LAN UDP</td><td>any port</td><td>Replies from TVs during Find TVs: a firewall that blocks inbound UDP hides every TV</td></tr>

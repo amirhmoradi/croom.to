@@ -49,14 +49,14 @@ The table screen is where people join calls, book the room, run the meeting and 
 | Scale | Chromium runs at 1.5×, so the page lays out at 1280×800; buttons are about 11 mm tall. Every screen fits without page scrolling. |
 | Power | **Not specified.** Whatever powers it, after a power cut the Pi must boot to the desktop by itself so the kiosk restarts. |
 | Audio | Only the on-screen keyboard's key click plays on the touch Pi's own audio output. Call sound comes from the TV Pi's speaker. |
-| Network | Ethernet or Wi-Fi, managed by NetworkManager (`nmcli` is needed for Wi-Fi changes from Settings). It must reach the TV Pi on TCP **8080**, and github.com on HTTPS for updates. |
+| Network | Ethernet or Wi-Fi, managed by NetworkManager (`nmcli` is needed for Wi-Fi changes from Settings). It must reach the TV Pi on TCP **8080** (or **8443**, when it was set up with the room's HTTPS address), and github.com on HTTPS for updates. |
 | Cabling | Not cabled to the TV Pi. It needs only power and the network. |
 
 ### What the touch Pi talks to
 
 | Peer | How | When |
 | --- | --- | --- |
-| TV Pi | HTTP and WebSocket to `http://<TV Pi>:8080` | Always: the page, every API, the touchpad link `/ws/pointer`, and the agent's check-in every 5 s. |
+| TV Pi | HTTP and WebSocket to `http://<TV Pi>:8080`, or HTTPS to `https://<TV Pi>:8443` when it was set up with that address | Always: the page, every API, the touchpad link `/ws/pointer`, and the agent's check-in every 5 s. |
 | GitHub | HTTPS 443, `git fetch` of `amirhmoradi/croom.to` | Only during an update. |
 | Apt mirrors | HTTP/HTTPS | During install, and during an update if a package is missing. |
 | Calendar, TV, door sign, dashboard | None directly | The TV Pi talks to all of them; the touch Pi asks the TV Pi. |
@@ -217,6 +217,7 @@ sudo bash installer/install-kiosk.sh --url http://<TV Pi address>:8080/
 sudo reboot
 ```
 
+- **To use the room's HTTPS address,** give `--url https://<TV Pi address>:8443/` instead. The installer then fetches the room's own certificate authority, prints its fingerprint, and makes Chromium and the agent trust it. Compare the fingerprint with **Settings › Security** on the room page; with `--fingerprint` and that fingerprint, the installer stops unless they are the same. Not yet tried on a real touch Pi.
 - **Run it with sudo from the desktop user.** Run as root directly, it stops with "Run with sudo from the desktop user's login, so the kiosk starts in that desktop".
 - **Run it from a git clone.** Otherwise: "Run this from a clone of the repository".
 - **`--url` is required.** Without it: "Say which room page to show". `--help` prints the usage.
@@ -286,7 +287,7 @@ There is no `config.yaml` on the touch Pi. What it shows and how the room behave
 | What | Where | Content |
 | --- | --- | --- |
 | Kiosk URL | `/usr/local/bin/croom-kiosk` | The room page with `?keyboard=1` |
-| Agent config | `/var/lib/croom-kiosk/config.json` (root, 600) | `{"url": "http://<TV Pi>:8080/", "user": "pi"}` |
+| Agent config | `/var/lib/croom-kiosk/config.json` (root, 600) | `{"url": "http://<TV Pi>:8080/", "user": "pi"}`; with an HTTPS address also `"authority"`, the file the room is checked against (`/etc/croom-kiosk/room-authority.pem`) |
 | Agent identity | `/var/lib/croom-kiosk/identity.json` (root, 600) | Its id and secret token |
 | Autostart | `~/.config/labwc/autostart` | The launcher line |
 | Wi-Fi profiles | `/etc/NetworkManager/system-connections/` | Those made from Settings are `croom-<uuid>.nmconnection` (root, 600) |
@@ -323,10 +324,10 @@ To point the touch Pi at a new TV Pi address, re-run the installer with the new 
 | Door sign pictures | The room's own photographs for the door sign (JPEG, PNG or WebP by content, up to 20 MB each, twelve at most; the room keeps its own JPEG copy of each, 1920 pixels at most). **Add pictures** from a laptop or a phone; on the touch Pi the page shows the pictures and **Remove** but no **Add pictures**. A tap puts a picture on the sign; **Remove** takes a second tap. Kept in `/var/lib/croom/sign-pictures/` on the TV Pi. |
 | AI & dashboard | Auto framing (Off, At the start of calls, Throughout calls, or Throughout calls, following people (AI HAT)), Count the people in the room, and Release a booking nobody came to after (minutes) (0 to 60; 0 never releases). All three are off until chosen and apply at once. Then the dashboard on or off, its address and the Enrollment token. |
 | Network | A card per device (TV Pi, **Touch Pi**, door sign): Wi-Fi or Ethernet, network, signal, address, **Change Wi-Fi**, **Forget** (see Managing it from the room). |
-| Check | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys** and **Dashboard** (whether the room is connected to the dashboard, or why not); and **Capture the next Google Meet call** for support. None checks the touch Pi. |
+| Check | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard** (whether the room is connected to the dashboard, or why not) and **HTTPS** (the room's own certificate and authority); and **Capture the next Google Meet call** for support. None checks the touch Pi. |
 | Logs | The TV Pi's `croom` journal, newest first, 200 lines and **Load more**, with **All** / **Warnings and errors**. **Not the touch Pi's logs.** |
 | Software | A card for the TV Pi, one per joined device, **Update all**, and **Devices waiting to join** (see Managing it from the room). |
-| Security | Change the PIN. |
+| Security | Change the PIN. HTTPS: its addresses, whether this screen is on it, the authority's fingerprint, **Make a new authority**, **Settings over HTTPS only**. |
 
 ### Saving rules
 
@@ -505,7 +506,7 @@ The touch Pi makes its own id and 256-bit token on first start; no token ever co
 ### Security in brief
 
 - **An open room page.** On the LAN, anyone can open the room page, drive the call, the camera and the TV, and read `/api/status`, which includes the meeting link and recent chat. This is by design; keep the room on the office network. Only the camera's live picture is kept to an allowed touch Pi.
-- **Plain HTTP.** The PIN, keys and Wi-Fi passwords cross the LAN unencrypted, including the Wi-Fi password sent to the touch Pi in a check-in answer.
+- **Plain HTTP, unless it was set up with the room's HTTPS address.** Over plain HTTP the PIN, keys and Wi-Fi passwords cross the LAN unencrypted, including the Wi-Fi password sent to the touch Pi in a check-in answer. Set up with `--url https://<TV Pi address>:8443/`, the page and the agent's check-in go over HTTPS, checked against the room's own certificate authority. That was run in a container, not yet on a real touch Pi.
 - **A narrow root agent.** It accepts only five jobs, checks every argument, never runs a shell, checks an update's commit on GitHub itself, and runs only root-owned releases no one else can write.
 
 ## Logs and diagnostics
@@ -688,6 +689,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | Port | Use |
 | --- | --- |
 | TCP 8080, touch Pi to TV Pi | Room page, APIs, touchpad, check-in |
+| TCP 8443, touch Pi to TV Pi | The same over HTTPS, when the touch Pi was set up with the room's HTTPS address |
 | TCP 443, touch Pi to github.com | Fetching an update |
 | TCP 80 and 443, touch Pi to apt mirrors | Install, and an update that needs a package |
 | TCP 22, to the touch Pi | SSH, if turned on |

@@ -53,7 +53,7 @@ The door sign tells people in the hall whether the room is free, who has it and 
 | --- | --- |
 | Panel | SMT1019 10.1-inch wall panel by Apolosign / Hopestar. Rockchip RK3576, Android 14. |
 | Power | PoE from a switch or injector, or the panel's own power supply. |
-| Network | Ethernet (`eth0`) or Wi-Fi. It must reach the TV Pi on TCP **8080**, plain HTTP. The panel itself needs no internet access. |
+| Network | Ethernet (`eth0`) or Wi-Fi. It must reach the TV Pi on TCP **8080**, plain HTTP: the app does not use the room's HTTPS port (8443) yet. The panel itself needs no internet access. |
 | Ports | USB-C, used as the data cable for adb during setup. |
 | Light bar | RGB LEDs round the panel's edge, controlled through the kernel device `/dev/ledjni`. |
 | Other tablets | The app runs on any Android 8.0+ tablet, without the light bar. Remote updates need Android 12+, Wi-Fi changes Android 11+. |

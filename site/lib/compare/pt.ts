@@ -20,7 +20,7 @@ const C = {
   laptop: "Sem suporte. Em vez disso, o Laptop mode empresta a câmera, o viva-voz e a TV da sala a um notebook na mesa.",
   calendar: "Google Agenda, com reserva pelas telas da sala. Uma caixa de correio de sala do Microsoft 365 é apenas lida, e isso foi testado só com um simulador.",
   management:
-    "Um painel de controle que você mesmo hospeda. As páginas da sala ficam abertas a qualquer pessoa na rede local, em HTTP simples; só Settings fica protegido por um PIN.",
+    "Um painel de controle que você mesmo hospeda. As páginas da sala ficam abertas a qualquer pessoa na rede local, sem login; só Settings fica protegido por um PIN. Elas respondem em HTTP simples e em HTTPS com a autoridade certificadora da própria sala, na qual é preciso fazer cada tela confiar.",
   none: "Não há. Um projeto comunitário jovem, sem suporte de fornecedor, sem certificação e sem garantia. O projeto ainda não verificou o Croom por conta própria em hardware real.",
   servers: "Sem servidores, conta ou telemetria do Croom. A sala fala com o Zoom, o Google, o seu próprio painel de controle e o GitHub.",
 };
@@ -107,7 +107,7 @@ export const COMPARISONS_PT: Comparison[] = [
       "As suas reuniões costumam ser organizadas por outras organizações no Zoom, no Teams ou no Webex, e a sala precisa entrar nelas a partir do convite da agenda.",
       "As agendas das suas salas estão no Microsoft 365 ou no Exchange. O Croom só lê uma caixa de correio de sala do Microsoft 365, e ainda não foi experimentado com uma real.",
       "Você quer hardware certificado, um fornecedor por trás do produto e gerenciamento central para muitas salas.",
-      "A sua política de segurança não permite controles de sala servidos em HTTP simples, sem login.",
+      "A sua política de segurança não permite controles de sala servidos sem login, ou exige certificados de uma autoridade gerenciada pela sua organização.",
       "Ninguém na equipe quer instalar e manter software em um Raspberry Pi.",
     ],
     chooseCroom: [
@@ -237,7 +237,7 @@ export const COMPARISONS_PT: Comparison[] = [
       "Você quer o produto de sala do próprio Google, registrado e gerenciado no Admin Console do Google.",
       "A sala precisa entrar em reuniões do Teams ou do Webex, ou em reuniões do Zoom organizadas por outras organizações.",
       "Você tem muitas salas e quer um único console para todas.",
-      "A sua política de segurança não permite controles de sala servidos em HTTP simples, sem login.",
+      "A sua política de segurança não permite controles de sala servidos sem login, ou exige certificados de uma autoridade gerenciada pela sua organização.",
       "Você prefere comprar um dispositivo pronto a montar e manter um.",
     ],
     chooseCroom: [
@@ -529,7 +529,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "Uma sala Croom é tão segura quanto um dispositivo da Cisco?",
-        a: "Não. As fichas técnicas da Cisco listam administração por HTTPS e SSH e mídia criptografada. As páginas da sala do Croom ficam abertas na rede local em HTTP simples, com apenas Settings protegido por um PIN, então qualquer pessoa que consiga acessar o aparelho pode controlar uma reunião. Coloque as salas Croom em uma rede em que você confia.",
+        a: "Não. As fichas técnicas da Cisco listam administração por HTTPS e SSH e mídia criptografada. As páginas da sala do Croom ficam abertas na rede local sem login, com apenas Settings protegido por um PIN, então qualquer pessoa que consiga acessar o aparelho pode controlar uma reunião. O Croom também as serve em HTTPS, com um certificado da autoridade da própria sala, na qual é preciso fazer cada tela confiar, e isso não foi experimentado em aparelhos reais. Coloque as salas Croom em uma rede em que você confia.",
       },
     ],
     sources: [
@@ -767,7 +767,7 @@ export const COMPARISONS_PT: Comparison[] = [
       "A sua organização se reúne no Microsoft Teams e quer um dispositivo Teams Rooms.",
       "Você quer o software de sala certificado da sua própria plataforma, em um hardware com garantia de dois anos.",
       "Você quer gerenciamento em nuvem e um plano de serviço pago com suporte a qualquer hora do dia e da noite.",
-      "A sua política de segurança não permite controles de sala servidos em HTTP simples, sem login.",
+      "A sua política de segurança não permite controles de sala servidos sem login, ou exige certificados de uma autoridade gerenciada pela sua organização.",
     ],
     chooseCroom: [
       "Você já tem uma câmera e um viva-voz USB, como uma Logitech MeetUp, e quer colocar um Raspberry Pi atrás dela.",
@@ -1025,7 +1025,7 @@ export const COMPARISONS_PT: Comparison[] = [
       "Você quer um appliance certificado do Zoom Rooms, não uma sala que entra no Zoom por um app do SDK que você mesmo registra.",
       "Você quer um dispositivo pronto, com garantia de hardware de dois anos, em vez de um kit de peças.",
       "A sala precisa fazer chamadas SIP ou H.323.",
-      "A sua política de segurança não permite controles de sala servidos em HTTP simples, sem login.",
+      "A sua política de segurança não permite controles de sala servidos sem login, ou exige certificados de uma autoridade gerenciada pela sua organização.",
     ],
     chooseCroom: [
       "A sua organização usa o Google Workspace e se reúne no Google Meet, que as páginas da MeetingBar que lemos não mencionam.",
@@ -1095,7 +1095,7 @@ export const COMPARISONS_PT: Comparison[] = [
     intro:
       "O Joan é uma plataforma para o ambiente de trabalho que reserva salas, mesas de trabalho, vagas de estacionamento e ativos, com telas ePaper próprias para as portas das salas de reunião. As páginas dele descrevem reservas e telas, não uma câmera nem um jeito de entrar em uma videochamada. O Croom é um software gratuito e de código aberto que conduz a reunião na TV da sala e também serve uma placa de porta. Por isso, esta página compara uma parte do Croom, a placa da porta e as reservas, com aquilo para que o Joan foi feito.",
     verdict:
-      "Só para reservas, o Joan faz muito mais do que o Croom. Ele sincroniza com o Google Workspace, o Microsoft 365 e o Exchange, libera as salas em que ninguém fez check-in, mostra análises de uso, e as telas ePaper dele funcionam a bateria, sem cabo. A placa da porta do Croom é uma única página servida pelo computador da sala. Ela só reserva em uma agenda do Google, em uma tela que você fornece e alimenta, e fica aberta na rede local em HTTP simples. O Croom faz sentido quando você quer o sistema de vídeo da sala e a placa da porta dela em um único projeto gratuito, hospedado por você mesmo, e aceita um projeto jovem, sem suporte de fornecedor.",
+      "Só para reservas, o Joan faz muito mais do que o Croom. Ele sincroniza com o Google Workspace, o Microsoft 365 e o Exchange, libera as salas em que ninguém fez check-in, mostra análises de uso, e as telas ePaper dele funcionam a bateria, sem cabo. A placa da porta do Croom é uma única página servida pelo computador da sala. Ela só reserva em uma agenda do Google, em uma tela que você fornece e alimenta, e fica aberta na rede local sem login. O Croom faz sentido quando você quer o sistema de vídeo da sala e a placa da porta dela em um único projeto gratuito, hospedado por você mesmo, e aceita um projeto jovem, sem suporte de fornecedor.",
     table: [
       {
         criterion: "O que é",
@@ -1173,7 +1173,7 @@ export const COMPARISONS_PT: Comparison[] = [
       "Você quer telas que funcionam por meses a bateria, sem cabo até a porta.",
       "Você quer check-in, liberação automática das salas não usadas e análises de uso em muitas salas.",
       "Você também quer reserva de mesas de trabalho, gestão de visitantes ou sinalização digital no mesmo produto.",
-      "A sua política de segurança não permite páginas servidas em HTTP simples, sem login.",
+      "A sua política de segurança não permite páginas servidas sem login, ou exige certificados de uma autoridade gerenciada pela sua organização.",
     ],
     chooseCroom: [
       "Você quer o sistema de vídeo da sala e a placa da porta dela em um único projeto, sem assinatura para nenhum dos dois.",
