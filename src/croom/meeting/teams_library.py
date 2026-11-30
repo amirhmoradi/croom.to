@@ -103,9 +103,10 @@ def keep(data_dir: Path, files: Dict[str, bytes], now: Optional[datetime] = None
             (staging / name).write_bytes(content)
         saved = (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat()
         (staging / SAVED).write_text(json.dumps({"package": PACKAGE, "version": VERSION, "saved": saved}), encoding="utf-8")
+        # (the room's own agent serves the file to its own browser: nobody else on the machine needs to read it)
         for path in staging.iterdir():
-            os.chmod(path, 0o644)
-        os.chmod(staging, 0o755)
+            os.chmod(path, 0o600)
+        os.chmod(staging, 0o700)
         if folder.exists():
             shutil.rmtree(folder)
         os.replace(staging, folder)
