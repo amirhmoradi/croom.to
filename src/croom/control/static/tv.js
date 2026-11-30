@@ -13,11 +13,15 @@
 
   const el = (id) => document.getElementById(id);
   const model = { status: null, events: [], offline: false, style: "info", setup: null };
+  // The room's language (i18n.js, spec 2026-11-29 room screens languages): every word by its key, with its English beside it.
+  const I18N = window.croomI18n;
+  const T = I18N.T, TN = I18N.TN;
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "October 13, 2026"
-  // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
-  const fmtTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0");   // no-break space: a time never splits across lines
-  const fmtDate = (d) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+  // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times). In another language, the language's own forms.
+  const fmtTime = (d) => (!I18N.english ? I18N.time(d)
+    : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0"));   // no-break space: a time never splits across lines
+  const DATE = { month: "long", day: "numeric", year: "numeric" };
+  const fmtDate = (d) => (I18N.english ? d.toLocaleDateString("en-US", DATE) : I18N.date(d, DATE));
 
   async function getJson(path) {
     const options = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(4000) } : {};
@@ -87,7 +91,7 @@
 
     function setFailed(value) {
       failed = value;
-      caption.textContent = failed ? "Camera preview unavailable" : "Camera preview";
+      caption.textContent = failed ? T("tv.preview_unavailable", "Camera preview unavailable") : T("tv.preview", "Camera preview");
     }
 
     function release(s) {
@@ -240,9 +244,9 @@
     el("first-run-lead").hidden = !found.url;
     url.classList.toggle("none", !found.url);
     if (found.url) writeAddress(url, "", found.url);
-    else { url.style.fontSize = ""; url.textContent = model.setup ? NO_ADDRESS : ""; }
+    else { url.style.fontSize = ""; url.textContent = model.setup ? T("tv.no_address", NO_ADDRESS) : ""; }
     name.hidden = !found.name_url;
-    if (found.name_url) writeAddress(name, "or ", found.name_url);
+    if (found.name_url) writeAddress(name, T("tv.or", "or") + " ", found.name_url);
     drawCode(found.url ? found.qr : null);
     fitAddresses();
   }
@@ -257,7 +261,7 @@
     renderFirstRun(firstRun);
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
     if (model.offline) {
-      setStatus("offline", "Not connected", "Not connected", "Croom is not answering on this device.");
+      setStatus("offline", T("common.not_connected", "Not connected"), T("common.not_connected", "Not connected"), T("tv.offline_detail", "Croom is not answering on this device."));
       return;
     }
     const s = model.status;
@@ -271,16 +275,19 @@
     const next = earliest(cal.next, upcomingEvent(now));
 
     if (IN_PROGRESS.includes(m.state)) {
-      setStatus("occupied", "In use", "In use", m.title || "");
+      setStatus("occupied", T("status.in_use", "In use"), T("status.in_use", "In use"), m.title || "");
     } else if (current) {
-      setStatus("occupied", "Booked", "Booked until " + fmtTime(new Date(current.end_time)), current.title);
+      setStatus("occupied", T("tv.booked", "Booked"), T("status.booked_until", "Booked until {time}", { time: fmtTime(new Date(current.end_time)) }), current.title);
     } else if (next && startMs(next) - now <= SOON_MS) {
       const minutes = Math.max(0, Math.round((startMs(next) - now) / 60000));
-      setStatus("soon", "Starting soon", minutes === 0 ? next.title + " is starting" : next.title + " starts in " + plural(minutes, "minute"), fmtTime(new Date(next.start_time)) + " to " + fmtTime(new Date(next.end_time)));
+      setStatus("soon", T("status.starting_soon", "Starting soon"), minutes === 0 ? T("status.title_starting", "{title} is starting", { title: next.title })
+        : TN("status.title_starts_in", minutes, "{title} starts in {n} minute", "{title} starts in {n} minutes", { title: next.title }),
+        T("status.time_range", "{start} to {end}", { start: fmtTime(new Date(next.start_time)), end: fmtTime(new Date(next.end_time)) }));
     } else if (next) {
-      setStatus("free", "Available", "Free until " + fmtTime(new Date(next.start_time)), "Next: " + next.title);
+      setStatus("free", T("tv.available", "Available"), T("status.free_until", "Free until {time}", { time: fmtTime(new Date(next.start_time)) }), T("status.next", "Next: {title}", { title: next.title }));
     } else {
-      setStatus("free", "Available", cal.connected ? "Free for the rest of the day" : "Free", cal.connected ? "Nothing else is booked in here today." : "");
+      setStatus("free", T("tv.available", "Available"), cal.connected ? T("status.free_rest_of_day", "Free for the rest of the day") : T("status.free", "Free"),
+        cal.connected ? T("status.nothing_else_booked", "Nothing else is booked in here today.") : "");
     }
   }
 

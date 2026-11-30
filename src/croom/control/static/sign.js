@@ -30,16 +30,21 @@
 
   const el = (id) => document.getElementById(id);
   const model = { status: null, events: [], week: null, weekFailed: false, offline: false };
+  // The room's language (i18n.js, spec 2026-11-29 room screens languages): every word by its key, with its English beside it.
+  const I18N = window.croomI18n;
+  const T = I18N.T, TN = I18N.TN;
 
   const platformNames = { zoom: "Zoom", google_meet: "Google Meet", teams: "Teams", webex: "Webex" };
   const platformName = (key) => platformNames[key] || key || "";
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "Monday, October 13, 2026"
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
-  const fmtTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0");   // no-break space: a time never splits across lines
-  const fmtDate = (d) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  // In another language than English, the language's own forms (i18n.js).
+  const fmtTime = (d) => (!I18N.english ? I18N.time(d)
+    : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0"));   // no-break space: a time never splits across lines
+  const DATE = { weekday: "long", month: "long", day: "numeric", year: "numeric" };
+  const fmtDate = (d) => (I18N.english ? d.toLocaleDateString("en-US", DATE) : I18N.date(d, DATE));
   // A day the room's calendar names ("2026-10-14") is a date, not an instant: it is read as the browser's own day, so no time zone moves it.
-  const fmtDay = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-  const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+  const fmtDay = (iso) => (I18N.english ? I18N.dayOf(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : I18N.date(I18N.dayOf(iso), { month: "short", day: "numeric" }));
 
   const timeout = () => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(4000) } : {});
 
@@ -244,12 +249,12 @@
   const offlineSince = (cal) => (booking(cal) && booking(cal).offline_since) || (cal && cal.offline_since) || null;
   const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
   const READ_ONLY_NOTE = "Book this room in Outlook: booking here is not set up.";
-  const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : "Google Calendar");
+  const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : T("calendar.google", "Google Calendar"));
 
   function render() {
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
     if (model.offline) {
-      setStatus("offline", "Sign not connected", "Check that Croom is running on the room's device.");
+      setStatus("offline", T("sign.offline", "Sign not connected"), T("sign.offline_detail", "Check that Croom is running on the room's device."));
       el("sign-actions").hidden = true;   // nothing to book with: the room cannot be reached
       fitRoomName();   // its two lines of detail are a taller status than the one before
       return;
@@ -271,19 +276,21 @@
     const next = earliest(cal.next, upcomingEvent(now));
 
     if (IN_PROGRESS.includes(m.state)) {
-      const until = current ? " until " + fmtTime(new Date(current.end_time)) : "";
-      setStatus("occupied", "In use" + until, m.title || (current ? current.title : platformName(m.platform)));
+      const until = current ? T("sign.in_use_until", "In use until {time}", { time: fmtTime(new Date(current.end_time)) }) : T("status.in_use", "In use");
+      setStatus("occupied", until, m.title || (current ? current.title : platformName(m.platform)));
     } else if (current) {
-      setStatus("occupied", "Booked until " + fmtTime(new Date(current.end_time)), current.title);
+      setStatus("occupied", T("status.booked_until", "Booked until {time}", { time: fmtTime(new Date(current.end_time)) }), current.title);
     } else if (next && new Date(next.start_time).getTime() - now <= SOON_MS) {
       const minutes = Math.max(0, Math.round((new Date(next.start_time).getTime() - now) / 60000));
-      const when = minutes === 0 ? "is starting" : "starts in " + plural(minutes, "minute");
-      const chip = shortSign.matches ? (minutes === 0 ? "Starting now" : "Starts in " + plural(minutes, "minute")) : next.title + " " + when;   // a short sign: no title in the chip
-      setStatus("soon", chip, fmtTime(new Date(next.start_time)) + " to " + fmtTime(new Date(next.end_time)));
+      const titled = minutes === 0 ? T("status.title_starting", "{title} is starting", { title: next.title })
+        : TN("status.title_starts_in", minutes, "{title} starts in {n} minute", "{title} starts in {n} minutes", { title: next.title });
+      const chip = shortSign.matches ? (minutes === 0 ? T("sign.starting_now", "Starting now") : TN("sign.starts_in", minutes, "Starts in {n} minute", "Starts in {n} minutes")) : titled;   // a short sign: no title in the chip
+      setStatus("soon", chip, T("status.time_range", "{start} to {end}", { start: fmtTime(new Date(next.start_time)), end: fmtTime(new Date(next.end_time)) }));
     } else if (next) {
-      setStatus("free", "Free until " + fmtTime(new Date(next.start_time)), "Next: " + next.title);
+      setStatus("free", T("status.free_until", "Free until {time}", { time: fmtTime(new Date(next.start_time)) }), T("status.next", "Next: {title}", { title: next.title }));
     } else {
-      setStatus("free", scheduled(cal) ? "Free for the rest of the day" : "Free", scheduled(cal) ? "Nothing else is booked in here today." : "");
+      setStatus("free", scheduled(cal) ? T("status.free_rest_of_day", "Free for the rest of the day") : T("status.free", "Free"),
+        scheduled(cal) ? T("status.nothing_else_booked", "Nothing else is booked in here today.") : "");
     }
 
     // A booking made, ended or cancelled at either screen, or a new read of the calendar, moves the revision: read the day again now, not
@@ -310,8 +317,9 @@
     const upcoming = scheduled(cal) ? model.events.filter((ev) => new Date(ev.end_time).getTime() > now).slice(0, TODAY_ROWS) : [];
     const b = booking(cal);
     const since = !cal.connected && offlineSince(cal);
-    const offline = [since ? "Calendar offline since " + fmtTime(new Date(since)) + "." + (b ? " Bookings made here will sync." : "") : "",
-      cal.read_only ? READ_ONLY_NOTE : ""].filter(Boolean).join(" ");
+    const offline = [since ? T("calendar.offline_since", "Calendar offline since {time}.", { time: fmtTime(new Date(since)) }) : "",
+      since && b ? T("calendar.will_sync", "Bookings made here will sync.") : "",
+      cal.read_only ? T("calendar.read_only", READ_ONLY_NOTE) : ""].filter(Boolean).join(I18N.gap);
     const key = JSON.stringify([scheduled(cal), current && current.id, upcoming, offline, Boolean(b)]);
     if (key === eventsKey) return;
     eventsKey = key;
@@ -320,7 +328,7 @@
       note.textContent = "";
       return;
     }
-    note.textContent = [upcoming.length ? "" : "Nothing else scheduled today.", offline].filter(Boolean).join(" ");
+    note.textContent = [upcoming.length ? "" : T("calendar.nothing_else_today", "Nothing else scheduled today."), offline].filter(Boolean).join(I18N.gap);
     for (const ev of upcoming) {
       const li = document.createElement("li");
       li.className = "event";
@@ -333,7 +341,8 @@
       title.className = "title";
       title.textContent = ev.title;
       text.append(title);
-      const about = platformNames[ev.meeting_platform] || (ev.clash ? "Double-booked with " + ev.clash : ev.pending ? "Not in " + calendarName() + " yet" : "");
+      const about = platformNames[ev.meeting_platform] || (ev.clash ? T("calendar.double_booked", "Double-booked with {title}", { title: ev.clash })
+        : ev.pending ? T("calendar.not_in_yet", "Not in {calendar} yet", { calendar: calendarName() }) : "");
       if (about) {
         const who = document.createElement("p");
         who.className = "who";
@@ -345,7 +354,7 @@
         li.classList.add("mine");
         const cancel = make("button", "button small cancel");
         cancel.type = "button";
-        li.append(window.croomBooking.confirmButton(cancel, "Cancel", "Tap again to cancel", ev.booking_id, "cancel", "door sign", bookingChanged));
+        li.append(window.croomBooking.confirmButton(cancel, T("booking.cancel", "Cancel"), T("booking.cancel_ask", "Tap again to cancel"), ev.booking_id, "cancel", "door sign", bookingChanged));
       }
       list.append(li);
     }
@@ -422,13 +431,14 @@
     const head = make("div", "day-head");
     const date = make("time", "day-date", fmtDay(day.date));
     date.dateTime = day.date;
-    const name = make("h3", "day-name", narrowWeek.matches ? day.label.slice(0, 3) : day.label);
-    if (name.textContent !== day.label) name.setAttribute("aria-label", day.label);   // the whole name for a screen reader
+    const full = I18N.english ? day.label : I18N.weekday(day.date, true);   // in another language, the day's name from its date
+    const name = make("h3", "day-name", !narrowWeek.matches ? full : I18N.english ? day.label.slice(0, 3) : I18N.weekday(day.date, false));
+    if (name.textContent !== full) name.setAttribute("aria-label", full);   // the whole name for a screen reader
     head.append(name, date);
     li.append(head);
     if (!events.length) {
       li.classList.add("empty");   // an upright sign gives it a row of its own height (sign.css)
-      li.append(make("p", "none", "Nothing booked"));
+      li.append(make("p", "none", T("sign.nothing_booked", "Nothing booked")));
       return li;
     }
     const slots = make("ul", "slots");
@@ -443,7 +453,7 @@
   // Today's own column leaves out what is over, as the Today list does.
   function renderWeek(now, current) {
     const days = model.week;
-    setText(el("week-note"), days ? "" : model.weekFailed ? "The week could not be loaded." : "Loading the week.");
+    setText(el("week-note"), days ? "" : model.weekFailed ? T("sign.week_failed", "The week could not be loaded.") : T("sign.week_loading", "Loading the week."));
     const drawn = (days || []).map((day, n) => ({ day, events: n === 0 ? day.events.filter((ev) => endMs(ev) > now) : day.events }));
     const key = JSON.stringify([drawn, current ? current.id : null, narrowWeek.matches]);
     if (key === weekKey) return;
@@ -466,7 +476,7 @@
       while (shown > 0 && slots.scrollHeight > slots.clientHeight) {
         shown -= 1;
         rows[shown].hidden = true;
-        more.textContent = "+" + (rows.length - shown) + " more";
+        more.textContent = TN("sign.more", rows.length - shown, "+{n} more", "+{n} more");
         more.hidden = false;
       }
     }
@@ -484,7 +494,7 @@
   const isName = (value) => typeof value === "string" && value.trim() !== "";
   const isScore = (value) => typeof value === "number" && Number.isFinite(value);
   const rankOf = (value) => (Number.isInteger(value) && value >= 1 && value <= 25 ? value : null);   // a place in the Top 25, or no rank
-  const dayText = (iso) => { const [, month, day] = iso.split("-").map(Number); return month + "/" + day; };
+  const dayText = (iso) => { const [, month, day] = iso.split("-").map(Number); return I18N.english ? month + "/" + day : I18N.date(I18N.dayOf(iso), { month: "numeric", day: "numeric" }); };
 
   // The last game as its two sides in the order they are printed: the school's own first, whether it was at home or away.
   function lastGame(game) {
@@ -543,7 +553,7 @@
       if (entry.last) last.push(side(entry.last[0], entry.last[0].score), " \u2013 ", side(entry.last[1], entry.last[1].score));
       el("score-last").replaceChildren(...last);
       const next = entry.next;
-      el("score-next").replaceChildren(...(next ? ["Next: " + dayText(next.date) + " \u00b7 ", side(next.away), next.neutral ? " vs " : " @ ", side(next.home)] : []));
+      el("score-next").replaceChildren(...(next ? [T("sign.score_next", "Next: {date}", { date: dayText(next.date) }) + " \u00b7 ", side(next.away), next.neutral ? " vs " : " @ ", side(next.home)] : []));
     }
     if (strip.hidden) strip.hidden = false;
     setData("strip", "");   // body[data-strip]: the strip is up, which a short sign's rules (sign.css) count in the height they have to share
@@ -570,8 +580,8 @@
     if (key === actionsKey) return;
     actionsKey = key;
     const buttons = [];
-    if (useNow) buttons.push(actionButton("Use now", "use-now", "primary", () => openBooking("now")));
-    if (b) buttons.push(actionButton("Book", "book", "", () => openBooking("book")));
+    if (useNow) buttons.push(actionButton(T("booking.use_now", "Use now"), "use-now", "primary", () => openBooking("now")));
+    if (b) buttons.push(actionButton(T("sign.book", "Book"), "book", "", () => openBooking("book")));
     box.replaceChildren(...buttons);
     box.hidden = !buttons.length;
     fitRoomName();

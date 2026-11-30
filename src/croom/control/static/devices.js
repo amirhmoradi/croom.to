@@ -17,7 +17,11 @@
   let lastCameraKey = null;
   let presetSaveMode = false;
   let setupOpen = false;
-  const FRAMING = "Framing\u2026";
+  // The meeting screen's words in the room's language (i18n.js, spec 2026-11-29 room screens languages): its Sound strip and its camera
+  // controls. The Camera framing and Mic level screens, behind Options, stay English for now.
+  const T = window.croomI18n.T;
+  const FRAMING = T("camera.framing", "Framing\u2026");
+  const MOVING = T("camera.moving", "Moving\u2026");
   let framingHere = false;   // this screen's Frame people is under way (the status's camera.framing says it for every screen)
 
   // --- Sound and Camera: the commands behind both panels (spec 2026-10-08, section 4.6) ---
@@ -74,7 +78,7 @@
     const panel = el("sound-panel");
     if (!audio || !audio.available) {
       panel.hidden = true;
-      el("sound-note").textContent = "No speaker found";
+      el("sound-note").textContent = T("meeting.no_speaker", "No speaker found");
       return;
     }
     panel.hidden = false;
@@ -83,7 +87,7 @@
     el("volume-slider").value = audio.level;
     el("volume-level").textContent = String(audio.level);
     el("speaker-mute").setAttribute("aria-pressed", audio.muted ? "true" : "false");
-    P.labelWithIcon(el("speaker-mute"), audio.muted ? "Unmute speaker" : "Mute speaker", audio.muted ? "volume-x" : "volume");   // the picture is the speaker's state, the words are the tap's action
+    P.labelWithIcon(el("speaker-mute"), audio.muted ? T("meeting.unmute_speaker", "Unmute speaker") : T("meeting.mute_speaker", "Mute speaker"), audio.muted ? "volume-x" : "volume");   // the picture is the speaker's state, the words are the tap's action
   }
 
   const setVolume = (body) => deviceCall("audio", "/api/audio/volume", body);
@@ -143,11 +147,11 @@
     }
     panel.hidden = false;
     el("camera-note").textContent = deviceNotes.camera;
-    el("camera-status").textContent = camera.framing || framingHere ? FRAMING : camera.busy ? "Moving\u2026"
+    el("camera-status").textContent = camera.framing || framingHere ? FRAMING : camera.busy ? MOVING
       : "Zoom " + camera.zoom.level + " of " + camera.zoom.min + " to " + camera.zoom.max;
     el("frame-people").disabled = el("meeting-frame-people").disabled = camera.busy || framingHere;
     // The meeting screen's line under its camera buttons: what the camera is doing, else its last words (Frame people's, a refusal)
-    el("meeting-camera-note").textContent = camera.framing || framingHere ? FRAMING : camera.busy ? "Moving\u2026" : deviceNotes.camera;
+    el("meeting-camera-note").textContent = camera.framing || framingHere ? FRAMING : camera.busy ? MOVING : deviceNotes.camera;
     // Auto framing (the room's setting, during a call): on, or paused while a person has the camera
     el("auto-framing-note").hidden = !camera.auto_framing;
     el("auto-framing-note").textContent = camera.auto_framing === "paused" ? "Auto framing is paused while the camera is moved by hand: "
@@ -188,7 +192,7 @@
     const tracking = trackingButton;
     const canTrack = typeof camera.tracking === "boolean";
     tracking.hidden = !canTrack;
-    tracking.textContent = camera.tracking ? "Tracking on" : "Tracking off";
+    tracking.textContent = camera.tracking ? T("camera.tracking_on", "Tracking on") : T("camera.tracking_off", "Tracking off");
     tracking.setAttribute("aria-pressed", String(Boolean(camera.tracking)));
     tracking.classList.toggle("primary", Boolean(camera.tracking));
     tracking.classList.toggle("quiet", !camera.tracking);
@@ -279,10 +283,10 @@
   // A refusal ("Already framing", "Moving...", the picture's words) is the note as any refusal is.
   function framedWords(block) {
     const n = block.framed;
-    if (block.lost) return "Lost everyone after the turn: back to the wide picture";
-    if (!n) return "No one found: the camera stayed where it was";
-    const words = n === 1 ? "Framed 1 person" : "Framed " + n + " people";
-    return block.turned === false ? words + ". Set up the camera to let it turn too" : words;
+    if (block.lost) return T("camera.framed_lost", "Lost everyone after the turn: back to the wide picture");
+    if (!n) return T("camera.framed_none", "No one found: the camera stayed where it was");
+    const words = window.croomI18n.TN("camera.framed", n, "Framed {n} person", "Framed {n} people");
+    return block.turned === false ? T("camera.framed_no_turn", "{framed}. Set up the camera to let it turn too", { framed: words }) : words;
   }
   async function framePeople() {
     if (framingHere) return;

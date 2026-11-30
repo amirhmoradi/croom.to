@@ -55,8 +55,9 @@ class PageServer:
     def __init__(self, calendar_events=(), room_name="Lab", room_location="2nd floor", calendar_connected=True, port=0, devices=None,
                  role="participant", controls=True, tv=None, discover=None, mouse=None, room_company=None, schedules=None,
                  bookings=False, laptop=None, admin=None, config_file=None, find_devices=None, keyboard=None, checks=None, github=None,
-                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None):
+                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None, language=None):
         self.role = role
+        self.language = language   # the room's screens' language (spec 2026-11-29): none is the config's default, English
         # A room on its first run (docs/quick-start.md): the installer's mark is in the server's folder (first_run_file). `addresses` is
         # where the room page is ({"url", "name_url"}; none: nowhere, and never the machine's own interfaces or Avahi in a test).
         self.first_run = first_run
@@ -115,6 +116,8 @@ class PageServer:
             config["first_run_file"] = str(self.first_run_file)
         if self.room_company is not None:
             config["room_company"] = self.room_company
+        if self.language is not None:
+            config["language"] = self.language
         if self.laptop_unavailable is not None:
             config["laptop_unavailable"] = self.laptop_unavailable
         store = SettingsStore(config["settings_file"])

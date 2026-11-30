@@ -19,38 +19,39 @@
 
   <section class="status" aria-live="polite">
     <p id="room-name" class="room"></p>
-    <p id="kicker" class="kicker">Connecting</p>
-    <p id="headline" class="headline">Connecting</p>
+    <p id="kicker" class="kicker" data-i18n="common.connecting">Connecting</p>
+    <p id="headline" class="headline" data-i18n="common.connecting">Connecting</p>
     <p id="detail" class="detail"></p>
   </section>
 
-  <p id="hint" class="hint">Press Join on the controller to start a meeting</p>
+  <p id="hint" class="hint" data-i18n="tv.hint">Press Join on the controller to start a meeting</p>
 
   <!-- A room's first run (docs/quick-start.md): where the room page is, in large type, until the room has joined its first call or
        Get started was hidden on the room page. tv.js shows it in place of the status and fills the addresses from /api/setup. -->
   <section id="first-run" class="first-run" aria-live="polite" hidden>
     <div class="first-run-words">
       <p id="first-run-room" class="room"></p>
-      <p class="kicker">Set up this room</p>
-      <p id="first-run-lead" class="first-run-lead">On a phone or laptop on this network, open</p>
+      <p class="kicker" data-i18n="tv.first_run_title">Set up this room</p>
+      <p id="first-run-lead" class="first-run-lead" data-i18n="tv.first_run_lead">On a phone or laptop on this network, open</p>
       <p id="first-run-url" class="first-run-url"></p>
       <p id="first-run-name" class="first-run-name" hidden></p>
-      <p id="first-run-foot" class="hint">Then follow Get started on that page. This screen stays until the room's first call.</p>
+      <p id="first-run-foot" class="hint" data-i18n="tv.first_run_foot">Then follow Get started on that page. This screen stays until the room's first call.</p>
     </div>
     <!-- The same address as a QR code, for a phone's camera (the agent makes it: croom.control.qr); tv.js draws it. -->
     <figure id="first-run-scan" class="first-run-scan" hidden>
-      <canvas id="first-run-qr" width="1" height="1" role="img" aria-label="QR code of the room page's address"></canvas>
-      <figcaption>Or scan it with a phone's camera</figcaption>
+      <canvas id="first-run-qr" width="1" height="1" role="img" aria-label="QR code of the room page's address" data-i18n-label="tv.qr_label"></canvas>
+      <figcaption data-i18n="tv.scan">Or scan it with a phone's camera</figcaption>
     </figure>
   </section>
 
   <img id="brand-logo" class="brand-logo" src="/static/croom-logo-white.svg" alt="Croom" hidden>
   <video id="camera-preview" class="camera-preview" autoplay muted playsinline hidden></video>
-  <p id="preview-caption" class="preview-caption" hidden>Camera preview</p>
+  <p id="preview-caption" class="preview-caption" hidden data-i18n="tv.preview">Camera preview</p>
   <div id="bounce-logo" class="bounce-logo" hidden>
     <svg viewBox="0 0 2000 541.43" aria-hidden="true"></svg>
   </div>
 </main>
+<script src="/static/i18n.js"></script>
 <script src="/static/tv.js"></script>
 </body>
 </html>

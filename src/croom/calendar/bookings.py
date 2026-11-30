@@ -51,8 +51,14 @@ Span = Tuple[datetime, datetime, str]
 
 
 class BookingError(ValueError):
-    """A booking the room cannot make as asked: the words are for the person at the screen."""
+    """A booking the room cannot make as asked: the words are for the person at the screen. `code` names the refusal, so that a screen
+    shown in another language than English words it in that language (spec 2026-11-29 room screens languages); "" has none, and the
+    screen shows the words."""
     status = 400
+
+    def __init__(self, words: str = "", code: str = ""):
+        super().__init__(words)
+        self.code = code
 
 
 class SlotTaken(BookingError):
@@ -445,9 +451,9 @@ class RoomBookings:
     def _title(title: Any) -> str:
         text = " ".join(str(title or "").split())
         if not text:
-            raise BookingError("Type your name or the meeting's name")
+            raise BookingError("Type your name or the meeting's name", code="name_missing")
         if len(text) > TITLE_MAX:
-            raise BookingError(f"The name is {TITLE_MAX} characters at most")
+            raise BookingError(f"The name is {TITLE_MAX} characters at most", code="name_too_long")
         return text
 
     @staticmethod
@@ -460,10 +466,10 @@ class RoomBookings:
         title, source = self._title(title), self._source(source)
         day = start.astimezone().date()
         if not self._within_the_rules(start, minutes):
-            raise BookingError("That time is not open for booking")
+            raise BookingError("That time is not open for booking", code="not_open")
         offered = dict(open_starts(day, self.clock(), self.busy(), self.start_hour, self.end_hour))
         if minutes not in offered.get(start, []):
-            raise SlotTaken("That time is already booked")   # within the rules, so another booking has it
+            raise SlotTaken("That time is already booked", code="slot_taken")   # within the rules, so another booking has it
         return await self._add(title, start, start + timedelta(minutes=minutes), source)
 
     def _within_the_rules(self, start: datetime, minutes: int) -> bool:
@@ -479,8 +485,8 @@ class RoomBookings:
         allowed = dict(now_ends(self.clock(), self.busy()))
         if minutes not in allowed:
             if not allowed:
-                raise SlotTaken("The room is booked now or very soon")
-            raise BookingError("Choose a duration the time allows")
+                raise SlotTaken("The room is booked now or very soon", code="booked_now")
+            raise BookingError("Choose a duration the time allows", code="duration")
         return await self._add(title, now, allowed[minutes], source)   # from this minute to the quarter hour nearest the length
 
     async def _add(self, title: str, start: datetime, end: datetime, source: str) -> Booking:
@@ -526,7 +532,7 @@ class RoomBookings:
                             google_id=e.id, pending=False)
                 self._records.append(b)
                 return b
-        raise UnknownBooking("That booking was not made at this room's screens")
+        raise UnknownBooking("That booking was not made at this room's screens", code="unknown")
 
     async def end(self, key: str):
         """End now: a booking in progress ends this minute (one of the room's own that has not started is cancelled). A meeting people
@@ -539,21 +545,21 @@ class RoomBookings:
         if booking.start >= now:
             return await self.cancel(key)
         if booking.end <= now:
-            raise BookingError("That booking has already ended")
+            raise BookingError("That booking has already ended", code="ended")
         booking.end = max(now, booking.start + timedelta(minutes=1))
         return await self._changed(booking)
 
     async def _end_googles(self, key: str) -> EarlyEnd:
         event = next((e for e in self._google if e.id == key and not e.booking_id), None)
         if event is None:
-            raise UnknownBooking("That meeting is not in the room's calendar")
+            raise UnknownBooking("That meeting is not in the room's calendar", code="not_in_calendar")
         if any(x.google_id == key for x in self._ended):
-            raise BookingError("That meeting has already ended")
+            raise BookingError("That meeting has already ended", code="meeting_ended")
         now = self.clock().replace(second=0, microsecond=0)
         if event.start_time > now:
-            raise BookingError("That meeting has not started yet")
+            raise BookingError("That meeting has not started yet", code="not_started")
         if event.end_time <= now:
-            raise BookingError("That meeting has already ended")
+            raise BookingError("That meeting has already ended", code="meeting_ended")
         early = EarlyEnd(google_id=event.id, title=event.title, start=event.start_time, end=event.end_time,
                          ended=max(now, event.start_time + timedelta(minutes=1)), created=self.clock())
         self._ended.append(early)
@@ -562,7 +568,7 @@ class RoomBookings:
     async def cancel(self, key: str) -> Booking:
         booking = self._find(key)
         if booking.start < self.clock().replace(second=0, microsecond=0):
-            raise BookingError("That booking has started: end it instead")
+            raise BookingError("That booking has started: end it instead", code="started")
         booking.cancelled = True
         return await self._changed(booking)
 

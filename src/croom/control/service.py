@@ -30,7 +30,7 @@ from croom.control.addresses import room_addresses
 from croom.control.qr import matrix as qr_matrix
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
-from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, Config
+from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, room_language
 from croom.core.logs import logged
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
@@ -72,6 +72,7 @@ def _a_bool(label: str) -> Callable[[Any], Any]:
 
 
 STATIC_DIR = Path(__file__).parent / "static"
+I18N_SCRIPT = '<script src="/static/i18n.js"></script>'   # each page's first script: the words of the room's language (spec 2026-11-29)
 MAX_BODY_BYTES = 4096                  # a JSON request, and a pointer message: what every route but Settings' saves reads at most
 MAX_SETTINGS_BODY = 128 * 1024         # a Settings page's save, at the schema's list limits (40 dialogs of 120 characters, escaped)
 MAX_UPLOAD_BYTES = MAX_SETTINGS_BODY   # the app's limit: a key file's upload (64 KB and the form around it) and a Settings save
@@ -253,11 +254,15 @@ async def _static_no_cache(
     return response
 
 
-def page_files_hash(static_dir: Path) -> str:
+def page_files_hash(static_dir: Path, language: str = DEFAULT_LANGUAGE) -> str:
     """A short hash of the pages' own files (HTML, CSS, JS), which /api/status gives as "page": a page open in a browser (the touch Pi's,
     the TV's, the door sign's) reloads itself when the room comes back with other ones. Update all reboots a touch Pi onto its update
-    while the TV Pi still builds its own, so the touch Pi loads the old page, and the TV Pi's switch to the new one comes after."""
+    while the TV Pi still builds its own, so the touch Pi loads the old page, and the TV Pi's switch to the new one comes after.
+    The room's language is part of it (spec 2026-11-29 room screens languages): a room that restarts in another language is served
+    other pages, and every open one reloads into it. An English room's hash is the files' alone, as it was."""
     digest = hashlib.sha256()
+    if language != DEFAULT_LANGUAGE:
+        digest.update(b"language\0" + language.encode() + b"\0")
     if static_dir.is_dir():
         for path in sorted(static_dir.iterdir()):
             if path.suffix in (".html", ".css", ".js") and path.is_file():
@@ -271,7 +276,7 @@ class ControlService(Service):
 
     Args:
         config: dict with host, port, room_name, room_location, room_company (the organization's name on the
-            door sign), static_dir, screensaver (the default idle style) and settings_file (where the chosen
+            door sign), language (the room's screens' language, croom.core.config.LANGUAGES; English when absent), static_dir, screensaver (the default idle style) and settings_file (where the chosen
             style is kept).
         meeting: the MeetingService instance, or None.
         calendar: the CalendarService instance, or None.
@@ -359,7 +364,8 @@ class ControlService(Service):
         self._sign_camera_sound = bool(self.config.get("sign_camera_sound", False))        # and its microphone (spec 2026-11-10)
         self._sign_camera_people = bool(self.config.get("sign_camera_people", False))      # and its people detection (spec 2026-11-22)
         self._static_dir = Path(self.config.get("static_dir", STATIC_DIR))
-        self._page_files = page_files_hash(self._static_dir)
+        self._language = room_language(self.config.get("language"))   # the room's screens' language (spec 2026-11-29 room screens languages)
+        self._page_files = page_files_hash(self._static_dir, self._language)
         self._store = store or SettingsStore(
             self.config.get("settings_file", "control-settings.json")
         )
@@ -472,6 +478,7 @@ class ControlService(Service):
                 "room_name": config.room.name,
                 "room_location": config.room.location,
                 "room_company": config.room.company,
+                "language": config.room.language,
                 "sign_camera_password": config.control.door_sign_camera_password,
                 "sign_camera_sound": config.control.door_sign_camera_sound,
                 "sign_camera_people": config.control.door_sign_camera_people,
@@ -1667,7 +1674,7 @@ class ControlService(Service):
             else:
                 return self._error_response('Send {"to": "laptop"} or {"to": "room"}', 400)
         except (LaptopError, BookingError) as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, getattr(e, "code", ""))
         return web.json_response({"laptop": state})
 
     # ------------------------------------------------------------------
@@ -3019,23 +3026,29 @@ class ControlService(Service):
     # Handlers
     # ------------------------------------------------------------------
 
+    def _serve_page(self, name: str, missing: str) -> web.StreamResponse:
+        """One of the three pages, in the room's language (spec 2026-11-29 room screens languages). An English room is served the file
+        as it is. Any other language is written into the page before its first script runs: <html lang> (and dir="rtl" for a language
+        written right to left), and the language's word list (static/i18n-<lang>.js) just before static/i18n.js, which reads it."""
+        page = self._static_dir / name
+        if not page.is_file():
+            return web.Response(text=missing, status=500)
+        if self._language == DEFAULT_LANGUAGE:
+            return web.FileResponse(page, headers={"Cache-Control": "no-cache"})
+        html = page.read_text(encoding="utf-8")
+        direction = ' dir="rtl"' if self._language in RTL_LANGUAGES else ""
+        html = html.replace('<html lang="en">', f'<html lang="{self._language}"{direction}>', 1)
+        html = html.replace(I18N_SCRIPT, f'<script src="/static/i18n-{self._language}.js"></script>\n{I18N_SCRIPT}', 1)
+        return web.Response(text=html, content_type="text/html", charset="utf-8", headers={"Cache-Control": "no-cache"})
+
     async def _handle_index(self, request: web.Request) -> web.StreamResponse:
-        index = self._static_dir / "index.html"
-        if not index.is_file():
-            return web.Response(text="Room control page assets are missing.", status=500)
-        return web.FileResponse(index, headers={"Cache-Control": "no-cache"})
+        return self._serve_page("index.html", "Room control page assets are missing.")
 
     async def _handle_sign(self, request: web.Request) -> web.StreamResponse:
-        sign = self._static_dir / "sign.html"
-        if not sign.is_file():
-            return web.Response(text="Door sign assets are missing.", status=500)
-        return web.FileResponse(sign, headers={"Cache-Control": "no-cache"})
+        return self._serve_page("sign.html", "Door sign assets are missing.")
 
     async def _handle_tv(self, request: web.Request) -> web.StreamResponse:
-        tv = self._static_dir / "tv.html"
-        if not tv.is_file():
-            return web.Response(text="TV page assets are missing.", status=500)
-        return web.FileResponse(tv, headers={"Cache-Control": "no-cache"})
+        return self._serve_page("tv.html", "TV page assets are missing.")
 
     async def _handle_status(self, request: web.Request) -> web.Response:
         await self._refresh_devices()
@@ -3121,7 +3134,7 @@ class ControlService(Service):
         try:
             booking = await self._bookings.book(asked["start"], asked["minutes"], asked["title"], asked["source"])
         except BookingError as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, e.code)
         return self._booking_answer(booking, 201)
 
     async def _handle_book_now(self, request: web.Request) -> web.Response:
@@ -3131,7 +3144,7 @@ class ControlService(Service):
         try:
             booking = await self._bookings.start_now(asked["minutes"], asked["title"], asked["source"])
         except BookingError as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, e.code)
         return self._booking_answer(booking, 201)
 
     async def _booking_change(self, request: web.Request, change: str) -> web.Response:
@@ -3147,7 +3160,7 @@ class ControlService(Service):
         try:
             booking = await getattr(self._bookings, change)(request.match_info["key"])
         except BookingError as e:
-            return self._error_response(str(e), e.status)
+            return self._error_response(str(e), e.status, e.code)
         return self._booking_answer(booking)
 
     async def _handle_booking_end(self, request: web.Request) -> web.Response:
@@ -3180,8 +3193,10 @@ class ControlService(Service):
         return data if isinstance(data, dict) else None
 
     @staticmethod
-    def _error_response(message: str, status: int) -> web.Response:
-        return web.json_response({"error": message}, status=status)
+    def _error_response(message: str, status: int, code: str = "") -> web.Response:
+        """A refusal in words, and with its code when it has one: a page shown in another language words the code (a booking's refusal,
+        croom.calendar.bookings)."""
+        return web.json_response({"error": message, "code": code} if code else {"error": message}, status=status)
 
     async def _handle_join(self, request: web.Request) -> web.Response:
         rejection = self._require_json(request)
