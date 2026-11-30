@@ -127,7 +127,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         q: "它能加入 Microsoft Teams 或 Webex 吗？",
-        a: "暂时不能。会议室可以加入 Zoom 和 Google Meet。对于其他会议，在装有相应 USB 切换器的会议室里，Laptop mode（笔记本模式）可以把会议室的摄像头和电视借给桌上的笔记本电脑。",
+        a: "Webex 暂时不能。Teams 可以，前提是您的组织开通了 Azure Communication Services；这一点仅用模拟程序测试过，从未在真实的会议中试过。会议室可以加入 Zoom 和 Google Meet。对于其他会议，在装有相应 USB 切换器的会议室里，Laptop mode（笔记本模式）可以把会议室的摄像头和电视借给桌上的笔记本电脑。",
       },
     ],
     updated: "2026-11-29",
@@ -727,9 +727,9 @@ export const GUIDES_ZH: Guide[] = [
     title: "如何用笔记本电脑借会议室的摄像头和电视开 Teams 或 Webex 会议",
     metaTitle: "用会议室的摄像头和电视开 Teams 或 Webex 会议",
     description:
-      "Croom 会议室不能加入 Teams 或 Webex。Laptop mode 把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑，并在此期间预订会议室。",
+      "遇到 Webex 会议，或会议室无法加入的 Teams 会议：Laptop mode 把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
     intro:
-      "Croom 会议室可以加入 Zoom 和 Google Meet，但不能加入 Microsoft Teams 或 Webex。遇到这类会议，Laptop mode（笔记本模式）会把会议室的摄像头、麦克风和扬声器交给桌上的笔记本电脑，并把笔记本的画面投到电视上，谁都不用去拔会议室的设备。",
+      "Croom 会议室可以加入 Zoom 和 Google Meet；在您的组织开通了 Azure Communication Services 的地方，也能加入 Microsoft Teams（仅用模拟程序测试过，从未在真实的会议中试过）。它不能加入 Webex。遇到 Webex 会议，或会议室无法加入的 Teams 会议，Laptop mode（笔记本模式）会把会议室的摄像头、麦克风和扬声器交给桌上的笔记本电脑，并把笔记本的画面投到电视上，谁都不用去拔会议室的设备。",
     body: [
       { type: "h2", text: "Laptop mode 做什么" },
       {
@@ -795,7 +795,7 @@ export const GUIDES_ZH: Guide[] = [
     faq: [
       {
         q: "会议室能直接加入 Teams 或 Webex 会议吗？",
-        a: "不能。不支持加入 Teams 和 Webex。Teams 或 Webex 的预订仍然会显示在门牌和桌上屏幕上，让大家知道会议室已被占用，但没有 Join 按钮。",
+        a: "Webex 不能。Teams 只有在您的组织通过 Azure Communication Services 开通后才能加入，而且仅用模拟程序测试过。Webex 的预订，或会议室不加入的 Teams 预订，仍然会显示在门牌和桌上屏幕上，让大家知道会议室已被占用，但没有 Join 按钮。",
       },
       {
         q: "会议室没有 USB 切换器怎么办？",
@@ -954,8 +954,8 @@ export const GUIDES_ZH: Guide[] = [
         type: "list",
         items: [
           "它显示会议室邮箱一周内的预订，包括周期性会议的每一次，并且每 15 秒检查一次日历。",
-          "带有 Zoom 或 Google Meet 链接的预订，按 Join now 就能加入。如果邀请里手动写了 Zoom 或 Meet 链接，它优先于 Outlook 附上的 Teams 会议。",
-          "只带 Teams 或 Webex 链接的预订会作为预订显示出来，但不提供加入的按钮。会议室可以加入 Zoom 和 Google Meet。",
+          "带有 Zoom 或 Google Meet 链接的预订，按 Join now 就能加入；会议室加入 Teams 时，Outlook 附上的 Teams 会议也能加入。如果邀请里手动写了 Zoom 或 Meet 链接，它优先于 Teams 会议。",
+          "只带 Webex 链接的预订，或在不加入 Teams 的会议室里只带 Teams 链接的预订，会作为预订显示出来，但不提供加入的按钮。",
         ],
       },
       {
@@ -1028,7 +1028,7 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "检查" },
       {
         type: "p",
-        text: "打开 Settings，再打开 Check，点 Calendar。它会登录，报出会议室邮箱的名称，并列出未来七天的预订以及每个预订带的链接。对于 Teams 会议，它显示 Teams link (the room does not join Teams)，意思是会议室不加入 Teams。读不到日历时，它会说明原因：租户、客户端 ID 或密钥被拒绝，并附上 Microsoft 的代码；或者找不到会议室邮箱，或该邮箱没有对这个应用开放，这说明问题出在 Exchange 那一步。同样的检查也可以在会议室主机的终端里运行：",
+        text: "打开 Settings，再打开 Check，点 Calendar。它会登录，报出会议室邮箱的名称，并列出未来七天的预订以及每个预订带的链接。在不加入 Teams 的会议室里，对于 Teams 会议，它显示 Teams link (the room does not join Teams)，意思是会议室不加入 Teams。读不到日历时，它会说明原因：租户、客户端 ID 或密钥被拒绝，并附上 Microsoft 的代码；或者找不到会议室邮箱，或该邮箱没有对这个应用开放，这说明问题出在 Exchange 那一步。同样的检查也可以在会议室主机的终端里运行：",
       },
       {
         type: "code",
@@ -1050,7 +1050,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         q: "会议室会从日历加入 Teams 会议吗？",
-        a: "不会。只带 Teams 链接的预订会作为预订显示出来，没有 Join 按钮。如果邀请里手动写了 Zoom 或 Google Meet 链接，会议室就加入那一个。",
+        a: "只有在会议室加入 Teams 时才会，这需要您的组织开通 Azure Communication Services，而且仅用模拟程序测试过。否则，只带 Teams 链接的预订会作为预订显示出来，没有 Join 按钮。如果邀请里手动写了 Zoom 或 Google Meet 链接，会议室就加入那一个。",
       },
       {
         q: "这个应用能读取什么？",
@@ -1174,7 +1174,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         q: "会议室能加入 Microsoft Teams 或 Webex 吗？",
-        a: "不能。会议室可以加入 Zoom 和 Google Meet。其他会议，请用您自己的笔记本电脑及其摄像头和麦克风加入。",
+        a: "Webex 不能。Teams 在您的组织开通后可以。会议室可以加入 Zoom 和 Google Meet。其他会议，请用您自己的笔记本电脑及其摄像头和麦克风加入。",
       },
       {
         q: "我忘了 Settings 的 PIN 码。怎么办？",

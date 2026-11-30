@@ -41,7 +41,7 @@ Croom は、同じことを Raspberry Pi でこなします。私たちのとこ
 ## 正直に言うと
 
 - Croom は若いプロジェクトです。その大部分は、もとになったフォークで、Raspberry Pi を使って実際の会議室で作られ、運用されてきました。このプロジェクト自身は、まだ実機で検証していません。
-- Zoom と Google Meet に参加します。指定したサーバーの Jitsi Meet にも参加します（[設定](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)）。これは、模擬のサーバーと、コンテナで動かした自前のサーバーを相手にテストしました。実際の会議室では、まだ試していません。Microsoft Teams と Webex には参加しません。それらの通話には Laptop mode（ノートパソコンモード）を使います。会議室のカメラとテレビを、テーブルのノートパソコンに貸し出します。
+- Zoom と Google Meet に参加します。指定したサーバーの Jitsi Meet にも参加します（[設定](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)）。これは、模擬のサーバーと、コンテナで動かした自前のサーバーを相手にテストしました。実際の会議室では、まだ試していません。Microsoft Teams には、組織が用意して費用を払う Azure Communication Services を通して、外部の参加者として参加します（[設定](docs/reference.md#join-microsoft-teams-through-azure-communication-services)）。これは模擬のライブラリを相手にテストしただけで、実際の Teams ミーティングでは一度も試していません。Webex には参加しません。Webex の通話や、会議室が参加できない Teams ミーティングには Laptop mode（ノートパソコンモード）を使います。会議室のカメラとテレビを、テーブルのノートパソコンに貸し出します。
 - 会議室のページは、あなたのネットワーク上で、サインインなしで開かれていて、暗号化なしの HTTP と HTTPS の両方で応答します。HTTPS は、会議室自身の認証局が発行した証明書を使い、画面は、その認証局を信頼してはじめて保護されます。HTTPS は、実機ではまだ試していません。PIN で守られているのは Settings（設定）だけです。会議室は信頼できるネットワークに置いてください。
 - 会議室自身の画面（テーブルの画面、ドアサイン、テレビ）は英語です。
 

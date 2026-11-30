@@ -128,7 +128,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Bisakah ruangan bergabung ke Microsoft Teams atau Webex?",
-        a: "Belum. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
+        a: "Webex, belum. Teams, bisa, jika organisasi Anda menyiapkan Azure Communication Services; diuji dengan simulasi, belum pernah di rapat sungguhan. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     updated: "2026-11-29",
@@ -728,9 +728,9 @@ export const GUIDES_ID: Guide[] = [
     title: "Cara memakai kamera dan TV ruangan untuk panggilan Teams atau Webex dari laptop",
     metaTitle: "Kamera dan TV ruangan untuk panggilan Teams atau Webex",
     description:
-      "Ruangan Croom tidak bergabung ke Teams atau Webex. Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja dan memesan ruangannya.",
+      "Untuk Webex, atau rapat Teams yang tidak bisa diikuti ruangan: Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja.",
     intro:
-      "Ruangan Croom bergabung ke Zoom dan Google Meet. Ruangan tidak bergabung ke Microsoft Teams atau Webex. Untuk panggilan itu, Laptop mode menyerahkan kamera, mikrofon, dan speaker ruangan ke laptop di meja dan menampilkan laptop di TV, tanpa ada yang perlu mencabut peralatan ruangan.",
+      "Ruangan Croom bergabung ke Zoom dan Google Meet, serta ke Microsoft Teams jika organisasi Anda sudah menyiapkan Azure Communication Services (diuji dengan simulasi, belum pernah di rapat sungguhan). Ruangan tidak bergabung ke Webex. Untuk panggilan Webex, atau rapat Teams yang tidak bisa diikuti ruangan, Laptop mode menyerahkan kamera, mikrofon, dan speaker ruangan ke laptop di meja dan menampilkan laptop di TV, tanpa ada yang perlu mencabut peralatan ruangan.",
     body: [
       { type: "h2", text: "Yang dilakukan Laptop mode" },
       {
@@ -796,7 +796,7 @@ export const GUIDES_ID: Guide[] = [
     faq: [
       {
         q: "Bisakah ruangan bergabung langsung ke rapat Teams atau Webex?",
-        a: "Tidak. Bergabung ke Teams dan Webex tidak didukung. Pemesanan Teams atau Webex tetap tampil di papan pintu dan meja, supaya semua orang tahu ruangan terpakai, tetapi tidak punya tombol Join.",
+        a: "Webex, tidak. Teams, hanya jika organisasi Anda sudah menyiapkannya lewat Azure Communication Services, dan itu hanya diuji dengan simulasi. Pemesanan Webex, atau pemesanan Teams yang tidak diikuti ruangan, tetap tampil di papan pintu dan meja, supaya semua orang tahu ruangan terpakai, tetapi tidak punya tombol Join.",
       },
       {
         q: "Bagaimana jika ruangan tidak punya switch USB?",
@@ -955,8 +955,8 @@ export const GUIDES_ID: Guide[] = [
         type: "list",
         items: [
           "Ruangan menampilkan pemesanan kotak surat ruangan untuk minggu itu, termasuk setiap kali rapat berulang berlangsung, dan memeriksa kalender setiap 15 detik.",
-          "Join now bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Tautan Zoom atau Meet yang diketik di undangan diutamakan daripada rapat Teams yang dilampirkan Outlook.",
-          "Pemesanan yang hanya punya tautan Teams atau Webex ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti. Ruangan bergabung ke Zoom dan Google Meet.",
+          "Join now bergabung ke pemesanan yang punya tautan Zoom atau Google Meet, dan ke rapat Teams yang dilampirkan Outlook jika ruangan bergabung ke Teams. Tautan Zoom atau Meet yang diketik di undangan diutamakan daripada rapat Teams.",
+          "Pemesanan yang hanya punya tautan Webex, atau hanya tautan Teams di ruangan yang tidak bergabung ke Teams, ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti.",
         ],
       },
       {
@@ -1029,7 +1029,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Periksa hasilnya" },
       {
         type: "p",
-        text: "Buka Settings, lalu Check, dan ketuk Calendar. Pemeriksaan ini login, menyebut kotak surat ruangan, dan mencantumkan pemesanan tujuh hari ke depan beserta tautan yang dimiliki masing-masing. Untuk rapat Teams, hasilnya menampilkan Teams link (the room does not join Teams). Jika kalender tidak terbaca, hasilnya menyebut alasannya: tenant, client ID, atau secret ditolak, disertai kode dari Microsoft, atau kotak surat ruangan tidak ditemukan atau tidak terbuka bagi aplikasi ini, dan itu berarti langkah Exchange. Pemeriksaan yang sama bisa dijalankan dari terminal di komputer ruangan:",
+        text: "Buka Settings, lalu Check, dan ketuk Calendar. Pemeriksaan ini login, menyebut kotak surat ruangan, dan mencantumkan pemesanan tujuh hari ke depan beserta tautan yang dimiliki masing-masing. Untuk rapat Teams di ruangan yang tidak bergabung ke Teams, hasilnya menampilkan Teams link (the room does not join Teams). Jika kalender tidak terbaca, hasilnya menyebut alasannya: tenant, client ID, atau secret ditolak, disertai kode dari Microsoft, atau kotak surat ruangan tidak ditemukan atau tidak terbuka bagi aplikasi ini, dan itu berarti langkah Exchange. Pemeriksaan yang sama bisa dijalankan dari terminal di komputer ruangan:",
       },
       {
         type: "code",
@@ -1051,7 +1051,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Apakah ruangan akan bergabung ke rapat Teams dari kalender?",
-        a: "Tidak. Pemesanan yang hanya punya tautan Teams ditampilkan sebagai pemesanan, tanpa tombol Join. Jika tautan Zoom atau Google Meet diketik di undangan, ruangan bergabung ke rapat itu.",
+        a: "Hanya jika ruangan bergabung ke Teams, yang memerlukan Azure Communication Services yang disiapkan organisasi Anda; itu hanya diuji dengan simulasi. Jika tidak, pemesanan yang hanya punya tautan Teams ditampilkan sebagai pemesanan, tanpa tombol Join. Jika tautan Zoom atau Google Meet diketik di undangan, ruangan bergabung ke rapat itu.",
       },
       {
         q: "Apa yang bisa dibaca aplikasi itu?",
@@ -1175,7 +1175,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Bisakah ruangan bergabung ke Microsoft Teams atau Webex?",
-        a: "Tidak. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, bergabunglah dari laptop Anda sendiri dengan kamera dan mikrofonnya.",
+        a: "Webex, tidak. Teams, bisa, jika organisasi Anda sudah menyiapkannya. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, bergabunglah dari laptop Anda sendiri dengan kamera dan mikrofonnya.",
       },
       {
         q: "Saya lupa PIN Settings. Lalu bagaimana?",

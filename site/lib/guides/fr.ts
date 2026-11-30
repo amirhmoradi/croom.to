@@ -128,7 +128,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "Peut-elle rejoindre Microsoft Teams ou Webex ?",
-        a: "Pas encore. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
+        a: "Webex, pas encore. Teams, là où votre organisation met en place Azure Communication Services, testé sur un simulateur et jamais dans une vraie réunion. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
       },
     ],
     updated: "2026-11-29",
@@ -728,9 +728,9 @@ export const GUIDES_FR: Guide[] = [
     title: "Comment utiliser la caméra et le téléviseur de la salle pour un appel Teams ou Webex depuis un ordinateur portable",
     metaTitle: "Caméra et téléviseur de la salle pour Teams ou Webex",
     description:
-      "Une salle Croom ne rejoint ni Teams ni Webex. Laptop mode prête sa caméra, son haut-parleur et son téléviseur à un ordinateur portable et réserve la salle.",
+      "Pour Webex, ou une réunion Teams que la salle ne peut pas rejoindre : Laptop mode prête sa caméra, son haut-parleur et son téléviseur à un portable.",
     intro:
-      "Une salle Croom rejoint Zoom et Google Meet. Elle ne rejoint ni Microsoft Teams ni Webex. Pour ces appels, Laptop mode (le mode ordinateur portable) confie la caméra, les micros et le haut-parleur de la salle à un ordinateur portable posé sur la table et affiche l’ordinateur sur le téléviseur, sans que personne ne débranche le matériel de la salle.",
+      "Une salle Croom rejoint Zoom et Google Meet, et Microsoft Teams là où votre organisation a mis en place Azure Communication Services (testé sur un simulateur, jamais dans une vraie réunion). Elle ne rejoint pas Webex. Pour un appel Webex, ou une réunion Teams que la salle ne peut pas rejoindre, Laptop mode (le mode ordinateur portable) confie la caméra, les micros et le haut-parleur de la salle à un ordinateur portable posé sur la table et affiche l’ordinateur sur le téléviseur, sans que personne ne débranche le matériel de la salle.",
     body: [
       { type: "h2", text: "Ce que fait Laptop mode" },
       {
@@ -796,7 +796,7 @@ export const GUIDES_FR: Guide[] = [
     faq: [
       {
         q: "La salle peut-elle rejoindre directement une réunion Teams ou Webex ?",
-        a: "Non. Rejoindre Teams ou Webex n’est pas pris en charge. Une réservation Teams ou Webex s’affiche quand même sur l’afficheur de porte et sur la table, pour que chacun sache que la salle est prise, mais elle n’a pas de bouton « Join ».",
+        a: "Webex, non. Teams, seulement là où votre organisation l’a mis en place via Azure Communication Services, et cela n’est testé que sur un simulateur. Une réservation Webex, ou une réservation Teams que la salle ne rejoint pas, s’affiche quand même sur l’afficheur de porte et sur la table, pour que chacun sache que la salle est prise, mais elle n’a pas de bouton « Join ».",
       },
       {
         q: "Et si la salle n’a pas de commutateur USB ?",
@@ -955,8 +955,8 @@ export const GUIDES_FR: Guide[] = [
         type: "list",
         items: [
           "Elle affiche les réservations de la boîte aux lettres de salle pour la semaine, avec chaque occurrence d’une réunion périodique, et consulte le calendrier toutes les 15 secondes.",
-          "« Join now » rejoint une réservation qui a un lien Zoom ou Google Meet. Un lien Zoom ou Meet saisi dans l’invitation l’emporte sur la réunion Teams qu’Outlook y attache.",
-          "Une réservation qui n’a qu’un lien Teams ou Webex est affichée comme une réservation, sans qu’il soit proposé de la rejoindre. La salle rejoint Zoom et Google Meet.",
+          "« Join now » rejoint une réservation qui a un lien Zoom ou Google Meet, et la réunion Teams qu’Outlook y attache quand la salle rejoint Teams. Un lien Zoom ou Meet saisi dans l’invitation l’emporte sur la réunion Teams.",
+          "Une réservation qui n’a qu’un lien Webex, ou qu’un lien Teams dans une salle qui ne rejoint pas Teams, est affichée comme une réservation, sans qu’il soit proposé de la rejoindre.",
         ],
       },
       {
@@ -1029,7 +1029,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Vérifier" },
       {
         type: "p",
-        text: "Ouvrez « Settings », puis « Check », et touchez « Calendar ». La vérification se connecte, nomme la boîte aux lettres de salle et liste les réservations des sept prochains jours, avec le lien de chacune. Pour une réunion Teams, elle indique « Teams link (the room does not join Teams) » : un lien Teams, que la salle ne rejoint pas. Quand le calendrier n’est pas lu, elle dit pourquoi : le locataire, l’identifiant client ou le secret refusé, avec le code de Microsoft, ou la boîte aux lettres de salle introuvable ou fermée à cette application, ce qui renvoie à l’étape Exchange. La même vérification se lance depuis un terminal sur l’ordinateur de la salle :",
+        text: "Ouvrez « Settings », puis « Check », et touchez « Calendar ». La vérification se connecte, nomme la boîte aux lettres de salle et liste les réservations des sept prochains jours, avec le lien de chacune. Pour une réunion Teams, dans une salle qui ne rejoint pas Teams, elle indique « Teams link (the room does not join Teams) » : un lien Teams, que la salle ne rejoint pas. Quand le calendrier n’est pas lu, elle dit pourquoi : le locataire, l’identifiant client ou le secret refusé, avec le code de Microsoft, ou la boîte aux lettres de salle introuvable ou fermée à cette application, ce qui renvoie à l’étape Exchange. La même vérification se lance depuis un terminal sur l’ordinateur de la salle :",
       },
       {
         type: "code",
@@ -1051,7 +1051,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "La salle rejoindra-t-elle une réunion Teams du calendrier ?",
-        a: "Non. Une réservation qui n’a qu’un lien Teams est affichée comme une réservation, sans bouton « Join ». Si un lien Zoom ou Google Meet est saisi dans l’invitation, la salle rejoint celui-là.",
+        a: "Seulement quand la salle rejoint Teams, ce qui demande Azure Communication Services mis en place par votre organisation et n’est testé que sur un simulateur. Sinon, une réservation qui n’a qu’un lien Teams est affichée comme une réservation, sans bouton « Join ». Si un lien Zoom ou Google Meet est saisi dans l’invitation, la salle rejoint celui-là.",
       },
       {
         q: "Que peut lire l’application ?",
@@ -1175,7 +1175,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "La salle peut-elle rejoindre Microsoft Teams ou Webex ?",
-        a: "Non. La salle rejoint Zoom et Google Meet. Pour un autre appel, rejoignez-le depuis votre propre ordinateur portable, avec sa caméra et son micro.",
+        a: "Webex, non. Teams, là où votre organisation l’a mis en place. La salle rejoint Zoom et Google Meet. Pour un autre appel, rejoignez-le depuis votre propre ordinateur portable, avec sa caméra et son micro.",
       },
       {
         q: "J’ai oublié le code PIN de « Settings ». Que faire ?",

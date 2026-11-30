@@ -127,7 +127,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         q: "Ela consegue entrar em reuniões do Microsoft Teams ou do Webex?",
-        a: "Ainda não. A sala entra em reuniões do Zoom e do Google Meet. Para outras chamadas, o Laptop mode pode emprestar a câmera e a TV da sala a um notebook na mesa, em salas equipadas com o chaveador USB que ele usa.",
+        a: "No Webex, ainda não. No Teams, onde a sua organização configura o Azure Communication Services, testado com um simulador e nunca em uma reunião real. A sala entra em reuniões do Zoom e do Google Meet. Para outras chamadas, o Laptop mode pode emprestar a câmera e a TV da sala a um notebook na mesa, em salas equipadas com o chaveador USB que ele usa.",
       },
     ],
     updated: "2026-11-29",
@@ -727,9 +727,9 @@ export const GUIDES_PT: Guide[] = [
     title: "Como usar a câmera e a TV da sala em uma chamada do Teams ou do Webex feita de um notebook",
     metaTitle: "Use a câmera e a TV da sala em chamadas do Teams ou Webex",
     description:
-      "As salas Croom não entram no Teams nem no Webex. O Laptop mode empresta a câmera, o viva-voz e a TV da sala a um notebook e reserva a sala enquanto isso.",
+      "Para o Webex, ou uma reunião do Teams em que a sala não consegue entrar: o Laptop mode empresta a câmera, o viva-voz e a TV da sala a um notebook.",
     intro:
-      "Uma sala Croom entra em reuniões do Zoom e do Google Meet. Ela não entra em reuniões do Microsoft Teams nem do Webex. Para essas chamadas, o Laptop mode (modo notebook) passa a câmera, os microfones e o alto-falante da sala para um notebook na mesa e coloca o notebook na TV, sem ninguém precisar desconectar o equipamento da sala.",
+      "Uma sala Croom entra em reuniões do Zoom e do Google Meet, e do Microsoft Teams onde a sua organização configurou o Azure Communication Services (testado com um simulador, nunca em uma reunião real). Ela não entra em reuniões do Webex. Para uma chamada do Webex, ou uma reunião do Teams em que a sala não consegue entrar, o Laptop mode (modo notebook) passa a câmera, os microfones e o alto-falante da sala para um notebook na mesa e coloca o notebook na TV, sem ninguém precisar desconectar o equipamento da sala.",
     body: [
       { type: "h2", text: "O que o Laptop mode faz" },
       {
@@ -795,7 +795,7 @@ export const GUIDES_PT: Guide[] = [
     faq: [
       {
         q: "A sala consegue entrar direto em uma reunião do Teams ou do Webex?",
-        a: "Não. Não há suporte para entrar em reuniões do Teams e do Webex. Uma reserva do Teams ou do Webex ainda aparece na placa da porta e na mesa, para todos saberem que a sala está ocupada, mas não tem botão Join.",
+        a: "No Webex, não. No Teams, só onde a sua organização configurou o Azure Communication Services, e isso foi testado só com um simulador. Uma reserva do Webex, ou uma do Teams em que a sala não entra, ainda aparece na placa da porta e na mesa, para todos saberem que a sala está ocupada, mas não tem botão Join.",
       },
       {
         q: "E se a sala não tiver chaveador USB?",
@@ -954,8 +954,8 @@ export const GUIDES_PT: Guide[] = [
         type: "list",
         items: [
           "Ela mostra as reservas da semana da caixa de correio da sala, com todas as ocorrências de uma reunião recorrente, e consulta a agenda a cada 15 segundos.",
-          "Join now entra em uma reserva que tem um link do Zoom ou do Google Meet. Um link do Zoom ou do Meet digitado no convite prevalece sobre a reunião do Teams que o Outlook anexa.",
-          "Uma reserva que tem só um link do Teams ou do Webex aparece como reserva, e a sala não oferece a entrada nela. A sala entra no Zoom e no Google Meet.",
+          "Join now entra em uma reserva que tem um link do Zoom ou do Google Meet, e na reunião do Teams que o Outlook anexa quando a sala entra no Teams. Um link do Zoom ou do Meet digitado no convite prevalece sobre a reunião do Teams.",
+          "Uma reserva que tem só um link do Webex, ou só um link do Teams em uma sala que não entra no Teams, aparece como reserva, e a sala não oferece a entrada nela.",
         ],
       },
       {
@@ -1028,7 +1028,7 @@ export const GUIDES_PT: Guide[] = [
       { type: "h2", text: "Confira" },
       {
         type: "p",
-        text: "Abra Settings, depois Check, e toque em Calendar. A verificação faz login, informa a caixa de correio da sala e lista as reservas dos próximos sete dias, com o link que cada uma tem. Para uma reunião do Teams, ela diz Teams link (the room does not join Teams), isto é, link do Teams (a sala não entra no Teams). Quando a agenda não é lida, ela diz por quê: o locatário, o client ID ou o segredo foi recusado, com o código da Microsoft, ou a caixa de correio da sala não foi encontrada ou não está aberta a este aplicativo, o que remete ao passo do Exchange. A mesma verificação roda em um terminal no computador da sala:",
+        text: "Abra Settings, depois Check, e toque em Calendar. A verificação faz login, informa a caixa de correio da sala e lista as reservas dos próximos sete dias, com o link que cada uma tem. Para uma reunião do Teams em uma sala que não entra no Teams, ela diz Teams link (the room does not join Teams), isto é, link do Teams (a sala não entra no Teams). Quando a agenda não é lida, ela diz por quê: o locatário, o client ID ou o segredo foi recusado, com o código da Microsoft, ou a caixa de correio da sala não foi encontrada ou não está aberta a este aplicativo, o que remete ao passo do Exchange. A mesma verificação roda em um terminal no computador da sala:",
       },
       {
         type: "code",
@@ -1050,7 +1050,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         q: "A sala entra em uma reunião do Teams a partir da agenda?",
-        a: "Não. Uma reserva que tem só um link do Teams aparece como reserva, sem botão Join. Se um link do Zoom ou do Google Meet for digitado no convite, a sala entra por esse link.",
+        a: "Só quando a sala entra no Teams, o que exige o Azure Communication Services configurado pela sua organização e foi testado só com um simulador. Fora isso, uma reserva que tem só um link do Teams aparece como reserva, sem botão Join. Se um link do Zoom ou do Google Meet for digitado no convite, a sala entra por esse link.",
       },
       {
         q: "O que o aplicativo consegue ler?",
@@ -1174,7 +1174,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         q: "A sala consegue entrar no Microsoft Teams ou no Webex?",
-        a: "Não. A sala entra no Zoom e no Google Meet. Para outra chamada, entre pelo seu próprio notebook, com a câmera e o microfone dele.",
+        a: "No Webex, não. No Teams, onde a sua organização o configurou. A sala entra no Zoom e no Google Meet. Para outra chamada, entre pelo seu próprio notebook, com a câmera e o microfone dele.",
       },
       {
         q: "Esqueci o PIN de Settings. E agora?",

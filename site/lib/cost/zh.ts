@@ -61,7 +61,7 @@ const COPY: CostCopy = {
     items: [
       "电视、安装支架、线缆、税和运费。不管用哪种系统，每间会议室都少不了这些。",
       "您的时间。Croom 会议室要您自己安装、自己照看。需要许可的会议室则带有厂商的支持、保修和认证硬件。这些是值钱的，却没有算在这些数字里。",
-      "每种会议室能加入哪些会议。Zoom Rooms 和 Teams Rooms 能加入的会议种类比 Croom 多，Croom 加入的是 Zoom、Google Meet 以及您指定的服务器上的 Jitsi Meet。每一页对比都写明了什么时候其他系统更合适。",
+      "每种会议室能加入哪些会议。Zoom Rooms 和 Teams Rooms 能加入的会议种类比 Croom 多，Croom 加入的是 Zoom、Google Meet、您指定的服务器上的 Jitsi Meet，以及通过 Azure Communication Services 加入的 Teams（仅用模拟程序测试过）。每一页对比都写明了什么时候其他系统更合适。",
       "贵组织的人已经在 Zoom、Google 或 Microsoft 那里付的订阅费。无论用哪种系统，这笔钱都要付。",
       "折扣。经销商的售价常常低于标价，会议室数量多的时候，厂商也会谈价格。",
       "条形摄像头之间的差别。需要许可的会议室，是按一款内置电脑的视频条计价的。Croom 会议室用的是同一厂家的 USB 条形摄像头，电脑则是一台 Raspberry Pi。",

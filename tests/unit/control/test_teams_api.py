@@ -34,7 +34,7 @@ class TestJoin:
         (SHORT, SHORT),
         ("teams.microsoft.com/meet/123456789012", "https://teams.microsoft.com/meet/123456789012"),
     ])
-    async def test_a_teams_meeting_is_joined_when_the_room_joins_teams(self, client_factory, typed, joined):
+    async def test_a_teams_meeting_is_joined_when_the_room_joins_teams(self, client_factory, typed, joined):  # noqa: F811
         meeting = teams_room()
         client = await client_factory(make_service(meeting=meeting))
         response = await client.post("/api/meeting/join", json={"url": typed})
@@ -42,7 +42,7 @@ class TestJoin:
         await wait_until(lambda: meeting.joins)
         assert meeting.joins[0][0] == joined
 
-    async def test_with_the_platform_off_a_teams_link_is_not_joined(self, client_factory):
+    async def test_with_the_platform_off_a_teams_link_is_not_joined(self, client_factory):  # noqa: F811
         meeting = teams_room(platforms=("zoom", "google_meet"))
         client = await client_factory(make_service(meeting=meeting))
         response = await client.post("/api/meeting/join", json={"url": LINK})
@@ -57,14 +57,14 @@ class TestJoin:
         ("https://teams.microsoft.com.example.org/meet/123456789012", "Unsupported meeting link"),
         ("https://example.org/?next=https://teams.microsoft.com/meet/123456789012", "Unsupported meeting link"),
     ])
-    async def test_what_is_not_a_teams_meeting_the_room_can_join_is_said(self, client_factory, url, words):
+    async def test_what_is_not_a_teams_meeting_the_room_can_join_is_said(self, client_factory, url, words):  # noqa: F811
         meeting = teams_room()
         client = await client_factory(make_service(meeting=meeting))
         response = await client.post("/api/meeting/join", json={"url": url})
         assert response.status == 400 and (await response.json())["error"] == words
         assert meeting.joins == []
 
-    async def test_a_teams_booking_is_joinable_only_when_the_room_joins_teams(self, client_factory):
+    async def test_a_teams_booking_is_joinable_only_when_the_room_joins_teams(self, client_factory):  # noqa: F811
         on = make_service(meeting=teams_room())
         off = make_service(meeting=teams_room(platforms=("zoom",)))
         assert on._platform_for(LINK) == "teams" and off._platform_for(LINK) is None

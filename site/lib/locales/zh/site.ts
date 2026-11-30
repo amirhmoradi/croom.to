@@ -115,7 +115,7 @@ export const SITE_ZH: SiteCopy = {
       { title: "把每个人都收进画面的摄像头", body: "平移、俯仰、变焦，三个预设位，还有 Frame people（框住所有人），适用于可以转动的摄像头。" },
       { title: "不用终端也能设置", body: "密钥、检查、日志、Wi-Fi 和 Google 登录都在桌上屏幕上，受 PIN 码保护。" },
       { title: "会自己撤回的更新", body: "会议室从桌上更新。如果更新后没有恢复正常，它会自己退回之前的版本。" },
-      { title: "欢迎带笔记本电脑", body: "遇到 Teams 或 Webex 会议，Laptop mode（笔记本模式）会把会议室的摄像头和电视借给桌上的笔记本电脑。" },
+      { title: "欢迎带笔记本电脑", body: "遇到 Webex 会议，或会议室无法加入的 Teams 会议，Laptop mode（笔记本模式）会把会议室的摄像头和电视借给桌上的笔记本电脑。" },
     ],
     worksTitle: "现在能用什么，不能用什么",
     works: {
@@ -128,7 +128,7 @@ export const SITE_ZH: SiteCopy = {
             { name: "Zoom，由其他账号主持的会议", note: "您的 Meeting SDK 应用必须通过 Zoom 的审核。尚未在真实会议上验证。" },
             { name: "Google Meet", note: "会议室登录它自己的 Google 账号。目前只用 Google Workspace 账号试过。" },
             { name: "Jitsi Meet，在您指定的服务器上", note: "用运行在容器中的自托管服务器试过。尚未在真实的会议室里试过。" },
-            { name: "Microsoft Teams", note: "请使用 Laptop mode。" },
+            { name: "Microsoft Teams", note: "通过 Azure Communication Services 加入，由您的组织开通并付费。仅用模拟程序测试过，从未在真实的会议中试过。" },
             { name: "Webex", note: "请使用 Laptop mode。" },
           ],
         },
@@ -299,7 +299,7 @@ export const SITE_ZH: SiteCopy = {
       {
         title: "实话实说，它还很年轻",
         paras: [
-          "Croom 还不能加入 Microsoft Teams 或 Webex。会议室的页面无需登录，而 HTTPS 只保护信任会议室自己的证书颁发机构的屏幕，所以会议室应该放在您信任的网络上。",
+          "Croom 还不能加入 Webex，也从未加入过真实的 Teams 会议：它加入 Teams 的功能仅用模拟程序测试过。会议室的页面无需登录，而 HTTPS 只保护信任会议室自己的证书颁发机构的屏幕，所以会议室应该放在您信任的网络上。",
           "Croom 的大部分功能，是在真实的会议室里、在 Raspberry Pi 上开发和运行的。本项目自己还没有在真实硬件上验证过。较新的部分只在容器中或用模拟程序测试过：快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历和 Jitsi Meet。首页标明了哪些属于哪一类。",
         ],
       },

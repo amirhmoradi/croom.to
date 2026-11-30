@@ -119,7 +119,7 @@ export const SITE_DE: SiteCopy = {
       { title: "Eine Kamera, auf der alle Platz haben", body: "Schwenken, Neigen, Zoomen, drei Voreinstellungen und „Frame people“ (Personen ins Bild holen), für steuerbare Kameras." },
       { title: "Einstellungen ohne Terminal", body: "Schlüssel, Prüfungen, Protokolle, WLAN und die Google-Anmeldung findest du auf dem Tischbildschirm, hinter einer PIN." },
       { title: "Updates, die sich selbst zurücknehmen", body: "Ein Raum wird vom Tisch aus aktualisiert. Läuft er danach nicht einwandfrei, kehrt er von selbst zur vorherigen Version zurück." },
-      { title: "Ein Laptop ist willkommen", body: "Für ein Meeting in Teams oder Webex leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch." },
+      { title: "Ein Laptop ist willkommen", body: "Für ein Webex-Meeting oder ein Teams-Meeting, dem der Raum nicht beitreten kann, leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch." },
     ],
     worksTitle: "Was heute funktioniert und was nicht",
     works: {
@@ -132,7 +132,7 @@ export const SITE_DE: SiteCopy = {
             { name: "Zoom, von einem anderen Konto gehostet", note: "Deine Meeting-SDK-App muss Zooms Prüfung bestehen. Noch nicht an einem echten Meeting geprüft." },
             { name: "Google Meet", note: "Der Raum meldet sich mit seinem eigenen Google-Konto an. Nur mit Google-Workspace-Konten ausprobiert." },
             { name: "Jitsi Meet, auf einem Server, den du angibst", note: "An einem selbst gehosteten Server in Containern ausprobiert. Noch nicht in einem echten Raum." },
-            { name: "Microsoft Teams", note: "Nutze Laptop mode." },
+            { name: "Microsoft Teams", note: "Über Azure Communication Services, das deine Organisation einrichtet und bezahlt. An einer Simulation getestet, nie in einem echten Meeting." },
             { name: "Webex", note: "Nutze Laptop mode." },
           ],
         },
@@ -303,7 +303,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Ehrlich gesagt: Es ist jung",
         paras: [
-          "Croom tritt Microsoft Teams und Webex noch nicht bei. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
+          "Croom tritt Webex noch nicht bei und ist nie einem echten Teams-Meeting beigetreten: Sein Teams-Beitritt ist nur an einer Simulation getestet. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
           "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender und Jitsi Meet. Auf der Startseite ist gekennzeichnet, was was ist.",
         ],
       },
