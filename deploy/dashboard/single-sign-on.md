@@ -40,7 +40,9 @@ It does not give:
 - **Anything for the room devices' own pages.** The table screen, the door
   sign and the TV page are served by each room device on port 8080, open on
   the local network over plain HTTP. They are a separate thing, and this does
-  not protect them.
+  not protect them. (A room also serves them over HTTPS on port 8443, with a
+  certificate from its own authority: that is the room's, and no proxy has a
+  part in it. See "HTTPS on the room's pages" in `docs/reference.md`.)
 
 ## The two requests that skip the sign-in
 

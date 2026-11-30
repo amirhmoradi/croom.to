@@ -20,7 +20,7 @@ const C = {
   meet: "De ruimte neemt deel terwijl ze is aangemeld als haar eigen Google Workspace-gebruiker, met dempen, camera, ondertiteling, indeling, chat en hostacties vanaf de tafel.",
   laptop: "Niet ondersteund. In plaats daarvan leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel.",
   calendar: "Google Agenda of een ruimtepostvak van Microsoft 365, met reserveren vanaf de schermen van de ruimte. De route via Microsoft 365 is alleen getest met een nabootsing.",
-  management: "Een dashboard dat je zelf host. De pagina's van de ruimte staan over gewoon HTTP open voor iedereen op het lokale netwerk; alleen Settings (de instellingen) zit achter een pincode.",
+  management: "Een dashboard dat je zelf host. De pagina's van de ruimte staan zonder aanmelden open voor iedereen op het lokale netwerk; alleen Settings (de instellingen) zit achter een pincode. Ze antwoorden over gewoon HTTP en over HTTPS met de eigen certificaatautoriteit van de ruimte, die je elk scherm moet laten vertrouwen.",
   support: "Geen. Een jong communityproject zonder ondersteuning van een leverancier, zonder certificering en zonder garantie. Het project heeft het zelf nog niet op echte hardware geverifieerd.",
   accounts: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
   platforms: "Zoom en Google Meet.",
@@ -112,7 +112,7 @@ export const COMPARISONS_NL: Comparison[] = [
       "Je vergaderingen worden vaak gehost door andere organisaties, in Zoom, Teams of Webex, en de ruimte moet eraan deelnemen vanuit de agenda-uitnodiging.",
       "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom leest een ruimtepostvak van Microsoft 365 en reserveert erin, maar dat is nog niet met een echt postvak geprobeerd.",
       "Je wilt gecertificeerde hardware, een leverancier achter het product en centraal beheer voor veel ruimtes.",
-      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die over gewoon HTTP en zonder aanmelden wordt aangeboden.",
+      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die zonder aanmelden wordt aangeboden, of vereist certificaten van een autoriteit die je organisatie beheert.",
       "Niemand in het team wil software op een Raspberry Pi installeren en onderhouden.",
     ],
     chooseCroom: [
@@ -242,7 +242,7 @@ export const COMPARISONS_NL: Comparison[] = [
       "Je wilt het eigen ruimteproduct van Google, ingeschreven en beheerd in de Google Beheerdersconsole.",
       "De ruimte moet deelnemen aan vergaderingen in Teams of Webex, of aan Zoom-vergaderingen die door andere organisaties worden gehost.",
       "Je hebt veel ruimtes en wilt één console voor allemaal.",
-      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die over gewoon HTTP en zonder aanmelden wordt aangeboden.",
+      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die zonder aanmelden wordt aangeboden, of vereist certificaten van een autoriteit die je organisatie beheert.",
       "Je koopt liever een kant-en-klaar apparaat dan dat je er zelf een samenstelt en onderhoudt.",
     ],
     chooseCroom: [
@@ -534,7 +534,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Is een Croom-ruimte even veilig als een Cisco-apparaat?",
-        a: "Nee. De datasheets van Cisco vermelden beheer via HTTPS en SSH en versleutelde media. De pagina's van een Croom-ruimte staan over gewoon HTTP open op het lokale netwerk, met alleen Settings (de instellingen) achter een pincode, dus iedereen die het apparaat kan bereiken, kan een vergadering bedienen. Zet Croom-ruimtes op een netwerk dat je vertrouwt.",
+        a: "Nee. De datasheets van Cisco vermelden beheer via HTTPS en SSH en versleutelde media. De pagina's van een Croom-ruimte staan zonder aanmelden open op het lokale netwerk, met alleen Settings (de instellingen) achter een pincode, dus iedereen die het apparaat kan bereiken, kan een vergadering bedienen. Croom biedt ze ook over HTTPS aan, met een certificaat van de eigen autoriteit van de ruimte, die je elk scherm moet laten vertrouwen, en dat is niet op echte apparaten geprobeerd. Zet Croom-ruimtes op een netwerk dat je vertrouwt.",
       },
     ],
     sources: [
@@ -772,7 +772,7 @@ export const COMPARISONS_NL: Comparison[] = [
       "Je organisatie vergadert in Microsoft Teams en wil een Teams Rooms-apparaat.",
       "Je wilt de eigen gecertificeerde ruimtesoftware van je platform, op hardware met twee jaar garantie.",
       "Je wilt beheer in de cloud, en een betaald serviceplan met ondersteuning de klok rond.",
-      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die over gewoon HTTP en zonder aanmelden wordt aangeboden.",
+      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die zonder aanmelden wordt aangeboden, of vereist certificaten van een autoriteit die je organisatie beheert.",
     ],
     chooseCroom: [
       "Je hebt al een USB-camera en speakerphone, zoals een Logitech MeetUp, en wilt er een Raspberry Pi achter zetten.",
@@ -1030,7 +1030,7 @@ export const COMPARISONS_NL: Comparison[] = [
       "Je wilt een gecertificeerde Zoom Rooms-appliance, geen ruimte die aan Zoom deelneemt via een SDK-app die je zelf bij Zoom indient.",
       "Je wilt een kant-en-klaar apparaat met twee jaar garantie op de hardware in plaats van een set losse onderdelen.",
       "De ruimte moet via SIP of H.323 kunnen bellen.",
-      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die over gewoon HTTP en zonder aanmelden wordt aangeboden.",
+      "Je beveiligingsbeleid staat geen bediening van ruimtes toe die zonder aanmelden wordt aangeboden, of vereist certificaten van een autoriteit die je organisatie beheert.",
     ],
     chooseCroom: [
       "Je organisatie draait op Google Workspace en vergadert in Google Meet, dat de pagina's van de MeetingBar die wij hebben gelezen niet vermelden.",
@@ -1100,7 +1100,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "Joan is een werkplekplatform voor het reserveren van ruimtes, werkplekken, parkeerplaatsen en bedrijfsmiddelen, met eigen ePaper-schermen voor de deuren van vergaderruimtes. De pagina's van Joan beschrijven reserveren en schermen, geen camera en geen manier om aan een videogesprek deel te nemen. Croom is gratis opensourcesoftware die de vergadering op de tv van de ruimte zet en ook een deurbord aanbiedt. Deze pagina vergelijkt dus één onderdeel van Croom, het deurbord en het reserveren, met waar Joan voor is gemaakt.",
     verdict:
-      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert in een Google-agenda, of in een ruimtepostvak van Microsoft 365 dat nog niet met een echte tenant is geprobeerd, op een scherm dat je zelf levert en van stroom voorziet, en het staat over gewoon HTTP open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
+      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert in een Google-agenda, of in een ruimtepostvak van Microsoft 365 dat nog niet met een echte tenant is geprobeerd, op een scherm dat je zelf levert en van stroom voorziet, en het staat zonder aanmelden open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
     table: [
       {
         criterion: "Wat het is",
@@ -1178,7 +1178,7 @@ export const COMPARISONS_NL: Comparison[] = [
       "Je wilt schermen die maandenlang op een batterij werken, zonder kabel naar de deur.",
       "Je wilt inchecken, automatisch vrijgeven van ongebruikte ruimtes en gebruiksanalyses over veel ruimtes heen.",
       "Je wilt ook het reserveren van werkplekken, bezoekersbeheer of digital signage uit hetzelfde product.",
-      "Je beveiligingsbeleid staat geen pagina's toe die over gewoon HTTP en zonder aanmelden worden aangeboden.",
+      "Je beveiligingsbeleid staat geen pagina's toe die zonder aanmelden worden aangeboden, of vereist certificaten van een autoriteit die je organisatie beheert.",
     ],
     chooseCroom: [
       "Je wilt het videosysteem van de ruimte en het deurbord uit één project, zonder abonnement voor een van beide.",

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croom</title>
+<link rel="icon" href="/static/croom-logo-white.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/trust.css">
+</head>
+<body>
+<!-- How a phone or a laptop comes to trust this room (spec 2026-11-29 HTTPS on the room's pages, section 5.3). The page is served
+     on both ports; trust.js fills in what the room says of its HTTPS from /api/https. -->
+<main class="trust">
+  <header class="top">
+    <img class="logo" src="/static/croom-logo-white.svg" alt="Croom">
+    <a class="back" href="/">Room page</a>
+  </header>
+
+  <h1>Trust this room</h1>
+  <p class="lead">This room has a certificate authority of its own and serves its pages over HTTPS with a certificate from it.
+    A phone or a laptop that trusts that authority talks to the room encrypted, and knows it is this room: nobody on the network
+    can read the Settings PIN or a key you upload, or change the page on its way.</p>
+
+  <p id="state" class="state" role="status">Asking the room…</p>
+
+  <section id="steps" hidden>
+    <ol class="steps">
+      <li>
+        <h2>Compare the fingerprint</h2>
+        <p>This is the fingerprint of the room's authority, as this page received it:</p>
+        <p id="fingerprint" class="fingerprint" aria-label="The authority's fingerprint"></p>
+        <p>Compare it with the one the room itself shows: on the table screen under <strong>Options</strong>, then
+          <strong>Settings</strong>, then <strong>Security</strong>, or on the TV while the room is on its first run.
+          <span id="plain-warning">This page came to you unencrypted, so someone between you and the room could have changed it.</span>
+          If the two differ, stop here.</p>
+      </li>
+      <li>
+        <h2>Get the authority's certificate</h2>
+        <p><a class="button" href="/api/https/authority.crt" download="croom-room-authority.crt">Download the certificate</a></p>
+        <p class="note">The SHA-256 of that file is the fingerprint above. It is a certificate, not a key: it lets a device
+          recognise this room and nothing more.</p>
+      </li>
+      <li>
+        <h2>Tell your device to trust it</h2>
+        <details>
+          <summary>Android</summary>
+          <p>Open <strong>Settings</strong> and search for <strong>CA certificate</strong> (it is under Security, then Encryption
+            and credentials, then Install a certificate). Choose <strong>Install anyway</strong>, then the file you downloaded.
+            Android warns that the owner of the certificate could watch your traffic: this one can only vouch for names on a
+            local network (see below).</p>
+        </details>
+        <details>
+          <summary>iPhone and iPad</summary>
+          <p>Allow the download in Safari. Open <strong>Settings</strong>, tap <strong>Profile Downloaded</strong> and install
+            it. Then <strong>Settings</strong>, <strong>General</strong>, <strong>About</strong>, <strong>Certificate Trust
+            Settings</strong>: turn on full trust for the room's authority.</p>
+        </details>
+        <details>
+          <summary>Windows</summary>
+          <p>Open the file, choose <strong>Install Certificate</strong>, <strong>Current User</strong>, then <strong>Place all
+            certificates in the following store</strong> and pick <strong>Trusted Root Certification Authorities</strong>.
+            Chrome and Edge use it after a restart of the browser.</p>
+        </details>
+        <details>
+          <summary>macOS</summary>
+          <p>Open the file: Keychain Access adds it to the login keychain. Open the certificate there, then
+            <strong>Trust</strong>, and set <strong>When using this certificate</strong> to <strong>Always Trust</strong>.</p>
+        </details>
+        <details>
+          <summary>Firefox, on any computer</summary>
+          <p><strong>Settings</strong>, <strong>Privacy &amp; Security</strong>, <strong>Certificates</strong>, <strong>View
+            Certificates</strong>, <strong>Authorities</strong>, <strong>Import</strong>: choose the file and tick
+            <strong>Trust this CA to identify websites</strong>.</p>
+        </details>
+        <details>
+          <summary>Chrome or Chromium on Linux</summary>
+          <p><strong>Settings</strong>, <strong>Privacy and security</strong>, <strong>Security</strong>, <strong>Manage
+            certificates</strong>: import the file as a trusted certificate. The room's table screen is not set up this
+            way: Croom's installer does it, when it is given the HTTPS address.</p>
+        </details>
+      </li>
+      <li>
+        <h2>Open the room's HTTPS address</h2>
+        <p id="urls" class="urls"></p>
+        <p class="note">The plain HTTP address goes on working, unencrypted, for the screens that were set up with it.</p>
+      </li>
+    </ol>
+
+    <h2>What trusting it means</h2>
+    <ul class="plain">
+      <li>The authority's certificate says itself that it may only vouch for <strong>.local</strong> names and for addresses of
+        private networks. A browser that honours that refuses it for any website.</li>
+      <li>Without these steps the browser shows its warning for an unknown authority. Going on past the warning gives a
+        connection that is encrypted but not proven to be this room's.</li>
+      <li>The room's pages still need no sign-in, as before: HTTPS protects what travels, not who may open the page.</li>
+      <li>To take the trust back, remove the certificate named <strong>Croom room authority</strong> where you installed it.
+        If someone makes a new authority for the room in Settings, these steps are done again.</li>
+      <li>The steps are written from each system's own documentation. The project has not yet tried them on real devices.</li>
+    </ul>
+  </section>
+</main>
+<script src="/static/trust.js"></script>
+</body>
+</html>

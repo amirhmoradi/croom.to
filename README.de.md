@@ -42,7 +42,7 @@ Die [Anleitungen](https://croom.to/de/guides) gehen jeden Schritt durch: den Kal
 
 - Croom ist jung. Das meiste davon wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi, in dem Fork, aus dem es stammt. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft.
 - Es tritt Zoom und Google Meet bei. Microsoft Teams und Webex tritt es nicht bei: Für diese Meetings leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch.
-- Die Seiten des Raums stehen in deinem Netzwerk offen, über unverschlüsseltes HTTP und ohne Anmeldung. Nur „Settings“ (Einstellungen) liegt hinter einer PIN. Stell Räume in ein Netzwerk, dem du vertraust.
+- Die Seiten des Raums stehen in deinem Netzwerk offen, ohne Anmeldung, über unverschlüsseltes HTTP und über HTTPS. HTTPS nutzt ein Zertifikat der eigenen Zertifizierungsstelle des Raums und schützt einen Bildschirm, sobald er dieser Zertifizierungsstelle vertraut; es wurde nicht auf echten Geräten ausprobiert. Nur „Settings“ (Einstellungen) liegt hinter einer PIN. Stell Räume in ein Netzwerk, dem du vertraust.
 - Die eigenen Bildschirme des Raums (der Tischbildschirm, das Türschild, der Fernseher) sind auf Englisch.
 
 ## Dokumentation

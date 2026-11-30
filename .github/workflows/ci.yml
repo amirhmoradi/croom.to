@@ -127,11 +127,14 @@ jobs:
       # evdev has no wheel; xvfb gives the tests that open a browser window a
       # screen; the fonts are the ones the PDF guides fall back to. mtools
       # writes the boot partition of the SD card image: without it the tests
-      # that build a small image (tests/unit/image) skip themselves.
+      # that build a small image (tests/unit/image) skip themselves. certutil
+      # (libnss3-tools) puts the room's own authority where Chromium reads the
+      # authorities a user trusts, as the table screen's installer does:
+      # without it the tests that open the room over HTTPS in Chromium skip.
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev xvfb mtools
+          sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev xvfb mtools libnss3-tools
 
       - name: Install Croom and its test tools
         run: python -m pip install -e ".[dev]" pytest-xdist pytest-rerunfailures

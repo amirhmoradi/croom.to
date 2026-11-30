@@ -55,8 +55,14 @@ class PageServer:
     def __init__(self, calendar_events=(), room_name="Lab", room_location="2nd floor", calendar_connected=True, port=0, devices=None,
                  role="participant", controls=True, tv=None, discover=None, mouse=None, room_company=None, schedules=None,
                  bookings=False, laptop=None, admin=None, config_file=None, find_devices=None, keyboard=None, checks=None, github=None,
-                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None):
+                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None, https=False):
         self.role = role
+        # HTTPS on the room's pages (spec 2026-11-29): with https=True the room has its second listener, on a port the system
+        # chooses (self.https_port), and its authority in the server's own folder (self.authority_file); its certificate names the
+        # hosts of `addresses` and the loopback, never this machine's own interfaces. Off for every other test.
+        self.https = https
+        self.https_port = None
+        self.service = None
         # A room on its first run (docs/quick-start.md): the installer's mark is in the server's folder (first_run_file). `addresses` is
         # where the room page is ({"url", "name_url"}; none: nowhere, and never the machine's own interfaces or Avahi in a test).
         self.first_run = first_run
@@ -117,6 +123,14 @@ class PageServer:
             config["room_company"] = self.room_company
         if self.laptop_unavailable is not None:
             config["laptop_unavailable"] = self.laptop_unavailable
+        https = None
+        if self.https:
+            from urllib.parse import urlsplit
+
+            from croom.control.https import RoomHttps
+            config.update(https_port=0, https_dir=str(self.authority_file.parent))
+            hosts = [urlsplit(url).hostname for url in self.addresses.values() if url]
+            https = RoomHttps(self.authority_file.parent, names=lambda: hosts + ["127.0.0.1", "localhost"], hostname="croom-room")
         store = SettingsStore(config["settings_file"])
         scores = None
         if self.schedules is not None:
@@ -140,15 +154,23 @@ class PageServer:
             devices=self.devices, store=store, scores=scores, tv=self.tv, discover=self.discover, mouse=self.mouse,
             laptop=self.laptop, admin=self.admin, find_devices=self.find_devices, keyboard=self.keyboard, checks=self.checks,
             github=self.github, registry=self.registry, apks=self.apks, addresses=lambda port, host: dict(self.addresses),
+            https=https,
         )
         await service.start()
         self.port = service.bound_port
+        self.https_port = service.https_bound_port
+        self.service = service
         self._stop = asyncio.Event()
         self._ready.set()
         await self._stop.wait()
         await service.stop()
         if scores is not None:
             await scores.stop()
+
+    @property
+    def authority_file(self):
+        """The certificate of the room's own authority (with https=True), which a screen that trusts the room trusts."""
+        return Path(self._settings_dir.name) / "https" / "authority.pem"
 
     def release(self, gate):
         """Open an asyncio.Event that a stub is waiting for. The stub waits on this server's loop, so the event is set there."""

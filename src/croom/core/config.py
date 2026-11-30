@@ -288,6 +288,9 @@ class ControlConfig:
     enabled: bool = True
     host: str = "0.0.0.0"
     port: int = 8080
+    # The same pages over HTTPS, with a certificate from the room's own authority (spec 2026-11-29); 0 turns HTTPS off. A version from
+    # before HTTPS does not know this line and reads a config that has it as no config at all: take it out before switching back.
+    https_port: int = 8443
     screensaver: str = "info"  # what the TV shows when idle until someone picks another style on the room page
     camera_presets: List[str] = field(default_factory=lambda: ["Wide", "Table", "Whiteboard"])  # the three slot names
     camera_auto_framing: str = "off"    # Auto framing (devices/autoframe.py): "off", "call_start" or "dynamic"
@@ -458,6 +461,7 @@ class Config:
                 "enabled": self.control.enabled,
                 "host": self.control.host,
                 "port": self.control.port,
+                "https_port": self.control.https_port,
                 "screensaver": self.control.screensaver,
                 "camera_presets": list(self.control.camera_presets),
                 "camera_auto_framing": self.control.camera_auto_framing,
