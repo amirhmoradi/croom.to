@@ -175,7 +175,7 @@ export const SITE_EN = {
     faq: [
       { q: "Is Croom really free?", a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware. There is no Croom account, no subscription and no paid tier." },
       { q: "Which accounts do I need?", a: "None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. To join Jitsi Meet, it needs your server's name in Settings, and no account unless the server asks for a token. Booking from the room's screens needs a calendar the room may write to: Google Workspace, or a Microsoft 365 room mailbox (tested against a stand-in only)." },
-      { q: "Does the room listen or record?", a: "No. The camera and the microphone are used by the meeting, in the meeting's own page, and by nothing else. Croom does not record, transcribe or send anything anywhere." },
+      { q: "Does the room listen or record?", a: "No. The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record, transcribe or send anything anywhere." },
       { q: "Is it safe to put on my office network?", a: "The room's pages are open to anyone on the same network, so that a table screen and a door sign need no sign-in. Settings are behind a PIN. The pages answer over plain HTTP and over HTTPS, with a certificate from the room's own authority: a screen that trusts that authority is protected from someone listening on the network. That has not been tried on real devices yet. Put rooms on a network you trust, as you would a printer." },
     ],
     guidesTitle: "Guides",
@@ -360,7 +360,8 @@ export const SITE_EN = {
       {
         title: "Camera and microphone",
         paras: [
-          "The camera and the microphone are used by the meeting, in the meeting's own page, and by nothing else. Croom does not record, transcribe or send anything anywhere.",
+          "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record, transcribe or send anything anywhere.",
+          "If you switch on Auto framing or the people count, the room computer also looks at the camera's picture itself, to find where people are or how many there are. It keeps a number, never a picture.",
           "On the SMT1019 wall panel, the Door Sign app can act as a camera for UniFi Protect. This is off by default, and it stays off until you switch it on.",
         ],
       },
@@ -376,7 +377,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key, the Zoom keys, the TV's pairing key and the room's own dashboard key stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

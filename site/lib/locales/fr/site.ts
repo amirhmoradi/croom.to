@@ -168,7 +168,7 @@ export const SITE_FR: SiteCopy = {
     faq: [
       { q: "Croom est-il vraiment gratuit ?", a: "Oui. Le logiciel est gratuit et open source, sous licence Apache 2.0. Vous payez le matériel. Il n’y a ni compte Croom, ni abonnement, ni formule payante." },
       { q: "De quels comptes ai-je besoin ?", a: "D’aucun compte chez Croom. Pour rejoindre Google Meet, la salle a besoin de son propre compte Google : les salles du projet utilisent des utilisateurs Google Workspace, et un compte personnel n’a pas été essayé. Pour rejoindre Zoom, elle a besoin des clés d’une application Meeting SDK, créée avec un compte de développeur Zoom. Pour rejoindre Jitsi Meet, elle a besoin du nom de votre serveur dans « Settings » (les réglages), et d’aucun compte, sauf si le serveur demande un jeton. Réserver sur les écrans de la salle demande un agenda dans lequel la salle peut écrire : Google Workspace, ou une boîte aux lettres de salle Microsoft 365 (testée sur un simulateur seulement)." },
-      { q: "La salle écoute-t-elle ou enregistre-t-elle ?", a: "Non. La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même, et par rien d’autre. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part." },
+      { q: "La salle écoute-t-elle ou enregistre-t-elle ?", a: "Non. La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part." },
       { q: "Puis-je l’installer sans risque sur le réseau du bureau ?", a: "Les pages de la salle sont ouvertes à toute personne présente sur le même réseau, pour qu’un écran de table et un afficheur de porte fonctionnent sans identification. Les réglages sont derrière un code PIN. Les pages répondent en HTTP non chiffré et en HTTPS, avec un certificat de l’autorité propre à la salle : un écran qui fait confiance à cette autorité est protégé contre quelqu’un qui écoute sur le réseau. Cela n’a pas encore été essayé sur de vrais appareils. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante." },
     ],
     guidesTitle: "Guides",
@@ -353,7 +353,8 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Caméra et micro",
         paras: [
-          "La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même, et par rien d’autre. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part.",
+          "La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part.",
+          "Si vous activez « Auto framing » (le cadrage automatique) ou le comptage des personnes, l’ordinateur de la salle regarde aussi lui-même l’image de la caméra, pour trouver où sont les personnes ou combien elles sont. Il garde un nombre, jamais une image.",
           "Sur le panneau mural SMT1019, l’application Door Sign peut servir de caméra pour UniFi Protect. Cette fonction est désactivée par défaut, et elle le reste tant que vous ne l’activez pas.",
         ],
       },
@@ -369,7 +370,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Les clés",
         paras: [
-          "La clé de l’agenda, les clés Zoom, la clé d’appairage du téléviseur et la clé propre à la salle pour le tableau de bord restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
+          "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
         ],
       },
       {

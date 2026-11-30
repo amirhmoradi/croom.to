@@ -269,6 +269,18 @@ describe("pages", () => {
     expect(all).not.toContain("no telemetry.");
   });
 
+  test("privacy (English): the camera is the meeting's, and Auto framing and the people count look at it too; every key is named", () => {
+    const en = SITE_COPY.en;
+    const all = [...texts(en.privacy), ...en.landing.faq.map((f) => f.a)].join(" ");
+    expect(all).not.toContain("by nothing else");
+    expect(all).toContain(
+      "If you switch on Auto framing or the people count, the room computer also looks at the camera's picture itself, to find where people are or how many there are. It keeps a number, never a picture."
+    );
+    const keys = texts(en.privacy).find((t) => t.includes("pairing key")) ?? "";
+    for (const key of ["calendar key", "Zoom keys", "Azure Communication Services key for Teams", "Jitsi Meet server", "dashboard key", "HTTPS certificate authority"])
+      expect(keys).toContain(key);
+  });
+
   test("contact: a label for each kind of message the relay accepts", () => {
     for (const l of LANG_CODES) {
       expect(Object.keys(SITE_COPY[l].contact.types).sort(), l).toEqual([...INQUIRY_TYPES].sort());
