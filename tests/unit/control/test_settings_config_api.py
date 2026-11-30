@@ -81,7 +81,8 @@ async def test_a_page_answers_its_values_and_fields(client, unlocked):
     assert response.status == 200
     body = await response.json()
     assert body["values"] == {"room.name": "Conference A", "room.location": "", "room.company": "",
-                              "room.timezone": "Asia/Tokyo"}        # the machine's, not the file's line
+                              "room.timezone": "Asia/Tokyo",        # the machine's, not the file's line
+                              "room.language": "en"}                # English unless the file says otherwise
     assert [f["path"] for f in body["fields"]] == list(body["values"])
     zone = body["fields"][3]
     assert zone["kind"] == "choice" and {"value": "Europe/London", "label": "Europe/London"} in zone["choices"]
