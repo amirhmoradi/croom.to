@@ -92,7 +92,7 @@ def test_the_english_is_the_code_s_own_and_needs_no_catalog():
 
 
 @pytest.mark.parametrize("path", ["/", "/sign", "/tv"])
-async def test_an_english_room_is_served_its_pages_as_they_are(client_factory, path):
+async def test_an_english_room_is_served_its_pages_as_they_are(client_factory, path):  # noqa: F811
     client = await client_factory(make_service())
     body = await (await client.get(path)).text()
     page = {"/": "index.html", "/sign": "sign.html", "/tv": "tv.html"}[path]
@@ -100,7 +100,7 @@ async def test_an_english_room_is_served_its_pages_as_they_are(client_factory, p
 
 
 @pytest.mark.parametrize("path", ["/", "/sign", "/tv"])
-async def test_a_room_in_french_is_served_its_pages_in_french_before_any_script_runs(client_factory, path):
+async def test_a_room_in_french_is_served_its_pages_in_french_before_any_script_runs(client_factory, path):  # noqa: F811
     client = await client_factory(make_service(language="fr"))
     response = await client.get(path)
     body = await response.text()
@@ -112,19 +112,19 @@ async def test_a_room_in_french_is_served_its_pages_in_french_before_any_script_
 
 
 @pytest.mark.parametrize("lang", RTL_LANGUAGES)
-async def test_arabic_and_persian_are_served_right_to_left(client_factory, lang):
+async def test_arabic_and_persian_are_served_right_to_left(client_factory, lang):  # noqa: F811
     client = await client_factory(make_service(language=lang))
     body = await (await client.get("/sign")).text()
     assert f'<html lang="{lang}" dir="rtl">' in body and f"i18n-{lang}.js" in body
 
 
-async def test_a_language_the_room_does_not_know_is_english(client_factory):
+async def test_a_language_the_room_does_not_know_is_english(client_factory):  # noqa: F811
     client = await client_factory(make_service(language="tlh"))
     assert await (await client.get("/tv")).text() == (STATIC_DIR / "tv.html").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("lang", TRANSLATED)
-async def test_every_language_s_catalog_is_served(client_factory, lang):
+async def test_every_language_s_catalog_is_served(client_factory, lang):  # noqa: F811
     client = await client_factory(make_service())
     response = await client.get(f"/static/i18n-{lang}.js")
     assert response.status == 200 and response.headers["Cache-Control"] == "no-cache"

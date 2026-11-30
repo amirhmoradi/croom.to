@@ -2,9 +2,11 @@ import type { Guide } from "./types";
 
 // Spanish guides (neutral Spanish, informal "tú"), translated from lib/guides/en.ts.
 // Plain text only: no links, no HTML, no markdown.
-// Names of buttons and screens stay in English, as they appear on the product's own screens
-// and in the consoles the English guides were written against; a translation follows in parentheses
-// where it helps.
+// The room's screens follow the room's language, English by default. The guides keep the English names of
+// the room's buttons and screens, as a room shows them until its language is changed, with the word the
+// Spanish screens show beside them in parentheses (src/croom/control/static/i18n-es.js): keep the two the same.
+// Names in Google's, Zoom's and the TV makers' own consoles stay in English as before, with a translation in
+// parentheses where it helps.
 // 10.0.0.21 stands for the room device's address and 10.0.0.50 for the dashboard's, as in the manuals.
 
 export const GUIDES_ES: Guide[] = [

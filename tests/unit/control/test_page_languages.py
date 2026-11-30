@@ -128,7 +128,7 @@ def test_the_tv_page_is_in_the_language(browser, lang):  # noqa: F811
         page.wait_for_function("document.body.dataset.state === 'soon'", timeout=5000)
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth")
         words = catalog(lang)["words"]
-        assert page.locator("#kicker").inner_text() == words["status.starting_soon"]
+        assert page.locator("#kicker").text_content() == words["status.starting_soon"]   # (the style sheet sets it in capitals)
         assert english_left(page, lang) == [], lang
         page.close()
 
@@ -152,6 +152,10 @@ def test_arabic_and_persian_run_right_to_left(browser, lang):  # noqa: F811
         title = page.locator("#room-name").bounding_box()
         assert title["x"] > 640                                                  # the room's name at the top right
         assert fits(page)
+        join_by_id(page)
+        page.wait_for_selector(".meeting-pad [data-pan='-1']:visible")
+        left, right = (page.locator(f".meeting-pad [data-pan='{pan}']").bounding_box()["x"] for pan in ("-1", "1"))
+        assert left < right                                                      # but the camera's arrows point where they point
         page.close()
 
 

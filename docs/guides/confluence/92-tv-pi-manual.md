@@ -264,6 +264,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
 | Time zone (not in the config) | The Pi's own | Room | The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (`timedatectl set-timezone`), for the room software from its next start; a `room.timezone` line in an older config is not read. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |
+| room.language | en | Room | Language of the door sign, the TV page and the table's everyday screens: en, fr, de, es, pt, nl, ja, zh, ar, fa or id, from the next start; any other value is English. Japanese and Chinese need a typeface for them on the Pi (`fonts-noto-cjk`). |
 | meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom and Google Meet. Teams or Webex is shown there, marked not supported, only where the config names it: their join code is the first prototype's, untested. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
@@ -325,7 +326,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 
 | Page | What it changes on the TV Pi |
 | --- | --- |
-| Room | Name, location, company, and the Pi's own time zone. |
+| Room | Name, location, company, the Pi's own time zone, and the language of the room's screens. |
 | Calendar | Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live). |
 | Meetings | Platforms (Zoom and Google Meet), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
 | Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |

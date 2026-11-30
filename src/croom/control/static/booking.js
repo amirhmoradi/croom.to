@@ -235,7 +235,8 @@
       let words = state.mode === "now" ? T("booking.yours_until", "The room is yours until {time}.", { time: fmtTime(new Date(b.end_time)) })
         : T("booking.booked", "Booked: {title}, {range}.", { title: b.title, range: range });
       // What the calendar is called: Outlook as it is, Google Calendar in the language's own name for it
-      const calendar = data.calendar && data.calendar !== "Google Calendar" ? data.calendar : T("calendar.google", "Google Calendar");
+      const named = data.calendar || "Google Calendar";
+      const calendar = named === "Google Calendar" ? T("calendar.google", "Google Calendar") : named;
       if (data.warning) words += I18N.gap + data.warning;
       else if (data.pending) words += I18N.gap + T("booking.pending", "{calendar} can't be reached right now; the room will send it when it can.", { calendar: calendar });
       form.hidden = true;

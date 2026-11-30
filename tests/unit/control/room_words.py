@@ -6,7 +6,6 @@ carry beside each key, and the ten catalogs (static/i18n-<lang>.js). The tests o
 import json
 import re
 from html.parser import HTMLParser
-from pathlib import Path
 
 from croom.control.service import STATIC_DIR
 

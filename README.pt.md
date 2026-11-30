@@ -43,7 +43,7 @@ Os [guias](https://croom.to/pt/guides) percorrem cada passo: a agenda, o Zoom, o
 - O Croom é jovem. A maior parte dele foi construída e usada em salas de reunião de verdade, em um Raspberry Pi, no fork de onde ele veio. Este projeto ainda não o verificou por conta própria em hardware real.
 - Ele entra no Zoom e no Google Meet. Não entra no Microsoft Teams nem no Webex: para essas chamadas, o Laptop mode empresta a câmera e a TV da sala a um notebook na mesa.
 - As páginas da sala ficam abertas na sua rede, em HTTP simples, sem login. Só Settings fica protegido por um PIN. Coloque as salas em uma rede em que você confia.
-- As telas da própria sala (a tela da mesa, a placa da porta, a TV) estão em inglês.
+- As telas da própria sala (a placa da porta, a TV e as telas do dia a dia da tela da mesa) falam o idioma da sala, escolhido em Settings, Room, Language: inglês ou um dos dez idiomas desta página. Settings e as telas atrás de Options continuam em inglês. As traduções ainda não foram revisadas por falantes nativos e foram testadas só em um navegador, ainda não em uma sala de verdade.
 
 ## Documentação
 

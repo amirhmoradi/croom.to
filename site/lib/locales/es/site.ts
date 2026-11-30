@@ -1,7 +1,8 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // Spanish (neutral, informal "tú"). The same promises as in English, not one more.
-// Names of buttons on the room's own screens stay in English: the screens are English only.
+// Names of buttons on the room's own screens stay in English, as a room shows them until its language is changed;
+// the Spanish screens' words are in src/croom/control/static/i18n-es.js.
 
 export const SITE_ES: SiteCopy = {
   ui: {

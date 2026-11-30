@@ -1158,3 +1158,4 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 [dir="rtl"] .meeting-main .meeting-actions .button[data-badge]::after { right: auto; left: 14px; }
 [dir="rtl"] .schedule .events, [dir="rtl"] .upcoming-box .events { padding-right: 0; padding-left: 4px; }
 @media (min-width: 1024px) { [dir="rtl"] .list-scroll, [dir="rtl"] .list-box .chat { padding-right: 0; padding-left: 4px; } }
+[dir="rtl"] .arrow-pad, [dir="rtl"] .tv-dpad { direction: ltr; }   /* a camera's and a TV's arrows point where they point: left stays on the left */

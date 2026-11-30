@@ -2,8 +2,10 @@ import type { Guide } from "./types";
 
 // French guides (fr), translated from lib/guides/en.ts.
 // Plain text only: no links, no HTML, no markdown.
-// The product’s screens are in English: the names of its buttons and screens stay in English,
-// between guillemets, with a French gloss in parentheses on first mention.
+// The room’s screens follow the room’s language, English by default. The guides keep the English names of the room’s buttons
+// and screens, as a room shows them until its language is changed, between guillemets, with a French gloss in parentheses on
+// first mention: the gloss is the word the French screens show (src/croom/control/static/i18n-fr.js), so keep the two the same.
+// Names in Google’s, Zoom’s and the TV makers’ own consoles stay as they were.
 // 10.0.0.21 stands for the room device’s address and 10.0.0.50 for the dashboard’s, as in the manuals.
 
 export const GUIDES_FR: Guide[] = [
