@@ -336,13 +336,14 @@ class TestControlConfig:
         assert config.control.enabled is True
         assert config.control.host == "0.0.0.0"
         assert config.control.port == 8080
+        assert config.control.https_port == 8443   # HTTPS beside it (spec 2026-11-29); 0 turns it off
 
     def test_round_trips_through_dict(self):
         config = Config.from_dict({"control": {"enabled": False, "host": "127.0.0.1", "port": 9090}})
         assert config.control.enabled is False
         assert config.control.host == "127.0.0.1"
         assert config.control.port == 9090
-        assert config.to_dict()["control"] == {"enabled": False, "host": "127.0.0.1", "port": 9090, "screensaver": "info",
+        assert config.to_dict()["control"] == {"enabled": False, "host": "127.0.0.1", "port": 9090, "https_port": 8443, "screensaver": "info",
                                                "camera_presets": ["Wide", "Table", "Whiteboard"], "camera_auto_framing": "off", "occupancy": False, "release_empty_minutes": 0,
                                                "door_sign_camera_password": "", "door_sign_camera_sound": False,
                                                "door_sign_camera_people": False}

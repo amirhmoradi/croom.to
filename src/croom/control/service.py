@@ -17,6 +17,7 @@ import logging
 import math
 import mimetypes
 import re
+import socket
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, List, NamedTuple, Optional, Set, Tuple
@@ -27,6 +28,9 @@ from aiohttp import WSCloseCode, WSMsgType, web
 from croom.admin.client import NOT_AVAILABLE, AdminClient, AdminError, AdminUnavailable
 from croom.calendar.bookings import BookingError
 from croom.control.addresses import room_addresses
+from croom.control.authority import der as certificate_der
+from croom.control.https import LOOK_S as HTTPS_LOOK_S
+from croom.control.https import HttpsProblem, RoomHttps
 from croom.control.qr import matrix as qr_matrix
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
@@ -98,6 +102,14 @@ NOT_IN_A_MEETING = "Not in a meeting"
 SIGN_IN_TO_GOOGLE_HINT = "The room is not signed in to Google, which Google Meet needs: open Options, Settings, Meetings, then Sign in to Google."
 ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options, Settings, Meetings, then add the Zoom SDK keys."
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
+# HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
+# room's own authority. Plain HTTP goes on answering as it did.
+HTTPS_OFF = "HTTPS is turned off in this room's config (control.https_port)"
+SETTINGS_HTTPS_ONLY = "settings_https_only"   # the choice's key in control-settings.json (never served by /api/settings)
+HTTPS_ONLY_WORDS = "Settings is open over HTTPS only in this room: open {url}"
+TURN_ON_FROM_HTTPS = "Turn this on from the room's HTTPS address, so that you know this screen can open it"
+NO_HTTPS_TO_KEEP_TO = "The room has no HTTPS now, so Settings cannot be kept to it"
+AUTHORITY_FILES = {"authority.pem": "application/x-pem-file", "authority.crt": "application/x-x509-ca-cert"}
 # Hosts (and their subdomains) a join link may point the room's browser at.
 PLATFORM_HOSTS = {
     "zoom": ("zoom.us", "zoomgov.com"),
@@ -311,6 +323,10 @@ class ControlService(Service):
         addresses: where a person finds the room page, for the TV's first-run screen: called with the port and the address the page
             listens on, it answers {"url", "name_url"} (croom.control.addresses.room_addresses, which asks the system, unless a test
             stands in for it).
+        https: the room's authority and certificate (croom.control.https.RoomHttps); None opens the config's https_dir when the config
+            has an https_port (from_config: the data directory's https/, and control.https_port unless it is 0), and otherwise the
+            room has no HTTPS. The config's https_port is the port of the second listener, which serves this same application over
+            TLS (0 lets the system choose, for the tests).
 
     The config's first_run_file is the mark of a room that has not been used yet (docs/quick-start.md): the installer leaves it in
     the data directory when it writes the room's config itself, and while it is there the TV says where the room page is and the
@@ -347,6 +363,7 @@ class ControlService(Service):
         apks=None,
         addresses=None,
         pictures=None,
+        https=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -437,6 +454,20 @@ class ControlService(Service):
         self._find_addresses = addresses or room_addresses
         self._addresses_seen: Optional[Tuple[float, Dict[str, Any]]] = None   # (when, what): the device's address, as last found
 
+        # HTTPS (spec 2026-11-29): a second listener on the same application, when the config names a port for it
+        https_port = self.config.get("https_port")
+        if https_port is not None and not (isinstance(https_port, int) and not isinstance(https_port, bool) and 0 <= https_port <= 65535):
+            logger.error(f"control.https_port must be a port number, not {https_port!r}: the room's pages are on plain HTTP only")
+            https_port = None
+        self._https_port: Optional[int] = https_port
+        if https is None and self._https_port is not None and self.config.get("https_dir"):
+            https = RoomHttps(self.config["https_dir"])
+        self._https: Optional[RoomHttps] = https if self._https_port is not None else None
+        self._https_socket: Optional[socket.socket] = None   # the HTTPS listener's socket while it is open
+        self._https_problem: Optional[str] = None            # why it is not, in words
+        self._https_task: Optional[asyncio.Task] = None      # the look every minute
+        self._settings_https_only = self._store.get(SETTINGS_HTTPS_ONLY) is True
+
         self._runner: Optional[web.AppRunner] = None
         self._task: Optional[asyncio.Task] = None            # the running join or leave
         self._join_task: Optional[asyncio.Task] = None       # the last join: a Leave gives it up while it still runs
@@ -484,6 +515,8 @@ class ControlService(Service):
                 "sign_pictures_dir": str(data_dir / "sign-pictures"),
                 "capture_dir": str(data_dir),
                 "first_run_file": str(data_dir / "first-run"),
+                "https_port": config.control.https_port or None,   # 0 in the config turns HTTPS off
+                "https_dir": str(data_dir / "https"),
                 "config_file": CONFIG_PATHS[0],
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
                 "laptop_unavailable": header_problem(),
@@ -526,6 +559,16 @@ class ControlService(Service):
             return None
         return self._runner.addresses[0][1]
 
+    @property
+    def https_bound_port(self) -> Optional[int]:
+        """The port the HTTPS listener is bound to, or None while the room has none."""
+        return self._https_socket.getsockname()[1] if self._https_socket is not None else None
+
+    @property
+    def https(self) -> Optional[RoomHttps]:
+        """The room's authority and certificate, or None in a room whose config turns HTTPS off."""
+        return self._https
+
     # ------------------------------------------------------------------
     # Lifecycle
     # ------------------------------------------------------------------
@@ -540,6 +583,11 @@ class ControlService(Service):
         app.router.add_get("/tv", self._handle_tv)
         app.router.add_get("/api/status", self._handle_status)
         app.router.add_get("/api/setup", self._handle_setup)
+        app.router.add_get("/trust", self._handle_trust)
+        app.router.add_get("/api/https", self._handle_https)
+        app.router.add_get("/api/https/{name}", self._handle_authority_file)
+        app.router.add_post("/api/settings/https/authority", self._handle_new_authority)
+        app.router.add_post("/api/settings/https/only", self._handle_https_only)
         app.router.add_post("/api/setup/dismiss", self._handle_setup_dismiss)
         app.router.add_get("/api/calendar/events", self._handle_events)
         app.router.add_get("/api/calendar/week", self._handle_week)
@@ -651,16 +699,75 @@ class ControlService(Service):
             return
         self._runner = runner
         logger.info(f"Room control page listening on http://{self._host}:{self.bound_port}/")
+        if self._https is not None:
+            await self._open_https()
+            self._https_task = asyncio.create_task(self._https_looks())
+
+    async def _open_https(self) -> None:
+        """Open the HTTPS listener, if the room is to have one and it is not open: the same application, on its own port, with the
+        room's certificate. Whatever goes wrong is kept in words (Settings and the check say them) and logged, and the room goes on
+        with plain HTTP as it was: HTTPS is never why a room does not start. The look tries again every minute."""
+        if self._https is None or self._runner is None or self._https_socket is not None:
+            return
+        sock: Optional[socket.socket] = None
+        try:
+            await asyncio.to_thread(self._https.ensure)
+            context = self._https.context()
+            family = socket.AF_INET6 if ":" in self._host else socket.AF_INET
+            sock = socket.create_server((self._host, self._https_port or 0), family=family)
+            await web.SockSite(self._runner, sock, ssl_context=context).start()
+        except (HttpsProblem, OSError) as e:
+            if sock is not None:
+                sock.close()
+            problem = str(e) if isinstance(e, HttpsProblem) else f"Port {self._https_port} cannot be opened for HTTPS: {e.strerror or e}"
+            if problem != self._https_problem:
+                logger.error(f"The room's pages are on plain HTTP only: {problem}")
+            self._https_problem = problem
+            return
+        self._https_socket = sock
+        self._https_problem = None
+        logger.info(f"Room control page listening on https://{self._host}:{self.https_bound_port}/ (authority "
+                    f"{self._https.status()['fingerprint']})")
+
+    async def _look_at_https(self) -> None:
+        """One look: the certificate is made again when it is due or one of the device's names is missing from it, and put into the
+        running listener; a listener that could not be opened is tried again. It never raises: a certificate that cannot be made
+        leaves the one that is served."""
+        if self._https is None:
+            return
+        try:
+            if self._https_socket is None:
+                await self._open_https()
+            elif await asyncio.to_thread(self._https.ensure):
+                self._https.reload()
+                self._https_problem = None
+        except HttpsProblem as e:
+            if str(e) != self._https_problem:
+                logger.error(f"The room's HTTPS certificate could not be looked after: {e}")
+            self._https_problem = str(e)
+        except Exception as e:  # noqa: BLE001 - the look goes on, and the room with it
+            logger.exception(f"The look at the room's HTTPS certificate failed: {type(e).__name__}: {e}")
+
+    async def _https_looks(self) -> None:
+        while True:
+            await asyncio.sleep(HTTPS_LOOK_S)
+            await self._look_at_https()
 
     async def stop(self) -> None:
         if not self._running:
             return
         self._running = False
+        if self._https_task is not None:
+            self._https_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._https_task
+            self._https_task = None
         if self._runner is not None:
             # The listener closes its sockets, then ends what is still running (_end_what_is_open), and only then waits for the
             # requests that are in flight (a minute for them and another for what is left: more than the agent's shutdown is given)
             await self._runner.cleanup()
             self._runner = None
+        self._https_socket = None   # (the listener closed it with its own)
         self._task = self._join_task = self._search = None
         if self._arm is not None:
             self._arm.close()
@@ -948,8 +1055,13 @@ class ControlService(Service):
             items["zoom"] = self._zoom_keys_saved()
         items["calendar"] = bool(self._calendar is not None and self._calendar.connected)
         items["tv"] = bool(tv.get("configured") and tv.get("paired"))
-        return {"first_run": self._first_run, "addresses": await self._room_addresses(),
-                "items": {key: done for key, done in items.items() if done is not None}}
+        answer = {"first_run": self._first_run, "addresses": await self._room_addresses(),
+                  "items": {key: done for key, done in items.items() if done is not None}}
+        if self._https_socket is not None:
+            # The TV is the one screen nobody on the network can alter: it shows the authority's fingerprint, to compare by eye
+            url = answer["addresses"].get("url")
+            answer["https"] = {"trust_url": url + "trust" if url else None, "fingerprint": self._https.status()["fingerprint"]}
+        return answer
 
     async def _handle_setup(self, request: web.Request) -> web.Response:
         return web.json_response(await self._setup())
@@ -974,6 +1086,128 @@ class ControlService(Service):
         if platform == "zoom" and self._zoom_keys_saved() is False:
             return ADD_ZOOM_KEYS_HINT
         return ""
+
+    # ------------------------------------------------------------------
+    # HTTPS (spec 2026-11-29): what the room says of it, the authority's certificate for a screen to trust, and Settings' two controls
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _https_url(host: str, port: int) -> str:
+        """The room page over HTTPS at `host`, as a person types it: no port when it is the web's own."""
+        host = f"[{host}]" if ":" in host else host
+        return f"https://{host}/" if port == 443 else f"https://{host}:{port}/"
+
+    def _https_url_for(self, request: web.Request) -> Optional[str]:
+        """The HTTPS address for the screen that asked: the name it reached the room by, with the HTTPS port."""
+        port = self.https_bound_port
+        try:
+            host = urlsplit(f"//{request.host}").hostname
+        except ValueError:
+            host = None
+        return self._https_url(host, port) if host and port else None
+
+    async def _https_answer(self, request: web.Request) -> Dict[str, Any]:
+        """What GET /api/https answers, which tells no secret: whether HTTPS is on and where, what the certificate names and until
+        when, the authority's fingerprint, whether Settings is kept to HTTPS, and whether this very request came over it."""
+        on = self._https_socket is not None
+        answer: Dict[str, Any] = {"on": on, "port": self.https_bound_port, "urls": [], "trust_url": None, "names": [], "left_out": [],
+                                  "fingerprint": None, "authority_until": None, "certificate_until": None,
+                                  "settings_only": self._settings_https_only, "secure": bool(request.secure),
+                                  "problem": None if on else (self._https_problem or HTTPS_OFF)}
+        if self._https is None:
+            return answer
+        about = self._https.status()
+        answer.update({key: about[key] for key in ("names", "left_out", "fingerprint", "authority_until", "certificate_until")})
+        if on:
+            found = await self._room_addresses()
+            for url in (found.get("url"), found.get("name_url")):
+                host = urlsplit(url).hostname if url else None
+                if host and host in about["names"]:
+                    answer["urls"].append(self._https_url(host, self.https_bound_port))
+            answer["trust_url"] = found["url"] + "trust" if found.get("url") else None
+        return answer
+
+    async def _handle_https(self, request: web.Request) -> web.Response:
+        return web.json_response(await self._https_answer(request))
+
+    async def _handle_trust(self, request: web.Request) -> web.StreamResponse:
+        """The page that says how a phone or a laptop comes to trust the room, on either port."""
+        page = self._static_dir / "trust.html"
+        if not page.is_file():
+            return web.Response(text="The trust page's assets are missing.", status=500)
+        return web.FileResponse(page, headers={"Cache-Control": "no-cache"})
+
+    async def _handle_authority_file(self, request: web.Request) -> web.Response:
+        """GET /api/https/authority.crt (the file a phone or a computer installs) and authority.pem (the same as text): the
+        authority's certificate, never its key. Open, as a certificate is to everyone the room talks to; 404 for any other name and
+        while the room has no authority."""
+        name = request.match_info["name"]
+        pem = self._https.authority_pem() if self._https is not None and name in AUTHORITY_FILES else None
+        if pem is None:
+            return self._error_response("This room has no certificate authority" if name in AUTHORITY_FILES else "Not found", 404)
+        body = certificate_der(pem) if name.endswith(".crt") else pem
+        return web.Response(body=body, content_type=AUTHORITY_FILES[name],
+                            headers={"Content-Disposition": f'attachment; filename="croom-room-{name}"', "Cache-Control": "no-store",
+                                     "X-Content-Type-Options": "nosniff"})
+
+    def _plain_refusal(self, request: web.Request) -> Optional[web.Response]:
+        """The answer that refuses a Settings request for coming over plain HTTP, while Settings is kept to HTTPS; None otherwise.
+        The room device itself is never refused (the loopback does not leave the machine), and nothing is while the room has no
+        HTTPS to send the person to: the choice must not lock Settings."""
+        if not self._settings_https_only or self._https_socket is None or request.secure or self._from_this_machine(request):
+            return None
+        url = self._https_url_for(request)
+        return web.json_response({"error": HTTPS_ONLY_WORDS.format(url=url or "the room's HTTPS address"), "https": url}, status=403)
+
+    async def _handle_new_authority(self, request: web.Request) -> web.Response:
+        """POST, behind the PIN: make a new authority and a certificate from it, at once, in the running listener. Every screen that
+        trusted the room must trust it again (the page says so before the second tap). Answers what GET /api/https does."""
+        refused = self._require_unlock(request)
+        if refused is None:
+            refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        if self._https is None:
+            return self._error_response(HTTPS_OFF, 409)
+        try:
+            await asyncio.to_thread(self._https.ensure, True)
+            if self._https_socket is not None:
+                self._https.reload()
+            else:
+                await self._open_https()
+        except HttpsProblem as e:
+            self._https_problem = str(e)
+            logger.error(f"A new certificate authority could not be made: {e}")
+            return self._error_response(str(e), 500)
+        self._https_problem = None if self._https_socket is not None else self._https_problem
+        logger.warning(f"A new certificate authority was made from Settings: {self._https.status()['fingerprint']}. "
+                       "Every screen that trusted the room must trust it again.")
+        return web.json_response(await self._https_answer(request))
+
+    async def _handle_https_only(self, request: web.Request) -> web.Response:
+        """POST {"on": bool}, behind the PIN: keep Settings to HTTPS, or open it to plain HTTP again. Turning it on is taken only
+        from a screen that is itself on HTTPS, so that nobody shuts Settings behind an address their screen cannot open."""
+        refused = self._require_unlock(request)
+        if refused is None:
+            refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None or not isinstance(data.get("on"), bool):
+            return self._error_response('Send {"on": true} or {"on": false}', 400)
+        if data["on"]:
+            if self._https_socket is None:
+                return self._error_response(NO_HTTPS_TO_KEEP_TO, 409)
+            if not request.secure:
+                return self._error_response(TURN_ON_FROM_HTTPS, 409)
+        try:
+            self._store.save(SETTINGS_HTTPS_ONLY, data["on"])
+        except (OSError, TypeError, ValueError) as e:
+            logger.error(f"Could not save the choice to keep Settings to HTTPS: {e}")
+            return self._error_response("The choice could not be saved on the room's device", 500)
+        self._settings_https_only = data["on"]
+        logger.info(f"Settings is {'kept to HTTPS' if data['on'] else 'open over plain HTTP again'}")
+        return web.json_response(await self._https_answer(request))
 
     # ------------------------------------------------------------------
     # The screensaver style
@@ -1690,6 +1924,9 @@ class ControlService(Service):
         asking for a PIN it will refuse; otherwise 401 "Enter the PIN". A token that is still unlocked is let through during a lock-out:
         it was given for the right PIN, and the wrong ones may have been tried at another screen.
         """
+        refused = self._plain_refusal(request)
+        if refused is not None:
+            return refused
         if self._pins.check(self._token(request)):
             return None
         minutes = self._pins.locked_minutes()
@@ -1723,11 +1960,18 @@ class ControlService(Service):
         """Whether a PIN is chosen (the pad asks to choose one when not), the minutes left of a lock-out, and whether the token sent,
         if any, is unlocked (the page goes straight to the Settings menu when it is). Open to all: it reveals nothing of the PIN."""
         token = self._token(request)
-        return web.json_response({"set": self._pins.is_set(), "locked_minutes": self._pins.locked_minutes(),
-                                  "unlocked": bool(token) and self._pins.check(token)})
+        answer = {"set": self._pins.is_set(), "locked_minutes": self._pins.locked_minutes(),
+                  "unlocked": bool(token) and self._pins.check(token)}
+        if self._plain_refusal(request) is not None:
+            # Settings is kept to HTTPS and this screen is on plain HTTP: the pad says where to go, before a digit is typed
+            answer.update(unlocked=False, https_only=self._https_url_for(request) or "")
+        return web.json_response(answer)
 
     async def _handle_set_pin(self, request: web.Request) -> web.Response:
         """{"pin"}: choose the first PIN, answered with a token as an unlock is; 409 once a PIN is set (Security changes it)."""
+        refused = self._plain_refusal(request)
+        if refused is not None:
+            return refused
         data, refused = await self._pin_body(request)
         if refused is not None:
             return refused
@@ -1744,6 +1988,9 @@ class ControlService(Service):
 
     async def _handle_unlock(self, request: web.Request) -> web.Response:
         """{"pin"}: a token and how long it lasts unused, or the refusal in words (403 wrong, 423 locked out, 409 no PIN yet)."""
+        refused = self._plain_refusal(request)
+        if refused is not None:
+            return refused
         data, refused = await self._pin_body(request)
         if refused is not None:
             return refused
