@@ -25,7 +25,7 @@ import zoneinfo
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
-from croom.core.config import UNSUPPORTED_PLATFORMS
+from croom.core.config import LANGUAGES, UNSUPPORTED_PLATFORMS
 
 KINDS = ("text", "number", "switch", "choice", "list", "time", "secret", "credential", "signin", "single")
 PAGES = ("room", "calendar", "meetings", "devices", "laptop", "ai")
@@ -141,6 +141,9 @@ SCHEMA: List[Setting] = [
     # The room computer's own time zone (croom.settings.zone): not a line of config.yaml
     Setting("room.timezone", "Time zone", "room", "choice", choices=time_zones, system=True,
             help="The room computer's own: the times on the TV and the booking hours follow it"),
+    # The room's screens' language (spec 2026-11-29 room screens languages): each language named in its own words
+    Setting("room.language", "Language", "room", "choice", choices=LANGUAGES,
+            help="The words on the door sign, the TV and the table's everyday screens. Settings stays in English"),
     # Calendar: the Google settings while the calendar is Google's, the Microsoft 365 ones while it is Microsoft's (spec 2026-11-29)
     Setting("calendar.providers", "Calendar", "calendar", "single", choices=CALENDARS,
             help="Where the room's bookings are read from, and where Use now, Book room and End now at the room's screens write them. "

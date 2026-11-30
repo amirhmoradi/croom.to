@@ -57,13 +57,25 @@ def test_live_settings_are_the_booking_hours_the_camera_preset_names_auto_framin
 
 
 def test_the_room_page_has_name_location_company_and_the_systems_time_zones():
-    assert [s.path for s in settings_of("room")] == ["room.name", "room.location", "room.company", "room.timezone"]
+    assert [s.path for s in settings_of("room")] == ["room.name", "room.location", "room.company", "room.timezone", "room.language"]
     zones = [value for value, _ in time_zones()]
     assert zones == sorted(zoneinfo.available_timezones()) and "Europe/London" in zones
     entry = BY_PATH["room.timezone"].describe()
     assert entry["kind"] == "choice" and {"value": "America/New_York", "label": "America/New York"} in entry["choices"]
     assert entry["help"] == "The room computer's own: the times on the TV and the booking hours follow it" and entry["live"] is False
     assert [s.path for s in SCHEMA if s.system] == ["room.timezone"]       # the one setting that is the machine's and not the file's
+
+
+def test_the_room_page_offers_the_screens_language_each_named_in_its_own_words():
+    """Spec 2026-11-29 room screens languages: one language per room, English by default, applied when the room software restarts."""
+    entry = BY_PATH["room.language"].describe()
+    assert entry["kind"] == "choice" and entry["live"] is False and entry["label"] == "Language"
+    assert [c["value"] for c in entry["choices"]] == ["en", "fr", "de", "es", "pt", "nl", "ja", "zh", "ar", "fa", "id"]
+    assert {"value": "fr", "label": "Fran\u00e7ais"} in entry["choices"] and {"value": "ar", "label": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629"} in entry["choices"]
+    assert "Settings stays in English" in entry["help"]
+    assert validate("room.language", "de") == "de"
+    with pytest.raises(SettingError):
+        validate("room.language", "klingon")
 
 
 def test_a_described_setting_carries_what_the_form_needs():
@@ -252,7 +264,8 @@ def admin(config_file):
 def test_values_come_from_the_file_with_the_defaults_for_what_it_leaves_out(config_file, admin):
     editor = ConfigEditor(config_file, admin, system_zone=lambda: "Europe/Paris")
     assert editor.values("room") == {"room.name": "Conference A", "room.location": "", "room.company": "",
-                                     "room.timezone": "Europe/Paris"}      # the machine's zone, not the line the file has
+                                     "room.timezone": "Europe/Paris",      # the machine's zone, not the line the file has
+                                     "room.language": "en"}                # English unless the file says otherwise
     calendar = editor.values("calendar")
     assert calendar["calendar.booking_start"] == "08:00" and calendar["calendar.booking_end"] == "17:00"   # 17:00 unquoted is 1020 to YAML
 

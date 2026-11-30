@@ -55,12 +55,13 @@ class PageServer:
     def __init__(self, calendar_events=(), room_name="Lab", room_location="2nd floor", calendar_connected=True, port=0, devices=None,
                  role="participant", controls=True, tv=None, discover=None, mouse=None, room_company=None, schedules=None,
                  bookings=False, laptop=None, admin=None, config_file=None, find_devices=None, keyboard=None, checks=None, github=None,
-                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None, https=False):
+                 registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None, https=False, language=None):
         self.role = role
         # HTTPS on the room's pages (spec 2026-11-29): with https=True the room has its second listener, on a port the system
         # chooses (self.https_port), and its authority in the server's own folder (self.authority_file); its certificate names the
         # hosts of `addresses` and the loopback, never this machine's own interfaces. Off for every other test.
         self.https = https
+        self.language = language   # the room's screens' language (spec 2026-11-29): none is the config's default, English
         self.https_port = None
         self.service = None
         # A room on its first run (docs/quick-start.md): the installer's mark is in the server's folder (first_run_file). `addresses` is
@@ -121,6 +122,8 @@ class PageServer:
             config["first_run_file"] = str(self.first_run_file)
         if self.room_company is not None:
             config["room_company"] = self.room_company
+        if self.language is not None:
+            config["language"] = self.language
         if self.laptop_unavailable is not None:
             config["laptop_unavailable"] = self.laptop_unavailable
         https = None

@@ -2,8 +2,12 @@ import type { Guide } from "./types";
 
 // Handleidingen in het Nederlands (Nederland en Vlaanderen), overal "je".
 // Alleen platte tekst: geen links, geen HTML, geen markdown.
-// De schermen van het product zijn Engelstalig: namen van knoppen, schermen en
-// menu's (ook die van Google, Zoom en de tv's) blijven Engels, zoals je ze ziet.
+// De schermen van de ruimte volgen de taal van de ruimte, standaard Engels. De
+// handleidingen houden de Engelse namen van de knoppen en schermen van de ruimte,
+// zoals een ruimte ze toont tot haar taal wordt gewijzigd, met daarnaast het woord
+// dat de Nederlandse schermen tonen (src/croom/control/static/i18n-nl.js): houd die
+// twee gelijk. Namen in de eigen consoles van Google, Zoom en de tv-fabrikanten
+// blijven Engels, zoals je ze ziet.
 // 10.0.0.21 staat voor het adres van het apparaat van de ruimte en 10.0.0.50 voor dat van het dashboard.
 
 export const GUIDES_NL: Guide[] = [

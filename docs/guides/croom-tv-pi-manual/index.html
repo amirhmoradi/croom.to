@@ -304,6 +304,7 @@ sudo reboot</pre>
       <tr><td>room.location</td><td>""</td><td>Room</td><td>A <span class="chip">REPLACE_…</span> placeholder counts as none.</td></tr>
       <tr><td>Time zone (not in the config)</td><td>The Pi's own</td><td>Room</td><td>The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (<span class="chip">timedatectl set-timezone</span>), for the room software from its next start; a <span class="chip">room.timezone</span> line in an older config is not read.</td></tr>
       <tr><td>room.company</td><td>(blank)</td><td>Room</td><td>Door sign; blank shows the logo alone.</td></tr>
+      <tr><td>room.language</td><td>en</td><td>Room</td><td>Language of the door sign, the TV page and the table's everyday screens: en, fr, de, es, pt, nl, ja, zh, ar, fa or id, from the next start; any other value is English. Japanese and Chinese need a typeface for them on the Pi (fonts-noto-cjk).</td></tr>
       <tr><td>meeting.platforms</td><td>room files [zoom, google_meet]</td><td>Meetings</td><td>Joins are limited to these platforms' hosts. Settings offers Zoom, Google Meet, Jitsi Meet and Microsoft Teams; jitsi joins meetings only on the servers meeting.jitsi_domains names (Jitsi Meet servers in Settings: none until one is typed), and a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room. teams joins Teams meetings through your organization's Azure Communication Services resource (meeting.teams_credentials_path) and Microsoft's calling library, downloaded in Settings; it is tested against a stand-in, never in a real Teams meeting. Webex is shown there, marked not supported, only where the config names it: its join code is the first prototype's, untested.</td></tr>
       <tr><td>meeting.camera_default_on, mic_default_on</td><td>true</td><td>Meetings</td><td>Camera and mic state at join.</td></tr>
       <tr><td>meeting.kiosk</td><td>true</td><td>Meetings</td><td>Full-screen TV browser with no tab strip.</td></tr>
@@ -370,7 +371,7 @@ sudo reboot</pre>
   <table>
     <thead><tr><th>Page</th><th>What it changes on the TV Pi</th></tr></thead>
     <tbody>
-      <tr><td>Room</td><td>Name, location, company, and the Pi's own time zone.</td></tr>
+      <tr><td>Room</td><td>Name, location, company, the Pi's own time zone, and the language of the room's screens.</td></tr>
       <tr><td>Calendar</td><td>Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live).</td></tr>
       <tr><td>Meetings</td><td>Platforms (Zoom, Google Meet, Jitsi Meet and Microsoft Teams), the Jitsi Meet servers and the Jitsi server key, the Teams key and the Teams calling library (Download from npm), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and <span class="ui">Sign in to Google</span>.</td></tr>
       <tr><td>Devices</td><td>Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live).</td></tr>

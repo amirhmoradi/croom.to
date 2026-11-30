@@ -14,6 +14,11 @@
   const SUB_SCREENS = ["participants", "chat", "host", "tv", "mic", "magnify"];   // the screens that go back to the meeting screen after two idle minutes (armIdleReturn): its own, each with its Back, and the TV view when opened from it
 
   const el = (id) => document.getElementById(id);
+  // The room's language (i18n.js, spec 2026-11-29 room screens languages): the everyday screens' words by their key, with their English
+  // beside them. Options and the screens behind it, Settings, Get started and Magnify's screen stay English for now.
+  const I18N = window.croomI18n;
+  const T = I18N.T, TN = I18N.TN;
+  const COMMA = T("common.comma", ", ");   // between the parts of a line ("Design review, 10:00 AM to 10:45 AM, Zoom")
   // lastLink: the link of the join the page last had accepted, until that join resolves (see render) or the person has the box
   // for something else. Zoom's refusal over the passcode comes later, in the status, and the card gives that link back.
   // lastEvent: the booking, when that join was a booking's, for the same time: Join again on its card joins the booking again.
@@ -158,11 +163,12 @@
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
   // The space before AM or PM is a no-break one: a time never splits across lines (the sign's and the TV's headlines
   // broke "10:30 AM" as "10:30" / "AM"; Chromium writes a plain or a narrow space there depending on its version).
-  const fmtTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0");
-  const fmtDate = (d) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  const fmtRange = (a, b) => fmtTime(a) + " to " + fmtTime(b);
+  // In another language than English, the language's own forms (i18n.js).
+  const fmtTime = (d) => (!I18N.english ? I18N.time(d) : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, "\u00A0"));
+  const DATE = { month: "long", day: "numeric", year: "numeric" };
+  const fmtDate = (d) => (I18N.english ? d.toLocaleDateString("en-US", DATE) : I18N.date(d, DATE));
+  const fmtRange = (a, b) => T("status.time_range", "{start} to {end}", { start: fmtTime(a), end: fmtTime(b) });
   const minutesUntil = (d) => Math.max(0, Math.round((d - Date.now()) / 60000));
-  const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
   function elapsedSince(iso) {
     const seconds = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -171,7 +177,7 @@
     const s = seconds % 60;
     const mm = String(m).padStart(h ? 2 : 1, "0");
     const ss = String(s).padStart(2, "0");
-    return (h ? h + ":" : "") + mm + ":" + ss;
+    return I18N.digits((h ? h + ":" : "") + mm + ":" + ss);
   }
 
   async function api(path, options) {
@@ -179,7 +185,8 @@
     const response = await fetch(path, init);
     let data = {};
     try { data = await response.json(); } catch (e) { data = {}; }
-    if (!response.ok) throw new Error(data.error || "Request failed (" + response.status + ")");
+    // A booking's refusal is worded from its code in the room's language (booking.js); every other refusal is the agent's own words
+    if (!response.ok) throw new Error(window.croomBooking.refusal(data) || T("common.request_failed", "Request failed ({status})", { status: String(response.status) }));
     return data;
   }
 
@@ -413,14 +420,14 @@
 
   function leaveSpec() {
     if (model.confirmLeave) {
-      return { id: "leave", label: "Tap again to leave", className: "danger", icon: "phone-off", onClick: () => {
+      return { id: "leave", label: T("meeting.leave_ask", "Tap again to leave"), className: "danger", icon: "phone-off", onClick: () => {
         if (bounced("leave")) return;
         clearTimeout(confirmTimer);
         model.confirmLeave = false;
         leave();
       } };
     }
-    return { id: "leave", label: "Leave", className: "danger", icon: "phone-off", onClick: () => {
+    return { id: "leave", label: T("meeting.leave", "Leave"), className: "danger", icon: "phone-off", onClick: () => {
       askedAt.leave = Date.now();
       model.confirmLeave = true;
       clearTimeout(confirmTimer);
@@ -430,27 +437,28 @@
   }
 
   function meetingDetail(m) {
-    return (m.title ? m.title + ", " : "") + platformName(m.platform) + (m.joined_at ? ", " + elapsedSince(m.joined_at) : "");
+    return (m.title ? m.title + COMMA : "") + platformName(m.platform) + (m.joined_at ? COMMA + elapsedSince(m.joined_at) : "");
   }
 
   // While the room joins: that it presses the platform's join button by itself, and in how long, so nobody presses it on the TV (Ben,
   // 2026-11-09). The agent names the button once the TV shows it, with when the room presses it (meeting.join.at), then that it has.
   function joiningWords(m) {
     const join = m.join;
-    if (!join) return "The TV is opening the meeting. The room presses Join by itself.";
-    const button = "\u201C" + join.button + "\u201D";
-    if (join.pressed) return "The room pressed " + button + ". Connecting\u2026";
+    if (!join) return T("meeting.joining_opening", "The TV is opening the meeting. The room presses Join by itself.");
+    const button = { button: join.button };   // the platform's own name for its button, in quotation marks
+    if (join.pressed) return T("meeting.joining_pressed", "The room pressed \u201C{button}\u201D. Connecting\u2026", button);
     const left = Math.ceil((new Date(join.at).getTime() - Date.now()) / 1000);
-    return left > 0 ? "The room presses " + button + " by itself in " + plural(left, "second") + "." : "The room is pressing " + button + ".";
+    return left > 0 ? TN("meeting.joining_presses_in", left, "The room presses \u201C{button}\u201D by itself in {n} second.", "The room presses \u201C{button}\u201D by itself in {n} seconds.", button)
+      : T("meeting.joining_pressing", "The room is pressing \u201C{button}\u201D.", button);
   }
 
   // The meeting screen's first line: which meeting the room is in, and why it may be waiting. The idle status card says
   // the same things (#headline, #detail) but is hidden in meeting mode. The elapsed time is the top bar's, so it is not here.
   function meetingLine(m, label) {
-    if (m.state === "connected") return m.title && m.platform ? m.title + ", " + platformName(m.platform) : label;
-    if (m.state === "joining") return "Joining " + label + "\n" + joiningWords(m);
-    if (m.state === "in_lobby") return "Waiting for the host to let the room in.";
-    if (m.state === "leaving") return "Leaving";
+    if (m.state === "connected") return m.title && m.platform ? m.title + COMMA + platformName(m.platform) : label;
+    if (m.state === "joining") return T("meeting.joining_label", "Joining {label}", { label: label }) + "\n" + joiningWords(m);
+    if (m.state === "in_lobby") return T("meeting.in_lobby_detail", "Waiting for the host to let the room in.");
+    if (m.state === "leaving") return T("meeting.state.leaving", "Leaving");
     return "";
   }
 
@@ -470,12 +478,12 @@
   // (controls.reactions.choices), sent back as they came, and the table shows each in friendly words with a Lucide symbol. A name
   // that is not here is shown as itself, with the smile.
   const REACTIONS = {
-    "Thumbs Up": { label: "Thumbs up", icon: "thumbs-up" },
-    "Clap": { label: "Clap", icon: "hand" },
-    "Heart": { label: "Heart", icon: "heart" },
-    "Joy": { label: "Laugh", icon: "laugh" },
-    "Open Mouth": { label: "Wow", icon: "smile" },
-    "Tada": { label: "Celebrate", icon: "party-popper" },
+    "Thumbs Up": { label: T("meeting.reaction.thumbs_up", "Thumbs up"), icon: "thumbs-up" },
+    "Clap": { label: T("meeting.reaction.clap", "Clap"), icon: "hand" },
+    "Heart": { label: T("meeting.reaction.heart", "Heart"), icon: "heart" },
+    "Joy": { label: T("meeting.reaction.laugh", "Laugh"), icon: "laugh" },
+    "Open Mouth": { label: T("meeting.reaction.wow", "Wow"), icon: "smile" },
+    "Tada": { label: T("meeting.reaction.celebrate", "Celebrate"), icon: "party-popper" },
   };
   const plainName = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, "");   // "Thumbs Up", "thumbs_up" and "THUMBSUP" are one name, as the agent compares them
   function reactionLook(name) {
@@ -489,7 +497,8 @@
   function pickReaction(name) { closeReactions(); control("reactions", name); }
   // Meet's layouts (controls.layout.choices: auto, tiled, spotlight, sidebar, with `value` the room's last choice, or null while it is not known): a
   // row in the reaction row's place and way, one button per choice and Cancel. Zoom's two (speaker and gallery) are the toggle's, not a row.
-  const LAYOUT_LABELS = { auto: "Auto", tiled: "Tiled", spotlight: "Spotlight", sidebar: "Sidebar" };
+  const LAYOUT_LABELS = { auto: T("meeting.layout.auto", "Auto"), tiled: T("meeting.layout.tiled", "Tiled"), spotlight: T("meeting.layout.spotlight", "Spotlight"),
+                          sidebar: T("meeting.layout.sidebar", "Sidebar") };
   const layoutChoices = (c) => (c.layout && c.layout.available && Array.isArray(c.layout.choices) && c.layout.choices.length > 2 ? c.layout.choices : []);
   const layoutsOpen = () => Date.now() < model.layoutUntil;
   function openLayouts() { model.reactionsUntil = 0; model.layoutUntil = Date.now() + REACTIONS_OPEN_MS; render(); }
@@ -518,7 +527,7 @@
     try {
       takeMeeting(await post(path, body, { signal: cutoff.signal }));
     } catch (e) {
-      model.error = e.name === "AbortError" ? NO_ANSWER : e.message;
+      model.error = e.name === "AbortError" ? T("meeting.no_answer", NO_ANSWER) : e.message;
       model.errorOn = on;
       done = false;
     } finally {
@@ -592,13 +601,13 @@
   function meetingPrimary(m) {
     const c = m.controls || {};
     const specs = [
-      { id: "mute", label: m.muted ? "Unmute" : "Mute", className: m.muted ? "off" : "", badge: m.muted ? "Muted" : "", icon: m.muted ? "mic-off" : "mic",
+      { id: "mute", label: m.muted ? T("meeting.unmute", "Unmute") : T("meeting.mute", "Mute"), className: m.muted ? "off" : "", badge: m.muted ? T("meeting.muted", "Muted") : "", icon: m.muted ? "mic-off" : "mic",
         disabled: model.pending.has("mute"), onClick: () => setMute(!m.muted) },
-      { id: "camera", label: m.camera_on ? "Turn camera off" : "Turn camera on", className: m.camera_on ? "" : "off", badge: m.camera_on ? "" : "Camera off",
+      { id: "camera", label: m.camera_on ? T("meeting.camera_turn_off", "Turn camera off") : T("meeting.camera_turn_on", "Turn camera on"), className: m.camera_on ? "" : "off", badge: m.camera_on ? "" : T("meeting.camera_off", "Camera off"),
         icon: m.camera_on ? "video" : "video-off", disabled: model.pending.has("camera"), onClick: () => setCamera(!m.camera_on) },
     ];
-    if (c.raise_hand && c.raise_hand.available) specs.push(controlSpec("raise_hand", c.raise_hand.on ? "Lower hand" : "Raise hand", "hand", ""));
-    if (reactionChoices(c).length) specs.push({ id: "reactions", label: "Reactions", icon: "smile", className: "", disabled: model.pending.has("reactions"), onClick: openReactions });
+    if (c.raise_hand && c.raise_hand.available) specs.push(controlSpec("raise_hand", c.raise_hand.on ? T("meeting.lower_hand", "Lower hand") : T("meeting.raise_hand", "Raise hand"), "hand", ""));
+    if (reactionChoices(c).length) specs.push({ id: "reactions", label: T("meeting.reactions", "Reactions"), icon: "smile", className: "", disabled: model.pending.has("reactions"), onClick: openReactions });
     specs.push(leaveSpec());
     return specs;
   }
@@ -611,25 +620,25 @@
     const modelled = Object.keys(c).length > 0;
     const has = (name) => Boolean(c[name] && c[name].available);
     const specs = [];
-    if (has("captions")) specs.push(controlSpec("captions", c.captions.on ? "Captions off" : "Captions on", "captions", "quiet"));
+    if (has("captions")) specs.push(controlSpec("captions", c.captions.on ? T("meeting.captions_off", "Captions off") : T("meeting.captions_on", "Captions on"), "captions", "quiet"));
     if (has("layout")) {
       // Meet offers four layouts: Layout opens a row of them, as Reactions does. Zoom's two keep the toggle.
-      if (layoutChoices(c).length) specs.push({ id: "layout", label: "Layout", icon: "layout", className: "quiet", disabled: model.pending.has("layout"), onClick: openLayouts });
+      if (layoutChoices(c).length) specs.push({ id: "layout", label: T("meeting.layout", "Layout"), icon: "layout", className: "quiet", disabled: model.pending.has("layout"), onClick: openLayouts });
       else {
         const gallery = c.layout.value === "gallery";
-        specs.push(controlSpec("layout", gallery ? "Speaker view" : "Gallery view", "layout", "quiet", gallery ? "speaker" : "gallery"));
+        specs.push(controlSpec("layout", gallery ? T("meeting.speaker_view", "Speaker view") : T("meeting.gallery_view", "Gallery view"), "layout", "quiet", gallery ? "speaker" : "gallery"));
       }
     }
-    if (has("hide_self")) specs.push(controlSpec("hide_self", c.hide_self.on ? "Show self view" : "Hide self view", "user", "quiet"));
+    if (has("hide_self")) specs.push(controlSpec("hide_self", c.hide_self.on ? T("meeting.show_self", "Show self view") : T("meeting.hide_self", "Hide self view"), "user", "quiet"));
     // Zoom's Participants is offered when it has a roster to list. Meet's roster exists only while its people panel is open on the TV (the page
     // opens it by entering the screen, and the list fills a moment later), so a Meet call offers the screen whenever it counts people. One whose
     // chat the agent does not read says so (controls.chat.available is false): a button that opens nothing is not drawn. Zoom's model has no chat
     // key, and keeps its button.
     const people = m.participants && Array.isArray(m.participants.list) ? m.participants.list : [];
     const counted = m.platform === "google_meet" ? Boolean(m.participants && m.participants.count > 0) : people.length > 0;
-    if (modelled && counted) specs.push({ id: "participants", label: "Participants (" + (m.participants.count || people.length) + ")", icon: "users", className: "quiet", onClick: () => setView("participants") });
-    if (modelled && m.chat && !(c.chat && c.chat.available === false)) specs.push({ id: "chat", label: "Chat" + (m.chat.unread ? " (" + m.chat.unread + ")" : ""), icon: "message", className: "quiet", onClick: () => setView("chat") });
-    if (c.host && c.host.role && c.host.role !== "participant") specs.push({ id: "host", label: "Host", icon: "lock", className: "quiet", onClick: () => setView("host") });
+    if (modelled && counted) specs.push({ id: "participants", label: T("meeting.participants_count", "Participants ({n})", { n: m.participants.count || people.length }), icon: "users", className: "quiet", onClick: () => setView("participants") });
+    if (modelled && m.chat && !(c.chat && c.chat.available === false)) specs.push({ id: "chat", label: m.chat.unread ? T("meeting.chat_count", "Chat ({n})", { n: m.chat.unread }) : T("meeting.chat", "Chat"), icon: "message", className: "quiet", onClick: () => setView("chat") });
+    if (c.host && c.host.role && c.host.role !== "participant") specs.push({ id: "host", label: T("meeting.host", "Host"), icon: "lock", className: "quiet", onClick: () => setView("host") });
     // The TV and the Touchpad are the room's, not the platform's: they are in the top bar in a meeting (render), not in this row.
     // A reaction row that closes uncovers these buttons under the finger that picked: the second tap of a double tap (or a tap at the
     // moment the row lapses) is not meant for them.
@@ -662,17 +671,17 @@
     setActions(specs, id, holder);
   }
   function renderReactionRow(choices) {
-    renderChoiceRow("reaction-row", "Reactions", choices && choices.map((name) => {
+    renderChoiceRow("reaction-row", T("meeting.reactions", "Reactions"), choices && choices.map((name) => {
       const look = reactionLook(name);
       return { id: "reaction:" + name, label: look.label, icon: look.icon, className: "quiet", target: name, onClick: () => pickReaction(name) };
-    }).concat([{ id: "cancel", label: "Cancel", icon: "x-circle", className: "quiet", onClick: closeReactions }]), reactionKey);
+    }).concat([{ id: "cancel", label: T("common.cancel", "Cancel"), icon: "x-circle", className: "quiet", onClick: closeReactions }]), reactionKey);
   }
   // The current layout is marked (a check, and its state) when the room's last choice is known.
   function renderLayoutRow(choices, value) {
-    renderChoiceRow("layout-row", "Layout", choices && choices.map((name) => {
+    renderChoiceRow("layout-row", T("meeting.layout", "Layout"), choices && choices.map((name) => {
       const current = value === name;
       return { id: "layout:" + name, label: LAYOUT_LABELS[name] || String(name), icon: current ? "check" : "layout", className: current ? "" : "quiet", target: name, onClick: () => pickLayout(name) };
-    }).concat([{ id: "cancel", label: "Cancel", icon: "x-circle", className: "quiet", onClick: closeLayouts }]), layoutKey);
+    }).concat([{ id: "cancel", label: T("common.cancel", "Cancel"), icon: "x-circle", className: "quiet", onClick: closeLayouts }]), layoutKey);
   }
 
   // The dialog card (spec 2026-10-13, section 5). A dialog Zoom drew that the agent did not answer by its policy waits for a tap on the
@@ -686,7 +695,7 @@
   let shownDialog = "";   // the dialog the card showed at the last render, by its number and its labels ("" for none)
   const answerDialog = (id, label) => request("dialog", "/api/meeting/dialog", { id: id, button: label });
   // Only a title that is empty gets the fallback, which names the platform that asks (a Meet box has its own; anything else is Zoom's).
-  const dialogTitle = (d, platform) => (String(d.title || "").trim() ? String(d.title) : platform === "google_meet" ? "Meet asks" : "Zoom asks");
+  const dialogTitle = (d, platform) => (String(d.title || "").trim() ? String(d.title) : platform === "google_meet" ? T("meeting.meet_asks", "Meet asks") : T("meeting.zoom_asks", "Zoom asks"));
 
   function renderDialog(d, platform) {
     const labels = d && Array.isArray(d.buttons) ? d.buttons : [];
@@ -732,10 +741,11 @@
     const facts = [];
     if (live) {
       const people = m.participants && m.participants.count;
-      if (people) facts.push(["users", (people === 1 ? "1 person" : people + " people") + " in the call"]);
-      if (m.chat && m.chat.unread) facts.push(["message", plural(m.chat.unread, "unread chat message")]);
+      if (people) facts.push(["users", TN("meeting.people_in_call", people, "{n} person in the call", "{n} people in the call")]);
+      if (m.chat && m.chat.unread) facts.push(["message", TN("meeting.unread", m.chat.unread, "{n} unread chat message", "{n} unread chat messages")]);
       const role = m.controls && m.controls.host && m.controls.host.role;
-      if (role === "host" || role === "co-host") facts.push(["lock", "The room is " + role]);
+      if (role === "host") facts.push(["lock", T("meeting.room_is_host", "The room is host")]);
+      if (role === "co-host") facts.push(["lock", T("meeting.room_is_cohost", "The room is co-host")]);
     }
     const key = JSON.stringify(facts);
     const list = el("meeting-facts");
@@ -861,7 +871,7 @@
   // --- Participants: the room's people, and for a host or co-host the buttons that act on them, and the waiting room.
   const rosterRows = { people: new Map(), waiting: new Map() };   // by the person's key: { li, name, marks, actions, holder, marksKey }
   const personKey = (p) => (p.id === undefined || p.id === null ? "name:" + p.name : "id:" + p.id);
-  const PERSON_MARKS = [["host", "Host", "mark-host"], ["hand", "Hand raised", "mark-hand"], ["muted", "Muted", "mark-muted"]];
+  const PERSON_MARKS = [["host", T("meeting.host", "Host"), "mark-host"], ["hand", T("meeting.hand_raised", "Hand raised"), "mark-hand"], ["muted", T("meeting.muted", "Muted"), "mark-muted"]];
 
   function personRow() {
     const li = document.createElement("li");
@@ -878,7 +888,7 @@
 
   function marksOf(p) {
     const marks = PERSON_MARKS.filter(([key]) => p[key]).map(([, text, cls]) => [text, cls]);
-    if (p.video === false) marks.push(["Video off", "mark-video-off"]);
+    if (p.video === false) marks.push([T("meeting.video_off", "Video off"), "mark-video-off"]);
     return marks;
   }
 
@@ -890,9 +900,9 @@
   function personSpecs(p, key, host, waiting, controls) {
     if (waiting) {
       if (!can(host, "waiting_room")) return [];
-      const specs = [{ id: "admit", label: "Admit", icon: "door", className: "primary", disabled: model.pending.has("host.admit"), onClick: () => control("host.admit", personId(p)) }];
+      const specs = [{ id: "admit", label: T("meeting.admit", "Admit"), icon: "door", className: "primary", disabled: model.pending.has("host.admit"), onClick: () => control("host.admit", personId(p)) }];
       // Meet's knock has Deny beside Admit (the model says so: waiting_room.deny); Zoom's waiting room has none.
-      if (host.waiting_room.deny) specs.push({ id: "deny", label: "Deny", icon: "x-circle", className: "quiet", disabled: model.pending.has("host.deny"), onClick: () => control("host.deny", personId(p)) });
+      if (host.waiting_room.deny) specs.push({ id: "deny", label: T("meeting.deny", "Deny"), icon: "x-circle", className: "quiet", disabled: model.pending.has("host.deny"), onClick: () => control("host.deny", personId(p)) });
       return specs;
     }
     if (p.me) return [];
@@ -901,21 +911,21 @@
     // anyone in a Zoom or Meet call may pin a person on their own screen, so a participant's rows have it too.
     if (controls.pin && controls.pin.available) {
       const name = p.pinned ? "unpin" : "pin";
-      specs.push({ id: "pin", label: p.pinned ? "Unpin" : "Pin", icon: "locate", className: "quiet person-pin", disabled: model.pending.has(name), onClick: () => control(name, personId(p)) });
+      specs.push({ id: "pin", label: p.pinned ? T("meeting.unpin", "Unpin") : T("meeting.pin", "Pin"), icon: "locate", className: "quiet person-pin", disabled: model.pending.has(name), onClick: () => control(name, personId(p)) });
     }
     if (can(host, "mute_one") && !p.muted) {
-      specs.push({ id: "mute", label: "Mute", icon: "mic-off", className: "quiet", disabled: model.pending.has("host.mute_one"), onClick: () => control("host.mute_one", p.id) });
+      specs.push({ id: "mute", label: T("meeting.mute", "Mute"), icon: "mic-off", className: "quiet", disabled: model.pending.has("host.mute_one"), onClick: () => control("host.mute_one", p.id) });
     }
     if (can(host, "remove")) {
       const asking = model.confirmRemove === key;
-      specs.push({ id: "remove", label: asking ? "Tap again to remove" : "Remove", icon: "x-circle", className: (asking ? "danger" : "quiet") + " remove", disabled: model.pending.has("host.remove"),
+      specs.push({ id: "remove", label: asking ? T("meeting.remove_ask", "Tap again to remove") : T("meeting.remove", "Remove"), icon: "x-circle", className: (asking ? "danger" : "quiet") + " remove", disabled: model.pending.has("host.remove"),
         onClick: () => { if (model.confirmRemove !== key) askToRemove(key); else if (!bounced("remove")) { forgetRemove(); control("host.remove", personId(p)); } } });
     }
     return specs;
   }
 
   function patchPerson(row, p, marks, specs) {
-    const name = String(p.name || "") + (p.me ? " (this room)" : "");
+    const name = p.me ? T("meeting.this_room", "{name} (this room)", { name: String(p.name || "") }) : String(p.name || "");
     if (row.name.textContent !== name) row.name.textContent = name;
     const marksKey = JSON.stringify(marks);
     if (marksKey !== row.marksKey) {
@@ -973,7 +983,7 @@
     // Zoom's time is a date; Meet's is the words its chat shows ("10:42 AM"), which no date reads: shown as they are.
     const sent = msg.at ? new Date(msg.at) : null;
     const at = sent && !Number.isNaN(sent.getTime()) ? fmtTime(sent) : msg.at ? String(msg.at).trim() : "";
-    from.textContent = String(msg.from || "") + (at ? ", " + at : "");
+    from.textContent = String(msg.from || "") + (at ? COMMA + at : "");
     const text = document.createElement("p");
     text.className = "chat-text";
     text.textContent = String(msg.text || "");
@@ -1040,19 +1050,19 @@
     const meet = m.platform === "google_meet";
     if (can(h, "mute_all")) {
       // Meet's host: Mute everyone silences the whole call, so it asks for a second tap, as End does. Zoom's Mute all is one tap.
-      if (!meet) specs.push(controlSpec("host.mute_all", "Mute all", "mic-off", ""));
-      else specs.push({ id: "host.mute_all", label: model.confirmMuteAll ? "Tap again to mute everyone" : "Mute everyone", icon: "mic-off", className: model.confirmMuteAll ? "danger ask" : "ask",
+      if (!meet) specs.push(controlSpec("host.mute_all", T("meeting.mute_all", "Mute all"), "mic-off", ""));
+      else specs.push({ id: "host.mute_all", label: model.confirmMuteAll ? T("meeting.mute_everyone_ask", "Tap again to mute everyone") : T("meeting.mute_everyone", "Mute everyone"), icon: "mic-off", className: model.confirmMuteAll ? "danger ask" : "ask",
         disabled: model.pending.has("host.mute_all"),
         onClick: () => { if (!model.confirmMuteAll) askToMuteAll(); else if (!bounced("muteAll")) { forgetMuteAll(); control("host.mute_all"); } } });
     }
-    if (can(h, "ask_unmute")) specs.push(controlSpec("host.ask_unmute", "Ask all to unmute", "mic", ""));
-    if (can(h, "record")) specs.push(controlSpec("host.record", h.record.on ? "Stop recording" : "Start recording", "record", ""));
-    if (can(h, "lock")) specs.push(controlSpec("host.lock", h.lock.on ? "Unlock meeting" : "Lock meeting", h.lock.on ? "lock" : "unlock", ""));
+    if (can(h, "ask_unmute")) specs.push(controlSpec("host.ask_unmute", T("meeting.ask_unmute", "Ask all to unmute"), "mic", ""));
+    if (can(h, "record")) specs.push(controlSpec("host.record", h.record.on ? T("meeting.stop_recording", "Stop recording") : T("meeting.start_recording", "Start recording"), "record", ""));
+    if (can(h, "lock")) specs.push(controlSpec("host.lock", h.lock.on ? T("meeting.unlock", "Unlock meeting") : T("meeting.lock", "Lock meeting"), h.lock.on ? "lock" : "unlock", ""));
     if (can(h, "end")) {
       const end = { id: "host.end", icon: "x-circle", className: "danger", disabled: model.pending.has("host.end") };
       specs.push(model.confirmEnd
-        ? Object.assign(end, { label: "Tap again to end", onClick: () => { if (bounced("end")) return; forgetEnd(); control("host.end"); } })
-        : Object.assign(end, { label: meet ? "End call for everyone" : "End meeting for everyone", onClick: askToEnd }));
+        ? Object.assign(end, { label: T("common.end_ask", "Tap again to end"), onClick: () => { if (bounced("end")) return; forgetEnd(); control("host.end"); } })
+        : Object.assign(end, { label: meet ? T("meeting.end_call_everyone", "End call for everyone") : T("meeting.end_meeting_everyone", "End meeting for everyone"), onClick: askToEnd }));
     }
     return specs;
   }
@@ -1063,7 +1073,7 @@
   function switchSpecs(m) {
     const h = (m && m.controls && m.controls.host) || {};
     const switches = Array.isArray(h.switches) ? h.switches.filter((sw) => sw && sw.key) : [];
-    return switches.map((sw) => ({ id: "switch:" + sw.key, label: String(sw.label || sw.key) + ": " + (sw.on ? "On" : "Off"), icon: sw.on ? "check" : "", className: sw.on ? "" : "quiet",
+    return switches.map((sw) => ({ id: "switch:" + sw.key, label: T("meeting.switch", "{label}: {state}", { label: String(sw.label || sw.key), state: sw.on ? T("meeting.switch_on", "On") : T("meeting.switch_off", "Off") }), icon: sw.on ? "check" : "", className: sw.on ? "" : "quiet",
       disabled: model.pending.has("host.switch"), onClick: () => control("host.switch", { key: sw.key, on: !sw.on }) }));
   }
 
@@ -1107,7 +1117,8 @@
   }
 
   const WARN_BEFORE_MS = 10 * 60 * 1000;
-  const STATE_LABELS = { joining: "Joining", in_lobby: "In the lobby", connected: "In a meeting", leaving: "Leaving" };
+  const STATE_LABELS = { joining: T("meeting.state.joining", "Joining"), in_lobby: T("meeting.state.in_lobby", "In the lobby"),
+                         connected: T("meeting.state.connected", "In a meeting"), leaving: T("meeting.state.leaving", "Leaving") };
 
   // What is still to come today. In meeting mode the booking the room joined from its window has not started yet, and
   // must not show as "next" to the call that is in it: the status carries that meeting's title, so a booking with the
@@ -1138,7 +1149,7 @@
     const next = upcoming()[0];
     const soon = inMeeting && next && new Date(next.start_time).getTime() - Date.now() <= WARN_BEFORE_MS;
     el("next-warning").hidden = !soon;
-    el("next-warning").textContent = soon ? "Next: " + fmtTime(new Date(next.start_time)) + " " + next.title : "";
+    el("next-warning").textContent = soon ? T("meeting.next_warning", "Next: {time} {title}", { time: fmtTime(new Date(next.start_time)), title: next.title }) : "";
   }
 
   // One booking's row, for the Today list and the Upcoming list alike, so the two cannot drift: its time, its title and,
@@ -1155,7 +1166,8 @@
     title.textContent = ev.title;
     text.append(title);
     // A booking made at the room's screens says when it has not reached Google yet, or what it is double-booked with (spec 2026-10-25).
-    const about = ev.joinable ? platformName(ev.meeting_platform) : ev.clash ? "Double-booked with " + ev.clash : ev.pending ? "Not in " + calendarName() + " yet" : "";
+    const about = ev.joinable ? platformName(ev.meeting_platform) : ev.clash ? T("calendar.double_booked", "Double-booked with {title}", { title: ev.clash })
+      : ev.pending ? T("calendar.not_in_yet", "Not in {calendar} yet", { calendar: calendarName() }) : "";
     if (about) {
       const platform = document.createElement("p");
       platform.className = "platform";
@@ -1190,7 +1202,7 @@
     const state = magnifyState(), b = el("open-magnify");
     b.hidden = model.offline || !state;
     const on = Boolean(state) && state.zoom > 1;
-    const words = on ? "Magnify " + zoomWords(state.zoom) : "Magnify";
+    const words = on ? T("top.magnify_by", "Magnify {zoom}", { zoom: zoomWords(state.zoom) }) : T("top.magnify", "Magnify");
     labelWithIcon(b, words, "zoom-in");
     b.setAttribute("aria-label", words);   // its name when the bar has room for the picture alone (beside the next booking's warning, style.css)
     b.classList.toggle("current", on);
@@ -1208,7 +1220,7 @@
     el("open-touchpad").hidden = model.offline || !inMeeting;
     renderMagnifyButton();
     el("open-tv-remote").hidden = model.offline || (!inMeeting && !(tv && tv.configured && tv.paired));
-    labelWithIcon(el("open-tv-remote"), inMeeting ? "TV" : "TV Remote", "tv");
+    labelWithIcon(el("open-tv-remote"), inMeeting ? T("top.tv", "TV") : T("top.tv_remote", "TV Remote"), "tv");
     if (!model.offline && model.status && viewMode(view()) !== mode()) landOnMode();   // before the error lines below are written
     el("laptop-problem").textContent = "";   // the Laptop screen's, written by renderLaptop
     el("message").textContent = model.error;   // the idle card's line; the meeting screen's own is written with its dialog card (renderDialog)
@@ -1216,9 +1228,9 @@
     if (model.offline || !model.status) {
       body.dataset.state = "offline";
       el("offline-note").hidden = !model.offline;   // in the top bar, so every screen says it (not while still loading)
-      el("kicker").textContent = "Not connected";
-      el("headline").textContent = "Can't reach the room";
-      el("detail").textContent = "Check that Croom is running on the room's device, then this page will reconnect on its own.";
+      el("kicker").textContent = T("common.not_connected", "Not connected");
+      el("headline").textContent = T("room.cant_reach", "Can't reach the room");
+      el("detail").textContent = T("room.offline_detail", "Check that Croom is running on the room's device, then this page will reconnect on its own.");
       setActions([], "actions", idleActionsKey);
       setActions([], "meeting-actions", meetingActionsKey);
       renderMeetingScreen(null);
@@ -1261,7 +1273,7 @@
     el("room-name").textContent = s.room.name;
     el("room-location").textContent = s.room.location;
     el("room-location").hidden = !s.room.location;
-    const label = m.title || (m.platform ? platformName(m.platform) + " meeting" : "the meeting");
+    const label = m.title || (m.platform ? T("meeting.platform_meeting", "{platform} meeting", { platform: platformName(m.platform) }) : T("meeting.the_meeting", "the meeting"));
     el("meeting-detail").textContent = meetingLine(m, label);
 
     document.body.dataset.laptop = laptopHasIt(s) ? "on" : "off";
@@ -1273,24 +1285,24 @@
     let specs = [];
     if (m.state === "joining" || m.state === "in_lobby" || m.state === "leaving") {
       body.dataset.state = "joining";
-      el("kicker").textContent = m.state === "leaving" ? "Leaving" : "Joining";
-      el("headline").textContent = m.state === "leaving" ? "Leaving" : "Joining " + label;
-      el("detail").textContent = m.state === "in_lobby" ? "Waiting for the host to let the room in."
-        : m.state === "joining" ? joiningWords(m) : "The room's screen is connecting.";
-      if (m.state !== "leaving") specs = [{ label: "Cancel", className: "quiet", icon: "x-circle", onClick: leave }];
+      el("kicker").textContent = m.state === "leaving" ? T("meeting.state.leaving", "Leaving") : T("meeting.state.joining", "Joining");
+      el("headline").textContent = m.state === "leaving" ? T("meeting.state.leaving", "Leaving") : T("meeting.joining_label", "Joining {label}", { label: label });
+      el("detail").textContent = m.state === "in_lobby" ? T("meeting.in_lobby_detail", "Waiting for the host to let the room in.")
+        : m.state === "joining" ? joiningWords(m) : T("meeting.connecting", "The room's screen is connecting.");
+      if (m.state !== "leaving") specs = [{ label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: leave }];
     } else if (m.state === "connected") {
       body.dataset.state = "meeting";
-      el("kicker").textContent = "In a meeting";
-      el("headline").textContent = "In a meeting";
+      el("kicker").textContent = T("meeting.state.connected", "In a meeting");
+      el("headline").textContent = T("meeting.state.connected", "In a meeting");
       el("detail").textContent = meetingDetail(m);
       specs = meetingPrimary(m);
     } else if (m.state === "error") {
       body.dataset.state = "error";
-      el("kicker").textContent = "Couldn't join";
-      el("headline").textContent = "Couldn't join " + label;
-      el("detail").textContent = m.error || "The room's screen could not join. Try again, or join from a different link.";
-      specs = [{ label: "Dismiss", className: "quiet", icon: "x-circle", onClick: leave }];
-      if (asking) specs.push({ label: "Join again", className: "primary", icon: "video", onClick: joinAgain });
+      el("kicker").textContent = T("meeting.couldnt_join", "Couldn't join");
+      el("headline").textContent = T("meeting.couldnt_join_label", "Couldn't join {label}", { label: label });
+      el("detail").textContent = m.error || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
+      specs = [{ label: T("meeting.dismiss", "Dismiss"), className: "quiet", icon: "x-circle", onClick: leave }];
+      if (asking) specs.push({ label: T("meeting.join_again", "Join again"), className: "primary", icon: "video", onClick: joinAgain });
     } else {
       specs = laptopHasIt(s) ? renderLaptop(s.laptop) : renderIdle(cal);
     }
@@ -1388,7 +1400,7 @@
   const offlineSince = (cal) => (bookingOf(cal) && bookingOf(cal).offline_since) || (cal && cal.offline_since) || null;
   const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
   const READ_ONLY_NOTE = "Book this room in Outlook: booking here is not set up.";
-  const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : "Google Calendar");
+  const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : T("calendar.google", "Google Calendar"));
   let askEnd = null;   // the End now that has had its first tap: { key, until }
   let lastRevision = null;   // calendar.booking.revision as the last render saw it: a change at either screen reads today's bookings again
 
@@ -1401,7 +1413,7 @@
     const endKey = ongoing && (ongoing.booking_id || ongoing.id);
     if (endKey) {
       const asking = askEnd && askEnd.key === endKey && Date.now() < askEnd.until;
-      specs.push({ id: "end-booking", label: asking ? "Tap again to end" : "End now", className: asking ? "danger" : "quiet", icon: "x-circle",
+      specs.push({ id: "end-booking", label: asking ? T("common.end_ask", "Tap again to end") : T("room.end_now", "End now"), className: asking ? "danger" : "quiet", icon: "x-circle",
                    target: endKey, onClick: () => {
                      if (asking) { askEnd = null; changeBooking(endKey, "end"); return; }
                      askEnd = { key: endKey, until: Date.now() + CONFIRM_MS };
@@ -1409,8 +1421,8 @@
                      setTimeout(render, CONFIRM_MS + 50);
                    } });
     }
-    if (!ongoing && b.now.minutes.length) specs.push({ id: "use-now", label: "Use now", className: "quiet", icon: "users", onClick: () => openBooking("now") });
-    specs.push({ id: "book-room", label: "Book room", className: "quiet", icon: "calendar", onClick: () => openBooking("book") });
+    if (!ongoing && b.now.minutes.length) specs.push({ id: "use-now", label: T("booking.use_now", "Use now"), className: "quiet", icon: "users", onClick: () => openBooking("now") });
+    specs.push({ id: "book-room", label: T("room.book_room", "Book room"), className: "quiet", icon: "calendar", onClick: () => openBooking("book") });
     return specs;
   }
 
@@ -1454,18 +1466,19 @@
     const oneTap = Boolean(ongoing) || !b;
     if (!oneTap && !b.now.minutes.length) return [];
     const busy = laptopBusy || l.switching;
-    return [{ id: "laptop", label: busy ? "Switching…" : "Laptop", className: "quiet", icon: "laptop", disabled: busy,
+    return [{ id: "laptop", label: busy ? T("laptop.switching", "Switching…") : T("laptop.laptop", "Laptop"), className: "quiet", icon: "laptop", disabled: busy,
               onClick: () => (oneTap ? switchLaptop("laptop") : openBooking("laptop")) }];
   }
 
   function renderLaptop(l) {
     document.body.dataset.state = "soon";
-    el("kicker").textContent = "Laptop";
-    el("headline").textContent = "The camera, microphones and speaker are on the laptop" + (l.until ? " until " + fmtTime(new Date(l.until)) : "");
-    el("detail").textContent = "Choose Logitech MeetUp as the camera, microphone and speaker in your meeting app";
+    el("kicker").textContent = T("laptop.laptop", "Laptop");
+    el("headline").textContent = l.until ? T("laptop.on_laptop_until", "The camera, microphones and speaker are on the laptop until {time}", { time: fmtTime(new Date(l.until)) })
+      : T("laptop.on_laptop", "The camera, microphones and speaker are on the laptop");
+    el("detail").textContent = T("laptop.choose_meetup", "Choose Logitech MeetUp as the camera, microphone and speaker in your meeting app");
     el("laptop-problem").textContent = l.problem || "";   // its own line (spec 3): the card's #message belongs to the last refusal (model.error)
     const busy = laptopBusy || l.switching;
-    return [{ id: "laptop-back", label: busy ? "Switching…" : "Back to room", className: "primary", icon: "home", disabled: busy,
+    return [{ id: "laptop-back", label: busy ? T("laptop.switching", "Switching…") : T("laptop.back_to_room", "Back to room"), className: "primary", icon: "home", disabled: busy,
               onClick: () => switchLaptop("room") }];
   }
 
@@ -1497,18 +1510,19 @@
     const ongoing = current || model.events.find((ev) => new Date(ev.start_time).getTime() <= nowMs && new Date(ev.end_time).getTime() > nowMs) || null;
     if (!current && ongoing) {
       body.dataset.state = "soon";
-      el("kicker").textContent = "In use";
-      el("headline").textContent = ongoing.title + " until " + fmtTime(new Date(ongoing.end_time));
-      el("detail").textContent = ongoing.clash ? "Double-booked with " + ongoing.clash : ongoing.pending ? "Booked here; not in " + calendarName() + " yet." : "";
+      el("kicker").textContent = T("status.in_use", "In use");
+      el("headline").textContent = T("room.title_until", "{title} until {time}", { title: ongoing.title, time: fmtTime(new Date(ongoing.end_time)) });
+      el("detail").textContent = ongoing.clash ? T("calendar.double_booked", "Double-booked with {title}", { title: ongoing.clash })
+        : ongoing.pending ? T("room.booked_here_pending", "Booked here; not in {calendar} yet.", { calendar: calendarName() }) : "";
       return bookingSpecs(cal, ongoing).concat(laptopSpecs(cal, ongoing));
     }
 
     if (current) {
       body.dataset.state = "soon";
-      el("kicker").textContent = "Happening now";
-      el("headline").textContent = current.title + " is happening now";
-      el("detail").textContent = fmtRange(new Date(current.start_time), new Date(current.end_time)) + (current.joinable ? ", " + platformName(current.meeting_platform) : "");
-      return (current.joinable ? [{ label: "Join now", className: "primary", icon: "video", onClick: () => joinEvent(current.id), target: current.id }] : [])
+      el("kicker").textContent = T("room.happening_now", "Happening now");
+      el("headline").textContent = T("room.title_happening", "{title} is happening now", { title: current.title });
+      el("detail").textContent = fmtRange(new Date(current.start_time), new Date(current.end_time)) + (current.joinable ? COMMA + platformName(current.meeting_platform) : "");
+      return (current.joinable ? [{ label: T("room.join_now", "Join now"), className: "primary", icon: "video", onClick: () => joinEvent(current.id), target: current.id }] : [])
         .concat(bookingSpecs(cal, current)).concat(laptopSpecs(cal, current));
     }
 
@@ -1518,23 +1532,24 @@
       const minutes = minutesUntil(start);
       if (window.open) {
         body.dataset.state = "soon";
-        el("kicker").textContent = "Starting soon";
-        el("headline").textContent = minutes === 0 ? next.title + " is starting" : next.title + " starts in " + plural(minutes, "minute");
+        el("kicker").textContent = T("status.starting_soon", "Starting soon");
+        el("headline").textContent = minutes === 0 ? T("status.title_starting", "{title} is starting", { title: next.title })
+          : TN("status.title_starts_in", minutes, "{title} starts in {n} minute", "{title} starts in {n} minutes", { title: next.title });
       } else {
         body.dataset.state = "free";
-        el("kicker").textContent = "Room free";
-        el("headline").textContent = "Free until " + fmtTime(start);
+        el("kicker").textContent = T("room.free", "Room free");
+        el("headline").textContent = T("status.free_until", "Free until {time}", { time: fmtTime(start) });
       }
-      el("detail").textContent = "Next: " + next.title + ", " + fmtRange(start, new Date(next.end_time)) + (next.joinable ? ", " + platformName(next.meeting_platform) : "");
+      el("detail").textContent = T("status.next", "Next: {title}", { title: next.title }) + COMMA + fmtRange(start, new Date(next.end_time)) + (next.joinable ? COMMA + platformName(next.meeting_platform) : "");
       if (!next.joinable) return bookingSpecs(cal, null).concat(laptopSpecs(cal, null));
-      return [{ label: window.open ? "Join now" : "Join opens at " + fmtTime(window.opensAt), className: "primary", icon: "video", onClick: () => joinEvent(next.id), disabled: !window.open, target: next.id }]
+      return [{ label: window.open ? T("room.join_now", "Join now") : T("room.join_opens_at", "Join opens at {time}", { time: fmtTime(window.opensAt) }), className: "primary", icon: "video", onClick: () => joinEvent(next.id), disabled: !window.open, target: next.id }]
         .concat(bookingSpecs(cal, null)).concat(laptopSpecs(cal, null));
     }
 
     body.dataset.state = "free";
-    el("kicker").textContent = "Room free";
-    el("headline").textContent = scheduled(cal) ? "Free for the rest of the day" : "Free";
-    el("detail").textContent = scheduled(cal) ? "Nothing else is booked in here today." : "No calendar is connected. Join with a link below.";
+    el("kicker").textContent = T("room.free", "Room free");
+    el("headline").textContent = scheduled(cal) ? T("status.free_rest_of_day", "Free for the rest of the day") : T("status.free", "Free");
+    el("detail").textContent = scheduled(cal) ? T("status.nothing_else_booked", "Nothing else is booked in here today.") : T("room.no_calendar", "No calendar is connected. Join with a link below.");
     return bookingSpecs(cal, null).concat(laptopSpecs(cal, null));
   }
 
@@ -1544,31 +1559,32 @@
     const meetingState = model.status ? model.status.meeting.state : "idle";
     const b = bookingOf(cal);
     const since = !cal.connected && offlineSince(cal);
-    const offline = [since ? "Calendar offline since " + fmtTime(new Date(since)) + "." + (b ? " Bookings made here will sync." : "") : "",
-      cal.read_only ? READ_ONLY_NOTE : ""].filter(Boolean).join(" ");
+    const offline = [since ? T("calendar.offline_since", "Calendar offline since {time}.", { time: fmtTime(new Date(since)) }) : "",
+      since && b ? T("calendar.will_sync", "Bookings made here will sync.") : "",
+      cal.read_only ? T("calendar.read_only", READ_ONLY_NOTE) : ""].filter(Boolean).join(I18N.gap);
     const key = JSON.stringify([scheduled(cal), offline, Boolean(b), cal.current && cal.current.id, meetingState, model.busy,
       model.events.map((ev) => [...rowFields(ev), joinWindow(ev).open, joinWindow(ev).past, cardIsFor(ev)])]);
     if (key === lastEventsKey) return;
     lastEventsKey = key;
     list.replaceChildren();
     if (!scheduled(cal)) {
-      note.textContent = "Calendar not connected." + (cal.read_only ? " " + READ_ONLY_NOTE : "");
+      note.textContent = [T("calendar.not_connected", "Calendar not connected."), cal.read_only ? T("calendar.read_only", READ_ONLY_NOTE) : ""].filter(Boolean).join(I18N.gap);
       return;
     }
     if (model.events.length === 0) {
-      note.textContent = ["Nothing scheduled today.", offline].filter(Boolean).join(" ");
+      note.textContent = [T("calendar.nothing_today", "Nothing scheduled today."), offline].filter(Boolean).join(I18N.gap);
       return;
     }
     note.textContent = offline;
     for (const ev of model.events) {
       const window = joinWindow(ev);
       const canJoin = ev.joinable && window.open && (!model.status || model.status.meeting.state === "idle" || model.status.meeting.state === "error");
-      let side = canJoin ? button("Join", "primary", () => joinEvent(ev.id), cardIsFor(ev), "video") : null;
+      let side = canJoin ? button(T("room.join", "Join"), "primary", () => joinEvent(ev.id), cardIsFor(ev), "video") : null;
       if (!side && b && ev.booking_id && new Date(ev.start_time).getTime() > Date.now()) {
         const cancel = document.createElement("button");
         cancel.type = "button";
         cancel.className = "button quiet cancel-booking";
-        side = croomBooking.confirmButton(cancel, "Cancel", "Tap again to cancel", ev.booking_id, "cancel", "room page", () => { refreshStatus(); refreshEvents(); });   // not window.croomBooking: `window` here is the booking's join window
+        side = croomBooking.confirmButton(cancel, T("booking.cancel", "Cancel"), T("booking.cancel_ask", "Tap again to cancel"), ev.booking_id, "cancel", "room page", () => { refreshStatus(); refreshEvents(); });   // not window.croomBooking: `window` here is the booking's join window
       }
       const li = eventItem(ev, side);
       li.classList.toggle("past", window.past);

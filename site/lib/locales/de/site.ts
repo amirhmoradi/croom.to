@@ -1,8 +1,10 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // German site copy, informal "du" throughout (as on Cachety). The same promises as
-// the English source, not one more. Names of buttons and screens on the device stay
-// in English, in German quotation marks, because the product's screens are English only.
+// the English source, not one more. The room's screens follow the room's language, English
+// by default. Names of buttons and screens on the device stay in English, in German quotation
+// marks, as a room shows them until its language is changed, with the word the German screens
+// show beside them (src/croom/control/static/i18n-de.js): keep the two the same.
 
 export const SITE_DE: SiteCopy = {
   ui: {

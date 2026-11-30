@@ -1,5 +1,5 @@
 name: Translation or wording fix
-description: A mistranslation, a typo or awkward wording on the website or in a translated README, in any language.
+description: A mistranslation, a typo or awkward wording on the website, in a translated README or on a room's screens, in any language.
 labels: ["translation"]
 body:
   - type: dropdown
@@ -13,7 +13,7 @@ body:
     id: where
     attributes:
       label: Where?
-      placeholder: Page URL, or the file
+      placeholder: Page URL, the file, or the room's screen and button
     validations:
       required: true
   - type: textarea

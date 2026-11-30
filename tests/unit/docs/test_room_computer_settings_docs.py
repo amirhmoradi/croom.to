@@ -111,5 +111,5 @@ def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
         assert "Webex is shown there, marked not supported, only where the config names it" in text
         assert "Platforms (Zoom, Google Meet, Jitsi Meet and Microsoft Teams), the Jitsi Meet servers and the Jitsi server key, the Teams key and the Teams calling library" in text
         assert "The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper" in text
-        assert "Name, location, company, and the Pi's own time zone." in text
+        assert "Name, location, company, the Pi's own time zone, and the language of the room's screens." in text
         assert "nothing reads it" not in text and "also lists Teams" not in text and "also offers Teams" not in text

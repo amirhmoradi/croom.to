@@ -2,8 +2,10 @@ import type { Guide } from "./types";
 
 // Indonesian guides, translated from lib/guides/en.ts. Addressed as "Anda".
 // Plain text only: no links, no HTML, no markdown.
-// Names of buttons and screens stay in English, as on the product's own screens
-// and in the Google, Zoom and TV menus the steps point to.
+// The room's screens follow the room's language, English by default. The guides keep the English names
+// of the room's buttons and screens, as a room shows them until its language is changed, with the word
+// the Indonesian screens show beside them (src/croom/control/static/i18n-id.js): keep the two the same.
+// Names in Google's, Zoom's and the TV makers' own consoles stay in English, as before.
 // 10.0.0.21 stands for the room device's address and 10.0.0.50 for the dashboard's, as in the manuals.
 
 export const GUIDES_ID: Guide[] = [
