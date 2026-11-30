@@ -1,33 +1,29 @@
 import type { RoadmapCopy, RoadmapId, Text } from "./types";
 
 const ITEMS: Record<RoadmapId, Text> = {
-  "https": {
-    title: "HTTPS op de pagina's van de ruimte",
-    body: "Vandaag gebruiken de pagina's van de ruimte gewoon HTTP, dus ruimtes horen op een netwerk dat je vertrouwt. Met HTTPS op de apparaten zouden het tafelscherm en het deurbord ook op een gedeeld netwerk beschermd zijn.",
-  },
   "real-hardware": {
     title: "Gecontroleerd op echte hardware",
-    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket en de image voor de SD-kaart zijn alleen getest in containers of met nabootsingen. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
+    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket, de image voor de SD-kaart, HTTPS op de pagina's van de ruimte, de schermen van de ruimte in andere talen en deelnemen aan Microsoft Teams zijn alleen getest in containers of met nabootsingen. Deelnemen aan Jitsi Meet is ook geprobeerd met een server in containers. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi, en geen enkele ruimte heeft aan een echte Teams-vergadering deelgenomen. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
   },
   "zoom-outside-hosts": {
     title: "Zoom-vergaderingen van andere accounts, gecontroleerd met een echte vergadering",
     body: "De route is gebouwd: je eigen Meeting SDK-app, goedgekeurd in de beoordeling van Zoom. Ze is nog niet geverifieerd met een echte vergadering die door een extern account wordt gehost.",
   },
-  "self-hosted-meetings": {
-    title: "Vergaderingen op een dienst die je zelf host",
-    body: "Deelnemen aan Jitsi Meet, zodat het gesprek zelf op een eigen server kan draaien. Vandaag neemt een ruimte deel aan Zoom en Google Meet, waarvan de gesprekken op hun servers draaien.",
-  },
   "ai-with-your-provider": {
     title: "AI-hulp in de ruimte, met de aanbieder die je kiest",
     body: "Notities en een samenvatting na een vergadering, live ondertiteling en vertaling, met de AI-dienst die je kiest of een model dat je zelf host. Staat uit totdat je het aanzet, en de pagina zal zeggen wat waarheen wordt gestuurd.",
   },
-  "teams-webex": {
-    title: "Microsoft Teams en Webex",
-    body: "Deelnemen aan vergaderingen in Teams en Webex vanuit de ruimte zelf. Vandaag vangt Laptop mode die gesprekken op.",
+  "door-sign-https": {
+    title: "HTTPS voor de app van het deurbord",
+    body: "De pagina's van de ruimte kunnen over HTTPS worden aangeboden, en een tafelscherm kan zo worden ingericht dat het dat gebruikt. De app voor het deurbord praat nog over gewoon HTTP met de ruimte.",
   },
-  "screens-in-more-languages": {
-    title: "De schermen van de ruimte in meer talen",
-    body: "Het tafelscherm, het deurbord en de tv-pagina in andere talen dan het Engels.",
+  "webex": {
+    title: "Webex",
+    body: "Deelnemen aan Webex-vergaderingen vanuit de ruimte zelf. Vandaag vangt Laptop mode die gesprekken op.",
+  },
+  "settings-in-more-languages": {
+    title: "De instellingen in meer talen",
+    body: "Het deurbord, de tv-pagina en de dagelijkse schermen op tafel volgen de taal van de ruimte. Settings (de instellingen) en de meldingen die de software van de ruimte schrijft, zijn nog in het Engels.",
   },
 };
 
@@ -42,7 +38,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Mis je iets? Open een issue op GitHub. Ideeën zijn welkom in elke taal.",
   meta: {
     title: "Roadmap: wat er aankomt voor Croom",
-    description: "Wat er hierna komt voor Croom, de opensource-vergaderruimte op een Raspberry Pi: HTTPS op haar pagina's, Jitsi Meet en AI-hulp met de aanbieder die je kiest.",
+    description: "Wat er hierna komt voor Croom, de opensource-vergaderruimte op een Raspberry Pi: controles op echte hardware, AI-hulp met de aanbieder die je kiest, en Webex.",
   },
 };
 

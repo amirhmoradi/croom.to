@@ -1,33 +1,29 @@
 import type { RoadmapCopy, RoadmapId, Text } from "./types";
 
 const ITEMS: Record<RoadmapId, Text> = {
-  "https": {
-    title: "会议室页面支持 HTTPS",
-    body: "目前会议室的页面使用明文 HTTP，所以会议室应该放在您信任的网络上。设备支持 HTTPS 之后，桌上屏幕和门牌在共用网络上也能得到保护。",
-  },
   "real-hardware": {
     title: "在真实硬件上验证",
-    body: "快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历以及在其中预订、系统软件包和 SD 卡镜像，目前只在容器中或用模拟程序测试过。SD 卡镜像还从未在 Raspberry Pi 上启动过。下一步是在真实的会议室里逐一确认。",
+    body: "快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历以及在其中预订、系统软件包、SD 卡镜像、会议室页面的 HTTPS、其他语言的会议室屏幕，以及加入 Microsoft Teams，目前只在容器中或用模拟程序测试过。加入 Jitsi Meet 还用运行在容器中的服务器试过。SD 卡镜像还从未在 Raspberry Pi 上启动过，也还没有哪个会议室进入过真实的 Teams 会议。下一步是在真实的会议室里逐一确认。",
   },
   "zoom-outside-hosts": {
     title: "由其他账号主持的 Zoom 会议，在真实会议上验证",
     body: "入会的途径已经做好：您自己的 Meeting SDK 应用，并通过 Zoom 的审核。但还没有在由外部账号主持的真实会议上验证过。",
   },
-  "self-hosted-meetings": {
-    title: "在您自己托管的服务上开会",
-    body: "加入 Jitsi Meet，这样会议本身就可以运行在您自己的服务器上。目前会议室加入的是 Zoom 和 Google Meet，这些会议运行在它们的服务器上。",
-  },
   "ai-with-your-provider": {
     title: "会议室里的 AI 辅助，服务商由您选择",
     body: "会后的笔记和摘要、实时字幕和翻译，使用您选择的 AI 服务，或您自己托管的模型。只要您不开启，它就是关闭的，页面会说明哪些内容会发送到哪里。",
   },
-  "teams-webex": {
-    title: "Microsoft Teams 和 Webex",
-    body: "由会议室自己加入 Teams 和 Webex 会议。目前这类会议由 Laptop mode 应对。",
+  "door-sign-https": {
+    title: "门牌应用的 HTTPS",
+    body: "会议室的页面可以通过 HTTPS 提供，桌上屏幕也可以设置为使用它。门牌应用与会议室之间仍然使用明文 HTTP。",
   },
-  "screens-in-more-languages": {
-    title: "会议室屏幕支持更多语言",
-    body: "桌上屏幕、门牌和电视页面提供英语以外的语言。",
+  "webex": {
+    title: "Webex",
+    body: "由会议室自己加入 Webex 会议。目前这类会议由 Laptop mode 应对。",
+  },
+  "settings-in-more-languages": {
+    title: "Settings（设置）支持更多语言",
+    body: "门牌、电视页面和桌上屏幕的日常界面会跟随会议室的语言。Settings（设置）以及会议室软件给出的消息仍然是英文。",
   },
 };
 
@@ -42,7 +38,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "缺了什么？请在 GitHub 上提交 issue。欢迎用任何语言提出想法。",
   meta: {
     title: "路线图：Croom 接下来要做什么",
-    description: "Croom 是运行在 Raspberry Pi 上的开源会议室系统。它接下来的计划：会议室页面支持 HTTPS、加入 Jitsi Meet，以及由您选择服务商的 AI 辅助。",
+    description: "Croom 是运行在 Raspberry Pi 上的开源会议室系统。它接下来的计划：在真实硬件上验证、由您选择服务商的 AI 辅助，以及加入 Webex。",
   },
 };
 

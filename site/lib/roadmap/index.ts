@@ -24,13 +24,12 @@ const BY_LANG: Record<Lang, { items: Record<RoadmapId, Text>; copy: RoadmapCopy 
 };
 
 const ITEMS: { id: RoadmapId; status: RoadmapStatus }[] = [
-  { id: "https", status: "next" },
   { id: "real-hardware", status: "next" },
   { id: "zoom-outside-hosts", status: "next" },
-  { id: "self-hosted-meetings", status: "next" },
   { id: "ai-with-your-provider", status: "next" },
-  { id: "teams-webex", status: "idea" },
-  { id: "screens-in-more-languages", status: "idea" },
+  { id: "door-sign-https", status: "next" },
+  { id: "webex", status: "idea" },
+  { id: "settings-in-more-languages", status: "idea" },
 ];
 
 /** What a room does today: the home page's eight feature cards, in the same order. */
