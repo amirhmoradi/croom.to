@@ -26,7 +26,7 @@ body:
     id: platform
     attributes:
       label: Which part is it about?
-      options: [Installing, Zoom, Google Meet, Calendar and booking, Door sign, Table screen, TV control, Camera and sound, Settings and updates, Dashboard, Something else]
+      options: [Installing, Zoom, Google Meet, Jitsi Meet, Microsoft Teams, Calendar and booking, Door sign, Table screen, TV control, Camera and sound, Settings and updates, Dashboard, Something else]
     validations:
       required: true
   - type: textarea
