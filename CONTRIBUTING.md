@@ -17,6 +17,8 @@ deal: much of Croom is verified against stand-ins only, and the reference says e
 Be respectful, be constructive, and be patient with people who are new. Security problems are reported privately, not in
 an issue: see [SECURITY.md](SECURITY.md).
 
+Questions, ideas and reports of what you installed Croom on go to [Discussions](https://github.com/amirhmoradi/croom.to/discussions); bugs go to [Issues](https://github.com/amirhmoradi/croom.to/issues). How we treat each other in both is in the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## What is where
 
 ```

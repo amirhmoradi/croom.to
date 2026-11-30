@@ -1,0 +1,49 @@
+# A hardware report. This file exists under two names, one for each name the category may have
+# (show-and-tell, and rooms-and-hardware once it is renamed): GitHub reads the one that matches.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        What you installed Croom on, and what happened. These reports are what the project needs most: thank you. What did not work is as useful as what did.
+  - type: input
+    id: computer
+    attributes:
+      label: Room computer and system
+      placeholder: "Raspberry Pi 5 (8 GB), Raspberry Pi OS Trixie"
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera, microphone and speaker
+      placeholder: "Logitech MeetUp"
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV, and whether the table controls it
+      placeholder: "LG C3, 55 inch: power, input and volume work"
+  - type: input
+    id: screens
+    attributes:
+      label: Table screen and door sign, if any
+  - type: checkboxes
+    id: meetings
+    attributes:
+      label: Which meetings did you join?
+      options:
+        - label: Zoom
+        - label: Google Meet
+        - label: None yet
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked
+    validations:
+      required: true
+  - type: textarea
+    id: failed
+    attributes:
+      label: What did not
+      description: With the exact words on the screen, and a photo if it helps.
