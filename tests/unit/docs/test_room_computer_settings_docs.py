@@ -90,14 +90,15 @@ def test_no_service_is_said_to_do_what_the_installer_does():
 def test_the_room_joins_zoom_and_google_meet_and_teams_is_neither_a_default_nor_offered():
     assert sorted(DEFAULT_PLATFORMS) == ["google_meet", "zoom"] and UNSUPPORTED_PLATFORMS == ("teams", "webex")
     setting = BY_PATH["meeting.platforms"]
-    assert [value for value, _ in setting.options()] == ["zoom", "google_meet"]
+    assert [value for value, _ in setting.options()] == ["zoom", "google_meet", "jitsi"]   # Jitsi Meet is offered, and is no default
     assert [value for value, _ in setting.kept] == list(UNSUPPORTED_PLATFORMS)
     for sentence in (
-        "replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms the room joins.",
+        "replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins "
+        "unless its config names a third: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names.",
         "no default names them (`teams` was in the default list until November 2026, so a config with no `platforms` line no longer "
         "tries Teams links).",
-        "| **Meetings** | The platforms, Zoom and Google Meet (Teams or Webex is shown, marked **not supported**, only where the config "
-        "file names it, so that it can be taken off)",
+        "| **Meetings** | The platforms, Zoom, Google Meet and Jitsi Meet (Teams or Webex is shown, marked **not supported**, only where "
+        "the config file names it, so that it can be taken off)",
     ):
         assert sentence in FLAT, sentence
 

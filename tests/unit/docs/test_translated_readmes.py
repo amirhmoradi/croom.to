@@ -2,8 +2,8 @@
 
 Held here: every language of the website has one, the line of languages is the same in all of them with the page's own language in
 bold, the links lead to that language's pages, the install command is the installer's own, and the limits the English README states
-are not lost on the way (the call is still Zoom's or Google's, Teams and Webex are not joined, plain HTTP, not verified on real hardware
-by this project)."""
+are not lost on the way (a Zoom or Meet call is still Zoom's or Google's, a call is yours only on a Jitsi Meet server of your own, Teams
+and Webex are not joined, plain HTTP, not verified on real hardware by this project)."""
 import re
 from pathlib import Path
 
@@ -32,7 +32,10 @@ def test_the_english_readme_leads_to_every_language_and_to_the_pages_that_carry_
     assert ENGLISH.splitlines()[2] == links_line("en")
     for page in ("cost", "sovereignty", "compare"):
         assert f"](https://croom.to/en/{page})" in ENGLISH, page
-    assert "The call itself still runs on Zoom or Google Meet." in ENGLISH       # what stays yours is said with its limit
+    # What stays yours is said with its limit: a Zoom or Meet call is theirs, and a call on a Jitsi Meet server of your own is yours,
+    # which is tested against a stand-in and a server in containers and has not run in a real room
+    assert "A Zoom or Google Meet call still runs on their servers." in ENGLISH
+    assert "A call on a Jitsi Meet server of your own runs on yours: that join is tested against a stand-in and a self-hosted server in containers, not yet in a real room." in ENGLISH
 
 
 @pytest.mark.parametrize("code", sorted(LANGS))

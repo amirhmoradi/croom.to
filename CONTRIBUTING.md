@@ -25,7 +25,7 @@ croom.to/
 │   ├── croom/                  # The room device's agent (Python)
 │   │   ├── core/               # Agent, config, service framework
 │   │   ├── control/            # The room page, the door sign, the TV page and their API
-│   │   ├── meeting/            # Zoom (Meeting SDK) and Google Meet, the TV's browser page
+│   │   ├── meeting/            # Zoom (Meeting SDK), Google Meet and Jitsi Meet, the TV's browser page
 │   │   ├── calendar/           # Google Calendar, a Microsoft 365 room mailbox, bookings made at the room
 │   │   ├── tv/                 # TV control (one adapter per brand), the touchpad
 │   │   ├── devices/            # Camera, speaker, microphone, Auto framing, counting people
@@ -116,7 +116,8 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
    together, and expect to update a test's needle to the new true sentence. Never delete a check to get past it.
 3. **`tests/known_failures.txt` is the only list of tolerated failures.** Do not add to it to make a change pass.
    Delete a line when its test passes.
-4. **Say what is true.** Zoom and Google Meet are supported; Teams and Webex are not. The room's pages are open on the
+4. **Say what is true.** Zoom and Google Meet are supported, and Jitsi Meet on a server the room names (tested against a stand-in
+   and a self-hosted server in containers, never in a real room); Teams and Webex are not. The room's pages are open on the
    local network over plain HTTP. Anything verified against a stand-in only says so where it is claimed. Do not write
    copy that promises more than `docs/reference.md` does.
 5. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.
