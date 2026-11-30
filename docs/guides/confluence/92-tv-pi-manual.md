@@ -298,6 +298,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | laptop.* | see Laptop mode | Laptop switch | enabled, gpio_pin, active_low, press_ms, usb_id, switch_wait_s. |
 | ai.* | false in room files | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
 | dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds | true, "", "", 30 | AI & dashboard | URL `http://<dashboard>:3001`. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With `enabled: false` or no URL the room reports to no dashboard. |
+| notes.enabled, speech_kind, speech_address, speech_model, text_kind, text_address, text_model, language, allow_outside, keep_hours, keep_words, credentials_path | false, openai_compatible, "", "", openai_compatible, "", "", any, false, 24, true, "" | AI & dashboard | Meeting notes' services: off, no address and no model unless typed, 24 hours, the words kept. An address outside the network must be https:// and is refused until allow_outside is on. This version records nothing: Check sends a recording that ships with the room and fixed texts. Verified against stand-ins only. |
 | data_dir | "" | — | Overrides `/var/lib/croom`. |
 
 > **AN UNKNOWN KEY THROWS THE WHOLE FILE AWAY**
@@ -311,6 +312,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | /etc/croom/google-service-account.json | The Google Cloud service-account key (calendar; also the Meet API). | Installer `--credentials`, or **Settings › Calendar**: Upload or From USB stick. | `croom --check-calendar`; **Check › Calendar** |
 | /etc/croom/zoom-credentials.json | Zoom SDK pair, plus the server-to-server values and room user. | Installer `--zoom-credentials`, or **Settings › Meetings**: upload, USB or Type the keys. | `croom --check-zoom`; **Check › Zoom keys** |
 | /etc/croom/teams-credentials.json | The Azure Communication Services connection string Teams needs, `{"connection_string": "endpoint=…;accesskey=…"}`. | **Settings › Meetings**: Teams key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Key for <resource>" |
+| /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…"}`, either alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
 | /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
 | /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
 | Google session | Cookies in `/var/lib/croom/meet-profile`. | **Sign in to Google**, or `croom --sign-in-meet`. | **Check › Google sign-in** |
@@ -337,7 +339,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
 | Laptop switch | On or off, GPIO pin, active low, press length, USB id, wait; **Test the switch**. |
 | Door sign pictures | The room's own photographs for the door sign, kept in `/var/lib/croom/sign-pictures/`: add (from a laptop or a phone), put one on the sign, remove. Live; no root helper. |
-| AI & dashboard | Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token. |
+| AI & dashboard | Auto framing, Count the people in the room and Release a booking nobody came to after (minutes), all live; dashboard on or off, address, enrollment token; the group Meeting notes: the speech service and the language model (each a kind, an address and a model), the language, Allow services outside this network, Keep notes for (hours), Keep the words with the notes, the services' keys and Check the services. This version sets them up and checks them, and cannot take notes yet. |
 | Network | Each device's Wi-Fi or Ethernet, network, signal, address; **Change Wi-Fi** with a 90-second safety net; **Forget**. |
 | Check | Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard, HTTPS (each up to 60 s); **Capture the next Google Meet call**. |
 | Logs | The croom journal, newest first, 200 lines a page, All or Warnings and errors. |
@@ -952,6 +954,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/zoom-credentials.json | room user, 600 | Zoom keys |
 | /etc/croom/microsoft-credentials.json | room user, 600 | Microsoft 365 client secret, only for a Microsoft 365 calendar |
 | /etc/croom/teams-credentials.json | room user, 600 | Azure Communication Services key, only for a room that joins Teams |
+| /etc/croom/notes-credentials.json | room user, 600 | The meeting notes services' keys, only for services that ask for one |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
 | /opt/croom/releases/<commit>/ | root | A release: its venv and `VERSION` |
 | /opt/croom/VERSION | root, 644 | Running release's commit |
