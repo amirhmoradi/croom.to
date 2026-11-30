@@ -139,3 +139,6 @@ body[data-preview="on"] .top, body[data-preview="on"] .status, body[data-preview
 body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo, body[data-preview="on"] .first-run { display: none; }
 .camera-preview { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .preview-caption { position: fixed; left: var(--gutter); bottom: var(--gutter); margin: 0; padding: 0.25em 0.7em; border-radius: 0.4em; background: rgba(0, 0, 0, 0.75); font-size: clamp(1rem, 1.6vw, 1.6rem); color: var(--periwinkle-300); }  /* the dark backing keeps it readable where it sits over a bright picture */
+
+/* Right to left (spec 2026-11-29 room screens languages): the camera preview's caption sits in the corner the words begin from. */
+[dir="rtl"] .preview-caption { left: auto; right: var(--gutter); }

@@ -569,7 +569,7 @@ def test_readme_describes_the_redesigned_door_sign():
         # the features row
         "the status as a rail, a solid chip and a ring on the current booking, photographs of Austin under a navy overlay (nine backgrounds, eight photographs and plain, chosen on the room page), the company name, a week view, optional football scores for four schools (off by default)",
         # the config table: the organization's name, and the two settings that are not in the config file
-        "| `room` | `name`, `location`, `company` |",
+        "| `room` | `name`, `location`, `company`, `language` |",
         "A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets.",
         "`company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: \"\"`) shows the logo alone.",
         "| Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone).",

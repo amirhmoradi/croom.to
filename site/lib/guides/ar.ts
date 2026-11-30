@@ -2,8 +2,10 @@ import type { Guide } from "./types";
 
 // Arabic guides (ar, Modern Standard Arabic), translated from lib/guides/en.ts.
 // Plain text only: no links, no HTML, no markdown.
-// The product's screens are in English: the names of buttons and screens stay in English,
-// as do the names in Google's, Zoom's and the TV makers' own consoles.
+// The room's screens follow the room's language, English by default. The guides keep the English names of the room's buttons and
+// screens, as a room shows them until its language is changed, with beside them the word the Arabic screens show
+// (src/croom/control/static/i18n-ar.js): keep the two the same. The names in Google's, Zoom's and the TV makers' own consoles
+// stay as they were.
 // 10.0.0.21 stands for the room device's address and 10.0.0.50 for the dashboard's, as in the manuals.
 
 export const GUIDES_AR: Guide[] = [

@@ -1,8 +1,11 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // Sitetekst in het Nederlands (Nederland en Vlaanderen), overal "je". Dezelfde
-// beloftes als in het Engels, niet meer en niet minder. De schermen van het
-// product zelf zijn Engelstalig: namen van knoppen en schermen blijven Engels.
+// beloftes als in het Engels, niet meer en niet minder. De schermen van de ruimte
+// volgen de taal van de ruimte, standaard Engels: namen van knoppen en schermen
+// blijven Engels, zoals een ruimte ze toont tot haar taal wordt gewijzigd, met
+// daarnaast het woord van de Nederlandse schermen (src/croom/control/static/i18n-nl.js)
+// tussen haakjes: houd die twee gelijk.
 
 export const SITE_NL: SiteCopy = {
   ui: {

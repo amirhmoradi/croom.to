@@ -128,7 +128,8 @@ def test_what_a_refused_or_busy_microsoft_looks_like_is_quoted_from_the_code():
     assert '"Not in Outlook yet"' in step
     for page in ("app.js", "sign.js"):
         script = (STATIC / page).read_text(encoding="utf-8")
-        assert '"Not in " + calendarName() + " yet"' in script and '"microsoft" ? "Outlook" : "Google Calendar"' in script, page
+        assert '"Not in {calendar} yet", { calendar: calendarName() }' in script, page
+        assert '"microsoft" ? "Outlook" : T("calendar.google", "Google Calendar")' in script, page
     assert '"That time was just booked in Outlook: "' in step
     assert 'f"That time was just booked in {name}: {taken[0].title}"' in (
         REPO / "src" / "croom" / "calendar" / "bookings.py").read_text(encoding="utf-8")
@@ -204,7 +205,7 @@ def test_the_words_of_the_screens_and_of_the_check_are_the_ones_quoted():
     assert '"Room mailbox … not found or not open to this application"' in text
     assert "not found or not open to this application" in microsoft.MicrosoftCalendarProvider().unreadable_words("x@example.com")
     assert '"the client secret has expired"' in text and "the client secret has expired" in microsoft.SIGN_IN_CODES[7000222]
-    assert '"Calendar offline since"' in text and '"Calendar offline since "' in (STATIC / "app.js").read_text(encoding="utf-8")
+    assert '"Calendar offline since"' in text and '"Calendar offline since {time}."' in (STATIC / "app.js").read_text(encoding="utf-8")
     assert '"Private meeting"' in text
 
 

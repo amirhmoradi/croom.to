@@ -2,7 +2,10 @@ import type { Guide } from "./types";
 
 // Guias em português do Brasil, tratamento por "você".
 // Só texto simples: sem links, sem HTML, sem markdown.
-// As telas do produto são em inglês: os nomes de botões e telas ficam como aparecem no aparelho.
+// As telas da sala seguem o idioma da sala, inglês por padrão. Os guias mantêm os nomes em inglês dos botões e telas da sala,
+// como a sala os mostra até que o idioma seja trocado, com ao lado a palavra que as telas em português mostram
+// (src/croom/control/static/i18n-pt.js): mantenha as duas iguais. Os nomes nos consoles do Google, do Zoom e dos fabricantes
+// de TV ficam como estavam.
 // 10.0.0.21 representa o endereço do aparelho da sala e 10.0.0.50 o do painel de controle, como nos manuais.
 
 export const GUIDES_PT: Guide[] = [

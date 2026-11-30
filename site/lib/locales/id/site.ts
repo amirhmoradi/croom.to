@@ -1,7 +1,9 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // Indonesian, addressed as "Anda". The same promises as the English text, no more and no less.
-// Names of buttons and screens stay in English, as on the product's own screens.
+// The room's screens follow the room's language, English by default. Names of buttons and screens stay in English,
+// as a room shows them until its language is changed, with the word the Indonesian screens show beside them
+// (src/croom/control/static/i18n-id.js): keep the two the same.
 
 export const SITE_ID: SiteCopy = {
   ui: {

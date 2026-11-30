@@ -39,6 +39,18 @@ def _writable_dir(path: Path) -> bool:
 
 PLACEHOLDER_PREFIX = "REPLACE_WITH_"
 DEFAULT_COMPANY = ""   # whose room it is, on the door sign, when a config does not say
+# The languages of the room's own screens (spec 2026-11-29 room screens languages), each named in its own words: the door sign, the TV
+# page and the table's everyday screens. English is the default, and a language not listed here is shown as English.
+LANGUAGES = (("en", "English"), ("fr", "Français"), ("de", "Deutsch"), ("es", "Español"), ("pt", "Português"), ("nl", "Nederlands"),
+             ("ja", "日本語"), ("zh", "简体中文"), ("ar", "العربية"), ("fa", "فارسی"), ("id", "Bahasa Indonesia"))
+RTL_LANGUAGES = ("ar", "fa")   # written right to left: the pages are served with dir="rtl"
+DEFAULT_LANGUAGE = "en"
+
+
+def room_language(value: Any) -> str:
+    """The language a room's screens are shown in: the config's, when it is one of LANGUAGES, else English."""
+    text = str(value or "").strip()
+    return text if text in dict(LANGUAGES) else DEFAULT_LANGUAGE
 
 
 def without_placeholder(value: Any) -> str:
@@ -56,6 +68,7 @@ class RoomConfig:
     # (croom.settings.zone). The field stays so that a config that has the line still loads.
     timezone: str = "UTC"
     company: str = DEFAULT_COMPANY   # the organization's name beside the logo on the door sign; "" shows the logo alone
+    language: str = DEFAULT_LANGUAGE   # the room's screens' language, one of LANGUAGES (Settings, Room, Language)
 
     def __post_init__(self):
         self.location = without_placeholder(self.location)

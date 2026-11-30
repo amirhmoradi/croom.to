@@ -1,7 +1,8 @@
 import type { SiteCopy } from "@/lib/site-copy";
 
 // The website's words in Modern Standard Arabic. The same promises as English, no more, no less.
-// Names of buttons and screens on the device stay in English, as the product's screens show them.
+// Names of buttons and screens on the device stay in English, as a room shows them until its language is changed, with beside them
+// the word the Arabic screens show (src/croom/control/static/i18n-ar.js): keep the two the same.
 
 export const SITE_AR: SiteCopy = {
   ui: {

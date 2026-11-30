@@ -3,8 +3,11 @@ import type { Guide } from "./types";
 // German guides (de), informal "du" throughout.
 // Plain text only: no links, no HTML, no markdown.
 // Every step, name and limit comes from the English source (lib/guides/en.ts).
-// Names of buttons and screens stay in English, in German quotation marks: the product's
-// own screens are English only. A German gloss follows in parentheses on first mention.
+// The room's screens follow the room's language, English by default. Names of the room's buttons
+// and screens stay in English, in German quotation marks, as a room shows them until its language
+// is changed; the German gloss in parentheses on first mention is the word the German screens show
+// (src/croom/control/static/i18n-de.js): keep the two the same. Names in Google's, Zoom's and the
+// TV makers' own consoles stay as they were.
 // 10.0.0.21 stands for the room device's address and 10.0.0.50 for the dashboard's, as in the manuals.
 
 export const GUIDES_DE: Guide[] = [

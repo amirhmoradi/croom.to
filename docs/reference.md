@@ -31,6 +31,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
     [your own photographs on the door sign](#your-own-photographs-on-the-door-sign),
     [the door sign as device owner](#the-door-sign-as-the-panels-device-owner),
     [the hands-on checklist](#hands-on-checklist)
+  - [The room's language](#the-rooms-language): the door sign, the TV and the table's everyday screens in eleven languages
   - [HTTPS on the room's pages](#https-on-the-rooms-pages): the room's own certificate authority, and how a screen comes to trust it
   - [Select the room TV from the table](#select-the-room-tv-from-the-table) and [TV brands](#tv-brands)
 - **Run a fleet**
@@ -876,7 +877,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 
 | Section | Keys | Notes |
 |---|---|---|
-| `room` | `name`, `location`, `company` | The name is shown on the page, the sign and the dashboard. A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets. `company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: ""`) shows the logo alone. |
+| `room` | `name`, `location`, `company`, `language` | The name is shown on the page, the sign and the dashboard. `language` is the language of the room's own screens, `en` (the default), `fr`, `de`, `es`, `pt`, `nl`, `ja`, `zh`, `ar`, `fa` or `id` ([The room's language](#the-rooms-language)); any other value is English. A `timezone` line that an older config has here is not read: the room's time zone is the room computer's own, which **Settings**, **Room** shows and sets. `company` is the organization's name beside the logo on the door sign: blank unless you set it, and a blank one (`company: ""`) shows the logo alone. |
 | Door sign settings (not in the config file) | `sign_background` | Chosen on the room page under **Options**, then **Door sign**: `skyline` (the default), `capitol`, `tower`, `bridge`, `pool`, `star`, `hills`, `stadium` or `plain` (the navy alone). Kept in `control-settings.json` under the data directory, with the screensaver's choice, and read by the sign from `/api/status`, so every door sign of the room follows it. The photographs are in `src/croom/control/static/backgrounds/`, with their authors and licences in `CREDITS.md`. A room that has photographs of its own ([Your own photographs on the door sign](#your-own-photographs-on-the-door-sign)) offers them on the same screen, under **Your pictures**, and the setting then holds the picture's key (`own-` and 16 hex digits). |
 | Door sign settings (not in the config file) | `sign_scores` | The schools whose football scores run along the bottom of the sign, any of `texas`, `michigan`, `texas_am` and `missouri`; empty, the default, is off. Chosen under **Options**, **Door sign**, **Football scores** and kept in `control-settings.json`. While any is on, the agent reads each school's schedule from ESPN's public feed (`site.api.espn.com`, no account or key) every ten minutes, so the device needs outbound HTTPS to it. |
 | `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain`, `jitsi_domains`, `jitsi_credentials_path` | Which links the room can join; joins are limited to those platforms' hostnames, and for `jitsi` to the servers `jitsi_domains` names (none by default; `jitsi_credentials_path` is the key of a server that asks for a token), see [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own). `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names a third: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names. A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, and says so in the journal at each start; no default names them (`teams` was in the default list until November 2026, so a config with no `platforms` line no longer tries Teams links). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
@@ -955,7 +956,7 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 
 | Page | What it holds |
 |---|---|
-| **Room** | The room's name, location and company (the name beside the logo on the door sign), and the time zone. The time zone is the room computer's own and not a line of the config: the page shows the zone the system is in and, when another is chosen, the root helper sets it (`timedatectl set-timezone`), in force for the room software after a restart. The times on the TV and the booking hours follow it. Every other screen of the room (a table Pi, a door sign, a phone) shows times in its own device's time zone. |
+| **Room** | The room's name, location and company (the name beside the logo on the door sign), the time zone, and the **Language** of the room's own screens ([The room's language](#the-rooms-language)), in force after a restart. The time zone is the room computer's own and not a line of the config: the page shows the zone the system is in and, when another is chosen, the root helper sets it (`timedatectl set-timezone`), in force for the room software after a restart. The times on the TV and the booking hours follow it. Every other screen of the room (a table Pi, a door sign, a phone) shows times in its own device's time zone. |
 | **Calendar** | Which calendar the room reads, **Google Calendar**, **Microsoft 365** or none: the page shows the chosen one's settings. For Microsoft 365, the tenant and client IDs, the room mailbox and the client secret ([Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)). For Google: the room calendar's address; the Google service-account key, by **Upload** (from a laptop) or **From USB stick** (a `.json` file at the top of a stick plugged into the TV Pi), shown afterwards only as "Key for <client_email>, saved <date>". For both: the booking hours. A file that is not what it is uploaded as is refused, naming what it is. |
 | **Meetings** | The platforms, Zoom, Google Meet and Jitsi Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off); the **Jitsi Meet servers** and the **Jitsi server key** ([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)); camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
 | **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names; and, for door signs that serve their camera to UniFi Protect, the **Door sign camera password**, **Door sign camera sound** and **Door sign camera people detection** ([android/door-sign/README.md](../android/door-sign/README.md)). |
@@ -1343,6 +1344,7 @@ What the fakes in the tests cannot prove, to try once on a real room:
   authority**: the table Pi no longer reaches the room until its setup is run again. Unplug a table Pi for a day and
   start it: note what it shows until the network has set its clock (the kiosk command waits two minutes for the room's
   certificate to check, and then opens the browser whatever the answer).
+- **Languages:** choose another language under **Settings**, **Room**, **Language** and restart: the table screen, the TV and every door sign come back in it, and a room in Japanese or Chinese draws their letters (a typeface for them installed, [The room's language](#the-rooms-language)). Put it back to English.
 - **The door sign:** the checklist in `android/door-sign/README.md`.
 
 ## HTTPS on the room's pages
@@ -1446,6 +1448,56 @@ room's page in Debian's own Chromium, in kiosk mode, with no certificate warning
 Raspberry Pi or a real table screen; a phone, an iPad, Windows, macOS or Firefox installing the authority (the steps on `/trust`
 are written from those systems' own documentation); whether those browsers honour the name constraints; a room that moves to
 another network.
+
+## The room's language
+
+A room shows its door sign, its TV page and the table screen's everyday screens in one language: English, French, German, Spanish,
+Portuguese, Dutch, Japanese, Simplified Chinese, Arabic, Persian or Indonesian, the languages of the website. It is chosen under
+**Settings**, **Room**, **Language** (each language named in its own words) and kept as `room.language` in `config.yaml`; a room whose
+config does not say is English, so an updated room changes nothing. The choice takes effect when the room software restarts
+(**Restart now**), and every open page (the table, the TV, each door sign) then reloads itself into the new language. The dashboard does
+not set it. There is no language button on the sign or the table: a shared screen left in the last visitor's language would confuse the
+next one.
+
+What follows the room's language:
+
+- **The door sign**, all of it: the state, the times and the date, the Today list, the week, **Use now**, **Book**, **Cancel** and the
+  booking steps.
+- **The TV page**, all of it, the first-run screen included.
+- **The table screen's everyday screens**: the top bar, the idle screen (every state of its card, **Join with a link**, the Today list,
+  **Join now**, **Use now**, **Book room**, **End now**, **Laptop**), the booking steps, the meeting screen with its controls, its dock
+  and the camera's quick controls, and the **Upcoming meetings**, **Participants**, **Chat** and **Host** screens.
+
+What stays in English in this release: the `/trust` page, **Options** and the screens behind it (Camera framing, Mic level, Screensaver, Door sign, the TV
+remote and the touchpad, Key click), **Settings** and its PIN, **Get started**, **Magnify**'s own screen and the on-screen keyboard,
+whose letters are Latin (a name typed at the table for a booking is typed in Latin letters; a phone or a laptop types any script, and
+the sign shows any name). The words of the room software itself stay English too: why a join failed, a control's refusal, the
+calendar's own warning, the laptop switch's problem, and, in a Jitsi Meet meeting, what the room says of Jitsi (that it needs
+the meeting's password or that the one typed is not it, a moderator who did not let the room in, a server's refusal, and
+"This meeting is being recorded." under the meeting's title); the card, its buttons, the password field and the lobby's wait
+around them are in the room's language. The refusals a person meets when booking at a screen (that time is taken, the room
+is booked now, a length the time does not allow, a booking that has started or ended) are in the room's language. The meeting
+platform's own words, a dialog's title, text and buttons, the line about recording and the name of its join button, are Zoom's or
+Meet's, in whatever language the platform shows.
+
+Times and dates are written as the language writes them (French 14:30, Arabic 2:30 م, Persian with Persian digits and the Persian
+calendar), from the browser's own formats, and English keeps its 12-hour times. A count takes the language's own plural forms. Arabic
+and Persian run right to left; the clock moves to the left of the sign and the status rail to its right, and a camera's arrows keep
+pointing where they point.
+
+The page's own typeface, Lexend, has Latin letters only. Japanese, Chinese, Arabic and Persian are drawn in a typeface the screen
+itself has for that script. A door sign's Android has them. On a table Pi or a TV Pi, Raspberry Pi OS may lack a typeface for Japanese
+and Chinese: install one (`sudo apt install fonts-noto-cjk`) on each Pi of a room set to those languages. The installer does not add
+it.
+
+The guides keep quoting the English names of buttons, as a room shows them until its language is changed, with the word the room's
+screen shows in the reader's language beside them in the translated guides on the website.
+
+The translations have not yet been read by native speakers, and they have been tried in Chromium on a development machine against the
+test server, at the sizes the page tests use, not yet on a table Pi, a wall panel or a TV. A wrong or awkward word is reported with the
+repository's **Translation or wording fix** issue form. Each language's words are one file,
+`src/croom/control/static/i18n-<lang>.js`; the English is in the scripts beside each key (`T("status.free_until", "Free until {time}")`),
+and `python3 scripts/i18n_catalogs.py --missing` lists the keys a catalog lacks (a missing key shows its English on the screen).
 
 ## Select the room TV from the table
 
@@ -1911,6 +1963,7 @@ the plan holds the how, step by step with the code.
 | HTTPS on the room's pages: each room makes a certificate authority of its own (it may sign for `.local` names and private addresses only) and serves its pages a second time on port 8443, beside plain HTTP on 8080; the certificate renews itself and follows the room's address; `/trust` for a phone or a laptop, `install-kiosk.sh` for the table screen, the fingerprint on **Security** and on the TV's first-run screen, **Settings over HTTPS only**; the door sign app is not on it. Run on a development machine and in containers, not on a Raspberry Pi, a phone or a wall panel | [spec](../docs/superpowers/specs/2026-11-29-https-room-pages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-https-room-pages.md) |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
 | The room computer's installer as a Debian package: one `croom_<version>_all.deb` for a Raspberry Pi and a PC, the command `croom-setup`, nothing of the room's software in it (the release folders stay the root helper's), `apt remove` and `apt purge` as the first way to remove a room, built with `dpkg-deb` and checked in containers, never yet on a Raspberry Pi or a real PC | [spec](../docs/superpowers/specs/2026-11-29-system-package-design.md) | [plan](../docs/superpowers/plans/2026-11-29-system-package.md) |
+| The room's screens in eleven languages: `room.language` (Settings, Room), the door sign, the TV page and the table's everyday screens worded from one catalog per language with the English inline, times and counts from the browser's `Intl`, right to left for Arabic and Persian, booking refusals as codes | [spec](../docs/superpowers/specs/2026-11-29-room-screens-languages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-room-screens-languages.md) |
 | An SD card image for a Raspberry Pi: Raspberry Pi OS as Raspberry Pi publishes it, pinned by its SHA-256, with the croom package and a first-start unit added, so that the card installs the room by itself; built without root or an emulator by writing inside the image file, read back and compared; never yet started on a Raspberry Pi | [spec](../docs/superpowers/specs/2026-11-29-sd-card-image-design.md) | [plan](../docs/superpowers/plans/2026-11-29-sd-card-image.md) |
 
 ### Decisions worth knowing before changing things
@@ -1963,6 +2016,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | The dashboard's Helm chart | Rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas. Never installed on a real cluster. | [The dashboard on Kubernetes](#the-dashboard-on-kubernetes) |
 | Single sign-on in front of the dashboard | Two examples run in Docker on one machine, against stand-ins. Never in front of a real installation. | [Single sign-on in front of the dashboard](#single-sign-on-in-front-of-the-dashboard) |
+| The room's screens in other languages than English | Tried in Chromium on a development machine against the test server, at the sizes the page tests use (each language fits 1280 by 800 and the sign's sizes). Not yet on a table Pi, a wall panel or a TV, and the translations not yet read by native speakers. | [The room's language](#the-rooms-language) |
 | HTTPS on the room's pages | Real TLS handshakes and Chromium on a development machine; an installed room and a table screen's Chromium in containers. Not yet on a Raspberry Pi, a phone, an iPad or a wall panel, and the door sign app is not on it. | [HTTPS on the room's pages](#https-on-the-rooms-pages) |
 | Your own photographs on the door sign | Run against real picture files and in a desktop Chromium. Not yet on a Raspberry Pi, on a wall panel or from a phone's browser. | [Your own photographs on the door sign](#your-own-photographs-on-the-door-sign) |
 | The football scores on the door sign | The parser was checked against live answers from a development machine. A Pi's network, the postseason and the off-season have not been seen. | [Known limitations](#known-limitations) |
@@ -1993,3 +2047,4 @@ Mostly inherited from the first prototype, or work not yet done:
 - The dashboard's Helm chart (`deploy/kubernetes/croom-dashboard`) has been rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas, and the image was run in Docker under the chart's restrictions; it has never been installed on a real cluster.
 - Single sign-on in front of the dashboard is a second gate, not one sign-in: the dashboard does not read a proxy's identity headers, and people still sign in to the dashboard itself. The two worked examples were run in Docker on one machine against stand-ins (a scripted room, a self-signed certificate, a stand-in identity provider, no second factor), never in front of a real installation. Moving the dashboard to a new address makes every room enrol again, and the Provisioning page then makes a new entry for the room instead of keeping the one it had.
 - Joining Zoom meetings hosted by other accounts needs the SDK app approved by Zoom's review, which takes weeks, and relies on a ZAK fetched through the Server-to-Server app; this is not yet verified against a live outside-hosted meeting. If Zoom refuses after the approval, the fallback is the SDK app's own OAuth authorization.
+- The room's screens in other languages than English are tried in a desktop Chromium only, and their words have not been read by native speakers; Options, Settings, Get started, Magnify's screen and the room software's own refusals stay English, and a Pi needs a typeface for Japanese and Chinese ([The room's language](#the-rooms-language)).
