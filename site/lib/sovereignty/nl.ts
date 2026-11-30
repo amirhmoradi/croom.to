@@ -1,7 +1,9 @@
 // The sovereignty page, in Dutch (the Netherlands and Flanders), with "je" throughout.
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
-// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+// reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
+// or Google's servers, and only a call on a Jitsi Meet server you host runs on
+// your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -58,9 +60,9 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Wat nog van een ander afhangt",
-  othersLead: "Eerlijk is eerlijk: de ruimte is van jou, en het gesprek niet. Dit heeft een Croom-ruimte nog van anderen nodig.",
+  othersLead: "Eerlijk is eerlijk: de ruimte is van jou, en een gesprek is dat alleen op een Jitsi Meet-server van jezelf. Dit heeft een Croom-ruimte nog van anderen nodig.",
   others: [
-    { title: "De vergadering zelf", body: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google. Croom neemt eraan deel. Het vervangt ze niet, en het neemt nog niet deel aan een vergaderdienst die je zelf host." },
+    { title: "De vergadering zelf", body: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google. Croom neemt eraan deel en vervangt ze niet. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft: host je die server zelf, dan draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte." },
     { title: "De agenda", body: "Een ruimte leest Google Agenda of Microsoft 365. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
     { title: "De regels van de vergaderdiensten", body: "Om deel te nemen aan Zoom heeft een ruimte de sleutels van een Zoom Meeting SDK-app nodig. Zoom beoordeelt die app voordat ze mag deelnemen aan vergaderingen die door andere accounts worden gehost." },
     { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Is GitHub niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
@@ -68,11 +70,11 @@ const COPY: SovereigntyCopy = {
   ],
   whatIfTitle: "Als er iets misgaat",
   whatIf: [
-    { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een gesprek is internet nodig, want Zoom en Google Meet staan op internet." },
+    { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een Zoom- of Google Meet-gesprek is internet nodig, want die diensten staan op internet." },
     { q: "Het dashboard is uitgevallen", a: "Ruimtes nemen ook zonder dashboard deel aan vergaderingen. Het dashboard toont de ruimtes; het laat ze niet draaien." },
     { q: "Een Raspberry Pi gaat kapot", a: "Koop een andere, of gebruik een pc, en installeer de ruimte opnieuw met haar configuratiebestand en haar sleutels." },
     { q: "Een update gaat mis", a: "Komt een ruimte niet goed terug, dan keert ze vanzelf terug naar de versie die ze daarvoor draaide." },
-    { q: "Een vergaderdienst verandert zijn prijs of zijn voorwaarden", a: "De ruimte is geen product van die dienst. Ze neemt deel aan Zoom en Google Meet, en je kunt met elk van beide stoppen zonder de ruimte te vervangen." },
+    { q: "Een vergaderdienst verandert zijn prijs of zijn voorwaarden", a: "De ruimte is geen product van die dienst. Ze neemt deel aan Zoom, aan Google Meet en aan Jitsi Meet op een server die je opgeeft, en je kunt met elk daarvan stoppen zonder de ruimte te vervangen." },
     { q: "Het Croom-project stopt", a: "Niets in een ruimte maakt contact met ons, dus er stopt niets. Je houdt de software, en het recht om die aan te passen." },
   ],
   privacyLink: "Waar een ruimte mee praat, regel voor regel",
@@ -80,15 +82,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "Wat betekent digitale soevereiniteit voor een vergaderruimte?",
-      a: "Dat je de ruimte zelf in handen hebt: ze draait op hardware die van jou is, op je eigen netwerk, met software die je kunt lezen, en geen leverancier kan haar uitzetten of bepalen wanneer ze te oud is. Zo is Croom gebouwd. De gesprekken zelf draaien nog steeds op de vergaderdienst waaraan je deelneemt.",
+      a: "Dat je de ruimte zelf in handen hebt: ze draait op hardware die van jou is, op je eigen netwerk, met software die je kunt lezen, en geen leverancier kan haar uitzetten of bepalen wanneer ze te oud is. Zo is Croom gebouwd. Een gesprek draait nog steeds op de vergaderdienst waaraan je deelneemt. Op een Jitsi Meet-server van jezelf is ook die dienst van jou.",
     },
     {
       q: "Houdt Croom mijn vergaderingen binnenshuis?",
-      a: "Nee. Croom neemt deel aan Zoom en Google Meet, en die gesprekken draaien op de servers van Zoom en Google. Wat binnenshuis blijft, is de ruimte: haar software, haar sleutels, haar instellingen en haar dashboard.",
+      a: "Alleen als de vergadering draait op een Jitsi Meet-server die je zelf host. Een Zoom-gesprek draait op de servers van Zoom en een Google Meet-gesprek op die van Google, wat er ook aan deelneemt. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft, en als die server van jou is, draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. In alle gevallen blijft de ruimte zelf binnenshuis: haar software, haar sleutels, haar instellingen en haar dashboard.",
     },
     {
       q: "Werkt een Croom-ruimte zonder internet?",
-      a: "Haar eigen pagina's wel, op je netwerk: het tafelscherm en het deurbord gaan nog steeds open. Een gesprek niet, want de vergaderdiensten staan op internet.",
+      a: "Haar eigen pagina's wel, op je netwerk: het tafelscherm en het deurbord gaan nog steeds open. Een Zoom- of Google Meet-gesprek niet, want die diensten staan op internet. Een gesprek op een Jitsi Meet-server op je eigen netwerk is niet zonder internet geprobeerd.",
     },
     {
       q: "Stuurt Croom gegevens naar zijn makers?",

@@ -108,7 +108,7 @@ class TestSettings:
         page = await (await client.get("/api/settings/config/meetings", headers=unlocked)).json()
         fields = {field["path"]: field for field in page["fields"]}
         assert {"value": "teams", "label": "Microsoft Teams"} in fields["meeting.platforms"]["choices"]
-        assert "Microsoft Teams needs the Teams key and Microsoft's calling library" in fields["meeting.platforms"]["help"]
+        assert "Microsoft Teams the Teams key and Microsoft's calling library" in fields["meeting.platforms"]["help"]
         key = fields["meeting.teams_credentials_path"]
         assert (key["label"], key["kind"]) == ("Teams key", "credential")
         assert "teams" not in page["values"]["meeting.platforms"]

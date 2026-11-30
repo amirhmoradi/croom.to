@@ -1311,4 +1311,144 @@ export const GUIDES_ES: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "Cómo unirse a Jitsi Meet en tu propio servidor desde una sala de reuniones",
+    metaTitle: "Unirse a Jitsi Meet en tu propio servidor desde una sala",
+    description:
+      "Une una sala Croom a Jitsi Meet en un servidor que alojas tú: indícalo en Settings y pulsa Join now. Probado en contenedores, todavía no en una sala real.",
+    intro:
+      "Jitsi Meet es software libre que una organización puede ejecutar en un servidor propio. Una sala Croom se une allí a una reunión con Join now (unirse ahora), o con un enlace escrito en la mesa, y la llamada funciona entonces en el servidor que has indicado. Siendo sinceros desde el principio: esto se ha probado con una simulación y con un servidor autoalojado en contenedores, y todavía no en una sala real.",
+    body: [
+      { type: "h2", text: "Por qué un servidor propio" },
+      {
+        type: "p",
+        text: "Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Jitsi Meet es distinto: puedes alojar tú mismo el servidor, y entonces una llamada en él funciona en tus propias máquinas. La sala se une mediante la interfaz que el propio Jitsi ofrece a las páginas que lo incrustan, la IFrame API. Cada control de la mesa es uno de sus comandos, y lo que la mesa muestra después es lo que Jitsi ha respondido.",
+      },
+      {
+        type: "warning",
+        text: "En qué punto está esto: unirse a Jitsi Meet se prueba con una simulación de un servidor de Jitsi Meet, y se probó con un servidor autoalojado en contenedores, en una máquina de desarrollo y con un navegador sin interfaz gráfica (headless). Todavía no se ha probado en una sala real con una cámara, un micrófono y un televisor, y no se ha comprobado ni el sonido ni la imagen.",
+      },
+      { type: "h2", text: "Antes de empezar" },
+      {
+        type: "list",
+        items: [
+          "Un servidor de Jitsi Meet propio al que la sala pueda llegar por https, y su nombre, por ejemplo meet.example.org.",
+          "El PIN de Settings de la sala.",
+          "Solo si el servidor pide un token: el ID de la aplicación y el secreto que se le dio al servidor.",
+        ],
+      },
+      { type: "h2", text: "Indica el servidor en Settings" },
+      {
+        type: "steps",
+        items: [
+          "En la página de la sala toca Options (opciones), después Settings (ajustes), introduce el PIN y abre Meetings.",
+          "En Platforms (plataformas), activa Jitsi Meet.",
+          "En Jitsi Meet servers (servidores de Jitsi Meet), escribe el nombre del servidor, uno por línea: meet.example.org, o meet.example.org:8443 para un servidor en un puerto propio. Escribe solo el nombre, sin https delante y sin el nombre de una reunión detrás.",
+          "Toca Save (guardar), y reinicia el software de la sala cuando la página lo indique.",
+        ],
+      },
+      {
+        type: "p",
+        text: "La lista está vacía hasta que alguien indica un servidor, y un enlace es una reunión de Jitsi solo cuando su servidor está en la lista. La coincidencia es exacta: sub.meet.example.org es otro servidor. Un enlace a un servidor que no está en la lista no se abre nunca. Una reserva que tiene uno se muestra sin Join now, y uno escrito en la mesa recibe la respuesta «Unsupported meeting link» (enlace de reunión no admitido).",
+      },
+      { type: "h2", text: "Pon el enlace en una reserva, o escríbelo en la mesa" },
+      {
+        type: "p",
+        text: "El enlace de una reunión es el nombre del servidor y el nombre de la reunión:",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "En una reserva, en Google Calendar o en Microsoft 365, la sala lee el enlace de la ubicación y de la descripción, y Join now se une a esa reunión. En la mesa, escribe o pega el enlace completo en el cuadro de la pantalla de reposo: no hay una forma corta, como sí lo es un ID de reunión de Zoom. La sala lee del enlace el servidor y el nombre de la reunión, y nada más, porque se une con sus propios ajustes y con su propia identidad. Su nombre en la reunión es el nombre de la sala.",
+      },
+      { type: "h2", text: "Qué puede hacer la mesa en la reunión, y qué no" },
+      {
+        type: "list",
+        items: [
+          "Mute (silenciar), Turn camera off (apagar la cámara) y Raise hand (levantar la mano), como en las demás plataformas.",
+          "Gallery view (vista de galería) y Speaker view (vista del orador): la vista en mosaico de Jitsi, activada y desactivada.",
+          "Participants (participantes): la lista propia de Jitsi, con Muted (silenciado), Video off (vídeo apagado), Hand raised (mano levantada) y Host (anfitrión) para un moderador.",
+          "Chat: leer, y enviar un mensaje.",
+          "Mientras la sala es moderadora: Mute all (silenciar a todos), y Mute y Remove (quitar) en la fila de una persona.",
+          "Leave (salir), y los controles propios de la sala: Magnify (ampliar), TV, Touchpad (panel táctil), el volumen y la cámara.",
+        ],
+      },
+      {
+        type: "p",
+        text: "No se ofrecen, porque la interfaz de Jitsi no da ninguna manera de hacerlo: Reactions (reacciones), Captions (subtítulos), Hide self view (ocultar la vista propia), Pin (fijar), admitir desde la mesa a quienes esperan en una sala de espera, grabar, bloquear la reunión y terminarla para todos. La sala no comparte su pantalla. La imagen en directo de la cámara no aparece en la mesa durante una reunión de Jitsi, y Frame people (encuadrar a las personas) y Auto framing (encuadre automático) no tienen entonces ninguna imagen con la que trabajar: la sala toma esa imagen de la propia página de la llamada, y Jitsi abre la cámara dentro de su marco (frame). Las posiciones guardadas y los botones de pequeños movimientos mueven la cámara como siempre. Un control cuyo comando no existe en la versión de Jitsi Meet del servidor no se muestra.",
+      },
+      { type: "h2", text: "Una contraseña y una sala de espera" },
+      {
+        type: "list",
+        items: [
+          "Una contraseña. Un enlace de Jitsi no lleva ninguna. Cuando la reunión tiene una, el intento de unirse termina con «Jitsi needs the meeting password» (Jitsi necesita la contraseña de la reunión), y la tarjeta de la mesa vuelve a poner el enlace, con el campo Passcode (código de acceso) y Join again (unirse de nuevo).",
+          "Una sala de espera. La sala llama a la puerta por sí sola, con su nombre, y la mesa dice «Waiting for the host to let the room in.» (esperando a que el anfitrión deje entrar a la sala) durante un máximo de cinco minutos. Si un moderador se niega, el intento de unirse termina con «The meeting's moderator did not let the room in» (el moderador de la reunión no ha dejado entrar a la sala).",
+          "Si no la dejan entrar, por el motivo que sea. La mesa dice por qué con palabras sencillas, y el televisor vuelve a su protector de pantalla. La sala nunca se queda llamando a la puerta de una reunión sin nadie delante del televisor para verlo.",
+        ],
+      },
+      { type: "h2", text: "Un servidor que pide un token" },
+      {
+        type: "p",
+        text: "Un servidor de Jitsi Meet se puede configurar para que solo su propia gente pueda empezar reuniones o unirse a ellas, con un JSON Web Token (JWT). La sala tiene entonces un archivo de clave, guardado como sus demás claves. El archivo indica el único servidor para el que sirve, y contiene el ID de la aplicación y su secreto:",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "En la página de la sala toca Options (opciones), después Settings (ajustes), introduce el PIN y abre Meetings.",
+          "En Jitsi server key (clave del servidor de Jitsi), toca Upload (subir) para entregar el archivo desde un portátil, o From USB stick (desde una memoria USB).",
+          "Lee lo que la página muestra entonces: la aplicación y el servidor para los que sirve la clave, y la fecha. La clave en sí no se vuelve a mostrar nunca.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Con ese archivo, la sala firma un token cada vez que se une: solo para esa reunión, válido durante tres horas y con el nombre de la sala. La clave va al servidor que indica su archivo y a ningún otro, y en cualquier otro servidor de la lista la sala se une como invitada. Hay un solo archivo de clave, así que un solo servidor protegido. Sin clave, un servidor así rechaza a la sala, y la mesa dice que añadas la clave del servidor en Settings, Meetings.",
+      },
+      { type: "h2", text: "Qué carga la página de la sala" },
+      {
+        type: "p",
+        text: "La reunión se muestra en una página propia de la sala, que se sirve al navegador de la propia sala y a nadie más. Su política de seguridad le permite cargar un script y un marco (frame) desde el servidor que has indicado, y desde ningún otro lugar. Entrega la cámara, el micrófono y los altavoces solo a ese servidor, y no entrega la pantalla.",
+      },
+      {
+        type: "p",
+        text: "Lo que esto no cubre: la página de la reunión que hay dentro del marco es del servidor, y sigue las reglas del propio servidor. Qué carga esa página, y por dónde viajan el sonido y la imagen de la llamada, lo decide quien gestiona ese servidor. Ese es el sentido de indicarlo tú.",
+      },
+      { type: "h2", text: "Por qué no meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si es el servicio público del propio Jitsi. Solo está en la lista de la sala si lo escribes, y no es un servidor tuyo. Pide a la primera persona de una reunión que inicie sesión con una cuenta de Google, GitHub o Facebook. Su propia interfaz dice, de una llamada incrustada en otra página, como lo está la de la sala, que la incrustación solo está pensada para demostraciones, y que la llamada se desconecta al cabo de unos minutos. No se ha probado nada con él. No cuentes con él para una sala.",
+      },
+    ],
+    faq: [
+      {
+        q: "¿Necesita la sala una cuenta para unirse a Jitsi Meet?",
+        a: "No, salvo que el servidor pida un token. La sala necesita el nombre del servidor en Settings, y se une con el nombre de la propia sala. Para un servidor que pide un token, la sala firma uno con el archivo de clave que le diste en Settings.",
+      },
+      {
+        q: "¿Se ha probado esto en una sala de reuniones real?",
+        a: "No. Se prueba con una simulación de un servidor de Jitsi Meet con cada cambio, y se probó con un servidor autoalojado en contenedores, en una máquina de desarrollo, con un navegador sin interfaz gráfica (headless) y con una cámara y un micrófono ficticios. Todavía no se ha probado en una sala real, y no se ha comprobado ni el sonido ni la imagen.",
+      },
+      {
+        q: "¿Una llamada de Jitsi Meet se queda en nuestras propias máquinas?",
+        a: "La llamada funciona en el servidor que has indicado. Si alojas tú mismo ese servidor, la llamada funciona en tus propias máquinas. Qué carga la página de reunión del servidor, y por dónde viajan el sonido y la imagen, lo decide quien gestiona el servidor. Una llamada de Zoom o de Google Meet funciona en los servidores de Zoom o de Google.",
+      },
+      {
+        q: "La mesa dice «Unsupported meeting link». ¿Por qué?",
+        a: "El servidor del enlace no está en la lista de la sala. Añade su nombre en Settings, después Meetings, después Jitsi Meet servers, exactamente como está escrito en el enlace, y después guarda y reinicia el software de la sala. Un nombre con algo delante, como sub.meet.example.org, es otro servidor.",
+      },
+      {
+        q: "¿Puede la mesa dejar entrar a quienes esperan en la sala de espera, o grabar la reunión?",
+        a: "No. La interfaz de Jitsi para las páginas que lo incrustan no da ninguna manera de hacerlo, así que la mesa no ofrece ni lo uno ni lo otro. Cuando alguien llama a la puerta, el aviso del propio Jitsi aparece en el televisor, y se responde con el Touchpad (panel táctil) de la mesa.",
+      },
+    ],
+    updated: "2026-11-30",
+  },
 ];

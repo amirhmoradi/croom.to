@@ -7,7 +7,7 @@ import type { Comparison } from "./types";
 // No price is quoted: only the kind of cost the vendor's page states.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 // Croom's own cells, word for word the same on every page, as in English.
 const CROOM_WHAT = "Perangkat lunak open source (Apache License 2.0) yang Anda instal di Raspberry Pi atau PC di belakang TV.";
@@ -26,13 +26,19 @@ const CROOM_MANAGEMENT =
   "Dasbor yang Anda hosting sendiri. Halaman ruangan terbuka bagi siapa pun di jaringan lokal, tanpa login; hanya Settings yang dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS dengan otoritas sertifikat milik ruangan itu sendiri, dan setiap layar harus diatur agar memercayai otoritas itu.";
 const CROOM_SUPPORT =
   "Tidak ada. Proyek komunitas yang masih muda, tanpa dukungan vendor, tanpa sertifikasi, dan tanpa garansi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.";
+// How far the Jitsi Meet join was verified, in the same words wherever a page says it: never tried in a real room.
+const JITSI_CAVEAT =
+  "(bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan)";
+// Two forms, as in English: the short one on the pages whose table carries the caveat in another cell.
 const CROOM_SERVERS =
-  "Tanpa server, akun, atau telemetri Croom. Ruangan berhubungan dengan Zoom, Google, dasbor Anda sendiri, dan GitHub.";
+  "Tanpa server, akun, atau telemetri Croom. Ruangan berhubungan dengan Zoom, Google, dasbor Anda sendiri, dan GitHub, serta dengan server Jitsi Meet jika Anda menentukannya.";
+const CROOM_SERVERS_CAVEAT =
+  `Tanpa server, akun, atau telemetri Croom. Ruangan berhubungan dengan Zoom, Google, dasbor Anda sendiri, dan GitHub, serta dengan server Jitsi Meet jika Anda menentukannya ${JITSI_CAVEAT}.`;
 const NO_SIGN_IN =
   "Kebijakan keamanan Anda tidak mengizinkan kontrol ruangan yang disajikan tanpa login, atau mewajibkan sertifikat dari otoritas yang dikelola organisasi Anda.";
 
 // Cells and sentences that repeat on the later pages, in the words of the Neat, Teams Rooms and Google Meet hardware pages above.
-const CROOM_PLATFORMS = "Zoom dan Google Meet.";
+const CROOM_PLATFORMS = `Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan ${JITSI_CAVEAT}.`;
 const CROOM_OWN_LAPTOP =
   "Laptop mode, lewat switch USB dan relay di perangkat ruangan. Laptop mode memblokir kalender ruangan selama waktu itu.";
 const CROOM_TABLE_DOOR =
@@ -125,7 +131,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Akun dan server",
-        croom: CROOM_SERVERS,
+        croom: CROOM_SERVERS_CAVEAT,
         other: "Ruangan ditambahkan dan dikelola di portal web Zoom, di bawah akun Zoom Anda.",
       },
     ],
@@ -284,7 +290,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Apakah Croom berfungsi tanpa Google Workspace?",
-        a: "Sebagian. Ruangan bergabung ke Zoom dengan kunci sebuah aplikasi Zoom Meeting SDK, dan bisa membaca kalender ruangan Microsoft 365 serta memesan di dalamnya, meskipun itu hanya diuji dengan simulasi. Bergabung ke Google Meet memerlukan Google: satu pengguna Google Workspace untuk setiap ruangan.",
+        a: "Sebagian. Ruangan bergabung ke Zoom dengan kunci sebuah aplikasi Zoom Meeting SDK, dan bisa membaca kalender ruangan Microsoft 365 serta memesan di dalamnya, meskipun itu hanya diuji dengan simulasi. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan itu tidak memerlukan akun Google (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Bergabung ke Google Meet memerlukan Google: satu pengguna Google Workspace untuk setiap ruangan.",
       },
       {
         q: "Apakah Croom perangkat Google Meet resmi?",
@@ -385,7 +391,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Akun dan server",
-        croom: CROOM_SERVERS,
+        croom: CROOM_SERVERS_CAVEAT,
         other: "Perangkat login ke Microsoft 365 dengan akun resource-nya dan memerlukan akses jaringan ke layanan Microsoft.",
       },
     ],
@@ -511,7 +517,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Tempat perangkat terdaftar",
-        croom: "Tidak di mana pun. Tanpa server, akun, atau telemetri Croom. Ruangan berhubungan dengan Zoom, Google, dasbor Anda sendiri, dan GitHub.",
+        croom: `Tidak di mana pun. ${CROOM_SERVERS_CAVEAT}`,
         other: "Ke cloud Webex, atau secara on-premises ke Cisco Unified Communications Manager.",
       },
       {
@@ -613,7 +619,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Neat membuat perangkat ruang rapat, seperti Neat Bar, yang bersertifikat untuk Zoom, Microsoft Teams, dan Google Meet. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi dan kamera USB pilihan Anda. Yang satu perangkat jadi; yang lain proyek yang Anda jalankan sendiri.",
     verdict:
-      "Perangkat Neat adalah jalur yang lebih sederhana jika Anda menginginkan produk jadi bergaransi yang menjalankan perangkat lunak ruangan milik platform Anda sendiri, termasuk Microsoft Teams. Croom tidak punya biaya lisensi dan membiarkan Anda memilih setiap komponen, tetapi Anda yang merakit dan merawatnya, dan Croom hanya bergabung ke Zoom dan Google Meet. Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
+      "Perangkat Neat adalah jalur yang lebih sederhana jika Anda menginginkan produk jadi bergaransi yang menjalankan perangkat lunak ruangan milik platform Anda sendiri, termasuk Microsoft Teams. Croom tidak punya biaya lisensi dan membiarkan Anda memilih setiap komponen, tetapi Anda yang merakit dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
     table: [
       {
         criterion: "Apa itu",
@@ -632,7 +638,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Platform rapat",
-        croom: "Zoom dan Google Meet.",
+        croom: CROOM_PLATFORMS,
         other: "Bersertifikat untuk Google Meet, Microsoft Teams, dan Zoom, ditambah Neat Open untuk penggunaan tanpa satu platform video tertentu.",
         edge: "other",
       },
@@ -731,7 +737,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Keluarga Rally Bar dari Logitech adalah jajaran video bar all-in-one: Rally Bar Huddle untuk huddle room dan ruangan kecil, Rally Bar dan Rally Bar 2 untuk ruangan sedang hingga besar. Logitech menyebut CollabOS sebagai sistem operasi pemersatu untuk perangkat-perangkatnya. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "Rally Bar adalah jalur yang lebih sederhana jika Anda menginginkan satu perangkat jadi, dengan kamera, mikrofon, dan speaker terpasang di dalamnya, yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet serta disertai garansi dua tahun dan pengelolaan cloud. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom dan Google Meet. Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
+      "Rally Bar adalah jalur yang lebih sederhana jika Anda menginginkan satu perangkat jadi, dengan kamera, mikrofon, dan speaker terpasang di dalamnya, yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet serta disertai garansi dua tahun dan pengelolaan cloud. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Croom adalah proyek yang masih muda tanpa dukungan vendor, jadi cocok untuk tim yang suka mengutak-atik, bukan tim yang ingin lupa bahwa ruangannya ada.",
     table: [
       {
         criterion: "Apa itu",
@@ -834,7 +840,7 @@ export const COMPARISONS_ID: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -850,7 +856,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Poly Studio X adalah keluarga video bar all-in-one dari HP: Studio X32 untuk ruangan kecil, X52 untuk ruangan sedang, dan X72 untuk ruangan besar, masing-masing dengan kamera, mikrofon, speaker, dan aplikasi video bawaan. Croom adalah perangkat lunak open source gratis yang membangun ruangan dari sebuah Raspberry Pi serta kamera USB dan speakerphone pilihan Anda.",
     verdict:
-      "Bar Poly Studio X adalah pilihan yang lebih baik jika Anda menginginkan perangkat jadi yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet, dengan pengelolaan cloud dan paket dukungan vendor di belakangnya. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom dan Google Meet. Croom adalah proyek yang masih muda tanpa dukungan vendor, dan rapat Zoom yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui Zoom lebih dulu.",
+      "Bar Poly Studio X adalah pilihan yang lebih baik jika Anda menginginkan perangkat jadi yang bersertifikat untuk Microsoft Teams, Zoom, dan Google Meet, dengan pengelolaan cloud dan paket dukungan vendor di belakangnya. Croom tidak punya biaya lisensi dan berjalan di komponen pilihan Anda, tetapi Anda yang menginstal dan merawatnya, dan Croom hanya bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Croom adalah proyek yang masih muda tanpa dukungan vendor, dan rapat Zoom yang diselenggarakan akun lain memerlukan aplikasi Meeting SDK Anda sendiri yang disetujui Zoom lebih dulu.",
     table: [
       {
         criterion: "Apa itu",
@@ -941,7 +947,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Bisakah Croom melakukan panggilan SIP atau H.323?",
-        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet. Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
+        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet, serta ke Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     sources: [
@@ -962,7 +968,7 @@ export const COMPARISONS_ID: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1042,7 +1048,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Akun dan server",
-        croom: CROOM_SERVERS,
+        croom: CROOM_SERVERS_CAVEAT,
         other: "Yealink Management Cloud Service berjalan di Microsoft Azure. Bar yang disiapkan untuk Teams Rooms atau Zoom Rooms login ke platform itu atau diaktifkan dengannya.",
       },
     ],
@@ -1104,7 +1110,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1142,7 +1148,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Rapat video",
-        croom: "Ruangan bergabung ke Zoom dan Google Meet di TV-nya, dengan kontrol di layar meja.",
+        croom: "Ruangan bergabung ke Zoom dan Google Meet di TV-nya, dengan kontrol di layar meja. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan).",
         other: "Bukan tujuan Joan dibuat. Halaman yang kami baca tidak menggambarkan kamera, mikrofon, atau cara bergabung ke panggilan dari perangkat Joan.",
         edge: "croom",
       },
@@ -1235,6 +1241,6 @@ export const COMPARISONS_ID: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

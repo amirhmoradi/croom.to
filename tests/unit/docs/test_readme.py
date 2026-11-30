@@ -273,10 +273,11 @@ def test_readme_says_what_the_loader_does_with_the_platforms_and_with_a_section_
     text = README.read_text(encoding="utf-8")
     for needle in (
         "`platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, "
-        "`google_meet` and `zoom`, with a warning in the journal. Those two are the platforms the room joins.",
+        "`google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names a third: "
+        "`jitsi` joins Jitsi Meet on the servers `jitsi_domains` names.",
         "A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, "
         "and says so in the journal at each start; no default names them",
-        "| **Meetings** | The platforms, Zoom and Google Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
+        "| **Meetings** | The platforms, Zoom, Google Meet and Jitsi Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
         "A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force",
     ):
         assert needle in text, needle

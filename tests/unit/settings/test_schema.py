@@ -441,20 +441,21 @@ async def test_saves_are_one_at_a_time(config_file, admin):
 
 
 def test_every_meeting_platform_the_room_builds_is_accepted_and_only_the_supported_ones_are_offered():
-    """The Meetings page offers what the room joins: Zoom, Google Meet and Microsoft Teams (spec 2026-11-29 Teams). Webex, which a file
-    written by hand may name, is accepted (or every save of every page would be refused over it) and described apart, for the page to
-    show where the file has it."""
+    """The Meetings page offers what the room joins: Zoom, Google Meet, Jitsi Meet on servers the room names, and Microsoft Teams
+    (spec 2026-11-29 Teams); neither of the last two is a default. Webex, which a file written by hand may name, is accepted (or every
+    save of every page would be refused over it) and described apart, for the page to show where the file has it."""
     from croom.core.config import DEFAULT_PLATFORMS, UNSUPPORTED_PLATFORMS
     from croom.meeting.providers import get_all_providers
     assert validate("meeting.platforms", list(get_all_providers())) == list(get_all_providers())
     assert validate("meeting.platforms", DEFAULT_PLATFORMS) == DEFAULT_PLATFORMS
     entry = BY_PATH["meeting.platforms"].describe()
-    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet", "teams"]
+    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet", "jitsi", "teams"]
     assert entry["kept"] == [{"value": "webex", "label": "Webex (not supported)"}]
     assert tuple(c["value"] for c in entry["kept"]) == UNSUPPORTED_PLATFORMS
-    assert set(DEFAULT_PLATFORMS) < {c["value"] for c in entry["choices"]}      # Teams is offered, never a default
+    assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"] if c["value"] not in ("jitsi", "teams"))
     assert set(get_all_providers()) == {c["value"] for c in entry["choices"] + entry["kept"]}
-    assert entry["max_items"] == 4 and "does not join Webex" in entry["help"]
+    assert entry["max_items"] == 5 and "It does not join Webex" in entry["help"]
+    assert "Jitsi Meet needs a server named below" in entry["help"]
     assert config_errors({"meeting": {"platforms": ["zoom", "teams"]}}) == {}
     assert "kept" not in BY_PATH["meeting.controls.reactions"].describe()
 

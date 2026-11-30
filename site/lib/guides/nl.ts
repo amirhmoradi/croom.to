@@ -1310,4 +1310,144 @@ export const GUIDES_NL: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "Zo laat je een vergaderruimte deelnemen aan Jitsi Meet op je eigen server",
+    metaTitle: "Jitsi Meet op je eigen server vanuit een vergaderruimte",
+    description:
+      "Laat een Croom-ruimte deelnemen aan Jitsi Meet op je eigen server: geef de server op, druk op Join now. Getest in containers, nog niet in een echte ruimte.",
+    intro:
+      "Jitsi Meet is vrije software die een organisatie op een eigen server kan draaien. Een Croom-ruimte neemt daar deel aan een vergadering met Join now (nu deelnemen), of met een link die aan tafel wordt getypt, en het gesprek draait dan op de server die je hebt opgegeven. Eerlijk is eerlijk, en meteen aan het begin: dit is getest met een nabootsing en met een zelfgehoste server in containers, en nog niet in een echte ruimte.",
+    body: [
+      { type: "h2", text: "Waarom een eigen server" },
+      {
+        type: "p",
+        text: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google, wat er ook aan deelneemt. Jitsi Meet is anders: je kunt de server zelf hosten, en een gesprek daarop draait dan op je eigen machines. De ruimte neemt deel via de eigen interface van Jitsi voor pagina's die Jitsi Meet insluiten, de IFrame API. Elke bediening op de tafel is een van de opdrachten van die interface, en wat de tafel daarna toont, is wat Jitsi heeft geantwoord.",
+      },
+      {
+        type: "warning",
+        text: "Hoe het ervoor staat: deelnemen aan Jitsi Meet is getest met een nabootsing van een Jitsi Meet-server, en is geprobeerd met een zelfgehoste server in containers, op een ontwikkelmachine met een headless browser. Het is nog niet geprobeerd in een echte ruimte met een camera, een microfoon en een tv, en het geluid en het beeld zijn niet gecontroleerd.",
+      },
+      { type: "h2", text: "Voordat je begint" },
+      {
+        type: "list",
+        items: [
+          "Een eigen Jitsi Meet-server die de ruimte via https kan bereiken, en de naam ervan, bijvoorbeeld meet.example.org.",
+          "De pincode van Settings (de instellingen) van de ruimte.",
+          "Alleen als de server om een token vraagt: de ID van de applicatie en het geheim dat de server heeft gekregen.",
+        ],
+      },
+      { type: "h2", text: "Geef de server op in Settings" },
+      {
+        type: "steps",
+        items: [
+          "Tik op de pagina van de ruimte op Options (opties) en dan op Settings, voer de pincode in en open Meetings.",
+          "Zet onder Platforms Jitsi Meet aan.",
+          "Typ onder Jitsi Meet servers de naam van de server, één per regel: meet.example.org, of meet.example.org:8443 voor een server op een eigen poort. Typ alleen de naam, zonder https ervoor en zonder de naam van een vergadering erachter.",
+          "Tik op Save, en herstart de software van de ruimte als de pagina dat zegt.",
+        ],
+      },
+      {
+        type: "p",
+        text: "De lijst is leeg totdat iemand een server opgeeft, en een link is alleen een Jitsi-vergadering als de server ervan op de lijst staat. De naam moet exact overeenkomen: sub.meet.example.org is een andere server. Een link naar een server die niet op de lijst staat, wordt nooit geopend. Een reservering met zo'n link wordt getoond zonder Join now, en op een getypte link is het antwoord “Unsupported meeting link” (niet-ondersteunde vergaderlink).",
+      },
+      { type: "h2", text: "Zet de link in een reservering, of typ hem aan tafel" },
+      {
+        type: "p",
+        text: "De link van een vergadering is de naam van de server en de naam van de vergadering:",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "In een reservering, in Google Agenda of Microsoft 365, leest de ruimte de link uit de locatie en de beschrijving, en met Join now neem je eraan deel. Aan tafel typ of plak je de hele link in het vak op het beginscherm: er is geen korte vorm, zoals een Zoom-vergader-ID dat is. De ruimte leest de server en de naam van de vergadering en verder niets van de link, omdat ze deelneemt met haar eigen instellingen, als zichzelf. Haar naam in de vergadering is de naam van de ruimte.",
+      },
+      { type: "h2", text: "Wat de tafel in de vergadering kan doen, en wat niet" },
+      {
+        type: "list",
+        items: [
+          "Mute (dempen), Turn camera off (camera uit) en Raise hand (hand opsteken), zoals op de andere platforms.",
+          "Gallery view (galerijweergave) en Speaker view (sprekerweergave): de tegelweergave van Jitsi, aan en uit.",
+          "Participants (deelnemers): de eigen lijst van Jitsi, met Muted (gedempt), Video off (video uit), Hand raised (hand opgestoken), en Host voor een moderator.",
+          "Chat: lezen, en een bericht sturen.",
+          "Zolang de ruimte moderator is: Mute all (iedereen dempen), en Mute en Remove (verwijderen) op de rij van een persoon.",
+          "Leave (verlaten), en de eigen bediening van de ruimte: Magnify (vergroten), TV, Touchpad, het volume en de camera.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Niet aangeboden, omdat de interface van Jitsi er geen mogelijkheid voor geeft: Reactions (reacties), Captions (ondertiteling), Hide self view (eigen beeld verbergen), Pin (vastzetten), aan tafel mensen toelaten vanuit een lobby, opnemen, de vergadering vergrendelen en die voor iedereen beëindigen. De ruimte deelt haar scherm niet. Het livebeeld van de camera is tijdens een Jitsi-vergadering niet op de tafel te zien, en Frame people (iedereen in beeld) en Auto framing (automatisch kaderen) hebben dan geen beeld om mee te werken: de ruimte haalt dat beeld van de eigen pagina van het gesprek, en Jitsi opent de camera binnen zijn frame. De presets en de knoppen voor kleine stapjes bewegen de camera zoals altijd. Een bediening waarvan de opdracht ontbreekt in de versie van Jitsi Meet op de server, wordt niet getoond.",
+      },
+      { type: "h2", text: "Een wachtwoord en een lobby" },
+      {
+        type: "list",
+        items: [
+          "Een wachtwoord. In een Jitsi-link staat er geen. Heeft de vergadering er een, dan eindigt het deelnemen met de melding “Jitsi needs the meeting password” (Jitsi heeft het wachtwoord van de vergadering nodig), en zet de kaart op de tafel de link terug, met het veld Passcode (toegangscode) en Join again (opnieuw deelnemen).",
+          "Een lobby. De ruimte klopt zelf aan, onder haar naam, en de tafel zegt maximaal vijf minuten lang “Waiting for the host to let the room in.” (wachten tot de host de ruimte binnenlaat). Weigert een moderator, dan eindigt het deelnemen met de melding “The meeting's moderator did not let the room in” (de moderator van de vergadering heeft de ruimte niet binnengelaten).",
+          "Niet binnengelaten, om welke reden ook. De tafel zegt in gewone woorden waarom, en de tv keert terug naar de screensaver. De ruimte blijft nooit aankloppen bij een vergadering terwijl er niemand bij de tv is om het te zien.",
+        ],
+      },
+      { type: "h2", text: "Een server die om een token vraagt" },
+      {
+        type: "p",
+        text: "Een Jitsi Meet-server kan zo zijn ingesteld dat alleen zijn eigen mensen vergaderingen mogen beginnen of eraan mogen deelnemen, met een JSON Web Token (JWT). De ruimte heeft dan een sleutelbestand, dat wordt bewaard zoals haar andere sleutels. Het bestand noemt de ene server waarvoor het is bedoeld, en bevat de ID van de applicatie en het geheim ervan:",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "Tik op de pagina van de ruimte op Options en dan op Settings, voer de pincode in en open Meetings.",
+          "Tik onder Jitsi server key (sleutel van de Jitsi-server) op Upload om het bestand vanaf een laptop aan te leveren, of op From USB stick (vanaf een USB-stick).",
+          "Lees wat de pagina daarna toont: de applicatie en de server waarvoor de sleutel is bedoeld, en de datum. De sleutel zelf wordt nooit meer getoond.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Met dat bestand ondertekent de ruimte voor elke deelname een token: alleen voor die vergadering, drie uur geldig, met de naam van de ruimte erin. De sleutel gaat naar de server die in het bestand wordt genoemd en naar geen andere, en aan een vergadering op elke andere server van de lijst neemt de ruimte deel als gast. Er is één sleutelbestand, dus één beveiligde server. Zonder sleutel weigert zo'n server de ruimte, en de tafel zegt dat je de sleutel van de server moet toevoegen onder Settings, Meetings.",
+      },
+      { type: "h2", text: "Wat de pagina van de ruimte laadt" },
+      {
+        type: "p",
+        text: "De vergadering wordt getoond op een eigen pagina van de ruimte, die aan de eigen browser van de ruimte wordt aangeboden en aan niemand anders. Het beveiligingsbeleid van die pagina laat haar een script en een frame laden van de server die je hebt opgegeven, en nergens anders vandaan. Ze geeft de camera, de microfoon en de luidsprekers alleen aan die server, en het scherm geeft ze niet af.",
+      },
+      {
+        type: "p",
+        text: "Wat dit niet dekt: de vergaderpagina binnen het frame is van de server, en valt onder de eigen regels van de server. Wat die pagina laadt, en langs welke weg het geluid en het beeld van het gesprek gaan, bepaalt wie die server beheert. Dat is precies waarom je de server opgeeft.",
+      },
+      { type: "h2", text: "Waarom niet meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si is de eigen openbare dienst van Jitsi. Die staat alleen op de lijst van de ruimte als je hem typt, en het is geen server van jou. De dienst vraagt de eerste persoon in een vergadering om zich aan te melden met een account van Google, GitHub of Facebook. Over een gesprek dat in een andere pagina is ingesloten, zoals dat van de ruimte, zegt zijn eigen interface dat insluiten alleen voor demonstraties is bedoeld, en dat het gesprek na enkele minuten wordt verbroken. Met meet.jit.si is niets geprobeerd. Reken er niet op voor een ruimte.",
+      },
+    ],
+    faq: [
+      {
+        q: "Heeft de ruimte een account nodig om deel te nemen aan Jitsi Meet?",
+        a: "Nee, tenzij de server om een token vraagt. De ruimte heeft de naam van de server nodig in Settings, en ze neemt deel onder haar eigen naam. Voor een server die om een token vraagt, ondertekent de ruimte er een met het sleutelbestand dat je haar in Settings hebt gegeven.",
+      },
+      {
+        q: "Is dit in een echte vergaderruimte geprobeerd?",
+        a: "Nee. Het wordt bij elke wijziging getest met een nabootsing van een Jitsi Meet-server, en het is geprobeerd met een zelfgehoste server in containers, op een ontwikkelmachine, met een headless browser en een nagebootste camera en microfoon. Het is nog niet in een echte ruimte geprobeerd, en het geluid en het beeld zijn niet gecontroleerd.",
+      },
+      {
+        q: "Blijft een Jitsi Meet-gesprek op onze eigen machines?",
+        a: "Het gesprek draait op de server die je hebt opgegeven. Host je die server zelf, dan draait het gesprek op je eigen machines. Wat de vergaderpagina van de server laadt, en langs welke weg het geluid en het beeld gaan, bepaalt wie de server beheert. Een Zoom- of Google Meet-gesprek draait op de servers van Zoom of van Google.",
+      },
+      {
+        q: "De tafel zegt “Unsupported meeting link”. Waarom?",
+        a: "De server van de link staat niet op de lijst van de ruimte. Voeg de naam ervan toe onder Settings, dan Meetings, dan Jitsi Meet servers, precies zoals hij in de link staat, sla op en herstart de software van de ruimte. Een naam met iets ervoor, zoals sub.meet.example.org, is een andere server.",
+      },
+      {
+        q: "Kan de tafel mensen toelaten vanuit de lobby, of de vergadering opnemen?",
+        a: "Nee. De interface van Jitsi voor pagina's die Jitsi Meet insluiten, geeft daar geen mogelijkheid voor, dus de tafel biedt geen van beide aan. Klopt er iemand aan, dan staat de eigen melding van Jitsi op de tv, en reageer je daarop met de Touchpad op de tafel.",
+      },
+    ],
+    updated: "2026-11-30",
+  },
 ];

@@ -129,6 +129,7 @@ class CalendarService(Service):
                 - prove_writes: True for a calendar the room books in only once a write has gone through (Microsoft 365, spec
                   2026-11-29 booking): until then the room is read-only and `bookings` is None
                 - proof_path: where that proof is kept, so it is not made again at every start
+                - jitsi_domains: the room's Jitsi Meet servers, whose links in a booking are meeting links (spec 2026-11-29)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -198,6 +199,8 @@ class CalendarService(Service):
                 calendar_ids = [mailbox]
         prove_writes = provider in PROVE_WRITES
         return cls(config={
+            # The room's Jitsi Meet servers, when it joins Jitsi (spec 2026-11-29): a booking's link on one of them is a meeting link
+            "jitsi_domains": list(config.meeting.jitsi_domains) if "jitsi" in config.meeting.platforms else [],
             "provider": provider,
             # Whether the room joins Teams (spec 2026-11-29 Teams): a Microsoft 365 booking's Teams meeting is then its link
             "joins_teams": "teams" in config.meeting.platforms,
@@ -393,6 +396,7 @@ class CalendarService(Service):
             # Create provider
             provider_class = self.PROVIDERS[provider_name]
             self._provider = provider_class()
+            self._provider.jitsi_domains = tuple(self.config.get('jitsi_domains') or ())
             self._provider.joins_teams = bool(self.config.get('joins_teams'))
 
             # Authenticate

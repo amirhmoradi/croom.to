@@ -2,8 +2,8 @@
 // AI & dashboard, each drawn by settings-form.js from the fields the agent gives (the Devices page's choices are the speakers,
 // microphones and cameras the room has now). The TV page is Options > TV (settings.js).
 //
-// A key file (the Google service-account key or the Microsoft 365 client secret on Calendar, the Zoom SDK keys and the Teams key on
-// Meetings, the Teams key with Microsoft's calling library under it) is never
+// A key file (the Google service-account key or the Microsoft 365 client secret on Calendar, the Zoom SDK keys, a Jitsi server's
+// key and the Teams key on Meetings, the Teams key with Microsoft's calling library under it) is never
 // shown: its row says what it is and when it was saved ("Key for <client_email>, saved <date>"), or what is wrong with the file the
 // config names, and offers Upload (from this browser: a laptop's own files), From USB stick (a stick in the TV Pi) and, for Zoom, Type
 // the keys, or, for Microsoft 365, Type the secret. A key saved applies after a restart, as the form says.
@@ -17,7 +17,8 @@
 
   const MAX_KEY_BYTES = 64 * 1024;
   const KIND_OF = { "calendar.google_credentials_path": "google", "meeting.zoom_credentials_path": "zoom",
-                    "calendar.microsoft_credentials_path": "microsoft", "meeting.teams_credentials_path": "teams" };
+                    "calendar.microsoft_credentials_path": "microsoft", "meeting.jitsi_credentials_path": "jitsi",
+                    "meeting.teams_credentials_path": "teams" };
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";

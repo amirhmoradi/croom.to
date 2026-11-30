@@ -1,8 +1,9 @@
 // The sovereignty page, in Indonesian, translated from lib/sovereignty/en.ts. Addressed as "Anda".
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts, with the same hedges as the English.
-// What is said of Croom is the reference's, with its limits: a call still runs
-// on Zoom's or Google's servers.
+// What is said of Croom is the reference's, with its limits: a Zoom or Google
+// Meet call still runs on Zoom's or Google's servers, and only a call on a Jitsi
+// Meet server you host runs on your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -59,9 +60,9 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Yang masih bergantung pada pihak lain",
-  othersLead: "Terus terang, ruangannya milik Anda, tetapi panggilannya bukan. Inilah yang masih diperlukan ruangan Croom dari pihak lain.",
+  othersLead: "Terus terang, ruangannya milik Anda, dan panggilan hanya menjadi milik Anda di server Jitsi Meet milik Anda sendiri. Inilah yang masih diperlukan ruangan Croom dari pihak lain.",
   others: [
-    { title: "Rapat itu sendiri", body: "Panggilan Zoom berjalan di server Zoom, dan panggilan Google Meet di server Google. Croom bergabung ke sana. Croom tidak menggantikannya, dan belum bisa bergabung ke layanan rapat yang Anda hosting sendiri." },
+    { title: "Rapat itu sendiri", body: "Panggilan Zoom berjalan di server Zoom, dan panggilan Google Meet di server Google. Croom bergabung ke sana dan tidak menggantikannya. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan: jika server itu Anda hosting sendiri, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan." },
     { title: "Kalender", body: "Ruangan membaca Google Calendar atau Microsoft 365. Ruangan juga berjalan tanpa kalender: bergabunglah dengan tautan atau ID rapat." },
     { title: "Aturan layanan rapat", body: "Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Zoom Meeting SDK. Zoom meninjau aplikasi itu sebelum aplikasi itu boleh bergabung ke rapat yang diselenggarakan akun lain." },
     { title: "Pembaruan", body: "Ruangan mencari versi Croom yang lebih baru di GitHub. Jika GitHub tidak bisa dijangkau, ruangan tetap menjalankan versi yang dimilikinya." },
@@ -69,11 +70,11 @@ const COPY: SovereigntyCopy = {
   ],
   whatIfTitle: "Jika ada yang tidak beres",
   whatIf: [
-    { q: "Koneksi internet terputus", a: "Halaman milik ruangan itu sendiri berasal dari komputer ruangan, di jaringan Anda, jadi layar meja dan papan pintu tetap bisa dibuka. Panggilan memerlukan internet, karena Zoom dan Google Meet ada di internet." },
+    { q: "Koneksi internet terputus", a: "Halaman milik ruangan itu sendiri berasal dari komputer ruangan, di jaringan Anda, jadi layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet memerlukan internet, karena layanan-layanan itu ada di internet." },
     { q: "Dasbor mati", a: "Ruangan bergabung ke rapat tanpa dasbor. Dasbor menampilkan ruangan; dasbor tidak menjalankannya." },
     { q: "Sebuah Raspberry Pi rusak", a: "Beli yang baru, atau pakai PC, lalu instal ulang ruangan dari file konfigurasi dan kuncinya." },
     { q: "Pembaruan bermasalah", a: "Ruangan kembali sendiri ke versi yang dijalankannya sebelumnya, jika tidak kembali berjalan normal." },
-    { q: "Sebuah layanan rapat mengubah harga atau ketentuannya", a: "Ruangan bukan produk layanan itu. Ruangan bergabung ke Zoom dan Google Meet, dan Anda bisa berhenti memakai salah satunya tanpa mengganti ruangan." },
+    { q: "Sebuah layanan rapat mengubah harga atau ketentuannya", a: "Ruangan bukan produk layanan itu. Ruangan bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan, dan Anda bisa berhenti memakai yang mana pun di antaranya tanpa mengganti ruangan." },
     { q: "Proyek Croom berhenti", a: "Tidak ada apa pun di ruangan yang menghubungi kami, jadi tidak ada yang berhenti. Perangkat lunaknya tetap Anda pegang, begitu juga hak untuk mengubahnya." },
   ],
   privacyLink: "Dengan siapa ruangan berkomunikasi, baris demi baris",
@@ -81,15 +82,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "Apa arti kedaulatan digital bagi sebuah ruang rapat?",
-      a: "Bahwa ruangan itu berada di bawah kendali Anda: berjalan di perangkat keras milik Anda, di jaringan Anda, dengan perangkat lunak yang bisa Anda baca, dan tidak ada vendor yang bisa mematikannya atau memutuskan kapan ruangan itu sudah terlalu tua. Croom dibuat seperti itu. Panggilannya sendiri tetap berjalan di layanan rapat yang Anda ikuti.",
+      a: "Bahwa ruangan itu berada di bawah kendali Anda: berjalan di perangkat keras milik Anda, di jaringan Anda, dengan perangkat lunak yang bisa Anda baca, dan tidak ada vendor yang bisa mematikannya atau memutuskan kapan ruangan itu sudah terlalu tua. Croom dibuat seperti itu. Panggilan tetap berjalan di layanan rapat yang Anda ikuti. Di server Jitsi Meet milik Anda sendiri, layanan itu juga milik Anda.",
     },
     {
       q: "Apakah Croom menjaga rapat saya tetap di lingkungan internal?",
-      a: "Tidak. Croom bergabung ke Zoom dan Google Meet, dan panggilan itu berjalan di server Zoom dan Google. Yang tetap di lingkungan internal adalah ruangannya: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya.",
+      a: "Hanya jika rapatnya berjalan di server Jitsi Meet yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya.",
     },
     {
       q: "Apakah ruangan Croom berfungsi tanpa internet?",
-      a: "Halamannya sendiri ya, di jaringan Anda: layar meja dan papan pintu tetap bisa dibuka. Panggilan tidak, karena layanan rapat ada di internet.",
+      a: "Halamannya sendiri ya, di jaringan Anda: layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet tidak, karena layanan-layanan itu ada di internet. Panggilan di server Jitsi Meet di jaringan Anda sendiri belum dicoba tanpa internet.",
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",

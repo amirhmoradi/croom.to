@@ -2,7 +2,9 @@
 // A faithful translation of lib/sovereignty/en.ts: nothing added, nothing softened.
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
-// reference's, with its limits: a call still runs on Zoom's or Google's servers.
+// reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
+// or Google's servers, and only a call on a Jitsi Meet server you host runs on
+// your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -59,9 +61,9 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Was weiter von anderen abhängt",
-  othersLead: "Ehrlich gesagt: Der Raum gehört dir, das Meeting nicht. Das braucht ein Croom-Raum weiterhin von anderen.",
+  othersLead: "Ehrlich gesagt: Der Raum gehört dir, ein Meeting nur auf einem eigenen Server mit Jitsi Meet. Das braucht ein Croom-Raum weiterhin von anderen.",
   others: [
-    { title: "Das Meeting selbst", body: "Ein Zoom-Meeting läuft auf den Servern von Zoom, ein Google-Meet-Meeting auf denen von Google. Croom tritt ihnen bei. Es ersetzt sie nicht, und es tritt noch keinem Meeting-Dienst bei, den du selbst hostest." },
+    { title: "Das Meeting selbst", body: "Ein Zoom-Meeting läuft auf den Servern von Zoom, ein Google-Meet-Meeting auf denen von Google. Croom tritt ihnen bei und ersetzt sie nicht. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst: Hostest du diesen Server selbst, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum." },
     { title: "Der Kalender", body: "Ein Raum liest Google Kalender oder Microsoft 365. Er läuft auch ohne Kalender: Der Beitritt geht dann über einen Link oder eine Meeting-ID." },
     { title: "Die Regeln der Meeting-Dienste", body: "Um Zoom beizutreten, braucht ein Raum die Schlüssel einer Meeting-SDK-App von Zoom. Zoom prüft diese App, bevor sie Meetings beitreten darf, die andere Konten hosten." },
     { title: "Updates", body: "Ein Raum sucht auf GitHub nach einer neueren Version von Croom. Ist GitHub nicht erreichbar, läuft der Raum mit der Version weiter, die er hat." },
@@ -69,11 +71,11 @@ const COPY: SovereigntyCopy = {
   ],
   whatIfTitle: "Wenn etwas schiefgeht",
   whatIf: [
-    { q: "Die Internetverbindung fällt aus", a: "Die eigenen Seiten des Raums kommen vom Raumcomputer, in deinem Netzwerk. Tischbildschirm und Türschild lassen sich also weiterhin öffnen. Ein Meeting braucht das Internet, weil Zoom und Google Meet im Internet sind." },
+    { q: "Die Internetverbindung fällt aus", a: "Die eigenen Seiten des Raums kommen vom Raumcomputer, in deinem Netzwerk. Tischbildschirm und Türschild lassen sich also weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting braucht das Internet, weil diese Dienste im Internet sind." },
     { q: "Das Dashboard ist ausgefallen", a: "Räume treten Meetings auch ohne Dashboard bei. Das Dashboard zeigt die Räume; es betreibt sie nicht." },
     { q: "Ein Raspberry Pi geht kaputt", a: "Kauf einen anderen oder nimm einen PC, und installiere den Raum neu, mit seiner Konfigurationsdatei und seinen Schlüsseln." },
     { q: "Ein Update geht schief", a: "Läuft ein Raum danach nicht einwandfrei, kehrt er von selbst zu der Version zurück, die vorher lief." },
-    { q: "Ein Meeting-Dienst ändert seinen Preis oder seine Bedingungen", a: "Der Raum ist kein Produkt dieses Dienstes. Er tritt Zoom und Google Meet bei, und du kannst auf jeden der beiden verzichten, ohne den Raum zu ersetzen." },
+    { q: "Ein Meeting-Dienst ändert seinen Preis oder seine Bedingungen", a: "Der Raum ist kein Produkt dieses Dienstes. Er tritt Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst, und du kannst auf jedes davon verzichten, ohne den Raum zu ersetzen." },
     { q: "Das Croom-Projekt hört auf", a: "Nichts in einem Raum meldet sich bei uns, also hört auch nichts auf. Du behältst die Software und das Recht, sie zu ändern." },
   ],
   privacyLink: "Womit ein Raum spricht, Zeile für Zeile",
@@ -81,15 +83,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "Was bedeutet digitale Souveränität für einen Besprechungsraum?",
-      a: "Dass der Raum unter deiner Kontrolle steht: Er läuft auf Hardware, die dir gehört, in deinem Netzwerk, mit Software, die du lesen kannst. Und kein Hersteller kann ihn abschalten oder entscheiden, wann er zu alt ist. So ist Croom gebaut. Die Meetings selbst laufen weiterhin bei dem Meeting-Dienst, dem du beitrittst.",
+      a: "Dass der Raum unter deiner Kontrolle steht: Er läuft auf Hardware, die dir gehört, in deinem Netzwerk, mit Software, die du lesen kannst. Und kein Hersteller kann ihn abschalten oder entscheiden, wann er zu alt ist. So ist Croom gebaut. Ein Meeting läuft weiterhin bei dem Meeting-Dienst, dem du beitrittst. Auf einem eigenen Server mit Jitsi Meet gehört auch dieser Dienst dir.",
     },
     {
       q: "Bleiben meine Meetings mit Croom im eigenen Haus?",
-      a: "Nein. Croom tritt Zoom und Google Meet bei, und diese Meetings laufen auf den Servern von Zoom und Google. Im eigenen Haus bleibt der Raum: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard.",
+      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard.",
     },
     {
       q: "Funktioniert ein Croom-Raum ohne Internet?",
-      a: "Seine eigenen Seiten ja, in deinem Netzwerk: Tischbildschirm und Türschild lassen sich weiterhin öffnen. Ein Meeting nicht, weil die Meeting-Dienste im Internet sind.",
+      a: "Seine eigenen Seiten ja, in deinem Netzwerk: Tischbildschirm und Türschild lassen sich weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting nicht, weil diese Dienste im Internet sind. Ein Meeting auf einem Server mit Jitsi Meet in deinem eigenen Netzwerk wurde ohne Internet nicht ausprobiert.",
     },
     {
       q: "Sendet Croom Daten an seine Macher?",

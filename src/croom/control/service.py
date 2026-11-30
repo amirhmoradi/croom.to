@@ -36,7 +36,7 @@ from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, Config
 from croom.core.logs import logged
-from croom.links import link_teams_meeting, teams_refusal
+from croom.links import link_is_jitsi, link_teams_meeting, teams_refusal
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
@@ -88,6 +88,9 @@ ID_GROUP_GAPS = re.compile("[ \u00a0]+")   # between the groups of an ID as invi
 # Zoom's own alphabet for a passcode: letters, digits and @ - _ * (Zoom allows 10 of them; this allows 32).
 PASSCODE = re.compile(r"[A-Za-z0-9@_*-]{1,32}")
 BAD_PASSCODE = "Passcode must be letters, digits or @-_*, up to 32"
+# A Jitsi Meet meeting's password is whatever its moderator typed: one line of up to 64 characters (spec 2026-11-29).
+JITSI_PASSWORD_MAX = 64
+BAD_JITSI_PASSWORD = f"A Jitsi Meet password is one line of up to {JITSI_PASSWORD_MAX} characters"
 IN_PROGRESS_STATES = {"joining", "in_lobby", "connected", "leaving"}
 # A join while the root helper's update is under way (croom.admin.update.UNDER_WAY): its restart would cut the meeting off.
 UPDATING = "The room is updating: it restarts in a few minutes"
@@ -236,6 +239,26 @@ def normalize_passcode(value: Any) -> Optional[str]:
     if not PASSCODE.fullmatch(passcode):
         raise ValueError(BAD_PASSCODE)
     return passcode
+
+
+def normalize_jitsi_password(value: Any) -> Optional[str]:
+    """
+    The password a join body carries for a Jitsi Meet meeting, trimmed; None when it is absent, null or empty. Jitsi takes any text a
+    moderator typed, so this is not Zoom's alphabet: one line, up to JITSI_PASSWORD_MAX characters.
+
+    Raises:
+        ValueError: when it is not a string, is longer, or holds a control character
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError(BAD_JITSI_PASSWORD)
+    password = value.strip()
+    if not password:
+        return None
+    if len(password) > JITSI_PASSWORD_MAX or any(ord(ch) < 32 or ord(ch) == 127 for ch in password):
+        raise ValueError(BAD_JITSI_PASSWORD)
+    return password
 
 
 class _BadBody(Exception):
@@ -859,6 +882,10 @@ class ControlService(Service):
         for platform, domains in PLATFORM_HOSTS.items():
             if any(host == domain or host.endswith("." + domain) for domain in domains):
                 return platform if platform in self._meeting.get_available_platforms() else None
+        # Jitsi Meet (spec 2026-11-29): a self-hosted server has any name, so a link is Jitsi's only on a server the room's list
+        # names, and a link to any other host stays unsupported
+        if link_is_jitsi(normalize_link(url), getattr(self._meeting, "jitsi_domains", None) or ()):
+            return "jitsi" if "jitsi" in self._meeting.get_available_platforms() else None
         return None
 
     def _event_dict(self, event) -> Dict[str, Any]:
@@ -2211,7 +2238,7 @@ class ControlService(Service):
             self._credentials.kind(kind)
         except KeyError:
             return self._error_response(f"There is no key {kind}: the room takes a Google service-account key, Zoom SDK keys, a "
-                                        "Microsoft 365 client secret or a Teams key", 404)
+                                        "Microsoft 365 client secret, a Jitsi server key or a Teams key", 404)
         return None
 
     def _require_multipart(self, request: web.Request) -> Optional[web.Response]:
@@ -3485,27 +3512,35 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object with url or event_id", 400)
         try:
-            passcode = normalize_passcode(data.get("passcode"))
+            passcode, bad_passcode = normalize_passcode(data.get("passcode")), None
         except ValueError as e:
-            return self._error_response(str(e), 400)
+            passcode, bad_passcode = None, str(e)   # (refused below, unless the link is Jitsi's, whose passwords are not Zoom's)
         title = ""
         organizer = ""
         url = str(data.get("url") or "").strip()
         event_id = str(data.get("event_id") or "").strip()
         if event_id:
             event = self._calendar.get_event_by_id(event_id) if self._calendar is not None else None
-            if event is None:
-                return self._error_response("Unknown calendar event", 400)
+            if event is None:   # a passcode that is no one's is said first, as it was before Jitsi's passwords
+                return self._error_response(bad_passcode or "Unknown calendar event", 400)
             if not event.meeting_url:
-                return self._error_response("That meeting has no video link", 400)
+                return self._error_response(bad_passcode or "That meeting has no video link", 400)
             url = event.meeting_url
             title = event.title
             organizer = event.organizer
             passcode = passcode or event.meeting_passcode   # a passcode sent with the join wins over the booking's own
         if not url:
-            return self._error_response("Meeting link required", 400)
+            return self._error_response(bad_passcode or "Meeting link required", 400)
         url = normalize_link(url)
-        if self._platform_for(url) is None:
+        platform = self._platform_for(url)
+        if platform == "jitsi":
+            try:
+                passcode = normalize_jitsi_password(data.get("passcode"))
+            except ValueError as e:
+                return self._error_response(str(e), 400)
+        elif bad_passcode:
+            return self._error_response(bad_passcode, 400)
+        if platform is None:
             return self._error_response(teams_refusal(url) or "Unsupported meeting link", 400)
         refusal = self._laptop.join_refusal() if self._laptop is not None else None
         if refusal:

@@ -9,6 +9,7 @@ import logging
 
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
 from croom.meeting.providers.google_meet import GoogleMeetProvider
+from croom.meeting.providers.jitsi import JitsiProvider
 from croom.meeting.providers.teams import TeamsProvider
 from croom.meeting.providers.zoom import ZoomProvider
 from croom.meeting.providers.webex import WebexProvider
@@ -21,18 +22,12 @@ def get_provider(platform: str) -> type:
     Get provider class for platform name.
 
     Args:
-        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex')
+        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi')
 
     Returns:
         Provider class
     """
-    providers = {
-        "google_meet": GoogleMeetProvider,
-        "teams": TeamsProvider,
-        "zoom": ZoomProvider,
-        "webex": WebexProvider,
-    }
-    return providers.get(platform)
+    return get_all_providers().get(platform)
 
 
 def build_provider(platform: str, config, display=None) -> "MeetingProvider | None":
@@ -41,7 +36,8 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
     display whose page it borrows (spec 2026-10-07 TV, section 4.3). Zoom uses
     the Meeting SDK when its credentials file is configured; otherwise the
     public web client, with one warning (spec 2026-09-25 Zoom, section 4.2). Google Meet
-    gets the room's name (spec 2026-10-07 Google Meet, section 4.2).
+    gets the room's name (spec 2026-10-07 Google Meet, section 4.2). Jitsi Meet gets the
+    room's list of servers and the key of a secured one (spec 2026-11-29).
     """
     if platform == "zoom":
         from croom.meeting.zoom_auth import zoom_not_configured_reason
@@ -57,6 +53,9 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
         from croom.meeting.providers.google_meet import GoogleMeetProvider
 
         return GoogleMeetProvider.from_config(config, display)
+    if platform == "jitsi":
+        # Jitsi Meet on the room's own servers (spec 2026-11-29): its links are known by the room's list, not by their shape
+        return JitsiProvider.from_config(config, display)
     if platform == "teams":
         # Teams through the organization's Azure Communication Services resource (spec 2026-11-29 Teams)
         return TeamsProvider.from_config(config, display)
@@ -71,6 +70,7 @@ def get_all_providers() -> dict:
         "teams": TeamsProvider,
         "zoom": ZoomProvider,
         "webex": WebexProvider,
+        "jitsi": JitsiProvider,
     }
 
 
@@ -79,6 +79,7 @@ __all__ = [
     "MeetingInfo",
     "MeetingState",
     "GoogleMeetProvider",
+    "JitsiProvider",
     "TeamsProvider",
     "ZoomProvider",
     "WebexProvider",

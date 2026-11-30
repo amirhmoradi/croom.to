@@ -5,7 +5,7 @@ import type { Guide, GuideTopic } from "./types";
 
 const TOPICS: GuideTopic[] = [
   "pi-room", "google-calendar", "google-meet", "zoom", "door-sign", "tv-control", "dashboard", "laptop-mode",
-  "pc-room", "microsoft-365-calendar", "quick-start", "settings-updates",
+  "pc-room", "microsoft-365-calendar", "quick-start", "settings-updates", "jitsi-meet",
 ];
 
 /** Every text of a guide a reader sees, command blocks and pictures apart. */
@@ -79,6 +79,32 @@ describe("guides (content pages)", () => {
     expect(settings).toContain("not yet on a room's own devices");
     expect(settings).toContain("Android installs only a newer version");
     expect(settings).toContain("sudo rm /var/lib/croom/settings-pin.json");
+  });
+
+  // Jitsi Meet on a server the organization names (docs/reference.md, "Join Jitsi Meet on a server of your own"): the guide
+  // says how far the join was verified before its first step, and where each kind of call runs.
+  test("English: the Jitsi Meet guide says where a call runs, and that the join was not yet tried in a real room", () => {
+    const g = GUIDES.en.find((x) => x.topic === "jitsi-meet")!;
+    const all = prose(g).join("\n");
+    expect(g.slug).toBe("meeting-room-join-jitsi-meet-own-server");
+    expect(g.description).toContain("not yet in a real room");
+    expect(g.intro).toContain("tested against a stand-in and a self-hosted server in containers, and not yet in a real room");
+    const warning = g.body.findIndex((b) => b.type === "warning");
+    expect(warning).toBeGreaterThan(0);
+    expect(warning).toBeLessThan(g.body.findIndex((b) => b.type === "steps"));
+    const where = g.body[warning];
+    expect("text" in where && where.text).toContain("tested against a stand-in for a Jitsi Meet server");
+    expect("text" in where && where.text).toContain("not yet tried in a real room with a camera, a microphone and a TV, and nothing checked the sound or the picture");
+    expect(all).toContain("A Zoom call runs on Zoom's servers, and a Google Meet call on Google's, whatever joins them");
+    expect(all).toContain("you can host the server yourself, and a call on it then runs on your own machines");
+    expect(all).toContain("A link to a server that is not on the list is never opened");
+    expect(all).toContain("Reactions, Captions, Hide self view, Pin, admitting people from a lobby at the table, recording, locking the meeting and ending it for everyone");
+    expect(all).toContain("The camera's live picture on the table does not show during a Jitsi meeting, and Frame people and Auto framing have no picture to work from then");
+    expect(all).toContain("The key goes to the server it names and to no other");
+    // Jitsi's public service is not a server of the organization's own, and nothing was tried against it.
+    expect(all).toContain("meet.jit.si is Jitsi's own public service");
+    expect(all).toContain("Nothing was tried against it");
+    expect(all).not.toMatch(/Jitsi Meet (works|is supported)|production/i);
   });
 
   for (const lang of LANG_CODES) {
