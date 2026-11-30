@@ -13,13 +13,17 @@ export const SITE_SOURCE_URL = `${REPO_URL}/tree/main/site`;
 /** The contact form posts JSON here, and nowhere else (see public/_headers, connect-src). */
 export const CONTACT_ENDPOINT = "https://contact.croom.to/submit";
 
-/** The project was started by one person. Each mention of the name links to his site (see AuthorLink). */
+/** Who builds the project. Each mention of the name links to his site (see AuthorLink). */
 export const AUTHOR = { name: "Amir Moradi", url: "https://amirmoradi.com" } as const;
 
-/** The people and projects Croom is built on. */
+/**
+ * The people and projects Croom stands on are thanked in one file of the repository, and nowhere on the site:
+ * the footer has one small link to it.
+ */
+export const ACKNOWLEDGEMENTS_URL = `${REPO_URL}/blob/main/ACKNOWLEDGEMENTS.md`;
+
+/** What the site itself shows and credits: its icons and its typeface. */
 export const CREDITS = {
-  pimeet: { name: "PiMeet", author: "Peter Mansour", url: "https://github.com/pmansour/pimeet" },
-  ben: { name: "Ben", handle: "ben-abeo", url: "https://github.com/ben-abeo" },
   lucide: { name: "Lucide", url: "https://lucide.dev" },
   lexend: { name: "Lexend", url: "https://www.lexend.com" },
 } as const;

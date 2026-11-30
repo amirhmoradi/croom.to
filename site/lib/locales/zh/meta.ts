@@ -12,7 +12,7 @@ export const META_ZH: LocaleMeta = {
   guides: {
     title: "指南：一步一步搭建 Croom 会议室 | Croom",
     description:
-      "在 Raspberry Pi 上搭建 Croom 会议室的分步指南：Google Calendar、Google Meet、Zoom、门牌、电视控制、管理面板和 Laptop mode。",
+      "在 Raspberry Pi 或 PC 上搭建 Croom 会议室的指南：日历、Google Meet、Zoom、门牌、电视控制、更新、管理面板和 Laptop mode。",
   },
   compare: {
     title: "Croom 与其他会议室系统对比 | Croom",

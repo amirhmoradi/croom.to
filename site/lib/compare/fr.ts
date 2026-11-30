@@ -676,4 +676,525 @@ export const COMPARISONS_FR: Comparison[] = [
     checked: CHECKED,
     updated: UPDATED,
   },
+
+  // ───────────────────────── Logitech Rally Bar ─────────────────────────
+  // The four comparisons from here on were read on 2026-11-29: their dates are written out, not CHECKED.
+  {
+    slug: "croom-vs-logitech-rally-bar",
+    competitor: "logitech-rally-bar",
+    competitorName: "Logitech Rally Bar",
+    competitorUrl: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2",
+    title: "Croom ou Logitech Rally Bar : faut-il acheter une barre vidéo ou monter la salle sur un Raspberry Pi ?",
+    metaTitle: "Croom ou Logitech Rally Bar : barre vidéo ou Raspberry Pi ?",
+    description:
+      "Les barres vidéo Logitech Rally Bar sont certifiées pour Microsoft Teams, Zoom et Google Meet. Croom, logiciel gratuit pour Raspberry Pi, rejoint Zoom et Meet.",
+    intro:
+      "La gamme Rally Bar de Logitech réunit des barres vidéo tout-en-un : la Rally Bar Huddle pour les espaces de réunion informels (huddle rooms) et les petites salles, la Rally Bar et la Rally Bar 2 pour les salles moyennes à grandes. Logitech présente CollabOS comme le système d’exploitation qui unifie ses appareils. Croom est un logiciel gratuit et open source qui monte une salle à partir d’un Raspberry Pi, d’une caméra et d’un haut-parleur de conférence USB de votre choix.",
+    verdict:
+      "Une Rally Bar est la voie la plus simple si vous voulez un seul appareil fini, avec caméra, micros et haut-parleurs intégrés, certifié pour Microsoft Teams, Zoom et Google Meet, et fourni avec une garantie de deux ans et une gestion dans le cloud. Croom n’a pas de frais de licence et tourne sur des pièces que vous choisissez, mais c’est vous qui l’installez et le maintenez, et il ne rejoint que Zoom et Google Meet. Croom est un projet jeune, sans assistance d’un fournisseur : il convient donc aux équipes qui aiment bricoler, pas à celles qui veulent oublier que la salle existe.",
+    table: [
+      {
+        criterion: "Ce que c’est",
+        croom: "Un logiciel open source (licence Apache 2.0) que vous installez sur un Raspberry Pi ou un PC derrière le téléviseur.",
+        other: "Du matériel : des barres vidéo tout-en-un avec caméra, micros et haut-parleurs. Logitech présente CollabOS comme le système d’exploitation qui unifie ses appareils.",
+      },
+      {
+        criterion: "Licence et frais",
+        croom: "Ni licence, ni compte Croom, ni frais.",
+        other: "Un achat de matériel. Logitech indique qu’une licence de la plateforme est exigée quand la Rally Bar Huddle est configurée avec Microsoft Teams Rooms, Zoom Rooms ou Google Meet, et aucune en mode BYOD.",
+      },
+      {
+        criterion: "Matériel",
+        croom: "Un Raspberry Pi 4 (4 Go) ou un Pi 5, ou un PC, dont l’installation est vérifiée dans des conteneurs seulement. N’importe quelle caméra USB et n’importe quel haut-parleur de conférence USB. Développé avec la Logitech MeetUp.",
+        other: "Les barres de Logitech : la Rally Bar Huddle pour les espaces de réunion informels et les petites salles, la Rally Bar et la Rally Bar 2 pour les salles moyennes à grandes.",
+      },
+      {
+        criterion: "Plateformes de réunion",
+        croom: "Zoom et Google Meet.",
+        other: "La page de la Rally Bar 2 indique qu’elle est certifiée pour une utilisation avec Microsoft Teams, Zoom et Google Meet.",
+        edge: "other",
+      },
+      {
+        criterion: "Réunions Microsoft Teams",
+        croom: "Non prises en charge. À la place, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table.",
+        other: "La page de la Rally Bar 2 cite Microsoft Teams Rooms parmi ses plateformes. La barre se configure comme un système de salle fondé sur un PC ou sur Android.",
+        edge: "other",
+      },
+      {
+        criterion: "Utiliser son propre ordinateur portable",
+        croom: "Laptop mode, par un commutateur USB et un relais sur l’appareil de la salle. Il bloque l’agenda de la salle pendant ce temps.",
+        other: "Un mode BYOD sur la Rally Bar 2. La Rally Bar Huddle se branche sur un PC de salle ou sur un ordinateur portable, dont elle devient la caméra, le micro et le haut-parleur.",
+      },
+      {
+        criterion: "Contrôleur de table et écran de porte",
+        croom: "Un écran de table et un afficheur de porte servis par l’appareil de la salle, sur un second Pi, une tablette ou un panneau mural.",
+        other: "Tap IP, un contrôleur tactile, et Tap Scheduler, un panneau de planification dont les LED de couleur indiquent de loin si la salle est disponible.",
+      },
+      {
+        criterion: "Gestion et accès",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        other: "Logitech Sync, une plateforme dans le cloud. La surveillance, les réglages et les mises à jour font partie de l’offre incluse dans l’achat ; l’accès à distance à l’écran de l’appareil et les alertes par e-mail demandent une offre de service payante.",
+        edge: "other",
+      },
+      {
+        criterion: "Garantie et assistance",
+        croom: "Aucune. Un projet communautaire jeune, sans assistance d’un fournisseur, sans certification et sans garantie. Le projet lui-même n’a pas encore vérifié Croom sur du vrai matériel.",
+        other: "Une garantie standard de deux ans et une assistance aux heures ouvrables. L’offre de service Select, payée par salle et par an, ajoute une assistance 24 heures sur 24 et 7 jours sur 7 et, quand c’est possible, un remplacement le jour ouvré suivant.",
+        edge: "other",
+      },
+      {
+        criterion: "Comptes et serveurs",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        other: "Les appareils se gèrent depuis Logitech Sync, une plateforme dans le cloud. Logitech indique qu’une Rally Bar Huddle configurée avec Teams Rooms, Zoom Rooms ou Google Meet a aussi besoin de la licence de cette plateforme.",
+      },
+    ],
+    chooseOther: [
+      "Vous voulez un seul appareil fini, avec caméra, micros et haut-parleurs intégrés, plutôt qu’un kit de pièces.",
+      "Votre organisation se réunit sur Microsoft Teams et veut un appareil Teams Rooms.",
+      "Vous voulez le logiciel de salle certifié de votre plateforme, sur du matériel garanti deux ans.",
+      "Vous voulez une gestion dans le cloud, et une offre de service payante avec une assistance à toute heure.",
+      "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
+    ],
+    chooseCroom: [
+      "Vous possédez déjà une caméra et un haut-parleur de conférence USB, comme une Logitech MeetUp, et vous voulez placer un Raspberry Pi derrière.",
+      "Vous ne voulez de licence de salle d’aucune plateforme, ni de compte fournisseur pour le système de salle.",
+      "Votre organisation fonctionne sous Google Workspace et se réunit sur Google Meet ou sur votre propre compte Zoom.",
+      "Vous voulez un logiciel open source que vous pouvez lire et modifier.",
+      "Vos salles sont sur un réseau de confiance, et vous acceptez un projet jeune sans assistance d’un fournisseur.",
+    ],
+    faq: [
+      {
+        q: "Une Logitech Rally Bar demande-t-elle une licence ?",
+        a: "La page de la Rally Bar Huddle de Logitech indique qu’une licence de la plateforme est exigée quand la barre est configurée avec un service de visioconférence tiers, comme Microsoft Teams Rooms, Zoom Rooms ou Google Meet, et qu’aucune licence supplémentaire n’est exigée en mode BYOD. L’offre de base de Logitech Sync est incluse dans l’achat.",
+      },
+      {
+        q: "Croom peut-il utiliser une caméra Logitech ?",
+        a: "Oui, par USB. Croom est développé avec la Logitech MeetUp, et toute caméra USB et tout haut-parleur de conférence USB permettent de rejoindre les réunions. Croom ne tourne pas sur une Rally Bar : il tourne sur un Raspberry Pi ou un PC placé à côté de la caméra. Une Rally Bar utilisée comme caméra USB n’a pas été essayée avec Croom.",
+      },
+      {
+        q: "Qu’est-ce que CollabOS ?",
+        a: "Logitech présente CollabOS comme le système d’exploitation qui unifie ses appareils. Sa page indique que CollabOS unifie la vidéo, l’audio, les panneaux tactiles et les capteurs, et nomme son cadrage RightSight 2 et sa réduction du bruit RightSound 2. Croom n’a rien d’équivalent : la caméra se cadre avec des préréglages depuis l’écran de table, et son cadrage automatique n’est testé que sur des simulateurs.",
+      },
+      {
+        q: "Croom peut-il rejoindre des réunions Microsoft Teams comme une Rally Bar sous Teams Rooms ?",
+        a: "Non. Croom ne prend pas en charge Teams. Pour ces appels, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table.",
+      },
+    ],
+    sources: [
+      { label: "Logitech Rally Bar 2 product page", url: "https://www.logitech.com/en-us/business/shop/p/rally-bar-2" },
+      { label: "Logitech Rally Bar product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybar" },
+      { label: "Logitech Rally Bar Huddle product page", url: "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle" },
+      { label: "Logitech CollabOS", url: "https://www.logitech.com/en-us/business/video-collaboration/collabos" },
+      { label: "Logitech Sync and its service plans", url: "https://www.logitech.com/en-us/business/video-collaboration/logitech-sync" },
+      {
+        label: "Logitech Select service plan",
+        url: "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/select-comprehensive-service-plan.html",
+      },
+      { label: "Logitech Tap Scheduler product page", url: "https://www.logitech.com/en-us/business/shop/p/tap-scheduler" },
+      { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
+  {
+    slug: "croom-vs-poly-studio-x",
+    competitor: "poly-studio-x",
+    competitorName: "Poly Studio X",
+    competitorUrl: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
+    title: "Croom ou Poly Studio X : une salle sur Raspberry Pi est-elle une alternative valable aux barres vidéo de HP ?",
+    metaTitle: "Croom ou Poly Studio X : la salle open source comparée",
+    description:
+      "Les barres vidéo HP Poly Studio X intègrent les applications Teams, Zoom et Google Meet, avec la licence du fournisseur. Croom, gratuit, rejoint Zoom et Meet.",
+    intro:
+      "Poly Studio X est la gamme de barres vidéo tout-en-un de HP : la Studio X32 pour les petites salles, la X52 pour les salles moyennes et la X72 pour les grandes salles, chacune avec caméra, micros, haut-parleurs et applications vidéo intégrés. Croom est un logiciel gratuit et open source qui monte une salle à partir d’un Raspberry Pi, d’une caméra et d’un haut-parleur de conférence USB de votre choix.",
+    verdict:
+      "Une barre Poly Studio X est le meilleur choix si vous voulez un appareil fini, certifié pour Microsoft Teams, Zoom et Google Meet, avec une gestion dans le cloud et les offres d’assistance d’un fournisseur derrière lui. Croom n’a pas de frais de licence et tourne sur des pièces que vous choisissez, mais c’est vous qui l’installez et le maintenez, et il ne rejoint que Zoom et Google Meet. Croom est un projet jeune, sans assistance d’un fournisseur, et les réunions Zoom organisées par d’autres comptes exigent d’abord votre propre application Meeting SDK, approuvée par Zoom.",
+    table: [
+      {
+        criterion: "Ce que c’est",
+        croom: "Un logiciel open source (licence Apache 2.0) que vous installez sur un Raspberry Pi ou un PC derrière le téléviseur.",
+        other: "Du matériel : des barres vidéo tout-en-un de HP, sous le nom Poly, avec caméra, micros, haut-parleurs et applications vidéo intégrés.",
+      },
+      {
+        criterion: "Licence et frais",
+        croom: "Ni licence, ni compte Croom, ni frais.",
+        other: "Un achat de matériel. Le guide de HP indique qu’un mode fournisseur, comme Teams Rooms, Zoom Rooms ou Google Meet, demande un compte et une licence conformes aux exigences de ce fournisseur.",
+      },
+      {
+        criterion: "Matériel",
+        croom: "Un Raspberry Pi 4 (4 Go) ou un Pi 5, ou un PC, dont l’installation est vérifiée dans des conteneurs seulement. N’importe quelle caméra USB et n’importe quel haut-parleur de conférence USB, n’importe quel écran HDMI.",
+        other: "Les barres de HP : la Studio X32 pour les espaces de réunion informels ou les petites salles, la X52 pour les salles moyennes et la X72 pour les grandes salles, avec un contrôleur tactile TC8 ou TC10.",
+      },
+      {
+        criterion: "Plateformes de réunion",
+        croom: "Zoom et Google Meet.",
+        other: "La page de chaque barre la présente comme certifiée pour Microsoft Teams, Zoom et Google Meet. Le guide de HP cite aussi Dialpad, GoToRoom, RingCentral Rooms et Tencent, pas tous sur chaque système.",
+        edge: "other",
+      },
+      {
+        criterion: "Réunions Microsoft Teams",
+        croom: "Non prises en charge. À la place, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table.",
+        other: "Microsoft Teams Rooms est l’un des modes fournisseur du guide de HP.",
+        edge: "other",
+      },
+      {
+        criterion: "Appels SIP et H.323",
+        croom: "Non pris en charge.",
+        other: "Poly Video Mode, le mode par défaut, offre une visioconférence fondée sur des standards, en SIP et en H.323.",
+        edge: "other",
+      },
+      {
+        criterion: "Utiliser son propre ordinateur portable",
+        croom: "Laptop mode, par un commutateur USB et un relais sur l’appareil de la salle. Il bloque l’agenda de la salle pendant ce temps.",
+        other: "Poly Device Mode : un ordinateur portable branché en USB utilise la barre comme caméra, micro et haut-parleur externes.",
+      },
+      {
+        criterion: "Contrôleur de table et écran de porte",
+        croom: "Un écran de table et un afficheur de porte servis par l’appareil de la salle, sur un second Pi, une tablette ou un panneau mural.",
+        other: "Le contrôleur tactile TC10. Associé à un système vidéo, il commande la salle ; seul, à l’extérieur d’une salle, il fait tourner Zoom Rooms Scheduler ou un panneau Microsoft Teams.",
+      },
+      {
+        criterion: "Gestion et accès",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        other: "HP Poly Lens, un service dans le cloud : inventaire, surveillance, dépannage et mises à jour logicielles des appareils HP Poly depuis un seul endroit, avec authentification unique.",
+        edge: "other",
+      },
+      {
+        criterion: "Garantie et assistance",
+        croom: "Aucune. Un projet communautaire jeune, sans assistance d’un fournisseur, sans certification et sans garantie. Le projet lui-même n’a pas encore vérifié Croom sur du vrai matériel.",
+        other: "HP vend l’assistance HP Poly+, avec une assistance technique 24 heures sur 24 et 7 jours sur 7 et le remplacement anticipé du matériel. Les pages que nous avons lues n’indiquent aucune durée de garantie.",
+        edge: "other",
+      },
+      {
+        criterion: "Comptes et serveurs",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        other: "Les systèmes s’enregistrent auprès de HP Poly Lens, dans le cloud. Pour Google Meet, le guide de HP fait enregistrer le système dans le portail d’administration Google Workspace.",
+      },
+    ],
+    chooseOther: [
+      "Vous voulez un appareil fini, une barre vidéo dimensionnée pour la salle, plutôt qu’un kit de pièces.",
+      "Votre organisation se réunit sur Microsoft Teams, ou la salle doit passer des appels SIP ou H.323.",
+      "Vous voulez le logiciel de salle certifié de votre plateforme, avec ses outils d’administration.",
+      "Vous voulez une gestion dans le cloud de chaque appareil, et l’offre d’assistance d’un fournisseur, avec remplacement du matériel.",
+      "Personne dans l’équipe n’a le temps d’assembler, d’installer et de maintenir un système de salle.",
+    ],
+    chooseCroom: [
+      "Vous avez une petite salle, et un Raspberry Pi avec une caméra et un haut-parleur de conférence USB suffit.",
+      "Votre organisation fonctionne sous Google Workspace et se réunit sur Google Meet ou sur votre propre compte Zoom.",
+      "Vous ne voulez de licence de salle d’aucune plateforme, ni de compte fournisseur pour le système de salle.",
+      "Vous voulez un logiciel open source que vous pouvez lire et modifier, et vous êtes prêt à le maintenir vous-même.",
+    ],
+    faq: [
+      {
+        q: "Une Poly Studio X demande-t-elle une licence ?",
+        a: "Le guide Poly Partner Mode de HP indique que, pour utiliser le système dans le mode d’un fournisseur tiers, comme Teams Rooms, Zoom Rooms ou Google Meet, il faut un compte et une licence conformes aux exigences de ce fournisseur. Pour Google Meet, il indique qu’il faut un compte Google Workspace avec des licences Google Meet. Par défaut, le système est réglé sur Poly Video Mode.",
+      },
+      {
+        q: "Une Poly Studio X peut-elle rejoindre Zoom, Teams et Google Meet ?",
+        a: "La page de chaque Studio X présente la barre comme certifiée pour Microsoft Teams, Zoom et Google Meet, et celle de la Studio X32 indique que les applications vidéo cloud sont intégrées, sans PC ni passerelle séparée. Le guide de HP décrit le choix d’un fournisseur à la configuration, et son changement plus tard dans l’interface Web du système, après quoi le système redémarre.",
+      },
+      {
+        q: "Croom est-il certifié pour Zoom ou Google Meet ?",
+        a: "Non. Croom est un projet open source indépendant. Il rejoint Zoom par le Meeting SDK de Zoom et Google Meet en tant qu’utilisateur Google Workspace connecté, sans aucune certification de l’une ou l’autre entreprise.",
+      },
+      {
+        q: "Croom peut-il passer des appels SIP ou H.323 ?",
+        a: "Non. Croom ne rejoint que les réunions Zoom et Google Meet. Pour tout autre appel, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
+      },
+    ],
+    sources: [
+      { label: "HP Poly: all-in-one video bars", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html" },
+      { label: "HP Poly Studio X32", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x32.html" },
+      { label: "Poly Studio X52", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html" },
+      { label: "HP Poly Studio X72", url: "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x72.html" },
+      { label: "HP Poly Lens", url: "https://www.hp.com/us-en/poly/software-and-services/software/poly-lens.html" },
+      { label: "HP Poly: software and services", url: "https://www.hp.com/us-en/poly/software-and-services.html" },
+      {
+        label: "HP: Poly Partner Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12912761_en-US-1.pdf",
+      },
+      {
+        label: "HP: Poly Video Mode Administrator Guide 4.7.0 (PDF)",
+        url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_12832044_en-US-1.pdf",
+      },
+      { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ─────────────────────────── Yealink MeetingBar ───────────────────────────
+  {
+    slug: "croom-vs-yealink-meetingbar",
+    competitor: "yealink-meetingbar",
+    competitorName: "Yealink MeetingBar",
+    competitorUrl: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+    title: "Croom ou Yealink MeetingBar : une barre certifiée Teams ou Zoom, ou une salle open source que vous montez vous-même ?",
+    metaTitle: "Croom ou Yealink MeetingBar : un comparatif équitable",
+    description:
+      "Les barres vidéo Yealink MeetingBar, sous Android, sont certifiées pour Microsoft Teams et Zoom. Croom, logiciel gratuit pour Raspberry Pi : Zoom et Meet.",
+    intro:
+      "La MeetingBar de Yealink est une gamme de barres vidéo tout-en-un fondées sur Android : la MeetingBar A40 pour les petites salles et l’A50 pour les salles moyennes à grandes, vendues comme appareils Microsoft Teams Rooms sur Android, l’A40 étant aussi vendue comme appareil dédié Zoom Rooms. Croom est un logiciel gratuit et open source qui monte une salle à partir d’un Raspberry Pi, d’une caméra et d’un haut-parleur de conférence USB de votre choix.",
+    verdict:
+      "Une MeetingBar est le meilleur choix si votre organisation se réunit sur Microsoft Teams, ou veut un appareil Zoom Rooms fini et certifié, avec une garantie matérielle de deux ans. Croom convient à une petite équipe sous Google Workspace qui se réunit sur Google Meet ou sur son propre compte Zoom : les pages de la MeetingBar que nous avons lues citent Microsoft Teams et Zoom comme plateformes, et ne mentionnent pas Google Meet. Croom est un projet jeune, sans assistance d’un fournisseur, et c’est vous qui l’installez et le maintenez.",
+    table: [
+      {
+        criterion: "Ce que c’est",
+        croom: "Un logiciel open source (licence Apache 2.0) que vous installez sur un Raspberry Pi ou un PC derrière le téléviseur.",
+        other: "Du matériel : des barres vidéo tout-en-un fondées sur Android 13, vendues comme appareils Microsoft Teams Rooms sur Android ou comme appareils dédiés Zoom Rooms.",
+      },
+      {
+        criterion: "Licence et frais",
+        croom: "Ni licence, ni compte Croom, ni frais.",
+        other: "Un achat de matériel. Le guide pratique de Yealink indique que Zoom Rooms et Microsoft Teams Rooms exigent tous deux des licences de leur plateforme respective.",
+      },
+      {
+        criterion: "Matériel",
+        croom: "Un Raspberry Pi 4 (4 Go) ou un Pi 5, ou un PC, dont l’installation est vérifiée dans des conteneurs seulement. N’importe quelle caméra USB et n’importe quel haut-parleur de conférence USB, n’importe quel écran HDMI.",
+        other: "Les barres de Yealink : la MeetingBar A40 pour les petites salles et l’A50 pour les salles moyennes à grandes, avec la console tactile CTP25.",
+      },
+      {
+        criterion: "Réunions Microsoft Teams",
+        croom: "Non prises en charge. À la place, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table.",
+        other: "L’A40 et l’A50 sont vendues comme appareils Microsoft Teams Rooms sur Android. Yealink indique que l’A40 et sa console CTP25 sont certifiées pour Microsoft Teams.",
+        edge: "other",
+      },
+      {
+        criterion: "Réunions Zoom",
+        croom: "Rejointes par le Meeting SDK de Zoom. Les réunions de votre propre compte Zoom fonctionnent. Les réunions organisées par un autre compte exigent votre propre application Meeting SDK, approuvée à l’issue de l’examen de Zoom.",
+        other: "La MeetingBar A40 est aussi vendue comme appareil dédié Zoom Rooms, et Yealink indique qu’elle est certifiée pour Zoom.",
+        edge: "other",
+      },
+      {
+        criterion: "Réunions Google Meet",
+        croom: "La salle rejoint la réunion connectée avec son propre utilisateur Google Workspace, avec micro, caméra, sous-titres, disposition, discussion et actions de l’organisateur depuis la table.",
+        other: "Les pages de la MeetingBar que nous avons lues ne mentionnent pas Google Meet. Pour une autre application de visioconférence, la réponse de Yealink est le mode BYOD : un ordinateur portable mène l’appel, avec la barre comme caméra et comme système audio.",
+      },
+      {
+        criterion: "Appels SIP et H.323",
+        croom: "Non pris en charge.",
+        other: "General Mode passe et reçoit des appels SIP et H.323. Yealink le mentionne pour les MeetingBar A10, A30 et A40 et pour la série MeetingBoard.",
+        edge: "other",
+      },
+      {
+        criterion: "Utiliser son propre ordinateur portable",
+        croom: "Laptop mode, par un commutateur USB et un relais sur l’appareil de la salle. Il bloque l’agenda de la salle pendant ce temps.",
+        other: "Un mode BYOD filaire : un ordinateur portable relié par un câble USB-C utilise la barre comme caméra, micro et haut-parleur.",
+      },
+      {
+        criterion: "Contrôleur de table et écran de porte",
+        croom: "Un écran de table et un afficheur de porte servis par l’appareil de la salle, sur un second Pi, une tablette ou un panneau mural.",
+        other: "La console tactile CTP25, sur la table ou au mur. La liste des produits de Yealink comprend aussi le RoomPanel E2, un panneau de planification pour salle de réunion.",
+      },
+      {
+        criterion: "Gestion et accès",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        other: "Yealink Management Cloud Service, ou la console propre à la plateforme, comme le centre d’administration Teams : mises à jour du micrologiciel par lots, alarmes par e-mail et tâches planifiées.",
+        edge: "other",
+      },
+      {
+        criterion: "Garantie et assistance",
+        croom: "Aucune. Un projet communautaire jeune, sans assistance d’un fournisseur, sans certification et sans garantie. Le projet lui-même n’a pas encore vérifié Croom sur du vrai matériel.",
+        other: "Une garantie matérielle de deux ans par défaut, d’après la page PrimeCare de Yealink pour ses systèmes de salle Teams et Zoom. PrimeCare, revendu par des partenaires certifiés dans certaines régions, ajoute une assistance prioritaire et un remplacement le jour ouvré suivant.",
+        edge: "other",
+      },
+      {
+        criterion: "Comptes et serveurs",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        other: "Yealink Management Cloud Service tourne sur Microsoft Azure. Une barre configurée pour Teams Rooms ou Zoom Rooms est connectée ou activée auprès de cette plateforme.",
+      },
+    ],
+    chooseOther: [
+      "Votre organisation se réunit sur Microsoft Teams. Croom ne rejoint pas les réunions Teams.",
+      "Vous voulez un appareil dédié Zoom Rooms certifié, pas une salle qui rejoint Zoom par une application SDK que vous déposez vous-même.",
+      "Vous voulez un appareil fini avec une garantie matérielle de deux ans plutôt qu’un kit de pièces.",
+      "La salle doit passer des appels SIP ou H.323.",
+      "Votre politique de sécurité n’autorise pas des commandes de salle servies en HTTP non chiffré, sans identification.",
+    ],
+    chooseCroom: [
+      "Votre organisation fonctionne sous Google Workspace et se réunit sur Google Meet, que les pages de la MeetingBar que nous avons lues ne mentionnent pas.",
+      "Vous ne voulez de licence de salle d’aucune plateforme, ni de compte fournisseur pour le système de salle.",
+      "Vous voulez utiliser un Raspberry Pi, ainsi qu’une caméra et un haut-parleur de conférence USB que vous possédez déjà ou que vous pouvez choisir librement.",
+      "Vous voulez un logiciel open source que vous pouvez lire et modifier, et vous êtes prêt à le maintenir vous-même.",
+    ],
+    faq: [
+      {
+        q: "Une Yealink MeetingBar demande-t-elle une licence ?",
+        a: "Le guide pratique de Yealink sur la connexion de ses appareils indique que Zoom Rooms et Microsoft Teams Rooms exigent tous deux des licences propres à leur plateforme respective : une licence Zoom Rooms, ou une licence Microsoft Teams Rooms obtenue dans le centre d’administration Microsoft 365.",
+      },
+      {
+        q: "Une MeetingBar peut-elle rejoindre Google Meet ?",
+        a: "Les pages des MeetingBar A40 et A50 que nous avons lues citent Microsoft Teams et Zoom, et ne mentionnent pas Google Meet. Pour une application de visioconférence tierce, la page de l’A50 de Yealink répond par le mode BYOD : brancher un ordinateur portable sur la barre, ouvrir l’application et choisir la barre comme périphérique audio et vidéo.",
+      },
+      {
+        q: "Croom est-il certifié pour Zoom ou Google Meet ?",
+        a: "Non. Croom est un projet open source indépendant. Il rejoint Zoom par le Meeting SDK de Zoom et Google Meet en tant qu’utilisateur Google Workspace connecté, sans aucune certification de l’une ou l’autre entreprise.",
+      },
+      {
+        q: "Croom peut-il rejoindre des réunions Microsoft Teams comme une MeetingBar ?",
+        a: "Non. Croom ne prend pas en charge Teams. Pour ces appels, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table.",
+      },
+    ],
+    sources: [
+      {
+        label: "Yealink MeetingBar A40, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+      },
+      { label: "Yealink MeetingBar A40, Zoom Rooms appliance", url: "https://www.yealink.com/en/product-detail/zoom-rooms-meetingbar-a40" },
+      {
+        label: "Yealink MeetingBar A50, Microsoft Teams Rooms on Android",
+        url: "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      },
+      { label: "Yealink General Mode", url: "https://www.yealink.com/en/onepage/generalmode" },
+      { label: "Yealink Management Cloud Service", url: "https://www.yealink.com/en/product-detail/management-cloud-service" },
+      { label: "Yealink Partner PrimeCare Service", url: "https://www.yealink.com/en/onepage/prime-care-service" },
+      {
+        label: "Yealink: How to connect to Zoom Rooms and Microsoft Teams Rooms",
+        url: "https://www.yealink.com/en/onepage/how-to-connect-conference",
+      },
+      {
+        label: "Yealink Support: Wired BYOD mode",
+        url: "https://support.yealink.com/docs/a50/wired-byod-mode/9287cc9fb5fa402c85fcc9f489d13cea",
+      },
+      {
+        label: "Yealink: Space IoT devices",
+        url: "https://www.yealink.com/en/product-list/microsoft-zoom-device?filter=space-iot-devices",
+      },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
+
+  // ───────────────────────────── Joan ─────────────────────────────
+  // Joan books rooms and shows them at the door; it does not run the meeting. The page compares it with Croom's door sign and booking.
+  {
+    slug: "croom-vs-joan",
+    competitor: "joan",
+    competitorName: "Joan",
+    competitorUrl: "https://getjoan.com/",
+    title: "Croom ou Joan : un écran de réservation de salle, ou un système de salle avec un afficheur de porte ?",
+    metaTitle: "Croom ou Joan : écran de réservation ou système de salle ?",
+    description:
+      "Joan : réservation de salles, écrans de porte ePaper, abonnement par appareil. Croom : un système de salle gratuit dont l’afficheur réserve dans Google Agenda.",
+    intro:
+      "Joan est une plateforme pour le lieu de travail, qui sert à réserver des salles, des bureaux, des places de parking et des équipements, avec ses propres écrans à encre électronique (ePaper) pour les portes des salles de réunion. Ses pages décrivent la réservation et l’affichage, pas une caméra ni un moyen de rejoindre un appel vidéo. Croom est un logiciel gratuit et open source qui fait tourner la réunion sur le téléviseur de la salle et sert aussi un afficheur de porte. Cette page compare donc une partie de Croom, son afficheur de porte et sa réservation, avec ce pour quoi Joan est fait.",
+    verdict:
+      "Pour la seule réservation, Joan fait bien plus que Croom. Il se synchronise avec Google Workspace, Microsoft 365 et Exchange, libère les salles où personne n’a confirmé sa présence, affiche des statistiques d’utilisation, et ses écrans ePaper fonctionnent sur batterie, sans câble. L’afficheur de porte de Croom est une seule page servie par l’ordinateur de la salle. Il ne réserve que dans un agenda Google, sur un écran que vous fournissez et alimentez, et il est ouvert sur le réseau local en HTTP non chiffré. Croom a du sens quand vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet gratuit que vous hébergez vous-même, et que vous acceptez un projet jeune sans assistance d’un fournisseur.",
+    table: [
+      {
+        criterion: "Ce que c’est",
+        croom: "Un logiciel open source (licence Apache 2.0) pour l’ordinateur de la salle, derrière le téléviseur. Il rejoint la réunion et sert un écran de table et un afficheur de porte.",
+        other: "Une plateforme dans le cloud pour réserver des salles, des bureaux, des places de parking et des équipements, avec gestion des visiteurs et affichage dynamique, et les écrans de porte ePaper de Joan.",
+      },
+      {
+        criterion: "Licence et frais",
+        croom: "Ni licence, ni compte Croom, ni frais.",
+        other: "Un abonnement. Une même offre couvre les utilisateurs et les licences d’appareil, et chaque écran connecté à Joan a besoin d’une licence d’appareil. Le matériel s’achète séparément. Joan propose un essai gratuit de 30 jours.",
+        edge: "croom",
+      },
+      {
+        criterion: "Matériel de l’écran de porte",
+        croom: "N’importe quel petit écran doté d’un navigateur, avec une alimentation et le réseau. Sur un panneau mural SMT1019, une application allume aussi le pourtour du panneau à la couleur de l’état.",
+        other: "Les écrans ePaper de Joan. Le Joan 6 Pro est sans fil, avec une batterie qui, d’après Joan, tient jusqu’à 6 mois par charge, et un support PoE en option. Joan fonctionne aussi sur des tablettes et des écrans LCD.",
+        edge: "other",
+      },
+      {
+        criterion: "Réunions vidéo",
+        croom: "La salle rejoint Zoom et Google Meet sur son téléviseur, avec les commandes sur l’écran de table.",
+        other: "Ce n’est pas la vocation de Joan. Les pages que nous avons lues ne décrivent ni caméra, ni micro, ni moyen de rejoindre un appel depuis un appareil Joan.",
+        edge: "croom",
+      },
+      {
+        criterion: "Agenda",
+        croom: "Google Agenda, avec réservation depuis les écrans de la salle. Une boîte aux lettres de salle Microsoft 365 est seulement lue, et cela n’est testé que sur un simulateur.",
+        other: "Google Workspace, Microsoft 365, Exchange et iCal.",
+        edge: "other",
+      },
+      {
+        criterion: "Réserver à la porte",
+        croom: "« Use now » (utiliser maintenant) et « Book » (réserver) sur l’afficheur de porte, pour une durée de 15 minutes à 4 heures, aujourd’hui ou l’un des six jours suivants. Il faut Google Agenda.",
+        other: "Une réservation sur place, sur l’écran, pour 15, 30, 45 ou 60 minutes, sans application ni identification.",
+      },
+      {
+        criterion: "Confirmation de présence et libération des salles inutilisées",
+        croom: "Libérer une réservation à laquelle personne n’est venu est possible, avec une caméra qui compte les personnes présentes dans la salle. C’est désactivé par défaut et testé sur des simulateurs seulement.",
+        other: "Une confirmation de présence (check-in) à la porte, et des salles libérées automatiquement quand personne ne confirme sa présence dans le délai que vous fixez.",
+        edge: "other",
+      },
+      {
+        criterion: "Autres façons de réserver",
+        croom: "Google Agenda lui-même, et l’écran de table de la salle.",
+        other: "Une application mobile, le portail Web MyJoan, Outlook ou Google Agenda, et un bot pour Microsoft Teams et Slack.",
+        edge: "other",
+      },
+      {
+        criterion: "Statistiques d’utilisation",
+        croom: "Aucune statistique sur les réservations. Le tableau de bord que vous hébergez montre l’état de chaque salle et ses réunions, ainsi que le nombre de personnes comptées par la caméra là où cette fonction est activée.",
+        other: "Taux d’utilisation, pics de demande et tendances des réservations non honorées, par salle, par étage ou par bâtiment.",
+        edge: "other",
+      },
+      {
+        criterion: "Gestion et accès",
+        croom: "Un tableau de bord que vous hébergez vous-même. Les pages de la salle sont ouvertes à toute personne présente sur le réseau local, en HTTP non chiffré ; seul « Settings » (les réglages) est derrière un code PIN.",
+        other: "Le portail Web MyJoan, avec authentification unique par Google ou Microsoft 365 et accès selon les rôles. Les appareils et les serveurs communiquent en TLS 1.3.",
+        edge: "other",
+      },
+      {
+        criterion: "Où sont les données",
+        croom: "Sur l’ordinateur de la salle. Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        other: "Dans le cloud de Joan, hébergé dans des centres de données de l’Union européenne, sur Google Cloud. Joan conserve les événements des agendas de salle des trois prochains mois, avec les noms et les adresses e-mail des organisateurs et des participants.",
+      },
+      {
+        criterion: "Certification et assistance",
+        croom: "Aucune. Un projet communautaire jeune, sans assistance d’un fournisseur, sans certification et sans garantie. Le projet lui-même n’a pas encore vérifié Croom sur du vrai matériel.",
+        other: "Un produit commercial de Visionect, qui détient la certification ISO/IEC 27001:2022. La page du Joan 6 Pro mentionne une garantie limitée d’un an.",
+        edge: "other",
+      },
+    ],
+    chooseOther: [
+      "Il vous faut seulement la réservation des salles et des écrans de porte. Les salles ont déjà un système vidéo, ou n’en ont pas besoin.",
+      "Les agendas de vos salles sont dans Microsoft 365 ou Exchange. Croom ne fait que lire une boîte aux lettres de salle Microsoft 365, et n’a pas encore été essayé sur une vraie.",
+      "Vous voulez des écrans qui tiennent des mois sur batterie, sans câble jusqu’à la porte.",
+      "Vous voulez la confirmation de présence, la libération automatique des salles inutilisées et des statistiques d’utilisation sur de nombreuses salles.",
+      "Vous voulez aussi la réservation de bureaux, la gestion des visiteurs ou l’affichage dynamique dans le même produit.",
+      "Votre politique de sécurité n’autorise pas des pages servies en HTTP non chiffré, sans identification.",
+    ],
+    chooseCroom: [
+      "Vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet, sans abonnement ni pour l’un ni pour l’autre.",
+      "Vos salles se réservent dans Google Agenda, et réserver à la porte et sur la table vous suffit.",
+      "Vous voulez que les réservations restent entre l’ordinateur de la salle et Google, sans autre service cloud entre les deux.",
+      "Vous avez une tablette ou un panneau mural à placer près de la porte, avec une alimentation et le réseau.",
+      "Vos salles sont sur un réseau de confiance, et vous acceptez un projet jeune sans assistance d’un fournisseur.",
+    ],
+    faq: [
+      {
+        q: "Joan rejoint-il les réunions vidéo ?",
+        a: "Les pages de Joan décrivent une plateforme pour réserver des salles, des bureaux, des places de parking et des équipements, avec gestion des visiteurs et affichage dynamique. Les pages que nous avons lues ne décrivent ni caméra, ni micro, ni moyen de rejoindre un appel depuis un appareil Joan. Son intégration Zoom est décrite comme l’affichage, sur les appareils Joan, des événements de l’agenda d’une Zoom Room.",
+      },
+      {
+        q: "Un écran Joan demande-t-il un abonnement ?",
+        a: "Oui, d’après les pages de Joan. La page du Joan 6 Pro indique que l’appareil a besoin d’un abonnement, avec une licence d’appareil Joan pour chaque écran ou panneau. La page des tarifs indique que l’écran lui-même s’achète séparément, et que les personnes qui réservent des salles par Outlook ou Google Agenda ne sont pas facturées comme utilisateurs.",
+      },
+      {
+        q: "L’afficheur de porte de Croom peut-il s’utiliser sans le reste de Croom ?",
+        a: "Non. L’afficheur de porte est une page servie par l’ordinateur de la salle, à son adresse terminée par /sign, et il montre cette seule salle. Il n’existe ni version hébergée ni service central de réservation : chaque salle sert son propre afficheur.",
+      },
+      {
+        q: "Croom peut-il réserver une salle dans un calendrier Microsoft 365 ?",
+        a: "Non. Une salle peut lire une boîte aux lettres de salle Microsoft 365 et afficher ses réservations, et l’afficheur de porte indique alors « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. La lecture d’un calendrier Microsoft 365 est testée sur un simulateur seulement, pas encore sur un vrai locataire.",
+      },
+    ],
+    sources: [
+      { label: "Joan: home page", url: "https://getjoan.com/" },
+      { label: "Joan: room booking solution", url: "https://getjoan.com/room-booking-solution/" },
+      { label: "Joan pricing", url: "https://getjoan.com/pricing/" },
+      { label: "Joan 6 Pro product page", url: "https://getjoan.com/shop/joan-6-pro/" },
+      { label: "Joan on any device brand", url: "https://getjoan.com/any-display-brand/" },
+      { label: "Joan security center", url: "https://getjoan.com/security/" },
+    ],
+    checked: "2026-11-29",
+    updated: "2026-11-29",
+  },
 ];

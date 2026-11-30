@@ -809,4 +809,507 @@ export const GUIDES_ID: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "mini-pc-conference-room-system-debian-ubuntu",
+    topic: "pc-room",
+    title: "Cara memakai mini PC sebagai komputer ruang rapat, dengan Debian atau Ubuntu",
+    metaTitle: "Mini PC sebagai komputer ruang rapat: Debian atau Ubuntu",
+    description:
+      "Mini PC di belakang TV ruangan sebagai pengganti Raspberry Pi: Debian 13 atau Ubuntu 24.04 LTS tanpa desktop, satu installer, dan yang belum diverifikasi.",
+    intro:
+      "Komputer ruangan di belakang TV bisa berupa PC biasa, misalnya mini PC atau NUC, sebagai pengganti Raspberry Pi. Perangkat lunak ruangannya sama di keduanya. Terus terang sejak awal: PC belum pernah dicoba di sebuah ruangan. Instalasi di PC hanya diverifikasi di container, jadi anggaplah ruangan PC pertama Anda sebagai uji coba.",
+    body: [
+      { type: "h2", text: "Yang Anda perlukan" },
+      {
+        type: "list",
+        items: [
+          "PC dengan prosesor Intel atau AMD 64-bit (x86-64), misalnya mini PC atau NUC, dan kabel HDMI ke TV ruangan.",
+          "Debian 13 (trixie) atau Ubuntu 24.04 LTS (noble), diinstal tanpa lingkungan desktop. Sistem lain, dan rilis lain dari kedua sistem ini, ditolak. macOS dan Windows tidak didukung.",
+          "Kamera USB dan speakerphone. Croom dibangun dengan Logitech MeetUp; kamera USB dan speakerphone apa pun bisa bergabung ke rapat.",
+          "Ponsel atau laptop Anda di jaringan yang sama dan, untuk panggilan pertama, akun Google untuk ruangan atau kunci sebuah aplikasi Zoom Meeting SDK.",
+        ],
+      },
+      { type: "h2", text: "Instal sistem tanpa desktop" },
+      {
+        type: "steps",
+        items: [
+          "Untuk Debian 13: di installer Debian, hapus centang desktop pada Software selection, dan biarkan SSH server dan standard system utilities tetap tercentang.",
+          "Untuk Ubuntu 24.04 LTS: instal Ubuntu Server, bukan edisi desktop.",
+          "Buat satu akun pengguna saat instalasi. Ruangan berjalan sebagai akun itu.",
+          "Sambungkan TV lewat HDMI serta kamera dan speakerphone lewat USB, lalu hubungkan PC ke jaringan.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Mengapa tanpa desktop: installer menambahkan sendiri desktop tempat browser TV terbuka. PC yang saat menyala sudah membuka desktop miliknya sendiri, seperti GNOME atau KDE, ditolak dengan tulisan This PC already starts a desktop of its own, dan tidak ada yang diubah di PC itu.",
+      },
+      { type: "h2", text: "Instal Croom" },
+      {
+        type: "p",
+        text: "Untuk satu ruangan, tidak ada file yang perlu diedit. Login sebagai akun yang Anda buat, langsung di keyboardnya atau lewat SSH, ambil repositorinya, dan jalankan installer. Tanpa nama, ruangan dinamai menurut nama mesinnya:",
+      },
+      {
+        type: "code",
+        text: "sudo apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nsudo bash installer/install.sh --name \"Board room\"\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Debian tidak memasang sudo jika root diberi kata sandi. Di PC seperti itu, jadilah root dan jalankan installer dengan nama pengguna ruangan:",
+      },
+      {
+        type: "code",
+        text: "apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nbash installer/install.sh --user <name>\nreboot",
+      },
+      {
+        type: "p",
+        text: "Setelah restart, TV menampilkan Set up this room dan alamat halaman ruangan, dengan kode QR di sampingnya. PC yang diinstal tanpa desktop tidak menjawab nama .local apa pun, jadi TV hanya menampilkan alamat dalam bentuk angka. Buka alamat itu di ponsel atau laptop Anda: semua yang lain ada di Options, lalu Settings, seperti di Raspberry Pi. Untuk beberapa ruangan, beri setiap PC konfigurasi yang disiapkan lebih dulu, seperti dijelaskan dalam panduan Raspberry Pi.",
+      },
+      { type: "h2", text: "Yang dilakukan installer di PC" },
+      {
+        type: "steps",
+        items: [
+          "Installer memeriksa PC, dan tidak mengubah apa pun di PC yang tidak bisa disiapkannya. Sistemnya harus Debian 13 atau Ubuntu 24.04 LTS, dijalankan oleh systemd, tanpa desktop miliknya sendiri, dan setiap paket yang diperlukan ruangan harus bisa diinstal. Setiap penolakan diakhiri dengan Nothing was changed.",
+          "Installer mengambil perangkat lunak ruangan: paket-paket sistem, perangkat lunak ruangan sebagai sebuah rilis, browser rapat, serta konfigurasi dan kunci ruangan. Jika langkah ini terhenti, belum ada yang diaktifkan dan PC menyala seperti sebelumnya. Jalankan installer lagi.",
+          "Baru setelah itu installer menyiapkan PC agar menjalankan ruangan. Pengguna ruangan login otomatis saat boot, langsung ke desktop polos tanpa panel dan tanpa ikon, TV diatur ke 1920 kali 1080 pada 60 Hz, dan kedua layanan ruangan diaktifkan.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Menjalankan installer lagi aman kapan saja, dan begitu pula cara memperbarui PC secara manual.",
+      },
+      { type: "h2", text: "Bedanya dengan Raspberry Pi" },
+      {
+        type: "list",
+        items: [
+          "Tanpa switch laptop. PC tidak punya header GPIO untuk relay, jadi Settings, lalu Laptop switch menyebut alasannya, tanpa kolom isian dan tanpa Test the switch.",
+          "Tanpa VNC dan tanpa ikon Start Croom. Lakukan login ruangan ke Google dari meja, di Settings, lalu Meetings, lalu Sign in to Google.",
+          "Kunci hanya lewat upload. Desktop polos tidak me-mount flashdisk dengan sendirinya, jadi From USB stick tidak menemukan apa pun: gunakan Upload dari laptop.",
+          "Settings, lalu Network mungkin tidak punya apa pun untuk ditampilkan. PC yang diinstal tanpa desktop mengatur jaringannya tanpa NetworkManager, dan installer tidak mengusiknya. Jika NetworkManager terpasang dan mengelola antarmukanya, halaman itu berfungsi seperti di Pi.",
+          "Setelah pembaruan perangkat lunak dari Settings, jika TV tetap kosong, jalankan installer lagi. Hanya installer yang menambahkan pustaka sistem yang mungkin diperlukan browser rapat versi lebih baru.",
+          "Layar-layarnya tetap menampilkan tulisan TV Pi, Room Pi mouse, dan Touch Pi. Itu nama di halaman, bukan hasil pemeriksaan perangkat keras.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Jika layanan ruangan suatu saat berhenti, jalankan lagi lewat SSH:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl start croom",
+      },
+      { type: "h2", text: "Layar meja di PC" },
+      {
+        type: "p",
+        text: "PC kedua bisa menjadi layar meja, hanya dengan Debian 13. Ubuntu ditolak di sini, karena Chromium-nya berupa snap. Clone repositori di PC itu dan jalankan perintah ini dengan alamat komputer ruangan, lalu restart satu kali:",
+      },
+      {
+        type: "code",
+        text: "sudo bash installer/install-kiosk.sh --url http://<device>:8080/",
+      },
+      {
+        type: "p",
+        text: "Halaman ruangan lalu terbuka layar penuh setiap kali PC menyala. Halaman itu berjalan pada skala 1,5 kali, yang dipilih untuk panel sentuh 1920 kali 1200, dan belum ada pengaturan untuk itu: di layar sentuh berukuran lain halaman mungkin tidak muat.",
+      },
+      { type: "h2", text: "Yang sudah diverifikasi, dan yang belum" },
+      {
+        type: "p",
+        text: "Semua yang ada di sini dijalankan di container Debian 13 dan Ubuntu 24.04 sekali pakai, setiap kali ada perubahan: penolakan-penolakannya, paket-paketnya, instalasi sebagai rilis, file unit layanannya, halaman ruangan, papan pintu, dan halaman TV yang menjawab di port 8080, serta browser TV yang terbuka di desktop tanpa layar. Tidak ada yang dijalankan pada perangkat keras PC sungguhan.",
+      },
+      {
+        type: "warning",
+        text: "Belum diverifikasi, karena container tidak bisa memperlihatkannya: login saat boot, gambar di TV sungguhan, kamera, mikrofon, dan speaker sungguhan, suara lewat HDMI, mouse virtual, panggilan Zoom atau Google Meet sungguhan, Sign in to Google, pembaruan perangkat lunak dari Settings, dan apa yang dilakukan PC setelah listrik padam. Installer tidak mengubah pengaturan daya apa pun: atur firmware PC agar PC menyala saat listrik kembali.",
+      },
+    ],
+    faq: [
+      {
+        q: "Bisakah saya memakai PC yang sudah punya desktop, misalnya Ubuntu Desktop?",
+        a: "Tidak. Installer menolak PC yang saat menyala sudah membuka desktop miliknya sendiri, dan tidak mengubah apa pun di PC itu. Instal Debian 13 tanpa desktop, atau Ubuntu Server 24.04 LTS.",
+      },
+      {
+        q: "Apakah bisa di Windows, macOS, atau Linux lain?",
+        a: "Tidak. Di PC, Croom diinstal di Debian 13 atau Ubuntu 24.04 LTS, 64-bit. Sistem lain, dan rilis lain dari kedua sistem ini, ditolak. macOS dan Windows tidak didukung.",
+      },
+      {
+        q: "Apakah PC lebih baik daripada Raspberry Pi sebagai komputer ruangan?",
+        a: "Belum ada yang tahu. Perangkat lunak ruangan sudah berjalan di ruangan sungguhan dengan Raspberry Pi. Di PC, belum ada yang dicoba pada perangkat keras sungguhan, dan PC tidak punya switch laptop. Pilih PC jika Anda punya satu yang menganggur dan bersedia menceritakan hasilnya.",
+      },
+      {
+        q: "Bagaimana ruangan PC diperbarui?",
+        a: "Dari layar meja, di Options, lalu Settings, lalu Software, seperti di Raspberry Pi, atau dengan menjalankan installer lagi di PC. Pembaruan dari Settings belum diverifikasi di PC.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "microsoft-365-room-calendar-meeting-room-display",
+    topic: "microsoft-365-calendar",
+    title: "Cara menampilkan kalender ruangan Microsoft 365 di layar ruang rapat",
+    metaTitle: "Kalender ruangan Microsoft 365 di layar ruang rapat",
+    description:
+      "Ruangan Croom membaca kotak surat ruangan Microsoft 365: daftarkan aplikasi, beri akses baca ke kotak surat ruangan saja, isi empat nilai, lalu periksa.",
+    intro:
+      "Ruangan Croom bisa membaca pemesanan dari kotak surat ruangan Microsoft 365 sebagai pengganti kalender Google. Pemesanan itu tampil di layar meja, papan pintu, dan TV, dan Join now bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Terus terang sejak awal: ini hanya diverifikasi dengan simulasi Microsoft Graph, belum pernah dengan tenant sungguhan.",
+    body: [
+      { type: "h2", text: "Yang dilakukan ruangan Microsoft 365, dan yang tidak" },
+      {
+        type: "list",
+        items: [
+          "Ruangan menampilkan pemesanan kotak surat ruangan untuk minggu itu, termasuk setiap kali rapat berulang berlangsung, dan memeriksa kalender setiap 15 detik.",
+          "Join now bergabung ke pemesanan yang punya tautan Zoom atau Google Meet. Tautan Zoom atau Meet yang diketik di undangan diutamakan daripada rapat Teams yang dilampirkan Outlook.",
+          "Pemesanan yang hanya punya tautan Teams atau Webex ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti. Ruangan bergabung ke Zoom dan Google Meet.",
+        ],
+      },
+      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
+      {
+        type: "p",
+        text: "Ruangan membaca kalender ini dan tidak memesan di dalamnya. Use now, Book room, dan End now memerlukan Google Calendar, jadi ruangan Microsoft 365 tidak punya satu pun dari ketiganya. Layar-layarnya menampilkan tulisan Book this room in Outlook: booking here needs Google Calendar. Orang memesan ruangan di Outlook.",
+      },
+      {
+        type: "p",
+        text: "Selama Microsoft tidak bisa dijangkau, ruangan mempertahankan pemesanan terakhir yang dibacanya dan menampilkan Calendar offline since, disertai jamnya. Pemesanan itu hanya disimpan di memori, jadi ruangan yang restart saat Microsoft tidak terjangkau tidak punya pemesanan untuk ditampilkan sampai Microsoft menjawab lagi.",
+      },
+      { type: "h2", text: "Daftarkan aplikasinya" },
+      {
+        type: "p",
+        text: "Ini dikerjakan sekali, di Microsoft Entra admin center. Halaman Microsoft sendiri, Register an application, memuat label portal yang berlaku saat ini.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Buka Identity, lalu Applications, lalu App registrations, lalu New registration. Beri nama, misalnya Croom rooms, pilih Accounts in this organizational directory only, biarkan redirect URI kosong, dan tekan Register.",
+          "Di Overview aplikasi itu, salin Application (client) ID dan Directory (tenant) ID.",
+          "Buka Certificates & secrets, lalu New client secret. Segera salin Value milik secret itu: nilainya hanya ditampilkan saat itu. Secret ID di sampingnya bukanlah secret-nya.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "Jangan tambahkan izin aplikasi Microsoft Graph Calendars.Read di bawah API permissions. Jika diberikan di sana, izin itu membuat aplikasi bisa membaca kalender setiap kotak surat di organisasi. Izin itu diberikan hanya untuk kotak surat ruangan, pada langkah berikutnya.",
+      },
+      { type: "h2", text: "Izinkan aplikasi membaca kotak surat ruangan, dan tidak yang lain" },
+      {
+        type: "p",
+        text: "Cara Microsoft untuk memberi aplikasi sebuah izin hanya pada sebagian kotak surat adalah RBAC for Applications di Exchange Online. Ini memerlukan anggota grup peran Organization Management. Di Exchange Online PowerShell, setelah Connect-ExchangeOnline:",
+      },
+      {
+        type: "code",
+        text: "New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName \"Croom rooms\"\nSet-Mailbox -Identity room1@example.com -CustomAttribute1 \"CroomRoom\"\nNew-ManagementScope -Name \"Croom rooms\" -RecipientRestrictionFilter \"CustomAttribute1 -eq 'CroomRoom'\"\nNew-ManagementRoleAssignment -App <Application ID> -Role \"Application Calendars.Read\" -CustomResourceScope \"Croom rooms\"\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com",
+      },
+      {
+        type: "list",
+        items: [
+          "Baris pertama memperkenalkan aplikasi kepada Exchange. Kedua ID berasal dari halaman Enterprise applications di Entra, bukan dari App registrations, yang Object ID-nya berbeda.",
+          "Dua baris berikutnya menandai kotak surat ruangan yang dibaca Croom dan membuat sebuah scope dari kotak-kotak surat itu. Jalankan baris Set-Mailbox sekali untuk setiap ruangan.",
+          "Baris keempat memberi akses hanya baca ke kalender kotak-kotak surat itu.",
+          "Dua baris terakhir membuktikannya: InScope bernilai True untuk sebuah ruangan, dan False untuk kotak surat orang lain.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Microsoft menyatakan perubahan pada izin sebuah aplikasi bisa memerlukan 30 menit sampai 2 jam untuk berlaku. Jika pemeriksaan ruangan gagal tepat setelah langkah ini, tunggu dan coba lagi.",
+      },
+      { type: "h2", text: "Pertahankan undangan di kalender ruangan" },
+      {
+        type: "p",
+        text: "Kotak surat ruangan, sebagaimana dibuat Exchange, menghapus teks setiap undangan dan mengganti subjeknya dengan nama penyelenggara. Akibatnya ruangan menampilkan nama penyelenggara untuk setiap rapat dan tidak menemukan tautan Zoom atau Meet untuk diikuti. Untuk mempertahankan keduanya, untuk setiap ruangan:",
+      },
+      {
+        type: "code",
+        text: "Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false",
+      },
+      { type: "h2", text: "Masukkan nilainya ke ruangan" },
+      {
+        type: "steps",
+        items: [
+          "Di layar meja, atau di browser laptop pada alamat halaman ruangan, yang lebih mudah untuk menempel, ketuk Options, lalu Settings, masukkan PIN, dan buka Calendar.",
+          "Di bawah Calendar, pilih Microsoft 365. Halaman lalu menampilkan pengaturan Microsoft 365 sebagai pengganti pengaturan Google.",
+          "Masukkan Directory (tenant) ID, Application (client) ID, dan Room mailbox, misalnya room1@example.com.",
+          "Untuk Client secret, ketuk Type the secret dan tempel Value milik secret itu. Nilainya tidak pernah ditampilkan lagi: halaman hanya menyebut kapan secret itu disimpan.",
+          "Ketuk Save, lalu Restart now.",
+        ],
+      },
+      { type: "h2", text: "Periksa hasilnya" },
+      {
+        type: "p",
+        text: "Buka Settings, lalu Check, dan ketuk Calendar. Pemeriksaan ini login, menyebut kotak surat ruangan, dan mencantumkan pemesanan tujuh hari ke depan beserta tautan yang dimiliki masing-masing. Untuk rapat Teams, hasilnya menampilkan Teams link (the room does not join Teams). Jika kalender tidak terbaca, hasilnya menyebut alasannya: tenant, client ID, atau secret ditolak, disertai kode dari Microsoft, atau kotak surat ruangan tidak ditemukan atau tidak terbuka bagi aplikasi ini, dan itu berarti langkah Exchange. Pemeriksaan yang sama bisa dijalankan dari terminal di komputer ruangan:",
+      },
+      {
+        type: "code",
+        text: "/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml",
+      },
+      {
+        type: "p",
+        text: "Lalu cocokkan pemesanan hari-hari pertama di layar ruangan dengan Outlook. Belum ada yang pernah menjalankan ruangan dengan Microsoft 365, jadi perbandingan pertama ini penting.",
+      },
+      {
+        type: "warning",
+        text: "Client secret kedaluwarsa pada tanggal yang dipilih saat dibuat, dan kalender berhenti dibaca pada hari itu. Buat yang baru dan simpan di Settings sebelum tanggal itu. Cloud nasional, seperti US Government dan China, tidak didukung.",
+      },
+    ],
+    faq: [
+      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
+      {
+        q: "Bisakah orang memesan ruangan di papan pintu atau di meja?",
+        a: "Tidak dengan kalender Microsoft 365. Ruangan membacanya dan tidak memesan di dalamnya, dan layar-layarnya menampilkan tulisan Book this room in Outlook. Memesan dari layar ruangan memerlukan Google Calendar.",
+      },
+      {
+        q: "Apakah ruangan akan bergabung ke rapat Teams dari kalender?",
+        a: "Tidak. Pemesanan yang hanya punya tautan Teams ditampilkan sebagai pemesanan, tanpa tombol Join. Jika tautan Zoom atau Google Meet diketik di undangan, ruangan bergabung ke rapat itu.",
+      },
+      {
+        q: "Apa yang bisa dibaca aplikasi itu?",
+        a: "Hanya kalender kotak surat ruangan yang Anda masukkan ke scope-nya, dan aplikasi itu tidak pernah menulis. Perannya Application Calendars.Read karena ruangan memerlukan teks setiap undangan untuk menemukan tautan Zoom atau Meet dan kode sandinya.",
+      },
+      {
+        q: "Di mana client secret disimpan?",
+        a: "Di komputer ruangan, di /etc/croom/microsoft-credentials.json, yang hanya bisa dibaca pengguna ruangan. Secret itu tidak pernah ditulis ke file konfigurasi, tidak pernah dicatat di log, dan tidak pernah ditampilkan lagi.",
+      },
+      {
+        q: "Bagaimana rapat pribadi ditampilkan?",
+        a: "Kotak surat ruangan menghapus tanda pribadi (private) sebuah undangan kecuali RemovePrivateProperty diatur ke false dengan Set-CalendarProcessing. Pemesanan yang masih membawa tanda itu ditampilkan sebagai Private meeting di layar ruangan.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "small-meeting-room-huddle-room-setup",
+    topic: "quick-start",
+    title: "Cara menyiapkan ruang rapat kecil atau huddle room untuk panggilan video",
+    metaTitle: "Ruang rapat kecil atau huddle room untuk panggilan video",
+    description:
+      "Siapkan ruang rapat kecil dengan Raspberry Pi, TV, dan kamera USB: satu perintah, tanpa dasbor dan file konfigurasi, lalu panggilan Zoom atau Meet pertama.",
+    intro:
+      "Ruang rapat kecil atau huddle room tidak perlu banyak: sebuah TV, kamera dengan mikrofon, dan sesuatu yang bergabung ke panggilan. Dengan Croom, itu adalah Raspberry Pi di belakang TV, dengan ponsel Anda sebagai remote. Ini langkah mulai cepat untuk satu ruangan: tanpa dasbor, tanpa layar meja, tanpa papan pintu, tanpa kalender, dan tanpa file yang perlu diedit.",
+    body: [
+      { type: "h2", text: "Yang diperlukan ruangan kecil" },
+      {
+        type: "list",
+        items: [
+          "Komputer ruangan: Raspberry Pi 4 (4 GB) atau Pi 5 dengan Raspberry Pi OS 64-bit dengan desktop. PC dengan Debian 13 atau Ubuntu 24.04 LTS bisa menggantikannya; instalasi itu hanya diverifikasi di container.",
+          "TV di port HDMI-nya.",
+          "Kamera USB dengan mikrofon, dan speaker: milik kamera itu sendiri, atau milik TV.",
+          "Jaringan Anda. Komputer ruangan dan ponsel atau laptop Anda harus berada di jaringan yang sama.",
+          "Untuk panggilan pertama, salah satu dari dua hal ini: akun Google untuk ruangan, untuk bergabung ke Google Meet, atau kunci sebuah aplikasi Zoom Meeting SDK, untuk bergabung ke Zoom.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Tanpa salah satunya, ruangan tetap menyala dan menampilkan halaman-halamannya, tetapi tidak bergabung ke panggilan apa pun. Google Meet menolak tamu yang datang lewat browser otomatis, dan Zoom memblokir tamu seperti itu di klien webnya. Croom tidak menyamarkan browsernya untuk mengakali hal itu. Ruangan-ruangan proyek ini memakai pengguna Google Workspace; akun Google pribadi belum pernah dicoba.",
+      },
+      { type: "h2", text: "Instalasi: satu perintah" },
+      {
+        type: "p",
+        text: "Di komputer ruangan, dalam keadaan login sebagai pengguna yang biasa dipakai di komputer itu, dengan keyboard atau lewat SSH:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Itulah seluruh instalasinya. Prosesnya memakan waktu beberapa menit: perangkat lunak ruangan dan sebuah browser diunduh. Installer menulis sendiri konfigurasi ruangan: satu ruangan, tanpa dasbor, tanpa kalender, tanpa kontrol TV. Tanpa nama, ruangan dinamai menurut nama mesinnya. Untuk memberinya nama, ganti bagian akhir baris pertama dengan ini:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Huddle room\"",
+      },
+      {
+        type: "tip",
+        text: "Untuk membaca skripnya sebelum menjalankannya sebagai root, clone repositorinya dan jalankan installer/install.sh dari sana dengan opsi --name yang sama, lalu restart.",
+      },
+      { type: "h2", text: "Yang Anda lihat" },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Setelah restart, TV menampilkan Set up this room dan sebuah alamat dalam huruf besar, misalnya http://192.168.1.20:8080, dengan alamat yang sama sebagai kode QR di sampingnya.",
+          "Buka alamat itu di ponsel atau laptop Anda, atau arahkan kamera ponsel ke kodenya. Inilah halaman ruangan.",
+          "Pada ruangan baru, halaman ruangan menampilkan Get started: Sign in to Google, Add Zoom keys, Choose a Settings PIN, Connect a calendar, dan Pair the TV. Setiap baris menyebut keadaannya saat ini, dan satu ketukan membuka layar untuk mengerjakannya.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Jika TV tidak menampilkan hal baru beberapa menit setelah restart, periksa perangkat lunak ruangan di komputer ruangan:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl status croom\nsudo journalctl -u croom -n 50",
+      },
+      { type: "h2", text: "Panggilan pertama" },
+      {
+        type: "steps",
+        items: [
+          "Dengan Google Meet: ketuk Sign in to Google. Pertama kali, Anda memilih PIN 4 sampai 8 digit. Halaman login Google terbuka di TV, ponsel Anda menjadi touchpad untuknya, dan Type on the TV memunculkan keyboard. Login sebagai akun Google ruangan, lalu ketuk Done.",
+          "Dengan Zoom: ketuk Add Zoom keys, lalu Type the keys. Masukkan SDK key dan SDK secret, ketuk Save the keys, lalu Restart now.",
+          "Di bawah Join with a link, tempel tautan atau ketik ID rapat Zoom atau kode Meet, lalu ketuk Join.",
+          "Selama panggilan, ponsel Anda menampilkan kontrol rapat: bisukan, kamera, dan Leave.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Panggilan Meet yang diselenggarakan orang lain mungkin meminta host-nya mengizinkan ruangan masuk. Rapat Zoom di akun Anda sendiri berfungsi cukup dengan kedua kunci itu; rapat yang diselenggarakan akun lain juga memerlukan tinjauan Zoom atas aplikasi Anda. Setelah panggilan pertama ruangan, TV kembali ke screensaver dan Get started hilang dari halaman ruangan, untuk seterusnya.",
+      },
+      { type: "h2", text: "Yang bisa ditambahkan berikutnya" },
+      {
+        type: "list",
+        items: [
+          "Kalender, supaya ruangan menampilkan pemesanannya dan Join now: Options, lalu Settings, lalu Calendar.",
+          "Kontrol TV, untuk daya, input, volume, dan remote: Options, lalu TV, lalu Find TVs.",
+          "Layar meja: browser tablet apa pun di alamat yang sama.",
+          "Papan pintu: layar kecil apa pun yang punya browser, di alamat yang sama dengan akhiran /sign.",
+          "Dasbor, untuk memantau beberapa ruangan: dasbor diinstal di mesin lain.",
+        ],
+      },
+      { type: "h2", text: "Yang perlu diketahui" },
+      {
+        type: "warning",
+        text: "Halaman ruangan terbuka di jaringan Anda, lewat HTTP biasa. Siapa pun yang bisa menjangkau komputer ruangan di port 8080 dapat bergabung ke rapat dan keluar dari rapat lewat komputer itu. Hanya Settings yang dilindungi PIN. Tempatkan ruangan di jaringan yang Anda percayai.",
+      },
+      {
+        type: "warning",
+        text: "Terus terang, proyek ini belum mencoba langkah mulai cepat ini pada perangkat keras sungguhan. Langkah ini dijalankan di container Debian 13 setiap kali ada perubahan, sampai alamat tampil di TV dan Get started tampil di halaman ruangan. Perangkat lunak ruangan yang dipasangnya sudah berjalan di ruangan sungguhan dengan Raspberry Pi.",
+      },
+    ],
+    faq: [
+      {
+        q: "Apakah saya perlu dasbor, layar meja, atau kalender lebih dulu?",
+        a: "Tidak. Masing-masing adalah langkah berikutnya, bukan sesuatu yang Anda perlukan sebelum panggilan pertama. Semua yang dicantumkan Get started tetap ada di Options, lalu Settings.",
+      },
+      {
+        q: "Bisakah ruangan bergabung ke Microsoft Teams atau Webex?",
+        a: "Tidak. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, bergabunglah dari laptop Anda sendiri dengan kamera dan mikrofonnya.",
+      },
+      {
+        q: "Saya lupa PIN Settings. Lalu bagaimana?",
+        a: "PIN di-reset di komputer ruangan, langsung di keyboardnya atau lewat SSH: hapus file /var/lib/croom/settings-pin.json dengan sudo. Orang berikutnya yang membuka Settings memilih PIN baru.",
+      },
+      {
+        q: "Bagaimana cara memperbarui ruangan nanti?",
+        a: "Buka Options, lalu Settings, lalu Software, atau jalankan installer lagi. Menjalankannya lagi memperbarui perangkat lunak dan mempertahankan pengaturan Anda.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-settings-updates-rollback-no-terminal",
+    topic: "settings-updates",
+    title: "Cara mengubah pengaturan ruangan, memperbaruinya, dan kembali ke versi sebelumnya dari layar meja",
+    metaTitle: "Pengaturan, pembaruan, dan rollback ruangan dari layar meja",
+    description:
+      "Rawat ruangan Croom tanpa terminal: Settings dengan PIN, penyimpanan yang bisa dibatalkan, pembaruan yang kembali sendiri, Wi-Fi dengan jaring pengaman.",
+    intro:
+      "Setelah instalasi, ruangan Croom dirawat dari layar mejanya. Options, lalu Settings memuat setiap pengaturan ruangan yang dulu memerlukan SSH: konfigurasi, kunci, login Google, pemeriksaan, log, restart, pembaruan perangkat lunak, dan Wi-Fi. Halaman yang sama berfungsi di browser laptop pada alamat halaman ruangan.",
+    body: [
+      { type: "h2", text: "PIN" },
+      {
+        type: "steps",
+        items: [
+          "Di layar meja, ketuk Options, lalu Settings. Pertama kali, Anda diminta memilih PIN 4 sampai 8 digit dan memasukkannya sekali lagi.",
+          "Setelah itu Settings meminta PIN, dan tetap terbuka selama 5 menit setelah hal terakhir yang dikerjakan di dalamnya. Bilah atas menghitung mundur, misalnya Locks in 4 min.",
+          "Ketuk Lock untuk langsung menguncinya. Meninggalkan Settings ke layar siaga atau ke rapat, atau memuat ulang halaman, juga menguncinya.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Lima kali salah memasukkan PIN mengunci papan tombolnya selama 10 menit. Security mengganti PIN: PIN yang sekarang, lalu PIN baru dua kali. Kontrol sehari-hari tetap berada di luar PIN: Camera framing, Mic level, Screensaver, tampilan Door sign, remote TV, dan Key click.",
+      },
+      { type: "h2", text: "Halaman-halamannya" },
+      {
+        type: "list",
+        items: [
+          "Room: nama, lokasi, dan perusahaan ruangan, serta zona waktu.",
+          "Calendar: Google Calendar, Microsoft 365, atau tidak ada, dengan pengaturan dan kunci kalender yang dipilih.",
+          "Meetings: platform-platformnya, kunci Zoom SDK, dan Sign in to Google.",
+          "Devices: speaker, mikrofon, dan kamera, serta nama preset kamera.",
+          "Laptop switch, dan AI & dashboard: Laptop mode, pembingkaian otomatis, serta alamat dasbor dan token pendaftarannya.",
+          "Network: satu kartu per perangkat, dengan Change Wi-Fi.",
+          "Check: masing-masing satu tombol untuk Calendar, TV, Laptop switch, Google sign-in, Zoom keys, dan Dashboard.",
+          "Logs: log perangkat lunak ruangan, yang terbaru paling atas, sebagai All atau Warnings and errors.",
+          "Software: satu kartu per perangkat, dengan versinya, versi terbaru di GitHub, Update, dan Reboot.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Layar-layarnya menyebut komputer ruangan TV Pi dan layar meja Touch Pi, apa pun komputernya.",
+      },
+      { type: "h2", text: "Menyimpan, restart, dan pembatalan perubahan" },
+      {
+        type: "p",
+        text: "Setiap kolom diperiksa sebelum ada yang ditulis. Nilai yang ditolak disertai alasannya di sampingnya, dan tidak ada yang disimpan. Pengaturan yang langsung diterapkan ruangan, seperti jam pemesanan, menampilkan Saved. Pengaturan lain menampilkan Saved: applies after a restart, dan halaman menampilkan Restart now.",
+      },
+      {
+        type: "p",
+        text: "Setelah Restart now, ruangan diawasi selama 2 menit. Jika ruangan tidak menjawab dan ada perubahan tersimpan yang menunggu restart itu, konfigurasi yang terakhir dipakai ruangan saat mulai berjalan dipasang kembali dan ruangan restart lagi. Halaman lalu menampilkan Your last change was undone: the room did not start with it. Sebuah perubahan hanya dibatalkan satu kali. Lima versi sebelum setiap penyimpanan disimpan di samping file konfigurasi.",
+      },
+      { type: "h2", text: "Memperbarui ruangan" },
+      {
+        type: "steps",
+        items: [
+          "Buka Options, lalu Settings, lalu Software. Setiap perangkat punya kartu berisi versinya, versi terbaru di GitHub, dan perubahan di antara keduanya.",
+          "Ketuk Update di kartu sebuah perangkat, atau Update all. Update all memperbarui komputer ruangan paling akhir, karena pembaruannya membuat ruangan restart.",
+          "Ikuti kemajuannya di kartu. Komputer ruangan membangun versi baru di samping versi yang sedang berjalan, lalu berpindah ke versi itu dalam satu langkah dan me-restart ruangan.",
+          "Pi layar meja memasang versi baru dan restart sendiri. Panel papan pintu yang disiapkan sebagai device owner memasang rilis terbaru aplikasinya tanpa bertanya.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Versi adalah commit pada branch main di GitHub. Komputer ruangan menanyakan versi terbaru ke GitHub, tanpa akun, dan menyimpan jawabannya selama 10 menit. Jika GitHub tidak menjawab, Software menampilkan Can't check for updates right now, dan semua yang lain tetap berfungsi. Pembaruan ditolak selama rapat, dan selama ada perubahan tersimpan yang menunggu restart: ketuk Restart now dulu, baru perbarui.",
+      },
+      { type: "h2", text: "Yang kembali dengan sendirinya, dan Switch back to" },
+      {
+        type: "list",
+        items: [
+          "Komputer ruangan: jika ruangan tidak menjawab dalam 3 menit setelah pembaruan, komputer itu kembali ke versi sebelumnya, restart, dan memberi tahu bahwa pembaruan dibatalkan karena ruangan tidak berhasil mulai berjalan dengan versi baru.",
+          "Proses membangun yang gagal, atau terputus karena listrik padam, tidak pernah menyentuh versi yang sedang berjalan.",
+          "Pi layar meja: jika belum melapor dengan versi baru dalam 5 menit setelah restart, Pi itu beralih kembali dan restart lagi.",
+          "Panel papan pintu: tidak bisa kembali, karena Android hanya memasang versi yang lebih baru.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Komputer ruangan menyimpan dua versi terbaru. Switch back to, di kartunya, berpindah ke versi sebelumnya secara manual.",
+      },
+      { type: "h2", text: "Wi-Fi dengan jaring pengaman" },
+      {
+        type: "p",
+        text: "Change Wi-Fi di kartu sebuah perangkat memindahkan perangkat itu ke jaringan lain. Perangkat tetap menyimpan jaringan yang sedang dipakainya, bergabung ke jaringan baru, dan dalam 90 detik harus bisa menjalankan tugasnya di sana: layar meja atau papan pintu harus menjangkau komputer ruangan, dan komputer ruangan harus menjangkau gateway dan layar mejanya. Jika tidak, perangkat kembali ke jaringan lama dan menyebut alasannya. Jaringan WPA-Enterprise dan WEP ditolak, begitu juga penggantian Wi-Fi selama rapat.",
+      },
+      { type: "h2", text: "Kapan terminal masih diperlukan" },
+      {
+        type: "p",
+        text: "Instalasi pertama berupa sebuah perintah, dan PIN yang terlupa hanya bisa di-reset di komputer ruangan, langsung di keyboardnya atau lewat SSH. Tidak perlu restart: orang berikutnya yang membuka Settings memilih PIN baru.",
+      },
+      {
+        type: "code",
+        text: "sudo rm /var/lib/croom/settings-pin.json",
+      },
+      {
+        type: "warning",
+        text: "Terus terang soal pengujian: penyimpanan dan pembatalannya, pembaruan perangkat lunak dan rollback, serta Wi-Fi dengan jaring pengamannya diuji dengan simulasi alat-alat sistem itu sendiri, GitHub, dan Android, belum pada perangkat milik sebuah ruangan. Halaman Settings memakai HTTP biasa di jaringan kantor, jadi PIN dan kunci yang di-upload melintasinya tanpa enkripsi.",
+      },
+    ],
+    faq: [
+      {
+        q: "Bagaimana jika sebuah pembaruan merusak ruangan?",
+        a: "Komputer ruangan kembali dengan sendirinya: jika ruangan tidak menjawab dalam 3 menit, komputer itu kembali ke versi sebelumnya dan restart. Anda juga bisa kembali secara manual dengan Switch back to di kartunya. Pembaruan aplikasi panel papan pintu tidak bisa dibatalkan.",
+      },
+      {
+        q: "Bisakah saya memperbarui selama rapat?",
+        a: "Tidak. Restart, reboot, pembaruan, penggantian Wi-Fi, dan login Google ditolak selama rapat, dengan tulisan Leave the meeting first. Sebelum berpindah ke versi baru, pembaruan juga menunggu rapat yang sedang berlangsung selesai, sampai 30 menit.",
+      },
+      {
+        q: "Apakah halaman yang sama berfungsi dari laptop?",
+        a: "Ya. Buka alamat halaman ruangan, misalnya http://10.0.0.21:8080, di browser laptop di jaringan kantor, lalu Options, lalu Settings. Cara ini lebih mudah untuk menempel kunci. Hanya keyboard di layar yang tidak ada.",
+      },
+      {
+        q: "Siapa yang bisa membuka Settings?",
+        a: "Siapa pun di jaringan yang tahu PIN-nya. Bagian lain halaman ruangan tidak meminta login. Lima kali salah memasukkan PIN mengunci papan tombolnya selama 10 menit.",
+      },
+      {
+        q: "Apakah ini berfungsi jika komputer ruangannya sebuah PC?",
+        a: "Halaman-halamannya sama. Pembaruan perangkat lunak dari Settings belum diverifikasi di PC, dan Network mungkin memberi tahu bahwa jaringan PC diatur dengan cara lain. Jika TV tetap kosong setelah pembaruan di PC, jalankan installer lagi.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
 ];

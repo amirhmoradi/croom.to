@@ -176,9 +176,9 @@ export const SITE_DE: SiteCopy = {
     ],
     guidesTitle: "Anleitungen",
     guidesAll: "Alle Anleitungen",
-    originTitle: "In Frankreich gestartet, offen entwickelt",
+    originTitle: "In Frankreich gebaut, vor aller Augen",
     originBody: "Croom entstand, um Besprechungsräume nicht länger von den Firmen zu mieten, die auch die Meetings verkaufen. Gebaut wird es von den Menschen, die es nutzen.",
-    originBy: "Gestartet von",
+    originBy: "Gebaut von",
     supportTitle: "Hilf mit, es besser zu machen",
     supportBody: "Hast du Croom an einem Fernseher, einer Kamera oder einem Panel ausprobiert, die wir nicht kennen? Erzähl uns, was passiert ist.",
     supportIssue: "Issue eröffnen",
@@ -307,10 +307,10 @@ export const SITE_DE: SiteCopy = {
         ],
       },
       {
-        title: "Woher es kommt",
+        title: "Wer es baut",
         paras: [
-          "Croom ist aus PiMeet von Peter Mansour hervorgegangen, das als Erstes zeigte, dass ein Raspberry Pi einen Besprechungsraum betreiben kann. Amir Moradi hat Croom in Frankreich gestartet.",
-          "Das meiste, was ein Raum heute kann, hat Ben gebaut, während er Croom in echten Konferenzräumen betrieb. Gebaut wird es von den Menschen, die es nutzen. Richte einen Raum ein, und du gehörst dazu.",
+          "Croom wird in Frankreich von Amir Moradi gebaut, vor aller Augen: Jede Änderung ist öffentlich.",
+          "Es baut auf der Arbeit anderer auf, denen im Repository gedankt wird. Richte einen Raum ein, erzähl uns, was passiert ist, und du baust mit.",
         ],
       },
     ],
@@ -459,12 +459,11 @@ export const SITE_DE: SiteCopy = {
     tagline: "Der Besprechungsraum, der auf einem Raspberry Pi läuft. Kostenlos und Open Source.",
     /** One line that explains the name. */
     name: "Croom: ein Konferenzraum, der dir gehört",
-    startedBy: "In Frankreich gestartet von",
-    builtOn: "Basiert auf",
-    by: "von",
-    roomSoftware: "Raumsoftware von",
+    builtBy: "In Frankreich gebaut von",
     icons: "Icons",
     typeface: "Schrift",
+    /** A small link to the repository's ACKNOWLEDGEMENTS.md: the site itself names nobody else. */
+    acknowledgements: "Danksagungen",
     source: "Quellcode",
     /** Followed by a link to Cachety. */
     licenseSite: "Code der Website unter AGPL-3.0, von",

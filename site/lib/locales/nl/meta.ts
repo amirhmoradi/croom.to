@@ -12,7 +12,7 @@ export const META_NL: LocaleMeta = {
   guides: {
     title: "Handleidingen: stap voor stap een ruimte inrichten | Croom",
     description:
-      "Stap voor stap een Croom-ruimte inrichten op een Raspberry Pi: Google Agenda, Google Meet, Zoom, het deurbord, de tv, het dashboard en Laptop mode.",
+      "Stap voor stap een Croom-ruimte inrichten op een Raspberry Pi of pc: agenda's, Google Meet, Zoom, het deurbord, de tv, updates, het dashboard en Laptop mode.",
   },
   compare: {
     title: "Croom vergeleken met andere vergaderruimtesystemen | Croom",

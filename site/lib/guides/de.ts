@@ -810,4 +810,507 @@ export const GUIDES_DE: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "mini-pc-conference-room-system-debian-ubuntu",
+    topic: "pc-room",
+    title: "So nutzt du einen Mini-PC als Raumcomputer im Konferenzraum, mit Debian oder Ubuntu",
+    metaTitle: "Mini-PC als Konferenzraum-Computer: Debian oder Ubuntu",
+    description:
+      "Stell statt eines Raspberry Pi einen Mini-PC hinter den Fernseher: Debian 13 oder Ubuntu 24.04 LTS ohne Desktop, ein Installer, und was noch ungeprüft ist.",
+    intro:
+      "Der Raumcomputer hinter dem Fernseher kann statt des Raspberry Pi ein gewöhnlicher PC sein, etwa ein Mini-PC oder ein NUC. Die Raumsoftware ist auf beiden dieselbe. Ehrlich gesagt, gleich zu Beginn: Ein PC wurde noch nicht in einem Raum ausprobiert. Die PC-Installation ist nur in Containern geprüft, also betrachte den ersten PC-Raum als Versuch.",
+    body: [
+      { type: "h2", text: "Was du brauchst" },
+      {
+        type: "list",
+        items: [
+          "Einen PC mit einem 64-Bit-Prozessor von Intel oder AMD (x86-64), etwa einen Mini-PC oder einen NUC, und ein HDMI-Kabel zum Fernseher des Raums.",
+          "Debian 13 (trixie) oder Ubuntu 24.04 LTS (noble), ohne Desktop-Umgebung installiert. Jedes andere System und jede andere Version dieser beiden wird abgelehnt. macOS und Windows werden nicht unterstützt.",
+          "Eine USB-Kamera und eine Freisprecheinrichtung. Croom wurde an der Logitech MeetUp entwickelt; jede USB-Kamera und Freisprecheinrichtung nimmt an Meetings teil.",
+          "Dein Handy oder deinen Laptop im selben Netzwerk und, für das erste Meeting, ein Google-Konto für den Raum oder die Schlüssel einer Meeting-SDK-App von Zoom.",
+        ],
+      },
+      { type: "h2", text: "Das System ohne Desktop installieren" },
+      {
+        type: "steps",
+        items: [
+          "Für Debian 13: Entferne im Debian-Installer bei „Software selection“ (Softwareauswahl) das Häkchen beim Desktop und behalte „SSH server“ (SSH-Server) und „standard system utilities“ (Standard-Systemwerkzeuge).",
+          "Für Ubuntu 24.04 LTS: Installiere Ubuntu Server, nicht die Desktop-Ausgabe.",
+          "Leg bei der Installation ein Benutzerkonto an. Der Raum läuft unter diesem Konto.",
+          "Schließ den Fernseher über HDMI und Kamera und Freisprecheinrichtung über USB an, und verbinde den PC mit dem Netzwerk.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Warum ohne Desktop: Der Installer fügt den hinzu, auf dem sich der Browser des Fernsehers öffnet. Ein PC, der schon einen eigenen Desktop startet, etwa den von GNOME oder KDE, wird mit den Worten „This PC already starts a desktop of its own“ (Dieser PC startet schon einen eigenen Desktop) abgelehnt, und nichts an ihm wird geändert.",
+      },
+      { type: "h2", text: "Croom installieren" },
+      {
+        type: "p",
+        text: "Für einen einzelnen Raum musst du keine Datei bearbeiten. Melde dich mit dem Konto an, das du angelegt hast, an der Tastatur oder per SSH, hol das Repository und führ den Installer aus. Ohne Namen wird der Raum nach dem Rechner benannt:",
+      },
+      {
+        type: "code",
+        text: "sudo apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nsudo bash installer/install.sh --name \"Board room\"\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Debian installiert kein sudo, wenn root ein Passwort bekommt. Auf einem solchen PC wirst du root und führst den Installer stattdessen mit dem Namen des Raumbenutzers aus:",
+      },
+      {
+        type: "code",
+        text: "apt-get install -y git\ngit clone https://github.com/amirhmoradi/croom.to.git && cd croom.to\nbash installer/install.sh --user <name>\nreboot",
+      },
+      {
+        type: "p",
+        text: "Nach dem Neustart zeigt der Fernseher „Set up this room“ (Diesen Raum einrichten) und die Adresse der Raumseite, daneben einen QR-Code. Ein PC, der ohne Desktop installiert wurde, antwortet auf keinen .local-Namen, deshalb zeigt der Fernseher die Adresse nur in Zahlen. Öffne sie auf deinem Handy oder Laptop: Alles Weitere steht unter „Options“ (Optionen), dann „Settings“ (Einstellungen), wie bei einem Raspberry Pi. Bei mehreren Räumen bekommt jeder PC eine vorbereitete Konfiguration, wie es die Anleitung zum Raspberry Pi beschreibt.",
+      },
+      { type: "h2", text: "Was der Installer auf einem PC tut" },
+      {
+        type: "steps",
+        items: [
+          "Er prüft den PC und ändert nichts an einem, den er nicht einrichten kann. Das System muss Debian 13 oder Ubuntu 24.04 LTS sein, von systemd gestartet, ohne eigenen Desktop, und jedes Paket, das der Raum braucht, muss installierbar sein. Jede Ablehnung endet mit „Nothing was changed“ (Nichts wurde geändert).",
+          "Er holt die Software des Raums: die Systempakete, die Raumsoftware als Release, den Meeting-Browser sowie die Konfiguration und die Schlüssel des Raums. Bricht dieser Schritt ab, wurde nichts aktiviert, und der PC startet wie zuvor. Führ den Installer noch einmal aus.",
+          "Erst dann richtet er den PC so ein, dass er den Raum startet. Der Benutzer des Raums wird beim Hochfahren angemeldet, direkt in einen schlichten Desktop ohne Leiste und ohne Symbole, der Fernseher wird auf 1920 mal 1080 bei 60 Hz eingestellt, und die beiden Dienste des Raums werden aktiviert.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Den Installer noch einmal auszuführen ist jederzeit gefahrlos, und so wird ein PC auch von Hand aktualisiert.",
+      },
+      { type: "h2", text: "Was anders ist als bei einem Raspberry Pi" },
+      {
+        type: "list",
+        items: [
+          "Kein Laptop-Umschalter. Ein PC hat keine GPIO-Stiftleiste für das Relais; deshalb sagt „Settings“, dann „Laptop switch“ (Laptop-Umschalter), warum, ohne Felder und ohne „Test the switch“ (Umschalter testen).",
+          "Kein VNC und kein Symbol „Start Croom“ (Croom starten). Melde den Raum vom Tisch aus bei Google an, unter „Settings“, dann „Meetings“, dann „Sign in to Google“ (Bei Google anmelden).",
+          "Schlüssel nur per Upload. Ein schlichter Desktop bindet von selbst keinen USB-Stick ein, deshalb findet „From USB stick“ (Vom USB-Stick) keinen: Nutze „Upload“ von einem Laptop.",
+          "„Settings“, dann „Network“ (Netzwerk), hat vielleicht nichts zu zeigen. Ein PC, der ohne Desktop installiert wurde, richtet sein Netzwerk ohne NetworkManager ein, und der Installer lässt das unangetastet. Ist NetworkManager installiert und verwaltet er die Schnittstelle, funktioniert die Seite wie bei einem Pi.",
+          "Bleibt der Fernseher nach einem Software-Update über „Settings“ schwarz, führ den Installer noch einmal aus. Nur der Installer fügt die Systembibliotheken hinzu, die ein neuerer Meeting-Browser vielleicht einmal braucht.",
+          "Auf den Bildschirmen steht weiterhin „TV Pi“, „Room Pi mouse“ und „Touch Pi“. Das sind Namen auf der Seite, keine Prüfungen der Hardware.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Sollte der Dienst des Raums einmal stoppen, starte ihn per SSH:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl start croom",
+      },
+      { type: "h2", text: "Der Tischbildschirm auf einem PC" },
+      {
+        type: "p",
+        text: "Ein zweiter PC kann der Tischbildschirm sein, nur mit Debian 13. Ubuntu wird dort abgelehnt, weil sein Chromium ein Snap ist. Klone das Repository darauf, führ diesen Befehl mit der Adresse des Raumcomputers aus und starte den PC dann einmal neu:",
+      },
+      {
+        type: "code",
+        text: "sudo bash installer/install-kiosk.sh --url http://<device>:8080/",
+      },
+      {
+        type: "p",
+        text: "Die Raumseite öffnet sich dann bei jedem Start im Vollbild. Sie läuft mit 1,5-facher Skalierung, gewählt für ein Touch-Panel mit 1920 mal 1200, und dafür gibt es noch keine Einstellung: Auf einem Touchscreen anderer Größe passt die Seite vielleicht nicht.",
+      },
+      { type: "h2", text: "Was geprüft ist und was nicht" },
+      {
+        type: "p",
+        text: "Alles hier lief bei jeder Änderung in Wegwerf-Containern mit Debian 13 und Ubuntu 24.04: die Ablehnungen, die Pakete, die Installation als Release, die Unit-Dateien der Dienste, die Raumseite, das Türschild und die Fernseher-Seite, die auf Port 8080 antworten, und der Browser des Fernsehers, der sich auf einem Desktop ohne Bildschirm öffnet. Nichts lief auf echter PC-Hardware.",
+      },
+      {
+        type: "warning",
+        text: "Nicht geprüft, weil ein Container es nicht zeigen kann: die Anmeldung beim Hochfahren, das Bild auf einem echten Fernseher, eine echte Kamera, ein echtes Mikrofon und ein echter Lautsprecher, Ton über HDMI, die virtuelle Maus, ein echtes Meeting in Zoom oder Google Meet, „Sign in to Google“, ein Software-Update über „Settings“ und was der PC nach einem Stromausfall tut. Der Installer ändert keine Energieeinstellung: Stell die Firmware des PC so ein, dass er startet, wenn der Strom zurückkommt.",
+      },
+    ],
+    faq: [
+      {
+        q: "Kann ich einen PC nutzen, der schon einen Desktop hat, etwa Ubuntu Desktop?",
+        a: "Nein. Der Installer lehnt einen PC ab, der schon einen eigenen Desktop startet, und ändert nichts an ihm. Installiere Debian 13 ohne Desktop oder Ubuntu Server 24.04 LTS.",
+      },
+      {
+        q: "Funktioniert es mit Windows, macOS oder einem anderen Linux?",
+        a: "Nein. Auf einem PC wird Croom auf Debian 13 oder Ubuntu 24.04 LTS installiert, 64-Bit. Jedes andere System und jede andere Version dieser beiden wird abgelehnt. macOS und Windows werden nicht unterstützt.",
+      },
+      {
+        q: "Ist ein PC ein besserer Raumcomputer als ein Raspberry Pi?",
+        a: "Das weiß noch niemand. Die Raumsoftware lief in echten Räumen auf einem Raspberry Pi. Auf einem PC wurde noch nichts auf echter Hardware ausprobiert, und ein PC hat keinen Laptop-Umschalter. Nimm einen PC, wenn du einen übrig hast und bereit bist zu berichten, wie es lief.",
+      },
+      {
+        q: "Wie wird ein PC-Raum aktualisiert?",
+        a: "Vom Tischbildschirm aus, unter „Options“, dann „Settings“, dann „Software“, wie bei einem Raspberry Pi, oder indem du den Installer auf dem PC noch einmal ausführst. Ein Update über „Settings“ ist auf einem PC noch nicht geprüft.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "microsoft-365-room-calendar-meeting-room-display",
+    topic: "microsoft-365-calendar",
+    title: "So zeigst du einen Microsoft-365-Raumkalender auf den Bildschirmen eines Besprechungsraums",
+    metaTitle: "Microsoft-365-Raumkalender im Besprechungsraum anzeigen",
+    description:
+      "Lass einen Croom-Raum ein Microsoft-365-Raumpostfach lesen: App-Registrierung, Lesezugriff nur auf die Raumpostfächer, vier Werte in „Settings“, Prüfung.",
+    intro:
+      "Ein Croom-Raum kann statt eines Google-Kalenders die Buchungen eines Microsoft-365-Raumpostfachs lesen. Sie erscheinen auf dem Tischbildschirm, dem Türschild und dem Fernseher, und „Join now“ (Jetzt beitreten) tritt denen bei, die einen Link zu Zoom oder Google Meet haben. Ehrlich gesagt, gleich zu Beginn: Das ist nur an einer Simulation von Microsoft Graph geprüft, nie an einem echten Mandanten.",
+    body: [
+      { type: "h2", text: "Was ein Microsoft-365-Raum kann und was nicht" },
+      {
+        type: "list",
+        items: [
+          "Er zeigt die Buchungen des Raumpostfachs für die Woche, mit jedem einzelnen Termin eines Serienmeetings, und prüft den Kalender alle 15 Sekunden.",
+          "„Join now“ tritt einer Buchung bei, die einen Link zu Zoom oder Google Meet hat. Ein Zoom- oder Meet-Link, der in die Einladung getippt wurde, hat Vorrang vor dem Teams-Meeting, das Outlook anhängt.",
+          "Eine Buchung, die nur einen Link zu Teams oder Webex hat, wird als Buchung angezeigt und nicht zum Beitreten angeboten. Der Raum tritt Zoom und Google Meet bei.",
+        ],
+      },
+      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
+      {
+        type: "p",
+        text: "Der Raum liest diesen Kalender und bucht nicht darin. „Use now“ (Jetzt nutzen), „Book room“ (Raum buchen) und „End now“ (Jetzt beenden) brauchen Google Kalender, also hat ein Microsoft-365-Raum keines davon. Auf seinen Bildschirmen steht „Book this room in Outlook: booking here needs Google Calendar“ (Buche diesen Raum in Outlook: Buchen hier braucht Google Kalender). Die Leute buchen den Raum in Outlook.",
+      },
+      {
+        type: "p",
+        text: "Solange Microsoft nicht erreichbar ist, behält der Raum die zuletzt gelesenen Buchungen und meldet „Calendar offline since“ (Kalender offline seit), mit der Uhrzeit. Er behält sie nur im Arbeitsspeicher. Ein Raum, der neu startet, während Microsoft nicht erreichbar ist, hat also keine Buchungen zu zeigen, bis Microsoft antwortet.",
+      },
+      { type: "h2", text: "Die Anwendung registrieren" },
+      {
+        type: "p",
+        text: "Das wird einmal erledigt, im Microsoft Entra Admin Center. Microsofts eigene Seite „Register an application“ (Eine Anwendung registrieren) hat die aktuellen Beschriftungen des Portals.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Öffne „Identity“ (Identität), dann „Applications“ (Anwendungen), dann „App registrations“ (App-Registrierungen), dann „New registration“ (Neue Registrierung). Gib ihr einen Namen, zum Beispiel Croom rooms, wähle „Accounts in this organizational directory only“ (Nur Konten in diesem Organisationsverzeichnis), lass die Umleitungs-URI leer und drück „Register“ (Registrieren).",
+          "Kopiere unter „Overview“ (Übersicht) der App die „Application (client) ID“ (Anwendungs-ID) und die „Directory (tenant) ID“ (Verzeichnis-ID).",
+          "Öffne „Certificates & secrets“ (Zertifikate und Geheimnisse), dann „New client secret“ (Neuer geheimer Clientschlüssel). Kopiere sofort den „Value“ (Wert) des Secrets: Er wird nur in diesem Moment angezeigt. Die „Secret ID“ daneben ist nicht das Secret.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "Füg unter „API permissions“ (API-Berechtigungen) nicht die Anwendungsberechtigung Calendars.Read von Microsoft Graph hinzu. Dort erteilt, lässt sie die Anwendung den Kalender jedes Postfachs der Organisation lesen. Die Berechtigung wird nur für die Raumpostfächer vergeben, im nächsten Schritt.",
+      },
+      { type: "h2", text: "Die Raumpostfächer lesen lassen, und keine anderen" },
+      {
+        type: "p",
+        text: "Microsofts Weg, einer Anwendung eine Berechtigung nur für einige Postfächer zu geben, ist RBAC for Applications in Exchange Online. Dafür braucht es ein Mitglied der Rollengruppe Organization Management. In Exchange Online PowerShell, nach Connect-ExchangeOnline:",
+      },
+      {
+        type: "code",
+        text: "New-ServicePrincipal -AppId <Application ID> -ObjectId <Object ID of the enterprise application> -DisplayName \"Croom rooms\"\nSet-Mailbox -Identity room1@example.com -CustomAttribute1 \"CroomRoom\"\nNew-ManagementScope -Name \"Croom rooms\" -RecipientRestrictionFilter \"CustomAttribute1 -eq 'CroomRoom'\"\nNew-ManagementRoleAssignment -App <Application ID> -Role \"Application Calendars.Read\" -CustomResourceScope \"Croom rooms\"\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource room1@example.com\nTest-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.else@example.com",
+      },
+      {
+        type: "list",
+        items: [
+          "Die erste Zeile macht die Anwendung bei Exchange bekannt. Beide IDs stammen von der Seite „Enterprise applications“ (Unternehmensanwendungen) in Entra, nicht aus „App registrations“, deren Object ID eine andere ist.",
+          "Die nächsten beiden markieren die Raumpostfächer, die Croom liest, und bilden daraus einen Geltungsbereich. Führ die Zeile mit Set-Mailbox einmal für jeden Raum aus.",
+          "Die vierte gibt nur lesenden Zugriff auf die Kalender dieser Postfächer.",
+          "Die letzten beiden beweisen es: InScope ist True für einen Raum und False für das Postfach von jemand anderem.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Laut Microsoft kann es 30 Minuten bis 2 Stunden dauern, bis eine Änderung an den Berechtigungen einer Anwendung wirkt. Schlägt die Prüfung des Raums direkt nach diesem Schritt fehl, warte und versuch es noch einmal.",
+      },
+      { type: "h2", text: "Die Einladung im Kalender des Raums behalten" },
+      {
+        type: "p",
+        text: "Ein Raumpostfach, wie Exchange es anlegt, löscht den Text jeder Einladung und ersetzt ihren Betreff durch den Namen des Organisators. Der Raum zeigt dann für jedes Meeting den Namen des Organisators und findet keinen Zoom- oder Meet-Link zum Beitreten. Um beides zu behalten, für jeden Raum:",
+      },
+      {
+        type: "code",
+        text: "Set-CalendarProcessing -Identity room1@example.com -DeleteComments $false -DeleteSubject $false -AddOrganizerToSubject $false",
+      },
+      { type: "h2", text: "Die Werte auf den Raum bringen" },
+      {
+        type: "steps",
+        items: [
+          "Tippe auf dem Tischbildschirm, oder im Browser eines Laptops unter der Adresse der Raumseite, was zum Einfügen bequemer ist, auf „Options“ (Optionen), dann „Settings“ (Einstellungen), gib die PIN ein und öffne „Calendar“.",
+          "Wähle unter „Calendar“ den Eintrag „Microsoft 365“. Die Seite zeigt dann die Einstellungen für Microsoft 365 anstelle der Einstellungen für Google.",
+          "Gib die „Directory (tenant) ID“, die „Application (client) ID“ und unter „Room mailbox“ (Raumpostfach) das Postfach des Raums ein, etwa room1@example.com.",
+          "Bei „Client secret“ tippst du auf „Type the secret“ (Secret eintippen) und fügst den „Value“ des Secrets ein. Er wird nie wieder angezeigt: Die Seite sagt nur, wann er gespeichert wurde.",
+          "Tippe auf „Save“ (Speichern), dann auf „Restart now“ (Jetzt neu starten).",
+        ],
+      },
+      { type: "h2", text: "Prüfen" },
+      {
+        type: "p",
+        text: "Öffne „Settings“, dann „Check“ (Prüfen), und tippe auf „Calendar“. Die Prüfung meldet sich an, nennt das Raumpostfach und listet die Buchungen der nächsten sieben Tage auf, jede mit ihrem Link. Bei einem Teams-Meeting steht dort „Teams link (the room does not join Teams)“ (Teams-Link: Der Raum tritt Teams nicht bei). Wird der Kalender nicht gelesen, sagt sie, warum: Der Mandant, die Client-ID oder das Secret wurde abgelehnt, mit Microsofts Code, oder das Raumpostfach wurde nicht gefunden oder ist für diese Anwendung nicht freigegeben, und das ist der Exchange-Schritt. Dieselbe Prüfung läuft auch in einem Terminal auf dem Raumcomputer:",
+      },
+      {
+        type: "code",
+        text: "/opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml",
+      },
+      {
+        type: "p",
+        text: "Vergleiche dann die Buchungen der ersten Tage auf den Bildschirmen des Raums mit Outlook. Noch hat niemand einen Raum mit Microsoft 365 betrieben, deshalb ist dieser erste Vergleich wichtig.",
+      },
+      {
+        type: "warning",
+        text: "Ein Client-Secret läuft an dem Datum ab, das beim Anlegen gewählt wurde, und ab diesem Tag wird der Kalender nicht mehr gelesen. Leg vorher ein neues an und speichere es unter „Settings“. Nationale Clouds, etwa US Government und China, werden nicht unterstützt.",
+      },
+    ],
+    faq: [
+      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
+      {
+        q: "Kann man den Raum am Türschild oder am Tisch buchen?",
+        a: "Nicht mit einem Microsoft-365-Kalender. Der Raum liest ihn und bucht nicht darin, und auf seinen Bildschirmen steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Buchen an den Bildschirmen des Raums braucht Google Kalender.",
+      },
+      {
+        q: "Tritt der Raum einem Teams-Meeting aus dem Kalender bei?",
+        a: "Nein. Eine Buchung, die nur einen Teams-Link hat, wird als Buchung angezeigt, ohne Schaltfläche „Join“ (Beitreten). Wird ein Link zu Zoom oder Google Meet in die Einladung getippt, tritt der Raum diesem bei.",
+      },
+      {
+        q: "Was kann die Anwendung lesen?",
+        a: "Nur die Kalender der Raumpostfächer, die du in ihren Geltungsbereich gelegt hast, und sie schreibt nie. Die Rolle ist Application Calendars.Read, weil der Raum den Text jeder Einladung braucht, um darin den Zoom- oder Meet-Link und den Kenncode zu finden.",
+      },
+      {
+        q: "Wo wird das Client-Secret aufbewahrt?",
+        a: "Auf dem Raumcomputer, in /etc/croom/microsoft-credentials.json, lesbar nur für den Benutzer des Raums. Es wird nie in die Konfigurationsdatei geschrieben, nie protokolliert und nie wieder angezeigt.",
+      },
+      {
+        q: "Wie werden private Meetings angezeigt?",
+        a: "Ein Raumpostfach entfernt die Privat-Markierung einer Einladung, sofern RemovePrivateProperty nicht mit Set-CalendarProcessing auf false gesetzt ist. Eine Buchung, die die Markierung noch trägt, wird auf den Bildschirmen des Raums als „Private meeting“ (Privates Meeting) angezeigt.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "small-meeting-room-huddle-room-setup",
+    topic: "quick-start",
+    title: "So richtest du einen kleinen Besprechungsraum oder Huddle Room für Videoanrufe ein",
+    metaTitle: "Kleinen Besprechungsraum oder Huddle Room einrichten",
+    description:
+      "Kleiner Besprechungsraum mit Raspberry Pi, Fernseher, USB-Kamera: ein Befehl, kein Dashboard, keine Konfigurationsdatei, dann ein Zoom- oder Meet-Meeting.",
+    intro:
+      "Ein kleiner Besprechungsraum oder Huddle Room braucht wenig: einen Fernseher, eine Kamera mit Mikrofon und etwas, das dem Meeting beitritt. Mit Croom ist das ein Raspberry Pi hinter dem Fernseher, mit deinem Handy als Fernbedienung. Das ist der Schnellstart für einen Raum: kein Dashboard, kein Tischbildschirm, kein Türschild, kein Kalender und keine Datei, die du bearbeiten musst.",
+    body: [
+      { type: "h2", text: "Was ein kleiner Raum braucht" },
+      {
+        type: "list",
+        items: [
+          "Einen Raumcomputer: einen Raspberry Pi 4 (4 GB) oder Pi 5 mit Raspberry Pi OS, 64-bit, mit Desktop. An seine Stelle kann ein PC mit Debian 13 oder Ubuntu 24.04 LTS treten; diese Installation ist nur in Containern geprüft.",
+          "Einen Fernseher an seinem HDMI-Anschluss.",
+          "Eine USB-Kamera mit Mikrofon und einen Lautsprecher: den der Kamera oder den des Fernsehers.",
+          "Dein Netzwerk. Der Raumcomputer und dein Handy oder Laptop müssen im selben sein.",
+          "Für das erste Meeting eines von beiden: ein Google-Konto für den Raum, um Google Meet beizutreten, oder die Schlüssel einer Meeting-SDK-App von Zoom, um Zoom beizutreten.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Ohne eines von beiden startet der Raum und zeigt seine Seiten, tritt aber keinem Meeting bei. Google Meet weist einen Gast ab, der über einen automatisierten Browser kommt, und Zoom blockiert einen solchen in seinem Webclient. Croom tarnt seinen Browser nicht, um das zu umgehen. Die Räume des Projekts nutzen einen Google-Workspace-Nutzer; ein privates Google-Konto wurde nicht ausprobiert.",
+      },
+      { type: "h2", text: "Installieren: ein Befehl" },
+      {
+        type: "p",
+        text: "Auf dem Raumcomputer, angemeldet als dessen üblicher Benutzer, mit einer Tastatur oder per SSH:",
+      },
+      {
+        type: "code",
+        text: "curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer/install.sh | sudo bash\nsudo reboot",
+      },
+      {
+        type: "p",
+        text: "Das ist die ganze Installation. Sie dauert einige Minuten: Sie lädt die Raumsoftware und einen Browser herunter. Der Installer schreibt die Konfiguration des Raums selbst: ein Raum, kein Dashboard, kein Kalender, keine Fernsehersteuerung. Ohne Namen wird der Raum nach dem Rechner benannt. Um ihm einen Namen zu geben, gib der ersten Zeile stattdessen dieses Ende:",
+      },
+      {
+        type: "code",
+        text: "| sudo bash -s -- --name \"Huddle room\"",
+      },
+      {
+        type: "tip",
+        text: "Um das Skript zu lesen, bevor du es als root ausführst, klone das Repository und führ installer/install.sh von dort mit derselben Option --name aus, dann starte neu.",
+      },
+      { type: "h2", text: "Was du siehst" },
+      { type: "visual", name: "first-run-tv" },
+      {
+        type: "steps",
+        items: [
+          "Nach dem Neustart zeigt der Fernseher „Set up this room“ (Diesen Raum einrichten) und groß eine Adresse, etwa http://192.168.1.20:8080, daneben dieselbe Adresse als QR-Code.",
+          "Öffne die Adresse auf deinem Handy oder Laptop, oder richte die Kamera deines Handys auf den Code. Das ist die Raumseite.",
+          "Bei einem neuen Raum zeigt die Raumseite „Get started“ (Loslegen): „Sign in to Google“ (Bei Google anmelden), „Add Zoom keys“ (Zoom-Schlüssel hinzufügen), „Choose a Settings PIN“ (PIN für die Einstellungen wählen), „Connect a calendar“ (Kalender verbinden) und „Pair the TV“ (Fernseher koppeln). Jede Zeile sagt, wie es damit gerade steht, und ein Tippen öffnet den Bildschirm, auf dem du das erledigst.",
+        ],
+      },
+      { type: "visual", name: "get-started" },
+      {
+        type: "p",
+        text: "Zeigt der Fernseher ein paar Minuten nach dem Neustart nichts Neues, sieh dir die Raumsoftware auf dem Raumcomputer an:",
+      },
+      {
+        type: "code",
+        text: "sudo systemctl status croom\nsudo journalctl -u croom -n 50",
+      },
+      { type: "h2", text: "Das erste Meeting" },
+      {
+        type: "steps",
+        items: [
+          "Mit Google Meet: Tippe auf „Sign in to Google“. Beim ersten Mal wählst du eine PIN mit 4 bis 8 Ziffern. Googles Anmeldeseite öffnet sich auf dem Fernseher, dein Handy wird zum Touchpad dafür, und „Type on the TV“ (Auf dem Fernseher tippen) blendet eine Tastatur ein. Melde dich mit dem Google-Konto des Raums an, dann tippe auf „Done“ (Fertig).",
+          "Mit Zoom: Tippe auf „Add Zoom keys“, dann auf „Type the keys“ (Schlüssel eintippen). Gib den SDK-Schlüssel und das SDK-Secret ein, tippe auf „Save the keys“ (Schlüssel speichern), dann auf „Restart now“ (Jetzt neu starten).",
+          "Füg unter „Join with a link“ (Mit einem Link beitreten) einen Link ein oder tippe eine Zoom-Meeting-ID oder einen Meet-Code ein, und tippe auf „Join“ (Beitreten).",
+          "Während des Meetings zeigt dein Handy dessen Bedienelemente: Stummschalten, Kamera und „Leave“ (Verlassen).",
+        ],
+      },
+      {
+        type: "p",
+        text: "Bei einem Meet-Meeting, das jemand anderes hostet, muss vielleicht der Host den Raum hereinlassen. Zoom-Meetings über dein eigenes Konto funktionieren allein mit den beiden Schlüsseln; Meetings, die ein anderes Konto hostet, brauchen außerdem Zooms Prüfung deiner App. Nach dem ersten Meeting des Raums kehrt der Fernseher zu seinem Bildschirmschoner zurück, und „Get started“ verschwindet von der Raumseite, endgültig.",
+      },
+      { type: "h2", text: "Was du als Nächstes hinzufügen kannst" },
+      {
+        type: "list",
+        items: [
+          "Einen Kalender, damit der Raum seine Buchungen und „Join now“ (Jetzt beitreten) zeigt: „Options“ (Optionen), dann „Settings“ (Einstellungen), dann „Calendar“.",
+          "Die Fernsehersteuerung, für Ein/Aus, Eingang, Lautstärke und eine Fernbedienung: „Options“, dann „TV“, dann „Find TVs“ (Fernseher suchen).",
+          "Einen Tischbildschirm: der Browser eines beliebigen Tablets unter derselben Adresse.",
+          "Ein Türschild: jeder kleine Bildschirm mit einem Browser unter derselben Adresse mit /sign am Ende.",
+          "Das Dashboard, um mehrere Räume im Blick zu behalten: Es wird auf einem anderen Rechner installiert.",
+        ],
+      },
+      { type: "h2", text: "Gut zu wissen" },
+      {
+        type: "warning",
+        text: "Die Seiten des Raums stehen in deinem Netzwerk offen, über unverschlüsseltes HTTP. Wer den Raumcomputer auf Port 8080 erreichen kann, kann darüber einem Meeting beitreten und es verlassen. Nur „Settings“ liegt hinter der PIN. Stell den Raum in ein Netzwerk, dem du vertraust.",
+      },
+      {
+        type: "warning",
+        text: "Ehrlich gesagt: Das Projekt hat den Schnellstart noch nicht auf echter Hardware ausprobiert. Er läuft bei jeder Änderung in einem Container mit Debian 13, bis zur Adresse auf dem Fernseher und „Get started“ auf der Raumseite. Die Raumsoftware, die er installiert, lief in echten Räumen auf einem Raspberry Pi.",
+      },
+    ],
+    faq: [
+      {
+        q: "Brauche ich zuerst ein Dashboard, einen Tischbildschirm oder einen Kalender?",
+        a: "Nein. Jedes davon ist ein nächster Schritt, nichts, was du vor dem ersten Meeting brauchst. Alles, was „Get started“ aufgeführt hat, bleibt unter „Options“, dann „Settings“.",
+      },
+      {
+        q: "Kann der Raum Microsoft Teams oder Webex beitreten?",
+        a: "Nein. Der Raum tritt Zoom und Google Meet bei. Einem anderen Meeting trittst du von deinem eigenen Laptop aus bei, mit dessen Kamera und Mikrofon.",
+      },
+      {
+        q: "Ich habe die PIN für „Settings“ vergessen. Was nun?",
+        a: "Sie wird auf dem Raumcomputer zurückgesetzt, an seiner Tastatur oder per SSH: Lösch die Datei /var/lib/croom/settings-pin.json mit sudo. Wer „Settings“ als Nächstes öffnet, wählt eine neue PIN.",
+      },
+      {
+        q: "Wie aktualisiere ich den Raum später?",
+        a: "Öffne „Options“, dann „Settings“, dann „Software“, oder führ den Installer noch einmal aus. Ihn noch einmal auszuführen aktualisiert die Software und behält deine Einstellungen.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
+  {
+    slug: "meeting-room-settings-updates-rollback-no-terminal",
+    topic: "settings-updates",
+    title: "So änderst du vom Tischbildschirm aus die Einstellungen eines Raums, aktualisierst ihn und kehrst zur vorherigen Version zurück",
+    metaTitle: "Einstellungen, Updates und Rollback vom Tischbildschirm",
+    description:
+      "Pflege einen Croom-Raum ohne Terminal: „Settings“ hinter der PIN, Speichern mit Rückgängig, Updates, die von selbst zurückgehen, WLAN mit Sicherheitsnetz.",
+    intro:
+      "Nach der Installation wird ein Croom-Raum von seinem Tischbildschirm aus gepflegt. Unter „Options“ (Optionen), dann „Settings“ (Einstellungen), steht jede Einstellung des Raums, für die früher SSH nötig war: die Konfiguration, die Schlüssel, die Google-Anmeldung, die Prüfungen, das Protokoll, Neustarts, Software-Updates und WLAN. Dieselben Seiten funktionieren im Browser eines Laptops unter der Adresse der Raumseite.",
+    body: [
+      { type: "h2", text: "Die PIN" },
+      {
+        type: "steps",
+        items: [
+          "Tippe auf dem Tischbildschirm auf „Options“, dann „Settings“. Beim ersten Mal sollst du eine PIN mit 4 bis 8 Ziffern wählen und sie noch einmal eingeben.",
+          "Danach wird die PIN verlangt, und „Settings“ bleibt 5 Minuten nach der letzten Aktion darin entsperrt. Die obere Leiste zählt herunter, zum Beispiel „Locks in 4 min“ (Sperrt in 4 Min.).",
+          "Tippe auf „Lock“ (Sperren), um es sofort zu beenden. Auch wer „Settings“ verlässt, zum Hauptbildschirm oder in ein Meeting, oder die Seite neu lädt, beendet es.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Fünf falsche PINs sperren das Tastenfeld für 10 Minuten. „Security“ (Sicherheit) ändert die PIN: die aktuelle, dann zweimal die neue. Die alltäglichen Bedienelemente bleiben außerhalb der PIN: „Camera framing“ (Kameraausrichtung), „Mic level“ (Mikrofonpegel), der „Screensaver“ (Bildschirmschoner), das Aussehen des Türschilds unter „Door sign“ (Türschild), die Fernbedienung für den Fernseher und „Key click“ (Tastenklick).",
+      },
+      { type: "h2", text: "Die Seiten" },
+      {
+        type: "list",
+        items: [
+          "„Room“ (Raum): Name, Standort und Unternehmen des Raums und die Zeitzone.",
+          "„Calendar“ (Kalender): Google Kalender, Microsoft 365 oder keiner, mit den Einstellungen des gewählten und seinem Schlüssel.",
+          "„Meetings“: die Plattformen, die Zoom-SDK-Schlüssel und „Sign in to Google“ (Bei Google anmelden).",
+          "„Devices“ (Geräte): Lautsprecher, Mikrofon und Kamera und die Namen der Kamera-Voreinstellungen.",
+          "„Laptop switch“ (Laptop-Umschalter) und „AI & dashboard“ (KI und Dashboard): Laptop mode (Laptop-Modus), die automatische Kameraausrichtung sowie Adresse und Registrierungstoken des Dashboards.",
+          "„Network“ (Netzwerk): eine Karte pro Gerät, mit „Change Wi-Fi“ (WLAN ändern).",
+          "„Check“ (Prüfen): je eine Schaltfläche für „Calendar“, „TV“, „Laptop switch“, „Google sign-in“ (Google-Anmeldung), „Zoom keys“ (Zoom-Schlüssel) und „Dashboard“.",
+          "„Logs“ (Protokolle): das Protokoll der Raumsoftware, das Neueste zuerst, als „All“ (Alle) oder „Warnings and errors“ (Warnungen und Fehler).",
+          "„Software“: eine Karte pro Gerät, mit seiner Version, der neuesten auf GitHub, „Update“ (Aktualisieren) und „Reboot“ (Neu starten).",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Die Bildschirme nennen den Raumcomputer „TV Pi“ und einen Tischbildschirm „Touch Pi“, egal, was für Computer es sind.",
+      },
+      { type: "h2", text: "Speichern, Neustarten und Rückgängigmachen" },
+      {
+        type: "p",
+        text: "Jedes Feld wird geprüft, bevor etwas geschrieben wird. Bei einem abgelehnten Wert steht der Grund daneben, und nichts wird gespeichert. Eine Einstellung, die der Raum sofort anwendet, etwa die Buchungszeiten, meldet „Saved“ (Gespeichert). Jede andere meldet „Saved: applies after a restart“ (Gespeichert: gilt nach einem Neustart), und die Seite zeigt „Restart now“ (Jetzt neu starten).",
+      },
+      {
+        type: "p",
+        text: "Nach „Restart now“ wird der Raum 2 Minuten lang beobachtet. Antwortet er nicht und wartete eine gespeicherte Änderung auf den Neustart, wird die Konfiguration zurückgelegt, mit der der Raum zuletzt gestartet ist, und der Raum startet noch einmal neu. Die Seite meldet dann „Your last change was undone: the room did not start with it“ (Deine letzte Änderung wurde rückgängig gemacht: Der Raum ist damit nicht gestartet). Eine Änderung wird nur einmal rückgängig gemacht. Die fünf Versionen vor jedem Speichern werden neben der Konfigurationsdatei aufbewahrt.",
+      },
+      { type: "h2", text: "Den Raum aktualisieren" },
+      {
+        type: "steps",
+        items: [
+          "Öffne „Options“, dann „Settings“, dann „Software“. Jedes Gerät hat eine Karte mit seiner Version, der neuesten auf GitHub und den Änderungen dazwischen.",
+          "Tippe auf der Karte eines Geräts auf „Update“, oder auf „Update all“ (Alle aktualisieren). „Update all“ aktualisiert den Raumcomputer zuletzt, weil sein Update den Raum neu startet.",
+          "Verfolge den Fortschritt auf der Karte. Der Raumcomputer baut die neue Version neben der laufenden, wechselt dann in einem Schritt zu ihr und startet den Raum neu.",
+          "Der Pi des Tischbildschirms installiert die neue Version und startet von selbst neu. Ein Türschild-Panel, dessen App als Device Owner (Gerätebesitzer) eingerichtet ist, installiert das neueste Release seiner App, ohne zu fragen.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Versionen sind Commits des Branches main auf GitHub. Der Raumcomputer fragt GitHub nach dem neuesten, ohne Konto, und merkt sich die Antwort 10 Minuten. Antwortet GitHub nicht, meldet „Software“: „Can't check for updates right now“ (Updates lassen sich gerade nicht prüfen), und alles andere funktioniert. Ein Update wird während eines Meetings abgelehnt, und auch, solange eine gespeicherte Änderung auf einen Neustart wartet: erst „Restart now“, dann aktualisieren.",
+      },
+      { type: "h2", text: "Was von selbst zurückgeht, und „Switch back to“" },
+      {
+        type: "list",
+        items: [
+          "Der Raumcomputer: Antwortet der Raum nicht innerhalb von 3 Minuten nach einem Update, kehrt er zur vorherigen Version zurück, startet neu und meldet, dass das Update rückgängig gemacht wurde, weil der Raum damit nicht gestartet ist.",
+          "Ein Build, der fehlschlägt oder durch einen Stromausfall abgebrochen wird, hat die laufende Version nie angetastet.",
+          "Der Pi des Tischbildschirms: Hat er sich nicht innerhalb von 5 Minuten nach seinem Neustart mit der neuen Version gemeldet, wechselt er zurück und startet noch einmal neu.",
+          "Das Türschild-Panel: Hier gibt es kein Zurück, weil Android nur eine neuere Version installiert.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Der Raumcomputer behält die beiden neuesten Versionen. „Switch back to“ (Zurückwechseln zu) auf seiner Karte wechselt von Hand zur vorherigen.",
+      },
+      { type: "h2", text: "WLAN mit Sicherheitsnetz" },
+      {
+        type: "p",
+        text: "„Change Wi-Fi“ auf der Karte eines Geräts bringt dieses Gerät in ein anderes Netzwerk. Das Gerät behält das Netzwerk, in dem es ist, tritt dem neuen bei und muss dort innerhalb von 90 Sekunden seine Aufgabe erfüllen: Ein Tischbildschirm oder ein Türschild muss den Raumcomputer erreichen, und der Raumcomputer sein Gateway und seinen Tischbildschirm. Andernfalls kehrt es ins alte Netzwerk zurück und sagt, warum. Netzwerke mit WPA-Enterprise und WEP werden abgelehnt, ebenso eine WLAN-Änderung während eines Meetings.",
+      },
+      { type: "h2", text: "Wann es noch ein Terminal braucht" },
+      {
+        type: "p",
+        text: "Die erste Installation ist ein Befehl, und eine vergessene PIN lässt sich nur am Raumcomputer zurücksetzen, an seiner Tastatur oder per SSH. Ein Neustart ist nicht nötig: Wer „Settings“ als Nächstes öffnet, wählt eine neue PIN.",
+      },
+      {
+        type: "code",
+        text: "sudo rm /var/lib/croom/settings-pin.json",
+      },
+      {
+        type: "warning",
+        text: "Ehrlich gesagt, zum Stand der Tests: Das Speichern und das Rückgängigmachen, Software-Updates und die Rückkehr zur vorherigen Version sowie WLAN mit seinem Sicherheitsnetz sind an Simulationen der Systemwerkzeuge, von GitHub und von Android getestet, noch nicht an den eigenen Geräten eines Raums. Die Seiten von „Settings“ laufen im Büronetzwerk über unverschlüsseltes HTTP, die PIN und ein hochgeladener Schlüssel gehen also unverschlüsselt hindurch.",
+      },
+    ],
+    faq: [
+      {
+        q: "Was, wenn ein Update den Raum lahmlegt?",
+        a: "Der Raumcomputer geht von selbst zurück: Antwortet der Raum nicht innerhalb von 3 Minuten, kehrt er zur vorherigen Version zurück und startet neu. Du kannst auch von Hand zurückgehen, mit „Switch back to“ auf seiner Karte. Das App-Update eines Türschild-Panels lässt sich nicht rückgängig machen.",
+      },
+      {
+        q: "Kann ich während eines Meetings aktualisieren?",
+        a: "Nein. Ein Neustart des Raums, ein Neustart des Geräts, ein Update, WLAN-Änderungen und die Google-Anmeldung werden während eines Meetings abgelehnt, mit den Worten „Leave the meeting first“ (Verlass zuerst das Meeting). Bevor ein Update zu einer neuen Version wechselt, wartet es außerdem auf das Ende eines laufenden Meetings, bis zu 30 Minuten.",
+      },
+      {
+        q: "Funktionieren dieselben Seiten von einem Laptop aus?",
+        a: "Ja. Öffne die Adresse der Raumseite, zum Beispiel http://10.0.0.21:8080, im Browser eines Laptops im Büronetzwerk, dann „Options“, dann „Settings“. Zum Einfügen von Schlüsseln ist das bequemer. Nur die Bildschirmtastatur fehlt.",
+      },
+      {
+        q: "Wer kann „Settings“ öffnen?",
+        a: "Jeder im Netzwerk, der die PIN kennt. Der Rest der Raumseite verlangt keine Anmeldung. Fünf falsche PINs sperren das Tastenfeld für 10 Minuten.",
+      },
+      {
+        q: "Funktioniert das, wenn der Raumcomputer ein PC ist?",
+        a: "Dieselben Seiten sind da. Ein Software-Update über „Settings“ ist auf einem PC nicht geprüft, und „Network“ meldet vielleicht, dass das Netzwerk des PC auf andere Weise eingerichtet ist. Bleibt der Fernseher nach einem Update auf einem PC schwarz, führ den Installer noch einmal aus.",
+      },
+    ],
+    updated: "2026-11-29",
+  },
 ];

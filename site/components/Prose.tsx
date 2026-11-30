@@ -4,7 +4,7 @@ import AuthorLink from "@/components/AuthorLink";
 
 /**
  * Plain text of a guide, a comparison or a page. React escapes everything;
- * the only transformation: each mention of the founder's name becomes a link
+ * the only transformation: each mention of the author's name becomes a link
  * to his site.
  */
 export default function Prose({ text }: { text: string }) {
