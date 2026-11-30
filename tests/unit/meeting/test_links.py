@@ -17,7 +17,8 @@ REAL = [
     ("https://example-company.zoom.us/j/1234567890", "zoom", MeetingPlatform.ZOOM),
     ("https://zoom.us:443/j/1234567890", "zoom", MeetingPlatform.ZOOM),
     ("https://www.zoomgov.com/j/1234567890", "zoom", MeetingPlatform.ZOOM),
-    ("https://teams.microsoft.com/l/meetup-join/19%3ameeting", "teams", MeetingPlatform.MICROSOFT_TEAMS),
+    ("https://teams.microsoft.com/l/meetup-join/19%3ameeting%40thread.v2/0?context=%7b%7d", "teams", MeetingPlatform.MICROSOFT_TEAMS),
+    ("https://teams.microsoft.com/meet/123456789012?p=AbCdEf", "teams", MeetingPlatform.MICROSOFT_TEAMS),
     ("https://teams.live.com/meet/9312345678", "teams", MeetingPlatform.MICROSOFT_TEAMS),
     ("https://example.webex.com/meet/someone", "webex", MeetingPlatform.WEBEX),
 ]

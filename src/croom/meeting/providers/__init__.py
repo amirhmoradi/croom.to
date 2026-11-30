@@ -57,6 +57,9 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
         from croom.meeting.providers.google_meet import GoogleMeetProvider
 
         return GoogleMeetProvider.from_config(config, display)
+    if platform == "teams":
+        # Teams through the organization's Azure Communication Services resource (spec 2026-11-29 Teams)
+        return TeamsProvider.from_config(config, display)
     provider_cls = get_provider(platform)
     return provider_cls() if provider_cls else None
 

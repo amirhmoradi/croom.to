@@ -76,8 +76,9 @@ DEFAULT_REACTIONS = ["Thumbs Up", "Clap", "Heart", "Joy", "Open Mouth", "Tada"]
 # The platforms a room joins when its config does not say: the two it supports.
 DEFAULT_PLATFORMS = ["google_meet", "zoom"]
 # Platforms whose join code is the first prototype's: untested and not supported. A config written by hand may still name one (the
-# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one.
-UNSUPPORTED_PLATFORMS = ("teams", "webex")
+# room then tries its links with that code, and says so in the journal); no default has one and Settings does not offer one. Teams
+# left this list when the room joined it through Azure Communication Services (spec 2026-11-29 Teams); Webex has not.
+UNSUPPORTED_PLATFORMS = ("webex",)
 
 
 def _listed(value: Any, defaults: List[str], where: str = "a list setting") -> Any:

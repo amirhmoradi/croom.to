@@ -107,10 +107,12 @@ def time_zones() -> List[Tuple[str, str]]:
     return [(name, name.replace("_", " ")) for name in sorted(zoneinfo.available_timezones())]
 
 
-PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"))   # what the room joins, and so what the Meetings page offers
+# What the room joins, and so what the Meetings page offers. Microsoft Teams needs the organization's Azure Communication Services key and
+# Microsoft's calling library, both given below (spec 2026-11-29 Teams)
+PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"), ("teams", "Microsoft Teams"))
 # What a config written by hand may also name (croom.core.config.UNSUPPORTED_PLATFORMS): kept as it is, and shown on the page only
 # where the file has it, so that it can be taken off
-OLD_PLATFORMS = (("teams", "Teams (not supported)"), ("webex", "Webex (not supported)"))
+OLD_PLATFORMS = (("webex", "Webex (not supported)"),)
 assert tuple(value for value, _ in OLD_PLATFORMS) == UNSUPPORTED_PLATFORMS
 AUTO_FRAMING = (("off", "Off"), ("call_start", "At the start of calls"), ("dynamic", "Throughout calls"),
                 ("track", "Throughout calls, following people (AI HAT)"))   # as RightSight's modes
@@ -159,7 +161,8 @@ SCHEMA: List[Setting] = [
             help="The time a booking made there ends by"),
     # Meetings
     Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, kept=OLD_PLATFORMS, required=True,
-            max_items=len(PLATFORMS) + len(OLD_PLATFORMS), help="The meetings the room joins. It does not join Teams or Webex"),
+            max_items=len(PLATFORMS) + len(OLD_PLATFORMS),
+            help="The meetings the room joins. Microsoft Teams needs the Teams key and Microsoft's calling library, below. It does not join Webex"),
     Setting("meeting.camera_default_on", "Camera on at join", "meetings", "switch"),
     Setting("meeting.mic_default_on", "Microphone on at join", "meetings", "switch"),
     Setting("meeting.kiosk", "Kiosk", "meetings", "switch", help="The TV's browser fills the screen with no window around it"),
@@ -170,6 +173,9 @@ SCHEMA: List[Setting] = [
     Setting("meeting.controls.reactions", "Reactions", "meetings", "list", max_items=12, max_length=40,
             help="By the names Zoom's picker gives them"),
     Setting("meeting.zoom_credentials_path", "Zoom SDK keys", "meetings", "credential", max_length=4096),
+    Setting("meeting.teams_credentials_path", "Teams key", "meetings", "credential", max_length=4096,
+            help="Your organization's Azure Communication Services resource: a file with the connection string its Keys page shows. "
+                 "Microsoft's calling library is downloaded here too"),
     Setting("meeting.meet_api_domain", "Meet participants domain", "meetings", "text", max_length=253, pattern=r"[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?",
             pattern_words="a domain such as example.com",
             help="Your organization's domain: Meet's people list comes from Google's API for meetings organized there (needs the admin's grant, "

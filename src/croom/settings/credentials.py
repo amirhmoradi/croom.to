@@ -20,6 +20,8 @@ from datetime import datetime
 from typing import Any, Dict, Optional
 
 from croom.admin.client import AdminError
+from croom.meeting.teams_auth import problem_with as teams_problem
+from croom.meeting.teams_auth import summary as teams_summary
 from croom.meeting.zoom_auth import PLACEHOLDER as ZOOM_PLACEHOLDER
 from croom.meeting.zoom_auth import S2S_KEYS as ZOOM_S2S_KEYS
 from croom.meeting.zoom_auth import SDK_KEYS as ZOOM_SDK_KEYS
@@ -30,7 +32,7 @@ MAX_TYPED = 200                   # a typed SDK key or secret
 MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 credentials file (croom.calendar.providers.microsoft reads it)
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
-ANY_KEY = "The key must be a Google service-account key, Zoom credentials or a Microsoft 365 client secret"
+ANY_KEY = "The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret or a Teams key"
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,8 @@ KINDS: Dict[str, Kind] = {
     "google": Kind("google", "calendar.google_credentials_path", "calendar", "google-service-account.json", "Google service-account key"),
     "zoom": Kind("zoom", "meeting.zoom_credentials_path", "meetings", "zoom-credentials.json", "Zoom SDK keys"),
     "microsoft": Kind("microsoft", "calendar.microsoft_credentials_path", "calendar", "microsoft-credentials.json", "Microsoft 365 client secret"),
+    # The organization's Azure Communication Services key, for Teams (spec 2026-11-29 Teams): {"connection_string": "endpoint=...;accesskey=..."}
+    "teams": Kind("teams", "meeting.teams_credentials_path", "meetings", "teams-credentials.json", "Teams key"),
 }
 
 
@@ -77,6 +81,8 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a Google OAuth client file"
     if MICROSOFT_SECRET in data:
         return "a Microsoft 365 client secret"
+    if "connection_string" in data or ("endpoint" in data and "access_key" in data):
+        return "a Teams key"
     return None
 
 
@@ -128,7 +134,17 @@ def _microsoft_summary(data: Dict[str, Any]) -> str:
     return "Client secret"
 
 
-_SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary}
+def _teams_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "a Teams key":
+        raise CredentialError(f"This is {what}, not a Teams key")
+    problem = teams_problem(data)
+    if problem:
+        raise CredentialError(f"This is not a Teams key: {problem}")
+    return teams_summary(data)
+
+
+_SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "teams": _teams_summary}
 
 
 def summary(kind: str, data: Any) -> str:

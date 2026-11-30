@@ -32,7 +32,7 @@ def test_zoom_summaries():
     ("google", dict(GOOGLE_KEY, private_key=""), "This Google key has no private_key: download a new key for the service account"),
     ("zoom", {"sdk_client_id": "REPLACE_ME", "sdk_client_secret": "x"}, "These Zoom credentials have no sdk_client_id (or it is still REPLACE)"),
     ("google", [1, 2], "This is not a JSON file: a key file is the .json file the console downloads"),
-    ("calendar", GOOGLE_KEY, "The key must be a Google service-account key, Zoom credentials or a Microsoft 365 client secret"),
+    ("calendar", GOOGLE_KEY, "The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret or a Teams key"),
 ])
 def test_a_key_that_is_not_what_it_is_saved_as_is_refused_naming_what_it_is(kind, data, words):
     with pytest.raises(CredentialError, match="^" + words.replace("(", r"\(").replace(")", r"\)") + "$"):
@@ -79,3 +79,27 @@ def test_typed_zoom_keys_are_checked_by_field():
                                     "secret": "The SDK secret is one word of at most 200 characters, as the Zoom app's page shows it"}
     with pytest.raises(SettingError):
         typed_zoom(None, "x" * 201)
+
+
+TEAMS = {"connection_string": "endpoint=https://croom-rooms.communication.azure.com/;accesskey=a2V5IG9mIHRoZSByZXNvdXJjZQ=="}
+
+
+def test_a_teams_key_is_described_by_its_resource_and_never_by_its_key():
+    """The Azure Communication Services key Teams needs (spec 2026-11-29 Teams): Settings is told which resource it is for."""
+    said = summary("teams", TEAMS)
+    assert said == "Key for croom-rooms" and "a2V5" not in said
+
+
+@pytest.mark.parametrize("data, words", [
+    (ZOOM, "This is a Zoom credentials file, not a Teams key"),
+    ({"connection_string": "endpoint=https://croom.communication.azure.com/"}, "This is not a Teams key: its access key is missing"),
+    ({"connection_string": "endpoint=http://croom.communication.azure.com/;accesskey=a2V5"}, "This is not a Teams key: its endpoint is not"),
+])
+def test_a_file_that_is_not_a_teams_key_is_refused_in_words(data, words):
+    with pytest.raises(CredentialError, match=words):
+        summary("teams", data)
+
+
+def test_a_teams_key_saved_as_another_kind_is_named():
+    with pytest.raises(CredentialError, match="This is a Teams key, not a Google service-account key"):
+        summary("google", TEAMS)
