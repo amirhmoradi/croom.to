@@ -959,7 +959,6 @@ export const GUIDES_FA: Guide[] = [
           "رزروی که فقط لینک Teams یا Webex دارد به‌عنوان رزرو نشان داده می‌شود و ورود به آن پیشنهاد نمی‌شود. اتاق وارد Zoom و Google Meet می‌شود.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "با دسترسی خواندنی که این راهنما برپا می‌کند، اتاق این تقویم را می‌خواند و در آن رزرو نمی‌کند: نمایشگرهایش می‌نویسند «Book this room in Outlook: booking here is not set up» (این اتاق را در Outlook رزرو کنید: رزرو از اینجا راه‌اندازی نشده است)، و افراد اتاق را در Outlook رزرو می‌کنند. Use now، Book room، Cancel و End now وقتی کار می‌کنند که اپ اجازهٔ نوشتن در صندوق پستی اتاق را هم داشته باشد: نقش Application Calendars.ReadWrite، که با همان محدوده داده می‌شود، پس باز هم فقط برای صندوق‌های پستی اتاق‌ها. آن‌وقت اتاق خودش شروع به رزرو می‌کند. آن مرحله در docs/reference.md در مخزن هست، و آن هم فقط با یک جایگزین شبیه‌سازی‌شده آزمایش شده است.",
@@ -1046,7 +1045,6 @@ export const GUIDES_FA: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "آیا افراد می‌توانند اتاق را از تابلوی در یا میز رزرو کنند؟",
         a: "فقط وقتی که اپ اجازهٔ نوشتن در صندوق پستی اتاق را داشته باشد. با دسترسی خواندنی که این راهنما برپا می‌کند، اتاق تقویم را می‌خواند و نمایشگرهایش می‌نویسند «Book this room in Outlook» (این اتاق را در Outlook رزرو کنید). با نقش Application Calendars.ReadWrite روی صندوق‌های پستی اتاق‌ها، Use now، Book، Cancel و End now در آن تقویم می‌نویسند. این فقط با یک جایگزین شبیه‌سازی‌شده آزمایش شده است، نه هرگز با یک محیط واقعی Microsoft 365 (tenant).",

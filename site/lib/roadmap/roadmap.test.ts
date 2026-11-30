@@ -20,16 +20,18 @@ describe("roadmap", () => {
     for (const id of ROADMAP_IDS) expect(ROADMAP.some((i) => i.id === id), id).toBe(true);
   });
 
-  test("next: six items, in their order; ideas: five; what a room does today: the home page's eight features", () => {
+  test("next: five items, in their order; ideas: two; what a room does today: the home page's eight features", () => {
     expect(ROADMAP.filter((i) => i.status === "next").map((i) => i.id)).toEqual([
       "https",
       "real-hardware",
       "zoom-outside-hosts",
-      "sd-card-image",
       "self-hosted-meetings",
       "ai-with-your-provider",
     ]);
-    expect(ROADMAP.filter((i) => i.status === "idea")).toHaveLength(5);
+    expect(ROADMAP.filter((i) => i.status === "idea").map((i) => i.id)).toEqual([
+      "teams-webex",
+      "screens-in-more-languages",
+    ]);
     const shipped = ROADMAP.filter((i) => i.status === "shipped");
     expect(shipped.map((i) => i.id)).toEqual([...SHIPPED_IDS]);
     for (const lang of LANG_CODES) {

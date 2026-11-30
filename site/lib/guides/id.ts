@@ -959,7 +959,6 @@ export const GUIDES_ID: Guide[] = [
           "Pemesanan yang hanya punya tautan Teams atau Webex ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti. Ruangan bergabung ke Zoom dan Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "Dengan akses baca yang disiapkan panduan ini, ruangan membaca kalender ini dan tidak memesan di dalamnya: layar-layarnya menampilkan tulisan Book this room in Outlook: booking here is not set up, dan orang memesan ruangan di Outlook. Use now, Book room, Cancel, dan End now berfungsi begitu aplikasi juga diizinkan menulis ke kotak surat ruangan: peran Application Calendars.ReadWrite, yang diberikan dengan scope yang sama, jadi tetap hanya untuk kotak surat ruangan. Ruangan lalu mulai memesan dengan sendirinya. Langkah itu ada di docs/reference.md dalam repositori, dan langkah itu pun hanya diuji dengan simulasi.",
@@ -1046,7 +1045,6 @@ export const GUIDES_ID: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Bisakah orang memesan ruangan di papan pintu atau di meja?",
         a: "Hanya jika aplikasi diizinkan menulis ke kotak surat ruangan. Dengan akses baca yang disiapkan panduan ini, ruangan membaca kalender dan layar-layarnya menampilkan tulisan Book this room in Outlook. Dengan peran Application Calendars.ReadWrite pada kotak surat ruangan, Use now, Book, Cancel, dan End now menulis ke kalender itu. Ini hanya diuji dengan simulasi, belum pernah dengan tenant sungguhan.",
