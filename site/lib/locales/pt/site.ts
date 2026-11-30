@@ -161,7 +161,7 @@ export const SITE_PT: SiteCopy = {
         },
       ],
       tvNote: "Qualquer tela HDMI mostra a reunião. O controle pela mesa vale para estas seis.",
-      network: "As páginas da sala ficam abertas na sua rede, em HTTP simples, sem login. Só Settings fica protegido por um PIN, e o HTTPS ainda não foi desenvolvido. Mantenha as salas em uma rede em que você confia.",
+      network: "As páginas da sala ficam abertas na sua rede, sem login. Só Settings fica protegido por um PIN. As páginas respondem em HTTP simples e em HTTPS: cada sala tem a sua própria autoridade certificadora, e uma tela fica protegida assim que confia nessa autoridade. O app da placa da porta ainda não usa HTTPS, e o HTTPS não foi experimentado em aparelhos reais. Mantenha as salas em uma rede em que você confia.",
       closing: "Sendo honestos, o Croom é jovem. A maior parte dele foi construída e usada em salas de reunião de verdade, em um Raspberry Pi, no fork de onde ele veio. Este projeto ainda não o verificou por conta própria em hardware real.",
     },
     faqTitle: "Perguntas frequentes",
@@ -169,7 +169,7 @@ export const SITE_PT: SiteCopy = {
       { q: "O Croom é mesmo gratuito?", a: "Sim. O software é gratuito e de código aberto, sob a licença Apache 2.0. Você paga pelo hardware. Não há conta do Croom, assinatura nem versão paga." },
       { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Para entrar no Jitsi Meet, ela precisa do nome do seu servidor em Settings, e não precisa de conta, a menos que o servidor peça um token. Reservar pelas telas da sala exige uma agenda em que a sala possa escrever: o Google Workspace, ou uma caixa de correio de sala do Microsoft 365 (testada só com um simulador)." },
       { q: "A sala escuta ou grava?", a: "Não. A câmera e o microfone são usados pela reunião, na página da própria reunião, e por mais nada. O Croom não grava, não transcreve e não envia nada a lugar nenhum." },
-      { q: "É seguro colocar na rede do meu escritório?", a: "As páginas da sala ficam abertas a qualquer pessoa na mesma rede, para que a tela da mesa e a placa da porta não precisem de login. As configurações ficam protegidas por um PIN. Por enquanto, as páginas usam HTTP simples. Coloque as salas em uma rede em que você confia, como faria com uma impressora." },
+      { q: "É seguro colocar na rede do meu escritório?", a: "As páginas da sala ficam abertas a qualquer pessoa na mesma rede, para que a tela da mesa e a placa da porta não precisem de login. As configurações ficam protegidas por um PIN. As páginas respondem em HTTP simples e em HTTPS, com um certificado da autoridade da própria sala: uma tela que confia nessa autoridade fica protegida de alguém que esteja escutando a rede. Isso ainda não foi experimentado em aparelhos reais. Coloque as salas em uma rede em que você confia, como faria com uma impressora." },
     ],
     guidesTitle: "Guias",
     guidesAll: "Todos os guias",
@@ -299,7 +299,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Sendo honestos, ele é jovem",
         paras: [
-          "O Croom ainda não entra em reuniões do Microsoft Teams nem do Webex. As páginas da sala usam HTTP simples, então o lugar das salas é em uma rede em que você confia.",
+          "O Croom ainda não entra em reuniões do Microsoft Teams nem do Webex. As páginas da sala não pedem login, e o HTTPS só protege uma tela que confia na autoridade da própria sala, então o lugar das salas é em uma rede em que você confia.",
           "A maior parte do Croom foi construída e usada em salas de reunião de verdade, em um Raspberry Pi. Este projeto ainda não o verificou por conta própria em hardware real. As partes mais novas são testadas só em contêineres ou com simuladores: o início rápido, um PC como computador da sala, o controle da TV, a agenda do Microsoft 365 e o Jitsi Meet. A página inicial indica qual é qual.",
         ],
       },
@@ -361,7 +361,7 @@ export const SITE_PT: SiteCopy = {
         paras: [
           "As páginas da sala ficam abertas a qualquer pessoa na mesma rede. Isso é intencional: a tela da mesa e a placa da porta não precisam de login.",
           "Isso também significa que qualquer pessoa que consiga acessar o aparelho da sala na porta 8080 pode controlar uma reunião e ler o título, o link e quem está nela. Só Settings (as configurações) fica protegido por um PIN, de 4 a 8 dígitos.",
-          "Por enquanto, os aparelhos falam HTTP simples. O HTTPS nos aparelhos ainda não foi desenvolvido. Coloque as salas em uma rede em que você confia, como faria com uma impressora.",
+          "Os aparelhos falam HTTP simples e HTTPS. Para o HTTPS, cada sala cria uma autoridade certificadora própria, sem nenhum serviço externo: uma tela que confia nela fala com a sala de forma criptografada, e uma tela que não confia nela recebe o aviso do navegador. O app da placa da porta ainda usa HTTP simples, e o HTTPS não foi experimentado em aparelhos reais. Coloque as salas em uma rede em que você confia, como faria com uma impressora.",
           "O painel de controle também fala HTTP simples. Um proxy reverso seu pode colocar TLS e o login da sua organização na frente dele. Isso não protege as páginas da sala na porta 8080.",
         ],
       },

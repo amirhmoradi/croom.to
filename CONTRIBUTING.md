@@ -122,8 +122,9 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
    Delete a line when its test passes.
 4. **Say what is true.** Zoom and Google Meet are supported, and Jitsi Meet on a server the room names (tested against a stand-in
    and a self-hosted server in containers, never in a real room); Teams and Webex are not. The room's pages are open on the
-   local network over plain HTTP. Anything verified against a stand-in only says so where it is claimed. Do not write
-   copy that promises more than `docs/reference.md` does.
+   local network over plain HTTP, and HTTPS protects only a screen that trusts the room's own authority. Anything verified
+   against a stand-in only says so where it is claimed. Do not write copy that promises more than
+   `docs/reference.md` does.
 5. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.
 6. **The name is Croom**, in text and in identifiers.
 7. **Never commit a real token, key or secret**, and never a `core` file: rendering a guide or running the browser

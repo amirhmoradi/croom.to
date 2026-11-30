@@ -72,7 +72,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Centralized room management in Zoom's web portal, for admins whose role includes Zoom Rooms, with remote monitoring, updates and analytics.",
         edge: "other",
       },
@@ -92,7 +92,7 @@ export const COMPARISONS_EN: Comparison[] = [
       "Your meetings are often hosted by other organizations on Zoom, Teams or Webex, and the room has to join them from the calendar invite.",
       "Your room calendars are in Microsoft 365 or Exchange. Croom reads a Microsoft 365 room mailbox and books in it, but has not yet been tried against a real one.",
       "You want certified hardware, a vendor behind the product and central management for many rooms.",
-      "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
+      "Your security policy does not allow room controls served with no sign-in, or needs certificates from an authority your organization manages.",
       "Nobody on the team wants to install and maintain software on a Raspberry Pi.",
     ],
     chooseCroom: [
@@ -207,7 +207,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Devices are enrolled, licensed and managed from the Google Admin console.",
         edge: "other",
       },
@@ -222,7 +222,7 @@ export const COMPARISONS_EN: Comparison[] = [
       "You want Google's own room product, enrolled and managed in the Google Admin console.",
       "The room must join Teams or Webex meetings, or Zoom meetings hosted by other organizations.",
       "You have many rooms and want one console for all of them.",
-      "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
+      "Your security policy does not allow room controls served with no sign-in, or needs certificates from an authority your organization manages.",
       "You would rather buy a finished device than assemble and maintain one.",
     ],
     chooseCroom: [
@@ -332,7 +332,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and security",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Teams admin center and the Pro Management Portal. Secure boot and Assigned Access with both licenses; remote configuration, analytics and Conditional Access with Pro.",
         edge: "other",
       },
@@ -475,7 +475,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and security",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Control Hub for provisioning, monitoring and analytics. Administration over HTTPS and SSH, and encrypted media, per the data sheets.",
         edge: "other",
       },
@@ -514,7 +514,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Is a Croom room as secure as a Cisco device?",
-        a: "No. Cisco's data sheets list administration over HTTPS and SSH and encrypted media. Croom's room pages are open on the local network over plain HTTP, with only Settings behind a PIN, so anyone who can reach the device can control a meeting. Put Croom rooms on a network you trust.",
+        a: "No. Cisco's data sheets list administration over HTTPS and SSH and encrypted media. Croom's room pages are open on the local network with no sign-in, with only Settings behind a PIN, so anyone who can reach the device can control a meeting. Croom serves them over HTTPS too, with a certificate from the room's own authority that each screen must be made to trust, and that has not been tried on real devices. Put Croom rooms on a network you trust.",
       },
     ],
     sources: [
@@ -613,7 +613,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Neat Pulse, a cloud management service: automatic updates, remote control and audit logs on the free Starter plan; single sign-on and API access on paid plans.",
         edge: "other",
       },
@@ -731,7 +731,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Logitech Sync, a cloud platform. Monitoring, settings and updates are in the plan included with the purchase; remote access to the device's screen and email alerts need a paid service plan.",
         edge: "other",
       },
@@ -752,7 +752,7 @@ export const COMPARISONS_EN: Comparison[] = [
       "Your organization meets on Microsoft Teams and wants a Teams Rooms device.",
       "You want your platform's own certified room software, on hardware with a two-year warranty.",
       "You want cloud management, and a paid service plan with support around the clock.",
-      "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
+      "Your security policy does not allow room controls served with no sign-in, or needs certificates from an authority your organization manages.",
     ],
     chooseCroom: [
       "You already own a USB camera and speakerphone, such as a Logitech MeetUp, and want to put a Raspberry Pi behind it.",
@@ -856,7 +856,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "HP Poly Lens, a cloud service: inventory, monitoring, troubleshooting and software updates for HP Poly devices from one place, with single sign-on.",
         edge: "other",
       },
@@ -989,7 +989,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "Yealink Management Cloud Service, or the platform's own console, such as the Teams admin center: firmware updates in bulk, alarms by email and scheduled tasks.",
         edge: "other",
       },
@@ -1010,7 +1010,7 @@ export const COMPARISONS_EN: Comparison[] = [
       "You want a certified Zoom Rooms appliance, not a room that joins Zoom through an SDK app you file yourself.",
       "You want a finished device with a two-year hardware warranty rather than a kit of parts.",
       "The room must place SIP or H.323 calls.",
-      "Your security policy does not allow room controls served over plain HTTP with no sign-in.",
+      "Your security policy does not allow room controls served with no sign-in, or needs certificates from an authority your organization manages.",
     ],
     chooseCroom: [
       "Your organization runs on Google Workspace and meets on Google Meet, which the MeetingBar pages we read do not mention.",
@@ -1080,7 +1080,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Joan is a workplace platform for booking rooms, desks, parking and assets, with its own ePaper displays for meeting room doors. Its pages describe booking and displays, not a camera or a way to join a video call. Croom is free open-source software that runs the meeting on the room's TV and also serves a door sign. So this page compares one part of Croom, its door sign and booking, with what Joan is made for.",
     verdict:
-      "For booking alone, Joan does much more than Croom. It syncs with Google Workspace, Microsoft 365 and Exchange, releases rooms nobody checked in to, shows usage analytics, and its ePaper displays run on a battery with no cable. Croom's door sign is one page served by the room computer. It books a Google calendar, or a Microsoft 365 room mailbox that has not yet been tried against a real tenant, on a screen you supply and power, and it is open on the local network over plain HTTP. Croom makes sense when you want the room's video system and its door sign from one free project you host yourself, and you accept a young project with no vendor support.",
+      "For booking alone, Joan does much more than Croom. It syncs with Google Workspace, Microsoft 365 and Exchange, releases rooms nobody checked in to, shows usage analytics, and its ePaper displays run on a battery with no cable. Croom's door sign is one page served by the room computer. It books a Google calendar, or a Microsoft 365 room mailbox that has not yet been tried against a real tenant, on a screen you supply and power, and it is open on the local network with no sign-in. Croom makes sense when you want the room's video system and its door sign from one free project you host yourself, and you accept a young project with no vendor support.",
     table: [
       {
         criterion: "What it is",
@@ -1136,7 +1136,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Management and access",
-        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network over plain HTTP; only Settings is behind a PIN.",
+        croom: "A dashboard you host yourself. The room's pages are open to anyone on the local network, with no sign-in; only Settings is behind a PIN. They answer over plain HTTP and over HTTPS with the room's own certificate authority, which each screen must be made to trust.",
         other: "The MyJoan web portal, with single sign-on through Google or Microsoft 365 and role-based access. Devices and servers talk over TLS 1.3.",
         edge: "other",
       },
@@ -1158,7 +1158,7 @@ export const COMPARISONS_EN: Comparison[] = [
       "You want displays that run for months on a battery, with no cable to the door.",
       "You want check-in, automatic release of unused rooms and usage analytics across many rooms.",
       "You also want desk booking, visitor management or digital signage from the same product.",
-      "Your security policy does not allow pages served over plain HTTP with no sign-in.",
+      "Your security policy does not allow pages served with no sign-in, or needs certificates from an authority your organization manages.",
     ],
     chooseCroom: [
       "You want the room's video system and its door sign from one project, with no subscription for either.",

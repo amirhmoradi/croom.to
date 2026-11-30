@@ -71,7 +71,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "在 Zoom 的网页门户中集中管理会议室，面向角色中包含 Zoom Rooms 的管理员，提供远程监控、更新和分析。",
         edge: "other",
       },
@@ -91,7 +91,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       "您的会议经常由其他组织在 Zoom、Teams 或 Webex 上主持，而会议室必须能从日历邀请直接加入。",
       "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 可以读取 Microsoft 365 的会议室邮箱并在其中预订，但还没有用真实的邮箱试过。",
       "您想要认证硬件、有厂商为产品负责，并能集中管理许多会议室。",
-      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
+      "您的安全策略不允许无需登录就能使用的会议室控制页面，或者要求证书由贵组织管理的证书颁发机构签发。",
       "团队里没有人愿意在 Raspberry Pi 上安装和维护软件。",
     ],
     chooseCroom: [
@@ -206,7 +206,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "设备的注册、许可分配和管理都在 Google 管理控制台中进行。",
         edge: "other",
       },
@@ -221,7 +221,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       "您想要 Google 自己的会议室产品，在 Google 管理控制台中注册和管理。",
       "会议室必须能加入 Teams 或 Webex 会议，或者由其他组织主持的 Zoom 会议。",
       "您有很多会议室，想用一个控制台管理全部。",
-      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
+      "您的安全策略不允许无需登录就能使用的会议室控制页面，或者要求证书由贵组织管理的证书颁发机构签发。",
       "您宁愿购买成品设备，也不想自己组装和维护。",
     ],
     chooseCroom: [
@@ -331,7 +331,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与安全",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "Teams 管理中心和 Pro Management Portal。两种许可都包含安全启动和 Assigned Access；Pro 还包含远程配置、分析和 Conditional Access。",
         edge: "other",
       },
@@ -474,7 +474,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与安全",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "用 Control Hub 进行配置部署、监控和分析。按数据手册所述，管理通过 HTTPS 和 SSH 进行，媒体经过加密。",
         edge: "other",
       },
@@ -513,7 +513,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 会议室和 Cisco 设备一样安全吗？",
-        a: "不一样。Cisco 的数据手册列有通过 HTTPS 和 SSH 进行管理以及媒体加密。Croom 的会议室页面通过明文 HTTP 在本地网络上开放，只有 Settings 受 PIN 码保护，所以任何能访问设备的人都可以控制会议。请把 Croom 会议室放在您信任的网络上。",
+        a: "不一样。Cisco 的数据手册列有通过 HTTPS 和 SSH 进行管理以及媒体加密。Croom 的会议室页面在本地网络上开放，无需登录，只有 Settings 受 PIN 码保护，所以任何能访问设备的人都可以控制会议。Croom 也通过 HTTPS 提供这些页面，使用会议室自己的证书颁发机构签发的证书，每块屏幕都要设置成信任这个机构，而且这一点尚未在真实设备上试过。请把 Croom 会议室放在您信任的网络上。",
       },
     ],
     sources: [
@@ -612,7 +612,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "Neat Pulse，一项云管理服务：免费的 Starter 套餐包含自动更新、远程控制和审计日志；付费套餐包含单点登录和 API 访问。",
         edge: "other",
       },
@@ -730,7 +730,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "Logitech Sync，一个云平台。监控、设置和更新包含在随购买附带的套餐中；远程访问设备的屏幕和邮件提醒则需要付费的服务套餐。",
         edge: "other",
       },
@@ -751,7 +751,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       "贵组织在 Microsoft Teams 上开会，并想要一台 Teams Rooms 设备。",
       "您想要所用平台自己的认证会议室软件，运行在带两年保修的硬件上。",
       "您想要云管理，以及提供全天候支持的付费服务套餐。",
-      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
+      "您的安全策略不允许无需登录就能使用的会议室控制页面，或者要求证书由贵组织管理的证书颁发机构签发。",
     ],
     chooseCroom: [
       "您已经有 USB 摄像头和全向麦克风扬声器，例如 Logitech MeetUp，想在它后面接上一台 Raspberry Pi。",
@@ -855,7 +855,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "HP Poly Lens，一项云服务：在一处完成 HP Poly 设备的资产清点、监控、故障排查和软件更新，并支持单点登录。",
         edge: "other",
       },
@@ -988,7 +988,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "Yealink Management Cloud Service，或者平台自己的控制台，例如 Teams 管理中心：批量固件更新、邮件告警和定时任务。",
         edge: "other",
       },
@@ -1009,7 +1009,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       "您想要一台通过认证的 Zoom Rooms 专用设备，而不是一间靠您自己提交的 SDK 应用加入 Zoom 的会议室。",
       "您想要带两年硬件保修的成品设备，而不是一套零部件。",
       "会议室必须能发起 SIP 或 H.323 通话。",
-      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
+      "您的安全策略不允许无需登录就能使用的会议室控制页面，或者要求证书由贵组织管理的证书颁发机构签发。",
     ],
     chooseCroom: [
       "贵组织使用 Google Workspace，并在 Google Meet 上开会，而我们读到的 MeetingBar 页面没有提到 Google Meet。",
@@ -1079,7 +1079,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Joan 是一个办公场所平台，用来预订会议室、工位、停车位和资产，并有自己的电子纸（ePaper）显示屏，装在会议室门口。它的页面介绍的是预订和显示屏，没有介绍摄像头，也没有介绍加入视频通话的方式。Croom 是免费的开源软件，在会议室的电视上开会，同时也提供门牌。所以本页比较的是 Croom 的一部分，即它的门牌和预订，与 Joan 的本职功能。",
     verdict:
-      "单就预订而言，Joan 能做的比 Croom 多得多。它与 Google Workspace、Microsoft 365 和 Exchange 同步，释放没有人签到的会议室，显示使用情况分析，它的电子纸显示屏靠电池运行，不用接线。Croom 的门牌只是会议室主机提供的一个页面。它可以在 Google 日历中预订，也可以在 Microsoft 365 的会议室邮箱中预订（后者还没有用真实的租户试过），显示在由您自己提供并供电的屏幕上，并且通过明文 HTTP 在本地网络上开放。如果您想从一个由您自己托管的免费项目中，同时得到会议室的视频系统和门牌，并且能接受一个没有厂商支持的年轻项目，Croom 就是合理的选择。",
+      "单就预订而言，Joan 能做的比 Croom 多得多。它与 Google Workspace、Microsoft 365 和 Exchange 同步，释放没有人签到的会议室，显示使用情况分析，它的电子纸显示屏靠电池运行，不用接线。Croom 的门牌只是会议室主机提供的一个页面。它可以在 Google 日历中预订，也可以在 Microsoft 365 的会议室邮箱中预订（后者还没有用真实的租户试过），显示在由您自己提供并供电的屏幕上，并且在本地网络上开放，无需登录。如果您想从一个由您自己托管的免费项目中，同时得到会议室的视频系统和门牌，并且能接受一个没有厂商支持的年轻项目，Croom 就是合理的选择。",
     table: [
       {
         criterion: "它是什么",
@@ -1135,7 +1135,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "管理与访问",
-        croom: "由您自己托管的管理面板。会议室的页面通过明文 HTTP 对本地网络上的任何人开放；只有 Settings（设置）受 PIN 码保护。",
+        croom: "由您自己托管的管理面板。会议室的页面对本地网络上的任何人开放，无需登录；只有 Settings（设置）受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构，每块屏幕都要设置成信任这个机构。",
         other: "MyJoan 网页门户，可通过 Google 或 Microsoft 365 单点登录，并按角色控制访问。设备与服务器之间通过 TLS 1.3 通信。",
         edge: "other",
       },
@@ -1157,7 +1157,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       "您想要靠电池就能运行几个月的显示屏，不用往门口拉线。",
       "您想要签到、自动释放未使用的会议室，以及覆盖许多会议室的使用情况分析。",
       "您还想用同一款产品做工位预订、访客管理或数字标牌。",
-      "您的安全策略不允许通过明文 HTTP、无需登录就能使用的页面。",
+      "您的安全策略不允许无需登录就能使用的页面，或者要求证书由贵组织管理的证书颁发机构签发。",
     ],
     chooseCroom: [
       "您想从同一个项目得到会议室的视频系统和门牌，两者都不需要订阅。",

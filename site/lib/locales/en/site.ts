@@ -168,7 +168,7 @@ export const SITE_EN = {
         },
       ],
       tvNote: "Any HDMI screen shows the meeting. Control from the table is for these six.",
-      network: "The room's pages are open on your network over plain HTTP, with no sign-in. Only Settings is behind a PIN, and HTTPS is not built yet. Keep rooms on a network you trust.",
+      network: "The room's pages are open on your network, with no sign-in. Only Settings is behind a PIN. The pages answer over plain HTTP and over HTTPS: each room has its own certificate authority, and a screen is protected once it trusts that authority. The door sign app is not on HTTPS yet, and HTTPS has not been tried on real devices. Keep rooms on a network you trust.",
       closing: "To be honest, Croom is young. Most of it was built and run in real conference rooms, on a Raspberry Pi, in the fork it came from. This project has not yet verified it on real hardware itself.",
     },
     faqTitle: "Frequently asked questions",
@@ -176,7 +176,7 @@ export const SITE_EN = {
       { q: "Is Croom really free?", a: "Yes. The software is free and open source under the Apache 2.0 license. You pay for the hardware. There is no Croom account, no subscription and no paid tier." },
       { q: "Which accounts do I need?", a: "None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. To join Jitsi Meet, it needs your server's name in Settings, and no account unless the server asks for a token. Booking from the room's screens needs a calendar the room may write to: Google Workspace, or a Microsoft 365 room mailbox (tested against a stand-in only)." },
       { q: "Does the room listen or record?", a: "No. The camera and the microphone are used by the meeting, in the meeting's own page, and by nothing else. Croom does not record, transcribe or send anything anywhere." },
-      { q: "Is it safe to put on my office network?", a: "The room's pages are open to anyone on the same network, so that a table screen and a door sign need no sign-in. Settings are behind a PIN. The pages use plain HTTP for now. Put rooms on a network you trust, as you would a printer." },
+      { q: "Is it safe to put on my office network?", a: "The room's pages are open to anyone on the same network, so that a table screen and a door sign need no sign-in. Settings are behind a PIN. The pages answer over plain HTTP and over HTTPS, with a certificate from the room's own authority: a screen that trusts that authority is protected from someone listening on the network. That has not been tried on real devices yet. Put rooms on a network you trust, as you would a printer." },
     ],
     guidesTitle: "Guides",
     guidesAll: "All guides",
@@ -306,7 +306,7 @@ export const SITE_EN = {
       {
         title: "To be honest, it is young",
         paras: [
-          "Croom does not join Microsoft Teams or Webex yet. The room's pages use plain HTTP, so rooms belong on a network you trust.",
+          "Croom does not join Microsoft Teams or Webex yet. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
           "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and Jitsi Meet. The home page marks which is which.",
         ],
       },
@@ -368,7 +368,7 @@ export const SITE_EN = {
         paras: [
           "The room's pages are open to anyone on the same network. This is by design: a table screen and a door sign need no sign-in.",
           "It also means that anyone who can reach the room device on port 8080 can control a meeting, and read its title, its link and who is in it. Only Settings is behind a PIN, of 4 to 8 digits.",
-          "The devices speak plain HTTP for now. HTTPS on the devices is not built yet. Put rooms on a network you trust, as you would a printer.",
+          "The devices speak plain HTTP and HTTPS. For HTTPS each room makes a certificate authority of its own, with no outside service: a screen that trusts it talks to the room encrypted, and a screen that does not gets its browser's warning. The door sign app still uses plain HTTP, and HTTPS has not been tried on real devices. Put rooms on a network you trust, as you would a printer.",
           "The dashboard speaks plain HTTP too. A reverse proxy of your own can put TLS and your organization's sign-in in front of it. That does not protect the room's pages on port 8080.",
         ],
       },

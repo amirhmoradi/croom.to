@@ -73,7 +73,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Zentrale Raumverwaltung in Zooms Webportal, für Admins, deren Rolle Zoom Rooms einschließt, mit Fernüberwachung, Updates und Auswertungen.",
         edge: "other",
       },
@@ -93,7 +93,7 @@ export const COMPARISONS_DE: Comparison[] = [
       "Deine Meetings werden oft von anderen Organisationen in Zoom, Teams oder Webex gehostet, und der Raum muss ihnen aus der Kalendereinladung heraus beitreten.",
       "Deine Raumkalender liegen in Microsoft 365 oder Exchange. Croom liest ein Microsoft-365-Raumpostfach und bucht darin, wurde aber noch nicht an einem echten ausprobiert.",
       "Du willst zertifizierte Hardware, einen Hersteller hinter dem Produkt und zentrale Verwaltung für viele Räume.",
-      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die über unverschlüsseltes HTTP ohne Anmeldung bereitgestellt wird.",
+      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die ohne Anmeldung bereitgestellt wird, oder verlangt Zertifikate einer Zertifizierungsstelle, die deine Organisation verwaltet.",
       "Niemand im Team möchte Software auf einem Raspberry Pi installieren und pflegen.",
     ],
     chooseCroom: [
@@ -208,7 +208,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Geräte werden über die Google Admin-Konsole registriert, lizenziert und verwaltet.",
         edge: "other",
       },
@@ -223,7 +223,7 @@ export const COMPARISONS_DE: Comparison[] = [
       "Du willst Googles eigenes Raumprodukt, registriert und verwaltet in der Google Admin-Konsole.",
       "Der Raum muss Meetings in Teams oder Webex beitreten, oder Zoom-Meetings, die andere Organisationen hosten.",
       "Du hast viele Räume und willst eine Konsole für alle.",
-      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die über unverschlüsseltes HTTP ohne Anmeldung bereitgestellt wird.",
+      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die ohne Anmeldung bereitgestellt wird, oder verlangt Zertifikate einer Zertifizierungsstelle, die deine Organisation verwaltet.",
       "Du kaufst lieber ein fertiges Gerät, als eines zusammenzubauen und zu pflegen.",
     ],
     chooseCroom: [
@@ -333,7 +333,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Sicherheit",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Teams Admin Center und Pro Management Portal. Secure Boot und Assigned Access mit beiden Lizenzen; Fernkonfiguration, Auswertungen und Conditional Access mit Pro.",
         edge: "other",
       },
@@ -476,7 +476,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Sicherheit",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Control Hub für Bereitstellung, Überwachung und Auswertungen. Administration über HTTPS und SSH sowie verschlüsselte Medien, laut den Datenblättern.",
         edge: "other",
       },
@@ -515,7 +515,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Ist ein Croom-Raum so sicher wie ein Cisco-Gerät?",
-        a: "Nein. Ciscos Datenblätter führen Administration über HTTPS und SSH sowie verschlüsselte Medien auf. Crooms Raumseiten stehen im lokalen Netzwerk über unverschlüsseltes HTTP offen, nur „Settings“ liegt hinter einer PIN; wer das Gerät erreichen kann, kann also ein Meeting steuern. Stell Croom-Räume in ein Netzwerk, dem du vertraust.",
+        a: "Nein. Ciscos Datenblätter führen Administration über HTTPS und SSH sowie verschlüsselte Medien auf. Crooms Raumseiten stehen im lokalen Netzwerk ohne Anmeldung offen, nur „Settings“ liegt hinter einer PIN; wer das Gerät erreichen kann, kann also ein Meeting steuern. Croom stellt sie auch über HTTPS bereit, mit einem Zertifikat der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst, und das wurde nicht auf echten Geräten ausprobiert. Stell Croom-Räume in ein Netzwerk, dem du vertraust.",
       },
     ],
     sources: [
@@ -614,7 +614,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Neat Pulse, ein Cloud-Verwaltungsdienst: automatische Updates, Fernsteuerung und Audit-Logs im kostenlosen Starter-Tarif; Single Sign-on und API-Zugriff in kostenpflichtigen Tarifen.",
         edge: "other",
       },
@@ -732,7 +732,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Logitech Sync, eine Cloud-Plattform. Überwachung, Einstellungen und Updates gehören zu dem Tarif, der im Kauf enthalten ist; der Fernzugriff auf den Bildschirm des Geräts und Benachrichtigungen per E-Mail brauchen einen kostenpflichtigen Serviceplan.",
         edge: "other",
       },
@@ -753,7 +753,7 @@ export const COMPARISONS_DE: Comparison[] = [
       "Deine Organisation trifft sich in Microsoft Teams und will ein Teams-Rooms-Gerät.",
       "Du willst die eigene zertifizierte Raumsoftware deiner Plattform, auf Hardware mit zwei Jahren Garantie.",
       "Du willst Cloud-Verwaltung und einen kostenpflichtigen Serviceplan mit Support rund um die Uhr.",
-      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die über unverschlüsseltes HTTP ohne Anmeldung bereitgestellt wird.",
+      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die ohne Anmeldung bereitgestellt wird, oder verlangt Zertifikate einer Zertifizierungsstelle, die deine Organisation verwaltet.",
     ],
     chooseCroom: [
       "Du hast schon eine USB-Kamera und Freisprecheinrichtung, etwa eine Logitech MeetUp, und willst einen Raspberry Pi dahinter setzen.",
@@ -857,7 +857,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "HP Poly Lens, ein Cloud-Dienst: Inventar, Überwachung, Fehlersuche und Software-Updates für HP-Poly-Geräte von einer Stelle aus, mit Single Sign-on.",
         edge: "other",
       },
@@ -990,7 +990,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Yealink Management Cloud Service oder die eigene Konsole der Plattform, etwa das Teams Admin Center: Firmware-Updates für viele Geräte auf einmal, Alarme per E-Mail und geplante Aufgaben.",
         edge: "other",
       },
@@ -1011,7 +1011,7 @@ export const COMPARISONS_DE: Comparison[] = [
       "Du willst eine zertifizierte Zoom-Rooms-Appliance, nicht einen Raum, der Zoom über eine SDK-App beitritt, die du selbst einreichst.",
       "Du willst ein fertiges Gerät mit zwei Jahren Hardware-Garantie statt eines Bausatzes aus Einzelteilen.",
       "Der Raum muss Anrufe über SIP oder H.323 führen.",
-      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die über unverschlüsseltes HTTP ohne Anmeldung bereitgestellt wird.",
+      "Deine Sicherheitsrichtlinie erlaubt keine Raumsteuerung, die ohne Anmeldung bereitgestellt wird, oder verlangt Zertifikate einer Zertifizierungsstelle, die deine Organisation verwaltet.",
     ],
     chooseCroom: [
       "Deine Organisation arbeitet mit Google Workspace und trifft sich in Google Meet, das die MeetingBar-Seiten, die wir gelesen haben, nicht erwähnen.",
@@ -1081,7 +1081,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Joan ist eine Arbeitsplatz-Plattform zum Buchen von Räumen, Schreibtischen, Parkplätzen und Ausstattung, mit eigenen ePaper-Displays für die Türen von Besprechungsräumen. Joans Seiten beschreiben Buchung und Displays, keine Kamera und keinen Weg, einem Videoanruf beizutreten. Croom ist kostenlose Open-Source-Software, die das Meeting auf dem Fernseher des Raums führt und außerdem ein Türschild bereitstellt. Diese Seite vergleicht also einen Teil von Croom, sein Türschild und das Buchen, mit dem, wofür Joan gemacht ist.",
     verdict:
-      "Allein beim Buchen kann Joan viel mehr als Croom. Joan synchronisiert sich mit Google Workspace, Microsoft 365 und Exchange, gibt Räume frei, für die niemand eingecheckt hat, zeigt Auswertungen zur Nutzung, und seine ePaper-Displays laufen mit einem Akku, ohne Kabel. Crooms Türschild ist eine einzelne Seite, die der Raumcomputer bereitstellt. Es bucht in einem Google-Kalender oder in einem Microsoft-365-Raumpostfach, das noch nicht an einem echten Mandanten ausprobiert wurde, auf einem Bildschirm, den du selbst stellst und mit Strom versorgst, und es steht im lokalen Netzwerk über unverschlüsseltes HTTP offen. Croom ist sinnvoll, wenn du das Videosystem des Raums und sein Türschild aus einem kostenlosen Projekt willst, das du selbst hostest, und ein junges Projekt ohne Hersteller-Support akzeptierst.",
+      "Allein beim Buchen kann Joan viel mehr als Croom. Joan synchronisiert sich mit Google Workspace, Microsoft 365 und Exchange, gibt Räume frei, für die niemand eingecheckt hat, zeigt Auswertungen zur Nutzung, und seine ePaper-Displays laufen mit einem Akku, ohne Kabel. Crooms Türschild ist eine einzelne Seite, die der Raumcomputer bereitstellt. Es bucht in einem Google-Kalender oder in einem Microsoft-365-Raumpostfach, das noch nicht an einem echten Mandanten ausprobiert wurde, auf einem Bildschirm, den du selbst stellst und mit Strom versorgst, und es steht im lokalen Netzwerk ohne Anmeldung offen. Croom ist sinnvoll, wenn du das Videosystem des Raums und sein Türschild aus einem kostenlosen Projekt willst, das du selbst hostest, und ein junges Projekt ohne Hersteller-Support akzeptierst.",
     table: [
       {
         criterion: "Was es ist",
@@ -1137,7 +1137,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Verwaltung und Zugriff",
-        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk über unverschlüsseltes HTTP offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN.",
+        croom: "Ein Dashboard, das du selbst hostest. Die Seiten des Raums stehen jedem im lokalen Netzwerk ohne Anmeldung offen; nur „Settings“ (Einstellungen) liegt hinter einer PIN. Sie antworten über unverschlüsseltes HTTP und über HTTPS mit der eigenen Zertifizierungsstelle des Raums, der du jeden Bildschirm erst vertrauen lassen musst.",
         other: "Das Webportal MyJoan, mit Single Sign-on über Google oder Microsoft 365 und rollenbasiertem Zugriff. Geräte und Server kommunizieren über TLS 1.3.",
         edge: "other",
       },
@@ -1159,7 +1159,7 @@ export const COMPARISONS_DE: Comparison[] = [
       "Du willst Displays, die monatelang mit einem Akku laufen, ohne Kabel zur Tür.",
       "Du willst Check-in, die automatische Freigabe ungenutzter Räume und Auswertungen zur Nutzung über viele Räume hinweg.",
       "Du willst aus demselben Produkt auch Schreibtischbuchung, Besucherverwaltung oder Digital Signage.",
-      "Deine Sicherheitsrichtlinie erlaubt keine Seiten, die über unverschlüsseltes HTTP ohne Anmeldung bereitgestellt werden.",
+      "Deine Sicherheitsrichtlinie erlaubt keine Seiten, die ohne Anmeldung bereitgestellt werden, oder verlangt Zertifikate einer Zertifizierungsstelle, die deine Organisation verwaltet.",
     ],
     chooseCroom: [
       "Du willst das Videosystem des Raums und sein Türschild aus einem Projekt, ohne Abo für eines von beiden.",

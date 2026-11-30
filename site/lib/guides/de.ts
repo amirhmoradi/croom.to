@@ -115,7 +115,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         type: "warning",
-        text: "Die Seiten des Raums stehen im lokalen Netzwerk absichtlich offen, über unverschlüsseltes HTTP. Wer Port 8080 erreichen kann, kann ein Meeting steuern und dessen Titel lesen. Nur „Settings“ liegt hinter der PIN. Stell Räume in ein Netzwerk, dem du vertraust.",
+        text: "Die Seiten des Raums stehen im lokalen Netzwerk absichtlich offen, über unverschlüsseltes HTTP auf Port 8080 und über HTTPS auf Port 8443. Wer sie erreichen kann, kann ein Meeting steuern und dessen Titel lesen. Nur „Settings“ liegt hinter der PIN. HTTPS nutzt ein Zertifikat der eigenen Zertifizierungsstelle des Raums und schützt einen Bildschirm, der ihr vertraut. Es wurde nicht auf echten Geräten ausprobiert. Stell Räume in ein Netzwerk, dem du vertraust.",
       },
     ],
     faq: [
@@ -1162,7 +1162,7 @@ export const GUIDES_DE: Guide[] = [
       { type: "h2", text: "Gut zu wissen" },
       {
         type: "warning",
-        text: "Die Seiten des Raums stehen in deinem Netzwerk offen, über unverschlüsseltes HTTP. Wer den Raumcomputer auf Port 8080 erreichen kann, kann darüber einem Meeting beitreten und es verlassen. Nur „Settings“ liegt hinter der PIN. Stell den Raum in ein Netzwerk, dem du vertraust.",
+        text: "Die Seiten des Raums stehen in deinem Netzwerk offen, über unverschlüsseltes HTTP. Wer den Raumcomputer auf Port 8080 erreichen kann, kann darüber einem Meeting beitreten und es verlassen. Nur „Settings“ liegt hinter der PIN. Dieselben Seiten antworten über HTTPS auf Port 8443, mit einem Zertifikat der eigenen Zertifizierungsstelle des Raums: Ein Handy oder ein Laptop, der ihr vertraut, ist vor jemandem geschützt, der im Netzwerk mitliest, und die Adresse der Raumseite, gefolgt von /trust, erklärt, wie das geht. Das wurde nicht auf echten Geräten ausprobiert. Stell den Raum in ein Netzwerk, dem du vertraust.",
       },
       {
         type: "warning",
@@ -1210,7 +1210,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         type: "p",
-        text: "Fünf falsche PINs sperren das Tastenfeld für 10 Minuten. „Security“ (Sicherheit) ändert die PIN: die aktuelle, dann zweimal die neue. Die alltäglichen Bedienelemente bleiben außerhalb der PIN: „Camera framing“ (Kameraausrichtung), „Mic level“ (Mikrofonpegel), der „Screensaver“ (Bildschirmschoner), das Aussehen des Türschilds unter „Door sign“ (Türschild), die Fernbedienung für den Fernseher und „Key click“ (Tastenklick).",
+        text: "Fünf falsche PINs sperren das Tastenfeld für 10 Minuten. „Security“ (Sicherheit) ändert die PIN: die aktuelle, dann zweimal die neue. „Security“ zeigt außerdem die HTTPS-Adressen des Raums und den Fingerabdruck der eigenen Zertifizierungsstelle des Raums und kann „Settings“ auf HTTPS beschränken. Die alltäglichen Bedienelemente bleiben außerhalb der PIN: „Camera framing“ (Kameraausrichtung), „Mic level“ (Mikrofonpegel), der „Screensaver“ (Bildschirmschoner), das Aussehen des Türschilds unter „Door sign“ (Türschild), die Fernbedienung für den Fernseher und „Key click“ (Tastenklick).",
       },
       { type: "h2", text: "Die Seiten" },
       {
@@ -1222,7 +1222,7 @@ export const GUIDES_DE: Guide[] = [
           "„Devices“ (Geräte): Lautsprecher, Mikrofon und Kamera und die Namen der Kamera-Voreinstellungen.",
           "„Laptop switch“ (Laptop-Umschalter) und „AI & dashboard“ (KI und Dashboard): Laptop mode (Laptop-Modus), die automatische Kameraausrichtung sowie Adresse und Registrierungstoken des Dashboards.",
           "„Network“ (Netzwerk): eine Karte pro Gerät, mit „Change Wi-Fi“ (WLAN ändern).",
-          "„Check“ (Prüfen): je eine Schaltfläche für „Calendar“, „TV“, „Laptop switch“, „Google sign-in“ (Google-Anmeldung), „Zoom keys“ (Zoom-Schlüssel) und „Dashboard“.",
+          "„Check“ (Prüfen): je eine Schaltfläche für „Calendar“, „TV“, „Laptop switch“, „Google sign-in“ (Google-Anmeldung), „Zoom keys“ (Zoom-Schlüssel), „Dashboard“ und „HTTPS“.",
           "„Logs“ (Protokolle): das Protokoll der Raumsoftware, das Neueste zuerst, als „All“ (Alle) oder „Warnings and errors“ (Warnungen und Fehler).",
           "„Software“: eine Karte pro Gerät, mit seiner Version, der neuesten auf GitHub, „Update“ (Aktualisieren) und „Reboot“ (Neu starten).",
         ],
@@ -1284,7 +1284,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         type: "warning",
-        text: "Ehrlich gesagt, zum Stand der Tests: Das Speichern und das Rückgängigmachen, Software-Updates und die Rückkehr zur vorherigen Version sowie WLAN mit seinem Sicherheitsnetz sind an Simulationen der Systemwerkzeuge, von GitHub und von Android getestet, noch nicht an den eigenen Geräten eines Raums. Die Seiten von „Settings“ laufen im Büronetzwerk über unverschlüsseltes HTTP, die PIN und ein hochgeladener Schlüssel gehen also unverschlüsselt hindurch.",
+        text: "Ehrlich gesagt, zum Stand der Tests: Das Speichern und das Rückgängigmachen, Software-Updates und die Rückkehr zur vorherigen Version sowie WLAN mit seinem Sicherheitsnetz sind an Simulationen der Systemwerkzeuge, von GitHub und von Android getestet, noch nicht an den eigenen Geräten eines Raums. Über unverschlüsseltes HTTP gehen die PIN und ein hochgeladener Schlüssel unverschlüsselt durch das Büronetzwerk. Über die HTTPS-Adresse des Raums, auf einem Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, tun sie das nicht. HTTPS ist auf einem Entwicklungsrechner und in Containern getestet, noch nicht an den eigenen Geräten eines Raums.",
       },
     ],
     faq: [

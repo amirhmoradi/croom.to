@@ -42,7 +42,7 @@ Croom 用一台 Raspberry Pi 完成同样的事。不用在我们这里注册账
 
 - Croom 还很年轻。它的大部分功能，是在它所源自的那个分支（fork）里，在真实的会议室中、在 Raspberry Pi 上开发和运行的。本项目自己还没有在真实硬件上验证过。
 - 它能加入 Zoom 和 Google Meet。它也能加入 Jitsi Meet，服务器由您指定（[设置方法](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)）：这一点已用模拟程序和容器中自建的服务器测试过，还没有在真实的会议室里试过。它不能加入 Microsoft Teams 或 Webex：遇到这类会议，Laptop mode（笔记本模式）会把会议室的摄像头和电视借给桌上的笔记本电脑。
-- 会议室的页面通过明文 HTTP 在您的网络上开放，无需登录。只有 Settings（设置）受 PIN 码保护。请把会议室放在您信任的网络上。
+- 会议室的页面在您的网络上开放，无需登录，通过明文 HTTP 和 HTTPS 都可以访问。HTTPS 使用会议室自己的证书颁发机构签发的证书，屏幕信任了这个机构之后才受到保护；HTTPS 尚未在真实设备上试过。只有 Settings（设置）受 PIN 码保护。请把会议室放在您信任的网络上。
 - 会议室自己的屏幕（桌上屏幕、门牌和电视）是英文的。
 
 ## 文档

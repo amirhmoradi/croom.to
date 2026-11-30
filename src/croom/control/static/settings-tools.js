@@ -24,6 +24,7 @@
     { key: "google", label: "Google sign-in", icon: "user" },
     { key: "zoom", label: "Zoom keys", icon: "video" },
     { key: "dashboard", label: "Dashboard", icon: "layout" },
+    { key: "https", label: "HTTPS", icon: "lock" },
   ];
   const DELAYS = [1, 3, 5];
   const CAPTURE_STEPS = { call: "The call", chat: "Chat", people: "People", reactions: "Reactions", more_options: "More options",

@@ -165,7 +165,7 @@ export const SITE_NL: SiteCopy = {
         },
       ],
       tvNote: "Elk HDMI-scherm toont de vergadering. Bediening vanaf de tafel is er voor deze zes.",
-      network: "De pagina's van de ruimte staan open op je netwerk, over gewoon HTTP en zonder aanmelden. Alleen Settings (de instellingen) zit achter een pincode, en HTTPS is nog niet gebouwd. Houd ruimtes op een netwerk dat je vertrouwt.",
+      network: "De pagina's van de ruimte staan open op je netwerk, zonder aanmelden. Alleen Settings (de instellingen) zit achter een pincode. De pagina's antwoorden over gewoon HTTP en over HTTPS: elke ruimte heeft een eigen certificaatautoriteit, en een scherm is beschermd zodra het die autoriteit vertrouwt. De app voor het deurbord gebruikt nog geen HTTPS, en HTTPS is niet op echte apparaten geprobeerd. Houd ruimtes op een netwerk dat je vertrouwt.",
       closing: "Eerlijk is eerlijk: Croom is jong. Het meeste is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi, in de fork waar het uit voortkomt. Dit project heeft het zelf nog niet op echte hardware geverifieerd.",
     },
     faqTitle: "Veelgestelde vragen",
@@ -173,7 +173,7 @@ export const SITE_NL: SiteCopy = {
       { q: "Is Croom echt gratis?", a: "Ja. De software is gratis en open source, onder de Apache 2.0-licentie. Je betaalt voor de hardware. Er is geen Croom-account, geen abonnement en geen betaalde versie." },
       { q: "Welke accounts heb ik nodig?", a: "Bij Croom geen enkel. Om deel te nemen aan Google Meet heeft de ruimte een eigen Google-account nodig: de ruimtes van het project gebruiken Google Workspace-gebruikers, en een persoonlijk account is niet geprobeerd. Om deel te nemen aan Zoom heeft ze de sleutels van een Meeting SDK-app nodig, gemaakt met een ontwikkelaarsaccount van Zoom. Om deel te nemen aan Jitsi Meet heeft ze in Settings (de instellingen) de naam van je server nodig, en geen account, tenzij de server om een token vraagt. Reserveren vanaf de schermen van de ruimte vereist een agenda waarin de ruimte mag schrijven: Google Workspace, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing)." },
       { q: "Luistert de ruimte mee, of neemt ze iets op?", a: "Nee. De camera en de microfoon worden gebruikt door de vergadering, op de eigen pagina van de vergadering, en door niets anders. Croom neemt niets op, schrijft niets uit en stuurt niets ergens heen." },
-      { q: "Is het veilig om dit op mijn kantoornetwerk te zetten?", a: "De pagina's van de ruimte staan open voor iedereen op hetzelfde netwerk, zodat een tafelscherm en een deurbord zonder aanmelden werken. Settings (de instellingen) zit achter een pincode. De pagina's gebruiken voorlopig gewoon HTTP. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen." },
+      { q: "Is het veilig om dit op mijn kantoornetwerk te zetten?", a: "De pagina's van de ruimte staan open voor iedereen op hetzelfde netwerk, zodat een tafelscherm en een deurbord zonder aanmelden werken. Settings (de instellingen) zit achter een pincode. De pagina's antwoorden over gewoon HTTP en over HTTPS, met een certificaat van de eigen autoriteit van de ruimte: een scherm dat die autoriteit vertrouwt, is beschermd tegen iemand die op het netwerk meeluistert. Dat is nog niet op echte apparaten geprobeerd. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen." },
     ],
     guidesTitle: "Handleidingen",
     guidesAll: "Alle handleidingen",
@@ -303,7 +303,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Eerlijk is eerlijk: het is jong",
         paras: [
-          "Croom neemt nog niet deel aan Microsoft Teams of Webex. De pagina's van de ruimte gebruiken gewoon HTTP, dus ruimtes horen op een netwerk dat je vertrouwt.",
+          "Croom neemt nog niet deel aan Microsoft Teams of Webex. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
           "Het meeste van Croom is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi. Dit project heeft het zelf nog niet op echte hardware geverifieerd. De nieuwere onderdelen zijn alleen getest in containers of met nabootsingen: de snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en Jitsi Meet. Op de startpagina staat bij elk onderdeel aangegeven welke van de twee het is.",
         ],
       },
@@ -365,7 +365,7 @@ export const SITE_NL: SiteCopy = {
         paras: [
           "De pagina's van de ruimte staan open voor iedereen op hetzelfde netwerk. Dat is zo ontworpen: een tafelscherm en een deurbord werken zonder aanmelden.",
           "Het betekent ook dat iedereen die het apparaat van de ruimte op poort 8080 kan bereiken, een vergadering kan bedienen, en de titel, de link en de deelnemers ervan kan lezen. Alleen Settings (de instellingen) zit achter een pincode, van 4 tot 8 cijfers.",
-          "De apparaten gebruiken voorlopig gewoon HTTP. HTTPS op de apparaten is nog niet gebouwd. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen.",
+          "De apparaten gebruiken gewoon HTTP en HTTPS. Voor HTTPS maakt elke ruimte een eigen certificaatautoriteit, zonder externe dienst: een scherm dat die autoriteit vertrouwt, praat versleuteld met de ruimte, en een scherm dat dat niet doet, krijgt de waarschuwing van zijn browser. De app voor het deurbord gebruikt nog gewoon HTTP, en HTTPS is niet op echte apparaten geprobeerd. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen.",
           "Ook het dashboard gebruikt gewoon HTTP. Een eigen reverse proxy kan er TLS en de aanmelding van je organisatie voor zetten. Dat beschermt de pagina's van de ruimte op poort 8080 niet.",
         ],
       },

@@ -165,7 +165,7 @@ export const SITE_DE: SiteCopy = {
         },
       ],
       tvNote: "Jeder HDMI-Bildschirm zeigt das Meeting. Die Steuerung vom Tisch aus gibt es für diese sechs.",
-      network: "Die Seiten des Raums stehen in deinem Netzwerk offen, über unverschlüsseltes HTTP und ohne Anmeldung. Nur „Settings“ (Einstellungen) liegt hinter einer PIN, und HTTPS ist noch nicht gebaut. Lass Räume in einem Netzwerk, dem du vertraust.",
+      network: "Die Seiten des Raums stehen in deinem Netzwerk offen, ohne Anmeldung. Nur „Settings“ (Einstellungen) liegt hinter einer PIN. Die Seiten antworten über unverschlüsseltes HTTP und über HTTPS: Jeder Raum hat seine eigene Zertifizierungsstelle, und ein Bildschirm ist geschützt, sobald er dieser Zertifizierungsstelle vertraut. Die Türschild-App nutzt HTTPS noch nicht, und HTTPS wurde nicht auf echten Geräten ausprobiert. Lass Räume in einem Netzwerk, dem du vertraust.",
       closing: "Ehrlich gesagt: Croom ist jung. Das meiste davon wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi, in dem Fork, aus dem es stammt. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft.",
     },
     faqTitle: "Häufige Fragen",
@@ -173,7 +173,7 @@ export const SITE_DE: SiteCopy = {
       { q: "Ist Croom wirklich kostenlos?", a: "Ja. Die Software ist kostenlos und Open Source unter der Apache-2.0-Lizenz. Du bezahlst die Hardware. Es gibt kein Croom-Konto, kein Abo und keine Bezahlversion." },
       { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Um Jitsi Meet beizutreten, braucht er den Namen deines Servers in „Settings“ (Einstellungen) und kein Konto, es sei denn, der Server verlangt ein Token. Buchen an den Bildschirmen des Raums braucht einen Kalender, in den der Raum schreiben darf: Google Workspace oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet)." },
       { q: "Hört der Raum mit oder nimmt er auf?", a: "Nein. Kamera und Mikrofon nutzt nur das Meeting, auf der Seite des Meetings selbst, und sonst nichts. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin." },
-      { q: "Ist es sicher, Croom ins Büronetzwerk zu stellen?", a: "Die Seiten des Raums stehen jedem im selben Netzwerk offen, damit Tischbildschirm und Türschild ohne Anmeldung auskommen. Die Einstellungen liegen hinter einer PIN. Die Seiten nutzen vorerst unverschlüsseltes HTTP. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker." },
+      { q: "Ist es sicher, Croom ins Büronetzwerk zu stellen?", a: "Die Seiten des Raums stehen jedem im selben Netzwerk offen, damit Tischbildschirm und Türschild ohne Anmeldung auskommen. Die Einstellungen liegen hinter einer PIN. Die Seiten antworten über unverschlüsseltes HTTP und über HTTPS, mit einem Zertifikat der eigenen Zertifizierungsstelle des Raums: Ein Bildschirm, der dieser Zertifizierungsstelle vertraut, ist vor jemandem geschützt, der im Netzwerk mitliest. Das wurde noch nicht auf echten Geräten ausprobiert. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker." },
     ],
     guidesTitle: "Anleitungen",
     guidesAll: "Alle Anleitungen",
@@ -303,7 +303,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Ehrlich gesagt: Es ist jung",
         paras: [
-          "Croom tritt Microsoft Teams und Webex noch nicht bei. Die Seiten des Raums nutzen unverschlüsseltes HTTP, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
+          "Croom tritt Microsoft Teams und Webex noch nicht bei. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
           "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender und Jitsi Meet. Auf der Startseite ist gekennzeichnet, was was ist.",
         ],
       },
@@ -365,7 +365,7 @@ export const SITE_DE: SiteCopy = {
         paras: [
           "Die Seiten des Raums stehen jedem im selben Netzwerk offen. Das ist Absicht: Tischbildschirm und Türschild brauchen keine Anmeldung.",
           "Es heißt auch: Wer das Raumgerät auf Port 8080 erreichen kann, kann ein Meeting steuern und dessen Titel, dessen Link und die Teilnehmer lesen. Nur „Settings“ (Einstellungen) liegt hinter einer PIN mit 4 bis 8 Ziffern.",
-          "Die Geräte sprechen vorerst unverschlüsseltes HTTP. HTTPS auf den Geräten ist noch nicht gebaut. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker.",
+          "Die Geräte sprechen unverschlüsseltes HTTP und HTTPS. Für HTTPS erstellt jeder Raum eine eigene Zertifizierungsstelle, ohne externen Dienst: Ein Bildschirm, der ihr vertraut, spricht verschlüsselt mit dem Raum, und ein Bildschirm, der ihr nicht vertraut, bekommt die Warnung seines Browsers. Die Türschild-App nutzt weiterhin unverschlüsseltes HTTP, und HTTPS wurde nicht auf echten Geräten ausprobiert. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker.",
           "Auch das Dashboard spricht unverschlüsseltes HTTP. Ein eigener Reverse Proxy kann TLS und die Anmeldung deiner Organisation davorsetzen. Die Seiten des Raums auf Port 8080 schützt das nicht.",
         ],
       },
