@@ -1,6 +1,6 @@
 """Four things the reference says about a room computer, held to the code: the time zone is the machine's own and Settings sets it
 through the root helper; the Qt touch UI is enabled when it is asked for and never by itself; --no-service creates no service; and
-the room joins Zoom and Google Meet, with Teams and Webex neither a default nor a choice of Settings."""
+the room joins Zoom and Google Meet by default, with Jitsi Meet and Teams offered and Webex neither a default nor a choice of Settings."""
 import re
 from pathlib import Path
 
@@ -105,10 +105,11 @@ def test_the_room_joins_zoom_and_google_meet_and_teams_and_jitsi_are_offered_but
 
 def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
     for text in (MANUAL, MANUAL_COPY):
-        assert "Settings offers Zoom, Google Meet and Jitsi Meet; jitsi joins meetings only on the servers meeting.jitsi_domains names" in text
+        assert "Settings offers Zoom, Google Meet, Jitsi Meet and Microsoft Teams; jitsi joins meetings only on the servers meeting.jitsi_domains names" in text
         assert "a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room." in text
-        assert "Teams or Webex is shown there, marked not supported, only where the config names it" in text
-        assert "Platforms (Zoom, Google Meet and Jitsi Meet), the Jitsi Meet servers and the Jitsi server key, camera" in text
+        assert "it is tested against a stand-in, never in a real Teams meeting." in text
+        assert "Webex is shown there, marked not supported, only where the config names it" in text
+        assert "Platforms (Zoom, Google Meet, Jitsi Meet and Microsoft Teams), the Jitsi Meet servers and the Jitsi server key, the Teams key and the Teams calling library" in text
         assert "The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper" in text
         assert "Name, location, company, and the Pi's own time zone." in text
         assert "nothing reads it" not in text and "also lists Teams" not in text and "also offers Teams" not in text
