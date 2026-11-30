@@ -27,6 +27,7 @@ from aiohttp import WSCloseCode, WSMsgType, web
 
 from croom.admin.client import NOT_AVAILABLE, AdminClient, AdminError, AdminUnavailable
 from croom.calendar.bookings import BookingError
+from croom.control.access_log import RoomAccessLogger
 from croom.control.addresses import room_addresses
 from croom.control.authority import der as certificate_der
 from croom.control.https import LOOK_S as HTTPS_LOOK_S
@@ -34,7 +35,7 @@ from croom.control.https import HttpsProblem, RoomHttps
 from croom.control.qr import matrix as qr_matrix
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
-from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, room_language
+from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, room_language
 from croom.core.logs import logged
 from croom.links import link_is_jitsi, link_teams_meeting, teams_refusal
 from croom.core.service import Service
@@ -49,6 +50,9 @@ from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIG
 from croom.notes import keys as notes_keys
 from croom.notes import network as notes_network
 from croom.notes.check import check as check_notes
+from croom.notes.room import NotesRefused, RoomNotes
+from croom.notes.store import NotesStore
+from croom.notes.store import well_formed as notes_link_well_formed
 from croom.settings.apk import ApkError, ApkStore
 from croom.settings.checkin import (APK_KINDS, COMMIT_KINDS, DEVICE_ID_HEADER, KINDS, SIGN_CAMERA_USER, TOKEN_HEADER, CheckinError,
                                    Registry)
@@ -110,6 +114,12 @@ NOT_IN_A_MEETING = "Not in a meeting"
 # the card says what to do and not only what the platform's page showed.
 SIGN_IN_TO_GOOGLE_HINT = "The room is not signed in to Google, which Google Meet needs: open Options, Settings, Meetings, then Sign in to Google."
 ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options, Settings, Meetings, then add the Zoom SDK keys."
+# Meeting notes (spec 2026-11-30 AI in the room, phase 2): the settings that are read again when Settings saves them, and why a room in a
+# call offers no notes
+NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "notes.speech_model", "notes.text_kind", "notes.text_address",
+               "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
+               "notes.credentials_path")
+NOTES_IN_A_CALL = "The room is in a call: notes are taken of a meeting held in the room, with no call"
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -399,6 +409,7 @@ class ControlService(Service):
         pictures=None,
         https=None,
         notes_resolver=None,
+        notes=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -457,6 +468,15 @@ class ControlService(Service):
         # a test gives its own), and whether a Check runs now
         self._notes_resolver = notes_resolver or notes_network.resolve
         self._notes_checking = False
+        # Meeting notes of a meeting in the room (spec 2026-11-30 AI in the room, section 9, phase 2): the settings as saved (read again
+        # after each save of them), and the room's notes, kept in the config's notes_dir (beside settings_file when it names none)
+        self._notes_settings, self._notes_read_at = self._read_notes_settings(), 0.0
+        self._editor.on_change(NOTES_PATHS, lambda values: self._refresh_notes_settings())
+        if notes is None:
+            notes_dir = self.config.get("notes_dir") or (
+                Path(self.config["settings_file"]).parent / "notes" if self.config.get("settings_file") else None)
+            notes = RoomNotes(self._notes_config, NotesStore(notes_dir), resolver=self._notes_resolver) if notes_dir else None
+        self._notes: Optional[RoomNotes] = notes
         self._find_devices = find_devices or find_room_devices
         self._github = github
         if registry is None:
@@ -559,6 +579,7 @@ class ControlService(Service):
                 "first_run_file": str(data_dir / "first-run"),
                 "https_port": config.control.https_port or None,   # 0 in the config turns HTTPS off
                 "https_dir": str(data_dir / "https"),
+                "notes_dir": str(data_dir / "notes"),   # Meeting notes, one encrypted file per meeting (croom.notes.store)
                 "data_dir": str(data_dir),   # where the room keeps Microsoft's calling library for Teams, once downloaded
                 "config_file": CONFIG_PATHS[0],
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
@@ -723,6 +744,12 @@ class ControlService(Service):
         app.router.add_get("/api/sign/pictures/{name}", self._handle_sign_picture)
         app.router.add_post("/api/settings/network/{device}/{action}", self._handle_network_action)
         app.router.add_get("/ws/pointer", self._handle_pointer)
+        app.router.add_get("/api/notes", self._handle_notes)
+        app.router.add_post("/api/notes/start", self._handle_notes_start)
+        app.router.add_post("/api/notes/pause", self._handle_notes_pause)
+        app.router.add_post("/api/notes/stop", self._handle_notes_stop)
+        app.router.add_get("/notes/{link_id}/{key}", self._handle_notes_page)
+        app.router.add_post("/notes/{link_id}/{key}/delete", self._handle_notes_delete)
         if self._static_dir.is_dir():
             app.router.add_static("/static/", self._static_dir)
         app.on_shutdown.append(self._end_what_is_open)
@@ -735,7 +762,8 @@ class ControlService(Service):
         if self._meeting is not None and not self._callback_registered:
             self._meeting.add_state_callback(self._on_meeting_state)
             self._callback_registered = True
-        runner = web.AppRunner(self.create_app())
+        # The access log never writes a notes page's path (its link) or a Referer (croom.control.access_log)
+        runner = web.AppRunner(self.create_app(), access_log_class=RoomAccessLogger)
         await runner.setup()
         site = web.TCPSite(runner, self._host, self._port)
         try:
@@ -749,6 +777,8 @@ class ControlService(Service):
         if self._https is not None:
             await self._open_https()
             self._https_task = asyncio.create_task(self._https_looks())
+        if self._notes is not None:
+            await self._notes.begin()       # the recording folder emptied, the notes whose hours are over deleted, the looks started
 
     async def _open_https(self) -> None:
         """Open the HTTPS listener, if the room is to have one and it is not open: the same application, on its own port, with the
@@ -809,6 +839,8 @@ class ControlService(Service):
         if not self._running:
             return
         self._running = False
+        if self._notes is not None:
+            await self._notes.end()         # notes being taken are thrown away, and the recording folder is emptied
         if self._https_task is not None:
             self._https_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -1027,6 +1059,9 @@ class ControlService(Service):
         scores = self._scores_status()
         if scores:
             status["scores"] = scores   # only while a school is on: no key, not an empty list, when none is
+        notes = self._notes.status() if self._notes is not None else None
+        if notes is not None:
+            status["notes"] = notes     # whether notes are being taken, and paused, and nothing else; no key in a room that offers none
         return status
 
     def _scores_status(self) -> List[Dict[str, Any]]:
@@ -1955,6 +1990,8 @@ class ControlService(Service):
                 minutes = data.get("minutes")
                 if minutes is not None and (not isinstance(minutes, int) or isinstance(minutes, bool)):
                     return self._error_response("minutes is a whole number", 400)
+                if self._notes is not None:
+                    await self._notes.stop(True, "laptop")    # the microphone goes to the laptop: the notes are written first
                 state = await self._laptop.to_laptop(minutes)
             elif to == "room":
                 state = await self._laptop.to_room()
@@ -2478,6 +2515,176 @@ class ControlService(Service):
             return web.json_response(await check_notes(config.notes, keys, self._notes_resolver))
         finally:
             self._notes_checking = False
+
+    # --- Meeting notes of a meeting in the room (spec 2026-11-30 AI in the room, section 9, phase 2)
+
+    NOTES_ONLY_AT_THE_TABLE = ("Notes are started at the room's table screen, opened over HTTPS: the code to read them is shown there "
+                               "and nowhere else")
+    NOTES_NOT_HERE = "This room takes no notes: Meeting notes is not switched on in Settings"
+    NOTES_LAPTOP = "The room's camera, microphone and speaker are on the laptop: notes are taken with the room's own microphone"
+
+    def _read_notes_settings(self) -> NotesConfig:
+        try:
+            return self._editor.config().notes
+        except (SettingError, AttributeError):
+            return NotesConfig()
+
+    def _refresh_notes_settings(self) -> None:
+        self._notes_settings = self._read_notes_settings()
+        try:
+            self._notes_read_at = asyncio.get_running_loop().time()
+        except RuntimeError:
+            self._notes_read_at = 0.0
+
+    NOTES_SETTINGS_KEPT_S = 10.0
+
+    def _notes_config(self) -> NotesConfig:
+        """Meeting notes' settings as saved: read again after a save of them, and at least every NOTES_SETTINGS_KEPT_S (a key saved by
+        the root helper changes the file without a save of the page)."""
+        try:
+            now = asyncio.get_running_loop().time()
+        except RuntimeError:
+            return self._notes_settings
+        if now - self._notes_read_at >= self.NOTES_SETTINGS_KEPT_S:
+            self._notes_settings, self._notes_read_at = self._read_notes_settings(), now
+        return self._notes_settings
+
+    def _notes_code(self, request: web.Request) -> Optional[Dict[str, Any]]:
+        """The notes page's address and its QR code, for the room's table screen over HTTPS only (the camera view's rule, and a link
+        that never crosses the network in the clear); None for every other screen, and when there are no notes in hand."""
+        path = self._notes.link_path() if self._notes is not None else None
+        if path is None or not request.secure or not self._table_screen(request):
+            return None
+        try:
+            parts = urlsplit(f"//{request.host}")
+            host, port = parts.hostname, parts.port
+        except ValueError:
+            return None
+        if not host:
+            return None
+        url = self._https_url(host, port or 443).rstrip("/") + path
+        try:
+            qr = qr_matrix(url)
+        except ValueError:      # an address longer than the code holds (a long IPv6 address): the link alone, in type
+            qr = None
+        return {"link": url, "qr": qr}
+
+    async def _notes_answer(self, request: web.Request) -> Dict[str, Any]:
+        card = await self._notes.card()
+        if not card.get("offered"):
+            return card
+        at_the_table = bool(request.secure) and self._table_screen(request)
+        card["screen"] = {"table": self._table_screen(request), "secure": bool(request.secure)}
+        card["can_start"] = card.get("state") == "ready" and not card.get("refused") and at_the_table
+        card["code"] = self._notes_code(request)
+        return card
+
+    async def _handle_notes(self, request: web.Request) -> web.Response:
+        """GET /api/notes: what the table's notes card shows (open to every screen, as the room's everyday controls are). The code to
+        the notes is in it for the room's table screen over HTTPS only."""
+        if self._notes is None:
+            return web.json_response({"offered": False, "state": "off"})
+        return web.json_response(await self._notes_answer(request))
+
+    async def _handle_notes_start(self, request: web.Request) -> web.Response:
+        """POST /api/notes/start: Start taking notes, at the room's table screen over HTTPS only, in a room that is in no call."""
+        refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        if self._notes is None:
+            return self._error_response(self.NOTES_NOT_HERE, 409, "off")
+        if not request.secure or not self._table_screen(request):
+            return self._error_response(self.NOTES_ONLY_AT_THE_TABLE, 403, "table")
+        if self._meeting_state() in IN_PROGRESS_STATES:
+            return self._error_response(NOTES_IN_A_CALL, 409, "call")
+        if self._laptop is not None and (self._laptop_status() or {}).get("holder") == "laptop":
+            return self._error_response(self.NOTES_LAPTOP, 409, "laptop")
+        try:
+            await self._notes.start()
+        except NotesRefused as e:
+            return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
+        return web.json_response(await self._notes_answer(request))
+
+    async def _handle_notes_pause(self, request: web.Request) -> web.Response:
+        """POST /api/notes/pause {"paused": bool}: anyone at the table, with no PIN."""
+        refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None or not isinstance(data.get("paused"), bool):
+            return self._error_response('Send {"paused": true} or {"paused": false}', 400)
+        if self._notes is not None:
+            await self._notes.pause(data["paused"])
+            return web.json_response(await self._notes_answer(request))
+        return web.json_response({"offered": False, "state": "off"})
+
+    async def _handle_notes_stop(self, request: web.Request) -> web.Response:
+        """POST /api/notes/stop {"write": bool}: Stop and write the notes, or Stop and throw away. Anyone at the table, with no PIN."""
+        refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None or not isinstance(data.get("write"), bool):
+            return self._error_response('Send {"write": true} to write the notes, or {"write": false} to throw them away', 400)
+        if self._notes is not None:
+            await self._notes.stop(data["write"])
+            return web.json_response(await self._notes_answer(request))
+        return web.json_response({"offered": False, "state": "off"})
+
+    NOTES_PAGE_HEADERS = {
+        "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY",
+        "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
+                                    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+    }
+
+    def _notes_link(self, request: web.Request) -> Optional[Tuple[str, str]]:
+        """The (id, key) of a notes page's request on the HTTPS listener; None for any other (the plain HTTP port serves no notes path)."""
+        if not request.secure or self._notes is None:
+            return None
+        link_id, key = request.match_info["link_id"], request.match_info["key"]
+        return (link_id, key) if notes_link_well_formed(link_id, key) else None
+
+    async def _handle_notes_page(self, request: web.Request) -> web.StreamResponse:
+        """GET /notes/<id>/<key> on the HTTPS port: the notes, or that they will be here when the meeting is over, or that there are
+        none. A link that opens nothing is the 404 of any unknown path, and the plain HTTP port serves no notes path at all."""
+        link = self._notes_link(request)
+        found = await asyncio.to_thread(self._notes.page, *link) if link is not None else None
+        if found is None:
+            raise web.HTTPNotFound()
+        kind, content = found
+        data: Dict[str, Any] = {"state": kind, "room": self._room_name}
+        if kind == "notes":
+            data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
+                        written_at=content.get("written_at"),
+                        delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
+        elif kind == "none":
+            data["reason"] = content
+        page = self._static_dir / "notes.html"
+        if not page.is_file():
+            return web.Response(text="The notes page's assets are missing.", status=500)
+        html = page.read_text(encoding="utf-8")
+        if self._language != DEFAULT_LANGUAGE:
+            direction = ' dir="rtl"' if self._language in RTL_LANGUAGES else ""
+            html = html.replace('<html lang="en">', f'<html lang="{self._language}"{direction}>', 1)
+            html = html.replace(I18N_SCRIPT, f'<script src="/static/i18n-{self._language}.js"></script>\n{I18N_SCRIPT}', 1)
+        # The notes go into the page as JSON in a script element that is never run (the page's script reads it): every "<" is written
+        # \u003c, so that nothing in the notes can close the element
+        payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+        html = html.replace("<!-- NOTES -->", f'<script id="notes-data" type="application/json">{payload}</script>', 1)
+        return web.Response(text=html, content_type="text/html", charset="utf-8", headers=self.NOTES_PAGE_HEADERS)
+
+    async def _handle_notes_delete(self, request: web.Request) -> web.Response:
+        """POST /notes/<id>/<key>/delete on the HTTPS port: Delete now. The file goes; a link that opens nothing is a 404."""
+        link = self._notes_link(request)
+        if link is None:
+            raise web.HTTPNotFound()
+        refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        if not await asyncio.to_thread(self._notes.delete, *link):
+            raise web.HTTPNotFound()
+        return web.json_response({"deleted": True}, headers={"Cache-Control": "no-store"})
 
     # --- Laptop switch: Test the switch
 
@@ -3299,6 +3506,14 @@ class ControlService(Service):
         header) is the address of an allowed touch Pi that checked in within the last CAMERA_WINDOW_S."""
         if request is None or getattr(self._meeting, "camera_view", None) is None:
             return False
+        return self._table_screen(request)
+
+    def _table_screen(self, request: Optional[web.Request]) -> bool:
+        """Whether this request comes from the room's table screen: the socket's own peer address (never a header) is the address of
+        a touch Pi allowed in Settings that checked in within the last CAMERA_WINDOW_S. The camera's picture and the notes' code follow
+        this one rule."""
+        if request is None:
+            return False
         transport = request.transport
         peer = transport.get_extra_info("peername") if transport is not None else None
         if not peer or not isinstance(peer, (tuple, list)):
@@ -3653,10 +3868,16 @@ class ControlService(Service):
             return self._error_response(SIGN_IN_FIRST, 409)
         if await self._updating():
             return self._error_response(UPDATING, 409)
+        # No call allows notes in this version (spec 2026-11-30 AI in the room, section 9 point 5): notes being taken of the meeting in
+        # the room are stopped and written first, and the table says so
+        notes_stopped = self._notes is not None and await self._notes.stop(True, "call")
         self._last_error = None
         self._title = title
         self._task = self._join_task = asyncio.create_task(self._run_join(url, passcode, organizer))
-        return web.json_response({"state": "joining", "url": url}, status=202)
+        answer = {"state": "joining", "url": url}
+        if notes_stopped:
+            answer["notes_stopped"] = True
+        return web.json_response(answer, status=202)
 
     async def _run_join(self, url: str, passcode: Optional[str] = None, organizer: str = "") -> None:
         try:

@@ -32,7 +32,7 @@ def test_a_runtime_folder_on_the_card_is_refused_and_nothing_falls_back_to_the_d
     mountinfo = tmp_path / "mountinfo"
     runtime = tmp_path / "run"
     runtime.mkdir()
-    mountinfo.write_text(f"22 1 179:2 / / rw - ext4 /dev/mmcblk0p2 rw\n")
+    mountinfo.write_text("22 1 179:2 / / rw - ext4 /dev/mmcblk0p2 rw\n")
     with pytest.raises(CannotRecord) as refused:
         memory_folder({"XDG_RUNTIME_DIR": str(runtime)}, str(mountinfo))
     assert str(refused.value) == f"The room cannot record: {runtime} is on a ext4 filesystem, not in memory, and the room never records onto the card"
