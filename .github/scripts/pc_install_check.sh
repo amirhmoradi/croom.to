@@ -320,6 +320,13 @@ assert _library() is anthropic and hasattr(anthropic, "AsyncAnthropic")
 with wave.open(str(RECORDING)) as recording:
     assert recording.getframerate() == 16000 and recording.getnchannels() == 1
 print("anthropic", version("anthropic"), "and", RECORDING.name)'
+check "the meeting pages of Zoom, Jitsi Meet and Teams are installed with the room software" as_room /opt/croom/venv/bin/python -c '
+from pathlib import Path
+import croom.meeting.providers as providers
+folder = Path(providers.__file__).parent
+for name in ("zoom_sdk_page", "jitsi_page", "teams_page"):
+    assert (folder / name / "meeting.html").is_file() and (folder / name / "meeting.js").is_file(), name
+print("the meeting pages of", len(list(folder.glob("*_page"))), "platforms")'
 check "croom --check-zoom answers in words (no credentials here, so it must say so and exit 1)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && ! grep -q Traceback <<< "$out"'
 check "croom --check-calendar answers in words (no key here)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -ne 0 ]] && ! grep -q Traceback <<< "$out"'
 check "croom --check-laptop says a PC has no header for the switch" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-laptop -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && grep -q "The switch cannot be pressed" <<< "$out" && ! grep -q Traceback <<< "$out"'
