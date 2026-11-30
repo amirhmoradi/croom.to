@@ -142,6 +142,7 @@ Which document to open:
 | **Look after rooms** day to day | The three technical manuals below, each with a troubleshooting table, and [Settings on the table screen](docs/reference.md#settings-on-the-table-screen) in the reference. |
 | **Tell people how to use a room** | [Book the conference room and run your meeting from the table](docs/guides/croom-employee-guide.pdf). |
 | **Know exactly** what a setting, a route or a file does, or what has been verified | The [reference](docs/reference.md). It has a table of contents, and one table of [what is verified, and what is not](docs/reference.md#what-is-verified-and-what-is-not). |
+| **Ask a question**, or tell us what you installed Croom on | [Discussions](https://github.com/amirhmoradi/croom.to/discussions). How we treat each other there is in the [code of conduct](CODE_OF_CONDUCT.md). |
 | **Contribute** | [CONTRIBUTING.md](CONTRIBUTING.md), then [AGENTS.md](AGENTS.md) for the rules that are easy to break, and the [design specs](docs/superpowers) for why things are as they are. |
 | **Report a security problem**, or read what Croom protects | [SECURITY.md](SECURITY.md), and [Privacy and security, plainly](#privacy-and-security-plainly) below. |
 

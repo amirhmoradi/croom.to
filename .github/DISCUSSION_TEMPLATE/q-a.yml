@@ -1,0 +1,37 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for asking here. A complete question gets an answer sooner. **Remove keys, tokens, meeting links and people's names before you paste a config or a log.**
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to do, and what happens?
+      description: What you did, what you expected, and what you saw, with the exact words on the screen.
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Room computer and system
+      placeholder: "Raspberry Pi 5, Raspberry Pi OS Trixie. Or: mini PC, Debian 13"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Croom version
+      description: Settings, then Software, shows it.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which part is it about?
+      options: [Installing, Zoom, Google Meet, Calendar and booking, Door sign, Table screen, TV control, Camera and sound, Settings and updates, Dashboard, Something else]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log, if there is an error
+      description: "Settings, then Logs, or `sudo journalctl -u croom -n 100`. Secrets removed."
+      render: text
