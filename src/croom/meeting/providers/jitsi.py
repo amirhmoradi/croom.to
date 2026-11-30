@@ -165,9 +165,11 @@ class JitsiProvider(MeetingProvider):
         credentials = None
         path = config.meeting.jitsi_credentials_path
         if path:
-            reason = jitsi_not_configured_reason(path)
-            if reason:
-                logger.warning(f"The Jitsi server key cannot be used: {reason}; the room joins as a guest")
+            if jitsi_not_configured_reason(path):
+                # Why is not written here: the reason names the file's fields ("app_secret missing"), and nothing made from a key
+                # file goes to the journal. Settings, Meetings shows it beside the key (croom.settings.credentials.describe).
+                logger.warning(f"The Jitsi server key at {path} cannot be used: the room joins as a guest. Settings, Meetings says "
+                               "what is wrong with it")
             else:
                 credentials = load_jitsi_credentials(path)
                 if credentials.domain not in servers:
