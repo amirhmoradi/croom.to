@@ -958,7 +958,6 @@ export const GUIDES_ZH: Guide[] = [
           "只带 Teams 或 Webex 链接的预订会作为预订显示出来，但不提供加入的按钮。会议室可以加入 Zoom 和 Google Meet。",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "按本指南设置的只读权限，会议室只读取这个日历，不在其中预订：它的屏幕上显示 Book this room in Outlook: booking here is not set up（请在 Outlook 中预订此会议室：这里尚未设置预订），大家在 Outlook 中预订会议室。应用同时获准写入会议室邮箱后，Use now、Book room、Cancel 和 End now 就可以使用：这需要 Application Calendars.ReadWrite 角色，按同一个作用域授予，所以仍然只针对会议室邮箱。之后会议室会自行开始预订。这一步写在代码仓库的 docs/reference.md 中，同样仅用模拟程序测试过。",
@@ -1045,7 +1044,6 @@ export const GUIDES_ZH: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "可以在门牌或桌上预订会议室吗？",
         a: "只有应用获准写入会议室邮箱时才可以。按本指南设置的只读权限，会议室读取日历，它的屏幕上显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。会议室邮箱上有 Application Calendars.ReadWrite 角色时，Use now、Book、Cancel 和 End now 会写入这个日历。这一点仅用模拟程序测试过，从未用真实的租户测试。",

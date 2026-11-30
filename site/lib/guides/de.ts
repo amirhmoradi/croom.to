@@ -960,7 +960,6 @@ export const GUIDES_DE: Guide[] = [
           "Eine Buchung, die nur einen Link zu Teams oder Webex hat, wird als Buchung angezeigt und nicht zum Beitreten angeboten. Der Raum tritt Zoom und Google Meet bei.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "Mit dem Lesezugriff, den diese Anleitung einrichtet, liest der Raum diesen Kalender und bucht nicht darin: Auf seinen Bildschirmen steht „Book this room in Outlook: booking here is not set up“ (Buche diesen Raum in Outlook: Buchen ist hier nicht eingerichtet), und die Leute buchen den Raum in Outlook. „Use now“ (Jetzt nutzen), „Book room“ (Raum buchen), „Cancel“ (Stornieren) und „End now“ (Jetzt beenden) funktionieren, sobald die Anwendung auch in das Raumpostfach schreiben darf: die Rolle Application Calendars.ReadWrite, vergeben mit demselben Geltungsbereich, also weiterhin nur für die Raumpostfächer. Der Raum beginnt dann von selbst zu buchen. Dieser Schritt steht in docs/reference.md im Repository, und auch er ist nur an einer Simulation getestet.",
@@ -1047,7 +1046,6 @@ export const GUIDES_DE: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Kann man den Raum am Türschild oder am Tisch buchen?",
         a: "Nur, wenn die Anwendung in das Raumpostfach schreiben darf. Mit dem Lesezugriff, den diese Anleitung einrichtet, liest der Raum den Kalender, und auf seinen Bildschirmen steht „Book this room in Outlook“ (Buche diesen Raum in Outlook). Mit der Rolle Application Calendars.ReadWrite für die Raumpostfächer schreiben „Use now“, „Book“, „Cancel“ und „End now“ in diesen Kalender. Das ist nur an einer Simulation getestet, nie an einem echten Mandanten.",

@@ -5,14 +5,10 @@ export const ROADMAP_IDS = [
   "https",
   "real-hardware",
   "zoom-outside-hosts",
-  "sd-card-image",
   "self-hosted-meetings",
   "ai-with-your-provider",
   "teams-webex",
-  "microsoft-365-calendar",
   "screens-in-more-languages",
-  "door-sign-photos",
-  "packaged-installer",
 ] as const;
 export type RoadmapId = (typeof ROADMAP_IDS)[number];
 

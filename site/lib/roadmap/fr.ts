@@ -7,15 +7,11 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "real-hardware": {
     title: "Vérifié sur du vrai matériel",
-    body: "Le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur et le calendrier Microsoft 365 ne sont testés que dans des conteneurs ou sur des simulateurs. L’étape suivante est de confirmer chacun d’eux dans une vraie salle.",
+    body: "Le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365 et la réservation dans ce calendrier, le paquet système et l’image de carte SD ne sont testés que dans des conteneurs ou sur des simulateurs. L’image de carte SD n’a jamais été démarrée sur un Raspberry Pi. L’étape suivante est de confirmer chacun d’eux dans une vraie salle.",
   },
   "zoom-outside-hosts": {
     title: "Les réunions Zoom organisées par d’autres comptes, vérifiées sur une vraie réunion",
     body: "La voie d’accès est construite : votre propre application Meeting SDK, approuvée à l’issue de l’examen de Zoom. Elle n’a pas encore été vérifiée sur une vraie réunion organisée par un compte extérieur.",
-  },
-  "sd-card-image": {
-    title: "Une image de carte SD prête à l’emploi",
-    body: "Une image à copier sur une carte mémoire, pour qu’une salle démarre sans lancer l’installateur à la main.",
   },
   "self-hosted-meetings": {
     title: "Des réunions sur un service que vous hébergez vous-même",
@@ -29,21 +25,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Microsoft Teams et Webex",
     body: "Rejoindre les réunions Teams et Webex depuis la salle elle-même. Aujourd’hui, Laptop mode (le mode ordinateur portable) couvre ces appels.",
   },
-  "microsoft-365-calendar": {
-    title: "Réserver dans un calendrier Microsoft 365",
-    body: "Une salle lit aujourd’hui un calendrier de salle Microsoft 365. Réserver la salle depuis ses écrans demande encore Google Agenda.",
-  },
   "screens-in-more-languages": {
     title: "Les écrans de la salle dans d’autres langues",
     body: "L’écran de table, l’afficheur de porte et la page du téléviseur dans d’autres langues que l’anglais.",
-  },
-  "door-sign-photos": {
-    title: "Vos propres photos sur l’afficheur de porte",
-    body: "Choisir vous-même les images affichées en fond de l’afficheur de porte.",
-  },
-  "packaged-installer": {
-    title: "Un installateur sous forme de paquet",
-    body: "Installer Croom comme un paquet système, au lieu de lancer le script d’installation.",
   },
 };
 

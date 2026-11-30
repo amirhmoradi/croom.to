@@ -959,7 +959,6 @@ export const GUIDES_NL: Guide[] = [
           "Een reservering met alleen een link van Teams of Webex wordt getoond als reservering, en deelnemen wordt niet aangeboden. De ruimte neemt deel aan Zoom en Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "Met de leestoegang die deze handleiding instelt, leest de ruimte deze agenda en reserveert ze er niet in: op haar schermen staat Book this room in Outlook: booking here is not set up (reserveer deze ruimte in Outlook: reserveren is hier niet ingesteld), en mensen reserveren de ruimte in Outlook. Use now, Book room, Cancel en End now werken zodra de app ook in het ruimtepostvak mag schrijven: de rol Application Calendars.ReadWrite, toegekend met hetzelfde bereik, dus nog steeds alleen voor de ruimtepostvakken. De ruimte begint dan vanzelf te reserveren. Die stap staat in docs/reference.md in de repository, en ook die is alleen getest met een nabootsing.",
@@ -1046,7 +1045,6 @@ export const GUIDES_NL: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Kunnen mensen de ruimte reserveren op het deurbord of aan tafel?",
         a: "Alleen wanneer de app in het ruimtepostvak mag schrijven. Met de leestoegang die deze handleiding instelt, leest de ruimte de agenda en staat op haar schermen Book this room in Outlook. Met de rol Application Calendars.ReadWrite op de ruimtepostvakken schrijven Use now, Book, Cancel en End now in die agenda. Dat is alleen getest met een nabootsing, nooit met een echte tenant.",

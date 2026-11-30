@@ -958,7 +958,6 @@ export const GUIDES_JA: Guide[] = [
           "Teams か Webex のリンクしかない予約は、予約として表示されますが、参加の操作は出ません。会議室が参加するのは、Zoom と Google Meet です。",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "このガイドで設定する読み取りのアクセスでは、会議室はこのカレンダーを読み取りますが、そこに予約はしません。会議室の画面には、Book this room in Outlook: booking here is not set up と表示されます。この会議室は Outlook で予約してください、ここでの予約は設定されていません、という意味です。利用者は、Outlook で会議室を予約します。Use now、Book room、Cancel、End now は、アプリが会議室メールボックスへの書き込みも許可されると使えるようになります。同じスコープで割り当てる Application Calendars.ReadWrite ロールで、対象は引き続き会議室メールボックスだけです。許可されると、会議室は自分で予約を始めます。この手順はリポジトリの docs/reference.md にあり、これも模擬のサービスを相手にテストしただけです。",
@@ -1045,7 +1044,6 @@ export const GUIDES_JA: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "ドアサインやテーブルから、会議室を予約できますか？",
         a: "アプリが会議室メールボックスへの書き込みを許可されている場合だけ、できます。このガイドで設定する読み取りのアクセスでは、会議室はカレンダーを読み取り、画面には Book this room in Outlook と表示されます。会議室メールボックスに Application Calendars.ReadWrite ロールがあれば、Use now、Book、Cancel、End now はそのカレンダーに書き込みます。これは模擬のサービスを相手にテストしただけで、実際のテナントでは試していません。",

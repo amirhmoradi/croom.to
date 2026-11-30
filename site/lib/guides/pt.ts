@@ -958,7 +958,6 @@ export const GUIDES_PT: Guide[] = [
           "Uma reserva que tem só um link do Teams ou do Webex aparece como reserva, e a sala não oferece a entrada nela. A sala entra no Zoom e no Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
         text: "Com o acesso de leitura que este guia configura, a sala lê essa agenda e não reserva nela: as telas dela dizem Book this room in Outlook: booking here is not set up (reserve esta sala no Outlook: a reserva aqui não está configurada), e as pessoas reservam a sala no Outlook. Use now, Book room, Cancel e End now funcionam assim que o aplicativo também tem permissão para escrever na caixa de correio de sala: a função Application Calendars.ReadWrite, atribuída com o mesmo escopo, portanto ainda só para as caixas de correio de sala. A sala então começa a reservar sozinha. Esse passo está em docs/reference.md no repositório, e ele também foi testado só com um simulador.",
@@ -1045,7 +1044,6 @@ export const GUIDES_PT: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "As pessoas conseguem reservar a sala na placa da porta ou na mesa?",
         a: "Só quando o aplicativo tem permissão para escrever na caixa de correio de sala. Com o acesso de leitura que este guia configura, a sala lê a agenda e as telas dela dizem Book this room in Outlook. Com a função Application Calendars.ReadWrite nas caixas de correio de sala, Use now, Book, Cancel e End now escrevem nessa agenda. Isso foi testado só com um simulador, nunca com um locatário (tenant) real.",
