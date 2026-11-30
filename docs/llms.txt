@@ -13,7 +13,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 - A camera that fits everyone in: Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered.
 - Settings without a terminal: Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN.
 - Updates that undo themselves: A room updates from the table, and goes back by itself if it does not come back healthy.
-- A laptop is welcome: For a Teams or Webex call, Laptop mode lends the room's camera and TV to a laptop at the table.
+- A laptop is welcome: For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table.
 
 ## What works today, and what does not
 
@@ -23,7 +23,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 - Zoom, hosted by another account: Partly. Your Meeting SDK app must pass Zoom's review. Not yet verified on a live meeting.
 - Google Meet: Works. The room signs in to its own Google account. Tried with Google Workspace accounts only.
 - Jitsi Meet, on a server you name: Stand-in only. Tried against a self-hosted server in containers. Not yet in a real room.
-- Microsoft Teams: Not yet. Use Laptop mode.
+- Microsoft Teams: Stand-in only. Through Azure Communication Services, which your organization sets up and pays for. Tested against a stand-in, never in a real meeting.
 - Webex: Not yet. Use Laptop mode.
 
 ### Calendars
@@ -91,7 +91,7 @@ List prices in US dollars, read on 2026-11-29 on each seller's public pages (htt
 
 - Left out of these figures: The TV, the mounting, the cables, tax and shipping. Every room needs them, whatever runs it.
 - Left out of these figures: Your time. You install a Croom room and look after it yourself. A licensed room comes with a vendor's support, a warranty and certified hardware. That is worth money, and it is not in these figures.
-- Left out of these figures: What each room joins. Zoom Rooms and Teams Rooms join more kinds of meeting than Croom, which joins Zoom, Google Meet and Jitsi Meet on a server you name. Each comparison page says when the other system is the better choice.
+- Left out of these figures: What each room joins. Zoom Rooms and Teams Rooms join more kinds of meeting than Croom, which joins Zoom, Google Meet, Jitsi Meet on a server you name, and Teams through Azure Communication Services (tested against a stand-in only). Each comparison page says when the other system is the better choice.
 - Left out of these figures: The subscriptions your people already have with Zoom, Google or Microsoft. You pay those either way.
 - Left out of these figures: Discounts. Resellers often sell below list price, and vendors negotiate for many rooms.
 - Left out of these figures: The difference between the camera bars. The licensed rooms are priced with a video bar that has its computer built in. The Croom room has a USB bar from the same maker, and a Raspberry Pi as its computer.
@@ -131,7 +131,7 @@ To be honest, the room is yours, and a call is yours only on a Jitsi Meet server
 
 ## When another system is a better fit
 
-- The room must join Microsoft Teams or Webex meetings by itself: not supported yet. Laptop mode lends the room's camera and TV to a laptop at the table instead.
+- The room must join Webex meetings by itself: not supported. It joins Teams meetings only through an Azure Communication Services resource the organization sets up and pays for, tested against a stand-in and never in a real meeting. Laptop mode lends the room's camera and TV to a laptop at the table instead.
 - The room's calendar is in Exchange or Microsoft 365 and must work on day one: a room reads a Microsoft 365 room mailbox (its bookings show and can be joined) and books in it from its own screens when it is allowed to write to the mailbox, but the Microsoft 365 path is tested against a stand-in only, never against a real tenant.
 - The buyer needs a system verified on real hardware by its maker: most of Croom has run in real rooms on a Raspberry Pi, but the project has not yet verified it on real hardware itself, and the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and Jitsi Meet are tested in containers or against stand-ins only.
 - Every call must run on the organization's own machines, verified in real rooms: a Zoom call runs on Zoom's servers and a Google Meet call on Google's, and only a call on a Jitsi Meet server the organization hosts runs on its own machines. Joining such a server is tested against a stand-in and a self-hosted server in containers, not yet in a real room, and nothing checked the sound or the picture.
@@ -159,7 +159,7 @@ To be honest, the room is yours, and a call is yours only on a Jitsi Meet server
 - [How to show whether a meeting room is free on a screen by the door](https://croom.to/en/guides/meeting-room-door-sign-free-or-busy): Put a sign by the meeting room door: any browser at /sign, green, amber and red status, booking at the door, and the SMT1019 wall panel's light bar.
 - [How to control the room's TV from the meeting table](https://croom.to/en/guides/control-lg-samsung-tv-from-meeting-table): Pair the room's TV from the table screen: LG, Samsung, Sony, Roku TV, Fire TV or Google TV. Find TVs, waking the TV before a meeting, a remote, a touchpad.
 - [How to watch every meeting room from one dashboard on a Raspberry Pi](https://croom.to/en/guides/meeting-room-dashboard-raspberry-pi): Run the Croom dashboard on its own Raspberry Pi: every room at a glance, a one-command install, enrollment tokens, nightly backups, plain HTTP.
-- [How to use the room's camera and TV for a Teams or Webex call from a laptop](https://croom.to/en/guides/room-camera-tv-for-teams-webex-laptop): Croom rooms do not join Teams or Webex. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table and books the room meanwhile.
+- [How to use the room's camera and TV for a Teams or Webex call from a laptop](https://croom.to/en/guides/room-camera-tv-for-teams-webex-laptop): For Webex, or a Teams meeting the room cannot join: Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.
 - [How to use a mini PC as the conference room computer, with Debian or Ubuntu](https://croom.to/en/guides/mini-pc-conference-room-system-debian-ubuntu): Put a mini PC behind the room's TV in place of a Raspberry Pi: Debian 13 or Ubuntu 24.04 LTS with no desktop, one installer, and what is not yet verified.
 - [How to show a Microsoft 365 room calendar on a meeting room's screens](https://croom.to/en/guides/microsoft-365-room-calendar-meeting-room-display): Let a Croom room read a Microsoft 365 room mailbox: an app registration, read access to the room mailboxes only, four values in Settings, and the check.
 - [How to set up a small meeting room or huddle room for video calls](https://croom.to/en/guides/small-meeting-room-huddle-room-setup): Set up one small meeting room with a Raspberry Pi, a TV and a USB camera: one command, no dashboard, no config file, then a first Zoom or Meet call.
@@ -170,7 +170,7 @@ To be honest, the room is yours, and a call is yours only on a Jitsi Meet server
 
 - [Croom vs Zoom Rooms: should you license Zoom Rooms or build the room on a Raspberry Pi?](https://croom.to/en/compare/croom-vs-zoom-rooms): Zoom Rooms is licensed per room and joins Zoom, Teams, Meet and Webex. Croom is free, runs on a Raspberry Pi and joins Zoom and Meet. A fair comparison.
 - [Croom vs Google Meet hardware: do you need a Meet hardware license to put Google Meet on the room TV?](https://croom.to/en/compare/croom-vs-google-meet-hardware): Google Meet hardware needs a partner device and a yearly license per device. Croom runs on a Raspberry Pi with no fee. Both need Google Workspace.
-- [Croom vs Microsoft Teams Rooms: can an open-source room system replace a Teams Room?](https://croom.to/en/compare/croom-vs-teams-rooms): Teams Rooms runs on certified devices with a Basic or Pro license and joins Teams, Zoom, Webex and Meet. Croom is free but does not join Teams.
+- [Croom vs Microsoft Teams Rooms: can an open-source room system replace a Teams Room?](https://croom.to/en/compare/croom-vs-teams-rooms): Teams Rooms runs on certified devices with a license and joins Teams, Zoom, Webex and Meet. Croom is free; its Teams join is tested against a stand-in only.
 - [Croom vs Cisco Room Kit: is a Raspberry Pi room a realistic alternative to Cisco collaboration devices?](https://croom.to/en/compare/croom-vs-cisco-room-kit): Cisco Room Kit devices run RoomOS and join Webex, Teams, Zoom and Google Meet. Croom is free software for a Raspberry Pi that joins Zoom and Meet.
 - [Croom vs Neat: should you buy a Neat Bar or build the room yourself?](https://croom.to/en/compare/croom-vs-neat): Neat devices run Zoom Rooms, Teams Rooms or Google Meet with that platform's license. Croom is free software for a Raspberry Pi. An honest comparison.
 - [Croom vs Logitech Rally Bar: should you buy a video bar or build the room on a Raspberry Pi?](https://croom.to/en/compare/croom-vs-logitech-rally-bar): Logitech Rally Bar video bars are certified for Microsoft Teams, Zoom and Google Meet. Croom is free software for a Raspberry Pi that joins Zoom and Meet.
