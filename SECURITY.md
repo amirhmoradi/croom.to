@@ -27,10 +27,22 @@ install it; they are design choices or work not yet done, not secrets:
   is not open: the camera's live picture goes only to a table screen that was allowed in Settings.
 - **Only Settings is behind a PIN**, 4 to 8 digits, stored hashed (scrypt) on the device. The first person to open
   Settings chooses it.
-- **Plain HTTP.** The room's pages and the dashboard do not use TLS yet, so the PIN, an uploaded key and the
-  dashboard's sign-in cross the network unencrypted. A reverse proxy can put TLS and your organisation's sign-in in
-  front of the dashboard ([deploy/dashboard/single-sign-on.md](deploy/dashboard/single-sign-on.md)); it does not
-  protect the room devices' own pages.
+- **Plain HTTP still answers.** The room's pages are served over plain HTTP on port 8080, as they always were: over
+  it the PIN, its unlock token, an uploaded key and a Wi-Fi password typed in Settings cross the network unencrypted.
+- **HTTPS protects a screen only once that screen trusts the room.** The same pages are served over HTTPS on port
+  8443 with a certificate from a certificate authority that each room makes for itself (no public domain, no outside
+  service). A table screen set up with the HTTPS address, or a phone or laptop on which someone installed the
+  authority's certificate, talks to the room encrypted and knows it is the room. A browser that does not trust the
+  authority shows its warning, and going on past it keeps out someone who listens but not someone in the middle. A
+  screen learns the authority from the room over the network (trust on first use): compare the fingerprint with the
+  one **Settings**, then **Security** shows. **Settings over HTTPS only** makes the PIN's routes refuse plain HTTP.
+  The authority may only sign for `.local` names and private addresses, and its key is a file on the room device.
+  The door sign app does not use HTTPS yet. None of this has been tried on a Raspberry Pi, a phone or a wall panel
+  ([docs/reference.md](docs/reference.md#https-on-the-rooms-pages)).
+- **The dashboard does not use TLS**, so its sign-in crosses the network unencrypted. A reverse proxy can put TLS and
+  your organisation's sign-in in front of the dashboard
+  ([deploy/dashboard/single-sign-on.md](deploy/dashboard/single-sign-on.md)); it does not protect the room devices'
+  own pages.
 - **Keys are files on the room device**, readable by the room's user only: the Google service-account key, the Zoom
   credentials, the Microsoft 365 client secret, the TV's pairing key and the room's key for the dashboard. They are
   not encrypted on the disk: whoever has the SD card has them.
@@ -41,8 +53,9 @@ install it; they are design choices or work not yet done, not secrets:
   the network between the room and the dashboard.
 
 Reports that only restate one of these limits are welcome as issues, but are not treated as vulnerabilities. A way
-past the PIN, a way to run a command through the root helper that it should refuse, a way to reach a room's keys, or
-anything reachable from outside the local network is.
+past the PIN, a way to run a command through the root helper that it should refuse, a way to reach a room's keys, a
+way to make a screen that trusts a room's authority accept another server as the room, or anything reachable from
+outside the local network is.
 
 ## Scope
 

@@ -102,7 +102,10 @@ describe("home page", () => {
     expect(w.groups[1].rows[1].note).toContain("Books from the room's screens when the room is allowed to write to the room mailbox");
     expect(JSON.stringify(SITE_COPY.en)).not.toContain("needs Google Calendar");
     expect(JSON.stringify(SITE_COPY.en)).not.toContain("Booking from the room's screens needs Google Workspace.");
-    for (const word of ["plain HTTP", "HTTPS is not built yet", "PIN", "network you trust"]) expect(w.network).toContain(word);
+    // HTTPS is there, and the note says what it takes and what was not verified: no more than docs/reference.md does.
+    for (const word of ["plain HTTP", "its own certificate authority", "once it trusts that authority", "The door sign app is not on HTTPS yet",
+      "has not been tried on real devices", "PIN", "network you trust"]) expect(w.network).toContain(word);
+    expect(texts(SITE_COPY.en).join(" ")).not.toContain("HTTPS is not built yet");
     expect(w.closing).toContain("To be honest");
     // What the repository's README says of itself, where a visitor sees it.
     expect(w.closing).toContain("has not yet verified it on real hardware itself");
@@ -235,7 +238,8 @@ describe("pages", () => {
   test("privacy: says what the site does not do and what a room talks to (English)", () => {
     const p = SITE_COPY.en.privacy;
     const all = texts(p).join(" ");
-    for (const word of ["no cookies", "no analytics", "Zoom", "Google", "GitHub", "port 8080", "plain HTTP", "PIN"]) {
+    for (const word of ["no cookies", "no analytics", "Zoom", "Google", "GitHub", "port 8080", "plain HTTP", "PIN",
+      "a certificate authority of its own, with no outside service", "has not been tried on real devices"]) {
       expect(all).toContain(word);
     }
     expect(p.sections.length).toBeGreaterThanOrEqual(5);

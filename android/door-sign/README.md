@@ -59,7 +59,9 @@ adb shell setprop persist.sys.bootapp to.croom.doorsign/to.croom.doorsign.MainAc
 The app is then the panel's home app: it starts with the panel and Home comes back to it.
 
 On first start the setup screen asks for the Croom server (for example `10.0.0.5:8080`; the app adds
-`http://` and `/sign`) and a PIN of 4 to 8 digits.
+`http://` and `/sign`) and a PIN of 4 to 8 digits. Give it the room's plain HTTP address: the app does not know the
+room's own certificate authority, so it cannot use the room's HTTPS port yet (`docs/reference.md`, "HTTPS on the
+room's pages"), and its check-in crosses the network unencrypted.
 
 ## Setup and leaving the sign
 

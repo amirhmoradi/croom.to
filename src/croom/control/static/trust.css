@@ -1,0 +1,54 @@
+/* The trust page: how a phone or a laptop comes to trust the room's own authority. A page to read and scroll, on a phone first. */
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --surface-900: #111827;
+  --surface-800: #1F2937;
+  --blue-600: #1B52E5;
+  --blue-700: #003EBC;
+  --periwinkle-300: #BDCEFF;
+  --warn-bar: #E8A013;
+  --line: rgba(189, 206, 255, 0.30);
+  --font: "Lexend", "Segoe UI", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-900); color: #fff; font-family: var(--font); font-size: 17px; line-height: 1.5; }
+.trust { max-width: 46rem; margin: 0 auto; padding: 20px 20px 48px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.logo { height: 28px; width: auto; }
+.back { color: var(--periwinkle-300); }
+a { color: var(--periwinkle-300); overflow-wrap: anywhere; }
+h1 { margin: 0 0 12px; font-size: 1.9rem; font-weight: 600; line-height: 1.2; }
+h2 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 600; }
+p { margin: 0 0 12px; }
+.lead { color: #E5E7EB; }
+.state { padding: 12px 14px; border-radius: 8px; background: var(--surface-800); border-left: 4px solid var(--line); }
+.state[data-kind="secure"] { border-left-color: #34D399; }
+.state[data-kind="plain"], .state[data-kind="off"] { border-left-color: var(--warn-bar); }
+.steps { margin: 24px 0; padding: 0; list-style: none; counter-reset: step; }
+.steps > li { counter-increment: step; position: relative; margin: 0 0 16px; padding: 16px 16px 6px 56px; background: var(--surface-800); border-radius: 12px; }
+.steps > li::before { content: counter(step); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue-600); font-weight: 600; text-align: center; line-height: 28px; }
+.fingerprint { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.02em; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; word-spacing: 0.35em; overflow-wrap: anywhere; }
+.button { display: inline-block; padding: 12px 20px; border-radius: 8px; background: var(--blue-600); color: #fff; font-weight: 600; text-decoration: none; }
+.button:hover { background: var(--blue-700); }
+.button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--periwinkle-300); outline-offset: 2px; }
+.note { color: var(--periwinkle-300); font-size: 0.95rem; }
+details { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; }
+summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+details p { margin: 0 0 12px; }
+.urls { font-size: 1.1rem; }
+.plain { margin: 0; padding-left: 1.2em; }
+.plain li { margin: 0 0 8px; }
+[hidden] { display: none; }
