@@ -67,10 +67,11 @@ then **Meetings**, where Microsoft's calling library is downloaded too (the inst
 "Join Microsoft Teams through Azure Communication Services" has the rest; it is tested against a stand-in, never in a real
 Teams meeting.
 
-Meeting notes cannot be taken yet: this version sets up and checks the speech service and the language model in **Settings**,
-then **AI & dashboard**. A service that asks for a key takes it from `notes-credentials.json`, made from
-`notes-credentials.example.json` (a line you do not need can be removed) or typed in Settings. The reference's "Meeting notes:
-the services, and no recording yet" has the rest; it is tested against a stand-in, never against a real provider.
+Meeting notes, off until switched on, are set up in **Settings**, then **AI & dashboard**: the speech service and the language
+model, and notes of a meeting held in the room, started at the table screen. A service that asks for a key takes it from
+`notes-credentials.json`, made from `notes-credentials.example.json` (a line you do not need can be removed) or typed in
+Settings. The reference's "Meeting notes" has the rest; it is tested against stand-ins, never against a real provider or in a
+real room.
 
 Install on the device with the room config and both credential files:
 

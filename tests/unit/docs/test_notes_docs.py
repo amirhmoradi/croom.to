@@ -1,6 +1,7 @@
-"""The reference's "Meeting notes: the services, and no recording yet" held to the code (spec 2026-11-30 AI in the room, phase 1): the
-settings by their labels and config names with their defaults, the ranges an address is placed by, the key file, Check's recording
-and numbers, the routes, and that this version takes no notes and is verified against stand-ins only, wherever it is said."""
+"""The reference's "Meeting notes" held to the code (spec 2026-11-30 AI in the room, phases 1 and 2): the settings by their labels and
+config names with their defaults, the ranges an address is placed by, the key file, Check's recording and numbers, the routes, the
+notes of a meeting in the room (the numbers, the files, the link, the words on the screens), and that it is verified against stand-ins
+only, wherever it is said."""
 
 import dataclasses
 import json
@@ -15,7 +16,7 @@ from croom.settings.schema import BY_PATH, GROUPS, NOTES, settings_of
 REPO = Path(__file__).resolve().parents[3]
 REFERENCE = (REPO / "docs" / "reference.md").read_text(encoding="utf-8")
 FLAT = " ".join(REFERENCE.split())
-SECTION = REFERENCE.split("## Meeting notes: the services, and no recording yet", 1)[1].split("\n## ", 1)[0]
+SECTION = REFERENCE.split("\n## Meeting notes\n", 1)[1].split("\n## ", 1)[0]
 SECTION_FLAT = " ".join(SECTION.split())
 SECURITY = " ".join((REPO / "SECURITY.md").read_text(encoding="utf-8").split())
 
@@ -41,13 +42,54 @@ def test_the_defaults_and_the_range_are_the_configs():
         assert words in SECTION_FLAT, words
 
 
-def test_the_group_says_this_version_cannot_take_notes_and_so_does_every_document():
+def test_the_group_and_every_document_say_notes_are_of_a_meeting_in_the_room_verified_against_stand_ins_only():
     title, words = GROUPS[NOTES]
-    assert title == "Meeting notes" and "It cannot take notes yet: nothing is recorded, the room's microphone is not used" in words
-    assert ("It cannot take notes yet: nothing is recorded, the room's microphone is not used, there is no **Take notes** on the "
-            "table") in SECTION_FLAT
-    assert "Meeting notes cannot be taken yet." in SECURITY
-    assert "Meeting notes cannot be taken yet: this version sets up and checks the services, and records nothing" in FLAT
+    assert title == "Meeting notes" and "take notes of one meeting held in the room, with no call" in words
+    assert "Verified against stand-in services only." in words
+    assert "**This version takes notes of a meeting held in the room, with no call.** No call allows notes yet" in SECTION_FLAT
+    assert ("**Verified against stand-ins only**: a stand-in for `pw-record` and stand-in services, never a real microphone in a real "
+            "room, never a real hosted provider, never on a Raspberry Pi.") in SECTION_FLAT
+    assert ("**Meeting notes**, when switched on, are kept on the room device for a set time, encrypted with a key that is only in the "
+            "link shown on the table screen.") in SECURITY
+    assert "a way to read meeting notes without their link" in SECURITY
+    assert "Meeting notes are taken of a meeting held in the room only, with no call" in FLAT
+    agents = " ".join((REPO / "AGENTS.md").read_text(encoding="utf-8").split())
+    assert ("Meeting notes are taken of a meeting held in the room with no call only (no call allows them yet), verified against "
+            "stand-in services and a stand-in for `pw-record`, never with a real microphone in a real room.") in agents
+
+
+def test_the_notes_of_a_meeting_in_the_room_are_the_codes():
+    from croom.notes import pieces, recorder, room, store, writing
+    from croom.control.access_log import HIDDEN
+    assert room.LIMIT_S == 3 * 3600 and "Three hours after the start the room stops and writes the notes" in SECTION_FLAT
+    assert (store.ID_BYTES * 8, store.KEY_BYTES * 8) == (96, 128) and "the id is 96 random bits and the key 128" in SECTION_FLAT
+    assert "`/var/lib/croom/notes/`, mode 600 in a folder of mode 700, encrypted with AES-GCM" in SECTION_FLAT
+    assert recorder.FOLDER_NAME == "croom-notes" and recorder.IN_MEMORY == ("tmpfs", "ramfs")
+    assert "`$XDG_RUNTIME_DIR/croom-notes/`" in SECTION_FLAT and "(`tmpfs` or `ramfs`, read from `/proc/self/mountinfo`)" in SECTION_FLAT
+    assert recorder.command(Path("x.wav"), None)[:7] == ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16"]
+    assert "`pw-record --rate 16000 --channels 1 --format s16`" in SECTION_FLAT
+    assert room.MEMORY_LEFT == 24 * 1024 * 1024 and "less than 24 MB is left there" in SECTION_FLAT
+    assert pieces.MAX_PIECE_S == 600 and pieces.LOOK_S == 60 and pieces.WINDOW_S == 0.5
+    assert "pieces of ten minutes at most, each cut at the quietest half second of the minute before the limit" in SECTION_FLAT
+    assert (writing.WAITS_S[0], writing.WAITS_S[-1], writing.GIVE_UP_S) == (5, 300, 3600)
+    assert "after waits of 5 seconds growing to 5 minutes, until an hour has passed since the first failure" in SECTION_FLAT
+    assert writing.IN_THE_ROOM == "In the room" and CHARS_PER_TOKEN_AT_MOST == 6
+    assert "(one for each 6 characters) read only the first part of the meeting" in SECTION_FLAT
+    static = REPO / "src/croom/control/static"
+    caution = "Written by a language model from this room's recording. Check it against what you remember."
+    assert caution in (static / "notes.html").read_text(encoding="utf-8") and f'"{caution}"' in SECTION_FLAT.replace("line ", "line ")
+    assert '"This room is taking notes"' in (static / "tv.js").read_text(encoding="utf-8") and '"This room is taking notes"' in SECTION_FLAT
+    assert '"The notes will be here when the meeting is over."' in SECTION_FLAT
+    assert "The notes will be here when the meeting is over." in (static / "notes.html").read_text(encoding="utf-8")
+    assert HIDDEN == "/notes/…" and "writes a notes page's path as `/notes/…` and no Referer" in SECTION_FLAT
+    service = (REPO / "src/croom/control/service.py").read_text(encoding="utf-8")
+    for route in ("/api/notes", "/api/notes/start", "/api/notes/pause", "/api/notes/stop", "/notes/{link_id}/{key}",
+                  "/notes/{link_id}/{key}/delete"):
+        assert f'"{route}"' in service, route
+    for words in ("`GET /api/notes`", "`POST /api/notes/pause`", "`POST /api/notes/stop`", "`POST /api/notes/start`",
+                  "`GET /notes/{id}/{key}`", "`POST /notes/{id}/{key}/delete`"):
+        assert words in FLAT, words
+    assert "| `/var/lib/croom/notes/` |" in REFERENCE and "| `$XDG_RUNTIME_DIR/croom-notes/` (`/run/user/<uid>/croom-notes/`) |" in REFERENCE
 
 
 def test_the_ranges_an_address_is_placed_by_are_the_rules():
