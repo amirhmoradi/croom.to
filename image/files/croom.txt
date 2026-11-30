@@ -1,0 +1,15 @@
+# Croom: this card installs a meeting room on itself the first time it starts.
+#
+# To name the room, write its name after "name=" below and save this file before
+# the card's first start. One line, 80 characters at most. Example:
+#
+#   name=Board room
+#
+# Left empty, the room is named after the machine (its hostname, which is
+# "raspberrypi" unless you gave it another). The name can be changed later on
+# the room page, under Options, Settings, Room.
+#
+# This file is read once, at the first start. The user and the Wi-Fi are not set
+# here: the first start asks for them on the TV, as Raspberry Pi OS always does.
+
+name=

@@ -17,6 +17,8 @@ deal: much of Croom is verified against stand-ins only, and the reference says e
 Be respectful, be constructive, and be patient with people who are new. Security problems are reported privately, not in
 an issue: see [SECURITY.md](SECURITY.md).
 
+Questions, ideas and reports of what you installed Croom on go to [Discussions](https://github.com/amirhmoradi/croom.to/discussions); bugs go to [Issues](https://github.com/amirhmoradi/croom.to/issues). How we treat each other in both is in the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## What is where
 
 ```
@@ -43,6 +45,7 @@ croom.to/
 ├── tools/kiosk_agent/          # The table Pi's agent (standard library only)
 ├── installer/                  # install.sh (room), install-kiosk.sh (table), install-dashboard.sh
 ├── packaging/                  # The room's installer as a .deb: build-deb.sh, croom-setup, what apt remove does
+├── image/                      # The SD card image for a Raspberry Pi: build-image.sh, the first-start script and unit
 ├── deploy/                     # Room configs, the dashboard under Docker Compose and Helm, Zoom review paperwork
 ├── docs/                       # Reference, quick start, guides, design specs; also the published website
 ├── site/                       # The croom.to website's source (it has its own AGENTS.md and README)
@@ -145,7 +148,7 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
 
 Tests that open a browser need a screen: on a machine without one, put `xvfb-run -a` in front.
 
-**Which tests must pass.** The room software's: `tests/unit/control`, `calendar`, `deploy`, `installer`, `settings`,
+**Which tests must pass.** The room software's: `tests/unit/control`, `calendar`, `deploy`, `installer`, `image`, `settings`,
 `admin`, `kiosk_agent`, `tv`, `meeting`, `devices`, `laptop`, `scores`, `core` and `docs`. Some tests written for the
 project's first prototype (under `ai`, `audio`, `dashboard`, `monitoring` and a few others) still fail, because the
 code they describe never ran; do not add to them. A few page tests depend on the machine's fonts.
@@ -176,7 +179,8 @@ nothing; its `postrm` deletes folders as root, so it is only ever run in a conta
 
 Beside it: `package.yml` builds the room installer's `.deb` and installs, upgrades, removes and purges it in containers
 (when a change touches the package or the installer, on demand, and on a tag `v*`, where it attaches the file to a draft
-release); `site.yml` tests, builds and publishes the website; CodeQL scans the Python, the JavaScript and TypeScript,
+release); `image.yml` builds the SD card image from Raspberry Pi's own and inspects it (when a change touches `image/`, on
+demand, and on a tag `v*`), without starting it; `site.yml` tests, builds and publishes the website; CodeQL scans the Python, the JavaScript and TypeScript,
 and the Java; a dependency review runs on pull requests; Dependabot proposes updates.
 
 The configured style tools (`black`, and ruff's wider rule set in `pyproject.toml`) are not enforced: much of the code
