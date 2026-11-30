@@ -1121,7 +1121,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Joan adalah platform tempat kerja untuk memesan ruangan, meja kerja, tempat parkir, dan aset, dengan layar ePaper buatannya sendiri untuk pintu ruang rapat. Halaman-halamannya menggambarkan pemesanan dan layar, bukan kamera atau cara bergabung ke panggilan video. Croom adalah perangkat lunak open source gratis yang menjalankan rapat di TV ruangan dan juga menyajikan papan pintu. Jadi halaman ini membandingkan satu bagian Croom, yaitu papan pintu dan pemesanannya, dengan hal yang memang menjadi tujuan Joan dibuat.",
     verdict:
-      "Untuk pemesanan saja, Joan melakukan jauh lebih banyak daripada Croom. Joan tersinkron dengan Google Workspace, Microsoft 365, dan Exchange, melepas ruangan yang tidak di-check-in siapa pun, menampilkan analitik penggunaan, dan layar ePaper-nya berjalan dengan baterai tanpa kabel. Papan pintu Croom adalah satu halaman yang disajikan komputer ruangan. Papan itu hanya memesan di kalender Google, di layar yang Anda sediakan dan Anda beri daya sendiri, dan terbuka di jaringan lokal lewat HTTP biasa. Croom masuk akal jika Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek gratis yang Anda hosting sendiri, dan Anda menerima proyek yang masih muda tanpa dukungan vendor.",
+      "Untuk pemesanan saja, Joan melakukan jauh lebih banyak daripada Croom. Joan tersinkron dengan Google Workspace, Microsoft 365, dan Exchange, melepas ruangan yang tidak di-check-in siapa pun, menampilkan analitik penggunaan, dan layar ePaper-nya berjalan dengan baterai tanpa kabel. Papan pintu Croom adalah satu halaman yang disajikan komputer ruangan. Papan itu memesan di kalender Google, atau di kotak surat ruangan Microsoft 365 yang belum pernah dicoba dengan tenant sungguhan, di layar yang Anda sediakan dan Anda beri daya sendiri, dan terbuka di jaringan lokal lewat HTTP biasa. Croom masuk akal jika Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek gratis yang Anda hosting sendiri, dan Anda menerima proyek yang masih muda tanpa dukungan vendor.",
     table: [
       {
         criterion: "Apa itu",
@@ -1154,7 +1154,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         criterion: "Memesan di pintu",
-        croom: "Use now dan Book di papan pintu, selama 15 menit sampai 4 jam, hari ini atau pada salah satu dari enam hari berikutnya. Ini memerlukan Google Calendar.",
+        croom: "Use now dan Book di papan pintu, selama 15 menit sampai 4 jam, hari ini atau pada salah satu dari enam hari berikutnya. Ini memerlukan kalender yang boleh ditulisi ruangan: Google Calendar, atau kotak surat ruangan Microsoft 365 (hanya diuji dengan simulasi).",
         other: "Pemesanan langsung di layar selama 15, 30, 45, atau 60 menit, tanpa aplikasi dan tanpa login.",
       },
       {
@@ -1195,7 +1195,7 @@ export const COMPARISONS_ID: Comparison[] = [
     ],
     chooseOther: [
       "Anda hanya memerlukan pemesanan ruangan dan layar pintu. Ruangan-ruangannya sudah punya sistem video, atau tidak memerlukannya.",
-      "Kalender ruangan Anda ada di Microsoft 365 atau Exchange. Croom hanya membaca kotak surat ruangan Microsoft 365, dan belum pernah dicoba dengan yang sungguhan.",
+      "Kalender ruangan Anda ada di Microsoft 365 atau Exchange. Croom membaca kotak surat ruangan Microsoft 365 dan memesan di dalamnya, tetapi belum pernah dicoba dengan yang sungguhan.",
       "Anda menginginkan layar yang berjalan berbulan-bulan dengan baterai, tanpa kabel ke pintu.",
       "Anda menginginkan check-in, pelepasan otomatis ruangan yang tidak dipakai, dan analitik penggunaan untuk banyak ruangan.",
       "Anda juga menginginkan pemesanan meja kerja, pengelolaan pengunjung, atau digital signage dari produk yang sama.",
@@ -1223,7 +1223,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Bisakah Croom memesan ruangan di kalender Microsoft 365?",
-        a: "Tidak. Ruangan bisa membaca kotak surat ruangan Microsoft 365 dan menampilkan pemesanannya, dan papan pintu lalu menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Membaca kalender Microsoft 365 hanya diuji dengan simulasi, belum dengan tenant sungguhan.",
+        a: "Bisa, jika ruangan diizinkan menulis ke kotak surat ruangan; dengan akses baca saja, papan pintu menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Membaca kalender Microsoft 365 dan memesan di dalamnya hanya diuji dengan simulasi, belum dengan tenant sungguhan.",
       },
     ],
     sources: [

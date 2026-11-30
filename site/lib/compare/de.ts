@@ -1081,7 +1081,7 @@ export const COMPARISONS_DE: Comparison[] = [
     intro:
       "Joan ist eine Arbeitsplatz-Plattform zum Buchen von Räumen, Schreibtischen, Parkplätzen und Ausstattung, mit eigenen ePaper-Displays für die Türen von Besprechungsräumen. Joans Seiten beschreiben Buchung und Displays, keine Kamera und keinen Weg, einem Videoanruf beizutreten. Croom ist kostenlose Open-Source-Software, die das Meeting auf dem Fernseher des Raums führt und außerdem ein Türschild bereitstellt. Diese Seite vergleicht also einen Teil von Croom, sein Türschild und das Buchen, mit dem, wofür Joan gemacht ist.",
     verdict:
-      "Allein beim Buchen kann Joan viel mehr als Croom. Joan synchronisiert sich mit Google Workspace, Microsoft 365 und Exchange, gibt Räume frei, für die niemand eingecheckt hat, zeigt Auswertungen zur Nutzung, und seine ePaper-Displays laufen mit einem Akku, ohne Kabel. Crooms Türschild ist eine einzelne Seite, die der Raumcomputer bereitstellt. Es bucht nur in einem Google-Kalender, auf einem Bildschirm, den du selbst stellst und mit Strom versorgst, und es steht im lokalen Netzwerk über unverschlüsseltes HTTP offen. Croom ist sinnvoll, wenn du das Videosystem des Raums und sein Türschild aus einem kostenlosen Projekt willst, das du selbst hostest, und ein junges Projekt ohne Hersteller-Support akzeptierst.",
+      "Allein beim Buchen kann Joan viel mehr als Croom. Joan synchronisiert sich mit Google Workspace, Microsoft 365 und Exchange, gibt Räume frei, für die niemand eingecheckt hat, zeigt Auswertungen zur Nutzung, und seine ePaper-Displays laufen mit einem Akku, ohne Kabel. Crooms Türschild ist eine einzelne Seite, die der Raumcomputer bereitstellt. Es bucht in einem Google-Kalender oder in einem Microsoft-365-Raumpostfach, das noch nicht an einem echten Mandanten ausprobiert wurde, auf einem Bildschirm, den du selbst stellst und mit Strom versorgst, und es steht im lokalen Netzwerk über unverschlüsseltes HTTP offen. Croom ist sinnvoll, wenn du das Videosystem des Raums und sein Türschild aus einem kostenlosen Projekt willst, das du selbst hostest, und ein junges Projekt ohne Hersteller-Support akzeptierst.",
     table: [
       {
         criterion: "Was es ist",
@@ -1108,13 +1108,13 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         criterion: "Kalender",
-        croom: "Google Kalender, mit Buchen an den Bildschirmen des Raums. Ein Microsoft-365-Raumpostfach wird nur gelesen, und das ist nur an einer Simulation getestet.",
+        croom: "Google Kalender oder ein Microsoft-365-Raumpostfach, mit Buchen an den Bildschirmen des Raums. Der Weg über Microsoft 365 ist nur an einer Simulation getestet.",
         other: "Google Workspace, Microsoft 365, Exchange und iCal.",
         edge: "other",
       },
       {
         criterion: "Buchen an der Tür",
-        croom: "„Use now“ und „Book“ am Türschild, für 15 Minuten bis 4 Stunden, heute oder an einem der nächsten sechs Tage. Dafür braucht es Google Kalender.",
+        croom: "„Use now“ und „Book“ am Türschild, für 15 Minuten bis 4 Stunden, heute oder an einem der nächsten sechs Tage. Dafür braucht es einen Kalender, in den der Raum schreiben darf: Google Kalender oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet).",
         other: "Buchen im Vorbeigehen am Display für 15, 30, 45 oder 60 Minuten, ohne App und ohne Anmeldung.",
       },
       {
@@ -1155,7 +1155,7 @@ export const COMPARISONS_DE: Comparison[] = [
     ],
     chooseOther: [
       "Du brauchst nur Raumbuchung und Türdisplays. Die Räume haben schon ein Videosystem oder brauchen keines.",
-      "Deine Raumkalender liegen in Microsoft 365 oder Exchange. Croom kann ein Microsoft-365-Raumpostfach nur lesen und wurde noch nicht an einem echten ausprobiert.",
+      "Deine Raumkalender liegen in Microsoft 365 oder Exchange. Croom liest ein Microsoft-365-Raumpostfach und bucht darin, wurde aber noch nicht an einem echten ausprobiert.",
       "Du willst Displays, die monatelang mit einem Akku laufen, ohne Kabel zur Tür.",
       "Du willst Check-in, die automatische Freigabe ungenutzter Räume und Auswertungen zur Nutzung über viele Räume hinweg.",
       "Du willst aus demselben Produkt auch Schreibtischbuchung, Besucherverwaltung oder Digital Signage.",
@@ -1183,7 +1183,7 @@ export const COMPARISONS_DE: Comparison[] = [
       },
       {
         q: "Kann Croom einen Raum in einem Microsoft-365-Kalender buchen?",
-        a: "Nein. Ein Raum kann ein Microsoft-365-Raumpostfach lesen und dessen Buchungen zeigen, und am Türschild steht dann dort, wo sonst die Schaltflächen wären, „Book this room in Outlook“ (Buche diesen Raum in Outlook). Das Lesen eines Microsoft-365-Kalenders ist nur an einer Simulation getestet, noch nicht an einem echten Mandanten.",
+        a: "Ja, wenn der Raum in das Raumpostfach schreiben darf; mit Lesezugriff allein steht am Türschild dort, wo sonst die Schaltflächen wären, „Book this room in Outlook“ (Buche diesen Raum in Outlook). Das Lesen eines Microsoft-365-Kalenders und das Buchen darin sind nur an einer Simulation getestet, noch nicht an einem echten Mandanten.",
       },
     ],
     sources: [

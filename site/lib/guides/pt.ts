@@ -961,7 +961,7 @@ export const GUIDES_PT: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "A sala lê essa agenda e não reserva nela. Use now, Book room e End now exigem o Google Agenda, então uma sala com Microsoft 365 não tem nenhum deles. As telas dela dizem Book this room in Outlook: booking here needs Google Calendar (reserve esta sala no Outlook: reservar aqui exige o Google Agenda). As pessoas reservam a sala no Outlook.",
+        text: "Com o acesso de leitura que este guia configura, a sala lê essa agenda e não reserva nela: as telas dela dizem Book this room in Outlook: booking here is not set up (reserve esta sala no Outlook: a reserva aqui não está configurada), e as pessoas reservam a sala no Outlook. Use now, Book room, Cancel e End now funcionam assim que o aplicativo também tem permissão para escrever na caixa de correio de sala: a função Application Calendars.ReadWrite, atribuída com o mesmo escopo, portanto ainda só para as caixas de correio de sala. A sala então começa a reservar sozinha. Esse passo está em docs/reference.md no repositório, e ele também foi testado só com um simulador.",
       },
       {
         type: "p",
@@ -1048,7 +1048,7 @@ export const GUIDES_PT: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "As pessoas conseguem reservar a sala na placa da porta ou na mesa?",
-        a: "Não com uma agenda do Microsoft 365. A sala lê essa agenda e não reserva nela, e as telas dela dizem Book this room in Outlook. Reservar pelas telas da sala exige o Google Agenda.",
+        a: "Só quando o aplicativo tem permissão para escrever na caixa de correio de sala. Com o acesso de leitura que este guia configura, a sala lê a agenda e as telas dela dizem Book this room in Outlook. Com a função Application Calendars.ReadWrite nas caixas de correio de sala, Use now, Book, Cancel e End now escrevem nessa agenda. Isso foi testado só com um simulador, nunca com um locatário (tenant) real.",
       },
       {
         q: "A sala entra em uma reunião do Teams a partir da agenda?",
@@ -1056,7 +1056,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         q: "O que o aplicativo consegue ler?",
-        a: "Só as agendas das caixas de correio de sala que você colocou no escopo dele, e ele nunca grava nada. A função é Application Calendars.Read porque a sala precisa do texto de cada convite para encontrar o link do Zoom ou do Meet e a senha da reunião.",
+        a: "Só as agendas das caixas de correio de sala que você colocou no escopo dele, e com essa função ele nunca grava nada. A função é Application Calendars.Read porque a sala precisa do texto de cada convite para encontrar o link do Zoom ou do Meet e a senha da reunião.",
       },
       {
         q: "Onde fica guardado o client secret?",

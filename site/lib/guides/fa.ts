@@ -962,7 +962,7 @@ export const GUIDES_FA: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "اتاق این تقویم را می‌خواند و در آن رزرو نمی‌کند. Use now، Book room و End now به Google Calendar نیاز دارند، پس اتاقی با Microsoft 365 هیچ‌کدام را ندارد. نمایشگرهایش می‌نویسند «Book this room in Outlook: booking here needs Google Calendar» (این اتاق را در Outlook رزرو کنید: رزرو از اینجا به Google Calendar نیاز دارد). افراد اتاق را در Outlook رزرو می‌کنند.",
+        text: "با دسترسی خواندنی که این راهنما برپا می‌کند، اتاق این تقویم را می‌خواند و در آن رزرو نمی‌کند: نمایشگرهایش می‌نویسند «Book this room in Outlook: booking here is not set up» (این اتاق را در Outlook رزرو کنید: رزرو از اینجا راه‌اندازی نشده است)، و افراد اتاق را در Outlook رزرو می‌کنند. Use now، Book room، Cancel و End now وقتی کار می‌کنند که اپ اجازهٔ نوشتن در صندوق پستی اتاق را هم داشته باشد: نقش Application Calendars.ReadWrite، که با همان محدوده داده می‌شود، پس باز هم فقط برای صندوق‌های پستی اتاق‌ها. آن‌وقت اتاق خودش شروع به رزرو می‌کند. آن مرحله در docs/reference.md در مخزن هست، و آن هم فقط با یک جایگزین شبیه‌سازی‌شده آزمایش شده است.",
       },
       {
         type: "p",
@@ -1049,7 +1049,7 @@ export const GUIDES_FA: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "آیا افراد می‌توانند اتاق را از تابلوی در یا میز رزرو کنند؟",
-        a: "با تقویم Microsoft 365 نه. اتاق آن را می‌خواند و در آن رزرو نمی‌کند، و نمایشگرهایش می‌نویسند «Book this room in Outlook» (این اتاق را در Outlook رزرو کنید). رزرو از روی نمایشگرهای اتاق به Google Calendar نیاز دارد.",
+        a: "فقط وقتی که اپ اجازهٔ نوشتن در صندوق پستی اتاق را داشته باشد. با دسترسی خواندنی که این راهنما برپا می‌کند، اتاق تقویم را می‌خواند و نمایشگرهایش می‌نویسند «Book this room in Outlook» (این اتاق را در Outlook رزرو کنید). با نقش Application Calendars.ReadWrite روی صندوق‌های پستی اتاق‌ها، Use now، Book، Cancel و End now در آن تقویم می‌نویسند. این فقط با یک جایگزین شبیه‌سازی‌شده آزمایش شده است، نه هرگز با یک محیط واقعی Microsoft 365 (tenant).",
       },
       {
         q: "اتاق از روی تقویم وارد جلسهٔ Teams می‌شود؟",
@@ -1057,7 +1057,7 @@ export const GUIDES_FA: Guide[] = [
       },
       {
         q: "اپ چه چیزهایی را می‌تواند بخواند؟",
-        a: "فقط تقویم صندوق‌های پستی اتاق‌هایی که در محدوده‌اش گذاشته‌اید، و هرگز چیزی نمی‌نویسد. نقش آن Application Calendars.Read است، چون اتاق برای پیدا کردن لینک Zoom یا Meet و رمز عبور هر جلسه به متن دعوت‌نامه‌اش نیاز دارد.",
+        a: "فقط تقویم صندوق‌های پستی اتاق‌هایی که در محدوده‌اش گذاشته‌اید، و با این نقش هرگز چیزی نمی‌نویسد. نقش آن Application Calendars.Read است، چون اتاق برای پیدا کردن لینک Zoom یا Meet و رمز عبور هر جلسه به متن دعوت‌نامه‌اش نیاز دارد.",
       },
       {
         q: "client secret کجا نگه داشته می‌شود؟",

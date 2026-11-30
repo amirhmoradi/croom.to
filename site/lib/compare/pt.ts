@@ -1095,7 +1095,7 @@ export const COMPARISONS_PT: Comparison[] = [
     intro:
       "O Joan é uma plataforma para o ambiente de trabalho que reserva salas, mesas de trabalho, vagas de estacionamento e ativos, com telas ePaper próprias para as portas das salas de reunião. As páginas dele descrevem reservas e telas, não uma câmera nem um jeito de entrar em uma videochamada. O Croom é um software gratuito e de código aberto que conduz a reunião na TV da sala e também serve uma placa de porta. Por isso, esta página compara uma parte do Croom, a placa da porta e as reservas, com aquilo para que o Joan foi feito.",
     verdict:
-      "Só para reservas, o Joan faz muito mais do que o Croom. Ele sincroniza com o Google Workspace, o Microsoft 365 e o Exchange, libera as salas em que ninguém fez check-in, mostra análises de uso, e as telas ePaper dele funcionam a bateria, sem cabo. A placa da porta do Croom é uma única página servida pelo computador da sala. Ela só reserva em uma agenda do Google, em uma tela que você fornece e alimenta, e fica aberta na rede local em HTTP simples. O Croom faz sentido quando você quer o sistema de vídeo da sala e a placa da porta dela em um único projeto gratuito, hospedado por você mesmo, e aceita um projeto jovem, sem suporte de fornecedor.",
+      "Só para reservas, o Joan faz muito mais do que o Croom. Ele sincroniza com o Google Workspace, o Microsoft 365 e o Exchange, libera as salas em que ninguém fez check-in, mostra análises de uso, e as telas ePaper dele funcionam a bateria, sem cabo. A placa da porta do Croom é uma única página servida pelo computador da sala. Ela reserva em uma agenda do Google, ou em uma caixa de correio de sala do Microsoft 365 que ainda não foi experimentada com um locatário (tenant) real, em uma tela que você fornece e alimenta, e fica aberta na rede local em HTTP simples. O Croom faz sentido quando você quer o sistema de vídeo da sala e a placa da porta dela em um único projeto gratuito, hospedado por você mesmo, e aceita um projeto jovem, sem suporte de fornecedor.",
     table: [
       {
         criterion: "O que é",
@@ -1128,7 +1128,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         criterion: "Reserva na porta",
-        croom: "Use now e Book na placa da porta, de 15 minutos a 4 horas, hoje ou em um dos próximos seis dias. Exige o Google Agenda.",
+        croom: "Use now e Book na placa da porta, de 15 minutos a 4 horas, hoje ou em um dos próximos seis dias. Exige uma agenda em que a sala possa escrever: o Google Agenda, ou uma caixa de correio de sala do Microsoft 365 (testada só com um simulador).",
         other: "Reserva na hora, na própria tela, por 15, 30, 45 ou 60 minutos, sem app e sem login.",
       },
       {
@@ -1169,7 +1169,7 @@ export const COMPARISONS_PT: Comparison[] = [
     ],
     chooseOther: [
       "Você só precisa de reserva de salas e de telas na porta. As salas já têm um sistema de vídeo, ou não precisam de um.",
-      "As agendas das suas salas estão no Microsoft 365 ou no Exchange. O Croom só lê uma caixa de correio de sala do Microsoft 365, e ainda não foi experimentado com uma real.",
+      "As agendas das suas salas estão no Microsoft 365 ou no Exchange. O Croom lê uma caixa de correio de sala do Microsoft 365 e reserva nela, mas ainda não foi experimentado com uma real.",
       "Você quer telas que funcionam por meses a bateria, sem cabo até a porta.",
       "Você quer check-in, liberação automática das salas não usadas e análises de uso em muitas salas.",
       "Você também quer reserva de mesas de trabalho, gestão de visitantes ou sinalização digital no mesmo produto.",
@@ -1197,7 +1197,7 @@ export const COMPARISONS_PT: Comparison[] = [
       },
       {
         q: "O Croom consegue reservar uma sala em uma agenda do Microsoft 365?",
-        a: "Não. Uma sala consegue ler uma caixa de correio de sala do Microsoft 365 e mostrar as reservas dela, e a placa da porta então diz Book this room in Outlook (reserve esta sala no Outlook) onde ficariam os botões. A leitura de uma agenda do Microsoft 365 foi testada só com um simulador, ainda não com um locatário (tenant) real.",
+        a: "Sim, quando a sala tem permissão para escrever na caixa de correio de sala; só com o acesso de leitura, a placa da porta diz Book this room in Outlook (reserve esta sala no Outlook) onde ficariam os botões. A leitura de uma agenda do Microsoft 365 e a reserva nela foram testadas só com um simulador, ainda não com um locatário (tenant) real.",
       },
     ],
     sources: [

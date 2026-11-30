@@ -1081,7 +1081,7 @@ export const COMPARISONS_FR: Comparison[] = [
     intro:
       "Joan est une plateforme pour le lieu de travail, qui sert à réserver des salles, des bureaux, des places de parking et des équipements, avec ses propres écrans à encre électronique (ePaper) pour les portes des salles de réunion. Ses pages décrivent la réservation et l’affichage, pas une caméra ni un moyen de rejoindre un appel vidéo. Croom est un logiciel gratuit et open source qui fait tourner la réunion sur le téléviseur de la salle et sert aussi un afficheur de porte. Cette page compare donc une partie de Croom, son afficheur de porte et sa réservation, avec ce pour quoi Joan est fait.",
     verdict:
-      "Pour la seule réservation, Joan fait bien plus que Croom. Il se synchronise avec Google Workspace, Microsoft 365 et Exchange, libère les salles où personne n’a confirmé sa présence, affiche des statistiques d’utilisation, et ses écrans ePaper fonctionnent sur batterie, sans câble. L’afficheur de porte de Croom est une seule page servie par l’ordinateur de la salle. Il ne réserve que dans un agenda Google, sur un écran que vous fournissez et alimentez, et il est ouvert sur le réseau local en HTTP non chiffré. Croom a du sens quand vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet gratuit que vous hébergez vous-même, et que vous acceptez un projet jeune sans assistance d’un fournisseur.",
+      "Pour la seule réservation, Joan fait bien plus que Croom. Il se synchronise avec Google Workspace, Microsoft 365 et Exchange, libère les salles où personne n’a confirmé sa présence, affiche des statistiques d’utilisation, et ses écrans ePaper fonctionnent sur batterie, sans câble. L’afficheur de porte de Croom est une seule page servie par l’ordinateur de la salle. Il réserve dans un agenda Google, ou dans une boîte aux lettres de salle Microsoft 365 qui n’a pas encore été essayée sur un vrai locataire, sur un écran que vous fournissez et alimentez, et il est ouvert sur le réseau local en HTTP non chiffré. Croom a du sens quand vous voulez le système vidéo de la salle et son afficheur de porte fournis par un seul projet gratuit que vous hébergez vous-même, et que vous acceptez un projet jeune sans assistance d’un fournisseur.",
     table: [
       {
         criterion: "Ce que c’est",
@@ -1108,13 +1108,13 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Agenda",
-        croom: "Google Agenda, avec réservation depuis les écrans de la salle. Une boîte aux lettres de salle Microsoft 365 est seulement lue, et cela n’est testé que sur un simulateur.",
+        croom: "Google Agenda ou une boîte aux lettres de salle Microsoft 365, avec réservation depuis les écrans de la salle. La voie Microsoft 365 n’est testée que sur un simulateur.",
         other: "Google Workspace, Microsoft 365, Exchange et iCal.",
         edge: "other",
       },
       {
         criterion: "Réserver à la porte",
-        croom: "« Use now » (utiliser maintenant) et « Book » (réserver) sur l’afficheur de porte, pour une durée de 15 minutes à 4 heures, aujourd’hui ou l’un des six jours suivants. Il faut Google Agenda.",
+        croom: "« Use now » (utiliser maintenant) et « Book » (réserver) sur l’afficheur de porte, pour une durée de 15 minutes à 4 heures, aujourd’hui ou l’un des six jours suivants. Il faut un agenda dans lequel la salle peut écrire : Google Agenda, ou une boîte aux lettres de salle Microsoft 365 (testée sur un simulateur seulement).",
         other: "Une réservation sur place, sur l’écran, pour 15, 30, 45 ou 60 minutes, sans application ni identification.",
       },
       {
@@ -1155,7 +1155,7 @@ export const COMPARISONS_FR: Comparison[] = [
     ],
     chooseOther: [
       "Il vous faut seulement la réservation des salles et des écrans de porte. Les salles ont déjà un système vidéo, ou n’en ont pas besoin.",
-      "Les agendas de vos salles sont dans Microsoft 365 ou Exchange. Croom ne fait que lire une boîte aux lettres de salle Microsoft 365, et n’a pas encore été essayé sur une vraie.",
+      "Les agendas de vos salles sont dans Microsoft 365 ou Exchange. Croom lit une boîte aux lettres de salle Microsoft 365 et y réserve, mais n’a pas encore été essayé sur une vraie.",
       "Vous voulez des écrans qui tiennent des mois sur batterie, sans câble jusqu’à la porte.",
       "Vous voulez la confirmation de présence, la libération automatique des salles inutilisées et des statistiques d’utilisation sur de nombreuses salles.",
       "Vous voulez aussi la réservation de bureaux, la gestion des visiteurs ou l’affichage dynamique dans le même produit.",
@@ -1183,7 +1183,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         q: "Croom peut-il réserver une salle dans un calendrier Microsoft 365 ?",
-        a: "Non. Une salle peut lire une boîte aux lettres de salle Microsoft 365 et afficher ses réservations, et l’afficheur de porte indique alors « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. La lecture d’un calendrier Microsoft 365 est testée sur un simulateur seulement, pas encore sur un vrai locataire.",
+        a: "Oui, quand la salle est autorisée à écrire dans la boîte aux lettres de salle ; avec le seul accès en lecture, l’afficheur de porte indique « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. La lecture d’un calendrier Microsoft 365 et la réservation dans celui-ci sont testées sur un simulateur seulement, pas encore sur un vrai locataire.",
       },
     ],
     sources: [

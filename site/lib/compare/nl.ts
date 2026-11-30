@@ -1100,7 +1100,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "Joan is een werkplekplatform voor het reserveren van ruimtes, werkplekken, parkeerplaatsen en bedrijfsmiddelen, met eigen ePaper-schermen voor de deuren van vergaderruimtes. De pagina's van Joan beschrijven reserveren en schermen, geen camera en geen manier om aan een videogesprek deel te nemen. Croom is gratis opensourcesoftware die de vergadering op de tv van de ruimte zet en ook een deurbord aanbiedt. Deze pagina vergelijkt dus één onderdeel van Croom, het deurbord en het reserveren, met waar Joan voor is gemaakt.",
     verdict:
-      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert alleen in een Google-agenda, op een scherm dat je zelf levert en van stroom voorziet, en het staat over gewoon HTTP open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
+      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert in een Google-agenda, of in een ruimtepostvak van Microsoft 365 dat nog niet met een echte tenant is geprobeerd, op een scherm dat je zelf levert en van stroom voorziet, en het staat over gewoon HTTP open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
     table: [
       {
         criterion: "Wat het is",
@@ -1133,7 +1133,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Reserveren bij de deur",
-        croom: "Use now en Book op het deurbord, voor 15 minuten tot 4 uur, vandaag of op een van de volgende zes dagen. Daarvoor is Google Agenda nodig.",
+        croom: "Use now en Book op het deurbord, voor 15 minuten tot 4 uur, vandaag of op een van de volgende zes dagen. Daarvoor is een agenda nodig waarin de ruimte mag schrijven: Google Agenda, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing).",
         other: "Ter plekke reserveren op het scherm, voor 15, 30, 45 of 60 minuten, zonder app en zonder login.",
       },
       {
@@ -1174,7 +1174,7 @@ export const COMPARISONS_NL: Comparison[] = [
     ],
     chooseOther: [
       "Je hebt alleen het reserveren van ruimtes en deurschermen nodig. De ruimtes hebben al een videosysteem, of hebben er geen nodig.",
-      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom kan een ruimtepostvak van Microsoft 365 alleen lezen, en dat is nog niet met een echt postvak geprobeerd.",
+      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom leest een ruimtepostvak van Microsoft 365 en reserveert erin, maar dat is nog niet met een echt postvak geprobeerd.",
       "Je wilt schermen die maandenlang op een batterij werken, zonder kabel naar de deur.",
       "Je wilt inchecken, automatisch vrijgeven van ongebruikte ruimtes en gebruiksanalyses over veel ruimtes heen.",
       "Je wilt ook het reserveren van werkplekken, bezoekersbeheer of digital signage uit hetzelfde product.",
@@ -1202,7 +1202,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Kan Croom een ruimte reserveren in een Microsoft 365-agenda?",
-        a: "Nee. Een ruimte kan een ruimtepostvak van Microsoft 365 lezen en de reserveringen ervan tonen, en het deurbord zegt dan Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Het lezen van een Microsoft 365-agenda is alleen getest met een nabootsing, nog niet met een echte tenant.",
+        a: "Ja, wanneer de ruimte in het ruimtepostvak mag schrijven; met alleen leestoegang zegt het deurbord Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Het lezen van een Microsoft 365-agenda en het reserveren erin zijn alleen getest met een nabootsing, nog niet met een echte tenant.",
       },
     ],
     sources: [

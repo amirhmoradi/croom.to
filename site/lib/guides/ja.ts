@@ -961,7 +961,7 @@ export const GUIDES_JA: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "会議室はこのカレンダーを読み取りますが、そこに予約はしません。Use now、Book room、End now には Google カレンダーが必要なので、Microsoft 365 の会議室にはどれもありません。会議室の画面には、Book this room in Outlook: booking here needs Google Calendar と表示されます。この会議室は Outlook で予約してください、ここでの予約には Google カレンダーが必要です、という意味です。利用者は、Outlook で会議室を予約します。",
+        text: "このガイドで設定する読み取りのアクセスでは、会議室はこのカレンダーを読み取りますが、そこに予約はしません。会議室の画面には、Book this room in Outlook: booking here is not set up と表示されます。この会議室は Outlook で予約してください、ここでの予約は設定されていません、という意味です。利用者は、Outlook で会議室を予約します。Use now、Book room、Cancel、End now は、アプリが会議室メールボックスへの書き込みも許可されると使えるようになります。同じスコープで割り当てる Application Calendars.ReadWrite ロールで、対象は引き続き会議室メールボックスだけです。許可されると、会議室は自分で予約を始めます。この手順はリポジトリの docs/reference.md にあり、これも模擬のサービスを相手にテストしただけです。",
       },
       {
         type: "p",
@@ -1048,7 +1048,7 @@ export const GUIDES_JA: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "ドアサインやテーブルから、会議室を予約できますか？",
-        a: "Microsoft 365 のカレンダーでは、できません。会議室はカレンダーを読み取りますが、そこに予約はせず、画面には Book this room in Outlook と表示されます。会議室の画面からの予約には、Google カレンダーが必要です。",
+        a: "アプリが会議室メールボックスへの書き込みを許可されている場合だけ、できます。このガイドで設定する読み取りのアクセスでは、会議室はカレンダーを読み取り、画面には Book this room in Outlook と表示されます。会議室メールボックスに Application Calendars.ReadWrite ロールがあれば、Use now、Book、Cancel、End now はそのカレンダーに書き込みます。これは模擬のサービスを相手にテストしただけで、実際のテナントでは試していません。",
       },
       {
         q: "会議室は、カレンダーから Teams ミーティングに参加しますか？",
@@ -1056,7 +1056,7 @@ export const GUIDES_JA: Guide[] = [
       },
       {
         q: "アプリケーションは何を読み取れますか？",
-        a: "スコープに入れた会議室メールボックスのカレンダーだけで、書き込みは一切しません。ロールが Application Calendars.Read なのは、Zoom や Meet のリンクとパスコードを見つけるために、会議室が招待の本文を必要とするからです。",
+        a: "スコープに入れた会議室メールボックスのカレンダーだけで、このロールでは書き込みは一切しません。ロールが Application Calendars.Read なのは、Zoom や Meet のリンクとパスコードを見つけるために、会議室が招待の本文を必要とするからです。",
       },
       {
         q: "クライアントシークレットはどこに保存されますか？",

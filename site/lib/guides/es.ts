@@ -963,7 +963,7 @@ export const GUIDES_ES: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "La sala lee este calendario y no reserva en él. Use now (usar ahora), Book room (reservar la sala) y End now (terminar ahora) necesitan Google Calendar, así que una sala con Microsoft 365 no tiene ninguno de ellos. Sus pantallas dicen Book this room in Outlook: booking here needs Google Calendar (reserva esta sala en Outlook: para reservar aquí hace falta Google Calendar). Las personas reservan la sala en Outlook.",
+        text: "Con el acceso de lectura que configura esta guía, la sala lee este calendario y no reserva en él: sus pantallas dicen Book this room in Outlook: booking here is not set up (reserva esta sala en Outlook: aquí las reservas no están configuradas), y las personas reservan la sala en Outlook. Use now (usar ahora), Book room (reservar la sala), Cancel (cancelar) y End now (terminar ahora) funcionan en cuanto la aplicación tiene también permiso para escribir en el buzón de sala: el rol Application Calendars.ReadWrite, asignado con el mismo ámbito, es decir, todavía solo para los buzones de sala. Entonces la sala empieza a reservar por sí sola. Ese paso está en docs/reference.md, en el repositorio, y también se ha probado solo con una simulación.",
       },
       {
         type: "p",
@@ -1050,7 +1050,7 @@ export const GUIDES_ES: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "¿Se puede reservar la sala desde el letrero de la puerta o desde la mesa?",
-        a: "No con un calendario de Microsoft 365. La sala lo lee y no reserva en él, y sus pantallas dicen Book this room in Outlook (reserva esta sala en Outlook). Para reservar desde las pantallas de la sala hace falta Google Calendar.",
+        a: "Solo cuando la aplicación tiene permiso para escribir en el buzón de sala. Con el acceso de lectura que configura esta guía, la sala lee el calendario y sus pantallas dicen Book this room in Outlook (reserva esta sala en Outlook). Con el rol Application Calendars.ReadWrite sobre los buzones de sala, Use now, Book, Cancel y End now escriben en ese calendario. Eso solo se ha probado con una simulación, nunca con un inquilino (tenant) real.",
       },
       {
         q: "¿Se unirá la sala a una reunión de Teams desde el calendario?",
@@ -1058,7 +1058,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         q: "¿Qué puede leer la aplicación?",
-        a: "Solo los calendarios de los buzones de sala que pongas en su ámbito, y nunca escribe. El rol es Application Calendars.Read porque la sala necesita el texto de cada invitación para encontrar su enlace de Zoom o de Meet y su código de acceso.",
+        a: "Solo los calendarios de los buzones de sala que pongas en su ámbito, y con este rol nunca escribe. El rol es Application Calendars.Read porque la sala necesita el texto de cada invitación para encontrar su enlace de Zoom o de Meet y su código de acceso.",
       },
       {
         q: "¿Dónde se guarda el secreto de cliente?",

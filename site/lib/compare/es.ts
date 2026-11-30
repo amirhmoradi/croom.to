@@ -1080,7 +1080,7 @@ export const COMPARISONS_ES: Comparison[] = [
     intro:
       "Joan es una plataforma para el lugar de trabajo con la que se reservan salas, puestos de trabajo, aparcamiento y activos, con sus propias pantallas ePaper para las puertas de las salas de reuniones. Sus páginas describen reservas y pantallas, no una cámara ni una forma de unirse a una videollamada. Croom es un software gratuito y de código abierto que lleva la reunión en el televisor de la sala y además sirve un letrero de puerta. Por eso esta página compara una parte de Croom, su letrero de puerta y sus reservas, con aquello para lo que Joan está hecho.",
     verdict:
-      "Solo para reservar, Joan hace mucho más que Croom. Se sincroniza con Google Workspace, Microsoft 365 y Exchange, libera las salas en las que nadie registró su llegada (check-in), muestra analíticas de uso, y sus pantallas ePaper funcionan con batería, sin cable. El letrero de puerta de Croom es una sola página servida por el ordenador de la sala. Solo reserva en un calendario de Google, en una pantalla que pones y alimentas tú, y está abierto en la red local por HTTP sin cifrar. Croom tiene sentido cuando quieres el sistema de vídeo de la sala y su letrero de puerta con un solo proyecto gratuito que alojas tú mismo, y aceptas un proyecto joven sin soporte de un proveedor.",
+      "Solo para reservar, Joan hace mucho más que Croom. Se sincroniza con Google Workspace, Microsoft 365 y Exchange, libera las salas en las que nadie registró su llegada (check-in), muestra analíticas de uso, y sus pantallas ePaper funcionan con batería, sin cable. El letrero de puerta de Croom es una sola página servida por el ordenador de la sala. Reserva en un calendario de Google, o en un buzón de sala de Microsoft 365 que todavía no se ha probado con un inquilino (tenant) real, en una pantalla que pones y alimentas tú, y está abierto en la red local por HTTP sin cifrar. Croom tiene sentido cuando quieres el sistema de vídeo de la sala y su letrero de puerta con un solo proyecto gratuito que alojas tú mismo, y aceptas un proyecto joven sin soporte de un proveedor.",
     table: [
       {
         criterion: "Qué es",
@@ -1107,13 +1107,13 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Calendario",
-        croom: "Google Calendar, con reservas desde las pantallas de la sala. Un buzón de sala de Microsoft 365 solo se lee, y eso solo se ha probado con una simulación.",
+        croom: "Google Calendar o un buzón de sala de Microsoft 365, con reservas desde las pantallas de la sala. La vía de Microsoft 365 solo se ha probado con una simulación.",
         other: "Google Workspace, Microsoft 365, Exchange e iCal.",
         edge: "other",
       },
       {
         criterion: "Reservar en la puerta",
-        croom: "Use now (usar ahora) y Book (reservar) en el letrero de puerta, de 15 minutos a 4 horas, hoy o en uno de los seis días siguientes. Necesita Google Calendar.",
+        croom: "Use now (usar ahora) y Book (reservar) en el letrero de puerta, de 15 minutos a 4 horas, hoy o en uno de los seis días siguientes. Necesita un calendario en el que la sala pueda escribir: Google Calendar, o un buzón de sala de Microsoft 365 (solo probado con una simulación).",
         other: "Reserva al llegar, en la propia pantalla, para 15, 30, 45 o 60 minutos, sin aplicación y sin inicio de sesión.",
       },
       {
@@ -1154,7 +1154,7 @@ export const COMPARISONS_ES: Comparison[] = [
     ],
     chooseOther: [
       "Solo necesitas reserva de salas y pantallas de puerta. Las salas ya tienen un sistema de vídeo, o no necesitan ninguno.",
-      "Los calendarios de tus salas están en Microsoft 365 o Exchange. Croom solo lee un buzón de sala de Microsoft 365, y todavía no se ha probado con uno real.",
+      "Los calendarios de tus salas están en Microsoft 365 o Exchange. Croom lee un buzón de sala de Microsoft 365 y reserva en él, pero todavía no se ha probado con uno real.",
       "Quieres pantallas que funcionen durante meses con batería, sin cable hasta la puerta.",
       "Quieres registro de llegada, liberación automática de las salas sin usar y analíticas de uso de muchas salas.",
       "Quieres además reserva de puestos de trabajo, gestión de visitantes o cartelería digital con el mismo producto.",
@@ -1182,7 +1182,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Puede Croom reservar una sala en un calendario de Microsoft 365?",
-        a: "No. Una sala puede leer un buzón de sala de Microsoft 365 y mostrar sus reservas, y entonces el letrero de puerta dice Book this room in Outlook (reserva esta sala en Outlook) donde estarían los botones. Leer un calendario de Microsoft 365 solo se ha probado con una simulación, todavía no con un inquilino (tenant) real.",
+        a: "Sí, cuando la sala tiene permiso para escribir en el buzón de sala; con solo acceso de lectura, el letrero de puerta dice Book this room in Outlook (reserva esta sala en Outlook) donde estarían los botones. Leer un calendario de Microsoft 365 y reservar en él solo se han probado con una simulación, todavía no con un inquilino (tenant) real.",
       },
     ],
     sources: [

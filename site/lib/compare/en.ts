@@ -1080,7 +1080,7 @@ export const COMPARISONS_EN: Comparison[] = [
     intro:
       "Joan is a workplace platform for booking rooms, desks, parking and assets, with its own ePaper displays for meeting room doors. Its pages describe booking and displays, not a camera or a way to join a video call. Croom is free open-source software that runs the meeting on the room's TV and also serves a door sign. So this page compares one part of Croom, its door sign and booking, with what Joan is made for.",
     verdict:
-      "For booking alone, Joan does much more than Croom. It syncs with Google Workspace, Microsoft 365 and Exchange, releases rooms nobody checked in to, shows usage analytics, and its ePaper displays run on a battery with no cable. Croom's door sign is one page served by the room computer. It books a Google calendar only, on a screen you supply and power, and it is open on the local network over plain HTTP. Croom makes sense when you want the room's video system and its door sign from one free project you host yourself, and you accept a young project with no vendor support.",
+      "For booking alone, Joan does much more than Croom. It syncs with Google Workspace, Microsoft 365 and Exchange, releases rooms nobody checked in to, shows usage analytics, and its ePaper displays run on a battery with no cable. Croom's door sign is one page served by the room computer. It books a Google calendar, or a Microsoft 365 room mailbox that has not yet been tried against a real tenant, on a screen you supply and power, and it is open on the local network over plain HTTP. Croom makes sense when you want the room's video system and its door sign from one free project you host yourself, and you accept a young project with no vendor support.",
     table: [
       {
         criterion: "What it is",
@@ -1107,13 +1107,13 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         criterion: "Calendar",
-        croom: "Google Calendar, with booking from the room's screens. A Microsoft 365 room mailbox is read only, and that is tested against a stand-in only.",
+        croom: "Google Calendar or a Microsoft 365 room mailbox, with booking from the room's screens. The Microsoft 365 path is tested against a stand-in only.",
         other: "Google Workspace, Microsoft 365, Exchange and iCal.",
         edge: "other",
       },
       {
         criterion: "Booking at the door",
-        croom: "Use now and Book on the door sign, for 15 minutes to 4 hours, today or on one of the next six days. It needs Google Calendar.",
+        croom: "Use now and Book on the door sign, for 15 minutes to 4 hours, today or on one of the next six days. It needs a calendar the room may write to: Google Calendar, or a Microsoft 365 room mailbox (tested against a stand-in only).",
         other: "Walk-up booking on the display for 15, 30, 45 or 60 minutes, with no app and no login.",
       },
       {
@@ -1154,7 +1154,7 @@ export const COMPARISONS_EN: Comparison[] = [
     ],
     chooseOther: [
       "You only need room booking and door displays. The rooms already have a video system, or need none.",
-      "Your room calendars are in Microsoft 365 or Exchange. Croom only reads a Microsoft 365 room mailbox, and has not yet been tried against a real one.",
+      "Your room calendars are in Microsoft 365 or Exchange. Croom reads a Microsoft 365 room mailbox and books in it, but has not yet been tried against a real one.",
       "You want displays that run for months on a battery, with no cable to the door.",
       "You want check-in, automatic release of unused rooms and usage analytics across many rooms.",
       "You also want desk booking, visitor management or digital signage from the same product.",
@@ -1182,7 +1182,7 @@ export const COMPARISONS_EN: Comparison[] = [
       },
       {
         q: "Can Croom book a room in a Microsoft 365 calendar?",
-        a: "No. A room can read a Microsoft 365 room mailbox and show its bookings, and the door sign then says Book this room in Outlook where the buttons would be. Reading a Microsoft 365 calendar is tested against a stand-in only, not yet against a real tenant.",
+        a: "Yes, when the room is allowed to write to the room mailbox; with read access alone the door sign says Book this room in Outlook where the buttons would be. Reading a Microsoft 365 calendar and booking in it are tested against a stand-in only, not yet against a real tenant.",
       },
     ],
     sources: [
