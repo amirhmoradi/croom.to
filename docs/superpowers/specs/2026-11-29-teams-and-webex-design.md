@@ -113,7 +113,7 @@ about USD 0.24 per room. Nothing else is billed for the room's use (no chat, no 
 No account of any kind was created and no personal detail was sent anywhere. Everything below ran on a development machine, in
 the venv's headless Chromium, with a page served on the loopback address.
 
-**The real library, offline.** `experiments/teams/probe.py` downloads `@azure/communication-calling` 2.0.0 from npm into a
+**The real library, offline.** `experiments/teams/real_library.py` downloads `@azure/communication-calling` 2.0.0 from npm into a
 temporary folder, serves its `dist/sdk.bundle.js` with the room's own companion script (decision 4) and a probe page under the
 room's content security policy, and starts Chromium with **every host name but `localhost` and `127.0.0.1` unresolvable**
 (`--host-resolver-rules`), a made-up camera and microphone, and a made-up token. What it showed, on 2026-11-30:
@@ -134,6 +134,12 @@ room's content security policy, and starts Chromium with **every host name but `
    `ecs.communication.microsoft.com`, `edge.skype.com`, `go.trouter.communication.microsoft.com`, `ic3.events.data.microsoft.com`
    and `eu-ic3.events.data.microsoft.com`: all inside the domains Microsoft's network page lists (`*.skype.com`,
    `*.microsoft.com`, `*.azure.net`, `*.azure.com`, `*.office.com`).
+
+7. **The room's own provider, site and page with the real library** (`experiments/teams/real_library.py`, run again once they
+   were built): the room's download from npm passed the SHA-512 check (the first run caught a download read only in part, now
+   fixed and tested); the page loaded the library under its policy with no violation, made the call client and agent with the
+   room's credential, joined, and the provider said, when the library ended the call, "Teams ended the call (code 410/3111: Call
+   setup failed, unable to process media offer while connecting the call.)" and gave the TV back.
 
 **What this does not show:** a token Microsoft accepted, the lobby, being admitted, sound or pictures in either direction, any
 control in a real call, any real end reason but `410/3111`, whether the policy holds once media and the library's WebAssembly
@@ -287,7 +293,7 @@ Government clouds. A PDF guide.
 
 ## 8. Testing, and what is verified
 
-Test-first, against a stand-in: `tests/unit/meeting/acs_stub.js` is served at `/static/acs.js` in the real library's place, in the
+Test-first, against a stand-in: `tests/unit/meeting/acs_stub.py` gives the script served at `/static/acs.js` in the real library's place, in the
 venv's Chromium. It implements, under the same names and shapes as the 2.0.0 type definitions, the part the page uses:
 `CallClient`, `createCallAgent`, `getDeviceManager`, `askDevicePermission`, `getCameras`, `LocalVideoStream`,
 `VideoStreamRenderer` (a coloured element per stream), `callAgent.join`, the call's states and events, `callEndReason`, the
@@ -299,7 +305,7 @@ Identity API client runs against a stand-in server that checks the HMAC signatur
 config, the calendar, the library download (against a local registry), Settings, the join route and the room page have tests of
 their own; `tests/unit/docs` holds the reference to the code.
 
-`experiments/teams/probe.py` is the check of section 3 against the real library. It downloads from npm and is not run by CI.
+`experiments/teams/real_library.py` (with `probe.js`) is the check of section 3 against the real library. It downloads from npm and is not run by CI.
 
 **Never verified:** a real Teams meeting; a token issued by a real ACS resource; the lobby, admission, refusal or removal by a real
 organizer; sound and pictures between the room and anyone; a Raspberry Pi's Chromium with the library (its WebAssembly audio
