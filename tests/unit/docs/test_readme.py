@@ -48,6 +48,18 @@ def test_the_front_page_says_where_microsoft_365_stands():
     assert "## Read a Microsoft 365 room calendar\n" in README.read_text(encoding="utf-8")
 
 
+def test_the_front_pages_privacy_list_says_what_joining_teams_sends_wherever_it_names_microsoft():
+    """The reference says Microsoft's calling library sends its own telemetry to Microsoft (spec 2026-11-29 Teams). The front
+    page's list of what the room talks to names Microsoft for the calendar, so it says what joining Teams sends too."""
+    assert "The library sends its own telemetry to\nMicrosoft, as its licence says." in README.read_text(encoding="utf-8")
+    front = FRONT.read_text(encoding="utf-8")
+    talks = next(line for line in front.splitlines() if line.startswith("- **Your meetings stay between the room and the meeting"))
+    assert "Microsoft 365 calendar" in talks
+    assert ("With joining Teams switched on, it talks to Microsoft's Azure Communication Services with your organisation's own key, "
+            "and Microsoft's calling library, which runs the meeting in the room's page, sends its own telemetry to Microsoft.") in talks
+    assert "Nothing is sent to the Croom project." in talks
+
+
 def test_every_relative_link_in_the_reference_leads_somewhere():
     """The reference lives in docs/, so a link to a file in the repository starts one folder down."""
     text = README.read_text(encoding="utf-8")

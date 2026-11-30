@@ -343,13 +343,14 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Womit ein Raum spricht",
         paras: [
-          "Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum meldet nie etwas an uns. Er spricht mit:",
+          "Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Ein Raum meldet nie etwas an uns. Er spricht mit:",
         ],
         items: [
           "Zoom, um Zoom-Meetings beizutreten.",
           "Google, für den Kalender des Raums und für Google Meet.",
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
+          "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
           "Deinem eigenen Dashboard, falls du eines betreibst.",
           "GitHub, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",

@@ -344,13 +344,14 @@ export const SITE_EN = {
       {
         title: "What a room talks to",
         paras: [
-          "There are no Croom servers, no account and no telemetry. A room never reports to us. It talks to:",
+          "There are no Croom servers, no account and no telemetry of ours. A room never reports to us. It talks to:",
         ],
         items: [
           "Zoom, to join Zoom meetings.",
           "Google, for the room's calendar and for Google Meet.",
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
+          "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
           "Your own dashboard, if you run one.",
           "GitHub, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",

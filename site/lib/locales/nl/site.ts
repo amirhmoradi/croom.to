@@ -344,13 +344,14 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Waar een ruimte mee praat",
         paras: [
-          "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte meldt nooit iets aan ons. Ze praat met:",
+          "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. Een ruimte meldt nooit iets aan ons. Ze praat met:",
         ],
         items: [
           "Zoom, om deel te nemen aan Zoom-vergaderingen.",
           "Google, voor de agenda van de ruimte en voor Google Meet.",
           "Een Jitsi Meet-server, alleen als je er een opgeeft: de ruimte laadt de vergaderpagina van die server, en van geen andere.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
+          "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
           "Je eigen dashboard, als je er een hebt draaien.",
           "GitHub, om naar een nieuwere versie van Croom te zoeken.",
           "De openbare feed van ESPN, alleen als je op het deurbord de uitslagen van American football aanzet. Die staan standaard uit.",

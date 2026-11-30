@@ -249,6 +249,26 @@ describe("pages", () => {
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
   });
 
+  // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
+  // Microsoft. A list that names Microsoft for the calendar and leaves Teams out would hide it.
+  test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const calendar = items.findIndex((i) => i.includes("Microsoft 365"));
+      expect(calendar, l).toBeGreaterThanOrEqual(0);
+      const teams = items[calendar + 1] ?? "";
+      for (const word of ["Azure Communication Services", "Teams", "Microsoft"]) expect(teams, l).toContain(word);
+      expect(teams.split("Microsoft").length - 1, `${l}: the service and the library are both Microsoft's`).toBeGreaterThanOrEqual(3);
+    }
+    const en = SITE_COPY.en.privacy;
+    const teams = texts(en).find((t) => t.includes("Azure Communication Services")) ?? "";
+    expect(teams).toContain("only if you switch on joining Teams, with your organization's own key");
+    expect(teams).toContain("sends its own usage data to Microsoft");
+    const all = texts(en).join(" ");
+    expect(all).toContain("no telemetry of ours");
+    expect(all).not.toContain("no telemetry.");
+  });
+
   test("contact: a label for each kind of message the relay accepts", () => {
     for (const l of LANG_CODES) {
       expect(Object.keys(SITE_COPY[l].contact.types).sort(), l).toEqual([...INQUIRY_TYPES].sort());
