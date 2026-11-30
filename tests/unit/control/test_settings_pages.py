@@ -360,7 +360,7 @@ def test_the_ai_page_has_meeting_notes_which_says_what_take_notes_does_and_refus
         assert "notes" not in config_of(admin)
         page.click("#setting-notes-allow-outside")
         page.click(".settings-save")
-        wait_message(page, "Saved: applies after a restart")
+        wait_message(page, "Saved")                                     # Meeting notes' settings apply at once (phase 2)
         assert config_of(admin)["notes"] == {"speech_address": "https://203.0.113.5/v1", "allow_outside": True}
         assert errors == [] and fits(page)
         page.close()
