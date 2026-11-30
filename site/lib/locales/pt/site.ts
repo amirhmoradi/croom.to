@@ -345,6 +345,7 @@ export const SITE_PT: SiteCopy = {
           "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
+          "O serviço de transcrição de fala e o modelo de linguagem que você indicar para as notas de reunião, só quando alguém toca em Check em Settings. A sala envia a eles uma gravação que vem com ela e textos fixos, nunca o seu microfone. Esta versão ainda não faz anotações de reunião.",
           "O seu próprio painel de controle, se você tiver um.",
           "O GitHub, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
@@ -370,7 +371,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Chaves",
         paras: [
-          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
+          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
         ],
       },
       {

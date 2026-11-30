@@ -350,6 +350,7 @@ export const SITE_ID: SiteCopy = {
           "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
+          "Layanan pengenalan suara dan model bahasa yang Anda tentukan untuk catatan rapat, hanya saat seseorang menekan Check di Settings. Ruangan mengirimkan rekaman yang disertakan bersama perangkat lunaknya dan teks tetap, tidak pernah suara mikrofonnya. Versi ini belum bisa membuat catatan rapat.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
           "GitHub, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
@@ -375,7 +376,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kunci",
         paras: [
-          "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+          "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
         ],
       },
       {

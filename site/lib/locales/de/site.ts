@@ -351,6 +351,7 @@ export const SITE_DE: SiteCopy = {
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
+          "Dem Spracherkennungsdienst und dem Sprachmodell, die du für Besprechungsnotizen angibst, nur wenn jemand in „Settings“ auf „Check“ tippt. Der Raum schickt ihnen eine Aufnahme, die mit ihm ausgeliefert wird, und feste Texte, nie sein Mikrofon. Diese Version kann noch keine Notizen machen.",
           "Deinem eigenen Dashboard, falls du eines betreibst.",
           "GitHub, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
@@ -376,7 +377,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {

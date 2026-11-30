@@ -349,6 +349,7 @@ export const SITE_ES: SiteCopy = {
           "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
+          "El servicio de voz a texto y el modelo de lenguaje que indiques para las notas de reunión, solo cuando alguien pulsa Check en Settings. La sala les envía una grabación que viene con ella y unos textos fijos, nunca su micrófono. Esta versión todavía no toma notas.",
           "Tu propio panel de control, si tienes uno.",
           "GitHub, para buscar una versión más reciente de Croom.",
           "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
@@ -374,7 +375,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {
