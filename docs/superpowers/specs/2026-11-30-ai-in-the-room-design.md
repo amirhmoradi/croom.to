@@ -5,9 +5,11 @@ and no page changes with this note, and nothing in it is promised anywhere yet.
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
-the PIN, the key files, the root helper), `2026-11-01-camera-view-design.md` (the one route that is not open on the network) and
-`2026-11-22-door-sign-camera-people-design.md` (a small model on a device, off by default). It also leans on two specs that are
-in open pull requests today and not on `main`: Jitsi Meet (#63) and HTTPS on the room's pages (#62).
+the PIN, the key files, the root helper), `2026-11-01-camera-view-design.md` (the one route that is not open on the network),
+`2026-11-22-door-sign-camera-people-design.md` (a small model on a device, off by default) and
+`2026-11-29-https-room-pages-design.md` (the room's pages over HTTPS on port 8443, with each room's own certificate
+authority, which reached `main` while this note was written). It also leans on one spec that is in an open pull request
+today and not on `main`: Jitsi Meet (#63).
 
 **This is not legal advice.** Section 5 says what the law asks in the places looked at, so that the design leaves room for it. An
 organization that switches any of this on decides for itself, with its own counsel and, where it has one, its works council.
@@ -99,8 +101,8 @@ Each has the options, what I recommend, and what follows from the choice.
    the table is asked to say it aloud.
    **I recommend (a).** A room that records a call it could not tell is what the lawsuits of section 5 allege of others. The card
    also asks the person to say it aloud, because a chat is easy to miss; that is a request, and the room cannot check it.
-7. **Whether the notes link waits for HTTPS on the room's pages.** (a) The link is served on the HTTPS port only, so this is
-   built after pull request #62 lands. (b) Also over plain HTTP, with the limit said.
+7. **Whether the notes link waits for HTTPS on the room's pages.** (a) The link is served on the HTTPS port only, which
+   `main` has since today (spec 2026-11-29, HTTPS on the room's pages). (b) Also over plain HTTP, with the limit said.
    **I recommend (a).** Notes are the most sensitive thing a room would ever hold, and over HTTP anyone who can listen on the
    network reads them. Even with (a) a phone that has not been taught to trust the room's certificate authority shows its
    browser's warning; the documents must say that tapping through it keeps out a listener and not someone in the middle.
@@ -122,8 +124,9 @@ Each has the options, what I recommend, and what follows from the choice.
 meeting's own page, and by nothing else. Croom does not record, transcribe or send anything anywhere." The same page says: "There
 are no Croom servers, no account and no telemetry." The sovereignty page says what stays in the organization's hands (the
 hardware, the software, the management, the keys, the switch) and what does not (the call itself, the calendar, the meeting
-services' rules). `SECURITY.md` says the room's pages are open on the local network over plain HTTP, that anyone who can reach
-port 8080 can read a meeting's "title, link, participants and recent chat", and that keys are files only the room's user reads.
+services' rules). `SECURITY.md` says the room's pages are open on the local network, over plain HTTP and since today also over
+HTTPS for a screen that trusts the room's own certificate authority, that anyone who can reach port 8080 can read a meeting's
+"title, link, participants and recent chat", and that keys are files only the room's user reads.
 
 **One thing in that sentence is already not whole.** With **Auto framing** or **Count the people in the room** switched on, the
 room computer itself looks at the camera's picture, outside the meeting's page, to find where people are or how many; it keeps a
