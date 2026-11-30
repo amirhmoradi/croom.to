@@ -135,9 +135,11 @@ def room_context(url: str, authority: Optional[str]) -> Optional[ssl.SSLContext]
     if urllib.parse.urlsplit(url).scheme != "https":
         return None
     try:
-        return ssl.create_default_context(cafile=authority) if authority else ssl.create_default_context()
+        context = ssl.create_default_context(cafile=authority) if authority else ssl.create_default_context()
     except (OSError, ssl.SSLError) as e:
         raise OSError(f"the room's certificate authority in {authority} cannot be read: {e}") from e
+    context.minimum_version = ssl.TLSVersion.TLSv1_2   # as the room's listener: nothing older is offered
+    return context
 
 
 def http_post(url: str, body: bytes, headers: Dict[str, str], timeout: float = 10, authority: Optional[str] = None) -> Tuple[int, bytes]:

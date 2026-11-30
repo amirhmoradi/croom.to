@@ -204,6 +204,7 @@ class Checks:
 
         def connect() -> str:
             context = ssl.create_default_context(cafile=str(room.authority_file))
+            context.minimum_version = ssl.TLSVersion.TLSv1_2   # as the room's listener: nothing older is offered or taken
             with socket.create_connection(("127.0.0.1", port), timeout=HTTPS_CONNECT_S) as raw:
                 with context.wrap_socket(raw, server_hostname="127.0.0.1") as tls:
                     return tls.version() or "TLS"
