@@ -315,6 +315,23 @@ with sync_playwright() as p:
 
 start_the_room
 check "the room page, the door sign and the TV page are served" bash -c 'for path in / /sign /tv; do curl -fs --max-time 5 -o /dev/null http://127.0.0.1:8080$path || { echo "$path"; exit 1; }; done'
+# HTTPS on the room's pages (docs/reference.md, "HTTPS on the room's pages"): the room made its own authority at its first start
+# and serves the same pages on port 8443 with a certificate from it. curl stands for a screen: one that trusts the room's authority
+# gets the page, one that does not is refused by its own check (curl's exit status 60: the certificate's issuer is not known).
+https_with_the_rooms_authority() {
+    local authority=/var/lib/croom/https/authority.pem path code
+    [[ -s "$authority" ]] || { echo "no $authority"; ls -la /var/lib/croom /var/lib/croom/https 2>&1; tail -n 20 /opt/croom-check/agent.log; return 1; }
+    for path in / /sign /api/status /trust; do
+        curl -fsS --max-time 5 --cacert "$authority" -o /dev/null "https://127.0.0.1:8443$path" || { echo "$path"; return 1; }
+    done
+    curl -fsS --max-time 5 --cacert "$authority" -o /dev/null https://localhost:8443/api/status || { echo "by the name localhost"; return 1; }
+    curl -fs --max-time 5 -o /dev/null https://127.0.0.1:8443/api/status
+    code=$?
+    [[ $code -eq 60 ]] || { echo "a client that does not trust the room's authority got exit status $code, not 60"; return 1; }
+    cmp -s <(curl -fs --max-time 5 http://127.0.0.1:8080/api/https/authority.pem) "$authority" || { echo "the authority the room hands out is not the one it keeps"; return 1; }
+}
+check "the same pages answer over HTTPS on port 8443 with a certificate of the room's own authority, and a client that does not trust it refuses them" https_with_the_rooms_authority
+check "the authority's key and the certificate's key are the room user's alone" bash -c 'for f in /var/lib/croom/https /var/lib/croom/https/authority-key.pem /var/lib/croom/https/server-key.pem; do stat -c "%n %U:%a" "$f"; done | tee /dev/stderr | awk -v user='"$ROOM_USER"' '\''NR == 1 && $2 != user ":700" { bad = 1 } NR > 1 && $2 != user ":600" { bad = 1 } END { exit bad }'\'''
 check "the root helper listens on its socket, for the room user's group" bash -c 'for _ in $(seq 1 15); do test -S /run/croom-admin.sock && break; sleep 1; done; [[ "$(stat -c %G:%a /run/croom-admin.sock)" == '"$ROOM_USER"':660 ]]'
 not_on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"]')" == "False" ]]; }
 check "a room given its config says it is not on its first run: no first-run screen, no Get started" not_on_its_first_run

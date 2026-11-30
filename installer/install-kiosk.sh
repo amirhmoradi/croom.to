@@ -19,6 +19,13 @@
 #
 # Usage: sudo bash installer/install-kiosk.sh --url http://<room device>:8080/
 #
+# With the room's HTTPS address (--url https://<room device>:8443/) it also makes this table screen
+# trust the room's own certificate authority: it fetches the authority's certificate from the room,
+# prints its fingerprint to compare with Settings > Security on the room page (or stops unless it
+# equals --fingerprint), keeps it in /etc/croom-kiosk and adds it to the desktop user's certificate
+# database, where Chromium reads the authorities a user trusts. With an http:// address none of
+# that happens: the setup is the one it always was.
+#
 set -e
 
 KIOSK_URL="${KIOSK_URL:-}"
@@ -37,6 +44,11 @@ AGENT_PYTHON="${AGENT_PYTHON:-/usr/bin/python3}"
 UNIT_DIR="${UNIT_DIR:-/etc/systemd/system}"
 RELEASE_OWNER="${RELEASE_OWNER:-root:root}"
 AGENT_UNIT="croom-kiosk-agent.service"
+# The room's own certificate authority, for an https:// room page (spec 2026-11-29 HTTPS on the room's pages, section 5.2)
+KIOSK_FINGERPRINT="${KIOSK_FINGERPRINT:-}"    # --fingerprint: the authority's fingerprint as Settings > Security shows it
+AUTHORITY_DIR="${AUTHORITY_DIR:-/etc/croom-kiosk}"
+AUTHORITY_FILE="$AUTHORITY_DIR/room-authority.pem"
+AUTHORITY_NAME="Croom room authority"         # its name in the desktop user's certificate database
 # What tells a Raspberry Pi from a PC, which system a PC runs, and its desktop (the tests name their own files)
 MODEL_FILE="${MODEL_FILE:-/proc/device-tree/model}"
 OS_RELEASE_FILE="${OS_RELEASE_FILE:-/etc/os-release}"
@@ -187,10 +199,109 @@ AUTOLOGIN
     log "LightDM signs $KIOSK_USER in to labwc at boot"
 }
 
+# Whether the room page's address is an HTTPS one.
+over_https() {
+    [[ "$KIOSK_URL" == https://* ]]
+}
+
+# Fetch the room's authority from the room and keep it as AUTHORITY_FILE. The first fetch is trust on first use: the certificate
+# is taken as the room hands it over, its fingerprint is printed to compare with the one the room's own screens show, and with
+# --fingerprint it is refused unless it is that one. Then the room's own certificate must check against it for the address
+# given, or nothing is kept.
+fetch_authority() {
+    local fingerprint
+    install -d -m 755 "$AUTHORITY_DIR"
+    fingerprint=$(python3 - "$KIOSK_URL" "$AUTHORITY_FILE.new" "$KIOSK_FINGERPRINT" << 'FETCH_AUTHORITY'
+import hashlib, re, ssl, sys, urllib.parse, urllib.request
+
+url, target, wanted = sys.argv[1:4]
+origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
+
+
+def stop(words):
+    print(words, file=sys.stderr)
+    sys.exit(1)
+
+
+unchecked = ssl.create_default_context()
+unchecked.check_hostname = False
+unchecked.verify_mode = ssl.CERT_NONE      # the authority is not known yet: this fetch is the moment it becomes known
+try:
+    with urllib.request.urlopen(origin + "/api/https/authority.pem", timeout=15, context=unchecked) as answer:
+        pem = answer.read(65536).decode("ascii")
+except (OSError, ValueError) as e:
+    stop(f"The room did not give its certificate authority at {origin}/api/https/authority.pem: {e}")
+if len(re.findall("-----BEGIN CERTIFICATE-----", pem)) != 1:
+    stop(f"What {origin}/api/https/authority.pem answered is not one certificate")
+try:
+    fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem.strip())).hexdigest().upper()
+except ValueError as e:
+    stop(f"What {origin}/api/https/authority.pem answered is not a certificate: {e}")
+shown = " ".join(fingerprint[i:i + 4] for i in range(0, 64, 4))
+if wanted and re.sub(r"[^0-9A-Fa-f]", "", wanted).upper() != fingerprint:
+    stop(f"The room's authority has the fingerprint {shown}, which is not the one given with --fingerprint. Nothing was kept.")
+with open(target, "w", encoding="ascii") as out:
+    out.write(pem)
+try:
+    checked = ssl.create_default_context(cafile=target)
+    with urllib.request.urlopen(origin + "/api/status", timeout=15, context=checked) as answer:
+        answer.read(1)
+except (OSError, ValueError) as e:
+    stop(f"The room's certificate does not check against its own authority for {origin}: {e}. Use an address the certificate "
+         "names (Settings > Security on the room page lists them). Nothing was kept.")
+print(shown)
+FETCH_AUTHORITY
+    ) || { rm -f "$AUTHORITY_FILE.new"; error "The room's certificate authority could not be learnt from $KIOSK_URL (see above)"; }
+    chmod 644 "$AUTHORITY_FILE.new"
+    mv -f "$AUTHORITY_FILE.new" "$AUTHORITY_FILE"
+    log "The room's certificate authority is kept in $AUTHORITY_FILE"
+    if [[ -n "$KIOSK_FINGERPRINT" ]]; then
+        log "Its fingerprint is the one given with --fingerprint: $fingerprint"
+    else
+        warn "Its fingerprint: $fingerprint"
+        warn "Compare it with the one the room itself shows (Options > Settings > Security on the room page, or the TV on a room's"
+        warn "first run). If they differ, someone was between this screen and the room: run this again with --fingerprint."
+    fi
+}
+
+# Put the room's authority into the desktop user's certificate database (~/.pki/nssdb), where Chromium on Linux reads the
+# authorities a user trusts, in place of any this setup put there before.
+trust_in_browser() {
+    local home database
+    home=$(kiosk_home)
+    database="$home/.pki/nssdb"
+    command -v certutil >/dev/null 2>&1 || error "certutil is missing (the package libnss3-tools): the browser cannot be made to trust the room's authority"
+    mkdir -p "$database"
+    [[ -f "$database/cert9.db" ]] || certutil -d "sql:$database" -N --empty-password
+    certutil -d "sql:$database" -D -n "$AUTHORITY_NAME" >/dev/null 2>&1 || true
+    certutil -d "sql:$database" -A -t "C,," -n "$AUTHORITY_NAME" -i "$AUTHORITY_FILE"
+    chown -R "$KIOSK_USER": "$home/.pki" 2>/dev/null || true
+    log "Chromium, as $KIOSK_USER, now trusts the room's certificate authority"
+}
+
+# An HTTPS room page: this table screen comes to trust the room's own authority. Run by the agent from a new release, it keeps
+# the authority it has and never fetches one: only a person at this screen decides whom it trusts.
+trust_room() {
+    over_https || return 0
+    if [[ -z "$SKIP_PACKAGES" ]] && ! command -v certutil >/dev/null 2>&1; then
+        log "Installing certutil (libnss3-tools)..."
+        apt-get install -y -qq libnss3-tools
+    fi
+    if [[ -n "$KIOSK_FROM_AGENT" ]]; then
+        [[ -s "$AUTHORITY_FILE" ]] || error "This table screen has no certificate authority for the room in $AUTHORITY_FILE: run installer/install-kiosk.sh again by hand with the room's address"
+    else
+        fetch_authority
+    fi
+    trust_in_browser
+}
+
 # The command both the login autostart and the desktop icon run.
 write_kiosk_command() {
-    local url
+    local url wait_for="curl -fs --max-time 2"
     url=$(page_url)
+    # An HTTPS room page is waited for with the room's own authority: the browser opens once the room answers and its
+    # certificate checks (a table Pi whose clock is not set yet waits here, not on a certificate warning)
+    if over_https; then wait_for="curl -fs --max-time 2 --cacert $AUTHORITY_FILE"; fi
     mkdir -p "$BIN_DIR"
     cat > "$BIN_DIR/croom-kiosk" << KIOSK_COMMAND
 #!/bin/bash
@@ -200,7 +311,7 @@ URL="$url"
 if pgrep -f "chromium.*--kiosk" >/dev/null 2>&1; then exit 0; fi
 # Wait for the room device to answer, so the browser never opens on an error page after a boot.
 for _ in \$(seq 1 60); do
-    curl -fs --max-time 2 "\$URL" >/dev/null 2>&1 && break
+    $wait_for "\$URL" >/dev/null 2>&1 && break
     sleep 2
 done
 BROWSER=\$(command -v chromium || command -v chromium-browser)
@@ -328,12 +439,17 @@ point_agent_link() {
 # What the agent needs to know: the room page, and the desktop user the kiosk setup is for.
 write_agent_config() {
     install -d -m 700 "$AGENT_STATE"
-    python3 - "$AGENT_STATE/config.json" "$KIOSK_URL" "$KIOSK_USER" << 'AGENT_CONFIG'
+    local authority=""
+    if over_https; then authority="$AUTHORITY_FILE"; fi     # the agent checks in with the room's own authority and no other
+    python3 - "$AGENT_STATE/config.json" "$KIOSK_URL" "$KIOSK_USER" "$authority" << 'AGENT_CONFIG'
 import json, os, sys
-path, url, user = sys.argv[1:4]
+path, url, user, authority = sys.argv[1:5]
+config = {"url": url, "user": user}
+if authority:
+    config["authority"] = authority
 fd = os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, "w") as f:
-    json.dump({"url": url, "user": user}, f)
+    json.dump(config, f)
 os.replace(path + ".new", path)
 AGENT_CONFIG
 }
@@ -419,6 +535,7 @@ main() {
     check_user
     check_computer
     install_packages
+    trust_room
     write_kiosk_command
     write_autostart
     write_desktop_icon
@@ -437,6 +554,11 @@ run_installer() {
                 [[ -n "$KIOSK_URL" ]] || error "--url needs the room page address, for example --url http://croom-room-3.local:8080/"
                 shift 2
                 ;;
+            --fingerprint)
+                KIOSK_FINGERPRINT="${2:-}"
+                [[ -n "$KIOSK_FINGERPRINT" ]] || error "--fingerprint needs the fingerprint of the room's authority, as Settings > Security on the room page shows it"
+                shift 2
+                ;;
             --help)
                 echo "Usage: sudo bash $0 --url http://<room device>:8080/"
                 echo ""
@@ -450,6 +572,11 @@ run_installer() {
                 echo ""
                 echo "Options:"
                 echo "  --url ADDRESS   The room page, http://<room device address>:8080/ (required)"
+                echo "                  With the room's HTTPS address (https://<room device address>:8443/) this screen"
+                echo "                  is also made to trust the room's own certificate authority, fetched from the room."
+                echo "  --fingerprint F The authority's fingerprint, as Settings > Security on the room page shows it:"
+                echo "                  the setup stops unless the room's authority is that one. Without it the"
+                echo "                  fingerprint is printed, for you to compare."
                 exit 0
                 ;;
             *)
@@ -458,6 +585,7 @@ run_installer() {
         esac
     done
     [[ -n "$KIOSK_URL" ]] || error "Say which room page to show: --url http://<room device>:8080/"
+    [[ -z "$KIOSK_FINGERPRINT" ]] || over_https || error "--fingerprint goes with the room's HTTPS address (--url https://<room device>:8443/)"
     main
 }
 

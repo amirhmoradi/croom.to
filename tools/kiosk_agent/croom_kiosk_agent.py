@@ -35,7 +35,7 @@ counts them again from the next start (at most MAX_TRIALS starts); while going b
 is an argument list.
 
 Layout (root's): /opt/croom-kiosk/{repo.git, releases/<commit>/, current -> releases/<commit>, good -> releases/<commit>};
-/var/lib/croom-kiosk/ (mode 700): config.json {url, user} (the installer's), identity.json {id, token} (mode 600), update.json, job.json
+/var/lib/croom-kiosk/ (mode 700): config.json {url, user, authority} (the installer's), identity.json {id, token} (mode 600), update.json, job.json
 (the last job and its state, told to the TV Pi at each check-in), trial-ok (the new agent's word that it checked in), wifi.json (the
 last Wi-Fi change, mode 600).
 """
@@ -49,6 +49,7 @@ import re
 import secrets
 import shutil
 import socket
+import ssl
 import stat
 import subprocess
 import sys
@@ -126,12 +127,26 @@ def run_command(args: List[str], env: Optional[Dict[str, str]] = None, timeout: 
     return done.returncode, done.stdout or ""
 
 
-def http_post(url: str, body: bytes, headers: Dict[str, str], timeout: float = 10) -> Tuple[int, bytes]:
-    """POST JSON: (status, body). An HTTP error status is an answer too; no answer at all raises OSError."""
+def room_context(url: str, authority: Optional[str]) -> Optional[ssl.SSLContext]:
+    """How the agent checks who answers at an https:// room address: against the room's own certificate authority, the one the
+    installer learnt and kept (config.json's `authority`), and no other. None for an http:// address. An https:// address with no
+    authority kept is checked against the system's authorities, which do not know a room: it is refused, in words, and never
+    taken unchecked."""
+    if urllib.parse.urlsplit(url).scheme != "https":
+        return None
+    try:
+        return ssl.create_default_context(cafile=authority) if authority else ssl.create_default_context()
+    except (OSError, ssl.SSLError) as e:
+        raise OSError(f"the room's certificate authority in {authority} cannot be read: {e}") from e
+
+
+def http_post(url: str, body: bytes, headers: Dict[str, str], timeout: float = 10, authority: Optional[str] = None) -> Tuple[int, bytes]:
+    """POST JSON: (status, body). An HTTP error status is an answer too; no answer at all raises OSError (a room whose certificate
+    does not check against `authority` is one)."""
     request = urllib.request.Request(url, data=body, method="POST",
                                      headers=dict(headers, **{"Content-Type": "application/json", "User-Agent": "croom-kiosk-agent"}))
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with urllib.request.urlopen(request, timeout=timeout, context=room_context(url, authority)) as response:
             return response.status, response.read(65536)
     except urllib.error.HTTPError as e:
         try:
@@ -140,11 +155,12 @@ def http_post(url: str, body: bytes, headers: Dict[str, str], timeout: float = 1
             return e.code, b""
 
 
-def room_answers(url: str) -> bool:
-    """Whether the room page answers GET /api/status: the touch Pi can do its job on the network it is on."""
+def room_answers(url: str, authority: Optional[str] = None) -> bool:
+    """Whether the room page answers GET /api/status: the touch Pi can do its job on the network it is on. Over HTTPS, whether the
+    room answers with a certificate of its own authority."""
     request = urllib.request.Request(urllib.parse.urljoin(url, "/api/status"), headers={"User-Agent": "croom-kiosk-agent"})
     try:
-        with urllib.request.urlopen(request, timeout=4) as response:
+        with urllib.request.urlopen(request, timeout=4, context=room_context(url, authority)) as response:
             return 200 <= response.status < 300
     except (OSError, ValueError):
         return False
@@ -319,6 +335,10 @@ class Agent:
         self.config = read_json(paths.config)
         self.url = str(self.config.get("url") or "")
         self.user = str(self.config.get("user") or "")
+        # An https:// room is checked against the room's own authority, which the installer kept (spec 2026-11-29): what the
+        # agent's requests are given beside the address. Nothing for an http:// room, whose requests are as they always were.
+        self.authority = str(self.config.get("authority") or "")
+        self._trust: Dict[str, str] = {"authority": self.authority} if self.url.startswith("https://") else {}
         self.identity: Dict[str, str] = {}
         self._lock = threading.Lock()
         self._worker: Optional[threading.Thread] = None
@@ -385,7 +405,7 @@ class Agent:
                 "network": self.network(), "job": self.report()}
         target = urllib.parse.urljoin(self.url, "/api/devices/checkin")
         try:
-            status, raw = self.host.post(target, json.dumps(body).encode("utf-8"), {TOKEN_HEADER: self.identity["token"]})
+            status, raw = self.host.post(target, json.dumps(body).encode("utf-8"), {TOKEN_HEADER: self.identity["token"]}, **self._trust)
         except OSError as e:
             self._trouble(f"Can't reach the room at {self.url}: {e}")
             return None
@@ -538,7 +558,7 @@ class Agent:
     def _wifi_checks(self, device: str, ethernet: bool):
         """The touch Pi's job on a new network: it reaches the room (GET /api/status). On Ethernet the room is reached that way
         whatever the Wi-Fi does, so the Wi-Fi's gateway must answer too."""
-        reaches = nmcli.Check(lambda: self.host.room_status(self.url),
+        reaches = nmcli.Check(lambda: self.host.room_status(self.url, **self._trust),
                               f"the touch Pi could not reach the room at {self.url} within {nmcli.TRIAL_S} seconds")
         if ethernet:
             return [self.wifi.gateway_check(device), reaches], "The touch Pi is on Ethernet, so its Wi-Fi gateway was checked as well"
