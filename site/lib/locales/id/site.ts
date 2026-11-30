@@ -342,13 +342,14 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Dengan siapa ruangan berkomunikasi",
         paras: [
-          "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan tidak pernah melapor kepada kami. Ruangan berhubungan dengan:",
+          "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri dari kami. Ruangan tidak pernah melapor kepada kami. Ruangan berhubungan dengan:",
         ],
         items: [
           "Zoom, untuk bergabung ke rapat Zoom.",
           "Google, untuk kalender ruangan dan untuk Google Meet.",
           "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
+          "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
           "GitHub, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",

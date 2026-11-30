@@ -337,13 +337,14 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Com quem uma sala fala",
         paras: [
-          "Não há servidores do Croom, conta nem telemetria. Uma sala nunca nos envia relatórios. Ela fala com:",
+          "Não há servidores do Croom, conta nem telemetria nossa. Uma sala nunca nos envia relatórios. Ela fala com:",
         ],
         items: [
           "O Zoom, para entrar em reuniões do Zoom.",
           "O Google, para a agenda da sala e para o Google Meet.",
           "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
+          "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
           "O seu próprio painel de controle, se você tiver um.",
           "O GitHub, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
