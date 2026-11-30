@@ -1,33 +1,29 @@
 import type { RoadmapCopy, RoadmapId, Text } from "./types";
 
 const ITEMS: Record<RoadmapId, Text> = {
-  "https": {
-    title: "HTTPS auf den Seiten des Raums",
-    body: "Heute nutzen die Seiten des Raums unverschlüsseltes HTTP, deshalb gehören Räume in ein Netzwerk, dem du vertraust. Mit HTTPS auf den Geräten wären Tischbildschirm und Türschild auch in einem geteilten Netzwerk geschützt.",
-  },
   "real-hardware": {
     title: "Auf echter Hardware geprüft",
-    body: "Der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender und das Buchen darin, das Systempaket und das SD-Karten-Image sind nur in Containern oder an Simulationen getestet. Das SD-Karten-Image wurde noch nie auf einem Raspberry Pi gestartet. Der nächste Schritt ist, jedes davon in einem echten Raum zu bestätigen.",
+    body: "Der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender und das Buchen darin, das Systempaket, das SD-Karten-Image, HTTPS auf den Seiten des Raums, die Bildschirme des Raums in anderen Sprachen und der Beitritt zu Microsoft Teams sind nur in Containern oder an Simulationen getestet. Der Beitritt zu Jitsi Meet wurde außerdem an einem Server in Containern ausprobiert. Das SD-Karten-Image wurde noch nie auf einem Raspberry Pi gestartet, und kein Raum war je in einem echten Teams-Meeting. Der nächste Schritt ist, jedes davon in einem echten Raum zu bestätigen.",
   },
   "zoom-outside-hosts": {
     title: "Zoom-Meetings anderer Konten, an einem echten Meeting geprüft",
     body: "Der Weg dorthin ist gebaut: deine eigene Meeting-SDK-App, von Zooms Prüfung freigegeben. Er ist noch nicht an einem echten Meeting geprüft, das ein fremdes Konto hostet.",
   },
-  "self-hosted-meetings": {
-    title: "Meetings bei einem Dienst, den du selbst hostest",
-    body: "Jitsi Meet beitreten, damit das Meeting selbst auf einem eigenen Server laufen kann. Heute tritt ein Raum Zoom und Google Meet bei. Deren Meetings laufen auf den Servern von Zoom und Google.",
-  },
   "ai-with-your-provider": {
     title: "KI-Hilfe im Raum, mit dem Anbieter deiner Wahl",
     body: "Notizen und eine Zusammenfassung nach einem Meeting, Live-Untertitel und Übersetzung, mit dem KI-Dienst deiner Wahl oder einem Modell, das du selbst hostest. Aus, solange du sie nicht einschaltest, und die Seite wird sagen, was wohin gesendet wird.",
   },
-  "teams-webex": {
-    title: "Microsoft Teams und Webex",
-    body: "Meetings in Teams und Webex direkt vom Raum aus beitreten. Heute deckt Laptop mode (Laptop-Modus) diese Meetings ab.",
+  "door-sign-https": {
+    title: "HTTPS für die Türschild-App",
+    body: "Die Seiten des Raums können über HTTPS ausgeliefert werden, und ein Tischbildschirm lässt sich so einrichten, dass er es nutzt. Die Türschild-App spricht mit dem Raum noch über unverschlüsseltes HTTP.",
   },
-  "screens-in-more-languages": {
-    title: "Die Bildschirme des Raums in weiteren Sprachen",
-    body: "Der Tischbildschirm, das Türschild und die Fernseherseite in anderen Sprachen als Englisch.",
+  "webex": {
+    title: "Webex",
+    body: "Webex-Meetings direkt vom Raum aus beitreten. Heute deckt Laptop mode (Laptop-Modus) diese Meetings ab.",
+  },
+  "settings-in-more-languages": {
+    title: "Die Einstellungen in weiteren Sprachen",
+    body: "Das Türschild, die Fernseherseite und die alltäglichen Bildschirme am Tisch folgen der Sprache des Raums. „Settings“ (Einstellungen) und die Meldungen, die die Raumsoftware schreibt, sind noch auf Englisch.",
   },
 };
 
@@ -42,7 +38,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Fehlt dir etwas? Eröffne ein Issue auf GitHub. Ideen sind in jeder Sprache willkommen.",
   meta: {
     title: "Roadmap: was bei Croom als Nächstes kommt",
-    description: "Was bei Croom ansteht, dem Open-Source-Besprechungsraum auf dem Raspberry Pi: HTTPS auf den Raumseiten, Jitsi Meet und KI-Hilfe mit dem Anbieter deiner Wahl.",
+    description: "Was bei Croom ansteht, dem Open-Source-Besprechungsraum auf dem Raspberry Pi: Prüfungen auf echter Hardware, KI-Hilfe mit dem Anbieter deiner Wahl und Webex.",
   },
 };
 
