@@ -87,6 +87,7 @@ A status card with a kicker, a headline and a line under it, for example **Room 
 | Use now | A Google calendar is set up and the room is free now | Claims the room from this minute (below). |
 | End now | A meeting is in progress (booked at the room's screens or in Google Calendar) | Ends it on the second tap: shortened in Google, or declined by the room when people invited it. Only the table can end a meeting; the door sign cannot. |
 | Laptop | Laptop mode is turned on in Settings | Hands the camera, microphones and speaker to a laptop (below). |
+| Take notes | Meeting notes is switched on in Settings, both its services are set, and no call is on | Opens the card for notes of a meeting in the room (below). Red, with a **Taking notes** badge, while the room listens. |
 | TV Remote | Top bar, when a TV is set up and paired | Opens the TV remote. |
 | Options | Top bar, when no call is on | Opens Options. |
 
@@ -107,6 +108,10 @@ Today's bookings, scrolling inside their own box. The room's own bookings that h
 ### Get started, on a room's first run
 
 A room the installer wrote the config for starts on its first run. Its idle screen then shows **Get started** above Today: **Sign in to Google**, **Add Zoom keys**, **Choose a Settings PIN**, **Connect a calendar** and **Pair the TV**. Each row says where it stands and opens the screen that does it. A join that fails says first what the room lacks: the Google sign-in for Meet, or the Zoom keys. The list goes for good when the room joins its first call, or when **Hide this list** is tapped twice.
+
+### Take notes, for a meeting in the room
+
+Only where IT has switched **Meeting notes** on, and for a meeting held in the room with no call. The card says where the sound and the words go ("The sound goes to whisper.lan, on this network."), how long the notes are kept, and "Tell everyone before you start.", then **Start taking notes** and **Cancel**. Notes start only on this table screen when it opens the room page over HTTPS (set up with `--url https://<room>:8443/`): over plain HTTP the card says so and offers no start. While the room listens, the TV says "This room is taking notes", the card has **Pause** / **Go on**, **Stop and write the notes** and **Stop and throw away** (second tap), and a QR code with the notes' link that people scan with their phones. Anyone at the table may pause or stop, with no PIN. The room stops by itself after three hours, and when a call is joined. Verified against stand-ins only; the reference's "Meeting notes" has the rest.
 
 ### Book room and Use now
 

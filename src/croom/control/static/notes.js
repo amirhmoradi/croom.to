@@ -45,7 +45,7 @@
   function refusal(code, host, words) {
     switch (code) {
       case "outside": return T("notes.refused.outside", "{host} is outside this network: switch on Allow services outside this network in Settings to use it.", { host: host });
-      case "not_https": return T("notes.refused.not_https", "{host} is outside this network, so its address must start with https://.", { host: host });
+      case "not_https": return T("notes.refused.not_https", "{host} is outside this network, so its address must start with https:\/\/.", { host: host });
       case "not_found": return T("notes.refused.not_found", "{host} cannot be found on the network: check the address in Settings.", { host: host });
       case "no_key": return T("notes.refused.no_key", "A service needs a key: save it in Settings.");
       case "memory": return T("notes.refused.memory", "The room cannot record: it has no folder in memory to record into, and it never records onto the card.");

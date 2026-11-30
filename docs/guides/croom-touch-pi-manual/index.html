@@ -131,6 +131,7 @@
       <tr><td>Use now</td><td>A Google calendar is set up and the room is free now</td><td>Claims the room from this minute (below).</td></tr>
       <tr><td>End now</td><td>A meeting is in progress (booked at the room's screens or in Google Calendar)</td><td>Ends it on the second tap: shortened in Google, or declined by the room when people invited it. Only the table can end a meeting; the door sign cannot.</td></tr>
       <tr><td>Laptop</td><td>Laptop mode is turned on in Settings</td><td>Hands the camera, microphones and speaker to a laptop (below).</td></tr>
+      <tr><td>Take notes</td><td>Meeting notes is switched on in Settings, both its services are set, and no call is on</td><td>Opens the card for notes of a meeting in the room (below). Red, with a <span class="ui">Taking notes</span> badge, while the room listens.</td></tr>
       <tr><td>TV Remote</td><td>Top bar, when a TV is set up and paired</td><td>Opens the TV remote.</td></tr>
       <tr><td>Options</td><td>Top bar, when no call is on</td><td>Opens Options.</td></tr>
     </tbody>
@@ -150,6 +151,9 @@
 
   <h4>Get started, on a room's first run</h4>
   <p>A room the installer wrote the config for starts on its first run. Its idle screen then shows <span class="ui">Get started</span> above Today: <span class="ui">Sign in to Google</span>, <span class="ui">Add Zoom keys</span>, <span class="ui">Choose a Settings PIN</span>, <span class="ui">Connect a calendar</span> and <span class="ui">Pair the TV</span>. Each row says where it stands and opens the screen that does it. A join that fails says first what the room lacks: the Google sign-in for Meet, or the Zoom keys. The list goes for good when the room joins its first call, or when <span class="ui">Hide this list</span> is tapped twice.</p>
+
+  <h4>Take notes, for a meeting in the room</h4>
+  <p>Only where IT has switched <span class="ui">Meeting notes</span> on, and for a meeting held in the room with no call. The card says where the sound and the words go ("The sound goes to whisper.lan, on this network."), how long the notes are kept, and "Tell everyone before you start.", then <span class="ui">Start taking notes</span> and <span class="ui">Cancel</span>. Notes start only on this table screen when it opens the room page over HTTPS (set up with <span class="chip">--url https://&lt;room&gt;:8443/</span>): over plain HTTP the card says so and offers no start. While the room listens, the TV says "This room is taking notes", the card has <span class="ui">Pause</span> / <span class="ui">Go on</span>, <span class="ui">Stop and write the notes</span> and <span class="ui">Stop and throw away</span> (second tap), and a QR code with the notes' link that people scan with their phones. Anyone at the table may pause or stop, with no PIN. The room stops by itself after three hours, and when a call is joined. Verified against stand-ins only; the reference's "Meeting notes" has the rest.</p>
 
   <h3 class="sub">Book room and Use now</h3>
   <ol class="steps">
