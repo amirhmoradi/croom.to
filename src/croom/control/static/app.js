@@ -8,7 +8,7 @@
   const IN_MEETING = ["joining", "in_lobby", "connected", "leaving"];   // the meeting states in which the room is taken
   // Screens (spec 2026-10-12): body[data-view] names the one shown. Each view belongs to a mode; the camera, Mic level and TV views
   // belong to whichever mode showed them, so their Back returns there. Settings (settings.js) is the PIN pad and the menu of pages, from Options.
-  const VIEW_MODES = { idle: "idle", booking: "idle", options: "idle", screensaver: "idle", "door-sign": "idle", "settings-pin": "idle", settings: "idle",
+  const VIEW_MODES = { idle: "idle", booking: "idle", options: "idle", screensaver: "idle", "door-sign": "idle", "settings-pin": "idle", settings: "idle", notes: "idle",
                        meeting: "meeting", upcoming: "meeting", participants: "meeting", chat: "meeting", host: "meeting", magnify: "meeting" };
   const MAIN_SCREEN = { idle: "idle", meeting: "meeting" };
   const SUB_SCREENS = ["participants", "chat", "host", "tv", "mic", "magnify"];   // the screens that go back to the meeting screen after two idle minutes (armIdleReturn): its own, each with its Back, and the TV view when opened from it
@@ -29,6 +29,7 @@
   const model = { status: null, events: [], offline: false, busy: false, error: "", errorOn: "", confirmLeave: false, confirmEnd: false, confirmMuteAll: false, confirmRemove: null,
                   screensaver: null, settings: null, lastLink: "", lastEvent: "", reactionsUntil: 0, layoutUntil: 0, ignoreUntil: 0, dialogIgnoreUntil: 0, pending: new Set() };
   const renderHooks = [];   // devices.js and remote.js register their rendering here; render() calls each with the status
+  const idleActions = [];   // notes.js registers here: buttons of its own for the idle card's row, after the room's own (render() asks each with the status)
   const viewHooks = [];     // devices.js, keyboard.js and remote.js register here; called after every view change
   let cameraMode = "idle";  // the mode that opened the camera view
   let micMode = "idle";     // the mode that opened Mic level (Options, or the meeting screen's dock)
@@ -1304,7 +1305,7 @@
       specs = [{ label: T("meeting.dismiss", "Dismiss"), className: "quiet", icon: "x-circle", onClick: leave }];
       if (asking) specs.push({ label: T("meeting.join_again", "Join again"), className: "primary", icon: "video", onClick: joinAgain });
     } else {
-      specs = laptopHasIt(s) ? renderLaptop(s.laptop) : renderIdle(cal);
+      specs = laptopHasIt(s) ? renderLaptop(s.laptop) : renderIdle(cal).concat(...idleActions.map((fn) => fn(s)));
     }
     if (mode() === "meeting") {
       // Leave is the meeting card's, at its foot (the control deck, Ben 2026-10-25); the controls are tiles beside it.
@@ -1662,6 +1663,8 @@
     // A hook that registers after a poll has been answered (on a slow link the first answer can land before the other
     // scripts have run) is given that status at once. The renders behind the hooks are keyed, so the replay is idempotent.
     onRender: (fn) => { renderHooks.push(fn); if (model.status && !model.offline) fn(model.status); },
+    // A button of its own on the idle card (Take notes, notes.js): fn(status) gives the specs to add, [] for none
+    addIdleActions: (fn) => { idleActions.push(fn); if (model.status && !model.offline) render(); },
   };
 
   tick();

@@ -261,7 +261,18 @@
     fitAddresses();
   }
 
+  // Meeting notes (spec 2026-11-30 AI in the room, section 9 point 3): the badge for as long as the room listens. The status says only
+  // whether notes are on, and paused; a room that offers none has no notes in it at all.
+  function renderNotes() {
+    const notes = !model.offline && model.status && model.status.notes;
+    const on = Boolean(notes && notes.on);
+    el("notes-badge").hidden = !on;
+    el("notes-badge").classList.toggle("paused", on && Boolean(notes.paused));
+    el("notes-badge-words").textContent = !on ? "" : notes.paused ? T("tv.notes_paused", "Notes paused") : T("tv.notes_on", "This room is taking notes");
+  }
+
   function render() {
+    renderNotes();
     const firstRun = onFirstRun();
     document.body.dataset.style = firstRun ? "info" : model.style;   // the first-run screen is the same whatever the idle style
     el("brand-logo").hidden = firstRun || model.style !== "brand";

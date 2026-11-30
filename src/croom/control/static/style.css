@@ -73,6 +73,7 @@ body[data-view="participants"] .view[data-view="participants"],
 body[data-view="chat"] .view[data-view="chat"],
 body[data-view="host"] .view[data-view="host"],
 body[data-view="magnify"] .view[data-view="magnify"],
+body[data-view="notes"] .view[data-view="notes"],
 body[data-view="tv"] .view[data-view="tv"] { display: grid; }
 .view[data-view="idle"] {
   grid-template-columns: 3fr 2fr;
@@ -90,7 +91,7 @@ body[data-view="tv"] .view[data-view="tv"] { display: grid; }
 .schedule .events, .upcoming-box .events { padding-right: 4px; align-content: start; }   /* rows keep their height */
 .view[data-view="options"], .view[data-view="camera"], .view[data-view="mic"], .view[data-view="screensaver"], .view[data-view="door-sign"],
 .view[data-view="upcoming"], .view[data-view="participants"], .view[data-view="chat"], .view[data-view="host"], .view[data-view="magnify"],
-.view[data-view="settings-pin"], .view[data-view="settings"] { grid-template-rows: auto 1fr; justify-items: start; }
+.view[data-view="settings-pin"], .view[data-view="settings"], .view[data-view="notes"] { grid-template-rows: auto 1fr; justify-items: start; }
 #meeting-detail { margin: 0; max-width: 90ch; white-space: pre-line; }   /* the screen's first line, with no card above it; joining gives it two lines; a long title keeps to one line at 1280 */
 /* Qualified with .button: the button rule below sets min-height, padding and font-size with one class and comes later. */
 .button.back { justify-self: start; min-height: 64px; padding: 0 22px; }
@@ -1188,3 +1189,23 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 [dir="rtl"] .schedule .events, [dir="rtl"] .upcoming-box .events { padding-right: 0; padding-left: 4px; }
 @media (min-width: 1024px) { [dir="rtl"] .list-scroll, [dir="rtl"] .list-box .chat { padding-right: 0; padding-left: 4px; } }
 [dir="rtl"] .arrow-pad, [dir="rtl"] .tv-dpad { direction: ltr; }   /* a camera's and a TV's arrows point where they point: left stays on the left */
+
+/* Meeting notes (spec 2026-11-30 AI in the room, section 9, phase 2). On the idle card, Take notes turns red with a badge while the room
+   listens, as a muted microphone's tile does in a call; the card of its own says where the sound and the words go, with the code beside. */
+#actions .button.off { background: #B42318; border-color: #FDA29B; color: #fff; }
+#actions .button.off:hover { background: #912018; }
+#actions .button[data-badge]::after { content: attr(data-badge); padding: 2px 10px; border-radius: 999px; background: #fff; color: #B42318;
+                                      font-size: 0.8em; font-weight: 700; white-space: nowrap; }
+.notes-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; width: 100%; align-items: start;
+             padding: clamp(18px, 2.5vw, 28px); border-radius: var(--radius); background: var(--surface-800); }
+.notes-box .headline { max-width: 26ch; font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
+.notes-lines { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 60ch; }
+.notes-lines li { color: var(--periwinkle-300); overflow-wrap: anywhere; }
+.notes-lines li.strong { color: #fff; font-weight: 600; }
+.notes-box .message { max-width: 60ch; }
+.notes-code { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 300px; }
+.notes-code[hidden], .notes-code canvas[hidden] { display: none; }
+.notes-code canvas { width: 240px; height: 240px; image-rendering: pixelated; border-radius: var(--radius-sm); }
+.notes-code figcaption { display: flex; flex-direction: column; gap: 6px; text-align: center; color: var(--periwinkle-300); font-size: 0.9rem; }
+.notes-link { color: #fff; font-size: 0.75rem; overflow-wrap: anywhere; font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+@media (max-width: 899px) { .notes-box { grid-template-columns: minmax(0, 1fr); } }
