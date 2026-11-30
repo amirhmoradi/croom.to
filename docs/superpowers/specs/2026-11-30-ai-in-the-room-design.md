@@ -686,15 +686,20 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
   Whether `$XDG_RUNTIME_DIR` is in memory on a room computer.
   Whether the speakerphone removes the call from the microphone's stream as PipeWire hands it over, or the room would
   transcribe the far end twice.
-- **Software.** Whether Ollama reports the number of tokens it really read when it cuts a long prompt. Whether whisper.cpp's
-  server takes OpenAI's request once its path is moved. Whether Mistral's address takes the OpenAI call unchanged: its
-  documentation does not claim so in words.
+- **Software.** Whether Ollama reports the number of tokens it really read when it cuts a long prompt. Whether Mistral's
+  address takes the OpenAI call unchanged: its documentation does not claim so in words. Phase 1 answered one question and
+  added one: whisper.cpp's server takes OpenAI's request once its path is moved (tried in a container); llama.cpp's server
+  refuses a text longer than its context rather than cutting it, and on a processor with no graphics card a model of 1.5 billion
+  parameters did not read the hour's text within Check's 180 seconds, so how long a self-hosted model needs on a room's server
+  is to be seen.
 - **The law.** Where the EU-US Data Privacy Framework stands today. Whether Germany's StGB §201 covers words turned to text
   with no sound kept. France's and the Netherlands' criminal law on recording was not read. The EU's own site refused
   automated reading: the GDPR's words are from the United Kingdom's copy of the original text, the AI Act's from the
   Commission's service desk.
 - **Hardware prices.** What a PC that can run both models costs.
-- **Everything practical.** Nothing was run for this note: no recording, no model, no service, on any hardware.
+- **Everything practical.** Nothing was run for this note: no recording, no model, no service, on any hardware. Phase 1 was
+  tested against stand-ins, and tried by hand against whisper.cpp's and llama.cpp's servers in containers on a development
+  machine; no hosted provider was called.
 
 ## 14. How this was looked up
 

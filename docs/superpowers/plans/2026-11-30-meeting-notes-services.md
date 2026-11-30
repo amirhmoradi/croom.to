@@ -51,5 +51,6 @@ page is saved.
 
 ## Verified
 
-Against the stand-in only, and the Anthropic call through the real package. Tried once, outside the test suite, against a real
-llama.cpp server in a container (spec section 13 says what it showed). Never against a real provider, and never on a Raspberry Pi.
+Against the stand-in, and the Anthropic call through the real package. Tried once by hand, outside the test suite, against real
+whisper.cpp and llama.cpp servers in containers (the reference's "What was verified of the services, and how" says what they
+showed). Never against a hosted provider, and never on a Raspberry Pi.

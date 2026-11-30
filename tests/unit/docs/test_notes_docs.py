@@ -83,6 +83,8 @@ def test_the_routes_are_the_services():
 
 
 def test_it_is_said_to_be_verified_against_stand_ins_only():
-    assert "**A real provider, a real self-hosted speech server or language model, a Raspberry Pi** | **Never.** No real provider was called." in SECTION_FLAT
+    assert ("**A hosted provider (OpenAI, Anthropic, Mistral and the others), Speaches, vLLM, Ollama, a Raspberry Pi** | **Never.** "
+            "No real provider was called.") in SECTION_FLAT
+    assert "Tried once by hand, outside the tests, in containers on a development machine" in SECTION_FLAT
     row = next(line for line in REFERENCE.splitlines() if line.startswith("| Meeting notes' services and **Check** |"))
     assert "Tested against a stand-in" in row and "No real provider" in row
