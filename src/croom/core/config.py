@@ -255,6 +255,27 @@ class AIConfig:
 
 
 @dataclass
+class NotesConfig:
+    """Meeting notes (spec 2026-11-30 AI in the room, sections 7.3 and 7.4): the speech service and the language model the
+    organization names, each a kind, an address and a model's name. This version sets them up and checks them (Settings, AI &
+    dashboard, Check); it records nothing and takes no notes. The room ships no address and no model: both are typed. The keys are
+    in credentials_path (/etc/croom/notes-credentials.json on a room device), never in this file. Not the first prototype's `ai`
+    section, which room configs still carry."""
+    enabled: bool = False
+    speech_kind: str = "openai_compatible"
+    speech_address: str = ""        # such as http://speech.example.lan:8000/v1: the room adds /audio/transcriptions
+    speech_model: str = ""
+    text_kind: str = "openai_compatible"   # or "anthropic"
+    text_address: str = ""          # such as http://llm.example.lan:11434/v1 (the room adds /chat/completions), or Anthropic's address
+    text_model: str = ""
+    language: str = "any"           # the meetings' language as the speech service names it (en, fr, ...), or "any"
+    allow_outside: bool = False     # Allow services outside this network: an address outside it is refused until this is on
+    keep_hours: int = 24            # Keep notes for (hours), 1 to 168
+    keep_words: bool = True         # Keep the words with the notes
+    credentials_path: str = ""
+
+
+@dataclass
 class AudioConfig:
     """Audio configuration."""
     backend: str = "auto"  # 'pulseaudio', 'pipewire', 'auto'
@@ -361,6 +382,7 @@ class Config:
     meeting: MeetingConfig = field(default_factory=MeetingConfig)
     calendar: CalendarConfig = field(default_factory=CalendarConfig)
     ai: AIConfig = field(default_factory=AIConfig)
+    notes: NotesConfig = field(default_factory=NotesConfig)
     audio: AudioConfig = field(default_factory=AudioConfig)
     video: VideoConfig = field(default_factory=VideoConfig)
     display: DisplayConfig = field(default_factory=DisplayConfig)
@@ -393,7 +415,7 @@ class Config:
 
         # A section with nothing under it (`meeting:` with its lines deleted loads as None) is that section's defaults, with nothing said about it: it
         # used to be a TypeError, which load_config answers by setting the whole file aside. A section with a key it does not know still is one.
-        for name, section in (("room", RoomConfig), ("meeting", MeetingConfig), ("calendar", CalendarConfig), ("ai", AIConfig), ("audio", AudioConfig),
+        for name, section in (("room", RoomConfig), ("meeting", MeetingConfig), ("calendar", CalendarConfig), ("ai", AIConfig), ("notes", NotesConfig), ("audio", AudioConfig),
                               ("video", VideoConfig), ("display", DisplayConfig), ("tv", TvConfig), ("laptop", LaptopConfig), ("dashboard", DashboardConfig),
                               ("control", ControlConfig), ("updates", UpdateConfig), ("security", SecurityConfig)):
             if data.get(name) is not None:
@@ -451,6 +473,20 @@ class Config:
                 "speaker_detection": self.ai.speaker_detection,
                 "hand_raise_detection": self.ai.hand_raise_detection,
                 "privacy_mode": self.ai.privacy_mode,
+            },
+            "notes": {
+                "enabled": self.notes.enabled,
+                "speech_kind": self.notes.speech_kind,
+                "speech_address": self.notes.speech_address,
+                "speech_model": self.notes.speech_model,
+                "text_kind": self.notes.text_kind,
+                "text_address": self.notes.text_address,
+                "text_model": self.notes.text_model,
+                "language": self.notes.language,
+                "allow_outside": self.notes.allow_outside,
+                "keep_hours": self.notes.keep_hours,
+                "keep_words": self.notes.keep_words,
+                "credentials_path": self.notes.credentials_path,
             },
             "audio": {
                 "backend": self.audio.backend,

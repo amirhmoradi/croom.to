@@ -47,6 +47,7 @@ dependencies = [
     "wakeonlan>=3.0",
     "androidtvremote2>=0.3",
     "cryptography>=38.0.3",
+    "anthropic>=2.15",   # Meeting notes: Anthropic's own Messages call (spec 2026-11-30 AI in the room, decision 10)
     "evdev>=1.6.0; sys_platform == 'linux'",
     "gpiod>=2.1; sys_platform == 'linux'",
 ]
@@ -81,7 +82,7 @@ where = ["src"]
 include = ["croom*"]
 
 [tool.setuptools.package-data]
-croom = ["py.typed", "control/static/*", "control/static/fonts/*", "control/static/backgrounds/*", "devices/models/*", "meeting/providers/zoom_sdk_page/*", "meeting/providers/jitsi_page/*"]
+croom = ["py.typed", "control/static/*", "control/static/fonts/*", "control/static/backgrounds/*", "devices/models/*", "meeting/providers/zoom_sdk_page/*", "meeting/providers/jitsi_page/*", "notes/*.wav"]
 
 [tool.black]
 line-length = 100

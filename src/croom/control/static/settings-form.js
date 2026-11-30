@@ -2,7 +2,8 @@
 // (GET /api/settings/config/<page>); this file draws a form from the fields, one row each: text (with the page's own keyboard on the
 // kiosk), a number, a switch, a choice, a list, a time, a secret (never shown, only whether one is set), a key file and a single (one
 // choice, kept as a list of one: the room's calendar). A field with `when` shows only while another field of the page has a given value
-// (the Microsoft 365 settings while the calendar is Microsoft 365). Save sends what
+// (the Microsoft 365 settings while the calendar is Microsoft 365); a field with `group` is drawn under its group's heading and words
+// (Meeting notes, on AI & dashboard). Save sends what
 // changed; a value the agent refuses says why beside its field and nothing is saved. A setting the room applies at once says "Saved";
 // one that waits for the room software to restart says "Saved: applies after a restart" and the page offers Restart now. When the last
 // restart put the settings before a change back, the page says so at its top.
@@ -256,7 +257,17 @@
         say: (words, ok) => { if (!gone) say(words, ok); },
         gone: () => gone,
       };
+      let group = "";
       for (const field of data.fields) {
+        // A group of the page (Meeting notes on AI & dashboard) opens with its heading and the words that say what it does
+        if (field.group && field.group.key !== group) {
+          const heading = make("div", "setting-group");
+          heading.dataset.group = field.group.key;
+          heading.append(make("h3", "setting-group-title", field.group.title));
+          if (field.group.words) heading.append(make("p", "note setting-group-words", field.group.words));
+          list.append(heading);
+        }
+        group = field.group ? field.group.key : "";
         const draw = kinds[field.kind] || kinds.text;
         const value = data.values[field.path];
         const control = draw(field, value, page);

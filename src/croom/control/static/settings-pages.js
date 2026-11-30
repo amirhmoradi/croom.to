@@ -10,6 +10,11 @@
 //
 // The Laptop switch page has Test the switch under its form: the room presses the switch, the MeetUp goes to the laptop side and back,
 // and the page shows what the check says.
+//
+// AI & dashboard has the Meeting notes group (spec 2026-11-30 AI in the room, phase 1): its settings, the services' keys (Upload, From
+// USB stick, Type the keys: a field left blank keeps the key the room has) and, under the form, Check the services: a recording that
+// ships with the room goes to the speech service and fixed texts to the language model, and the page says what came back and where each
+// one is. This version records nothing, and the group says so.
 (function () {
   "use strict";
   const S = window.croomSettings;
@@ -18,7 +23,7 @@
   const MAX_KEY_BYTES = 64 * 1024;
   const KIND_OF = { "calendar.google_credentials_path": "google", "meeting.zoom_credentials_path": "zoom",
                     "calendar.microsoft_credentials_path": "microsoft", "meeting.jitsi_credentials_path": "jitsi",
-                    "meeting.teams_credentials_path": "teams" };
+                    "meeting.teams_credentials_path": "teams", "notes.credentials_path": "notes" };
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";
@@ -115,6 +120,32 @@
       });
       saveSecret.addEventListener("click", () => {
         send(() => S.post("/api/settings/credentials/microsoft/typed", { secret: secretField.value }), () => { secretField.value = ""; });
+      });
+    }
+    // Meeting notes: a key for the speech service, one for the language model, or both, as the providers show them
+    if (kind === "notes") {
+      typedButton = button("Type the keys", "quiet credential-type");
+      actions.append(typedButton);
+      const speechField = keyInput("Speech service key (blank keeps it)", "password");
+      speechField.classList.add("credential-key");
+      speechField.maxLength = 512;
+      speechField.setAttribute("aria-label", "Speech service key");
+      const textField = keyInput("Language model key (blank keeps it)", "password");
+      textField.classList.add("credential-secret");
+      textField.maxLength = 512;
+      textField.setAttribute("aria-label", "Language model key");
+      const saveKeys = button("Save the keys", "primary credential-save-typed");
+      typed.append(speechField, textField, saveKeys);
+      typedButton.addEventListener("click", () => {
+        typed.hidden = !typed.hidden;
+        usbList.hidden = true;
+        if (!typed.hidden) speechField.focus();
+      });
+      saveKeys.addEventListener("click", () => {
+        send(() => S.post("/api/settings/credentials/notes/typed", { speech_key: speechField.value, text_key: textField.value }), () => {
+          speechField.value = "";
+          textField.value = "";
+        });
       });
     }
     const message = make("p", "setting-error credential-message");
@@ -427,9 +458,49 @@
     });
   }
 
+  // --- AI & dashboard: Check the meeting notes services, under the form. The settings as they are saved, and the keys from their file.
+  const NOTES_CHECKING = "Checking: the recording goes to the speech service, then two texts to the language model\u2026";
+  function notesCheck(box, gone) {
+    const title = make("p", "kicker", "Check the meeting notes services");
+    const help = make("p", "note setting-help",
+      "Sends a recording that ships with the room, a sentence read by a synthesized voice, to the speech service, and two fixed texts " +
+      "to the language model, one as long as an hour's meeting. Never the room's microphone. Uses the settings as they are saved.");
+    const run = button("Check the services", "quiet notes-check");
+    const result = make("div", "notes-check-result");
+    result.setAttribute("role", "status");
+    box.append(title, help, run, result);
+    run.addEventListener("click", async () => {
+      run.disabled = true;
+      result.classList.remove("ok", "failed");
+      result.replaceChildren(make("p", "note", NOTES_CHECKING));
+      try {
+        const answer = await S.post("/api/settings/notes/check", {});
+        if (gone()) return;
+        result.classList.add(answer.ok ? "ok" : "failed");
+        const parts = [make("p", "notes-check-verdict", answer.ok ? "Both services answered" : "Not every service passed")];
+        if (!answer.enabled) parts.push(make("p", "notes-service-line", "Meeting notes is off: the services were checked all the same"));
+        for (const service of answer.services || []) {
+          const part = make("div", "notes-service" + (service.ok ? " ok" : " failed"));
+          part.dataset.service = service.service;
+          part.append(make("p", "notes-service-title", service.title + (service.ok ? ": answered" : ": did not pass")));
+          if (service.where) part.append(make("p", "notes-service-where", service.where));
+          for (const line of service.lines || []) part.append(make("p", "notes-service-line", line));
+          parts.push(part);
+        }
+        result.replaceChildren(...parts);
+      } catch (e) {
+        if (gone() || e.locked) return;
+        result.classList.add("failed");
+        result.replaceChildren(make("p", "notes-check-verdict", e.message));
+      } finally {
+        run.disabled = false;
+      }
+    });
+  }
+
   S.define("calendar", (host) => S.form(host, "calendar"));
   S.define("meetings", (host) => S.form(host, "meetings"));
   S.define("devices", (host) => S.form(host, "devices"));
   S.define("laptop", (host) => S.form(host, "laptop", { after: testTheSwitch }));
-  S.define("ai", (host) => S.form(host, "ai"));
+  S.define("ai", (host) => S.form(host, "ai", { after: notesCheck }));
 })();

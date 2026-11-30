@@ -46,6 +46,9 @@ from croom.meeting import teams_library
 from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CAPTURE, newest_capture
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
+from croom.notes import keys as notes_keys
+from croom.notes import network as notes_network
+from croom.notes.check import check as check_notes
 from croom.settings.apk import ApkError, ApkStore
 from croom.settings.checkin import (APK_KINDS, COMMIT_KINDS, DEVICE_ID_HEADER, KINDS, SIGN_CAMERA_USER, TOKEN_HEADER, CheckinError,
                                    Registry)
@@ -395,6 +398,7 @@ class ControlService(Service):
         addresses=None,
         pictures=None,
         https=None,
+        notes_resolver=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -449,6 +453,10 @@ class ControlService(Service):
             self.config.get("config_file") or Path(self.config.get("settings_file", "control-settings.json")).parent / "config.yaml", admin
         )
         self._credentials = Credentials(self._editor, admin)
+        # Meeting notes' Check (spec 2026-11-30 AI in the room, section 7.4): how a service's name is resolved (the system's, unless
+        # a test gives its own), and whether a Check runs now
+        self._notes_resolver = notes_resolver or notes_network.resolve
+        self._notes_checking = False
         self._find_devices = find_devices or find_room_devices
         self._github = github
         if registry is None:
@@ -677,12 +685,14 @@ class ControlService(Service):
         app.router.add_get("/api/settings/credentials", self._handle_credentials)
         app.router.add_post("/api/settings/credentials/zoom/typed", self._handle_zoom_typed)
         app.router.add_post("/api/settings/credentials/microsoft/typed", self._handle_microsoft_typed)
+        app.router.add_post("/api/settings/credentials/notes/typed", self._handle_notes_typed)
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
         app.router.add_get("/api/settings/usb-files", self._handle_usb_files)
         app.router.add_get("/api/settings/teams-library", self._handle_teams_library)
         app.router.add_post("/api/settings/teams-library", self._handle_download_teams_library)
         app.router.add_post("/api/settings/laptop/test", self._handle_test_switch)
+        app.router.add_post("/api/settings/notes/check", self._handle_notes_check)
         app.router.add_get("/api/settings/google/sign-in/state", self._handle_sign_in_state)
         app.router.add_post("/api/settings/google/sign-in", self._handle_sign_in)
         app.router.add_post("/api/settings/google/sign-in/done", self._handle_sign_in_done)
@@ -2182,6 +2192,11 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object", 400)
         page = request.match_info["page"]
+        if page == "ai" and isinstance(data.get("values"), dict):
+            outside = await self._notes_names_outside(data["values"])
+            if outside:
+                return web.json_response({"error": next(iter(outside.values())), "errors": outside,
+                                          "pages": {path: "ai" for path in outside}}, status=400)
         try:
             answer = await self._editor.save(page, data.get("values"))
         except KeyError:
@@ -2245,7 +2260,8 @@ class ControlService(Service):
             self._credentials.kind(kind)
         except KeyError:
             return self._error_response(f"There is no key {kind}: the room takes a Google service-account key, Zoom SDK keys, a "
-                                        "Microsoft 365 client secret, a Jitsi server key or a Teams key", 404)
+                                        "Microsoft 365 client secret, a Jitsi server key, a Teams key or the meeting notes services' "
+                                        "keys", 404)
         return None
 
     def _require_multipart(self, request: web.Request) -> Optional[web.Response]:
@@ -2391,6 +2407,77 @@ class ControlService(Service):
             return self._error_response(str(e), 503)
         except AdminError as e:
             return self._error_response(str(e), 409)
+
+    # --- Meeting notes (spec 2026-11-30 AI in the room, sections 7.3 and 7.4): the services, and no microphone
+
+    NOTES_NAME_WAIT_S = 3.0
+    NOTES_CHECKING = "A check of the meeting notes services is running: wait for its answer"
+
+    async def _notes_names_outside(self, changes: Dict[str, Any]) -> Dict[str, str]:
+        """The meeting notes addresses whose name resolves outside this network while that is not allowed (or with an http://
+        address), as {path: words}, for a save of AI & dashboard that changes an address or the switch. The address's text is the
+        schema's to judge; a name that resolves to nothing now is left to Check, which says so."""
+        if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside")):
+            return {}
+        try:
+            values = {**self._editor.values("ai"), **changes}
+        except SettingError:
+            return {}
+        allow = values.get("notes.allow_outside") is True
+        errors: Dict[str, str] = {}
+        for path in ("notes.speech_address", "notes.text_address"):
+            address = values.get(path)
+            if not isinstance(address, str) or not address.strip():
+                continue
+            try:
+                _, host = notes_network.split(address)
+            except ValueError:
+                continue                       # the schema says what is wrong with it
+            if notes_network.by_text(host) is not None:
+                continue
+            try:
+                destination = await asyncio.wait_for(asyncio.to_thread(notes_network.where, address, self._notes_resolver),
+                                                     self.NOTES_NAME_WAIT_S)
+            except (asyncio.TimeoutError, ValueError):
+                continue
+            if destination.on_network is False:
+                refused = notes_network.refusal(destination, allow)
+                if refused:
+                    errors[path] = refused
+        return errors
+
+    async def _handle_notes_typed(self, request: web.Request) -> web.Response:
+        """{"speech_key", "text_key"}: the meeting notes services' keys typed at the page, saved as their key file (a field left blank
+        keeps the room's key for that service). They are never logged, and never read back."""
+        refused = self._settings_refusal(request, post=True)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None:
+            return self._error_response("Send a JSON object", 400)
+        return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key")))
+
+    async def _handle_notes_check(self, request: web.Request) -> web.Response:
+        """Check the meeting notes services as Settings has them saved: a recording that ships with the room to the speech service,
+        fixed texts to the language model (croom.notes.check). {"ok", "enabled", "services": [{"service", "title", "ok", "where",
+        "lines"}]}. Never the room's microphone, and never in words a server sent back. One at a time; needs no helper."""
+        refused = self._require_unlock(request)
+        if refused is None:
+            refused = self._require_json(request)
+        if refused is not None:
+            return refused
+        if self._notes_checking:
+            return self._error_response(self.NOTES_CHECKING, 409)
+        try:
+            config = self._editor.config()
+        except SettingError as e:
+            return self._error_response(str(e), 500)
+        self._notes_checking = True
+        try:
+            keys = await asyncio.to_thread(notes_keys.read, config.notes.credentials_path)
+            return web.json_response(await check_notes(config.notes, keys, self._notes_resolver))
+        finally:
+            self._notes_checking = False
 
     # --- Laptop switch: Test the switch
 
