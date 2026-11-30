@@ -17,6 +17,7 @@ documents (and its Python package reads), and misbehaves on request. No real pro
     "no_times"    the transcription has no segments (as Ollama's has none)
     "no_verbose"  verbose_json is refused with a 400, plain json answered
     "empty"       an empty reply, or a transcription with no words
+    "redirect"    a 307 to the same path at `elsewhere` (another server: the room must never follow it)
 
 `key` is the key each service takes (None: a server that asks for none). Every request is kept in `requests`: (path, headers, body),
 the body as JSON or the multipart form's fields (the file as its size).
@@ -55,6 +56,7 @@ class Services:
         self.key = key
         self.misbehave: Dict[str, str] = {}
         self.delay = 2.0
+        self.elsewhere = ""             # where "redirect" sends a request (another stand-in's base)
         self.requests: List[Tuple[str, Dict[str, str], Any]] = []
         self.base = ""
         self.app = web.Application(client_max_size=64 * 1024 * 1024)
@@ -87,6 +89,8 @@ class Services:
 
     async def _misbehaved(self, request, error):
         what = self._what(request)
+        if what == "redirect":
+            raise web.HTTPTemporaryRedirect(self.elsewhere + request.path)
         if what == "timeout":
             await asyncio.sleep(self.delay)
         if what in ("401", "404", "429", "500"):
@@ -187,6 +191,21 @@ class Services:
 
     def paths(self) -> List[str]:
         return [path for path, _, _ in self.requests]
+
+
+class Elsewhere:
+    """Another server: a host the table never named. It answers anything (as a proxy would be asked, with the whole address) and
+    keeps what it was asked in `requests`."""
+
+    def __init__(self):
+        self.requests: List[str] = []
+        self.base = ""
+        self.app = web.Application()
+        self.app.router.add_route("*", "/{tail:.*}", self.anything)
+
+    async def anything(self, request):
+        self.requests.append(f"{request.method} {request.url}")
+        return web.json_response({"error": {"message": "not here"}}, status=502)
 
 
 class ServicesThread:

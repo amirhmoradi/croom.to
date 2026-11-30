@@ -1,0 +1,509 @@
+"""
+The notes of a meeting held in the room, with no call (spec 2026-11-30 AI in the room, section 9, phase 2).
+
+One meeting's notes at a time, in these states:
+
+    ready      Meeting notes is on and both services are set: the table offers Take notes
+    listening  pw-record writes the room's microphone into a folder in memory; the TV and the table say so
+    paused     the same, with nothing written: "Notes paused"
+    writing    stopped: the pieces go to the speech service, the words to the language model
+    written    the notes are kept, encrypted, for whoever has the link (said on the table for two minutes)
+    failed     there are no notes, and the table says why (for two minutes)
+
+A room whose Meeting notes is off, or whose services are not both set, offers nothing ("offered" is false) and shows nothing new.
+
+The link is made at the start and held in memory only until the notes are written, or until they cannot be: then the room drops it.
+After that the room keeps no key; the file it keeps opens only with the link (croom.notes.store), and for notes that could not be
+written it keeps, until their hours are over, a check of the key (never the key) so that the page can say there are none.
+
+Three hours from the start the room stops and writes the notes. It stops and writes them too when the microphone stops by itself, when
+the memory the recording is in is nearly full, and when the room joins a call (in this version no call allows notes). The folder is
+emptied at every stop, at every failure and at every start of the room software.
+
+The journal learns that notes started and stopped, how long, and which hosts the sound and the words went to: never a word of them and
+never a link. Its lines come from JOURNAL_LOGGER, at INFO whatever the agent's level (croom.core.logs).
+"""
+
+import asyncio
+import contextlib
+import hmac
+import logging
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
+
+from croom.core.config import NotesConfig
+from croom.core.logs import NOTES_LOGGER
+from croom.notes import keys as notes_keys
+from croom.notes import network
+from croom.notes.pieces import MAX_PIECE_S, NotAWav, split
+from croom.notes.providers import provider_class
+from croom.notes.recorder import CannotRecord, Recorder, empty, free_bytes, memory_folder, spawn_process
+from croom.notes.store import NotesStore, key_check, name_of, new_link
+from croom.notes.writing import Failed, Tries, transcribe, write
+
+logger = logging.getLogger(__name__)
+journal = logging.getLogger(NOTES_LOGGER)
+
+LIMIT_S = 3 * 3600.0           # the longest a room takes notes
+SHOWN_S = 120.0                # how long the table says the notes are written, or why there are none
+TICK_S = 5.0                   # how often the limits are looked at while notes are taken
+SWEEP_S = 60.0                 # how often the notes folder is looked at for notes whose hours are over
+WHERE_KEPT_S = 30.0            # how long where the services are is believed before their names are resolved again
+MEMORY_LEFT = 24 * 1024 * 1024  # the room stops and writes the notes when less than this is left for the recording (a piece and more)
+
+READY, LISTENING, PAUSED, WRITING, WRITTEN, FAILED = "ready", "listening", "paused", "writing", "written", "failed"
+TAKING = (LISTENING, PAUSED)
+
+# Why notes stopped, by code (the table's catalog words them; the English is the journal's)
+WHY = {
+    "stopped": "someone stopped them at the table",
+    "thrown": "someone stopped them at the table and threw the recording away",
+    "limit": "three hours, the longest a room takes notes, were over",
+    "call": "the room joined a call",
+    "laptop": "the room's camera, microphone and speaker went to the laptop",
+    "microphone": "the microphone stopped recording",
+    "memory": "the memory the recording is kept in was nearly full",
+    "software": "the room software stopped",
+}
+
+NOT_OFFERED = "Meeting notes is not switched on in Settings, or its services are not both set"
+ALREADY = "The room is already taking notes"
+STILL_WRITING = "The room is still writing the last meeting's notes"
+IN_A_CALL = "The room is in a call: notes are taken of a meeting in the room, with no call"
+
+
+class NotesRefused(Exception):
+    """Why notes do not start, in words, with a code for the table's catalog."""
+
+    def __init__(self, words: str, code: str = "refused", host: str = ""):
+        super().__init__(words)
+        self.code = code
+        self.host = host
+
+
+def offered(config: NotesConfig) -> bool:
+    """Whether a room with this config offers Take notes: switched on, and both services have an address and a model."""
+    return bool(config.enabled and config.speech_address.strip() and config.speech_model.strip()
+                and config.text_address.strip() and config.text_model.strip())
+
+
+def _clock_time(epoch: float) -> str:
+    return datetime.fromtimestamp(epoch).astimezone().isoformat(timespec="seconds")
+
+
+class RoomNotes:
+    """The room's meeting notes.
+
+    Args:
+        config: what Settings has saved now (a NotesConfig), asked at each card and each start.
+        store: the notes folder (croom.notes.store.NotesStore).
+        keys: reads the services' key file (croom.notes.keys.read).
+        resolver: what a service's name resolves to (croom.notes.network.resolve unless a test gives its own).
+        spawn: starts pw-record (croom.notes.recorder.spawn_process unless a test gives a fake).
+        folder: the folder in memory the recording goes to (croom.notes.recorder.memory_folder: CannotRecord when there is none).
+        clock: seconds since the epoch (time.time unless a test holds its own); sleep: the waits between tries (asyncio.sleep).
+        max_piece_s: the longest piece (ten minutes; a test gives seconds).
+    """
+
+    def __init__(self, config: Callable[[], NotesConfig], store: NotesStore, keys: Callable[[str], Dict[str, str]] = notes_keys.read,
+                 resolver: network.Resolver = network.resolve, spawn=spawn_process,
+                 folder: Callable[[], Path] = memory_folder, clock: Callable[[], float] = time.time,
+                 sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep, max_piece_s: float = MAX_PIECE_S,
+                 free: Callable[[Path], Optional[int]] = free_bytes):
+        self._config = config
+        self.store = store
+        self._keys = keys
+        self._resolver = resolver
+        self._spawn = spawn
+        self._folder_of = folder
+        self._clock = clock
+        self._sleep = sleep
+        self._max_piece_s = max_piece_s
+        self._free = free
+        self.state = READY
+        self._taking: Optional[NotesConfig] = None          # the settings the notes in hand were started with
+        self._link: Optional[Tuple[str, str]] = None        # (id, key), in memory only, until the notes are written
+        self._recorder: Optional[Recorder] = None
+        self._folder: Optional[Path] = None
+        self._take_starts: List[float] = []
+        self._started_at: Optional[float] = None
+        self._listened_s = 0.0
+        self._listening_since: Optional[float] = None
+        self._where: Dict[str, str] = {}
+        self._outcome: Dict[str, Any] = {}                  # what the table says after a stop: {"why", "code", "words", "until"}
+        self._shown_until = 0.0
+        self._failed: Dict[str, Tuple[str, str, float]] = {}   # file name -> (key check, code, until): notes that could not be written
+        self._writing: Optional[asyncio.Task] = None
+        self._loop: Optional[asyncio.Task] = None
+        self._lock = asyncio.Lock()
+        self._where_cache: Optional[Tuple[float, Tuple[str, str, str, str, bool], Dict[str, Any]]] = None
+
+    # ------------------------------------------------------------------
+    # What the screens are told
+    # ------------------------------------------------------------------
+
+    def settings(self) -> NotesConfig:
+        try:
+            config = self._config()
+        except Exception as e:  # noqa: BLE001 - a config that cannot be read offers nothing
+            logger.debug(f"Meeting notes' settings could not be read: {e}")
+            return NotesConfig()
+        return config if isinstance(config, NotesConfig) else NotesConfig()
+
+    def offered(self) -> bool:
+        return self.state not in (READY,) or offered(self.settings())
+
+    @property
+    def taking(self) -> bool:
+        return self.state in TAKING
+
+    def status(self) -> Optional[Dict[str, bool]]:
+        """What /api/status carries of the notes, and nothing else: whether they are being taken, and whether paused. None (no key at
+        all) in a room that offers no notes."""
+        if not self.offered():
+            return None
+        return {"on": self.taking, "paused": self.state == PAUSED}
+
+    async def _destinations(self, config: NotesConfig) -> Dict[str, Any]:
+        """Where each service is ({"speech": Destination, "text": Destination}), resolved off the loop and kept WHERE_KEPT_S."""
+        key = (config.speech_address, config.text_address, config.speech_kind, config.text_kind, config.allow_outside)
+        now = time.monotonic()
+        if self._where_cache is not None and self._where_cache[1] == key and now - self._where_cache[0] < WHERE_KEPT_S:
+            return self._where_cache[2]
+        found: Dict[str, Any] = {}
+        for role, address in (("speech", config.speech_address), ("text", config.text_address)):
+            try:
+                found[role] = await asyncio.to_thread(network.where, address, self._resolver)
+            except ValueError:
+                found[role] = None
+        self._where_cache = (now, key, found)
+        return found
+
+    def _refusal(self, config: NotesConfig, found: Dict[str, Any], keys: Dict[str, str]) -> Optional[NotesRefused]:
+        """Why notes may not start with these services: an address that is not one, one outside this network while that is not
+        allowed (or with http://), a name not found, a key that a service needs and the room does not have."""
+        for role, label, kind in (("speech", "speech service", config.speech_kind), ("text", "language model", config.text_kind)):
+            destination = found.get(role)
+            if destination is None:
+                return NotesRefused(f"The {label}'s address is not one: check it in Settings", "address")
+            refused = network.refusal(destination, config.allow_outside)
+            if refused:
+                code = "not_found" if destination.on_network is None else "not_https" if not destination.https else "outside"
+                return NotesRefused(refused, code, destination.host)
+            try:
+                needs = provider_class(kind)(getattr(config, f"{role}_address"), "", None).needs()
+            except KeyError:
+                return NotesRefused(f"The {label} is of a kind this room does not know: choose one in Settings", "address")
+            if role not in needs:
+                return NotesRefused(f"The {label} cannot do this: choose another kind in Settings", "address")
+            if needs[role].get("key") == "required" and not keys.get(role):
+                return NotesRefused(f"The {label} needs a key: save it in Settings", "no_key")
+        return None
+
+    async def card(self) -> Dict[str, Any]:
+        """What the table's card shows (GET /api/notes): never the link (the caller adds the code for the allowed table screen)."""
+        config = self._taking or self.settings()
+        answer: Dict[str, Any] = {"offered": self.offered(), "state": self.state if self.offered() else "off"}
+        if not answer["offered"]:
+            return answer
+        if self.state in (WRITTEN, FAILED) and self._clock() >= self._shown_until:
+            self.state, self._outcome = READY, {}
+            answer["state"] = READY
+        found = await self._destinations(config)
+        answer.update({
+            "where": {role: (found[role].words if found.get(role) is not None else "") for role in ("speech", "text")},
+            "hosts": {role: (found[role].host if found.get(role) is not None else "") for role in ("speech", "text")},
+            "outside": {role: (found[role].on_network is False if found.get(role) is not None else False) for role in ("speech", "text")},
+            "keep_hours": config.keep_hours, "keep_words": config.keep_words,
+            "started_at": _clock_time(self._started_at) if self._started_at is not None and self.state in TAKING else None,
+            "ends_at": _clock_time(self._started_at + LIMIT_S) if self._started_at is not None and self.state in TAKING else None,
+            "outcome": dict(self._outcome) if self._outcome else None,
+            "refused": None,
+        })
+        if self.state == READY:
+            keys = await asyncio.to_thread(self._keys, config.credentials_path)
+            refusal = self._refusal(config, found, keys)
+            if refusal is None:
+                try:
+                    await asyncio.to_thread(self._folder_of)
+                except CannotRecord as e:
+                    refusal = NotesRefused(str(e), "memory")
+            if refusal is not None:
+                answer["refused"] = {"code": refusal.code, "host": refusal.host, "words": str(refusal)}
+        return answer
+
+    def link_path(self) -> Optional[str]:
+        """The notes page's path for the notes in hand (/notes/<id>/<key>), while they are taken and written; None otherwise. The
+        caller gives it to the allowed table screen only."""
+        if self._link is None or self.state not in (LISTENING, PAUSED, WRITING):
+            return None
+        return f"/notes/{self._link[0]}/{self._link[1]}"
+
+    # ------------------------------------------------------------------
+    # Start, pause, stop
+    # ------------------------------------------------------------------
+
+    async def start(self) -> None:
+        """Take notes: NotesRefused, in words, when they cannot start (nothing is recorded then)."""
+        async with self._lock:
+            if self.state in TAKING:
+                raise NotesRefused(ALREADY, "already")
+            if self.state == WRITING:
+                raise NotesRefused(STILL_WRITING, "writing")
+            config = self.settings()
+            if not offered(config):
+                raise NotesRefused(NOT_OFFERED, "off")
+            self._where_cache = None
+            found = await self._destinations(config)
+            keys = await asyncio.to_thread(self._keys, config.credentials_path)
+            refusal = self._refusal(config, found, keys)
+            if refusal is not None:
+                raise refusal
+            try:
+                folder = await asyncio.to_thread(self._folder_of)
+            except CannotRecord as e:
+                raise NotesRefused(str(e), "memory") from None
+            await asyncio.to_thread(empty, folder)
+            recorder = Recorder(folder, self._spawn)
+            now = self._clock()
+            try:
+                await recorder.start_take()
+            except CannotRecord as e:
+                await asyncio.to_thread(empty, folder)
+                raise NotesRefused(str(e), "memory") from None
+            self._folder, self._recorder, self._taking = folder, recorder, config
+            self._link = new_link()
+            self._started_at, self._listening_since, self._listened_s = now, now, 0.0
+            self._take_starts = [0.0]
+            self._where = {role: found[role].words for role in ("speech", "text")}
+            self._outcome, self.state = {}, LISTENING
+            journal.info(f"Meeting notes started: the sound will go to {self._where['speech']}, the words to {self._where['text']}")
+
+    async def pause(self, paused: bool) -> None:
+        """Pause (nothing is written while paused) or go on. Nothing when notes are not being taken."""
+        async with self._lock:
+            if self._recorder is None:
+                return
+            if paused and self.state == LISTENING:
+                await self._recorder.end_take()
+                self._listened_s += self._clock() - (self._listening_since or self._clock())
+                self._listening_since = None
+                self.state = PAUSED
+                journal.info("Meeting notes paused")
+            elif not paused and self.state == PAUSED:
+                try:
+                    await self._recorder.start_take()
+                except CannotRecord as e:
+                    journal.info(f"Meeting notes could not go on: {e}")
+                    await self._stop(True, "microphone")
+                    return
+                self._take_starts.append(self._clock() - (self._started_at or self._clock()))
+                self._listening_since = self._clock()
+                self.state = LISTENING
+                journal.info("Meeting notes go on")
+
+    async def stop(self, write: bool, why: str = "") -> bool:
+        """Stop and write the notes (write), or stop and throw the recording away. `why` is a code of WHY. Whether notes were
+        being taken."""
+        async with self._lock:
+            return await self._stop(write, why or ("stopped" if write else "thrown"))
+
+    async def _stop(self, write: bool, why: str) -> bool:
+        if self.state not in TAKING or self._recorder is None:
+            return False
+        recorder, config = self._recorder, self._taking
+        await recorder.end_take()
+        now = self._clock()
+        if self._listening_since is not None:
+            self._listened_s += now - self._listening_since
+        minutes = max(0, round((now - (self._started_at or now)) / 60))
+        self._recorder, self._listening_since = None, None
+        if not write:
+            await asyncio.to_thread(empty, self._folder)
+            self._forget()
+            self.state = READY
+            self._outcome = {"why": why, "code": "thrown"}
+            self._shown_until = now + SHOWN_S
+            journal.info(f"Meeting notes stopped after {minutes} minutes because {WHY.get(why, why)}: the recording was deleted, "
+                         "and no notes are written")
+            return True
+        self.state = WRITING
+        self._outcome = {"why": why, "code": "writing"}
+        journal.info(f"Meeting notes stopped after {minutes} minutes because {WHY.get(why, why)}: the notes are being written")
+        takes = list(zip(recorder.takes, self._take_starts))
+        self._writing = asyncio.create_task(self._write(config, takes, minutes, why))
+        return True
+
+    def _forget(self) -> None:
+        """Let go of the notes in hand: the link (and with it the key), the recorder, the folder's name."""
+        self._link = None
+        self._recorder = None
+        self._taking = None
+        self._take_starts = []
+        self._started_at = None
+
+    async def _write(self, config: NotesConfig, takes: List[Tuple[Path, float]], minutes: int, why: str) -> None:
+        link = self._link
+        folder = self._folder
+        hosts = dict(self._where)
+        try:
+            found = await self._destinations(config)
+            keys = await asyncio.to_thread(self._keys, config.credentials_path)
+            refusal = self._refusal(config, found, keys)
+            if refusal is not None:                           # the rule again, before anything is sent
+                raise Failed(("refused", f"{refusal} There are no notes, and the recording was deleted"))
+            pieces = []
+            for path, start_s in takes:
+                try:
+                    pieces += await asyncio.to_thread(split, path, start_s, self._max_piece_s)
+                except (NotAWav, OSError) as e:
+                    logger.warning(f"A take of the recording could not be read ({e}): it is left out")
+                    path.unlink(missing_ok=True)
+            tries = Tries(clock=self._clock, sleep=self._sleep)
+            speech = provider_class(config.speech_kind)(config.speech_address, config.speech_model, keys.get("speech"))
+            language = None if config.language in ("", "any") else config.language
+            words = await transcribe(pieces, speech, language, tries)
+            text = provider_class(config.text_kind)(config.text_address, config.text_model, keys.get("text"))
+            notes = await write(words, text, tries)
+            delete_at = self._clock() + max(1, min(168, int(config.keep_hours))) * 3600
+            content = {"notes": notes, "words": [{k: w[k] for k in ("at", "where", "text")} for w in words] if config.keep_words else [],
+                       "written_at": _clock_time(self._clock()), "minutes": minutes}
+            await asyncio.to_thread(self.store.save, link[0], link[1], content, delete_at)
+            self.state = WRITTEN
+            self._outcome = {"why": why, "code": "written", "until": _clock_time(delete_at)}
+            journal.info(f"Meeting notes written from {minutes} minutes of the room: the sound went to {hosts.get('speech')} in "
+                         f"{tries.pieces_sent} pieces, the words to {hosts.get('text')}; they are kept until "
+                         f"{datetime.fromtimestamp(delete_at).astimezone():%Y-%m-%d %H:%M}")
+        except asyncio.CancelledError:
+            raise
+        except Failed as e:
+            self._failed_link(link, e.code, config)
+            self.state = FAILED
+            self._outcome = {"why": why, "code": e.code, "words": str(e)}
+            journal.info(f"Meeting notes could not be written ({e.code}): {e}")
+        except Exception as e:  # noqa: BLE001 - whatever it is, the meeting has no notes and the recording goes
+            self._failed_link(link, "error", config)
+            self.state = FAILED
+            self._outcome = {"why": why, "code": "error", "words": "The notes could not be written: the room had a problem of its own"}
+            logger.exception(f"Meeting notes could not be written: {type(e).__name__}")
+            journal.info("Meeting notes could not be written: the room had a problem of its own (see the log)")
+        finally:
+            await asyncio.to_thread(empty, folder)
+            self._forget()
+            self._shown_until = self._clock() + SHOWN_S
+
+    def _failed_link(self, link: Optional[Tuple[str, str]], code: str, config: NotesConfig) -> None:
+        if link is not None:
+            self._failed[name_of(link[0])] = (key_check(link[1]), code,
+                                              self._clock() + max(1, min(168, int(config.keep_hours))) * 3600)
+
+    # ------------------------------------------------------------------
+    # The page
+    # ------------------------------------------------------------------
+
+    def page(self, link_id: str, key: str) -> Optional[Tuple[str, Any]]:
+        """What the notes page shows for a link: ("notes", content), ("waiting", None) while the notes are taken or written, ("none",
+        code) for notes that could not be written, or None for a link that is not one (the same 404 as any other path)."""
+        content = self.store.open(link_id, key)          # always first: the store's own steps are the same for every link
+        name = name_of(link_id)
+        pending = self._link is not None and self.state in (LISTENING, PAUSED, WRITING)
+        if pending and hmac.compare_digest(name, name_of(self._link[0])) and hmac.compare_digest(key.encode(), self._link[1].encode()):
+            return ("waiting", None)
+        if content is not None:
+            return ("notes", content)
+        failed = self._failed.get(name)
+        if failed is not None and failed[2] > self._clock() and hmac.compare_digest(failed[0], key_check(key)):
+            return ("none", failed[1])
+        return None
+
+    def delete(self, link_id: str, key: str) -> bool:
+        """Delete now, from the notes page."""
+        gone = self.store.delete(link_id, key)
+        if gone:
+            journal.info("Meeting notes were deleted from their page")
+        return gone
+
+    # ------------------------------------------------------------------
+    # The room software's start and stop, and the looks
+    # ------------------------------------------------------------------
+
+    async def begin(self) -> None:
+        """At the start of the room software: empty the recording folder (a recording left by a stop that was cut short), delete the
+        notes whose hours are over, and start the looks."""
+        try:
+            folder = await asyncio.to_thread(self._folder_of)
+        except CannotRecord:
+            folder = None
+        gone = await asyncio.to_thread(empty, folder)
+        if gone:
+            journal.info(f"A recording left by the room software's last run was deleted ({gone} files): it had no notes")
+        await self.sweep()
+        if self._loop is None:
+            self._loop = asyncio.create_task(self._looks())
+
+    async def end(self) -> None:
+        """At the stop of the room software: notes being taken are stopped and thrown away (the room cannot write them while it
+        stops), notes being written are given up, and the folder is emptied."""
+        if self._loop is not None:
+            self._loop.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await self._loop
+            self._loop = None
+        if self.state in TAKING:
+            await self.stop(False, "software")
+        if self._writing is not None and not self._writing.done():
+            self._writing.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await self._writing
+            journal.info("Meeting notes were not written: the room software stopped while they were being written, and the "
+                         "recording was deleted")
+            await asyncio.to_thread(empty, self._folder)
+            self._forget()
+            self.state = READY
+
+    async def _looks(self) -> None:
+        swept = time.monotonic()
+        while True:
+            await asyncio.sleep(TICK_S)
+            try:
+                await self.tick()
+                if time.monotonic() - swept >= SWEEP_S:
+                    swept = time.monotonic()
+                    await self.sweep()
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 - the looks go on
+                logger.exception("The look at the meeting notes failed")
+
+    async def tick(self) -> None:
+        """The limits: three hours, a microphone that stopped by itself, the memory nearly full. And the end of what the table says
+        after a stop."""
+        if self.state in TAKING and self._started_at is not None and self._clock() - self._started_at >= LIMIT_S:
+            await self.stop(True, "limit")
+        elif self.state == LISTENING and self._recorder is not None and self._recorder.stopped_by_itself:
+            await self.stop(True, "microphone")
+        elif self.state == LISTENING and self._folder is not None:
+            left = await asyncio.to_thread(self._free, self._folder)
+            if left is not None and left < MEMORY_LEFT:
+                await self.stop(True, "memory")
+        if self.state in (WRITTEN, FAILED) and self._clock() >= self._shown_until:
+            self.state, self._outcome = READY, {}
+        elif self.state == READY and self._outcome and self._clock() >= self._shown_until:
+            self._outcome = {}
+
+    async def sweep(self) -> None:
+        """Delete the notes whose hours are over, and forget the checks of links whose notes could not be written."""
+        gone = await asyncio.to_thread(self.store.sweep)
+        if gone:
+            journal.info(f"Meeting notes deleted at the end of their time: {gone}")
+        now = self._clock()
+        for name in [name for name, (_, _, until) in self._failed.items() if until <= now]:
+            del self._failed[name]
+
+    async def written(self) -> None:
+        """Wait until the notes in hand are written or have failed (for the tests and a join's stop)."""
+        if self._writing is not None:
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await asyncio.shield(self._writing)

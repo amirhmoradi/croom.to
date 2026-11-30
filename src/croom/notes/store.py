@@ -58,7 +58,9 @@ def _raw(text: str, length: int, size: int) -> Optional[bytes]:
         raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
     except (ValueError, TypeError):
         return None
-    return raw if len(raw) == size else None
+    if len(raw) != size or _text(raw) != text:      # one text for each id and key: no second spelling of the same bytes
+        return None
+    return raw
 
 
 def new_link() -> Tuple[str, str]:

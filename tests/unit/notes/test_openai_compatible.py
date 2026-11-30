@@ -107,3 +107,23 @@ async def test_a_server_that_is_not_there_cannot_be_reached():
     with pytest.raises(NotesError) as failed:
         await OpenAICompatible("http://127.0.0.1:9/v1", "m", timeout_s=5).write("i", "t")
     assert failed.value.kind == "unreachable"
+
+
+async def test_a_redirect_to_another_host_is_never_followed_for_the_sound_or_the_words(services, elsewhere):
+    services.elsewhere = elsewhere.base
+    services.misbehave.update(transcriptions="redirect", completions="redirect")
+    with pytest.raises(NotesError) as refused:
+        await speech(services).transcribe(WAV, None)
+    assert refused.value.kind == "refused"
+    with pytest.raises(NotesError):
+        await speech(services).write("Answer briefly.", "In the room: hello.")
+    assert elsewhere.requests == []
+
+
+async def test_a_proxy_from_the_environment_is_not_used(services, elsewhere, monkeypatch):
+    for name in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy"):
+        monkeypatch.setenv(name, elsewhere.base)
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+    written = await speech(services).write("Answer briefly.", "In the room: hello.")
+    assert written.text and elsewhere.requests == []

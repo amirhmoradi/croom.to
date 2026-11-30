@@ -27,6 +27,9 @@ DIALOGS_LOGGER = "croom.meeting.dialogs"
 ZOOM_PAGE_LOGGER = "croom.meeting.zoom_page"
 # What Auto framing's tracking did with the camera and why (a turn, people lost, a zoom): see devices/autoframe.py.
 TRACKING_LOGGER = "croom.devices.tracking"
+# What the journal learns of Meeting notes (spec 2026-11-30 AI in the room, section 9 point 10): that they started and stopped, how long,
+# and which hosts the sound and the words went to; never a word of them and never a link. See croom.notes.room.
+NOTES_LOGGER = "croom.notes.journal"
 
 
 def logged(value: Any, limit: int = 500) -> str:
@@ -84,5 +87,5 @@ def setup_logging(verbose: bool = False, debug: bool = False) -> None:
         for handler in logging.getLogger().handlers:
             if isinstance(handler, logging.StreamHandler) and handler.stream is sys.stderr:
                 handler.setFormatter(JournalFormatter(LOG_FORMAT))
-    for name in (DIALOGS_LOGGER, ZOOM_PAGE_LOGGER, TRACKING_LOGGER):
+    for name in (DIALOGS_LOGGER, ZOOM_PAGE_LOGGER, TRACKING_LOGGER, NOTES_LOGGER):
         logging.getLogger(name).setLevel(min(level, logging.INFO))

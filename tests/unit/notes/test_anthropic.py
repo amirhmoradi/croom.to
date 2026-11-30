@@ -110,3 +110,24 @@ async def test_a_server_that_is_not_there_cannot_be_reached():
 async def test_there_is_no_speech_service():
     with pytest.raises(NotesError, match="^Anthropic has no speech service$"):
         await AnthropicProvider("https://api.anthropic.com", "m", KEY).transcribe(b"", None)
+
+
+async def test_a_redirect_to_another_host_is_never_followed(services, elsewhere):
+    """Phase 2: the package's client follows redirects by default; the room's does not, so the words never reach a host the table did
+    not name."""
+    services.elsewhere = elsewhere.base
+    services.misbehave["messages"] = "redirect"
+    with pytest.raises(NotesError) as refused:
+        await provider(services).write("Answer briefly.", "In the room: hello.")
+    assert refused.value.kind == "refused" and "(307)" in str(refused.value)
+    assert elsewhere.requests == []
+
+
+async def test_a_proxy_from_the_environment_is_not_used(services, elsewhere, monkeypatch):
+    """Phase 2: the package's client takes HTTPS_PROXY, HTTP_PROXY and ALL_PROXY from the environment by default; the room's does not."""
+    for name in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy"):
+        monkeypatch.setenv(name, elsewhere.base)
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+    written = await provider(services).write("Answer briefly.", "In the room: hello.")
+    assert written.text == SHORT_REPLY and elsewhere.requests == [] and services.paths() == ["/v1/messages"]
