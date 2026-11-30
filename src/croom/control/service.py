@@ -3230,16 +3230,16 @@ class ControlService(Service):
         event_id = str(data.get("event_id") or "").strip()
         if event_id:
             event = self._calendar.get_event_by_id(event_id) if self._calendar is not None else None
-            if event is None:
-                return self._error_response("Unknown calendar event", 400)
+            if event is None:   # a passcode that is no one's is said first, as it was before Jitsi's passwords
+                return self._error_response(bad_passcode or "Unknown calendar event", 400)
             if not event.meeting_url:
-                return self._error_response("That meeting has no video link", 400)
+                return self._error_response(bad_passcode or "That meeting has no video link", 400)
             url = event.meeting_url
             title = event.title
             organizer = event.organizer
             passcode = passcode or event.meeting_passcode   # a passcode sent with the join wins over the booking's own
         if not url:
-            return self._error_response("Meeting link required", 400)
+            return self._error_response(bad_passcode or "Meeting link required", 400)
         url = normalize_link(url)
         platform = self._platform_for(url)
         if platform == "jitsi":
