@@ -26,6 +26,9 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 from croom.core.config import LANGUAGES, UNSUPPORTED_PLATFORMS
+from croom.notes import network as notes_network
+from croom.notes.providers import SPEECH as SPEECH_KINDS
+from croom.notes.providers import TEXT as TEXT_KINDS
 
 KINDS = ("text", "number", "switch", "choice", "list", "time", "secret", "credential", "signin", "single")
 PAGES = ("room", "calendar", "meetings", "devices", "laptop", "ai")
@@ -70,6 +73,7 @@ class Setting:
     when: Optional[Tuple[str, Any]] = None
     kept: Sequence[Tuple[str, str]] = ()     # a list's (value, label) pairs that are not offered, and are kept where the file has them
     system: bool = False                     # the machine's own, not config.yaml's: read from the system and set by the root helper
+    group: str = ""                          # a group of its page (GROUPS), drawn under its own heading
 
     def options(self) -> List[Tuple[str, str]]:
         choices = self.choices() if callable(self.choices) else self.choices
@@ -99,6 +103,9 @@ class Setting:
         if self.when is not None:
             path, value = self.when
             entry["when"] = {"path": path, "value": value} if isinstance(value, str) else {"path": path, "values": list(value)}
+        if self.group:
+            title, words = GROUPS[self.group]
+            entry["group"] = {"key": self.group, "title": title, "words": words}
         return entry
 
 
@@ -130,6 +137,23 @@ MAILBOX = r"[^\s/@\\?#%]+@[^\s/@\\?#%]+"
 # A Jitsi Meet server as the room's list names it (croom.links.jitsi_domain): a host, and its port when it has one
 _LABEL = r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
 JITSI_SERVER = rf"{_LABEL}(\.{_LABEL})*(:[0-9]{{1,5}})?"
+
+
+# Meeting notes (spec 2026-11-30 AI in the room, sections 7.3 and 7.4): this version sets up and checks the services, and records nothing
+NOTES = "notes"
+NOTES_WORDS = ("This version of Croom sets up and checks the services. It cannot take notes yet: nothing is recorded, the room's "
+               "microphone is not used, and there is no Take notes on the table. Check sends a recording that ships with the room, never "
+               "the room's microphone.")
+GROUPS = {NOTES: ("Meeting notes", NOTES_WORDS)}
+# The meetings' language, as speech services name it (ISO 639-1), or any: the service then finds it
+NOTES_LANGUAGES = (("any", "Any: the service finds it"), ("en", "English"), ("fr", "French"), ("de", "German"), ("es", "Spanish"),
+                   ("pt", "Portuguese"), ("nl", "Dutch"), ("it", "Italian"), ("ja", "Japanese"), ("zh", "Chinese"), ("ar", "Arabic"),
+                   ("fa", "Persian"), ("id", "Indonesian"), ("pl", "Polish"), ("sv", "Swedish"), ("da", "Danish"), ("no", "Norwegian"),
+                   ("fi", "Finnish"), ("tr", "Turkish"), ("cs", "Czech"), ("el", "Greek"), ("he", "Hebrew"), ("hi", "Hindi"),
+                   ("ko", "Korean"), ("ro", "Romanian"), ("hu", "Hungarian"), ("uk", "Ukrainian"), ("ru", "Russian"))
+NOTES_ADDRESSES = ("notes.speech_address", "notes.text_address")
+ON_NETWORK_HTTP = ("An address on your network may be http://, and what is sent then crosses your network unencrypted; one outside it "
+                   "must be https:// and needs Allow services outside this network")
 
 
 SCHEMA: List[Setting] = [
@@ -237,6 +261,37 @@ SCHEMA: List[Setting] = [
     Setting("dashboard.enabled", "Dashboard", "ai", "switch"),
     Setting("dashboard.url", "Dashboard address", "ai", "text", max_length=500, pattern=URL, pattern_words="an http:// or https:// address"),
     Setting("dashboard.enrollment_token", "Enrollment token", "ai", "secret", max_length=500),
+    # AI & dashboard, Meeting notes: the services, and no microphone (spec 2026-11-30 AI in the room, phase 1)
+    Setting("notes.enabled", "Meeting notes", "ai", "switch", group=NOTES,
+            help="Off until you switch it on. In this version it changes nothing else: the room cannot take notes yet"),
+    Setting("notes.speech_kind", "Speech service", "ai", "choice", choices=SPEECH_KINDS, group=NOTES,
+            help="What turns the sound into words: a server on your network such as Speaches or vLLM, or a hosted provider"),
+    Setting("notes.speech_address", "Speech service address", "ai", "text", max_length=500, pattern=URL,
+            pattern_words="an http:// or https:// address", group=NOTES,
+            help="Such as http://speech.example.lan:8000/v1: the room adds /audio/transcriptions. " + ON_NETWORK_HTTP),
+    Setting("notes.speech_model", "Speech model", "ai", "text", max_length=200, pattern=NO_SPACES, pattern_words="a name with no spaces",
+            group=NOTES, help="The model's name as the service knows it: the room ships none"),
+    Setting("notes.text_kind", "Language model service", "ai", "choice", choices=TEXT_KINDS, group=NOTES,
+            help="What writes the notes from the words: an OpenAI-compatible address (Ollama, llama.cpp, vLLM on your network, or a "
+                 "hosted provider), or Anthropic's own interface"),
+    Setting("notes.text_address", "Language model address", "ai", "text", max_length=500, pattern=URL,
+            pattern_words="an http:// or https:// address", group=NOTES,
+            help="Such as http://llm.example.lan:11434/v1 (the room adds /chat/completions), or https://api.anthropic.com for "
+                 "Anthropic. " + ON_NETWORK_HTTP),
+    Setting("notes.text_model", "Language model", "ai", "text", max_length=200, pattern=NO_SPACES, pattern_words="a name with no spaces",
+            group=NOTES, help="The model's name as the service knows it: the room ships none"),
+    Setting("notes.language", "Language of the meetings", "ai", "choice", choices=NOTES_LANGUAGES, group=NOTES,
+            help="Told to the speech service; Any lets it find the language itself"),
+    Setting("notes.allow_outside", "Allow services outside this network", "ai", "switch", group=NOTES,
+            help="Off: the room refuses an address outside your network. On: the sound or the words of a meeting may go to the hosted "
+                 "provider you named, which keeps them under its own terms. The sound is the more sensitive of the two"),
+    Setting("notes.keep_hours", "Keep notes for (hours)", "ai", "number", range=(1, 168), integer=True, group=NOTES,
+            help="How long notes will stay on the room computer once the room can take them"),
+    Setting("notes.keep_words", "Keep the words with the notes", "ai", "switch", group=NOTES,
+            help="The words the notes will be written from, kept beside them for the same time, to check them against"),
+    Setting("notes.credentials_path", "Keys of the services", "ai", "credential", max_length=4096, group=NOTES,
+            help="Only for a service that asks for one: the speech service's key, the language model's, or both. A server on your "
+                 "network may need none"),
 ]
 
 BY_PATH: Dict[str, Setting] = {s.path: s for s in SCHEMA}
@@ -437,6 +492,14 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
         end = validate("calendar.booking_end", end) if end is not None else "18:00"
         if end <= start:
             errors["calendar.booking_end"] = "Bookings until must be after Bookings from"
+    allow_outside = get_path(data, "notes.allow_outside", False)
+    allow_outside = allow_outside is True or (isinstance(allow_outside, str) and allow_outside.strip().lower() in _TRUE)
+    for path in NOTES_ADDRESSES:
+        address = get_path(data, path, None)
+        if path not in errors and isinstance(address, str) and address.strip():
+            problem = notes_network.text_problem(address, allow_outside)
+            if problem:
+                errors[path] = problem
     enabled = _control(data, "enabled")
     if enabled is False or (isinstance(enabled, str) and enabled.strip().lower() in _FALSE):
         errors["control.enabled"] = CONTROL_OFF

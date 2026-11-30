@@ -345,6 +345,7 @@ export const SITE_FR: SiteCopy = {
           "Un serveur Jitsi Meet, uniquement si vous en indiquez un : la salle charge la page de la réunion depuis ce serveur, et depuis aucun autre.",
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
           "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",
+          "Le service de reconnaissance vocale et le modèle de langage que vous indiquez pour les notes de réunion, uniquement quand quelqu’un appuie sur Check dans « Settings ». La salle leur envoie un enregistrement livré avec elle et des textes fixes, jamais son micro. Cette version ne prend pas encore de notes.",
           "Votre propre tableau de bord, si vous en avez un.",
           "GitHub, pour chercher une version plus récente de Croom.",
           "Le flux public d’ESPN, uniquement si vous activez les scores de football américain sur l’afficheur de porte. Ils sont désactivés par défaut.",
@@ -370,7 +371,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Les clés",
         paras: [
-          "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
+          "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
         ],
       },
       {

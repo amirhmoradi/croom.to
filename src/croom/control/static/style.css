@@ -997,7 +997,11 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 .button.signin-start, .button.signin-setup { min-height: 52px; padding: 0 18px; }
 .button.signin-start[hidden], .button.signin-setup[hidden] { display: none; }
 .signin-message.ok { color: #fff; }   /* "Signed in as …": the row's pale red is for what went wrong */
-/* Under a page's form (the Laptop switch's Test the switch) */
+/* A group of a page's settings (Meeting notes on AI & dashboard): its heading, and what it does in this version */
+.setting-group { display: grid; gap: 6px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--surface-800); }
+.setting-group-title { margin: 0; font-size: 1.3rem; }
+.setting-group-words { margin: 0; max-width: 72ch; color: var(--periwinkle-300); }
+/* Under a page's form (the Laptop switch's Test the switch, Meeting notes' Check) */
 .settings-after { margin-top: 28px; gap: 10px; justify-items: start; }
 .settings-after .kicker, .settings-after .setting-help { margin: 0; }
 .button.laptop-test { min-height: 60px; }
@@ -1005,6 +1009,13 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 .laptop-test-result .laptop-test-verdict { font-weight: 600; }
 .laptop-test-result.failed .laptop-test-verdict { color: #FFD7D5; }
 .laptop-test-line { color: var(--periwinkle-300); font-size: 0.95rem; }
+.button.notes-check { min-height: 60px; }
+.notes-check-result { display: grid; gap: 10px; max-width: 72ch; }
+.notes-check-result p { margin: 0; overflow-wrap: anywhere; }
+.notes-check-verdict, .notes-service-title { font-weight: 600; }
+.notes-check-result.failed .notes-check-verdict, .notes-service.failed .notes-service-title { color: #FFD7D5; }
+.notes-service { display: grid; gap: 2px; }
+.notes-service-where, .notes-service-line { color: var(--periwinkle-300); font-size: 0.95rem; }
 /* Settings › Check and Logs (settings-tools.js): a row of buttons over a block that scrolls inside itself, so the page fits the screen */
 .tool-page { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1180px; min-height: 0; }
 .tool-bar { display: flex; flex-wrap: wrap; gap: 10px; flex: 0 0 auto; }

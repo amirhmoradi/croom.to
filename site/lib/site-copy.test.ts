@@ -15,6 +15,14 @@ function shape(v: unknown): unknown {
   return typeof v;
 }
 
+/** The meeting notes services' keys, as each language's privacy page and sovereignty page name them. */
+const NOTES_KEYS: Record<string, string> = {
+  en: "the keys of the meeting notes services", fr: "les clés des services de notes de réunion",
+  de: "die Schlüssel der Dienste für Besprechungsnotizen", es: "las claves de los servicios de notas de reunión",
+  pt: "as chaves dos serviços de notas de reunião", nl: "de sleutels van de diensten voor vergadernotities", ja: "会議メモ用サービスの鍵",
+  zh: "会议纪要服务的密钥", ar: "مفاتيح خدمات ملاحظات الاجتماعات", fa: "کلیدهای سرویس‌های یادداشت جلسه", id: "kunci layanan catatan rapat",
+};
+
 /** Every text of a dictionary, functions left out. */
 function texts(v: unknown): string[] {
   if (typeof v === "string") return [v];
@@ -279,6 +287,22 @@ describe("pages", () => {
     const keys = texts(en.privacy).find((t) => t.includes("pairing key")) ?? "";
     for (const key of ["calendar key", "Zoom keys", "Azure Communication Services key for Teams", "Jitsi Meet server", "dashboard key", "HTTPS certificate authority"])
       expect(keys).toContain(key);
+  });
+
+  test("privacy: the meeting notes services are reached only by Check in Settings, nothing takes notes yet, and their keys are named", () => {
+    // Phase 1 of the AI design note (docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md): the services and no microphone.
+    // The bigger privacy words of its section 12 wait for phase 2.
+    const en = SITE_COPY.en.privacy;
+    expect(texts(en)).toContain(
+      "The speech service and the language model you name for meeting notes, only when someone presses Check in Settings. The room sends them a recording that ships with it and fixed texts, never its microphone. This version cannot take notes yet."
+    );
+    for (const l of LANG_CODES) {
+      const all = texts(SITE_COPY[l].privacy);
+      const item = all.find((t) => t.includes("Check") && t.includes("Settings")) ?? "";
+      expect(item, `${l}: the services, reached by Check in Settings`).not.toBe("");
+      const keys = all.find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
+      expect(keys, `${l}: the keys name the meeting notes services' keys`).toContain(NOTES_KEYS[l]);
+    }
   });
 
   test("contact: a label for each kind of message the relay accepts", () => {

@@ -352,6 +352,7 @@ export const SITE_EN = {
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
+          "The speech service and the language model you name for meeting notes, only when someone presses Check in Settings. The room sends them a recording that ships with it and fixed texts, never its microphone. This version cannot take notes yet.",
           "Your own dashboard, if you run one.",
           "GitHub, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",
@@ -377,7 +378,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

@@ -293,7 +293,7 @@ check "croom --help" as_room /opt/croom/venv/bin/croom --help
 check "every module of the room software imports" as_room /opt/croom/venv/bin/python -c '
 import importlib, pkgutil
 failed = []
-for name in ("core", "control", "settings", "admin", "tv", "devices", "laptop", "scores", "meeting", "calendar"):
+for name in ("core", "control", "settings", "admin", "tv", "devices", "laptop", "scores", "meeting", "calendar", "notes"):
     package = importlib.import_module(f"croom.{name}")
     for module in pkgutil.walk_packages(package.__path__, package.__name__ + "."):
         try:
@@ -310,6 +310,16 @@ from androidtvremote2.remotemessage_pb2 import RemoteKeyCode
 from croom.tv.androidtv import _library
 assert _library() is androidtvremote2 and RemoteKeyCode.Name(26) == "KEYCODE_POWER"
 print("androidtvremote2", version("androidtvremote2"))'
+check "Anthropic's Python package is installed with the room software, and is the one the meeting notes provider uses, with the recording Check sends" as_room /opt/croom/venv/bin/python -c '
+from importlib.metadata import version
+import wave
+import anthropic
+from croom.notes.check import RECORDING
+from croom.notes.providers.anthropic import _library
+assert _library() is anthropic and hasattr(anthropic, "AsyncAnthropic")
+with wave.open(str(RECORDING)) as recording:
+    assert recording.getframerate() == 16000 and recording.getnchannels() == 1
+print("anthropic", version("anthropic"), "and", RECORDING.name)'
 check "croom --check-zoom answers in words (no credentials here, so it must say so and exit 1)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-zoom -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && ! grep -q Traceback <<< "$out"'
 check "croom --check-calendar answers in words (no key here)" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-calendar -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -ne 0 ]] && ! grep -q Traceback <<< "$out"'
 check "croom --check-laptop says a PC has no header for the switch" bash -c 'out=$(runuser -u '"$ROOM_USER"' -- /opt/croom/venv/bin/croom --check-laptop -c /etc/croom/config.yaml 2>&1); code=$?; echo "$out"; [[ $code -eq 1 ]] && grep -q "The switch cannot be pressed" <<< "$out" && ! grep -q Traceback <<< "$out"'

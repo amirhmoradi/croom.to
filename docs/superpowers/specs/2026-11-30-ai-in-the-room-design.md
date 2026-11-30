@@ -2,7 +2,9 @@
 
 **Date:** 2026-11-30. **Status:** decided. The owner settled the ten decisions of section 2 on 2026-11-30, each as recommended.
 Nothing is built with this note: no code, no setting and no page changes with it. The phases of section 11 build it, and a page
-says a thing only once the phase that makes it true has landed.
+says a thing only once the phase that makes it true has landed. **Phase 1 (the services, and no microphone) is built**
+(`src/croom/notes/`, plan `docs/superpowers/plans/2026-11-30-meeting-notes-services.md`); where it departs from this note, the
+sentence below was changed with it and says so ("Phase 1:").
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
@@ -409,7 +411,7 @@ Self-hosted, speaking the OpenAI transcription call (`POST /v1/audio/transcripti
 | vLLM | `/v1/audio/transcriptions` with `pip install vllm[audio]`; uploads of 25 MB by default |
 | LocalAI | `/v1/audio/transcriptions` (seen in a search excerpt only) |
 | Ollama | `/v1/audio/transcriptions`, WAV only, "up to 512 MB and 2 hours"; which speech models it serves well is not established |
-| whisper.cpp's server | Serves `/inference` by default; `--inference-path` moves it. It does not claim to be OpenAI-compatible: to be tried. |
+| whisper.cpp's server | Serves `/inference` by default; `--inference-path` moves it. It does not claim to be OpenAI-compatible. Phase 1: tried in a container (`ghcr.io/ggml-org/whisper.cpp:main`, model `base.en`, `--inference-path /v1/audio/transcriptions`), it took the room's request, `verbose_json` included, and gave the words of the recording Check sends, with times. |
 
 For the notes, the same machine runs any of Ollama ("supports a subset of the OpenAI API"), llama.cpp's `llama-server`
 ("OpenAI-compatible Chat Completions API"), vLLM, LM Studio or LocalAI.
@@ -438,13 +440,19 @@ class Provider:                                   # one file in croom/notes/prov
   on without them when the server gives none (Ollama gives none).
 - **`anthropic`** sends Anthropic's own Messages call, with Anthropic's Python package, and answers `write` only: Anthropic
   sells no speech service. A reply that stopped as a refusal or at the length limit is a failure in words on the table, never
-  notes.
+  notes. Phase 1: the package (2.15) sends the key as `Authorization: Bearer` with `anthropic-version: 2026-10-21`, not as the
+  `x-api-key` of the table in 7.1; a reply that stopped because the model's context was full (`model_context_window_exceeded`)
+  is a failure too; and no server-side fallback to another model is asked for, since the model is the one the organization named.
 - **Sound goes in pieces**: WAV, 16 kHz, one channel, ten minutes at most, cut at a pause. Ten minutes is 19 MB, under OpenAI's
   and vLLM's 25 MB, and WAV is all Ollama reads. A piece that fails is tried again; a meeting whose pieces cannot all be turned
   into words has no notes, and says so.
 - **A model that read only part of the meeting must not pass.** `write` reports how many tokens the model says it read. When
   that is far below what the room sent (Ollama with its default context), the notes page is not made: "The model read only the
   first part of the meeting: raise its context length." Whether Ollama reports the cut count this way is to be checked.
+  Phase 1: "far below" is fewer tokens than one for each 6 characters sent, which no tokenizer known gives English text; and
+  llama.cpp's server, tried in a container with a 4,096-token context, does not cut: it refuses the text with a 400 whose
+  `type` is `exceed_context_size_error`, which the room says as "longer than the model's context: raise its context length"
+  (OpenAI documents the code `context_length_exceeded` for the same).
 - **Adding a provider is a file**: a class with these four methods, a line in the list of names, a stand-in for its tests.
   Azure Speech, Google Speech, Deepgram and Bedrock are such files. Live captions will need a third sentence, a stream; it is
   deliberately not designed here.
@@ -458,10 +466,19 @@ class Provider:                                   # one file in croom/notes/prov
 - **The key is kept as the room's other keys are**: `/etc/croom/notes-credentials.json`, mode 600, the room's user's, saved by
   the root helper from **Settings** (typed, **Upload** or **From USB stick**), never in `config.yaml`, never logged, never read
   back to a page, which is told only that there is a key and since when. A server on the organization's network may need none.
-  It is not encrypted on the disk: whoever has the card has it, as `SECURITY.md` says of the others.
+  It is not encrypted on the disk: whoever has the card has it, as `SECURITY.md` says of the others. Phase 1: the file is
+  `{"speech_key": "...", "text_key": "..."}`, either alone; a typed field left blank keeps the key the room has for that service.
 - **An address outside the network must be `https://`.** One on the organization's network may be `http://`, as self-hosted
-  servers mostly are: the sound then crosses that network as it is, and the page that sets the address says so.
-- **Check.** A button sends a recording that ships with the room (a sentence read aloud, never the room's microphone) to the
+  servers mostly are: the sound then crosses that network as it is, and the page that sets the address says so. Phase 1: an
+  address that is a name (`whisper.lan`) is placed by the addresses it resolves to, on this network only when every one is in
+  the ranges of section 3 (a `.local` name and `localhost` by their text); Settings judges it when it saves, and Check again
+  before it sends. A name that resolves to nothing is saved, and Check says it cannot be found and sends nothing.
+- **Check.** Phase 1: the sentence is read by a synthesized voice, not a person: Flite 2.2, Carnegie Mellon University's speech
+  synthesizer (whose licence lets its output be used and shipped freely), voice `slt`, made in a Debian 13 container with
+  `flite -voice slt -t "<the sentence>" -o check-recording.wav`; 16 kHz, one channel, 6.4 seconds. The long text is as long as
+  the words of a one-hour meeting (about 9,000 words), with a code word at its start and another at its end that the model is
+  asked to give back. Check uses the settings as they are saved, and works whether **Meeting notes** is on or off.
+  A button sends a recording that ships with the room (a sentence read aloud, never the room's microphone) to the
   speech service and a fixed text to the model, and says what came back, where each one is, and whether the model read a long
   text whole.
 
@@ -669,15 +686,20 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
   Whether `$XDG_RUNTIME_DIR` is in memory on a room computer.
   Whether the speakerphone removes the call from the microphone's stream as PipeWire hands it over, or the room would
   transcribe the far end twice.
-- **Software.** Whether Ollama reports the number of tokens it really read when it cuts a long prompt. Whether whisper.cpp's
-  server takes OpenAI's request once its path is moved. Whether Mistral's address takes the OpenAI call unchanged: its
-  documentation does not claim so in words.
+- **Software.** Whether Ollama reports the number of tokens it really read when it cuts a long prompt. Whether Mistral's
+  address takes the OpenAI call unchanged: its documentation does not claim so in words. Phase 1 answered one question and
+  added one: whisper.cpp's server takes OpenAI's request once its path is moved (tried in a container); llama.cpp's server
+  refuses a text longer than its context rather than cutting it, and on a processor with no graphics card a model of 1.5 billion
+  parameters did not read the hour's text within Check's 180 seconds, so how long a self-hosted model needs on a room's server
+  is to be seen.
 - **The law.** Where the EU-US Data Privacy Framework stands today. Whether Germany's StGB §201 covers words turned to text
   with no sound kept. France's and the Netherlands' criminal law on recording was not read. The EU's own site refused
   automated reading: the GDPR's words are from the United Kingdom's copy of the original text, the AI Act's from the
   Commission's service desk.
 - **Hardware prices.** What a PC that can run both models costs.
-- **Everything practical.** Nothing was run for this note: no recording, no model, no service, on any hardware.
+- **Everything practical.** Nothing was run for this note: no recording, no model, no service, on any hardware. Phase 1 was
+  tested against stand-ins, and tried by hand against whisper.cpp's and llama.cpp's servers in containers on a development
+  machine; no hosted provider was called.
 
 ## 14. How this was looked up
 

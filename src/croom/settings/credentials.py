@@ -2,7 +2,8 @@
 The room's key files from the Settings pages (spec 2026-10-29, section 4): the Google service-account key the calendar reads and the Zoom
 SDK keys, uploaded from a laptop, read from a USB stick plugged into the TV Pi, or (Zoom) typed. A room that reads a Microsoft 365 room
 mailbox has a third (spec 2026-11-29): the app registration's client secret, typed, or as a file {"client_secret": "..."}; it is kept out
-of config.yaml like the others.
+of config.yaml like the others. The meeting notes services' keys (spec 2026-11-30 AI in the room) are kept the same way, typed or as a
+file {"speech_key": "...", "text_key": "..."}.
 
 The root helper checks a key and saves it under /etc/croom for the room's user only (its save_credential job, which uses `summary` here
 for the check); the config's path is then set to it through the ConfigEditor, and the room reads it when the room software restarts.
@@ -27,6 +28,7 @@ from croom.meeting.zoom_auth import PLACEHOLDER as ZOOM_PLACEHOLDER
 from croom.meeting.zoom_auth import S2S_KEYS as ZOOM_S2S_KEYS
 from croom.meeting.zoom_auth import SDK_KEYS as ZOOM_SDK_KEYS
 from croom.links import jitsi_domain
+from croom.notes import keys as notes_keys
 from croom.settings.schema import SettingError
 
 MAX_KEY_FILE = 64 * 1024          # a key file is a few KB
@@ -34,7 +36,8 @@ MAX_TYPED = 200                   # a typed SDK key or secret
 MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 credentials file (croom.calendar.providers.microsoft reads it)
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
-ANY_KEY = "The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key or a Teams key"
+ANY_KEY = ("The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams "
+           "key or the meeting notes services' keys")
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,8 @@ KINDS: Dict[str, Kind] = {
     "jitsi": Kind("jitsi", "meeting.jitsi_credentials_path", "meetings", "jitsi-credentials.json", "Jitsi server key"),
     # The organization's Azure Communication Services key, for Teams (spec 2026-11-29 Teams): {"connection_string": "endpoint=...;accesskey=..."}
     "teams": Kind("teams", "meeting.teams_credentials_path", "meetings", "teams-credentials.json", "Teams key"),
+    # The meeting notes services' keys (spec 2026-11-30 AI in the room, section 7.4): {"speech_key": "...", "text_key": "..."}
+    "notes": Kind("notes", "notes.credentials_path", "ai", "notes-credentials.json", "Meeting notes keys"),
 }
 
 
@@ -89,6 +94,8 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a Jitsi server key"
     if "connection_string" in data or ("endpoint" in data and "access_key" in data):
         return "a Teams key"
+    if any(key in data for key in notes_keys.FIELDS):
+        return "a meeting notes key file"
     return None
 
 
@@ -161,8 +168,18 @@ def _teams_summary(data: Dict[str, Any]) -> str:
     return teams_summary(data)
 
 
+def _notes_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "a meeting notes key file":
+        raise CredentialError(f"This is {what}, not the meeting notes services' keys")
+    problem = notes_keys.problem_with(data)
+    if problem:
+        raise CredentialError(f"This is not a meeting notes key file: {problem}")
+    return notes_keys.summary(data)
+
+
 _SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "jitsi": _jitsi_summary,
-              "teams": _teams_summary}
+              "teams": _teams_summary, "notes": _notes_summary}
 
 
 def summary(kind: str, data: Any) -> str:
@@ -322,3 +339,14 @@ class Credentials:
     async def save_typed_microsoft(self, secret: Any) -> Dict[str, Any]:
         """The app registration's client secret typed at the page, saved as the Microsoft 365 credentials file."""
         return await self.save("microsoft", typed_microsoft(secret))
+
+    async def save_typed_notes(self, speech: Any, text: Any) -> Dict[str, Any]:
+        """The meeting notes services' keys typed at the page, saved as their key file; a field left blank keeps the key the room
+        has for that service."""
+        path = self._path_of(KINDS["notes"])
+        current = read_key(path.strip()) if isinstance(path, str) and os.path.isabs(path.strip()) else None
+        try:
+            content = notes_keys.typed(speech, text, current)
+        except notes_keys.KeyProblem as e:
+            raise SettingError(str(e), {e.field: str(e)}) from None
+        return await self.save("notes", content)
