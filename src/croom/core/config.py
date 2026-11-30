@@ -162,6 +162,7 @@ class MeetingConfig:
     camera_default_on: bool = True
     mic_default_on: bool = True
     zoom_credentials_path: str = ""  # /etc/croom/zoom-credentials.json on a room device
+    teams_credentials_path: str = ""  # /etc/croom/teams-credentials.json: the Azure Communication Services key Teams needs (spec 2026-11-29 Teams)
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
     kiosk: bool = True  # the TV browser fills the screen with no window chrome
     meet_api_domain: str = ""  # e.g. example.com: Meet's participants list from Google's API for meetings organized in this domain; blank is off
@@ -383,6 +384,7 @@ class Config:
                 "camera_default_on": self.meeting.camera_default_on,
                 "mic_default_on": self.meeting.mic_default_on,
                 "zoom_credentials_path": self.meeting.zoom_credentials_path,
+                "teams_credentials_path": self.meeting.teams_credentials_path,
                 "google_profile_dir": self.meeting.google_profile_dir,
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
