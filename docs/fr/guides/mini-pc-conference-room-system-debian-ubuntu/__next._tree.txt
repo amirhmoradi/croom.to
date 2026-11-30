@@ -4,4 +4,4 @@
 3:[["children",{"s":{"n":"slug","t":"d","k":"mini-pc-conference-room-system-debian-ubuntu","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"guides","h":131168,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"fr","s":[]},"h":196704,"c":"$Q2"}]]
-0:{"b":"f2654987f4028e39","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"f8302078c0d9ed3f","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
