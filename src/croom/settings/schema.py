@@ -107,7 +107,8 @@ def time_zones() -> List[Tuple[str, str]]:
     return [(name, name.replace("_", " ")) for name in sorted(zoneinfo.available_timezones())]
 
 
-PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"))   # what the room joins, and so what the Meetings page offers
+# What the room joins, and so what the Meetings page offers. Jitsi Meet is joined on the servers the page names below it
+PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"), ("jitsi", "Jitsi Meet"))
 # What a config written by hand may also name (croom.core.config.UNSUPPORTED_PLATFORMS): kept as it is, and shown on the page only
 # where the file has it, so that it can be taken off
 OLD_PLATFORMS = (("teams", "Teams (not supported)"), ("webex", "Webex (not supported)"))
@@ -125,6 +126,9 @@ BOOKABLE = ("calendar.providers", ("google", "microsoft"))   # the calendars the
 GUID = r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
 TENANT = GUID + r"|[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+"
 MAILBOX = r"[^\s/@\\?#%]+@[^\s/@\\?#%]+"
+# A Jitsi Meet server as the room's list names it (croom.links.jitsi_domain): a host, and its port when it has one
+_LABEL = r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+JITSI_SERVER = rf"{_LABEL}(\.{_LABEL})*(:[0-9]{{1,5}})?"
 
 
 SCHEMA: List[Setting] = [
@@ -159,7 +163,12 @@ SCHEMA: List[Setting] = [
             help="The time a booking made there ends by"),
     # Meetings
     Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, kept=OLD_PLATFORMS, required=True,
-            max_items=len(PLATFORMS) + len(OLD_PLATFORMS), help="The meetings the room joins. It does not join Teams or Webex"),
+            max_items=len(PLATFORMS) + len(OLD_PLATFORMS),
+            help="The meetings the room joins. Jitsi Meet needs a server named below. It does not join Teams or Webex"),
+    Setting("meeting.jitsi_domains", "Jitsi Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
+            pattern_words="a server's name such as meet.example.org, without https:// and without a meeting's name",
+            help="Your organization's own Jitsi Meet servers, one a line, with the port if it has one. A link is joined as a Jitsi "
+                 "meeting only on one of these, and a link to any other server is never opened"),
     Setting("meeting.camera_default_on", "Camera on at join", "meetings", "switch"),
     Setting("meeting.mic_default_on", "Microphone on at join", "meetings", "switch"),
     Setting("meeting.kiosk", "Kiosk", "meetings", "switch", help="The TV's browser fills the screen with no window around it"),
@@ -170,6 +179,9 @@ SCHEMA: List[Setting] = [
     Setting("meeting.controls.reactions", "Reactions", "meetings", "list", max_items=12, max_length=40,
             help="By the names Zoom's picker gives them"),
     Setting("meeting.zoom_credentials_path", "Zoom SDK keys", "meetings", "credential", max_length=4096),
+    Setting("meeting.jitsi_credentials_path", "Jitsi server key", "meetings", "credential", max_length=4096,
+            help="Only for a Jitsi Meet server that asks for a token: a file that names the server and holds its application ID and "
+                 "secret, or a token"),
     Setting("meeting.meet_api_domain", "Meet participants domain", "meetings", "text", max_length=253, pattern=r"[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?",
             pattern_words="a domain such as example.com",
             help="Your organization's domain: Meet's people list comes from Google's API for meetings organized there (needs the admin's grant, "
@@ -295,6 +307,8 @@ def _list(s: Setting, value: Any) -> List[str]:
         text = _text(s, item, f"Each of {s.label.lower()}")
         if not text:
             continue                # an empty line in the list editor
+        if s.pattern and not re.fullmatch(s.pattern, text):
+            raise SettingError(f"{s.label}: each is {s.pattern_words}")
         if allowed is not None and text not in allowed:
             raise SettingError(f"{s.label}: {text!r} is not one of the choices")
         if text not in items:

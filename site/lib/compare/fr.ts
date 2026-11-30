@@ -9,7 +9,7 @@ import type { Comparison } from "./types";
 // Comparative advertising: this file says no more and no less than the English one.
 
 const CHECKED = "2026-11-28";
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-11-30";
 
 export const COMPARISONS_FR: Comparison[] = [
   // ───────────────────────────── Zoom Rooms ─────────────────────────────
@@ -85,7 +85,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Comptes et serveurs",
-        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "Les salles sont ajoutées et administrées dans le portail Web de Zoom, sous votre compte Zoom.",
       },
     ],
@@ -244,7 +244,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         q: "Croom fonctionne-t-il sans Google Workspace ?",
-        a: "En partie. Une salle rejoint Zoom avec les clés d’une application Zoom Meeting SDK, et elle peut lire un calendrier de salle Microsoft 365 et y réserver, même si cela n’est testé que sur un simulateur. Rejoindre Google Meet demande Google : un utilisateur Google Workspace pour chaque salle.",
+        a: "En partie. Une salle rejoint Zoom avec les clés d’une application Zoom Meeting SDK, et elle peut lire un calendrier de salle Microsoft 365 et y réserver, même si cela n’est testé que sur un simulateur. Elle rejoint aussi Jitsi Meet sur un serveur que vous indiquez, ce qui ne demande aucun compte Google (cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle). Rejoindre Google Meet demande Google : un utilisateur Google Workspace pour chaque salle.",
       },
       {
         q: "Croom est-il un appareil Google Meet officiel ?",
@@ -345,7 +345,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Comptes et serveurs",
-        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "L’appareil se connecte à Microsoft 365 avec son compte de ressource et a besoin d’un accès réseau aux services de Microsoft.",
       },
     ],
@@ -471,7 +471,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Où il s’enregistre",
-        croom: "Nulle part. Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Nulle part. Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "Dans le cloud Webex, ou sur site auprès de Cisco Unified Communications Manager.",
       },
       {
@@ -573,7 +573,7 @@ export const COMPARISONS_FR: Comparison[] = [
     intro:
       "Neat fabrique des appareils de salle de réunion, comme la Neat Bar, certifiés pour Zoom, Microsoft Teams et Google Meet. Croom est un logiciel gratuit et open source qui monte une salle à partir d’un Raspberry Pi et d’une caméra USB de votre choix. L’un est un appareil fini ; l’autre est un projet que vous menez vous-même.",
     verdict:
-      "Un appareil Neat est la voie la plus simple si vous voulez un produit fini, avec une garantie, qui fait tourner le logiciel de salle de votre plateforme, Microsoft Teams compris. Croom n’a pas de frais de licence et vous laisse choisir chaque pièce, mais c’est vous qui l’assemblez et le maintenez, et il ne rejoint que Zoom et Google Meet. Croom est un projet jeune, sans assistance d’un fournisseur : il convient donc aux équipes qui aiment bricoler, pas à celles qui veulent oublier que la salle existe.",
+      "Un appareil Neat est la voie la plus simple si vous voulez un produit fini, avec une garantie, qui fait tourner le logiciel de salle de votre plateforme, Microsoft Teams compris. Croom n’a pas de frais de licence et vous laisse choisir chaque pièce, mais c’est vous qui l’assemblez et le maintenez, et il ne rejoint que Zoom, Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle). Croom est un projet jeune, sans assistance d’un fournisseur : il convient donc aux équipes qui aiment bricoler, pas à celles qui veulent oublier que la salle existe.",
     table: [
       {
         criterion: "Ce que c’est",
@@ -592,7 +592,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Plateformes de réunion",
-        croom: "Zoom et Google Meet.",
+        croom: "Zoom, Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "Certifiés pour Google Meet, Microsoft Teams et Zoom, plus Neat Open pour un usage sans plateforme vidéo unique.",
         edge: "other",
       },
@@ -626,7 +626,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Comptes et serveurs",
-        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un.",
         other: "Neat Open se configure par Neat Pulse. Les appareils Zoom, Teams et Google Meet utilisent la licence et les outils d’administration de la plateforme concernée.",
       },
     ],
@@ -691,7 +691,7 @@ export const COMPARISONS_FR: Comparison[] = [
     intro:
       "La gamme Rally Bar de Logitech réunit des barres vidéo tout-en-un : la Rally Bar Huddle pour les espaces de réunion informels (huddle rooms) et les petites salles, la Rally Bar et la Rally Bar 2 pour les salles moyennes à grandes. Logitech présente CollabOS comme le système d’exploitation qui unifie ses appareils. Croom est un logiciel gratuit et open source qui monte une salle à partir d’un Raspberry Pi, d’une caméra et d’un haut-parleur de conférence USB de votre choix.",
     verdict:
-      "Une Rally Bar est la voie la plus simple si vous voulez un seul appareil fini, avec caméra, micros et haut-parleurs intégrés, certifié pour Microsoft Teams, Zoom et Google Meet, et fourni avec une garantie de deux ans et une gestion dans le cloud. Croom n’a pas de frais de licence et tourne sur des pièces que vous choisissez, mais c’est vous qui l’installez et le maintenez, et il ne rejoint que Zoom et Google Meet. Croom est un projet jeune, sans assistance d’un fournisseur : il convient donc aux équipes qui aiment bricoler, pas à celles qui veulent oublier que la salle existe.",
+      "Une Rally Bar est la voie la plus simple si vous voulez un seul appareil fini, avec caméra, micros et haut-parleurs intégrés, certifié pour Microsoft Teams, Zoom et Google Meet, et fourni avec une garantie de deux ans et une gestion dans le cloud. Croom n’a pas de frais de licence et tourne sur des pièces que vous choisissez, mais c’est vous qui l’installez et le maintenez, et il ne rejoint que Zoom, Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle). Croom est un projet jeune, sans assistance d’un fournisseur : il convient donc aux équipes qui aiment bricoler, pas à celles qui veulent oublier que la salle existe.",
     table: [
       {
         criterion: "Ce que c’est",
@@ -710,7 +710,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Plateformes de réunion",
-        croom: "Zoom et Google Meet.",
+        croom: "Zoom, Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "La page de la Rally Bar 2 indique qu’elle est certifiée pour une utilisation avec Microsoft Teams, Zoom et Google Meet.",
         edge: "other",
       },
@@ -744,7 +744,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Comptes et serveurs",
-        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un.",
         other: "Les appareils se gèrent depuis Logitech Sync, une plateforme dans le cloud. Logitech indique qu’une Rally Bar Huddle configurée avec Teams Rooms, Zoom Rooms ou Google Meet a aussi besoin de la licence de cette plateforme.",
       },
     ],
@@ -794,7 +794,7 @@ export const COMPARISONS_FR: Comparison[] = [
       { label: "Logitech extended warranty", url: "https://www.logitech.com/en-us/business/video-collaboration/extended-warranty" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Poly Studio X (HP) ───────────────────────────
@@ -810,7 +810,7 @@ export const COMPARISONS_FR: Comparison[] = [
     intro:
       "Poly Studio X est la gamme de barres vidéo tout-en-un de HP : la Studio X32 pour les petites salles, la X52 pour les salles moyennes et la X72 pour les grandes salles, chacune avec caméra, micros, haut-parleurs et applications vidéo intégrés. Croom est un logiciel gratuit et open source qui monte une salle à partir d’un Raspberry Pi, d’une caméra et d’un haut-parleur de conférence USB de votre choix.",
     verdict:
-      "Une barre Poly Studio X est le meilleur choix si vous voulez un appareil fini, certifié pour Microsoft Teams, Zoom et Google Meet, avec une gestion dans le cloud et les offres d’assistance d’un fournisseur derrière lui. Croom n’a pas de frais de licence et tourne sur des pièces que vous choisissez, mais c’est vous qui l’installez et le maintenez, et il ne rejoint que Zoom et Google Meet. Croom est un projet jeune, sans assistance d’un fournisseur, et les réunions Zoom organisées par d’autres comptes exigent d’abord votre propre application Meeting SDK, approuvée par Zoom.",
+      "Une barre Poly Studio X est le meilleur choix si vous voulez un appareil fini, certifié pour Microsoft Teams, Zoom et Google Meet, avec une gestion dans le cloud et les offres d’assistance d’un fournisseur derrière lui. Croom n’a pas de frais de licence et tourne sur des pièces que vous choisissez, mais c’est vous qui l’installez et le maintenez, et il ne rejoint que Zoom, Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle). Croom est un projet jeune, sans assistance d’un fournisseur, et les réunions Zoom organisées par d’autres comptes exigent d’abord votre propre application Meeting SDK, approuvée par Zoom.",
     table: [
       {
         criterion: "Ce que c’est",
@@ -829,7 +829,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Plateformes de réunion",
-        croom: "Zoom et Google Meet.",
+        croom: "Zoom, Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "La page de chaque barre la présente comme certifiée pour Microsoft Teams, Zoom et Google Meet. Le guide de HP cite aussi Dialpad, GoToRoom, RingCentral Rooms et Tencent, pas tous sur chaque système.",
         edge: "other",
       },
@@ -869,7 +869,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Comptes et serveurs",
-        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un.",
         other: "Les systèmes s’enregistrent auprès de HP Poly Lens, dans le cloud. Pour Google Meet, le guide de HP fait enregistrer le système dans le portail d’administration Google Workspace.",
       },
     ],
@@ -901,7 +901,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         q: "Croom peut-il passer des appels SIP ou H.323 ?",
-        a: "Non. Croom ne rejoint que les réunions Zoom et Google Meet. Pour tout autre appel, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
+        a: "Non. Croom ne rejoint que les réunions Zoom et Google Meet, et Jitsi Meet sur un serveur que vous indiquez (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle). Pour tout autre appel, Laptop mode (le mode ordinateur portable) prête la caméra, le haut-parleur de conférence et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
       },
     ],
     sources: [
@@ -922,7 +922,7 @@ export const COMPARISONS_FR: Comparison[] = [
       { label: "HP: Poly TC10 Admin Guide 6.5.0 (PDF)", url: "https://kaas.hpcloud.hp.com/pdf-public/pdf_8515095_en-US-1.pdf" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ─────────────────────────── Yealink MeetingBar ───────────────────────────
@@ -1002,7 +1002,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Comptes et serveurs",
-        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un (pour Jitsi Meet, cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "Yealink Management Cloud Service tourne sur Microsoft Azure. Une barre configurée pour Teams Rooms ou Zoom Rooms est connectée ou activée auprès de cette plateforme.",
       },
     ],
@@ -1064,7 +1064,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 
   // ───────────────────────────── Joan ─────────────────────────────
@@ -1102,7 +1102,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Réunions vidéo",
-        croom: "La salle rejoint Zoom et Google Meet sur son téléviseur, avec les commandes sur l’écran de table.",
+        croom: "La salle rejoint Zoom et Google Meet sur son téléviseur, avec les commandes sur l’écran de table. Elle rejoint aussi Jitsi Meet sur un serveur que vous indiquez (cela est testé sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle).",
         other: "Ce n’est pas la vocation de Joan. Les pages que nous avons lues ne décrivent ni caméra, ni micro, ni moyen de rejoindre un appel depuis un appareil Joan.",
         edge: "croom",
       },
@@ -1143,7 +1143,7 @@ export const COMPARISONS_FR: Comparison[] = [
       },
       {
         criterion: "Où sont les données",
-        croom: "Sur l’ordinateur de la salle. Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub.",
+        croom: "Sur l’ordinateur de la salle. Ni serveur Croom, ni compte, ni télémétrie. La salle parle à Zoom, à Google, à votre propre tableau de bord et à GitHub, ainsi qu’à un serveur Jitsi Meet si vous en indiquez un.",
         other: "Dans le cloud de Joan, hébergé dans des centres de données de l’Union européenne, sur Google Cloud. Joan conserve les événements des agendas de salle des trois prochains mois, avec les noms et les adresses e-mail des organisateurs et des participants.",
       },
       {
@@ -1195,6 +1195,6 @@ export const COMPARISONS_FR: Comparison[] = [
       { label: "Joan security center", url: "https://getjoan.com/security/" },
     ],
     checked: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-11-30",
   },
 ];

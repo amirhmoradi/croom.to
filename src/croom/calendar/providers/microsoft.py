@@ -30,7 +30,7 @@ import re
 import time as clock
 from datetime import datetime, time, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
@@ -77,7 +77,7 @@ FIND_AT_MOST = 2000
 TENANT = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 SHARED_TENANTS = ("common", "organizations", "consumers")
 MAILBOX = re.compile(r"[^\s/@\\?#%]+@[^\s/@\\?#%]+")
-JOINABLE = (MeetingPlatform.ZOOM, MeetingPlatform.GOOGLE_MEET)
+JOINABLE = (MeetingPlatform.ZOOM, MeetingPlatform.GOOGLE_MEET, MeetingPlatform.JITSI)
 RESPONSES = {"declined": "declined", "tentativelyAccepted": "tentative", "none": "needsAction", "notResponded": "needsAction"}
 # What Entra's refusals mean for the person who set the room up (the error's own text is never logged)
 SIGN_IN_CODES = {
@@ -221,11 +221,12 @@ def _text_of(body: Any) -> str:
     return content
 
 
-def choose_link(conference_url: Optional[str], *texts: str):
+def choose_link(conference_url: Optional[str], *texts: str, jitsi_domains: Sequence[str] = ()):
     """(link, platform) for a booking: the first link the room can join, the Teams meeting Outlook attaches or one typed into the
-    location or the invitation. A booking with only a link the room cannot join (Teams, Webex) gives (None, that platform)."""
-    found = ([conference_url] if conference_url else []) + [url for text in texts for url in extract_meeting_urls(text)]
-    platforms = [(url, detect_meeting_platform(url)) for url in found]
+    location or the invitation. A booking with only a link the room cannot join (Teams, Webex) gives (None, that platform). A link on
+    one of the room's Jitsi Meet servers (jitsi_domains, spec 2026-11-29) is one the room can join."""
+    found = ([conference_url] if conference_url else []) + [url for text in texts for url in extract_meeting_urls(text, jitsi_domains)]
+    platforms = [(url, detect_meeting_platform(url, jitsi_domains)) for url in found]
     for url, platform in platforms:
         if platform in JOINABLE:
             return url, platform
@@ -610,7 +611,8 @@ class MicrosoftCalendarProvider(CalendarProvider):
             location = (item.get("location") or {}).get("displayName") or ""
             invitation = _text_of(item.get("body")) or item.get("bodyPreview") or ""
             online = item.get("onlineMeeting") or {}
-            meeting_url, platform = choose_link(online.get("joinUrl") or item.get("onlineMeetingUrl"), location, invitation)
+            meeting_url, platform = choose_link(online.get("joinUrl") or item.get("onlineMeetingUrl"), location, invitation,
+                                                 jitsi_domains=self.jitsi_domains)
             private = item.get("sensitivity") in ("private", "confidential")
             attendees = [(a.get("emailAddress") or {}).get("address", "") for a in item.get("attendees") or []]
             response = (item.get("responseStatus") or {}).get("response") or "accepted"

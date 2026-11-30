@@ -127,6 +127,7 @@ export const SITE_ZH: SiteCopy = {
             { name: "Zoom，您自己账号下的会议" },
             { name: "Zoom，由其他账号主持的会议", note: "您的 Meeting SDK 应用必须通过 Zoom 的审核。尚未在真实会议上验证。" },
             { name: "Google Meet", note: "会议室登录它自己的 Google 账号。目前只用 Google Workspace 账号试过。" },
+            { name: "Jitsi Meet，在您指定的服务器上", note: "用运行在容器中的自托管服务器试过。尚未在真实的会议室里试过。" },
             { name: "Microsoft Teams", note: "请使用 Laptop mode。" },
             { name: "Webex", note: "请使用 Laptop mode。" },
           ],
@@ -166,7 +167,7 @@ export const SITE_ZH: SiteCopy = {
     faqTitle: "常见问题",
     faq: [
       { q: "Croom 真的免费吗？", a: "是的。软件免费且开源，采用 Apache 2.0 许可。您需要花钱的是硬件。没有 Croom 账号，没有订阅，也没有付费版。" },
-      { q: "我需要哪些账号？", a: "Croom 这边一个都不需要。要加入 Google Meet，会议室需要一个自己的 Google 账号：本项目的会议室用的是 Google Workspace 用户，个人账号还没有试过。要加入 Zoom，它需要一个 Meeting SDK 应用的密钥，这个应用要用 Zoom 开发者账号创建。在会议室的屏幕上预订需要一个会议室可以写入的日历：Google Workspace，或 Microsoft 365 的会议室邮箱（仅用模拟程序测试过）。" },
+      { q: "我需要哪些账号？", a: "Croom 这边一个都不需要。要加入 Google Meet，会议室需要一个自己的 Google 账号：本项目的会议室用的是 Google Workspace 用户，个人账号还没有试过。要加入 Zoom，它需要一个 Meeting SDK 应用的密钥，这个应用要用 Zoom 开发者账号创建。要加入 Jitsi Meet，它需要在 Settings（设置）中填上您的服务器的名称；除非服务器要求令牌，否则不需要账号。在会议室的屏幕上预订需要一个会议室可以写入的日历：Google Workspace，或 Microsoft 365 的会议室邮箱（仅用模拟程序测试过）。" },
       { q: "会议室会监听或录制吗？", a: "不会。摄像头和麦克风只由会议使用，只在会议自己的页面里使用，别无他用。Croom 不录制、不转写，也不向任何地方发送任何东西。" },
       { q: "把它放在办公室网络上安全吗？", a: "会议室的页面对同一网络上的任何人开放，这样桌上屏幕和门牌才不需要登录。设置受 PIN 码保护。页面通过明文 HTTP 和 HTTPS 都可以访问，HTTPS 使用会议室自己的证书颁发机构签发的证书：信任这个机构的屏幕，可以防止网络上有人窃听。这一点尚未在真实设备上试过。请把会议室放在您信任的网络上，就像对待打印机一样。" },
     ],
@@ -248,7 +249,7 @@ export const SITE_ZH: SiteCopy = {
       {
         part: "Laptop mode",
         reference: "一个 ATEN US234 USB 切换器，以及一个接到 Raspberry Pi 上的继电器。PC 没有笔记本切换器。",
-        other: "如果会议室里的所有会议都在 Zoom 或 Google Meet 上，可以不装。",
+        other: "如果会议室里的所有会议都在 Zoom、Google Meet 或您的 Jitsi Meet 服务器上，可以不装。",
       },
     ],
     tvTitle: "桌上可以控制的电视",
@@ -299,7 +300,7 @@ export const SITE_ZH: SiteCopy = {
         title: "实话实说，它还很年轻",
         paras: [
           "Croom 还不能加入 Microsoft Teams 或 Webex。会议室的页面无需登录，而 HTTPS 只保护信任会议室自己的证书颁发机构的屏幕，所以会议室应该放在您信任的网络上。",
-          "Croom 的大部分功能，是在真实的会议室里、在 Raspberry Pi 上开发和运行的。本项目自己还没有在真实硬件上验证过。较新的部分只在容器中或用模拟程序测试过：快速上手、用 PC 作会议室主机、电视控制和 Microsoft 365 日历。首页标明了哪些属于哪一类。",
+          "Croom 的大部分功能，是在真实的会议室里、在 Raspberry Pi 上开发和运行的。本项目自己还没有在真实硬件上验证过。较新的部分只在容器中或用模拟程序测试过：快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历和 Jitsi Meet。首页标明了哪些属于哪一类。",
         ],
       },
       {
@@ -313,7 +314,7 @@ export const SITE_ZH: SiteCopy = {
   },
   privacy: {
     title: "隐私与安全",
-    updated: "更新于 2026年11月29日",
+    updated: "更新于 2026年11月30日",
     lead: "本网站不保留任何关于您的信息。Croom 会议室背后没有云端。下面说明它们各自做什么。",
     /** The first section is shown in a highlighted box. */
     sections: [
@@ -341,6 +342,7 @@ export const SITE_ZH: SiteCopy = {
         items: [
           "Zoom：用于加入 Zoom 会议。",
           "Google：用于会议室的日历和 Google Meet。",
+          "Jitsi Meet 服务器：仅当您指定了一台时才会访问。会议室从这台服务器加载会议页面，不从其他任何服务器加载。",
           "Microsoft：仅当会议室读取 Microsoft 365 日历时才会访问。",
           "您自己的管理面板（如果您运行了的话）。",
           "GitHub：用于检查 Croom 是否有新版本。",
@@ -424,7 +426,7 @@ export const SITE_ZH: SiteCopy = {
   },
   guidesUi: {
     title: "指南",
-    lead: "一步一步搭建会议室：Raspberry Pi、日历、Zoom、Google Meet、门牌、电视和管理面板。",
+    lead: "一步一步搭建会议室：Raspberry Pi、日历、Zoom、Google Meet、Jitsi Meet、门牌、电视和管理面板。",
     read: "阅读指南",
     faqTitle: "常见问题",
     related: "延伸阅读",

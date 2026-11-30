@@ -1311,4 +1311,144 @@ export const GUIDES_DE: Guide[] = [
     ],
     updated: "2026-11-29",
   },
+  {
+    slug: "meeting-room-join-jitsi-meet-own-server",
+    topic: "jitsi-meet",
+    title: "So tritt ein Besprechungsraum Jitsi Meet auf deinem eigenen Server bei",
+    metaTitle: "Jitsi Meet auf eigenem Server: Beitritt vom Besprechungsraum",
+    description:
+      "Croom-Raum und Jitsi Meet auf eigenem Server: Server in „Settings“ angeben, „Join now“ drücken. In Containern getestet, noch nicht in einem echten Raum.",
+    intro:
+      "Jitsi Meet ist freie Software, die eine Organisation auf einem eigenen Server betreiben kann. Ein Croom-Raum tritt einem Meeting dort über „Join now“ (Jetzt beitreten) bei oder über einen Link, der am Tisch eingetippt wird, und das Meeting läuft dann auf dem Server, den du angegeben hast. Ehrlich gesagt, gleich zu Beginn: Das ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, und noch nicht in einem echten Raum.",
+    body: [
+      { type: "h2", text: "Warum ein eigener Server" },
+      {
+        type: "p",
+        text: "Ein Zoom-Meeting läuft auf den Servern von Zoom, ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Bei Jitsi Meet ist das anders: Du kannst den Server selbst hosten, und ein Meeting darauf läuft dann auf deinen eigenen Rechnern. Der Raum tritt über die Schnittstelle bei, die Jitsi selbst für Seiten anbietet, die es einbetten: die IFrame API. Jedes Bedienelement am Tisch ist einer ihrer Befehle, und was der Tisch danach anzeigt, ist das, was Jitsi geantwortet hat.",
+      },
+      {
+        type: "warning",
+        text: "Der Stand der Dinge: Der Beitritt zu Jitsi Meet ist an einer Simulation eines Jitsi-Meet-Servers getestet und wurde an einem selbst gehosteten Server in Containern ausprobiert, auf einem Entwicklungsrechner mit einem Headless-Browser. Er ist noch nicht in einem echten Raum mit Kamera, Mikrofon und Fernseher ausprobiert, und Ton und Bild wurden nicht geprüft.",
+      },
+      { type: "h2", text: "Bevor du anfängst" },
+      {
+        type: "list",
+        items: [
+          "Einen eigenen Jitsi-Meet-Server, den der Raum über https erreichen kann, und seinen Namen, zum Beispiel meet.example.org.",
+          "Die PIN des Raums für „Settings“ (Einstellungen).",
+          "Nur wenn der Server ein Token verlangt: die ID der Anwendung und das Secret, das der Server bekommen hat.",
+        ],
+      },
+      { type: "h2", text: "Den Server in „Settings“ angeben" },
+      {
+        type: "steps",
+        items: [
+          "Tippe auf der Raumseite auf „Options“ (Optionen), dann „Settings“, gib die PIN ein und öffne „Meetings“.",
+          "Schalte unter „Platforms“ (Plattformen) Jitsi Meet ein.",
+          "Tippe unter „Jitsi Meet servers“ (Jitsi-Meet-Server) den Namen des Servers ein, einen pro Zeile: meet.example.org, oder meet.example.org:8443 für einen Server auf einem eigenen Port. Tippe nur den Namen ein, ohne https davor und ohne den Namen eines Meetings dahinter.",
+          "Tippe auf „Save“ (Speichern), und starte die Raumsoftware neu, wenn die Seite dazu auffordert.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Die Liste ist leer, bis jemand einen Server angibt, und ein Link ist nur dann ein Jitsi-Meeting, wenn sein Server auf der Liste steht. Der Name muss genau übereinstimmen: sub.meet.example.org ist ein anderer Server. Ein Link zu einem Server, der nicht auf der Liste steht, wird nie geöffnet. Eine Buchung mit einem solchen Link wird ohne „Join now“ angezeigt, und auf einen eingetippten antwortet der Raum mit „Unsupported meeting link“ (Meeting-Link nicht unterstützt).",
+      },
+      { type: "h2", text: "Den Link in eine Buchung setzen oder am Tisch eintippen" },
+      {
+        type: "p",
+        text: "Der Link eines Meetings besteht aus dem Namen des Servers und dem Namen des Meetings:",
+      },
+      {
+        type: "code",
+        text: "https://meet.example.org/WeeklyReview",
+      },
+      {
+        type: "p",
+        text: "In einer Buchung, in Google Kalender oder Microsoft 365, liest der Raum den Link aus dem Ort und der Beschreibung, und „Join now“ tritt dem Meeting bei. Am Tisch tippst du den ganzen Link in das Feld auf dem Hauptbildschirm oder fügst ihn dort ein: Eine Kurzform, wie es die Meeting-ID bei Zoom ist, gibt es nicht. Der Raum liest aus dem Link den Server und den Namen des Meetings und sonst nichts, denn er tritt mit seinen eigenen Einstellungen bei, als er selbst. Sein Name im Meeting ist der Name des Raums.",
+      },
+      { type: "h2", text: "Was der Tisch im Meeting kann und was nicht" },
+      {
+        type: "list",
+        items: [
+          "„Mute“ (Stummschalten), „Turn camera off“ (Kamera ausschalten) und „Raise hand“ (Hand heben), wie auf den anderen Plattformen.",
+          "„Gallery view“ (Galerieansicht) und „Speaker view“ (Sprecheransicht): Jitsis Kachelansicht, ein und aus.",
+          "„Participants“ (Teilnehmer): Jitsis eigene Liste, mit „Muted“ (Stummgeschaltet), „Video off“ (Video aus), „Hand raised“ (Hand gehoben) und „Host“ für einen Moderator.",
+          "„Chat“: lesen und eine Nachricht senden.",
+          "Solange der Raum Moderator ist: „Mute all“ (Alle stummschalten) sowie „Mute“ und „Remove“ (Entfernen) in der Zeile einer Person.",
+          "„Leave“ (Verlassen) und die eigenen Bedienelemente des Raums: „Magnify“ (Vergrößern), „TV“, „Touchpad“, Lautstärke und Kamera.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Nicht angeboten, weil Jitsis Schnittstelle keinen Weg dafür bietet: „Reactions“ (Reaktionen), „Captions“ (Untertitel), „Hide self view“ (Selbstansicht ausblenden), „Pin“ (Anpinnen), Leute am Tisch aus einer Lobby hereinlassen, aufzeichnen, das Meeting sperren und es für alle beenden. Der Raum teilt seinen Bildschirm nicht. Das Livebild der Kamera auf dem Tisch wird während eines Jitsi-Meetings nicht angezeigt, und „Frame people“ (Personen ins Bild holen) und „Auto framing“ (automatische Kameraausrichtung) haben dann kein Bild, mit dem sie arbeiten können: Der Raum nimmt dieses Bild von der Seite des Meetings selbst, und Jitsi öffnet die Kamera innerhalb seines Frames. Die Voreinstellungen und die Tasten für kleine Schritte bewegen die Kamera wie immer. Ein Bedienelement, dessen Befehl die Jitsi-Meet-Version des Servers nicht hat, wird nicht angezeigt.",
+      },
+      { type: "h2", text: "Ein Passwort und eine Lobby" },
+      {
+        type: "list",
+        items: [
+          "Ein Passwort. Ein Jitsi-Link enthält keines. Hat das Meeting eines, endet der Beitritt mit „Jitsi needs the meeting password“ (Jitsi braucht das Passwort des Meetings), und die Karte auf dem Tisch zeigt den Link wieder an, mit dem Feld „Passcode“ (Kenncode) und „Join again“ (Erneut beitreten).",
+          "Eine Lobby. Der Raum klopft von selbst an, mit seinem Namen, und der Tisch meldet bis zu fünf Minuten lang: „Waiting for the host to let the room in.“ (Warten, bis der Host den Raum hereinlässt.) Lehnt ein Moderator ab, endet der Beitritt mit „The meeting's moderator did not let the room in“ (Der Moderator des Meetings hat den Raum nicht hereingelassen).",
+          "Nicht hereingelassen, aus welchem Grund auch immer. Der Tisch sagt in einfachen Worten, warum, und der Fernseher kehrt zu seinem Bildschirmschoner zurück. Der Raum bleibt nie anklopfend vor einem Meeting stehen, während niemand am Fernseher ist, der es sehen könnte.",
+        ],
+      },
+      { type: "h2", text: "Ein Server, der ein Token verlangt" },
+      {
+        type: "p",
+        text: "Ein Jitsi-Meet-Server kann so eingestellt sein, dass nur seine eigenen Leute Meetings starten oder ihnen beitreten dürfen, mit einem JSON Web Token (JWT). Der Raum hat dann eine Schlüsseldatei, aufbewahrt wie seine anderen Schlüssel. Die Datei nennt den einen Server, für den sie gilt, und enthält die ID der Anwendung und ihr Secret:",
+      },
+      {
+        type: "code",
+        text: '{"domain": "meet.example.org", "app_id": "croom", "app_secret": "the secret the server was given"}',
+      },
+      {
+        type: "steps",
+        items: [
+          "Tippe auf der Raumseite auf „Options“, dann „Settings“, gib die PIN ein und öffne „Meetings“.",
+          "Tippe unter „Jitsi server key“ (Schlüssel des Jitsi-Servers) auf „Upload“ (Hochladen), um die Datei von einem Laptop zu übergeben, oder auf „From USB stick“ (Vom USB-Stick).",
+          "Lies, was die Seite danach anzeigt: die Anwendung und den Server, für die der Schlüssel gilt, und das Datum. Der Schlüssel selbst wird nie wieder angezeigt.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Mit dieser Datei signiert der Raum für jeden Beitritt ein Token: nur für dieses Meeting, drei Stunden gültig, mit dem Namen des Raums darin. Der Schlüssel geht an den Server, den er nennt, und an keinen anderen, und ein Beitritt auf jedem anderen Server der Liste erfolgt als Gast. Es gibt eine Schlüsseldatei, also einen gesicherten Server. Ohne Schlüssel weist ein solcher Server den Raum ab, und der Tisch sagt, dass der Schlüssel des Servers unter „Settings“, „Meetings“ hinzuzufügen ist.",
+      },
+      { type: "h2", text: "Was die Seite des Raums lädt" },
+      {
+        type: "p",
+        text: "Das Meeting wird auf einer eigenen Seite des Raums gezeigt, die an den eigenen Browser des Raums ausgeliefert wird und an sonst niemanden. Ihre Sicherheitsrichtlinie erlaubt ihr, ein Skript und einen Frame von dem Server zu laden, den du angegeben hast, und von nirgendwo sonst. Sie überlässt Kamera, Mikrofon und Lautsprecher allein diesem Server, und den Bildschirm überlässt sie nicht.",
+      },
+      {
+        type: "p",
+        text: "Was das nicht abdeckt: Die Meeting-Seite im Frame ist die des Servers, nach den eigenen Regeln des Servers. Was sie lädt und welchen Weg Ton und Bild des Meetings nehmen, entscheidet, wer diesen Server betreibt. Genau darum geht es, wenn du den Server angibst.",
+      },
+      { type: "h2", text: "Warum nicht meet.jit.si" },
+      {
+        type: "p",
+        text: "meet.jit.si ist Jitsis eigener öffentlicher Dienst. Er steht nur dann auf der Liste des Raums, wenn du ihn eintippst, und er ist kein Server von dir. Er verlangt von der ersten Person in einem Meeting, sich mit einem Google-, GitHub- oder Facebook-Konto anzumelden. Seine eigene Oberfläche sagt über ein Meeting, das in eine andere Seite eingebettet ist, wie es das des Raums ist, dass das Einbetten nur für Demozwecke gedacht ist und dass das Meeting nach einigen Minuten getrennt wird. Daran wurde nichts ausprobiert. Verlass dich für einen Raum nicht darauf.",
+      },
+    ],
+    faq: [
+      {
+        q: "Braucht der Raum ein Konto, um Jitsi Meet beizutreten?",
+        a: "Nein, es sei denn, der Server verlangt ein Token. Der Raum braucht den Namen des Servers in „Settings“, und er tritt unter dem eigenen Namen des Raums bei. Für einen Server, der ein Token verlangt, signiert der Raum eines mit der Schlüsseldatei, die du ihm in „Settings“ gegeben hast.",
+      },
+      {
+        q: "Wurde das in einem echten Besprechungsraum ausprobiert?",
+        a: "Nein. Es wird bei jeder Änderung an einer Simulation eines Jitsi-Meet-Servers getestet, und es wurde an einem selbst gehosteten Server in Containern ausprobiert, auf einem Entwicklungsrechner, mit einem Headless-Browser und mit simulierter Kamera und simuliertem Mikrofon. Es ist noch nicht in einem echten Raum ausprobiert, und Ton und Bild wurden nicht geprüft.",
+      },
+      {
+        q: "Bleibt ein Meeting mit Jitsi Meet auf unseren eigenen Rechnern?",
+        a: "Das Meeting läuft auf dem Server, den du angegeben hast. Hostest du diesen Server selbst, läuft das Meeting auf deinen eigenen Rechnern. Was die Meeting-Seite des Servers lädt und welchen Weg Ton und Bild nehmen, entscheidet, wer den Server betreibt. Ein Zoom- oder Google-Meet-Meeting läuft auf den Servern von Zoom oder Google.",
+      },
+      {
+        q: "Der Tisch meldet „Unsupported meeting link“. Warum?",
+        a: "Der Server des Links steht nicht auf der Liste des Raums. Füg seinen Namen unter „Settings“, dann „Meetings“, dann „Jitsi Meet servers“ hinzu, genau so, wie er im Link steht, dann speichere und starte die Raumsoftware neu. Ein Name mit etwas davor, etwa sub.meet.example.org, ist ein anderer Server.",
+      },
+      {
+        q: "Kann der Tisch Leute aus der Lobby hereinlassen oder das Meeting aufzeichnen?",
+        a: "Nein. Jitsis Schnittstelle für Seiten, die es einbetten, bietet keinen Weg dafür, also bietet der Tisch keines von beiden an. Wenn jemand anklopft, erscheint Jitsis eigener Hinweis auf dem Fernseher, und das „Touchpad“ auf dem Tisch beantwortet ihn.",
+      },
+    ],
+    updated: "2026-11-30",
+  },
 ];

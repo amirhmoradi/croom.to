@@ -343,6 +343,7 @@ class TestCalendarServiceAsService:
         config.meeting.join_early_minutes = 3
         service = CalendarService.from_config(config)
         assert service.config == {
+            "jitsi_domains": [],
             "provider": "google",
             "credentials": {"service_account_file": "/etc/croom/google-sa.json"},
             "calendar_ids": [],

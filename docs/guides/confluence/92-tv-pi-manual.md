@@ -6,7 +6,7 @@
 
 *The TV Pi runs the room; every other device is a window onto it*
 
-One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, or a Microsoft 365 room mailbox), joins Google Meet and Zoom when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If `croom` stops, both screens say they can't reach the room.
+One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, or a Microsoft 365 room mailbox), joins Google Meet and Zoom, and Jitsi Meet on a server the room names, when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If `croom` stops, both screens say they can't reach the room.
 
 - **Touch Pi** (on the table): Shows the room page **/**: Join, bookings, Options, Settings, touchpad.
 - **TV Pi · croom** (behind the TV): Meetings, calendar, TV control, camera, sound, Settings, updates.
@@ -39,7 +39,7 @@ systemd
 | Service inside croom | What it does in a Croom room |
 | --- | --- |
 | tv | Pairs with and controls the TV over the network; wakes it and switches its input before every join. Always registered. |
-| meeting | Owns the TV's Chromium (screensaver page `/tv` between calls) and the Google Meet and Zoom providers. |
+| meeting | Owns the TV's Chromium (screensaver page `/tv` between calls) and the Google Meet, Zoom and Jitsi Meet providers. |
 | calendar | Reads the room's calendar every 15 seconds (Google Calendar, or a Microsoft 365 room mailbox) and keeps the bookings made at the room's screens. |
 | devices | Camera pan, tilt, zoom and presets; speaker volume; microphone level. |
 | laptop | Laptop mode, only when `laptop.enabled` is true. |
@@ -264,7 +264,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
 | Time zone (not in the config) | The Pi's own | Room | The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (`timedatectl set-timezone`), for the room software from its next start; a `room.timezone` line in an older config is not read. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |
-| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom and Google Meet. Teams or Webex is shown there, marked not supported, only where the config names it: their join code is the first prototype's, untested. |
+| meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom, Google Meet and Jitsi Meet; jitsi joins meetings only on the servers meeting.jitsi_domains names (Jitsi Meet servers in Settings: none until one is typed), and a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room. Teams or Webex is shown there, marked not supported, only where the config names it: their join code is the first prototype's, untested. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
@@ -328,7 +328,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 | --- | --- |
 | Room | Name, location, company, and the Pi's own time zone. |
 | Calendar | Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live). |
-| Meetings | Platforms (Zoom and Google Meet), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
+| Meetings | Platforms (Zoom, Google Meet and Jitsi Meet), the Jitsi Meet servers and the Jitsi server key, camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
 | Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
 | Laptop switch | On or off, GPIO pin, active low, press length, USB id, wait; **Test the switch**. |
@@ -422,7 +422,7 @@ The check also writes and deletes a test event, "Croom booking check", dated 200
 
 ### A Microsoft 365 room mailbox instead
 
-**Settings › Calendar** offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and **Join now** joins the ones with a Zoom or Google Meet link. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role `Application Calendars.ReadWrite` on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in `microsoft/` under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.
+**Settings › Calendar** offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and **Join now** joins the ones with a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet servers. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role `Application Calendars.ReadWrite` on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in `microsoft/` under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.
 
 ## Google Meet
 

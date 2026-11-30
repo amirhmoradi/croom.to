@@ -58,15 +58,25 @@ describe("sovereignty", () => {
     }
   });
 
-  // The page may not promise more than the product does: the call is not in-house, and the page says so first.
+  // The page may not promise more than the product does: a Zoom or Google Meet call is not in-house, a call is in-house
+  // only on a Jitsi Meet server the organization hosts, and that join was never tried in a real room. The page says all three.
   test("English: the limits are on the page", () => {
     const c = SOVEREIGNTY_COPY.en;
-    expect(c.othersLead).toBe("To be honest, the room is yours, and the call is not. This is what a Croom room still needs from others.");
+    expect(c.othersLead).toBe("To be honest, the room is yours, and a call is yours only on a Jitsi Meet server of your own. This is what a Croom room still needs from others.");
     const others = c.others.map((t) => t.body).join(" ");
-    for (const words of ["A Zoom call runs on Zoom's servers, and a Google Meet call on Google's", "does not yet join a meeting service that you host yourself",
+    for (const words of ["A Zoom call runs on Zoom's servers, and a Google Meet call on Google's", "host that server yourself, and the call runs on your own machines",
+      "tested against a stand-in and a self-hosted server in containers, not yet in a real room",
       "no company behind it and no support line", "Zoom reviews that app"]) expect(others).toContain(words);
-    expect(c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a).toStartWith("No.");
-    expect(c.whatIf[0].a).toContain("A call needs the internet");
+    const inHouse = c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a;
+    expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet server that you host.");
+    expect(inHouse).toContain("A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them");
+    expect(inHouse).toContain("not yet in a real room");
+    expect(c.whatIf[0].a).toContain("A Zoom or Google Meet call needs the internet");
+    expect(c.faq.find((f) => f.q === "Does a Croom room work without the internet?")!.a).toContain(
+      "A call on a Jitsi Meet server on your own network has not been tried without the internet"
+    );
+    // No language is left saying less: the lead, the meeting itself, the what-if on terms and three answers each name Jitsi Meet.
+    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Jitsi Meet")).length, lang).toBe(6);
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");
   });

@@ -19,7 +19,7 @@
 Croom 用一台 Raspberry Pi 完成同样的事。不用在我们这里注册账号，会议室和会议之间没有云服务，软件也不用花钱。会议室做的每一件事都在这个代码仓库里，可以阅读，也可以修改。
 
 - **能省多少。** 需要许可的会议室，先是硬件，之后每间会议室每年还要交一笔费用。Croom 会议室只有硬件，买一次就行。[一间会议室要花多少钱](https://croom.to/zh/cost)列出了各项标价和它们的来源，还有一个计算器。
-- **哪些始终是您的。** 没有需要续订的许可，没有厂商的云，没有账号：外面的人谁也没法把会议室关掉。会议本身仍然运行在 Zoom 或 Google Meet 上。[哪些掌握在您手里，哪些不是](https://croom.to/zh/sovereignty)。
+- **哪些始终是您的。** 没有需要续订的许可，没有厂商的云，没有账号：外面的人谁也没法把会议室关掉。Zoom 或 Google Meet 的会议仍然运行在它们的服务器上。在您自己的 Jitsi Meet 服务器上开的会议，运行在您自己的服务器上：这一点已用模拟程序和容器中自建的服务器测试过，还没有在真实的会议室里试过。[哪些掌握在您手里，哪些不是](https://croom.to/zh/sovereignty)。
 - **与其他系统相比如何。** [Croom 与 Zoom Rooms、Google Meet hardware、Microsoft Teams Rooms、Cisco 和 Neat 的对比](https://croom.to/zh/compare)，附有来源，也写明了哪些情况下其他系统更合适。
 
 ## 三步搭好一间会议室
@@ -41,7 +41,7 @@ Croom 用一台 Raspberry Pi 完成同样的事。不用在我们这里注册账
 ## 实话实说
 
 - Croom 还很年轻。它的大部分功能，是在它所源自的那个分支（fork）里，在真实的会议室中、在 Raspberry Pi 上开发和运行的。本项目自己还没有在真实硬件上验证过。
-- 它能加入 Zoom 和 Google Meet。它不能加入 Microsoft Teams 或 Webex：遇到这类会议，Laptop mode（笔记本模式）会把会议室的摄像头和电视借给桌上的笔记本电脑。
+- 它能加入 Zoom 和 Google Meet。它也能加入 Jitsi Meet，服务器由您指定（[设置方法](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)）：这一点已用模拟程序和容器中自建的服务器测试过，还没有在真实的会议室里试过。它不能加入 Microsoft Teams 或 Webex：遇到这类会议，Laptop mode（笔记本模式）会把会议室的摄像头和电视借给桌上的笔记本电脑。
 - 会议室的页面在您的网络上开放，无需登录，通过明文 HTTP 和 HTTPS 都可以访问。HTTPS 使用会议室自己的证书颁发机构签发的证书，屏幕信任了这个机构之后才受到保护；HTTPS 尚未在真实设备上试过。只有 Settings（设置）受 PIN 码保护。请把会议室放在您信任的网络上。
 - 会议室自己的屏幕（桌上屏幕、门牌和电视）是英文的。
 

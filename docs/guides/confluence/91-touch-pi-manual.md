@@ -23,7 +23,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 
 **CAN**
 
-- **Join and run calls**: Zoom and Google Meet, by booking or by link, with mute, camera, hand, reactions, captions, layout, participants, chat and host controls.
+- **Join and run calls**: Zoom and Google Meet, by booking or by link, with mute, camera, hand, reactions, captions, layout, participants, chat and host controls; and Jitsi Meet on a server the room names, with mute, camera, hand, the view, participants, chat and a moderator's mute and remove (no reactions or captions; not yet tried in a real room).
 - **Book the room**, use it now, end a booking made at the room, or cancel one that has not started.
 - **Drive the camera, sound and TV**: presets, mic level, volume, a TV remote and a touchpad.
 - **Change room Settings** behind a PIN, including the door sign and the touch Pi itself.

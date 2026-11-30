@@ -441,19 +441,21 @@ async def test_saves_are_one_at_a_time(config_file, admin):
 
 
 def test_every_meeting_platform_the_room_builds_is_accepted_and_only_the_supported_ones_are_offered():
-    """The Meetings page offers what the room joins: Zoom and Google Meet. Teams and Webex, which a file written by hand may name, are
+    """The Meetings page offers what the room joins: Zoom, Google Meet and, on servers the room names, Jitsi Meet (offered, and not a
+    default: a room that names no server has no Jitsi meeting to join). Teams and Webex, which a file written by hand may name, are
     accepted (or every save of every page would be refused over them) and described apart, for the page to show where the file has one."""
     from croom.core.config import DEFAULT_PLATFORMS, UNSUPPORTED_PLATFORMS
     from croom.meeting.providers import get_all_providers
     assert validate("meeting.platforms", list(get_all_providers())) == list(get_all_providers())
     assert validate("meeting.platforms", DEFAULT_PLATFORMS) == DEFAULT_PLATFORMS
     entry = BY_PATH["meeting.platforms"].describe()
-    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet"]
+    assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet", "jitsi"]
     assert entry["kept"] == [{"value": "teams", "label": "Teams (not supported)"}, {"value": "webex", "label": "Webex (not supported)"}]
     assert tuple(c["value"] for c in entry["kept"]) == UNSUPPORTED_PLATFORMS
-    assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"])
+    assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"] if c["value"] != "jitsi")
     assert set(get_all_providers()) == {c["value"] for c in entry["choices"] + entry["kept"]}
-    assert entry["max_items"] == 4 and "does not join Teams or Webex" in entry["help"]
+    assert entry["max_items"] == 5 and "does not join Teams or Webex" in entry["help"]
+    assert "Jitsi Meet needs a server named below" in entry["help"]
     assert config_errors({"meeting": {"platforms": ["zoom", "teams"]}}) == {}
     assert "kept" not in BY_PATH["meeting.controls.reactions"].describe()
 

@@ -61,7 +61,7 @@ const COPY: CostCopy = {
     items: [
       "El televisor, el montaje, los cables, los impuestos y el envío. Toda sala los necesita, funcione con lo que funcione.",
       "Tu tiempo. Una sala Croom la instalas y la cuidas tú. Una sala con licencia viene con el soporte de un proveedor, una garantía y hardware certificado. Eso vale dinero, y no está en estas cifras.",
-      "A qué se une cada sala. Zoom Rooms y Teams Rooms se unen a más tipos de reunión que Croom, que se une a Zoom y a Google Meet. Cada comparativa dice cuándo el otro sistema es mejor opción.",
+      "A qué se une cada sala. Zoom Rooms y Teams Rooms se unen a más tipos de reunión que Croom, que se une a Zoom, a Google Meet y a Jitsi Meet en un servidor que tú indiques. Cada comparativa dice cuándo el otro sistema es mejor opción.",
       "Las suscripciones que tu gente ya tiene con Zoom, Google o Microsoft. Esas las pagas de todos modos.",
       "Los descuentos. Los distribuidores suelen vender por debajo del precio de lista, y los proveedores negocian cuando las salas son muchas.",
       "La diferencia entre las barras. Para las salas con licencia se cuenta una barra de vídeo que lleva el ordenador dentro. La sala Croom tiene una barra USB del mismo fabricante, y una Raspberry Pi como ordenador.",
