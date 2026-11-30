@@ -227,7 +227,7 @@ def test_a_count_takes_the_language_s_plural_form(browser):  # noqa: F811
 def test_a_jitsi_meeting_s_password_card_lobby_and_notice_fit_and_are_in_the_language(browser, lang):  # noqa: F811
     from croom.meeting.providers.base import MeetingState
     from croom.meeting.providers.jitsi import PASSWORD_ASKED, RECORDED
-    from tests.unit.control.test_jitsi_page import LINK, a_jitsi_room, join_by_link
+    from tests.unit.control.test_jitsi_page import LINK, a_jitsi_room
 
     words = catalog(lang)["words"]
     label = words["meeting.platform_meeting"].replace("{platform}", "Jitsi Meet")
