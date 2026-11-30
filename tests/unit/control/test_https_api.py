@@ -250,6 +250,23 @@ async def test_a_folder_that_cannot_be_written_leaves_the_room_on_plain_http(tmp
             assert response.status == 200
 
 
+async def test_whatever_goes_wrong_with_https_the_room_starts_and_says_what_it_was(tmp_path, started, caplog):
+    """Not only the failures that were thought of: a library that raises something else must not stop the room either."""
+    service = room(tmp_path)
+
+    def broken():
+        raise RuntimeError("the cryptography library could not make a key")
+    service.https.ensure = broken
+    await started(service)
+    assert service.bound_port and service.https_bound_port is None
+    assert "plain HTTP only: HTTPS could not be started: RuntimeError: the cryptography library could not make a key" in caplog.text
+    async with aiohttp.ClientSession() as session:
+        async with session.get(f"http://127.0.0.1:{service.bound_port}/api/https") as response:
+            assert "HTTPS could not be started" in (await response.json())["problem"]
+        async with session.get(f"http://127.0.0.1:{service.bound_port}/api/status") as response:
+            assert response.status == 200
+
+
 async def test_a_room_whose_config_turns_https_off_has_one_listener(tmp_path, started):
     service = await started(room(tmp_path, https_port=None))
     assert service.https is None and service.https_bound_port is None and not (tmp_path / "https").exists()

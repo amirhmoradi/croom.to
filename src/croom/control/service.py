@@ -717,10 +717,15 @@ class ControlService(Service):
             family = socket.AF_INET6 if ":" in self._host else socket.AF_INET
             sock = socket.create_server((self._host, self._https_port or 0), family=family)
             await web.SockSite(self._runner, sock, ssl_context=context).start()
-        except (HttpsProblem, OSError) as e:
+        except Exception as e:  # noqa: BLE001 - whatever it is, the room starts and serves plain HTTP
             if sock is not None:
                 sock.close()
-            problem = str(e) if isinstance(e, HttpsProblem) else f"Port {self._https_port} cannot be opened for HTTPS: {e.strerror or e}"
+            if isinstance(e, HttpsProblem):
+                problem = str(e)
+            elif isinstance(e, OSError):
+                problem = f"Port {self._https_port} cannot be opened for HTTPS: {e.strerror or e}"
+            else:
+                problem = f"HTTPS could not be started: {type(e).__name__}: {e}"
             if problem != self._https_problem:
                 logger.error(f"The room's pages are on plain HTTP only: {problem}")
             self._https_problem = problem
