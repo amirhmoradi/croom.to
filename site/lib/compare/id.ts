@@ -23,13 +23,13 @@ const CROOM_LAPTOP =
 const CROOM_CALENDAR =
   "Google Calendar, dengan pemesanan dari layar ruangan. Kotak surat ruangan Microsoft 365 hanya dibaca, dan itu hanya diuji dengan simulasi.";
 const CROOM_MANAGEMENT =
-  "Dasbor yang Anda hosting sendiri. Halaman ruangan terbuka bagi siapa pun di jaringan lokal lewat HTTP biasa; hanya Settings yang dilindungi PIN.";
+  "Dasbor yang Anda hosting sendiri. Halaman ruangan terbuka bagi siapa pun di jaringan lokal, tanpa login; hanya Settings yang dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS dengan otoritas sertifikat milik ruangan itu sendiri, dan setiap layar harus diatur agar memercayai otoritas itu.";
 const CROOM_SUPPORT =
   "Tidak ada. Proyek komunitas yang masih muda, tanpa dukungan vendor, tanpa sertifikasi, dan tanpa garansi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.";
 const CROOM_SERVERS =
   "Tanpa server, akun, atau telemetri Croom. Ruangan berhubungan dengan Zoom, Google, dasbor Anda sendiri, dan GitHub.";
-const NO_PLAIN_HTTP =
-  "Kebijakan keamanan Anda tidak mengizinkan kontrol ruangan yang disajikan lewat HTTP biasa tanpa login.";
+const NO_SIGN_IN =
+  "Kebijakan keamanan Anda tidak mengizinkan kontrol ruangan yang disajikan tanpa login, atau mewajibkan sertifikat dari otoritas yang dikelola organisasi Anda.";
 
 // Cells and sentences that repeat on the later pages, in the words of the Neat, Teams Rooms and Google Meet hardware pages above.
 const CROOM_PLATFORMS = "Zoom dan Google Meet.";
@@ -133,7 +133,7 @@ export const COMPARISONS_ID: Comparison[] = [
       "Rapat Anda sering diselenggarakan organisasi lain di Zoom, Teams, atau Webex, dan ruangan harus bergabung dari undangan kalender.",
       "Kalender ruangan Anda ada di Microsoft 365 atau Exchange. Croom hanya membaca kotak surat ruangan Microsoft 365, dan belum pernah dicoba dengan yang sungguhan.",
       "Anda menginginkan perangkat keras bersertifikat, vendor di belakang produknya, dan pengelolaan terpusat untuk banyak ruangan.",
-      NO_PLAIN_HTTP,
+      NO_SIGN_IN,
       "Tidak ada orang di tim yang mau menginstal dan merawat perangkat lunak di Raspberry Pi.",
     ],
     chooseCroom: [
@@ -263,7 +263,7 @@ export const COMPARISONS_ID: Comparison[] = [
       "Anda menginginkan produk ruangan milik Google sendiri, yang didaftarkan dan dikelola di konsol Google Admin.",
       "Ruangan harus bergabung ke rapat Teams atau Webex, atau rapat Zoom yang diselenggarakan organisasi lain.",
       "Anda punya banyak ruangan dan menginginkan satu konsol untuk semuanya.",
-      NO_PLAIN_HTTP,
+      NO_SIGN_IN,
       "Anda lebih suka membeli perangkat jadi daripada merakit dan merawatnya sendiri.",
     ],
     chooseCroom: [
@@ -555,7 +555,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Apakah ruangan Croom seaman perangkat Cisco?",
-        a: "Tidak. Lembar data Cisco mencantumkan administrasi lewat HTTPS dan SSH serta media terenkripsi. Halaman ruangan Croom terbuka di jaringan lokal lewat HTTP biasa, hanya Settings yang dilindungi PIN, sehingga siapa pun yang bisa menjangkau perangkat dapat mengendalikan rapat. Tempatkan ruangan Croom di jaringan yang Anda percayai.",
+        a: "Tidak. Lembar data Cisco mencantumkan administrasi lewat HTTPS dan SSH serta media terenkripsi. Halaman ruangan Croom terbuka di jaringan lokal tanpa login, hanya Settings yang dilindungi PIN, sehingga siapa pun yang bisa menjangkau perangkat dapat mengendalikan rapat. Croom juga menyajikannya lewat HTTPS, dengan sertifikat dari otoritas sertifikat milik ruangan itu sendiri, yang harus diatur agar dipercayai setiap layar, dan hal itu belum dicoba pada perangkat sungguhan. Tempatkan ruangan Croom di jaringan yang Anda percayai.",
       },
     ],
     sources: [
@@ -793,7 +793,7 @@ export const COMPARISONS_ID: Comparison[] = [
       "Organisasi Anda rapat di Microsoft Teams dan menginginkan perangkat Teams Rooms.",
       "Anda menginginkan perangkat lunak ruangan bersertifikat milik platform Anda sendiri, di perangkat keras bergaransi dua tahun.",
       "Anda menginginkan pengelolaan cloud, dan paket layanan berbayar dengan dukungan sepanjang waktu.",
-      NO_PLAIN_HTTP,
+      NO_SIGN_IN,
     ],
     chooseCroom: [
       "Anda sudah punya kamera USB dan speakerphone, misalnya Logitech MeetUp, dan ingin menaruh Raspberry Pi di belakangnya.",
@@ -1051,7 +1051,7 @@ export const COMPARISONS_ID: Comparison[] = [
       "Anda menginginkan appliance Zoom Rooms bersertifikat, bukan ruangan yang bergabung ke Zoom lewat aplikasi SDK yang Anda ajukan sendiri.",
       "Anda menginginkan perangkat jadi dengan garansi perangkat keras dua tahun, bukan sekumpulan komponen.",
       "Ruangan harus melakukan panggilan SIP atau H.323.",
-      NO_PLAIN_HTTP,
+      NO_SIGN_IN,
     ],
     chooseCroom: [
       "Organisasi Anda memakai Google Workspace dan rapat di Google Meet, yang tidak disebut di halaman MeetingBar yang kami baca.",
@@ -1121,7 +1121,7 @@ export const COMPARISONS_ID: Comparison[] = [
     intro:
       "Joan adalah platform tempat kerja untuk memesan ruangan, meja kerja, tempat parkir, dan aset, dengan layar ePaper buatannya sendiri untuk pintu ruang rapat. Halaman-halamannya menggambarkan pemesanan dan layar, bukan kamera atau cara bergabung ke panggilan video. Croom adalah perangkat lunak open source gratis yang menjalankan rapat di TV ruangan dan juga menyajikan papan pintu. Jadi halaman ini membandingkan satu bagian Croom, yaitu papan pintu dan pemesanannya, dengan hal yang memang menjadi tujuan Joan dibuat.",
     verdict:
-      "Untuk pemesanan saja, Joan melakukan jauh lebih banyak daripada Croom. Joan tersinkron dengan Google Workspace, Microsoft 365, dan Exchange, melepas ruangan yang tidak di-check-in siapa pun, menampilkan analitik penggunaan, dan layar ePaper-nya berjalan dengan baterai tanpa kabel. Papan pintu Croom adalah satu halaman yang disajikan komputer ruangan. Papan itu hanya memesan di kalender Google, di layar yang Anda sediakan dan Anda beri daya sendiri, dan terbuka di jaringan lokal lewat HTTP biasa. Croom masuk akal jika Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek gratis yang Anda hosting sendiri, dan Anda menerima proyek yang masih muda tanpa dukungan vendor.",
+      "Untuk pemesanan saja, Joan melakukan jauh lebih banyak daripada Croom. Joan tersinkron dengan Google Workspace, Microsoft 365, dan Exchange, melepas ruangan yang tidak di-check-in siapa pun, menampilkan analitik penggunaan, dan layar ePaper-nya berjalan dengan baterai tanpa kabel. Papan pintu Croom adalah satu halaman yang disajikan komputer ruangan. Papan itu hanya memesan di kalender Google, di layar yang Anda sediakan dan Anda beri daya sendiri, dan terbuka di jaringan lokal tanpa login. Croom masuk akal jika Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek gratis yang Anda hosting sendiri, dan Anda menerima proyek yang masih muda tanpa dukungan vendor.",
     table: [
       {
         criterion: "Apa itu",
@@ -1199,7 +1199,7 @@ export const COMPARISONS_ID: Comparison[] = [
       "Anda menginginkan layar yang berjalan berbulan-bulan dengan baterai, tanpa kabel ke pintu.",
       "Anda menginginkan check-in, pelepasan otomatis ruangan yang tidak dipakai, dan analitik penggunaan untuk banyak ruangan.",
       "Anda juga menginginkan pemesanan meja kerja, pengelolaan pengunjung, atau digital signage dari produk yang sama.",
-      "Kebijakan keamanan Anda tidak mengizinkan halaman yang disajikan lewat HTTP biasa tanpa login.",
+      "Kebijakan keamanan Anda tidak mengizinkan halaman yang disajikan tanpa login, atau mewajibkan sertifikat dari otoritas yang dikelola organisasi Anda.",
     ],
     chooseCroom: [
       "Anda menginginkan sistem video ruangan dan papan pintunya dari satu proyek, tanpa langganan untuk keduanya.",

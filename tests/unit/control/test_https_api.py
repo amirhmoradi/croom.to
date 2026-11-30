@@ -209,6 +209,19 @@ async def test_a_restart_serves_the_same_authority(tmp_path, started):
     assert (await get(second.https_bound_port, "/api/status", trusting(tmp_path / "https" / "authority.pem")))[0] == 200
 
 
+async def test_stopping_the_room_lets_go_of_the_https_port(tmp_path, started):
+    """A restart of the room software must find its port free: the listener's socket is closed with the listener."""
+    first = room(tmp_path)
+    await first.start()
+    port = first.https_bound_port
+    await first.stop()
+    with pytest.raises(OSError):
+        await handshake(port, ssl._create_unverified_context())            # nothing listens there any more
+    second = await started(room(tmp_path, https_port=port))                 # and the next start takes the very same port
+    assert second.https_bound_port == port
+    assert (await get(port, "/api/status", trusting(tmp_path / "https" / "authority.pem")))[0] == 200
+
+
 async def test_a_taken_port_leaves_the_room_on_plain_http_and_is_tried_again(tmp_path, started, caplog):
     blocker = socket.create_server(("127.0.0.1", 0))
     port = blocker.getsockname()[1]

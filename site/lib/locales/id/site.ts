@@ -163,7 +163,7 @@ export const SITE_ID: SiteCopy = {
         },
       ],
       tvNote: "Layar HDMI apa pun bisa menampilkan rapat. Kontrol dari meja hanya untuk enam jenis TV ini.",
-      network: "Halaman ruangan terbuka di jaringan Anda lewat HTTP biasa, tanpa login. Hanya Settings yang dilindungi PIN, dan HTTPS belum dibuat. Tempatkan ruangan di jaringan yang Anda percayai.",
+      network: "Halaman ruangan terbuka di jaringan Anda, tanpa login. Hanya Settings yang dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS: setiap ruangan punya otoritas sertifikatnya sendiri, dan sebuah layar terlindungi setelah layar itu memercayai otoritas tersebut. Aplikasi papan pintu belum memakai HTTPS, dan HTTPS belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai.",
       closing: "Terus terang, Croom masih muda. Sebagian besarnya dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi, di fork asalnya. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.",
     },
     faqTitle: "Pertanyaan umum",
@@ -171,7 +171,7 @@ export const SITE_ID: SiteCopy = {
       { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya. Tidak ada akun Croom, tidak ada langganan, dan tidak ada versi berbayar." },
       { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Memesan dari layar ruangan memerlukan Google Workspace." },
       { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri, dan tidak oleh yang lain. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
-      { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Untuk saat ini halamannya memakai HTTP biasa. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
+      { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS, dengan sertifikat dari otoritas sertifikat milik ruangan itu sendiri: layar yang memercayai otoritas itu terlindungi dari orang yang menyadap jaringan. Hal itu belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
     ],
     guidesTitle: "Panduan",
     guidesAll: "Semua panduan",
@@ -301,7 +301,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Terus terang, Croom masih muda",
         paras: [
-          "Croom belum bisa bergabung ke Microsoft Teams atau Webex. Halaman ruangan memakai HTTP biasa, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
+          "Croom belum bisa bergabung ke Microsoft Teams atau Webex. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
           "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, dan kalender Microsoft 365. Beranda menandai mana yang mana.",
         ],
       },
@@ -362,7 +362,7 @@ export const SITE_ID: SiteCopy = {
         paras: [
           "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama. Ini memang disengaja: layar meja dan papan pintu tidak perlu login.",
           "Artinya juga, siapa pun yang bisa menjangkau perangkat ruangan di port 8080 dapat mengendalikan rapat, serta membaca judulnya, tautannya, dan siapa saja pesertanya. Hanya Settings (pengaturan) yang dilindungi PIN, sepanjang 4 sampai 8 digit.",
-          "Untuk saat ini perangkat memakai HTTP biasa. HTTPS di perangkat belum dibuat. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer.",
+          "Perangkat memakai HTTP biasa dan HTTPS. Untuk HTTPS, setiap ruangan membuat otoritas sertifikatnya sendiri, tanpa layanan dari luar: layar yang memercayainya berkomunikasi dengan ruangan secara terenkripsi, dan layar yang tidak memercayainya mendapat peringatan dari browsernya. Aplikasi papan pintu masih memakai HTTP biasa, dan HTTPS belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer.",
           "Dasbor juga memakai HTTP biasa. Reverse proxy milik Anda sendiri bisa menaruh TLS dan login organisasi Anda di depannya. Itu tidak melindungi halaman ruangan di port 8080.",
         ],
       },
