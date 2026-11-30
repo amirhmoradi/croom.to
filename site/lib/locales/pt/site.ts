@@ -110,7 +110,7 @@ export const SITE_PT: SiteCopy = {
     features: [
       { title: "Zoom, pela via oficial", body: "O Croom entra pelo Meeting SDK do próprio Zoom, não por um navegador disfarçado." },
       { title: "Google Meet, com identidade própria", body: "Cada sala entra como o seu próprio usuário do Google Workspace, e por isso o Meet a deixa entrar." },
-      { title: "Reserve na porta", body: "Use now, Book, Cancel e End now nas telas da própria sala, gravados na agenda Google da sala." },
+      { title: "Reserve na porta", body: "Use now, Book, Cancel e End now nas telas da própria sala, gravados na agenda da sala." },
       { title: "A TV faz parte da sala", body: "O Croom encontra a TV na rede, liga-a antes de uma reunião e dá à mesa um controle remoto e um touchpad." },
       { title: "Uma câmera que enquadra todo mundo", body: "Movimento horizontal, vertical e zoom, três posições salvas e Frame people (enquadrar as pessoas), para câmeras que podem ser movidas." },
       { title: "Configurações sem terminal", body: "Chaves, verificações, registros, Wi-Fi e o login do Google ficam na tela da mesa, protegidos por um PIN." },
@@ -136,7 +136,7 @@ export const SITE_PT: SiteCopy = {
           title: "Agendas",
           rows: [
             { name: "Google Agenda", note: "Mostra as reservas, entra nelas e reserva. Exige o Google Workspace." },
-            { name: "Microsoft 365", note: "Mostra as reservas e entra nelas. Reservar pelas telas da sala exige o Google Agenda." },
+            { name: "Microsoft 365", note: "Mostra as reservas e entra nelas. Reserva pelas telas da sala quando a sala tem permissão para escrever na caixa de correio de sala." },
             { name: "Sem agenda", note: "Entre com um link ou um ID de reunião." },
           ],
         },
@@ -167,7 +167,7 @@ export const SITE_PT: SiteCopy = {
     faqTitle: "Perguntas frequentes",
     faq: [
       { q: "O Croom é mesmo gratuito?", a: "Sim. O software é gratuito e de código aberto, sob a licença Apache 2.0. Você paga pelo hardware. Não há conta do Croom, assinatura nem versão paga." },
-      { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Para entrar no Jitsi Meet, ela precisa do nome do seu servidor em Settings, e não precisa de conta, a menos que o servidor peça um token. Reservar pelas telas da sala exige o Google Workspace." },
+      { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Para entrar no Jitsi Meet, ela precisa do nome do seu servidor em Settings, e não precisa de conta, a menos que o servidor peça um token. Reservar pelas telas da sala exige uma agenda em que a sala possa escrever: o Google Workspace, ou uma caixa de correio de sala do Microsoft 365 (testada só com um simulador)." },
       { q: "A sala escuta ou grava?", a: "Não. A câmera e o microfone são usados pela reunião, na página da própria reunião, e por mais nada. O Croom não grava, não transcreve e não envia nada a lugar nenhum." },
       { q: "É seguro colocar na rede do meu escritório?", a: "As páginas da sala ficam abertas a qualquer pessoa na mesma rede, para que a tela da mesa e a placa da porta não precisem de login. As configurações ficam protegidas por um PIN. Por enquanto, as páginas usam HTTP simples. Coloque as salas em uma rede em que você confia, como faria com uma impressora." },
     ],

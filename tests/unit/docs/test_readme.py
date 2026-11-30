@@ -33,11 +33,14 @@ def test_the_front_page_is_croom_and_points_at_the_reference():
 
 
 def test_the_front_page_says_where_microsoft_365_stands():
-    """Microsoft 365 is a calendar the room reads, tested against a stand-in (spec 2026-11-29), and Teams keeps the row that says it is
-    not supported. The fork whose design it follows is thanked in ACKNOWLEDGEMENTS.md (test_acknowledgements.py)."""
+    """Microsoft 365 is a calendar the room reads, and books in when its application may write, tested against a stand-in (specs
+    2026-11-29), and Teams keeps the row that says it is not supported. The fork whose design it follows is thanked in
+    ACKNOWLEDGEMENTS.md (test_acknowledgements.py)."""
     front = FRONT.read_text(encoding="utf-8")
     assert "| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph" in front
-    assert "Read only: booking from the room's screens needs Google Calendar." in front
+    assert "booking from the room's screens needs Google Calendar" not in front
+    assert ("Use now, Book, Cancel and End now at the room's screens write to that calendar when the application is allowed to; with "
+            "the read permission alone the room stays read-only and says so.") in front
     assert "Tested against a stand-in for Microsoft Graph, not yet against a real tenant" in front
     assert "| **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested." in front
     assert "## Read a Microsoft 365 room calendar\n" in README.read_text(encoding="utf-8")

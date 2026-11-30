@@ -60,7 +60,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
+        croom: "Google Calendar 或 Microsoft 365 的会议室邮箱，可在会议室的屏幕上预订。Microsoft 365 这条途径仅用模拟程序测试过。",
         other: "Microsoft 365、Exchange、Google Calendar 和 Zoom Calendar。",
         edge: "other",
       },
@@ -89,7 +89,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     ],
     chooseOther: [
       "您的会议经常由其他组织在 Zoom、Teams 或 Webex 上主持，而会议室必须能从日历邀请直接加入。",
-      "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 只能读取 Microsoft 365 的会议室邮箱，而且还没有用真实的邮箱试过。",
+      "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 可以读取 Microsoft 365 的会议室邮箱并在其中预订，但还没有用真实的邮箱试过。",
       "您想要认证硬件、有厂商为产品负责，并能集中管理许多会议室。",
       "您的安全策略不允许通过明文 HTTP、无需登录就能使用的会议室控制页面。",
       "团队里没有人愿意在 Raspberry Pi 上安装和维护软件。",
@@ -242,7 +242,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "没有 Google Workspace，Croom 能用吗？",
-        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历。它也加入您指定的服务器上的 Jitsi Meet，这不需要 Google 账号（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。加入 Google Meet 和在会议室的屏幕上预订则需要 Google：每间会议室一个 Google Workspace 用户和一个资源日历。",
+        a: "部分可以。会议室用一个 Zoom Meeting SDK 应用的密钥加入 Zoom，也能读取 Microsoft 365 的会议室日历并在其中预订，不过这一点仅用模拟程序测试过。它也加入您指定的服务器上的 Jitsi Meet，这不需要 Google 账号（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。加入 Google Meet 则需要 Google：每间会议室一个 Google Workspace 用户。",
       },
       {
         q: "Croom 是 Google Meet 的官方设备吗？",
@@ -285,7 +285,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Microsoft Teams Rooms 是 Microsoft 面向 Teams 会议的会议室系统，运行在经过认证的 Windows 或 Android 设备上，需要 Teams Rooms 许可。Croom 是免费的开源软件，运行在 Raspberry Pi 上，可加入 Zoom 和 Google Meet。简短的回答是：如果您的会议在 Teams 上，Croom 目前无法取代 Teams Room。",
     verdict:
-      "对于使用 Microsoft 365 的组织，Teams Rooms 是合适的工具。它原生加入 Teams 会议，读取 Exchange 会议室日历，还能以访客身份加入 Zoom、Webex 和 Google Meet 会议。Croom 不能加入 Teams，对 Microsoft 365 的会议室日历也只能读取：无法在其中预订。只有当组织使用 Google Workspace、在 Zoom 或 Meet 上开会，并且愿意自己维护一个年轻的开源项目时，Croom 才是合理的选择。",
+      "对于使用 Microsoft 365 的组织，Teams Rooms 是合适的工具。它原生加入 Teams 会议，读取 Exchange 会议室日历，还能以访客身份加入 Zoom、Webex 和 Google Meet 会议。Croom 不能加入 Teams，它的 Microsoft 365 日历（读取会议室邮箱并在其中预订）也还没有用真实的租户试过。只有当组织使用 Google Workspace、在 Zoom 或 Meet 上开会，并且愿意自己维护一个年轻的开源项目时，Croom 才是合理的选择。",
     table: [
       {
         criterion: "它是什么",
@@ -326,7 +326,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
+        croom: "Google Calendar 或 Microsoft 365 的会议室邮箱，可在会议室的屏幕上预订。Microsoft 365 这条途径仅用模拟程序测试过。",
         other: "会议室资源账号上的 Exchange Online 会议室邮箱。Exchange Server 需要混合配置。",
       },
       {
@@ -349,7 +349,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     ],
     chooseOther: [
       "贵组织在 Microsoft Teams 上开会。Croom 不能加入 Teams 会议。",
-      "您的会议室日历在 Exchange 或 Microsoft 365 中。Croom 只能读取 Microsoft 365 的会议室邮箱，而且还没有用真实的邮箱试过。",
+      "您的会议室日历在 Exchange 或 Microsoft 365 中。Croom 可以读取 Microsoft 365 的会议室邮箱并在其中预订，但还没有用真实的邮箱试过。",
       "您想要认证硬件和集中管理，并通过 Pro 许可获得 Conditional Access 和设备分析。",
       "您的会议室不超过 25 间，Basic 许可已能满足需要，且无需额外的许可费用。",
       "会议室还必须能加入 Webex 会议，或者由其他组织主持的 Zoom 会议。",
@@ -375,7 +375,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 支持 Microsoft 365 日历吗？",
-        a: "部分支持。会议室可以读取 Microsoft 365 的会议室邮箱：它会显示预订，并加入其中带有 Zoom 或 Google Meet 链接的会议。它不能在这个日历中预订；只带 Teams 链接的预订会显示出来，但不会加入。这一点仅用模拟程序测试过，尚未用真实的租户测试。",
+        a: "部分支持。会议室可以读取 Microsoft 365 的会议室邮箱：它会显示预订，并加入其中带有 Zoom 或 Google Meet 链接的会议。获准写入该邮箱后，它可以在自己的屏幕上向这个日历预订。只带 Teams 链接的预订会显示出来，但不会加入。这一点仅用模拟程序测试过，尚未用真实的租户测试。",
       },
     ],
     sources: [
@@ -463,7 +463,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
+        croom: "Google Calendar 或 Microsoft 365 的会议室邮箱，可在会议室的屏幕上预订。Microsoft 365 这条途径仅用模拟程序测试过。",
         other: "Google Calendar、Microsoft Exchange 或 Office 365，通过 Cisco 的 Hybrid Calendar。",
         edge: "other",
       },
@@ -1079,7 +1079,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     intro:
       "Joan 是一个办公场所平台，用来预订会议室、工位、停车位和资产，并有自己的电子纸（ePaper）显示屏，装在会议室门口。它的页面介绍的是预订和显示屏，没有介绍摄像头，也没有介绍加入视频通话的方式。Croom 是免费的开源软件，在会议室的电视上开会，同时也提供门牌。所以本页比较的是 Croom 的一部分，即它的门牌和预订，与 Joan 的本职功能。",
     verdict:
-      "单就预订而言，Joan 能做的比 Croom 多得多。它与 Google Workspace、Microsoft 365 和 Exchange 同步，释放没有人签到的会议室，显示使用情况分析，它的电子纸显示屏靠电池运行，不用接线。Croom 的门牌只是会议室主机提供的一个页面。它只能在 Google 日历中预订，显示在由您自己提供并供电的屏幕上，并且通过明文 HTTP 在本地网络上开放。如果您想从一个由您自己托管的免费项目中，同时得到会议室的视频系统和门牌，并且能接受一个没有厂商支持的年轻项目，Croom 就是合理的选择。",
+      "单就预订而言，Joan 能做的比 Croom 多得多。它与 Google Workspace、Microsoft 365 和 Exchange 同步，释放没有人签到的会议室，显示使用情况分析，它的电子纸显示屏靠电池运行，不用接线。Croom 的门牌只是会议室主机提供的一个页面。它可以在 Google 日历中预订，也可以在 Microsoft 365 的会议室邮箱中预订（后者还没有用真实的租户试过），显示在由您自己提供并供电的屏幕上，并且通过明文 HTTP 在本地网络上开放。如果您想从一个由您自己托管的免费项目中，同时得到会议室的视频系统和门牌，并且能接受一个没有厂商支持的年轻项目，Croom 就是合理的选择。",
     table: [
       {
         criterion: "它是什么",
@@ -1106,13 +1106,13 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "日历",
-        croom: "Google Calendar，可在会议室的屏幕上预订。Microsoft 365 的会议室邮箱只能读取，而且这一点仅用模拟程序测试过。",
+        croom: "Google Calendar 或 Microsoft 365 的会议室邮箱，可在会议室的屏幕上预订。Microsoft 365 这条途径仅用模拟程序测试过。",
         other: "Google Workspace、Microsoft 365、Exchange 和 iCal。",
         edge: "other",
       },
       {
         criterion: "在门口预订",
-        croom: "门牌上有 Use now 和 Book，时长 15 分钟到 4 小时，可订今天或之后六天中的一天。需要 Google Calendar。",
+        croom: "门牌上有 Use now 和 Book，时长 15 分钟到 4 小时，可订今天或之后六天中的一天。需要一个会议室可以写入的日历：Google Calendar，或 Microsoft 365 的会议室邮箱（仅用模拟程序测试过）。",
         other: "走到门口就能在显示屏上预订 15、30、45 或 60 分钟，不需要应用，也不需要登录。",
       },
       {
@@ -1153,7 +1153,7 @@ export const COMPARISONS_ZH: Comparison[] = [
     ],
     chooseOther: [
       "您只需要会议室预订和门口显示屏。会议室已经有视频系统，或者根本不需要。",
-      "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 只能读取 Microsoft 365 的会议室邮箱，而且还没有用真实的邮箱试过。",
+      "您的会议室日历在 Microsoft 365 或 Exchange 中。Croom 可以读取 Microsoft 365 的会议室邮箱并在其中预订，但还没有用真实的邮箱试过。",
       "您想要靠电池就能运行几个月的显示屏，不用往门口拉线。",
       "您想要签到、自动释放未使用的会议室，以及覆盖许多会议室的使用情况分析。",
       "您还想用同一款产品做工位预订、访客管理或数字标牌。",
@@ -1181,7 +1181,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能在 Microsoft 365 日历中预订会议室吗？",
-        a: "不能。会议室可以读取 Microsoft 365 的会议室邮箱并显示其中的预订，这时门牌会在原本放按钮的位置显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。读取 Microsoft 365 日历这一点仅用模拟程序测试过，尚未用真实的租户测试。",
+        a: "可以，前提是会议室获准写入会议室邮箱；只有读取权限时，门牌会在原本放按钮的位置显示 Book this room in Outlook（请在 Outlook 中预订此会议室）。读取 Microsoft 365 日历和在其中预订，都仅用模拟程序测试过，尚未用真实的租户测试。",
       },
     ],
     sources: [

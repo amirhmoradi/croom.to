@@ -66,7 +66,8 @@ class Setting:
     pattern: Optional[str] = None  # text that must match it whole (blank is allowed unless required)
     pattern_words: str = ""        # what the pattern asks for, in words
     free: bool = False             # a choice that takes any one line of text: the room's devices, offered as they are found (see devices.py)
-    when: Optional[Tuple[str, str]] = None   # (path, value): shown only while that setting of the same page has that value
+    # (path, value): shown only while that setting of the same page has that value; (path, (value, value)): one of those values
+    when: Optional[Tuple[str, Any]] = None
     kept: Sequence[Tuple[str, str]] = ()     # a list's (value, label) pairs that are not offered, and are kept where the file has them
     system: bool = False                     # the machine's own, not config.yaml's: read from the system and set by the root helper
 
@@ -96,7 +97,8 @@ class Setting:
         if self.free:
             entry["free"] = True
         if self.when is not None:
-            entry["when"] = {"path": self.when[0], "value": self.when[1]}
+            path, value = self.when
+            entry["when"] = {"path": path, "value": value} if isinstance(value, str) else {"path": path, "values": list(value)}
         return entry
 
 
@@ -119,6 +121,7 @@ NO_SPACES = r"\S+"
 # The room's calendar (spec 2026-11-29). "" is no calendar: the room works with pasted links only.
 CALENDARS = (("google", "Google Calendar"), ("microsoft", "Microsoft 365"), ("", "No calendar"))
 GOOGLE, MICROSOFT = ("calendar.providers", "google"), ("calendar.providers", "microsoft")
+BOOKABLE = ("calendar.providers", ("google", "microsoft"))   # the calendars the room's screens can book in
 # A tenant's or an application's ID as Entra shows it (a tenant may also be named by its domain)
 GUID = r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
 TENANT = GUID + r"|[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+"
@@ -139,8 +142,9 @@ SCHEMA: List[Setting] = [
             help="The room computer's own: the times on the TV and the booking hours follow it"),
     # Calendar: the Google settings while the calendar is Google's, the Microsoft 365 ones while it is Microsoft's (spec 2026-11-29)
     Setting("calendar.providers", "Calendar", "calendar", "single", choices=CALENDARS,
-            help="Where the room's bookings are read from. Use now, Book room and End now at the room's screens need Google Calendar: "
-                 "a Microsoft 365 room shows and joins its bookings, and people book it in Outlook"),
+            help="Where the room's bookings are read from, and where Use now, Book room and End now at the room's screens write them. "
+                 "A Microsoft 365 room books once its application may write to the room mailbox; until then it shows and joins its "
+                 "bookings, and people book it in Outlook"),
     Setting("calendar.google_calendar_id", "Room calendar address", "calendar", "text", max_length=254, pattern=NO_SPACES, when=GOOGLE,
             pattern_words="an address with no spaces", help="The room's calendar, e.g. c_18...@resource.calendar.google.com"),
     Setting("calendar.google_credentials_path", "Google service-account key", "calendar", "credential", max_length=4096, when=GOOGLE),
@@ -153,9 +157,9 @@ SCHEMA: List[Setting] = [
             pattern_words="the room mailbox's address, such as room@example.com",
             help="The room's own mailbox in Exchange Online: its calendar is the one the room reads"),
     Setting("calendar.microsoft_credentials_path", "Client secret", "calendar", "credential", max_length=4096, when=MICROSOFT),
-    Setting("calendar.booking_start", "Bookings from", "calendar", "time", step=15, live=True, when=GOOGLE,
+    Setting("calendar.booking_start", "Bookings from", "calendar", "time", step=15, live=True, when=BOOKABLE,
             help="The first start time the door sign and the room page offer"),
-    Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True, when=GOOGLE,
+    Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True, when=BOOKABLE,
             help="The time a booking made there ends by"),
     # Meetings
     Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, kept=OLD_PLATFORMS, required=True,

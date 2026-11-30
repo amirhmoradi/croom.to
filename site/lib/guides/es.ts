@@ -217,7 +217,7 @@ export const GUIDES_ES: Guide[] = [
     faq: [
       {
         q: "¿Funciona sin Google Workspace?",
-        a: "Esta guía lo necesita: cada sala es un recurso de sala en la consola de administración de Google Workspace. En su lugar, una sala puede leer un buzón de sala de Microsoft 365. Entonces muestra las reservas y se une a ellas, pero no puede reservar desde sus propias pantallas, y esa vía solo se ha probado con una simulación. Los pasos están en docs/reference.md, en el repositorio.",
+        a: "Esta guía lo necesita: cada sala es un recurso de sala en la consola de administración de Google Workspace. En su lugar, una sala puede leer un buzón de sala de Microsoft 365. Entonces muestra las reservas y se une a ellas, y reserva desde sus propias pantallas cuando tiene permiso para escribir en el buzón; esa vía solo se ha probado con una simulación. Los pasos están en docs/reference.md, en el repositorio.",
       },
       {
         q: "¿Qué puede hacer la clave?",
@@ -458,7 +458,7 @@ export const GUIDES_ES: Guide[] = [
       { type: "h2", text: "Reservar en la puerta" },
       {
         type: "p",
-        text: "Para reservar, la sala debe estar conectada a Google Calendar, con su calendario compartido de modo que la sala pueda hacer cambios en los eventos. Una sala que lee un calendario de Microsoft 365 muestra sus reservas, y dice Book this room in Outlook (reserva esta sala en Outlook) donde estarían los botones. En el letrero nadie necesita iniciar sesión ni un PIN.",
+        text: "Para reservar, la sala debe estar conectada a un calendario en el que pueda escribir: Google Calendar, compartido de modo que la sala pueda hacer cambios en los eventos, o un buzón de sala de Microsoft 365 en el que la sala tenga permiso para escribir. Una sala de Microsoft 365 que solo puede leer su calendario muestra sus reservas, y dice Book this room in Outlook (reserva esta sala en Outlook) donde estarían los botones. En el letrero nadie necesita iniciar sesión ni un PIN.",
       },
       {
         type: "steps",
@@ -960,10 +960,9 @@ export const GUIDES_ES: Guide[] = [
           "Una reserva que solo tiene un enlace de Teams o de Webex se muestra como reserva y no se ofrece unirse a ella. La sala se une a Zoom y a Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "La sala lee este calendario y no reserva en él. Use now (usar ahora), Book room (reservar la sala) y End now (terminar ahora) necesitan Google Calendar, así que una sala con Microsoft 365 no tiene ninguno de ellos. Sus pantallas dicen Book this room in Outlook: booking here needs Google Calendar (reserva esta sala en Outlook: para reservar aquí hace falta Google Calendar). Las personas reservan la sala en Outlook.",
+        text: "Con el acceso de lectura que configura esta guía, la sala lee este calendario y no reserva en él: sus pantallas dicen Book this room in Outlook: booking here is not set up (reserva esta sala en Outlook: aquí las reservas no están configuradas), y las personas reservan la sala en Outlook. Use now (usar ahora), Book room (reservar la sala), Cancel (cancelar) y End now (terminar ahora) funcionan en cuanto la aplicación tiene también permiso para escribir en el buzón de sala: el rol Application Calendars.ReadWrite, asignado con el mismo ámbito, es decir, todavía solo para los buzones de sala. Entonces la sala empieza a reservar por sí sola. Ese paso está en docs/reference.md, en el repositorio, y también se ha probado solo con una simulación.",
       },
       {
         type: "p",
@@ -1047,10 +1046,9 @@ export const GUIDES_ES: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "¿Se puede reservar la sala desde el letrero de la puerta o desde la mesa?",
-        a: "No con un calendario de Microsoft 365. La sala lo lee y no reserva en él, y sus pantallas dicen Book this room in Outlook (reserva esta sala en Outlook). Para reservar desde las pantallas de la sala hace falta Google Calendar.",
+        a: "Solo cuando la aplicación tiene permiso para escribir en el buzón de sala. Con el acceso de lectura que configura esta guía, la sala lee el calendario y sus pantallas dicen Book this room in Outlook (reserva esta sala en Outlook). Con el rol Application Calendars.ReadWrite sobre los buzones de sala, Use now, Book, Cancel y End now escriben en ese calendario. Eso solo se ha probado con una simulación, nunca con un inquilino (tenant) real.",
       },
       {
         q: "¿Se unirá la sala a una reunión de Teams desde el calendario?",
@@ -1058,7 +1056,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         q: "¿Qué puede leer la aplicación?",
-        a: "Solo los calendarios de los buzones de sala que pongas en su ámbito, y nunca escribe. El rol es Application Calendars.Read porque la sala necesita el texto de cada invitación para encontrar su enlace de Zoom o de Meet y su código de acceso.",
+        a: "Solo los calendarios de los buzones de sala que pongas en su ámbito, y con este rol nunca escribe. El rol es Application Calendars.Read porque la sala necesita el texto de cada invitación para encontrar su enlace de Zoom o de Meet y su código de acceso.",
       },
       {
         q: "¿Dónde se guarda el secreto de cliente?",

@@ -1,0 +1,203 @@
+#!/bin/bash
+#
+# Croom's SD card image, at its first start: this card becomes a room by itself (docs/superpowers/specs/2026-11-29-sd-card-image-design.md).
+#
+# The image is Raspberry Pi OS with the desktop, as Raspberry Pi publishes it, plus this script, its unit and the croom package.
+# Nothing of the room is installed in it yet. Started by croom-first-boot.service at every boot until it has finished once, it:
+#
+#   1. waits until the machine has its user (the one Raspberry Pi Imager's customisation made, or the one the first-start wizard on
+#      the screen makes): the room runs as that user, on that user's desktop;
+#   2. waits until the internet answers (the installer downloads the room's software);
+#   3. installs the croom package from the card and runs croom-setup, with the room's name when croom.txt on the boot partition gives one;
+#   4. marks itself done, and restarts the machine: the room then starts as the quick start's does, and the TV says where to open the
+#      room page.
+#
+# If the install fails (the network went, a mirror did not answer), it ends with an error and systemd starts it again a few
+# minutes later: the installer can be run twice. Everything it says is in /var/log/croom-first-boot.log.
+
+set -u
+
+PACKAGE_DIR=/usr/lib/croom-image
+STATE_DIR=/var/lib/croom-image
+DONE_FILE="$STATE_DIR/done"
+# Raspberry Pi OS mounts the card's first partition here (before Bookworm: /boot)
+BOOT_DIRS="/boot/firmware /boot"
+# The first-start wizard of Raspberry Pi OS with the desktop: while its user or its autostart entry is there, nobody has made the
+# machine's own user yet
+WIZARD_USER=rpi-first-boot-wizard
+WIZARD_AUTOSTART=/etc/xdg/autostart/piwiz.desktop
+LIGHTDM_CONF=/etc/lightdm/lightdm.conf
+# What the installer leaves on a machine it has finished (installer/install.sh): the running release, and the room's service
+ROOM_PYTHON=/opt/croom/venv/bin/python
+ROOM_UNIT=/etc/systemd/system/croom.service
+# What must answer before the installer is worth starting: it fetches the room's software from GitHub
+ONLINE_URL=https://github.com
+WAIT_S=15
+
+say() { echo "$(date '+%Y-%m-%d %H:%M:%S') croom-first-boot: $1"; }
+
+# The file on the boot partition that can name the room, when the card has one
+settings_file() {
+    local dir
+    for dir in $BOOT_DIRS; do
+        if [[ -f "$dir/croom.txt" ]]; then
+            echo "$dir/croom.txt"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# The room's name from croom.txt: the first line `name=...`, without the spaces round it, the quotes someone may have put, or the
+# carriage return a Windows editor leaves. Nothing when the file gives none, or gives one that cannot be a room's name (the
+# installer's own rule: one line, 80 characters at most): the room is then named after the machine, and renamed in Settings.
+room_name() {
+    local file name
+    file=$(settings_file) || return 0
+    name=$(sed -n 's/^[[:space:]]*name[[:space:]]*=//p' "$file" | head -n 1 | tr -d '\r')
+    name=$(printf '%s' "$name" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
+    if [[ -z "${name//[[:space:]]/}" ]]; then
+        return 0
+    fi
+    if [[ "$name" == *[[:cntrl:]]* ]] || (( ${#name} > 80 )); then
+        say "the name in $file cannot be a room's name (one line, 80 characters at most): the room is named after this machine" >&2
+        return 0
+    fi
+    printf '%s\n' "$name"
+}
+
+# Whether the first-start wizard still has to make the machine's user
+wizard_pending() {
+    getent passwd "$WIZARD_USER" >/dev/null 2>&1 || [[ -e "$WIZARD_AUTOSTART" ]]
+}
+
+# Whether an account is one a person signs in to: it exists, it is not the wizard's, and its shell is a shell. (In the image as
+# Raspberry Pi publishes it, uid 1000 is "pi" with /usr/sbin/nologin until the wizard, or Imager's customisation, makes it someone's.)
+real_user() {
+    local shell
+    [[ -n "$1" && "$1" != "$WIZARD_USER" && "$1" != "root" ]] || return 1
+    shell=$(getent passwd "$1" | cut -d: -f7)
+    [[ -n "$shell" && "$shell" != */nologin && "$shell" != */false ]]
+}
+
+# The user the desktop signs in at boot, as LightDM is told (Raspberry Pi OS writes it there)
+autologin_user() {
+    sed -n 's/^autologin-user=//p' "$LIGHTDM_CONF" 2>/dev/null | head -n 1
+}
+
+# The machine's own user, once there is one: the user the desktop signs in at boot (the room shows on that user's desktop), or
+# else the first account a person signs in to (uid 1000 and up). Nothing while the wizard is still to run.
+room_user() {
+    local user
+    wizard_pending && return 0
+    user=$(autologin_user)
+    if real_user "$user"; then
+        echo "$user"
+        return 0
+    fi
+    while IFS=: read -r user _ uid _; do
+        if [[ "$uid" =~ ^[0-9]+$ ]] && (( uid >= 1000 && uid < 60000 )) && real_user "$user"; then
+            echo "$user"
+            return 0
+        fi
+    done < <(getent passwd)
+}
+
+online() {
+    curl -fsS --max-time 10 -o /dev/null "$ONLINE_URL" 2>/dev/null
+}
+
+# wait_for WORDS COMMAND...: until the command succeeds, saying WORDS once at first and then once every twenty tries
+wait_for() {
+    local words="$1" tries=0
+    shift
+    until "$@"; do
+        if (( tries % 20 == 0 )); then
+            say "$words"
+        fi
+        tries=$((tries + 1))
+        sleep "$WAIT_S"
+    done
+}
+
+has_user() { [[ -n "$(room_user)" ]]; }
+
+is_root() { [[ $EUID -eq 0 ]]; }
+
+# The croom package, from the card. Everything it depends on is in Raspberry Pi OS with the desktop already.
+install_package() {
+    local package
+    if command -v croom-setup >/dev/null 2>&1; then
+        return 0
+    fi
+    package=$(ls "$PACKAGE_DIR"/croom_*_all.deb 2>/dev/null | head -n 1)
+    if [[ -z "$package" ]]; then
+        say "the croom package is not on this card ($PACKAGE_DIR): this is not a whole Croom image"
+        return 1
+    fi
+    say "installing $(basename "$package")"
+    apt-get install -y "$package"
+}
+
+mark_done() {
+    mkdir -p "$STATE_DIR"
+    date '+%Y-%m-%d %H:%M:%S' > "$DONE_FILE"
+    systemctl disable croom-first-boot.service >/dev/null 2>&1 || true
+}
+
+# Whether this machine is a room already: the installer finished here (its last step writes and enables the room's service).
+# Someone who ran the installer by hand must not have the machine restarted under them by this script some minutes later.
+room_installed() {
+    [[ -x "$ROOM_PYTHON" && -f "$ROOM_UNIT" ]] && systemctl is-enabled --quiet croom.service 2>/dev/null
+}
+
+already_a_room() {
+    say "this machine is a room already (the installer was run by hand): nothing to install, and no restart"
+    mark_done
+}
+
+main() {
+    local user name
+    local -a options
+    if [[ -e "$DONE_FILE" ]]; then
+        say "this card became a room on $(cat "$DONE_FILE"): nothing to do"
+        return 0
+    fi
+    if ! is_root; then
+        say "this must be run as root (croom-first-boot.service runs it)"
+        return 1
+    fi
+    if room_installed; then
+        already_a_room
+        return 0
+    fi
+    wait_for "waiting for this machine's user: finish the first-start questions on the screen (Raspberry Pi OS asks who uses this machine)" has_user
+    user=$(room_user)
+    wait_for "waiting for the internet: plug in a network cable, or set the Wi-Fi up (the installer downloads the room's software)" online
+    if room_installed; then                 # someone ran the installer by hand while this waited
+        already_a_room
+        return 0
+    fi
+    name=$(room_name)
+    options=(--user "$user")
+    if [[ -n "$name" ]]; then
+        options+=(--name "$name")
+    fi
+    say "installing the room for user $user${name:+, named $name}: this takes several minutes, and the machine restarts by itself afterwards"
+    # A first start that was cut short (the plug pulled while packages were being installed) leaves dpkg half way, and apt then
+    # refuses everything until this is run. With nothing left half way it does nothing.
+    dpkg --configure -a || true
+    install_package || { say "the croom package could not be installed: trying again in a few minutes"; return 1; }
+    if ! croom-setup "${options[@]}"; then
+        say "the installer did not finish: trying again in a few minutes (what it said is above)"
+        return 1
+    fi
+    mark_done
+    say "the room is installed: restarting. The TV then says where to open the room page."
+    systemctl reboot
+}
+
+# Run when executed; not when sourced by the tests
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

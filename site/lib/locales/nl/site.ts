@@ -114,7 +114,7 @@ export const SITE_NL: SiteCopy = {
     features: [
       { title: "Zoom, op de ondersteunde manier", body: "Croom neemt deel via de Meeting SDK van Zoom zelf, niet via een vermomde browser." },
       { title: "Google Meet, onder eigen naam", body: "Elke ruimte neemt deel als een eigen Google Workspace-gebruiker, dus Meet laat de ruimte binnen." },
-      { title: "Reserveer bij de deur", body: "Use now, Book, Cancel en End now staan op de schermen van de ruimte zelf en komen in de Google-agenda van de ruimte." },
+      { title: "Reserveer bij de deur", body: "Use now, Book, Cancel en End now staan op de schermen van de ruimte zelf en komen in de agenda van de ruimte." },
       { title: "De tv hoort bij de ruimte", body: "Croom vindt de tv op het netwerk, zet hem aan voor een vergadering, en geeft de tafel een afstandsbediening en een touchpad." },
       { title: "Een camera waar iedereen op past", body: "Draaien, kantelen, zoomen, drie voorkeurstanden en Frame people (iedereen in beeld), voor camera's die je kunt besturen." },
       { title: "Instellingen zonder terminal", body: "Sleutels, controles, logboeken, wifi en het aanmelden bij Google staan op het tafelscherm, achter een pincode." },
@@ -140,7 +140,7 @@ export const SITE_NL: SiteCopy = {
           title: "Agenda's",
           rows: [
             { name: "Google Agenda", note: "Toont reserveringen, neemt eraan deel en reserveert. Vereist Google Workspace." },
-            { name: "Microsoft 365", note: "Toont reserveringen en neemt eraan deel. Reserveren vanaf de schermen van de ruimte vereist Google Agenda." },
+            { name: "Microsoft 365", note: "Toont reserveringen en neemt eraan deel. Reserveert vanaf de schermen van de ruimte wanneer de ruimte in het ruimtepostvak mag schrijven." },
             { name: "Geen agenda", note: "Neem deel met een link of een vergader-ID." },
           ],
         },
@@ -171,7 +171,7 @@ export const SITE_NL: SiteCopy = {
     faqTitle: "Veelgestelde vragen",
     faq: [
       { q: "Is Croom echt gratis?", a: "Ja. De software is gratis en open source, onder de Apache 2.0-licentie. Je betaalt voor de hardware. Er is geen Croom-account, geen abonnement en geen betaalde versie." },
-      { q: "Welke accounts heb ik nodig?", a: "Bij Croom geen enkel. Om deel te nemen aan Google Meet heeft de ruimte een eigen Google-account nodig: de ruimtes van het project gebruiken Google Workspace-gebruikers, en een persoonlijk account is niet geprobeerd. Om deel te nemen aan Zoom heeft ze de sleutels van een Meeting SDK-app nodig, gemaakt met een ontwikkelaarsaccount van Zoom. Om deel te nemen aan Jitsi Meet heeft ze in Settings (de instellingen) de naam van je server nodig, en geen account, tenzij de server om een token vraagt. Reserveren vanaf de schermen van de ruimte vereist Google Workspace." },
+      { q: "Welke accounts heb ik nodig?", a: "Bij Croom geen enkel. Om deel te nemen aan Google Meet heeft de ruimte een eigen Google-account nodig: de ruimtes van het project gebruiken Google Workspace-gebruikers, en een persoonlijk account is niet geprobeerd. Om deel te nemen aan Zoom heeft ze de sleutels van een Meeting SDK-app nodig, gemaakt met een ontwikkelaarsaccount van Zoom. Om deel te nemen aan Jitsi Meet heeft ze in Settings (de instellingen) de naam van je server nodig, en geen account, tenzij de server om een token vraagt. Reserveren vanaf de schermen van de ruimte vereist een agenda waarin de ruimte mag schrijven: Google Workspace, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing)." },
       { q: "Luistert de ruimte mee, of neemt ze iets op?", a: "Nee. De camera en de microfoon worden gebruikt door de vergadering, op de eigen pagina van de vergadering, en door niets anders. Croom neemt niets op, schrijft niets uit en stuurt niets ergens heen." },
       { q: "Is het veilig om dit op mijn kantoornetwerk te zetten?", a: "De pagina's van de ruimte staan open voor iedereen op hetzelfde netwerk, zodat een tafelscherm en een deurbord zonder aanmelden werken. Settings (de instellingen) zit achter een pincode. De pagina's gebruiken voorlopig gewoon HTTP. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen." },
     ],

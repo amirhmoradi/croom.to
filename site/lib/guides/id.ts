@@ -216,7 +216,7 @@ export const GUIDES_ID: Guide[] = [
     faq: [
       {
         q: "Apakah ini bisa tanpa Google Workspace?",
-        a: "Panduan ini memerlukannya: setiap ruangan adalah resource ruangan di konsol Admin Google Workspace. Sebagai gantinya, ruangan bisa membaca kotak surat ruangan Microsoft 365. Ruangan lalu menampilkan pemesanan dan bergabung ke rapatnya, tetapi tidak bisa memesan dari layarnya sendiri, dan jalur itu hanya diuji dengan simulasi. Langkah-langkahnya ada di docs/reference.md dalam repositori.",
+        a: "Panduan ini memerlukannya: setiap ruangan adalah resource ruangan di konsol Admin Google Workspace. Sebagai gantinya, ruangan bisa membaca kotak surat ruangan Microsoft 365. Ruangan lalu menampilkan pemesanan dan bergabung ke rapatnya, dan memesan dari layarnya sendiri jika diizinkan menulis ke kotak surat itu; jalur itu hanya diuji dengan simulasi. Langkah-langkahnya ada di docs/reference.md dalam repositori.",
       },
       {
         q: "Apa yang bisa dilakukan kunci itu?",
@@ -457,7 +457,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Memesan di pintu" },
       {
         type: "p",
-        text: "Pemesanan memerlukan ruangan yang terhubung ke Google Calendar, dengan kalender yang dibagikan sedemikian rupa sehingga ruangan bisa mengubah acara. Ruangan yang membaca kalender Microsoft 365 menampilkan pemesanannya, dan menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Tidak ada yang perlu login atau PIN di papan.",
+        text: "Pemesanan memerlukan ruangan yang terhubung ke kalender yang bisa ditulisinya: Google Calendar, yang dibagikan sedemikian rupa sehingga ruangan bisa mengubah acara, atau kotak surat ruangan Microsoft 365 yang boleh ditulisi ruangan. Ruangan Microsoft 365 yang hanya boleh membaca kalendernya menampilkan pemesanannya, dan menampilkan tulisan Book this room in Outlook di tempat tombol-tombol itu semestinya berada. Tidak ada yang perlu login atau PIN di papan.",
       },
       {
         type: "steps",
@@ -959,10 +959,9 @@ export const GUIDES_ID: Guide[] = [
           "Pemesanan yang hanya punya tautan Teams atau Webex ditampilkan sebagai pemesanan dan tidak ditawarkan untuk diikuti. Ruangan bergabung ke Zoom dan Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "Ruangan membaca kalender ini dan tidak memesan di dalamnya. Use now, Book room, dan End now memerlukan Google Calendar, jadi ruangan Microsoft 365 tidak punya satu pun dari ketiganya. Layar-layarnya menampilkan tulisan Book this room in Outlook: booking here needs Google Calendar. Orang memesan ruangan di Outlook.",
+        text: "Dengan akses baca yang disiapkan panduan ini, ruangan membaca kalender ini dan tidak memesan di dalamnya: layar-layarnya menampilkan tulisan Book this room in Outlook: booking here is not set up, dan orang memesan ruangan di Outlook. Use now, Book room, Cancel, dan End now berfungsi begitu aplikasi juga diizinkan menulis ke kotak surat ruangan: peran Application Calendars.ReadWrite, yang diberikan dengan scope yang sama, jadi tetap hanya untuk kotak surat ruangan. Ruangan lalu mulai memesan dengan sendirinya. Langkah itu ada di docs/reference.md dalam repositori, dan langkah itu pun hanya diuji dengan simulasi.",
       },
       {
         type: "p",
@@ -1046,10 +1045,9 @@ export const GUIDES_ID: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Bisakah orang memesan ruangan di papan pintu atau di meja?",
-        a: "Tidak dengan kalender Microsoft 365. Ruangan membacanya dan tidak memesan di dalamnya, dan layar-layarnya menampilkan tulisan Book this room in Outlook. Memesan dari layar ruangan memerlukan Google Calendar.",
+        a: "Hanya jika aplikasi diizinkan menulis ke kotak surat ruangan. Dengan akses baca yang disiapkan panduan ini, ruangan membaca kalender dan layar-layarnya menampilkan tulisan Book this room in Outlook. Dengan peran Application Calendars.ReadWrite pada kotak surat ruangan, Use now, Book, Cancel, dan End now menulis ke kalender itu. Ini hanya diuji dengan simulasi, belum pernah dengan tenant sungguhan.",
       },
       {
         q: "Apakah ruangan akan bergabung ke rapat Teams dari kalender?",
@@ -1057,7 +1055,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Apa yang bisa dibaca aplikasi itu?",
-        a: "Hanya kalender kotak surat ruangan yang Anda masukkan ke scope-nya, dan aplikasi itu tidak pernah menulis. Perannya Application Calendars.Read karena ruangan memerlukan teks setiap undangan untuk menemukan tautan Zoom atau Meet dan kode sandinya.",
+        a: "Hanya kalender kotak surat ruangan yang Anda masukkan ke scope-nya, dan dengan peran ini aplikasi itu tidak pernah menulis. Perannya Application Calendars.Read karena ruangan memerlukan teks setiap undangan untuk menemukan tautan Zoom atau Meet dan kode sandinya.",
       },
       {
         q: "Di mana client secret disimpan?",

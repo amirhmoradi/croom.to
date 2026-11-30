@@ -1,0 +1,174 @@
+# The croom package: the room computer's installer as a .deb (packaging/,
+# docs/superpowers/specs/2026-11-29-system-package-design.md).
+#
+#   build    packs croom_<version>_all.deb and keeps it as a workflow artifact
+#   check    installs that very file with apt in a container of each system,
+#            and on Debian 13 and Ubuntu 24.04 lives its whole life: croom-setup,
+#            the room it starts, a newer package over it, apt remove, apt purge
+#   release  on a tag v* only: attaches the file to a DRAFT release for the tag
+#
+# When it runs: on a pull request that touches the package or the installer,
+# on demand, and on a tag v*. Nothing here tags or publishes: the owner tags,
+# reads the draft release and publishes it.
+#
+# House rules, as in ci.yml: the workflow only reads the repository (the
+# release job alone may write, and only on a tag), actions are pinned by
+# commit SHA, checkout leaves no credentials behind, every job has a time
+# limit.
+
+name: Package
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "packaging/**"
+      - "installer/install.sh"
+      - "pyproject.toml"
+      - ".github/scripts/pc_install_check.sh"
+      - ".github/workflows/package.yml"
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # A tag names the version (v2.1.0 -> 2.1.0); any other build is the
+      # version pyproject.toml works towards, as a build that sorts before
+      # it. The tag reaches the script as a variable, never as shell text,
+      # and the script refuses what cannot be a package's version.
+      CROOM_PACKAGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      CROOM_PACKAGE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          bash packaging/build-deb.sh dist
+          ls -l dist
+          cat dist/*.sha256
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: croom-package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  check:
+    # The file that was built, installed for real with apt in a disposable
+    # container, as the PC install is checked (ci.yml, pc-install). The
+    # script's first lines say what this proves and what it cannot: a
+    # container has no systemd of its own, and an arm64 container is Debian,
+    # not a Raspberry Pi with Raspberry Pi OS.
+    name: Check the package (${{ matrix.target.name }})
+    needs: build
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          # A PC's two systems: the package's whole life.
+          - name: Debian 13
+            image: debian:trixie
+            runner: ubuntu-24.04
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04
+            runner: ubuntu-24.04
+          # A release the installer refuses on a PC: the package installs
+          # (Python 3.11 is its floor), and croom-setup changes nothing.
+          - name: Debian 12
+            image: debian:bookworm
+            runner: ubuntu-24.04
+          # The systems Raspberry Pi OS is built from, on its processor: apt
+          # installs the package with what it depends on. A Raspberry Pi's
+          # own install steps are not run in a container.
+          - name: Debian 12, arm64
+            image: debian:bookworm
+            runner: ubuntu-24.04-arm
+          - name: Debian 13, arm64
+            image: debian:trixie
+            runner: ubuntu-24.04-arm
+    env:
+      IMAGE: ${{ matrix.target.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: croom-package
+          path: dist
+
+      - name: The file is the one that was built
+        run: cd dist && sha256sum --check ./*.sha256
+
+      # The checkout and the package are read-only in the container, which
+      # has no access to the runner beyond them and the report folder.
+      - name: Install it on a clean system and check what it leaves
+        run: |
+          mkdir -p "$RUNNER_TEMP/package-report"
+          package=$(basename "$(ls dist/*.deb)")
+          docker run --rm \
+            -e UBUNTU_MIRROR=http://azure.archive.ubuntu.com/ubuntu \
+            -e PACKAGE="/package/$package" \
+            -v "$PWD":/src:ro -v "$PWD/dist":/package:ro -v "$RUNNER_TEMP/package-report":/report \
+            "$IMAGE" bash /src/.github/scripts/pc_install_check.sh package /report
+
+      - name: Name what failed
+        if: failure()
+        run: python3 .github/scripts/name_failures.py "$RUNNER_TEMP/package-report/junit.xml"
+
+  release:
+    # Only on a tag, and only after every check: the package and its SHA-256
+    # go to a draft release for that tag. A draft is seen by the repository's
+    # maintainers alone until one of them publishes it. If the owner has
+    # already made a release for the tag, the files are attached to it.
+    name: Attach to a draft release
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: [build, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # One at a time for a tag, across workflows: whatever else attaches files
+    # to the same release must find the draft this made, not make a second.
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: croom-package
+          path: dist
+
+      - name: Attach the package
+        run: |
+          cd dist && sha256sum --check ./*.sha256
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./*.deb ./*.sha256 --clobber
+          else
+            gh release create "$TAG" ./*.deb ./*.sha256 --draft --verify-tag --title "Croom $TAG" \
+              --notes "The room computer's installer as a package. Install it with \`sudo apt install ./<file>.deb\`, then run \`sudo croom-setup\`. What it does and does not do, and what was checked: docs/reference.md, \"Install from the package\"."
+          fi

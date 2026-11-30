@@ -351,8 +351,10 @@ class TestCalendarServiceAsService:
             "auto_join_minutes": 3,
             "not_configured": "credentials file not found or unreadable: /etc/croom/google-sa.json",
             "bookings": None,   # no calendar address: nothing to book in
-            "read_only": False,
+            "prove_writes": False,   # a Google calendar is one the room books in
+            "proof_path": None,
         }
+        assert service.read_only is False
         assert service._poll_interval == 120
         assert service._auto_join_minutes == 3
 
@@ -361,8 +363,9 @@ class TestCalendarServiceAsService:
         config.calendar.providers = ["google"]
         assert CalendarService.from_config(config).config["credentials"] == {}
 
-    def test_from_config_microsoft(self):
+    def test_from_config_microsoft(self, tmp_path):
         config = Config()
+        config.data_dir = str(tmp_path)
         config.calendar.providers = ["microsoft"]
         config.calendar.microsoft_client_id = "client-123"
         config.calendar.microsoft_tenant_id = "tenant-abc"
@@ -376,7 +379,11 @@ class TestCalendarServiceAsService:
             "client_secret_file": "/etc/croom/microsoft-credentials.json",
         }
         assert service.config["calendar_ids"] == ["room1@example.com"]
-        assert service.config["read_only"] is True and service.config["bookings"] is None
+        # read-only until it has proven that the application may write to the mailbox (spec 2026-11-29 booking): its bookings and
+        # the proof are kept in a folder of their own, and nothing books until then
+        assert service.config["prove_writes"] is True and service.config["proof_path"] == tmp_path / "microsoft" / "can-book.json"
+        assert service.config["bookings"].store_path == tmp_path / "microsoft" / "bookings.json"
+        assert service.read_only is True and service.bookings is None
 
     def test_from_config_without_providers_is_idle(self):
         config = Config()

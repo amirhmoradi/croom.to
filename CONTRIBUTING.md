@@ -17,6 +17,8 @@ deal: much of Croom is verified against stand-ins only, and the reference says e
 Be respectful, be constructive, and be patient with people who are new. Security problems are reported privately, not in
 an issue: see [SECURITY.md](SECURITY.md).
 
+Questions, ideas and reports of what you installed Croom on go to [Discussions](https://github.com/amirhmoradi/croom.to/discussions); bugs go to [Issues](https://github.com/amirhmoradi/croom.to/issues). How we treat each other in both is in the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## What is where
 
 ```
@@ -42,6 +44,8 @@ croom.to/
 ├── android/door-sign/          # The door sign app for wall panels (Java)
 ├── tools/kiosk_agent/          # The table Pi's agent (standard library only)
 ├── installer/                  # install.sh (room), install-kiosk.sh (table), install-dashboard.sh
+├── packaging/                  # The room's installer as a .deb: build-deb.sh, croom-setup, what apt remove does
+├── image/                      # The SD card image for a Raspberry Pi: build-image.sh, the first-start script and unit
 ├── deploy/                     # Room configs, the dashboard under Docker Compose and Helm, Zoom review paperwork
 ├── docs/                       # Reference, quick start, guides, design specs; also the published website
 ├── site/                       # The croom.to website's source (it has its own AGENTS.md and README)
@@ -145,7 +149,7 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
 
 Tests that open a browser need a screen: on a machine without one, put `xvfb-run -a` in front.
 
-**Which tests must pass.** The room software's: `tests/unit/control`, `calendar`, `deploy`, `installer`, `settings`,
+**Which tests must pass.** The room software's: `tests/unit/control`, `calendar`, `deploy`, `installer`, `image`, `settings`,
 `admin`, `kiosk_agent`, `tv`, `meeting`, `devices`, `laptop`, `scores`, `core` and `docs`. Some tests written for the
 project's first prototype (under `ai`, `audio`, `dashboard`, `monitoring` and a few others) still fail, because the
 code they describe never ran; do not add to them. A few page tests depend on the machine's fonts.
@@ -157,7 +161,9 @@ Microsoft Graph. Say in the documentation what was run against the real thing an
 
 **The installers** are run for real in containers, never on a machine you keep (the script refuses to run outside
 one): `docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh`, with
-`ubuntu:24.04` for Ubuntu, and `kiosk` or `quick` after the script's name for the table screen or the quick start.
+`ubuntu:24.04` for Ubuntu, and `kiosk`, `quick` or `package` after the script's name for the table screen, the quick
+start or the package (`packaging/`: built with `bash packaging/build-deb.sh`, which needs `dpkg-deb` only and installs
+nothing; its `postrm` deletes folders as root, so it is only ever run in a container).
 
 ## What CI runs
 
@@ -172,7 +178,10 @@ one): `docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts
 | **Dashboard** | Backend tests against a real PostgreSQL, the backend and frontend builds, and `npm audit` on what ships. |
 | **Door sign app** | `./gradlew testDebugUnitTest`. |
 
-Beside it: `site.yml` tests, builds and publishes the website; CodeQL scans the Python, the JavaScript and TypeScript,
+Beside it: `package.yml` builds the room installer's `.deb` and installs, upgrades, removes and purges it in containers
+(when a change touches the package or the installer, on demand, and on a tag `v*`, where it attaches the file to a draft
+release); `image.yml` builds the SD card image from Raspberry Pi's own and inspects it (when a change touches `image/`, on
+demand, and on a tag `v*`), without starting it; `site.yml` tests, builds and publishes the website; CodeQL scans the Python, the JavaScript and TypeScript,
 and the Java; a dependency review runs on pull requests; Dependabot proposes updates.
 
 The configured style tools (`black`, and ruff's wider rule set in `pyproject.toml`) are not enforced: much of the code

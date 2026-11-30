@@ -1,0 +1,22 @@
+#!/bin/bash
+#
+# croom-setup: make this machine a Croom room computer, or bring one up to date.
+#
+# It is the room computer's installer (installer/install.sh in the Croom repository) as the croom package carries it, with
+# the same options: `sudo croom-setup --help` lists them. Like the installer, it builds the newest version of the room's
+# software as a release under /opt/croom and keeps the room's settings; run again, it updates the room.
+#
+# The installer asks apt for packages, which it cannot do while apt is installing this package: that is why installing the
+# package does not run it, and you do.
+
+set -e
+
+INSTALLER=/usr/share/croom/installer/install.sh
+
+if [[ ! -f "$INSTALLER" ]]; then
+    echo "croom-setup: $INSTALLER is missing: install the croom package again" >&2
+    exit 1
+fi
+# The name the installer's --help says it is run by
+export CROOM_SETUP_COMMAND="croom-setup"
+exec /bin/bash "$INSTALLER" "$@"

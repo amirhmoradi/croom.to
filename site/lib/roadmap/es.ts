@@ -7,15 +7,11 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "real-hardware": {
     title: "Comprobado en hardware real",
-    body: "El inicio rápido, un PC como ordenador de la sala, el control del televisor y el calendario de Microsoft 365 solo se han probado en contenedores o con simulaciones. El siguiente paso es confirmar cada uno de ellos en una sala real.",
+    body: "El inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365 y las reservas en él, el paquete del sistema y la imagen de tarjeta SD solo se han probado en contenedores o con simulaciones. La imagen de tarjeta SD nunca se ha arrancado en una Raspberry Pi. El siguiente paso es confirmar cada uno de ellos en una sala real.",
   },
   "zoom-outside-hosts": {
     title: "Reuniones de Zoom organizadas por otras cuentas, comprobadas en una reunión real",
     body: "El camino está hecho: tu propia aplicación Meeting SDK, aprobada en la revisión de Zoom. Aún no se ha verificado en una reunión real organizada por una cuenta externa.",
-  },
-  "sd-card-image": {
-    title: "Una imagen de tarjeta SD lista para usar",
-    body: "Una imagen para copiar en una tarjeta de memoria, de modo que una sala arranque sin ejecutar el instalador a mano.",
   },
   "self-hosted-meetings": {
     title: "Reuniones en un servicio que alojas tú mismo",
@@ -29,21 +25,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Microsoft Teams y Webex",
     body: "Unirse a reuniones de Teams y Webex desde la propia sala. Hoy, Laptop mode (modo portátil) cubre esas llamadas.",
   },
-  "microsoft-365-calendar": {
-    title: "Reservar en un calendario de Microsoft 365",
-    body: "Hoy una sala lee un calendario de sala de Microsoft 365. Para reservarla desde las pantallas de la sala sigue haciendo falta Google Calendar.",
-  },
   "screens-in-more-languages": {
     title: "Las pantallas de la sala en más idiomas",
     body: "La pantalla de la mesa, el letrero de la puerta y la página del televisor en otros idiomas además del inglés.",
-  },
-  "door-sign-photos": {
-    title: "Tus propias fotografías en el letrero de la puerta",
-    body: "Elegir tú mismo las imágenes de fondo del letrero de la puerta.",
-  },
-  "packaged-installer": {
-    title: "Un instalador empaquetado",
-    body: "Instalar Croom como un paquete del sistema, en lugar de ejecutar el script de instalación.",
   },
 };
 

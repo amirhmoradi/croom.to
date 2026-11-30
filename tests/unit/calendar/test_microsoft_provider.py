@@ -1,9 +1,12 @@
 """
 The Microsoft 365 provider against a stand-in for Microsoft Graph and for Entra's token service (spec 2026-11-29): a local
-aiohttp server that answers the two requests the provider makes, in the shapes Microsoft documents. No tenant, no network.
+aiohttp server that answers the requests the provider makes, in the shapes Microsoft documents. No tenant, no network.
 
 What is proven here is the provider's side of the conversation: the sign-in it sends, the pages it follows, how it reads an
 event, and what it does with a 401, a 429 and a failure. Whether Microsoft answers as the stand-in does is not proven here.
+
+The stand-in also takes the writes of a room that books (spec 2026-11-29 booking); the tests of those are in
+test_microsoft_bookings.py.
 """
 
 import io
@@ -70,15 +73,39 @@ def graph_event(event_id, subject, start=WEEK_START, minutes=30, body="", locati
     return item
 
 
+def stored_time(value: dict) -> dict:
+    """A dateTimeTimeZone a create or an update sent, as Graph gives it back: seven decimals."""
+    return {"dateTime": value["dateTime"][:19] + ".0000000", "timeZone": value["timeZone"]}
+
+
+def view_instant(text: str) -> datetime:
+    """A calendar view's edge, or an event's time, as an instant (without an offset it is UTC)."""
+    return datetime.fromisoformat(text[:19]).replace(tzinfo=timezone.utc)
+
+
+ACCESS_DENIED = {"error": {"code": "ErrorAccessDenied", "message": "Access is denied. Check credentials and try again."}}
+NOT_FOUND = {"error": {"code": "ErrorItemNotFound", "message": "The specified object was not found in the store."}}
+
+
 class FakeGraph:
-    """Stands in for login.microsoftonline.com and graph.microsoft.com. `events` is what the room mailbox's calendarView holds;
-    `page_size` is how many it gives per page whatever is asked; `script` is a list of (status, headers, body) answered, first come
-    first served, before the calendar is."""
+    """Stands in for login.microsoftonline.com and graph.microsoft.com. `events` is what the room mailbox's calendar holds: the
+    calendar view gives those that overlap the time asked for, `page_size` at a time whatever is asked; `script` is a list of
+    (status, headers, body) answered, first come first served, before the calendar is.
+
+    It takes the three writes of spec 2026-11-29 booking in the shapes Microsoft documents: POST …/calendar/events answers 201
+    with the event, PATCH …/calendar/events/{id} 200 with it, DELETE 204 with nothing; an event that is not there is 404
+    ErrorItemNotFound. `may_write` is whether the application has Application Calendars.ReadWrite on the mailbox: without it (as
+    every room had before booking) a write is answered 403 ErrorAccessDenied and changes nothing. `lose_answer` makes the next
+    create happen and its answer fail, as a connection lost at the wrong moment does."""
 
     def __init__(self):
         self.events = []
         self.page_size = 10
         self.script = []
+        self.may_write = False
+        self.lose_answer = False
+        self.writes = []            # each write that reached Graph: (method, path, body)
+        self.made = 0
         self.tokens = []            # every token given, in order
         self.valid = set()          # the tokens Graph still takes
         self.token_requests = []    # each sign-in's form
@@ -91,6 +118,9 @@ class FakeGraph:
         self.app.router.add_post("/{tenant}/oauth2/v2.0/token", self.token)
         self.app.router.add_get("/v1.0/users/{mailbox}/calendar", self.calendar)
         self.app.router.add_get("/v1.0/users/{mailbox}/calendar/calendarView", self.calendar_view)
+        self.app.router.add_post("/v1.0/users/{mailbox}/calendar/events", self.create_event)
+        self.app.router.add_patch("/v1.0/users/{mailbox}/calendar/events/{event_id}", self.update_event)
+        self.app.router.add_delete("/v1.0/users/{mailbox}/calendar/events/{event_id}", self.delete_event)
 
     @property
     def graph_url(self):
@@ -114,8 +144,9 @@ class FakeGraph:
             self.valid.add(token)
         return web.json_response({"token_type": "Bearer", "expires_in": 3599, "access_token": token})
 
-    def _refused(self, request):
-        self.requests.append((request.path, dict(request.query), dict(request.headers)))
+    def _refused(self, request, read=True):
+        if read:
+            self.requests.append((request.path, dict(request.query), dict(request.headers)))
         if request.headers.get("Authorization", "").removeprefix("Bearer ") not in self.valid:
             return web.json_response({"error": {"code": "InvalidAuthenticationToken", "message": "Access token has expired."}}, status=401)
         if self.script:
@@ -137,15 +168,86 @@ class FakeGraph:
         if refused is not None:
             return refused
         skip = int(request.query.get("$skip", 0))
-        page = self.events[skip:skip + self.page_size]
+        events = self._in_view(request.query["startDateTime"], request.query["endDateTime"])
+        page = events[skip:skip + self.page_size]
         answer = {"@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('room')/calendar/calendarView", "value": page}
-        if skip + self.page_size < len(self.events):
+        if skip + self.page_size < len(events):
             query = "&".join(f"{key}={value}" for key, value in request.query.items() if key != "$skip")
             answer["@odata.nextLink"] = f"{self.graph_url}/users/{request.match_info['mailbox']}/calendar/calendarView?{query}&$skip={skip + self.page_size}"
         return web.json_response(answer)
 
+    def _in_view(self, start, end):
+        """The events that overlap the time asked for (one whose times cannot be read is given all the same)."""
+        first, last = view_instant(start), view_instant(end)
+
+        def overlaps(event):
+            try:
+                return view_instant(event["start"]["dateTime"]) < last and view_instant(event["end"]["dateTime"]) > first
+            except (KeyError, TypeError, ValueError):
+                return True
+        return [event for event in self.events if overlaps(event)]
+
     def views(self):
         return [r for r in self.requests if r[0].endswith("/calendarView")]
+
+    # -- the writes
+
+    async def _write(self, request):
+        """A write as it arrives: its body, and the answer that refuses it (a token Graph does not take, a scripted answer, a mailbox
+        that is not there, an application that may only read), or None."""
+        body = await request.json() if request.can_read_body else None
+        refused = self._refused(request, read=False)
+        self.writes.append((request.method, request.path, body))
+        if refused is None and not self.may_write:
+            refused = web.json_response(ACCESS_DENIED, status=403)
+        return body, refused
+
+    def _event(self, event_id):
+        return next((event for event in self.events if event["id"] == event_id), None)
+
+    async def create_event(self, request):
+        body, refused = await self._write(request)
+        if refused is not None:
+            return refused
+        self.made += 1
+        event = {
+            "@odata.etag": 'W/"new"', "id": f"AAMkAGNew{self.made}=", "subject": body.get("subject", ""),
+            "bodyPreview": body.get("body", {}).get("content", "")[:255], "body": dict(body.get("body", {"contentType": "text", "content": ""})),
+            "start": stored_time(body["start"]), "end": stored_time(body["end"]), "isAllDay": False, "isCancelled": False,
+            "isOrganizer": True, "showAs": "busy", "type": "singleInstance", "seriesMasterId": None, "sensitivity": "normal",
+            "location": {"displayName": "", "locationType": "default"},
+            "organizer": {"emailAddress": {"name": "Room 1", "address": request.match_info["mailbox"]}}, "attendees": [],
+            "responseStatus": {"response": "organizer", "time": "0001-01-01T00:00:00Z"},
+            "onlineMeeting": None, "onlineMeetingUrl": None,
+        }
+        if "transactionId" in body:     # "only returned in a response payload if an app has set it"
+            event["transactionId"] = body["transactionId"]
+        self.events.append(event)
+        if self.lose_answer:
+            self.lose_answer = False
+            return web.json_response({"error": {"code": "UnknownError", "message": ""}}, status=504)
+        return web.json_response(event, status=201)
+
+    async def update_event(self, request):
+        body, refused = await self._write(request)
+        if refused is not None:
+            return refused
+        event = self._event(request.match_info["event_id"])
+        if event is None:
+            return web.json_response(NOT_FOUND, status=404)
+        for key, value in body.items():
+            event[key] = stored_time(value) if key in ("start", "end") else value
+        return web.json_response(event)
+
+    async def delete_event(self, request):
+        _, refused = await self._write(request)
+        if refused is not None:
+            return refused
+        event = self._event(request.match_info["event_id"])
+        if event is None:
+            return web.json_response(NOT_FOUND, status=404)
+        self.events.remove(event)
+        return web.Response(status=204)
 
 
 @pytest.fixture
@@ -579,6 +681,7 @@ class TestMailbox:
 
 def room_config(secret_file, **calendar):
     config = Config()
+    config.data_dir = str(secret_file.parent / "data")      # where the room keeps its bookings: never this machine's own
     config.calendar.providers = ["microsoft"]
     config.calendar.microsoft_tenant_id = TENANT
     config.calendar.microsoft_client_id = CLIENT
@@ -730,8 +833,12 @@ class TestCheckCommand:
         assert "Design review" in lines[0] and lines[0].endswith("Zoom link")
         assert "Board call" in lines[1] and lines[1].endswith("Teams link (the room does not join Teams)")
         assert "Lunch" in lines[2] and lines[2].endswith("no video link")
-        assert text.rstrip().endswith("Bookings: the room reads this calendar and does not book in it. Use now, Book room and End now at "
-                                      "the room's screens need Google Calendar: book this room in Outlook.")
+        # the application of this stand-in may only read the mailbox, as every room's could before the room booked: not a failure
+        assert text.rstrip().endswith(
+            "Bookings: the application may only read this room mailbox, so the door sign and the room page do not book it: people "
+            "book the room in Outlook. To book from the room's screens, give the application Application Calendars.ReadWrite on this "
+            "mailbox in Exchange Online (a new grant can take up to two hours).")
+        assert len(graph.events) == 4 and [w[0] for w in graph.writes] == ["POST"]     # the one create it tried was refused
         assert SECRET not in text and "token-1" not in text
 
     async def test_says_when_nothing_is_booked(self, graph, secret_file):

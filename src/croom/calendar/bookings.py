@@ -15,6 +15,11 @@ it does as for its own bookings, on the spot or at the next poll. A booking writ
 Google was out of reach is written whatever Google has meanwhile: the room's word goes for its own, and a booking it
 overlaps is shown on it as a clash for a person to sort out. Booked while Google answers, a time Google has taken is
 refused instead, with the person still at the screen.
+
+A Microsoft 365 room mailbox is booked the same way (spec 2026-11-29 booking): where this file says Google, read the room's
+calendar. Its provider has the same methods, its name in the words people read is `calendar_name` ("Outlook"), and it differs in
+one thing, `read_only_when_refused`: a calendar that refuses a write is from then on one the room only reads, so nothing waits
+for it (the person is told to book in Outlook, and `on_refused` tells the calendar service).
 """
 
 import asyncio
@@ -56,6 +61,11 @@ class SlotTaken(BookingError):
 
 class UnknownBooking(BookingError):
     status = 404
+
+
+class BookingRefused(BookingError):
+    """The room's calendar no longer takes changes from the room (a Microsoft 365 room mailbox its application may only read)."""
+    status = 503
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -247,10 +257,15 @@ class RoomBookings:
     Google has after every poll (remember), says whether Google answers (set_online), and asks it to send what waits (sync)."""
 
     def __init__(self, store_path, cache_path, room_name: str, booking_start: str = "08:00", booking_end: str = "18:00",
-                 clock: Optional[Callable[[], datetime]] = None):
+                 clock: Optional[Callable[[], datetime]] = None, calendar_name: str = "Google Calendar", refused: str = REFUSED,
+                 read_only_when_refused: bool = False):
         self.store_path = Path(store_path)
         self.cache_path = Path(cache_path)
         self.room_name = room_name
+        self.calendar_name = calendar_name        # what people call the calendar: "Google Calendar", or "Outlook"
+        self.refused = refused                    # what to say when the calendar refuses a write
+        self.read_only_when_refused = read_only_when_refused
+        self.on_refused: Optional[Callable[[], None]] = None   # told when a refusal has made the calendar one the room only reads
         self.set_hours(booking_start, booking_end)
         self.clock = clock or (lambda: datetime.now().astimezone())
         self._provider = None
@@ -480,10 +495,26 @@ class RoomBookings:
                 self._records.remove(booking)
                 self._save()
                 raise
+            except CalendarWriteRefused:
+                raise self._read_only_now() from None
             except asyncio.TimeoutError:
                 self._online = False
-                logger.warning(f"Google did not answer in {INTERACTIVE_WAIT_S:.0f} s: keeping {title!r} to send later")
+                logger.warning(f"{self.calendar_name.split()[0]} did not answer in {INTERACTIVE_WAIT_S:.0f} s: keeping {title!r} to send later")
         return booking
+
+    def _read_only_now(self) -> BookingRefused:
+        """The calendar refused a write and is from now on one the room only reads (read_only_when_refused): what the room had still to
+        send is dropped, its own list with it (the calendar is the word on every booking now), and the calendar service is told. The
+        error is for the person at the screen."""
+        waiting = sum(1 for b in self._records if b.pending) + sum(1 for x in self._ended if x.pending)
+        if waiting:
+            logger.warning(f"{waiting} change{'s' if waiting != 1 else ''} made at the room's screens had not reached {self.calendar_name} "
+                           "and will not be sent")
+        self._records, self._ended = [], []
+        self._save()
+        if self.on_refused is not None:
+            self.on_refused()
+        return BookingRefused(self.refused)
 
     def _find(self, key: str) -> Booking:
         for b in self._records:
@@ -549,6 +580,8 @@ class RoomBookings:
             try:
                 async with self._lock:
                     await asyncio.wait_for(self._send(booking), INTERACTIVE_WAIT_S)
+            except CalendarWriteRefused:
+                raise self._read_only_now() from None
             except asyncio.TimeoutError:
                 self._online = False
         return booking
@@ -562,13 +595,19 @@ class RoomBookings:
         async with self._lock:
             waiting = [b for b in self._records if b.pending] + [x for x in self._ended if x.pending]
             for booking in sorted(waiting, key=lambda b: b.created):
-                if not await self._send(booking):
+                try:
+                    if not await self._send(booking):
+                        break
+                except CalendarWriteRefused:
+                    self._read_only_now()
                     break
 
     async def _send(self, booking, at_the_screen: bool = False) -> bool:
         """One booking's change to Google. True when it went (or there was nothing to send); False when Google is out of reach or
-        refuses, and the change waits. At the screen, a time Google has taken since the last poll is refused (SlotTaken)."""
+        refuses, and the change waits. At the screen, a time Google has taken since the last poll is refused (SlotTaken). A calendar
+        that is read-only once it refuses (read_only_when_refused) raises CalendarWriteRefused instead of waiting."""
         provider, calendar_id = self._provider, self._calendar_id
+        name = self.calendar_name
         try:
             if isinstance(booking, EarlyEnd):
                 await provider.end_meeting_early(calendar_id, booking.google_id, booking.ended)
@@ -583,11 +622,14 @@ class RoomBookings:
                     await provider.update_booking(calendar_id, booking.google_id, booking.title, booking.start, booking.end)
                 else:
                     if at_the_screen:
-                        taken = [e for e in await provider.get_events(calendar_id, booking.start, booking.end)
+                        # (a meeting End now ended at the room is over, whatever length the calendar still holds for it)
+                        ended = {x.google_id: x for x in self._ended}
+                        found = [self._as_ended(e, ended.get(e.id)) for e in await provider.get_events(calendar_id, booking.start, booking.end)]
+                        taken = [e for e in found
                                  if e.booking_id != booking.id and e.status != "cancelled" and e.response_status != "declined"
                                  and e.start_time < booking.end and e.end_time > booking.start]
                         if taken:
-                            raise SlotTaken(f"That time was just booked in Google Calendar: {taken[0].title}")
+                            raise SlotTaken(f"That time was just booked in {name}: {taken[0].title}")
                     verb = "Started" if booking.start == booking.created.replace(second=0, microsecond=0) else "Booked"
                     booking.google_id = await provider.create_booking(calendar_id, booking.id, booking.title, booking.start,
                                                                       booking.end, f"{verb} on the {self.room_name} {booking.source}")
@@ -595,13 +637,15 @@ class RoomBookings:
         except SlotTaken:
             raise
         except CalendarWriteRefused as e:
-            self._problem = REFUSED
-            logger.warning(f"Google refused {booking.title!r}: {e}")
+            logger.warning(f"{name.split()[0]} refused {booking.title!r}: {e}")
+            if self.read_only_when_refused:
+                raise
+            self._problem = self.refused
             self._save()
             return False
         except Exception as e:
             self._online = False
-            logger.warning(f"Could not send {booking.title!r} to Google, keeping it to send later: {e}")
+            logger.warning(f"Could not send {booking.title!r} to {name.split()[0]}, keeping it to send later: {e}")
             self._save()
             return False
         self._problem = None

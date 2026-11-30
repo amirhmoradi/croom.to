@@ -49,7 +49,7 @@ Croom is young, and it says so. This is where each part stands.
 | **Google Meet** | Joins signed in as the room's own Google Workspace user. Mute, camera, raise hand, captions, layout, reactions, participants, chat and host actions from the table. |
 | **Jitsi Meet, on a server you name** | Joins a meeting on your organization's own Jitsi Meet server, so that the call itself runs there: from a booking's link or a typed one, with mute, camera, raise hand, gallery and speaker view, participants, chat, and a moderator's mute and remove from the table. A lobby, a password and a server that asks for a token are handled. No reactions and no captions: Jitsi's interface gives no way. Tested against a stand-in, and tried against a self-hosted server in containers; not yet in a real room ([setup](docs/reference.md#join-jitsi-meet-on-a-server-of-your-own)). |
 | **Google Calendar** | Reads the room's calendar, and books, cancels and ends meetings from the room's screens. Keeps working from its own copy while Google is out of reach. |
-| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph, and joins the ones with a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet servers. Read only: booking from the room's screens needs Google Calendar. Tested against a stand-in for Microsoft Graph, not yet against a real tenant ([setup](docs/reference.md#read-a-microsoft-365-room-calendar)). |
+| **Microsoft 365 calendar** | Reads a room mailbox's bookings through Microsoft Graph, and joins the ones with a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet servers. Use now, Book, Cancel and End now at the room's screens write to that calendar when the application is allowed to; with the read permission alone the room stays read-only and says so. Tested against a stand-in for Microsoft Graph, not yet against a real tenant ([setup](docs/reference.md#read-a-microsoft-365-room-calendar)). |
 | **Microsoft Teams, Webex** | The join code from the first prototype is still there and is untested. Use a laptop for these calls: [Laptop mode](docs/reference.md#configure-a-room) lends the room's camera and the TV to a laptop at the table. |
 | **TV control** | LG, Samsung, Sony, Roku TV, Fire TV and Google TV sets, found and paired from the table: power, input, volume, a full remote, and a touchpad on the room's screen. Built and tested against stand-in TVs; a room confirms it on first use. What each brand does is in the [reference](docs/reference.md#tv-brands). |
 | **Camera and sound** | Pan, tilt, zoom, presets, a live picture on the table, and **Frame people**, for cameras with V4L2 controls such as the Logitech MeetUp. Speaker volume and microphone level through PipeWire. Optional, and off until chosen: [Auto framing](docs/reference.md#auto-framing-and-counting-the-people-in-the-room) during calls, and a count of the people in the room. |
@@ -101,6 +101,18 @@ Five guides take a room from an empty SD card to its first meeting. Follow them 
 
 For a touch screen on the table, run `sudo bash installer/install-kiosk.sh --url http://<device>:8080/` on a second Pi. For the dashboard, run `sudo bash installer/install-dashboard.sh --admin-email you@example.com` on a third.
 
+### From a package
+
+The room computer's installer also comes as a Debian package, for a Raspberry Pi and for a PC: `sudo apt install ./croom_<version>_all.deb`, then `sudo croom-setup`, then one reboot. The package is the installer and the command that runs it. It is not the room's software, which the room still updates itself from **Settings**. `sudo apt remove croom` removes a room and keeps its settings; `sudo apt purge croom` removes those too.
+
+The package is checked in Debian and Ubuntu containers at every change to it. It has not been installed on a Raspberry Pi or on a real PC yet, and there is no apt repository. Until the project publishes a release that carries the file, it is built from a clone with `bash packaging/build-deb.sh`. The reference has the details: [Install from the package](docs/reference.md#install-from-the-package).
+
+### From an SD card image
+
+For a Raspberry Pi there is also a card image, `croom-<version>-for-raspberry-pi-arm64.img.xz`: write it to a card, answer Raspberry Pi OS's first-start questions on the TV, and the card installs the room by itself and restarts. It is Raspberry Pi OS (64-bit, with the desktop) as Raspberry Pi publishes it, with the croom package and a first-start step added; the room's software is downloaded at that first start, which needs the internet. No user and no password is in the image.
+
+**The image has never been started on a Raspberry Pi.** It was built from Raspberry Pi's own image and inspected, and two tries at an emulator did not reach Raspberry Pi OS. Until the project publishes a release that carries the file, it is built from a clone with `bash image/build-image.sh`. The reference has the steps and what was verified: [Start from the SD card image](docs/reference.md#start-from-the-sd-card-image). Raspberry Pi is a trademark of Raspberry Pi Ltd.
+
 ### A PC instead of a Raspberry Pi
 
 The room computer can be an ordinary PC (a mini PC or NUC, x86-64) with **Debian 13** or **Ubuntu 24.04 LTS**, installed without a desktop environment. The commands are the same, followed by one reboot. The installer checks the PC first and changes nothing on one it cannot set up; it then adds the bare desktop the TV's browser needs and signs the room's user in to it at boot.
@@ -137,6 +149,7 @@ Which document to open:
 | **Look after rooms** day to day | The three technical manuals below, each with a troubleshooting table, and [Settings on the table screen](docs/reference.md#settings-on-the-table-screen) in the reference. |
 | **Tell people how to use a room** | [Book the conference room and run your meeting from the table](docs/guides/croom-employee-guide.pdf). |
 | **Know exactly** what a setting, a route or a file does, or what has been verified | The [reference](docs/reference.md). It has a table of contents, and one table of [what is verified, and what is not](docs/reference.md#what-is-verified-and-what-is-not). |
+| **Ask a question**, or tell us what you installed Croom on | [Discussions](https://github.com/amirhmoradi/croom.to/discussions). How we treat each other there is in the [code of conduct](CODE_OF_CONDUCT.md). |
 | **Contribute** | [CONTRIBUTING.md](CONTRIBUTING.md), then [AGENTS.md](AGENTS.md) for the rules that are easy to break, and the [design specs](docs/superpowers) for why things are as they are. |
 | **Report a security problem**, or read what Croom protects | [SECURITY.md](SECURITY.md), and [Privacy and security, plainly](#privacy-and-security-plainly) below. |
 

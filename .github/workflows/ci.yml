@@ -76,13 +76,24 @@ jobs:
 
       - name: Shell scripts parse
         run: |
-          for script in installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh; do
+          for script in installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh \
+              packaging/build-deb.sh packaging/debian/croom-setup packaging/debian/postinst packaging/debian/postrm \
+              image/build-image.sh image/files/croom-first-boot; do
             bash -n "$script"
           done
 
       # Errors only: the installers run as root on someone's room device.
       - name: Shellcheck (installers)
         run: shellcheck --severity=error installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/croom-dashboard/files/backup.sh .github/scripts/*.sh
+
+      # The package's scripts are held to more: one of them deletes folders
+      # as root when the package is removed.
+      - name: Shellcheck (the package's scripts, warnings too)
+        run: shellcheck --severity=warning packaging/build-deb.sh packaging/debian/croom-setup packaging/debian/postinst packaging/debian/postrm
+
+      # So are the SD card image's: one runs as root at a card's first start.
+      - name: Shellcheck (the image's scripts, warnings too)
+        run: shellcheck --severity=warning image/build-image.sh image/files/croom-first-boot
 
   room:
     name: Room software (${{ matrix.shard.name }})
@@ -114,11 +125,13 @@ jobs:
           cache-dependency-path: pyproject.toml
 
       # evdev has no wheel; xvfb gives the tests that open a browser window a
-      # screen; the fonts are the ones the PDF guides fall back to.
+      # screen; the fonts are the ones the PDF guides fall back to. mtools
+      # writes the boot partition of the SD card image: without it the tests
+      # that build a small image (tests/unit/image) skip themselves.
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev xvfb
+          sudo apt-get install -y --no-install-recommends python3-dev gcc libc6-dev xvfb mtools
 
       - name: Install Croom and its test tools
         run: python -m pip install -e ".[dev]" pytest-xdist pytest-rerunfailures

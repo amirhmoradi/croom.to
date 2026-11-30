@@ -52,7 +52,7 @@ def test_the_contributor_prerequisites_and_the_debian_control_file_ask_for_the_p
     assert "- **Build tools on Linux**: `sudo apt-get install -y python3-dev gcc libc6-dev`" in contributing
     assert "`pip install -e \".[dev]\"` compiles `evdev`" in contributing
     control = (repo / "packaging" / "debian" / "control").read_text(encoding="utf-8")
-    depends = control.split("\nDepends:", 1)[1].split("\nRecommends:", 1)[0]
+    depends = control.split("\nDepends:", 1)[1].split("\nHomepage:", 1)[0]      # the control file has no Recommends since it is the installer's
     entries = [entry.strip() for entry in depends.replace("\n", " ").split(",")]
     for needed in ("python3 (>= 3.11)", "python3-dev", "gcc", "libc6-dev"):
         assert needed in entries, needed

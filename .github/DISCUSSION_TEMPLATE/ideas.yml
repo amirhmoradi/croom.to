@@ -1,0 +1,22 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you write: look at the [roadmap](https://croom.to/en/roadmap) and search the existing ideas. A thumbs-up on an idea that is already here counts for more than a second copy of it.
+  - type: textarea
+    id: need
+    attributes:
+      label: What were you trying to do in the room?
+      description: The situation first, not the feature. Who was in the room, and what got in their way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What do you do today instead?

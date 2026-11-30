@@ -216,7 +216,7 @@ export const GUIDES_FR: Guide[] = [
     faq: [
       {
         q: "Est-ce que cela fonctionne sans Google Workspace ?",
-        a: "Ce guide en a besoin : chaque salle est une ressource de type salle dans la console d’administration Google Workspace. À la place, une salle peut lire une boîte aux lettres de salle Microsoft 365. Elle affiche alors les réservations et permet de les rejoindre, mais elle ne peut pas réserver depuis ses propres écrans, et cette voie est testée sur un simulateur seulement. Les étapes figurent dans docs/reference.md dans le dépôt.",
+        a: "Ce guide en a besoin : chaque salle est une ressource de type salle dans la console d’administration Google Workspace. À la place, une salle peut lire une boîte aux lettres de salle Microsoft 365. Elle affiche alors les réservations et permet de les rejoindre, et elle réserve depuis ses propres écrans quand elle est autorisée à écrire dans la boîte aux lettres ; cette voie est testée sur un simulateur seulement. Les étapes figurent dans docs/reference.md dans le dépôt.",
       },
       {
         q: "Que peut faire la clé ?",
@@ -457,7 +457,7 @@ export const GUIDES_FR: Guide[] = [
       { type: "h2", text: "Réserver à la porte" },
       {
         type: "p",
-        text: "La réservation demande que la salle soit reliée à Google Agenda, avec son agenda partagé de façon que la salle puisse modifier les événements. Une salle qui lit un calendrier Microsoft 365 affiche ses réservations, et indique « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. Personne n’a besoin d’identifiant ni de code PIN sur l’afficheur.",
+        text: "La réservation demande que la salle soit reliée à un agenda dans lequel elle peut écrire : Google Agenda, partagé de façon que la salle puisse modifier les événements, ou une boîte aux lettres de salle Microsoft 365 dans laquelle la salle est autorisée à écrire. Une salle Microsoft 365 qui ne peut que lire son calendrier affiche ses réservations, et indique « Book this room in Outlook » (réservez cette salle dans Outlook) là où se trouveraient les boutons. Personne n’a besoin d’identifiant ni de code PIN sur l’afficheur.",
       },
       {
         type: "steps",
@@ -959,10 +959,9 @@ export const GUIDES_FR: Guide[] = [
           "Une réservation qui n’a qu’un lien Teams ou Webex est affichée comme une réservation, sans qu’il soit proposé de la rejoindre. La salle rejoint Zoom et Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "La salle lit ce calendrier et n’y réserve pas. « Use now » (utiliser maintenant), « Book room » (réserver la salle) et « End now » (terminer maintenant) demandent Google Agenda : une salle Microsoft 365 n’en a donc aucun. Ses écrans indiquent « Book this room in Outlook: booking here needs Google Calendar » (réservez cette salle dans Outlook, réserver ici demande Google Agenda). On réserve la salle dans Outlook.",
+        text: "Avec l’accès en lecture que ce guide met en place, la salle lit ce calendrier et n’y réserve pas : ses écrans indiquent « Book this room in Outlook: booking here is not set up » (réservez cette salle dans Outlook, la réservation ici n’est pas configurée), et on réserve la salle dans Outlook. « Use now » (utiliser maintenant), « Book room » (réserver la salle), « Cancel » (annuler) et « End now » (terminer maintenant) fonctionnent dès que l’application est aussi autorisée à écrire dans la boîte aux lettres de salle : le rôle Application Calendars.ReadWrite, attribué avec la même étendue, donc toujours pour les seules boîtes aux lettres de salle. La salle se met alors à réserver d’elle-même. Cette étape figure dans docs/reference.md dans le dépôt, et elle aussi n’est testée que sur un simulateur.",
       },
       {
         type: "p",
@@ -1046,10 +1045,9 @@ export const GUIDES_FR: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Peut-on réserver la salle sur l’afficheur de porte ou sur la table ?",
-        a: "Pas avec un calendrier Microsoft 365. La salle le lit et n’y réserve pas, et ses écrans indiquent « Book this room in Outlook » (réservez cette salle dans Outlook). Réserver depuis les écrans de la salle demande Google Agenda.",
+        a: "Seulement quand l’application est autorisée à écrire dans la boîte aux lettres de salle. Avec l’accès en lecture que ce guide met en place, la salle lit le calendrier et ses écrans indiquent « Book this room in Outlook » (réservez cette salle dans Outlook). Avec le rôle Application Calendars.ReadWrite sur les boîtes aux lettres de salle, « Use now », « Book », « Cancel » et « End now » écrivent dans ce calendrier. Cela est testé sur un simulateur seulement, jamais sur un vrai locataire Microsoft 365.",
       },
       {
         q: "La salle rejoindra-t-elle une réunion Teams du calendrier ?",
@@ -1057,7 +1055,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "Que peut lire l’application ?",
-        a: "Seulement les calendriers des boîtes aux lettres de salle que vous avez placées dans son étendue, et elle n’écrit jamais. Le rôle est Application Calendars.Read parce que la salle a besoin du texte de chaque invitation pour y trouver le lien Zoom ou Meet et son code secret.",
+        a: "Seulement les calendriers des boîtes aux lettres de salle que vous avez placées dans son étendue, et avec ce rôle elle n’écrit jamais. Le rôle est Application Calendars.Read parce que la salle a besoin du texte de chaque invitation pour y trouver le lien Zoom ou Meet et son code secret.",
       },
       {
         q: "Où le secret client est-il conservé ?",

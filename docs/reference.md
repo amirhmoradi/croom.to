@@ -14,6 +14,8 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
 - **Set a room up**
   - [Set up a room](#set-up-a-room): one room or several, the commands, the installer's options, updating
   - [A room's first run](#a-rooms-first-run): the quick start's room, the address on the TV, **Get started**
+  - [Install from the package](#install-from-the-package): the installer as a `.deb`, and what `apt remove` does
+  - [Start from the SD card image](#start-from-the-sd-card-image): a card that installs the room at its first start
   - [A PC as the room computer](#a-pc-as-the-room-computer)
   - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
   - [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own): name the server, links, passwords and lobbies, a server that asks for a token
@@ -68,6 +70,11 @@ same text, as pages for the Confluence space, is in [docs/guides/confluence](../
 no calendar and no file to edit. What such a room does when it first starts is under
 [A room's first run](#a-rooms-first-run). The rest of this section is the path for several rooms.
 
+The installer also comes as a Debian package, with the command `croom-setup` in the script's place:
+[Install from the package](#install-from-the-package). For a Raspberry Pi there is also a card image that runs the
+installer by itself at its first start, which has never yet been started on a Raspberry Pi:
+[Start from the SD card image](#start-from-the-sd-card-image).
+
 Follow the five guides in this order:
 
 1. [Set up the Croom dashboard](../docs/guides/croom-dashboard.pdf): a
@@ -90,8 +97,8 @@ Follow the five guides in this order:
    Zoom user per room, and the credentials file on the device.
 
 A room whose bookings are in Microsoft 365 skips guide 3 and follows [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
-below: an app registration, the permission to read the room mailboxes, and four values in **Settings**. The room page and the door sign
-do not book in a Microsoft 365 calendar.
+below: an app registration, the permission to read the room mailboxes (and to write to them, for a room that is booked from its
+screens), and four values in **Settings**.
 
 For an SMT1019 wall panel at the door, set a new panel up as
 [android/door-sign/README.md](../android/door-sign/README.md#room-settings-the-app-as-the-panels-device-owner) says under
@@ -217,6 +224,198 @@ installer keeping the room as it is. **Not verified**: any of it on a Raspberry 
 TV, and a first call through it. What a container cannot show is listed under
 [What was verified, and how](#what-was-verified-and-how).
 
+## Install from the package
+
+The room computer's installer also comes as a Debian package, `croom_<version>_all.deb`. It is for people who do not pipe
+a script into a root shell, and for organisations that install software only as packages. One file serves every room
+computer the installer does: a Raspberry Pi (Raspberry Pi OS 64-bit, Bookworm or Trixie) and a PC (Debian 13 or Ubuntu
+24.04 LTS).
+
+**The package has not been installed on a Raspberry Pi or on a real PC yet.** It is checked in containers only
+([What was verified of the package](#what-was-verified-of-the-package)). Treat the first room installed from it as a
+trial.
+
+```bash
+sudo apt install ./croom_<version>_all.deb       # the installer and what it needs first; it starts nothing
+sudo croom-setup --name "Board room"             # the installer itself: several minutes, and it needs the internet
+sudo reboot
+```
+
+**Where the file is.** Releases that carry it are tagged `v<version>` on GitHub, with the file's SHA-256 beside it. Until
+the project has published one, build it from a clone: `bash packaging/build-deb.sh` writes
+`dist/croom_<version>_all.deb` (it needs `dpkg-deb` only, and installs nothing). The workflow
+`.github/workflows/package.yml` builds and checks the package on demand, on a tag `v*` and when a change touches it, keeps
+it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes. There is **no apt
+repository**: `apt upgrade` finds no newer package by itself.
+
+**The package is the installer, not the room's software.** It carries `installer/install.sh` as it was at the commit the
+package was built from (`/usr/share/croom/installer/install.sh`, with that commit in `/usr/share/croom/COMMIT`) and the
+command `croom-setup` (`/usr/sbin/croom-setup`), which runs it with the same options (`sudo croom-setup --help`). It
+depends on what the installer needs before it can ask apt for anything: Python 3.11 or newer with `venv` and its headers,
+`gcc` and `libc6-dev` (the installer compiles `evdev`), `git`, `curl` and `ca-certificates`. The browser, the desktop and
+the sound are still installed by the installer, after its checks: a PC that it refuses was given no desktop by apt.
+
+The room's software stays where the installer puts it: in release folders under `/opt/croom/releases`, which
+**Settings**, then **Software** updates and switches back ([Software updates](#software-updates)). The package owns no
+file there, nor under `/etc/croom` or `/var/lib/croom`, so apt and the room's own updates never write the same file.
+`croom-setup` installs the newest commit of `main`, as the script does, and not the commit the package was built from: a
+room that **Settings** had moved forward would otherwise be moved back.
+
+Installing the package does not run the installer, for three reasons: the installer asks apt for packages, which apt
+cannot give while it is installing this one; it downloads for several minutes; and it must be told which account the
+room runs as (`sudo`'s user, or `--user NAME`).
+
+### What install, upgrade, remove and purge do
+
+| Command | What it does |
+|---|---|
+| `sudo apt install ./croom_<version>_all.deb` | Puts the installer and `croom-setup` in place and says what to run next. It starts nothing and makes no room. |
+| The same command with a newer file | Replaces the installer and `croom-setup`. On a machine that is a room it says "this machine is a room already, and its software was not changed or restarted": no release is built, the link is not moved, no service is restarted. |
+| `sudo croom-setup` | Runs the installer: on a new machine it makes the room; on a room it updates the software and keeps the settings, as running the script again does. |
+| `sudo apt remove croom` | The machine stops being a room. `croom.service`, `croom-admin.service` and `croom-ui.service` are stopped, disabled and deleted, and `/opt/croom` is removed (the releases and the meeting browser), with `/etc/sudoers.d/croom`, the Start Croom desktop icon, the line of the desktop's autostart that parks the pointer and, on Ubuntu, `/etc/apparmor.d/croom-chromium`. **Kept:** `/etc/croom` (the config and the keys), `/var/lib/croom` (the Google sign-in, the PIN, the bookings), `/var/lib/croom-admin` and `/var/log/croom`. Installing the package and running `croom-setup` again brings the same room back. |
+| `sudo apt purge croom` | Also removes those four folders, and the small system files the installer wrote for the room: `/etc/udev/rules.d/99-croom-uinput.rules`, `/etc/modules-load.d/croom-uinput.conf`, `/etc/systemd/journald.conf.d/90-croom.conf` and, on a PC, `/etc/lightdm/lightdm.conf.d/50-croom.conf` (the PC then shows LightDM's sign-in screen at its next start). |
+
+**Never undone**, by remove or by purge: the keyboard layout, kanshi's profile for the TV (the one it replaced is still
+beside it as `config.before-croom`), the groups the room's user joined, the packages the installer added and, on a PC,
+the desktop it set up. Undoing them could take from the machine something its owner uses.
+
+**A room installed with the script is the same room.** The package looks at the folders, not at how they came to be.
+Installing it on a room the script installed changes nothing, `sudo croom-setup` then updates that room, and
+`sudo apt remove croom` removes it.
+
+Not in the package: the table screen (`install-kiosk.sh`) and the dashboard (`install-dashboard.sh`), which are still
+run from a clone of the repository.
+
+### What was verified of the package
+
+Everything below was run in disposable Docker containers by `.github/scripts/pc_install_check.sh package`, on the file
+the workflow built. Nothing was run on a Raspberry Pi or on real PC hardware.
+
+- **Debian 13 and Ubuntu 24.04 (x86-64), the package's whole life.** apt installs it with what it depends on, and with no
+  desktop, browser or sound; installing it makes no room and asks systemd nothing; `croom-setup` refuses a system without
+  systemd and leaves every file as it was, then installs a single room, which starts on a desktop without a screen and
+  answers on port 8080 on its first run; a newer package installed over the running room leaves its release, its units,
+  its config and its process as they were; `apt remove` asks systemd to stop and disable the services, deletes them and
+  `/opt/croom`, and keeps the settings; the package and `croom-setup` again bring the room back with the config it had;
+  `apt purge` leaves none of the folders and files named above.
+- **Debian 12 (x86-64).** The package installs (Python 3.11 is its floor), and `croom-setup` refuses the PC as the
+  installer does, changing nothing.
+- **Debian 12 and 13 on arm64**, the systems Raspberry Pi OS is built from. apt installs the package with what it
+  depends on, and `croom-setup --help` runs. A Raspberry Pi's install steps are not run there: a container is not a
+  Raspberry Pi, and Debian lacks Raspberry Pi's own packages.
+
+**Not verified:** the package on a Raspberry Pi with Raspberry Pi OS, or on a real PC. `croom-setup` on a Raspberry Pi
+is the installer that real rooms were installed with, run from another path: that it is the same file is tested, and
+that it behaves the same there is not. systemd really stopping and disabling the services on `apt remove` was not seen
+either: in a container `systemctl` is a stand-in that writes down what it was asked.
+
+## Start from the SD card image
+
+A memory card written with Croom's image becomes a room by itself. At its first start it installs the room's software,
+restarts, and the TV says where to open the room page. Nobody signs in to run the installer.
+
+**The image has never been started on a Raspberry Pi.** It was built from Raspberry Pi's own image, and what was built
+was read back and inspected. Two tries at starting it in an emulator did not reach Raspberry Pi OS
+([What was verified of the image](#what-was-verified-of-the-image)). Treat the first card as a trial, and please
+[tell us how it went](https://github.com/amirhmoradi/croom.to/issues).
+
+**What it is.** Raspberry Pi OS (64-bit, with the desktop, Debian 13 "trixie") exactly as Raspberry Pi publishes it, with
+five files added and nothing changed or removed. It is for a Raspberry Pi 4 (4 GB) or 5, and not for a PC. Raspberry Pi
+is a trademark of Raspberry Pi Ltd.
+
+**The room's software is not in the image.** The card installs it at its first start, so that first start needs the
+internet and takes the time of an install. How long that is on a Raspberry Pi has not been timed.
+
+**No user and no password is in the image.** Raspberry Pi OS asks for them on the TV at its first start, as it does on
+any card.
+
+**Where the file is.** `croom-<version>-for-raspberry-pi-arm64.img.xz`, about 1.5 GB, with its SHA-256 beside it.
+Releases that carry it are tagged `v<version>` on GitHub. Until the project has published one, build it from a clone:
+`bash image/build-image.sh` writes it to `dist/`. The build needs no root (it writes inside the image file with mtools
+and `debugfs`), downloads Raspberry Pi's image (1.4 GB) and checks its SHA-256, and needs about 10 GB of disk. The
+workflow `.github/workflows/image.yml` builds and inspects the image on demand, on a tag `v*` and when a change touches
+it, keeps it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes.
+
+### Write the card and start the room
+
+1. **Write the image to a card** of 16 GB or more, with any tool that writes an image file to a card (Raspberry Pi
+   Imager can). Unpacked, the system is 6.7 GB, and the room's software adds about 1.4 GB (measured on a PC's Debian).
+2. **Name the room, if you like.** The card's first partition is named `bootfs` and opens on any computer. In its file
+   `croom.txt`, write the name after `name=`, on one line of 80 characters at most: `name=Board room`. Left empty, the
+   room is named after the machine. The name can be changed later under **Options**, **Settings**, **Room**.
+3. **Put the card in the Raspberry Pi**, with the TV on its HDMI port, a network cable if you have one, and a keyboard
+   and a mouse for the first minutes.
+4. **Answer Raspberry Pi OS's first-start questions on the TV.** Among them are a user name and a password, and the
+   Wi-Fi when there is no cable. The room runs as that user.
+5. **Wait.** The TV shows the Raspberry Pi desktop, and nothing about Croom, while the room is installed. Then the Pi
+   restarts by itself and the TV shows **Set up this room** with the address of the room page
+   ([A room's first run](#a-rooms-first-run)). From there on it is the quick start's room.
+
+Raspberry Pi Imager can also set the user and the Wi-Fi before it writes a card. **Whether it offers that for an image
+file you choose yourself, and which user it then leaves, has not been tried.** The first start waits for a user either
+way.
+
+**If the TV still shows the desktop after half an hour**, open a terminal on it (or SSH, if you turned it on):
+
+```bash
+sudo tail -n 20 /var/log/croom-first-boot.log     # what the first start is doing, or waiting for
+sudo systemctl status croom-first-boot            # an install that failed is tried again 5 minutes later
+sudo apt install /usr/lib/croom-image/croom_*_all.deb && sudo croom-setup     # or install by hand, from the card
+```
+
+A Pi on which the installer was run by hand is left alone by the first start from then on: it finds a room there, marks
+itself done, and neither installs nor restarts.
+
+### What the first start does
+
+`croom-first-boot.service` runs `/usr/lib/croom-image/croom-first-boot` at every start until it has finished once
+(`/var/lib/croom-image/done` then says so):
+
+1. It waits for the machine's user: the first-start questions must be finished. The room's user is the one the desktop
+   signs in at boot.
+2. It waits for the internet (`https://github.com` must answer).
+3. It installs the croom package from the card (`/usr/lib/croom-image/croom_<version>_all.deb`; everything the package
+   depends on is in Raspberry Pi OS already) and runs `croom-setup --user <user>`, with `--name` when `croom.txt` gives
+   a name. A name of more than 80 characters is left out, and the log says so.
+4. It marks itself done, disables itself and restarts the Pi.
+
+If the installer fails (the network went, a mirror did not answer), the service ends with an error and systemd starts
+it again 5 minutes later. `croom-setup` installs the newest `main`, as the script does: the room's version is the day of
+the first start, not the day the image was built, and the room is then updated from **Settings**
+([Install from the package](#install-from-the-package)).
+
+| In the image | What it is |
+|---|---|
+| `croom.txt`, on the boot partition | Where the room can be named before the first start. Read once. |
+| `/usr/lib/croom-image/croom-first-boot` | The script above. |
+| `/usr/lib/croom-image/croom_<version>_all.deb` | The croom package: the installer and `croom-setup`. |
+| `/usr/lib/croom-image/IMAGE` | What the image is: its version, its commit, the Raspberry Pi OS image it was built from and that image's SHA-256. |
+| `/etc/systemd/system/croom-first-boot.service` | The unit, enabled. Its log is `/var/log/croom-first-boot.log`. |
+
+### What was verified of the image
+
+- **The build, on Raspberry Pi's image of 2026-10-06**, in an unprivileged Docker container, as a user who is not
+  root. Every file added was read back from the image and compared, with its owner and mode; the unit is enabled; the
+  root file system passes `e2fsck`; the packed image is 1.48 GB, under the 2 GiB that GitHub allows a release's file.
+- **The packed file, read back** (`bash image/build-image.sh --inspect FILE`) and compared with Raspberry Pi's image:
+  31 blocks of 4096 bytes differ, of 6.7 GB, in the build that was measured; the partition table, `cmdline.txt`, `config.txt`, `user-data`, `meta-data`
+  and `network-config` are identical; `croom.txt` is the one new file on the boot partition.
+- **The build's own tests** (`tests/unit/image/test_build_image.py`) run it end to end with the real tools, on a small
+  image made for the test.
+- **The first-start script, against stand-ins** (`tests/unit/image/test_first_boot.py`): the user it waits for and
+  picks, in the states read from Raspberry Pi's image; the name it takes from `croom.txt`; the commands it runs, in
+  order; that it calls itself done only after the installer has succeeded.
+- The unit passes `systemd-analyze verify`.
+
+**Tried, and it did not work: an emulator.** QEMU's Raspberry Pi 4 machine was given the image as its SD card, with the
+image's own kernel. The kernel started and found the card's two partitions; the machine then reset again and again
+and never reached Raspberry Pi OS. It showed nothing about the first start.
+
+**Not verified:** the image started on a Raspberry Pi 4 or 5. That the unit starts, that the package installs from the
+card, that the installer finishes when a service runs it on a freshly started Raspberry Pi OS, and that the TV then
+shows the room's address: none of it has been seen. Nor has Raspberry Pi Imager's customisation with this image, or how
+long the first start takes.
+
 ## A PC as the room computer
 
 The room computer behind the TV can be an ordinary PC (a mini PC or NUC, x86-64) in place of the Raspberry Pi. The room
@@ -333,24 +532,28 @@ changes no power setting: set the PC's firmware to start when power returns).
 
 ## Read a Microsoft 365 room calendar
 
-A room can read the bookings of a Microsoft 365 room mailbox in place of a Google calendar. It reads through Microsoft Graph as an
-application of its own (the client credentials grant, with no user signed in): the room mailbox's calendar for the week, every
-occurrence of a recurring meeting, checked every 15 seconds like a Google calendar.
+A room can read the bookings of a Microsoft 365 room mailbox in place of a Google calendar, and book in it. It asks Microsoft Graph
+as an application of its own (the client credentials grant, with no user signed in): the room mailbox's calendar for the week,
+every occurrence of a recurring meeting, checked every 15 seconds like a Google calendar.
 
 **What a Microsoft 365 room does, and does not.** It shows the room mailbox's bookings on the room page, the door sign and the TV,
 and **Join now** joins a booking that has a Zoom or Google Meet link (a Zoom or Meet link typed into the invitation wins over the
 Teams meeting Outlook attaches), or a link on one of the room's Jitsi Meet servers
 ([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)). A booking that has only a Teams or Webex
-link is shown as a booking and is not offered to join: the room does not join Teams or Webex. The room reads this calendar and does not book in it. **Use now**, **Book room**, **End now**,
-the booking Laptop mode makes and the release of a booking nobody came to need Google Calendar, so a Microsoft 365 room has none
-of them: the room page and the door sign say "Book this room in Outlook: booking here needs Google Calendar." under today's
-bookings, show no booking buttons, and people book the room in Outlook. While Microsoft cannot be reached the room keeps the last bookings it read and
-says "Calendar offline since" with the time; unlike a Google room it keeps them in memory only, so a room that restarts while
-Microsoft is out of reach has no bookings to show until it answers.
+link is shown as a booking and is not offered to join: the room does not join Teams or Webex.
 
-**This is verified against a stand-in for Microsoft Graph only, never against a real tenant.** The tests answer the room with the
-shapes Microsoft documents; nobody has yet run a room against Microsoft 365. Run **Check**, then **Calendar** after setting a room
-up, and read the first days' bookings against Outlook.
+**Booking is by permission.** A room whose application may only read the room mailbox reads it and does not book in it: the room
+page and the door sign say "Book this room in Outlook: booking here is not set up." under today's bookings, show no booking
+buttons, and people book the room in Outlook. While Microsoft cannot be reached such a room keeps the last bookings it read and
+says "Calendar offline since" with the time; it keeps them in memory only, so one that restarts while Microsoft is out of reach
+has no bookings to show until it answers. A room whose application may also write to the room mailbox has **Use now**, **Book
+room**, **Cancel**, **End now**, the booking Laptop mode makes and the release of a booking nobody came to, as a Google room
+does: [step 5](#5-book-the-room-from-its-screens-optional).
+
+**This is verified against a stand-in for Microsoft Graph only, never against a real tenant**, the reading and the booking alike.
+The tests answer the room with the shapes Microsoft documents; nobody has yet run a room against Microsoft 365. Run **Check**,
+then **Calendar** after setting a room up, read the first days' bookings against Outlook, and look in Outlook for the first
+bookings made at the room.
 
 ### 1. Register the application (Microsoft Entra admin center)
 
@@ -364,9 +567,9 @@ Microsoft's own steps, with the portal's current labels, are in
    **Secret ID** beside it is not the secret; Settings refuses it.) A secret expires on the date chosen here, and the calendar
    stops being read that day: the journal and the check then name Microsoft's refusal, `AADSTS7000222`, "the client secret has
    expired". Make a new one and save it in Settings before then.
-4. Do **not** add the Microsoft Graph application permission `Calendars.Read` under **API permissions**. Granted there, it lets the
-   application read every mailbox's calendar in the organization. The permission is given for the room mailboxes only, in the next
-   step.
+4. Do **not** add the Microsoft Graph application permission `Calendars.Read` under **API permissions** (nor `Calendars.ReadWrite`,
+   for a room that books). Granted there, it lets the application read, or change, every mailbox's calendar in the organization.
+   The permission is given for the room mailboxes only, in the next step.
 
 ### 2. Let the application read the room mailboxes, and no others (Exchange Online PowerShell)
 
@@ -393,7 +596,8 @@ Test-ServicePrincipalAuthorization -Identity <Application ID> -Resource someone.
 ```
 
 The role is `Application Calendars.Read`: the room needs each booking's invitation text to find its Zoom or Meet link and passcode,
-which the narrower `Calendars.ReadBasic` leaves out, and it never writes. Microsoft says a change to an application's permissions
+which the narrower `Calendars.ReadBasic` leaves out, and with this role alone it never writes (a room that is to be booked from
+its screens is given one more role, in step 5). Microsoft says a change to an application's permissions
 can take from 30 minutes to 2 hours to apply. A grant made here adds to any made in Entra, so the scope holds only while the
 application has no `Calendars.Read` there (step 1.4). An organization that still uses an application access policy
 (`New-ApplicationAccessPolicy`) to restrict a `Calendars.Read` granted in Entra can keep it: the room asks Graph the same way.
@@ -425,9 +629,11 @@ then **Calendar**.
 
 **Save**, then **Restart now**. Then **Check**, then **Calendar** (or `croom --check-calendar -c /etc/croom/config.yaml`): it signs
 in, names the room mailbox, lists the next seven days' bookings with the link each has ("Teams link (the room does not join
-Teams)" for a Teams meeting) and ends with "Bookings: the room reads this calendar and does not book in it." It exits 0 when the
-calendar is read. When it is not, it says why: the tenant, the client ID or the secret refused (with Microsoft's `AADSTS` code),
-or "Room mailbox … not found or not open to this application", which is step 2.
+Teams)" for a Teams meeting) and ends with whether the room's screens book: "Bookings: the application may only read this room
+mailbox, so the door sign and the room page do not book it" and what to grant, or "Bookings: the door sign and the room page can
+book this calendar." (step 5). It exits 0 when the calendar is read; a room that only reads is not a failure. When the calendar is
+not read, it says why: the tenant, the client ID or the secret refused (with Microsoft's `AADSTS` code), or "Room mailbox … not
+found or not open to this application", which is step 2.
 
 By hand, the same in `/etc/croom/config.yaml`:
 
@@ -443,6 +649,61 @@ calendar:
 The room sends its token to `graph.microsoft.com` only, asks for a new one five minutes before the old one runs out or when Graph
 refuses it, and waits as long as Graph asks when Graph is busy (HTTP 429 with `Retry-After`). National clouds (US Government,
 China) have other addresses and are not supported.
+
+### 5. Book the room from its screens (optional)
+
+A Microsoft 365 room books when its application may write to the room mailbox, and only then. There is no setting to turn on: the
+permission is the switch. In Exchange Online PowerShell, with the scope made in step 2:
+
+```powershell
+# Create, change and delete events in the calendars of the room mailboxes, and of no others.
+New-ManagementRoleAssignment -App <Application ID> -Role "Application Calendars.ReadWrite" -CustomResourceScope "Croom rooms"
+```
+
+The role is `Application Calendars.ReadWrite`, which is what Microsoft Graph asks for to create, change and delete an event. It
+covers reading too, so the read role of step 2 may stay or be removed. As in step 1.4, do not grant `Calendars.ReadWrite` in
+Entra: there it would let the application change every calendar in the organization.
+
+**How the room finds out.** It cannot read its permission, so it tries: a quarter hour named "Croom booking check" on January 1,
+2000, written to the room mailbox's calendar and deleted at once, out of sight of any week anyone looks at. With the read role
+alone Microsoft answers HTTP 403 and nothing is written. The room tries when it first reads the calendar and then every 10
+minutes while it does not book, so a room starts booking by itself once the grant applies (Microsoft says 30 minutes to 2 hours),
+with no restart: **Use now** and **Book room** appear on the room page and the door sign. The journal says which of the two the
+room is, once. The room writes down that it may book (`microsoft/can-book.json` in its data directory, for this mailbox and this
+application), so it does not write the proof again at each start, and a room that restarts while Microsoft is out of reach keeps
+its day and its own bookings (`microsoft/bookings.json`, `calendar-cache.json` and `ended-early.json`, apart from a Google
+room's files).
+
+**What it writes.** Each booking is an event in the room mailbox's own calendar: the name typed at the screen as its subject, no
+guests (so nobody is mailed), "Booked on the <room> door sign" or "Started on the <room> room page" as its text, and its times in
+UTC (Outlook shows them in each person's own time zone; the booking hours are the room computer's clock). The room marks its own
+bookings with Graph's `transactionId`, set to `croom-` and the room's id for the booking: that is how the room knows a booking
+made at its screens from one made in Outlook (**Cancel** is for its own alone), also after its card was replaced, and how a
+booking whose answer was lost on the way is found instead of being made twice. The room never writes an all-day or a recurring
+booking.
+
+**End now on a meeting people booked in Outlook** changes one thing in the room's own copy of it: it is shown as **Free**
+(`showAs`). The room page, the door sign and the TV show the meeting ended at that minute, and Outlook's scheduling shows the
+room free for the rest of its time. Nothing is deleted or declined and nobody is mailed, so a tap made by mistake is undone in
+Outlook by showing the meeting as Busy again. **End now** on the room's own booking moves its end to the minute.
+
+**When Microsoft does not take a write.**
+
+| What happens | What the person at the screen sees | What the room does |
+|---|---|---|
+| Microsoft is busy for a few seconds (HTTP 429, or 503 at a change of a booking, with a `Retry-After` of 10 seconds or less) | A short wait, then the booking as usual | Waits as asked and sends it. |
+| Microsoft is busy for longer, out of reach, or silent for 10 seconds; or answers 503 to a new booking | The booking, with "Outlook can't be reached right now; the room will send it when it can.", and "Not in Outlook yet" on it in the list | Keeps the booking and sends it at a later check, not before the time Microsoft named. After a 503 the booking may have been made, so the room looks for it before it sends it again. |
+| Someone booked that time in Outlook a moment ago | "That time was just booked in Outlook: " and the meeting's name | Books nothing. |
+| The permission to write has been taken away (HTTP 403) | "The room may no longer change its Microsoft 365 calendar: book, end and cancel in Outlook" | Goes back to reading only at once: the booking buttons go, what the room had not yet sent is dropped (the journal says how many), and the proof is tried again every 10 minutes. |
+
+Unlike a Google room, which keeps a booking its calendar refuses and waits, a Microsoft 365 room does not: its calendar may be
+meant to be read only, and a booking that exists only on the door would be booked over in Outlook.
+
+**Not yet tried on a real tenant.** The writes are tested against the same stand-in as the reads, in the shapes Microsoft
+documents for the three calls (create, update and delete an event). Still to be seen for real: that a room mailbox takes a
+booking from an application scoped this way, and leaves one with no guests alone; that the `transactionId` comes back with the
+calendar and survives an edit in Outlook; and that showing the room's copy of a meeting as Free frees the room for Outlook's
+scheduling and mails nobody. Make a booking at the room and look at it in Outlook before relying on it.
 
 ## Join Jitsi Meet on a server of your own
 
@@ -618,7 +879,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `meeting` | `platforms: [zoom, google_meet]`, `zoom_credentials_path`, `google_profile_dir`, `kiosk`, `meet_api_domain`, `jitsi_domains`, `jitsi_credentials_path` | Which links the room can join; joins are limited to those platforms' hostnames, and for `jitsi` to the servers `jitsi_domains` names (none by default; `jitsi_credentials_path` is the key of a server that asks for a token), see [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own). `platforms` is a list: a bare word (`platforms: zoom`) is that one platform, and a value that is not a list (`platforms: no`, which YAML reads as false) is replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins unless its config names a third: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names. A config written by hand may also name `teams` or `webex`: the room then tries their links with the first prototype's join code, which is untested and not supported, and says so in the journal at each start; no default names them (`teams` was in the default list until November 2026, so a config with no `platforms` line no longer tries Teams links). Zoom joins go through Zoom's Meeting SDK with the credentials file (`deploy/rooms/zoom-credentials.example.json`); without it the public web client is used, and Zoom blocks automated guests there. **Settings**, then **Meetings** saves that file from an upload, a USB stick or two typed keys and points `zoom_credentials_path` at `/etc/croom/zoom-credentials.json`; a room with no `google_profile_dir` is offered **Use /var/lib/croom/meet-profile** there, before **Sign in to Google**. `meet_api_domain` (blank, off) is your Workspace domain for Meet's participants list from Google's API, see [Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api). |
 | `meeting.dialogs` | `acknowledge`, `ask_everything` | What the agent does with a dialog Zoom or Google Meet draws over the TV (the stock config and `deploy/rooms/` write the defaults out). A dialog whose title or words contain a phrase of `acknowledge` (any case), and which has one button besides any that leaves or ends the meeting, has that button pressed at once and its sentence is kept under the meeting's title (Zoom's recording notice, **Leave Meeting** and **OK**, is answered with OK), except that a notice which only says a state changed (`has been muted`, `has been unmuted`, `recording has stopped`) refreshes the state and discloses nothing, and that a button which leaves or ends the meeting (the whole word `Leave`, `End`, `Exit` or `Quit` in its label, in any case) is never pressed for the room, whatever the words say, so a dialog with no other button waits; every other dialog waits for a tap on the room page, and `ask_everything: true` (default `false`) makes every dialog wait for a tap. Every dialog Zoom or Meet draws is written to the journal (`journalctl -u croom`) with its title, words and buttons and what was done with it, whether or not the agent runs with `-v`, so a new one can be judged and added to the list. The default `acknowledge` list is `is being recorded`, `is being transcribed`, `AI Companion`, `Zoom AI is on`, `has been muted`, `has been unmuted`, `recording has started`, `recording has stopped` and `others may see your video differently` (Google Meet's notice as the room joins; Meet's boxes are answered by the same policy, and it is pressed with no line under the title: it is a tip, not a disclosure). **Upgrading:** a room whose `acknowledge` is exactly the first eight phrases (installed or saved from mid-October 2026 on, and not edited) is given `others may see your video differently` as the agent starts, in memory (the file is not written); a room whose list was edited must add it under **Settings**, **Meetings**, **Dialogs the room answers**, or Meet's notice waits on the table for a tap. A mistake under `dialogs:` or `controls:` costs only its own setting, with a warning in the journal: a value that is not a list (`acknowledge: no`, which YAML reads as false) is replaced by its default; an `ask_everything` that is not true or false is read as false (the words yes, no, on and off, in quotes, are read as they say); an unknown key is ignored; a section that is not a set of settings gives the defaults. Without a warning: a bare word is a one-item list, a setting with nothing after it takes its default, and `acknowledge: []` acknowledges nothing, so every dialog waits. A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force. Inside any other section an unknown key makes the agent set the whole file aside: none of the file's settings take effect and the agent runs on its built-in defaults (the one line it prints about it is block-buffered and reaches the journal only when the service stops); an unknown key at the top of the file, outside every section, is ignored without a word. |
 | `meeting.controls` | `reactions` | The reactions the **Reactions** button offers, by the names Zoom's picker gives them: `Thumbs Up`, `Clap`, `Heart`, `Joy`, `Open Mouth` and `Tada` by default (shown on the table as Thumbs up, Clap, Heart, Laugh, Wow and Celebrate); `reactions: []` offers none, and the **Reactions** button is not drawn. |
-| `calendar` | `providers: [google]`, `google_credentials_path`, `google_calendar_id`, `sync_interval_seconds`, `booking_start`, `booking_end`; for Microsoft 365, `providers: [microsoft]`, `microsoft_tenant_id`, `microsoft_client_id`, `microsoft_room_mailbox`, `microsoft_credentials_path` | The first provider named is the one the room reads. For a Microsoft 365 room mailbox see [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar): the room reads it and does not book in it, and the booking settings here are Google's. The room's calendar address looks like `c_1885...@resource.calendar.google.com`. A placeholder or a missing key logs one line and the room works with pasted links only. `booking_start` and `booking_end` (`"08:00"` and `"18:00"` unless set, on the quarter hour) are the hours the door sign and the room page offer start times in; the room books its calendar from them only when the calendar is shared with the service account with **Make changes to events**. What is booked there is kept in `bookings.json` under the data directory and sent to Google, and the last calendar read in `calendar-cache.json`, so the room books and shows its day while Google is out of reach. **Settings**, then **Calendar** saves the key (to `/etc/croom/google-service-account.json`, and `google_credentials_path` with it) and the address; the booking hours saved there apply at once, with no restart. |
+| `calendar` | `providers: [google]`, `google_credentials_path`, `google_calendar_id`, `sync_interval_seconds`, `booking_start`, `booking_end`; for Microsoft 365, `providers: [microsoft]`, `microsoft_tenant_id`, `microsoft_client_id`, `microsoft_room_mailbox`, `microsoft_credentials_path` | The first provider named is the one the room reads. For a Microsoft 365 room mailbox see [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar): the room reads it, and books in it once its application may write to the mailbox (the booking hours here are then its hours too, and its bookings are kept in `microsoft/` under the data directory). The room's calendar address looks like `c_1885...@resource.calendar.google.com`. A placeholder or a missing key logs one line and the room works with pasted links only. `booking_start` and `booking_end` (`"08:00"` and `"18:00"` unless set, on the quarter hour) are the hours the door sign and the room page offer start times in; the room books its calendar from them only when the calendar is shared with the service account with **Make changes to events**. What is booked there is kept in `bookings.json` under the data directory and sent to Google, and the last calendar read in `calendar-cache.json`, so the room books and shows its day while Google is out of reach. **Settings**, then **Calendar** saves the key (to `/etc/croom/google-service-account.json`, and `google_credentials_path` with it) and the address; the booking hours saved there apply at once, with no restart. |
 | `control` | `enabled`, `host`, `port`, `screensaver`, `camera_presets`, `camera_auto_framing`, `occupancy`, `release_empty_minutes`, `door_sign_camera_password`, `door_sign_camera_sound`, `door_sign_camera_people` | The room page, sign and TV page on port 8080, open on the LAN by design (but for the camera's live picture, `/api/camera/view`, which goes to the allowed touch Pi only). `screensaver` is the TV's style until someone picks another on the room page (`info`, `quiet`, `brand` or `bounce`); the choice is kept in `control-settings.json` under the data directory. `camera_presets` is the three preset names the Camera screens show (default `Wide`, `Table`, `Whiteboard`); the saved Home and presets are kept in the same file, and so is the keyboard's click, `key_click` (on until someone turns it off under **Options**, then **Keyboard**): the page sets it through `/api/settings` and finds it in every `/api/status`. The preset names saved under **Settings**, then **Devices** apply at once; `enabled`, `host` and `port` are refused there, since the room page, Settings included, would no longer be found. `camera_auto_framing` (`off`, `call_start`, `dynamic` or `track`), `occupancy` (`false`) and `release_empty_minutes` (0) are **Settings**, then **AI & dashboard** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)). `door_sign_camera_password` (blank: no camera), `door_sign_camera_sound` and `door_sign_camera_people` (both `false`) are **Settings**, then **Devices**: the door signs' camera for UniFi Protect, which the room hands to joined door signs in the check-in answer. |
 | `audio` | `output_device`, `input_device` | `input_device` is the microphone **Mic level** drives, chosen the same way (`auto`, or the first source whose name contains the text, which then becomes PipeWire's default source); the level chosen is `mic_level` in `control-settings.json`. `output_device` is the speaker the meeting screen's Sound row drives: `auto` means PipeWire's default output; otherwise the first output whose name contains this text (`HDMI`, `MeetUp`), so `audio.output_device: HDMI` sends the room's sound to the TV. With no match the room page says No speaker found. With a name set, the chosen output also becomes PipeWire's default sink, so the call plays there too (WirePlumber remembers it: to go back, name the other speaker rather than `auto`), and the original audio service, which reads the same key as a PyAudio device id, matches no device to a name like `HDMI` and falls through harmlessly (a room device has no PyAudio). |
 | `video` | `device`, `ptz_travel_seconds` | The camera the Camera screens drive (`auto`: the first video node with zoom or pan controls; with none, the room page says No controllable camera found) and how long it is driven to reach an end stop when homing (8 s). |
@@ -648,11 +909,14 @@ config names another.
 | `/var/lib/croom/sign-pictures/` | The room's own photographs for the door sign: for each, `own-<16 hex digits>.jpg` and a small `-small.jpg`, written by the room software as its own user. Nothing else in the folder is offered or served. |
 | `/var/lib/croom/tv-settings.json`, `tv-<hash>-key`, `tv-client-key` | The TV selected at the table, and the pairing keys: one file per brand and address, and the older LG key. |
 | `/var/lib/croom/bookings.json`, `ended-early.json`, `calendar-cache.json` | Bookings made at the room's screens and what is still to send to Google, meetings ended early there, and the last calendar read. |
+| `/var/lib/croom/microsoft/bookings.json`, `ended-early.json`, `calendar-cache.json`, `can-book.json` | The same three for a Microsoft 365 room that books, and the note that it has proven it may write to its room mailbox (for which mailbox and which application). |
 | `/var/lib/croom/laptop.json` | Laptop mode: who has the camera and until when, so that a restart gives it back on time. |
 | `/var/lib/croom/dashboard-state.json` | The room's id and device key for the dashboard, mode 600. |
 | `/var/lib/croom/meet-capture-<UTC time>.zip` | Captures of Google Meet's page, the newest three. |
 | `/var/lib/croom-admin/` | The root helper's own record, root's alone (mode 700). `/run/croom-admin.sock` is its socket. |
 | `croom.service`, `croom-admin.service` | The room software and its root helper, under `/etc/systemd/system`. |
+| `/usr/lib/croom-image/`, `/var/lib/croom-image/done`, `/var/log/croom-first-boot.log` | Only on a room started from the SD card image: what the image added, the mark that its first start has finished, and that first start's log ([Start from the SD card image](#start-from-the-sd-card-image)). |
+| `/usr/sbin/croom-setup`, `/usr/share/croom/` | Only on a room installed from the package: the command that runs the installer, and the installer with the commit it is from ([Install from the package](#install-from-the-package)). |
 
 ## Settings on the table screen
 
@@ -686,7 +950,7 @@ an uploaded key cross the LAN unencrypted; HTTPS on the Pis is a separate projec
 | Page | What it holds |
 |---|---|
 | **Room** | The room's name, location and company (the name beside the logo on the door sign), and the time zone. The time zone is the room computer's own and not a line of the config: the page shows the zone the system is in and, when another is chosen, the root helper sets it (`timedatectl set-timezone`), in force for the room software after a restart. The times on the TV and the booking hours follow it. Every other screen of the room (a table Pi, a door sign, a phone) shows times in its own device's time zone. |
-| **Calendar** | Which calendar the room reads, **Google Calendar**, **Microsoft 365** or none: the page shows the chosen one's settings. For Microsoft 365, the tenant and client IDs, the room mailbox and the client secret ([Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)). For Google: the room calendar's address; the Google service-account key, by **Upload** (from a laptop) or **From USB stick** (a `.json` file at the top of a stick plugged into the TV Pi), shown afterwards only as "Key for <client_email>, saved <date>"; the booking hours. A file that is not what it is uploaded as is refused, naming what it is. |
+| **Calendar** | Which calendar the room reads, **Google Calendar**, **Microsoft 365** or none: the page shows the chosen one's settings. For Microsoft 365, the tenant and client IDs, the room mailbox and the client secret ([Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)). For Google: the room calendar's address; the Google service-account key, by **Upload** (from a laptop) or **From USB stick** (a `.json` file at the top of a stick plugged into the TV Pi), shown afterwards only as "Key for <client_email>, saved <date>". For both: the booking hours. A file that is not what it is uploaded as is refused, naming what it is. |
 | **Meetings** | The platforms, Zoom, Google Meet and Jitsi Meet (Teams or Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off); the **Jitsi Meet servers** and the **Jitsi server key** ([Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own)); camera and microphone on at join, kiosk, the dialogs the room answers and the reactions it offers; the Zoom SDK keys (upload, USB stick or **Type the keys**); the **Meet participants domain** ([Who is in a Google Meet call, from Google's API](#who-is-in-a-google-meet-call-from-googles-api)); **Sign in to Google** and the account the room is signed in as. |
 | **Devices** | The speaker, the microphone and the camera, from what the TV Pi finds now (or Automatic), the camera's travel time and the preset names; and, for door signs that serve their camera to UniFi Protect, the **Door sign camera password**, **Door sign camera sound** and **Door sign camera people detection** ([android/door-sign/README.md](../android/door-sign/README.md)). |
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
@@ -909,7 +1173,8 @@ are off until someone chooses them, and each applies at once, with no restart.
 - **Release a booking nobody came to after (minutes)** (`control.release_empty_minutes`, 0 to 60; 0 never releases):
   it needs the count. A booking in progress with the room empty at every look for that many minutes is ended as **End
   now** ends it, so the room shows free and can be booked. Anyone seen once, or a call joined, keeps the booking for
-  good. It needs Google Calendar, as **End now** does. Use it only where the camera's home shows every seat.
+  good. It needs a calendar the room books in, as **End now** does (Google Calendar, or a Microsoft 365 room mailbox the room
+  may write to). Use it only where the camera's home shows every seat.
 
 The tests run all of this against stand-ins for the camera, the AI HAT and the calendar (`tests/unit/devices`).
 
@@ -1451,7 +1716,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 
 The PC install is checked for real in a container, never on a machine you keep (the script refuses to run outside one):
 `docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh`, with `ubuntu:24.04` for
-Ubuntu, and `kiosk` after the script's name for the table screen or `quick` for the quick start; each takes about five minutes.
+Ubuntu, and `kiosk` after the script's name for the table screen, `quick` for the quick start or `package` for the
+package ([Install from the package](#install-from-the-package)); each takes about five minutes, and `package` about ten.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) has the contributor's path: the commands for each part, the rules, and what CI
 runs. The essentials:
@@ -1463,7 +1729,7 @@ runs. The essentials:
   were written for code that never ran, and the deselected test stalls; leave them. `tests/known_failures.txt` lists
   every test that is known to fail, with the reason: those are reported as expected failures, and any other failure
   fails the run. Everything the room software added since lives under `tests/unit/control`, `tests/unit/calendar`,
-  `tests/unit/deploy`, `tests/unit/installer`, `tests/unit/settings`,
+  `tests/unit/deploy`, `tests/unit/installer`, `tests/unit/image`, `tests/unit/settings`,
   `tests/unit/admin`, `tests/unit/kiosk_agent` and `tests/unit/docs` (and `tv`, `meeting`, `devices`, `laptop`, `scores`
   and `core` beside them) and must
   pass (the door sign app has its own, `./gradlew testDebugUnitTest` in
@@ -1519,18 +1785,21 @@ the plan holds the how, step by step with the code.
 | The door sign camera's people detection: the panel finds people in its own picture (EfficientDet-Lite0 on TensorFlow Lite, only while something moves) and tells Protect when someone is there, as ONVIF motion over a PullPoint subscription, only while the room's **Door sign camera people detection** (Settings › Devices, off by default) is on; if it can't tell people it tells Protect more, never less. Built, not yet tried on a panel or against a Protect console | [spec](../docs/superpowers/specs/2026-11-22-door-sign-camera-people-design.md) | — |
 | In a meeting: **Magnify** in the top bar makes the TV's picture larger to read a shared screen (the TV Pi's browser enlarges Zoom's or Meet's page; a pad on the touch Pi moves the part shown, pinch or step buttons zoom, up to 4×); a muted microphone and a camera that is off turn their tiles red with **Muted** / **Camera off**; Zoom's "This meeting is being recorded" notice, **Leave Meeting** and **OK**, is answered for the room | [spec](../docs/superpowers/specs/2026-11-22-magnify-recording-notice-and-state-tiles-design.md) | — |
 | A Microsoft 365 room mailbox as the room's calendar: read through Microsoft Graph as an application (client credentials), the week from `calendarView` with every page and every occurrence, the client secret in a file of its own from **Settings**, the last bookings kept when a read fails, Teams bookings shown and not joined, no booking from the room's screens; after an outside fork's design, verified against a stand-in only | [spec](../docs/superpowers/specs/2026-11-29-microsoft-365-calendar-design.md) | — |
+| Booking in a Microsoft 365 calendar: Use now, Book room, Cancel and End now written to the room mailbox through Microsoft Graph with the application's own sign-in; the permission is the switch (`Application Calendars.ReadWrite` on the room mailboxes alone), proven by a write on January 1, 2000 and tried every 10 minutes, so a room with the read role stays read-only and says so; the room's own bookings told apart by `transactionId`; End now on an Outlook meeting shows the room's copy as Free; a refused write turns the room back to reading. Verified against a stand-in only | [spec](../docs/superpowers/specs/2026-11-29-microsoft-365-booking-design.md) | [plan](../docs/superpowers/plans/2026-11-29-microsoft-365-booking.md) |
 | Rooms prove themselves to the dashboard: a device key for every room, handed out once at enrolment and kept as a hash; enrolment tokens that work once; the WebSocket authenticated within 10 seconds and every message recorded for the room that authenticated; no start without a real `JWT_SECRET`; the room's status, name and location from the dashboard, each acknowledged by the room; the database upgraded at start, and rooms from before enrolling again once. The design is Matt Hanley's, from the fork [Inflection-Space-Systems/croom.to](https://github.com/Inflection-Space-Systems/croom.to) | [spec](../docs/superpowers/specs/2026-11-29-dashboard-device-authentication-design.md) | built without a separate plan |
 | Your own photographs on the door sign: **Settings**, then **Door sign pictures** adds up to twelve (JPEG, PNG or WebP by content, 20 MB and 50 megapixels at most), each decoded in a process of its own and kept as a JPEG of the room's own making in the data directory; chosen there or under **Options**, then **Door sign**; a slightly heavier overlay so that every word reads over any picture. Run against real files and a desktop Chromium, not on a Raspberry Pi, a wall panel or a phone | [spec](../docs/superpowers/specs/2026-11-29-door-sign-photos-design.md) | [plan](../docs/superpowers/plans/2026-11-29-door-sign-photos.md) |
 | Jitsi Meet on a server the organization names: a link is a Jitsi meeting only when its host is on the room's list (`meeting.jitsi_domains`, **Settings**, then **Meetings**); a page of the room's own on the loopback address embeds Jitsi's IFrame API from that server under a content security policy that names it alone; the table's controls are the API's commands, each answered from the event that follows; a lobby, a password typed at the table, and a secured server's key as a fourth key file from which the room signs a token for each join. Tested against a stand-in, and tried against a self-hosted server in containers; never in a real room | [spec](../docs/superpowers/specs/2026-11-29-jitsi-meet-design.md) | [plan](../docs/superpowers/plans/2026-11-29-jitsi-meet.md) |
 | A room's table screens and door signs on the dashboard: the room sends the list it has of them (kind, name, joined or waiting, last check-in, version, what each cannot do, an update under way or failed) over its own connection, and never a token, an address or a network; the dashboard keeps the newest list of each room, lists it on the room's page and marks a device not seen for 5 minutes or with a failed update on the overview; read-only; an older room or an older dashboard goes on as before. Run with stand-ins only, not with a real table Pi or door sign | [spec](../docs/superpowers/specs/2026-11-29-room-devices-on-dashboard-design.md) | built without a separate plan |
 | The dashboard on Kubernetes and behind a sign-in proxy: a Helm chart beside Docker Compose (one replica enforced, no default secret, an external or a small bundled PostgreSQL, an optional Ingress and backup CronJob), rendered and schema-checked but never installed on a real cluster; and a guide to single sign-on in front of the dashboard, where the rooms' enrolment and WebSocket skip the sign-in and the dashboard keeps its own, with two examples run against stand-ins | [spec](../docs/superpowers/specs/2026-11-29-dashboard-kubernetes-and-single-sign-on-design.md) | built without a separate plan |
+| The room computer's installer as a Debian package: one `croom_<version>_all.deb` for a Raspberry Pi and a PC, the command `croom-setup`, nothing of the room's software in it (the release folders stay the root helper's), `apt remove` and `apt purge` as the first way to remove a room, built with `dpkg-deb` and checked in containers, never yet on a Raspberry Pi or a real PC | [spec](../docs/superpowers/specs/2026-11-29-system-package-design.md) | [plan](../docs/superpowers/plans/2026-11-29-system-package.md) |
+| An SD card image for a Raspberry Pi: Raspberry Pi OS as Raspberry Pi publishes it, pinned by its SHA-256, with the croom package and a first-start unit added, so that the card installs the room by itself; built without root or an emulator by writing inside the image file, read back and compared; never yet started on a Raspberry Pi | [spec](../docs/superpowers/specs/2026-11-29-sd-card-image-design.md) | [plan](../docs/superpowers/plans/2026-11-29-sd-card-image.md) |
 
 ### Decisions worth knowing before changing things
 
 - The room page and sign are open on the LAN by design; joins are restricted to the configured platforms' hostnames and every POST must be JSON. The meeting screen's Sound row and the Camera screens call `/api/audio/volume` and `/api/camera/{move,zoom,home,presets/<slot>,setup,preview}`, and **Mic level** `/api/audio/mic` (`{level}` or `{step}`, open like the volume), and `/api/status` carries their `audio`, `mic` and `camera` blocks. The door sign reads `/api/status` (which carries `room.company`, `settings` with `sign_background` and `sign_scores` (and the room page's `key_click`) and, only while a school is on, `scores`: a list with one entry per school, its `last` and `next` null until the first read), `/api/calendar/events` and, when **This week** is tapped, `/api/calendar/week` (the next seven days, today first, each `{date, label, events}` by the device's local day); `POST /api/settings` changes `sign_background`, `sign_scores` and `key_click`, and refuses a bad value with words.
 - The room's own photographs for the door sign ([Your own photographs on the door sign](#your-own-photographs-on-the-door-sign)). Behind the PIN: `GET /api/settings/sign-pictures` (`{pictures, limit, max_bytes, background}`, each picture `{key, url, small, width, height, bytes}`), `POST /api/settings/sign-pictures` (the one other Settings POST that is not JSON: multipart, field `file`, 20 MB at most; 201 with the picture, 200 when the room has that very file already) and `POST /api/settings/sign-pictures/{key}/remove`. Open, as the sign is: `GET /api/sign/pictures/{key}.jpg` and `{key}-small.jpg` (`image/jpeg`, `nosniff`; any other name is 404 before a file is looked for), and `/api/status` carries `sign_pictures`, the keys oldest first. `POST /api/settings` takes such a key as `sign_background` only while the room has the picture. The name an upload is sent under and the type the browser states are never used; a refusal is words with 400 (not a picture the room takes), 413 (too large, by the stated length and by count), 409 (twelve already), 415 (not a form upload), 503 (no folder, or the picture not made in 60 seconds) or 500 (the disk refused).
 - The camera's live picture and Frame people (the touch Pi's camera screen). `GET /api/camera/view` is a WebSocket and the one route not open on the LAN: it is refused (403) unless the socket's own peer address (never a header) is that of an allowed touch Pi (Settings, then **Devices**) that checked in within the last 30 seconds, and an open socket is closed once that stops being so (refused or forgotten in Settings, or no longer checking in; looked at every 10 seconds) or once the touch Pi stops answering its pings (about 15 seconds). It sends one JPEG per binary message (640 by 360, about ten a second, always the newest: a slow reader skips the ones between) and `{"state": ...}` text messages at the start and at each change (`off`, `starting`, `on`, `camera_off`, `laptop`, `failed`); the TV's Chromium runs its tap on the camera (shared through `getUserMedia`, never opened outside Chromium) only while a socket is open, outside Laptop mode and, in a call, while the room's camera is on. `POST /api/camera/frame` (JSON, as every POST) frames the people in the room once from one picture (up to 1280 by 720, in the camera's own shape): it answers the `camera` block with `framed` (how many people) and `turned` (false without Set up: it only zoomed), or a 409 in words ("Already framing", "Moving…", "The camera is on the laptop", "Your camera is off in the call"). `/api/status` carries `camera.framing` (true while Frame people runs) and `camera.view` (`{"allowed": ...}`: whether the device asking may open the picture).
-- Booking at the room's screens: `GET /api/bookings/slots` (`?date=YYYY-MM-DD`: that day's open start times), `POST /api/bookings` (**Book**: `start`, `minutes`, `title` and `source`), `POST /api/bookings/now` (**Use now**), `POST /api/bookings/{key}/cancel` and `POST /api/bookings/{key}/end` (**End now**, answered only with `"source": "room page"`, a 403 otherwise, so that nobody in the hallway ends a meeting). They are open on the LAN as the page is, every POST is JSON, and a room with no Google calendar answers 503 in words.
+- Booking at the room's screens: `GET /api/bookings/slots` (`?date=YYYY-MM-DD`: that day's open start times), `POST /api/bookings` (**Book**: `start`, `minutes`, `title` and `source`), `POST /api/bookings/now` (**Use now**), `POST /api/bookings/{key}/cancel` and `POST /api/bookings/{key}/end` (**End now**, answered only with `"source": "room page"`, a 403 otherwise, so that nobody in the hallway ends a meeting). They are open on the LAN as the page is, every POST is JSON, and a room with no calendar to book in (none at all, or a Microsoft 365 room mailbox its application may only read) answers 503 in words.
 - The camera's picture settings and Tracking: `POST /api/camera/picture` with `{"name": "brightness", "value": 140}` changes one picture setting of a camera that has it (`brightness`, `contrast`, `saturation`, `sharpness`, `backlight_compensation`, `white_balance_automatic`, `white_balance_temperature`) and keeps it for the room, and `{"reset": true}` puts each back to the camera's default: **Picture** and **Reset picture**, under **Set up** on the **Camera framing** screen. `POST /api/camera/tracking` with `{"on": true}` or `false` is the meeting screen's **Tracking**, for the call that is on ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); a 409 in words outside a call or in a room that cannot follow people.
 - A room's first run ([A room's first run](#a-rooms-first-run)): `GET /api/setup` and `POST /api/setup/dismiss` are open on the LAN as the status is, and `/api/status` carries `setup.first_run`. The mark is `first-run` in the data directory; the room software only ever removes it.
 - **Settings** is the one part of the room page behind a PIN. Open: `GET /api/settings/pin` (`{set, locked_minutes, unlocked}`), `POST /api/settings/pin/set` (only while no PIN is set), `POST /api/settings/unlock` (`{pin}`, answering `{token, expires_in}`) and `POST /api/settings/lock`. Every other `/api/settings/...` route but `/api/settings` itself (the door sign's look and the key click, open as before) needs the token in an `X-Croom-Unlock` header and answers 401 `{"error": "Enter the PIN", "locked": false}` without a good one, or 423 with the minutes left during a lock-out: `pin/change`; `config/{page}` (GET the values and the fields, POST `{"values": {path: value}}`, a 400 with `errors` by path for a refused one); `restart` (GET the undo record, POST Restart now); `credentials` (GET what each key is), `credentials/{google|zoom}` (multipart, field `file`, 64 KB at most), `credentials/{kind}/usb` (`{path}`), `credentials/zoom/typed` and `usb-files`; `laptop/test`; `google/sign-in` and its `/done`, `/cancel` and `/state`; `checks/{name}`; `logs?level=&before=`; `software`, `software/update` (`{device, commit}`, or a door sign's `version_code`), `software/update-all`, `software/rollback` and `reboot` (`{device}`); `devices`, `devices/{id}/allow|refuse|forget` and `devices/{id}/jobs`; `network` and `network/{device}/scan|connect|forget`. Every POST is JSON (the key upload and a door sign picture's upload excepted) and a refusal is words, `{"error": …}`; restart, reboot, update, Wi-Fi changes and the sign-in are a 409 "Leave the meeting first" in a meeting, and a privileged route is a 503 "Not available on this device" without the helper. The devices' own routes take no PIN: `POST /api/devices/checkin` (a device's id and kind, and its token in `X-Croom-Device-Token`), `GET /api/devices/apk/{versionCode}` (a joined door sign's id and token) and `GET /api/devices/seen-since` (answered only to the TV Pi itself, for the helper's Wi-Fi check).
@@ -1540,7 +1809,7 @@ the plan holds the how, step by step with the code.
 - Icons are [Lucide](https://lucide.dev) (ISC licence, lucide-react 0.303.0), in one sprite, `src/croom/control/static/icons.svg`, with the licence text beside it in `LICENSES.md`; the room guide draws the same symbols inline.
 - Nothing joins or leaves by itself; Join now opens ten minutes before a booking.
 - The TV remote and the touchpad call `/api/tv/control`, `/api/tv/pair`, `/api/tv/pair/code`, `/api/tv/forget` and `/api/tv/discover` (every POST must be JSON, as elsewhere), and `/api/status` carries the `tv` block they draw from (`configured`, `paired`, `refused`, `prompting`, `on`, `reachable`, `name`, `volume`, `muted`, `input`, `inputs`, `app`, `channel`, `keep_on`, `held_off`, `host` and `pi_input`); `prompting` is true while the TV shows its pairing prompt for the key the table keeps (the agent has waited at it longer than a TV that does not answer takes: the TV has forgotten the table), and the page's status line then says to **Forget TV**, then **Pair**. The touchpad's events travel over one WebSocket, `/ws/pointer`, as JSON messages like `{"target": "tv", "type": "move", "dx": 3, "dy": -2}` (targets `tv` and `pi`; types `move`, `tap`, `right`, `scroll`, `down` and `up`); a `keys` message (`{"target": "pi", "type": "keys", "text": "abc"}`, or `"key": "Enter"` and the like) types on the room Pi through a virtual keyboard beside the virtual mouse, with US key codes, and only while **Sign in to Google** is open; the TV's cursor takes none. The cursor is not a control: it takes no turn behind the controls, which go one at a time (a Turn on waits up to 23 seconds for the TV). Like the rest of the page, the pointer takes no sign-in, so anyone on the network who can open the page can drive the TV and the Pi's mouse; a page from another site is refused the pointer. An LG is reached over webOS's socket (`aiowebostv`) after a one-time pairing; each other brand has an adapter of its own under `src/croom/tv/` ([TV brands](#tv-brands)), and what follows about waking is an LG's. To turn a TV on the agent sends a Wake-on-LAN message first, whatever the TV keeps (`wakeonlan`, a limited broadcast from the default-route interface: the Pi and the TV must share that network), so a missing or malformed `mac` stops a Turn on, a join's wake and the re-wake alike; a TV that is fully off is woken by that message alone, which needs Mobile TV On, and a TV that keeps its socket in standby (Quick Start+) is then told to turn on over it, so it needs no Mobile TV On. The room Pi's mouse is a virtual device on `/dev/uinput` (`evdev`), made in a thread as the TV's browser starts (to park its pointer) or when the first pointer socket opens, so that the desktop has it before the first touch, and kept until the agent stops; the desktop's autostart (`~/.config/labwc/autostart`, written by the installer) runs `python -m croom.tv.park_pointer` to park it before the agent is up (the Pi's desktop takes it like a USB mouse, so its own pointer should appear on the TV from then on; the first use in a room confirms it); the installer's udev rule gives `/dev/uinput` to the `input` group, loads the `uinput` module at boot and puts the desktop user in that group, and `evdev` has no wheel, so `python3-dev`, `gcc` and `libc6-dev` must be on the device before the agent is installed or updated.
-- Laptop mode calls `POST /api/laptop`, `{"to": "laptop", "minutes"?: n}` to lend the MeetUp to the laptop at the table (the TV switches to `tv.laptop_input`, and a booking holds the time unless the room has no Google calendar, when there is no end and no booking) or `{"to": "room"}` to take it back, and answers with the `laptop` status block, or a 409 in words when it cannot be done (every POST must be JSON, as elsewhere). `/api/status` carries that block as `laptop` (`enabled`, `available`, `holder`, `until`, `made_booking`, `switching` and `problem`); `holder` is `room` or `laptop` only. Join (`POST /api/meeting/join`) is refused with a 409 while the laptop has the MeetUp.
+- Laptop mode calls `POST /api/laptop`, `{"to": "laptop", "minutes"?: n}` to lend the MeetUp to the laptop at the table (the TV switches to `tv.laptop_input`, and a booking holds the time unless the room has no calendar it books in, when there is no end and no booking) or `{"to": "room"}` to take it back, and answers with the `laptop` status block, or a 409 in words when it cannot be done (every POST must be JSON, as elsewhere). `/api/status` carries that block as `laptop` (`enabled`, `available`, `holder`, `until`, `made_booking`, `switching` and `problem`); `holder` is `room` or `laptop` only. Join (`POST /api/meeting/join`) is refused with a 409 while the laptop has the MeetUp.
 - The table Pi's kiosk browser hides the Pi's own on-screen keyboard, so the room page carries its own, opened with `?keyboard=1`; the TV Pi's desktop launcher gets sudo for exactly `systemctl start|restart croom` and nothing else (`/etc/sudoers.d/croom`).
 - The room page's keyboard acts on each touch as it lands, one pointer event per finger and never on the click a browser adds after a lift (it adds one for the first finger only), so two thumbs typing fast lose nothing. It builds the rows of a layer once and changes their labels in place, so no key under a finger is ever replaced, and it hides only for a tap elsewhere, its own hide key, Join or a change of screen. Its click is a 1.2 kHz tick that fades out in 4 ms, made by the browser's audio (no sound file, so it plays through the table Pi's audio output), with a short buzz where the device has a motor; the choice is the room's `key_click` setting, kept with the screensaver's in `control-settings.json` and served at `/api/settings`, on until someone turns it off.
 - The TV shows one page, owned by the agent: the screensaver when idle, the meeting when joined. The providers borrow that page and hand it back; nothing else ever opens a window on the TV, and the TV needs no keyboard or mouse. The browser runs in kiosk mode (`meeting.kiosk`) with no fixed viewport, so the page fills the TV at whatever resolution the Pi drives it. It always runs on a profile folder: the Meet sign-in profile when one is configured, otherwise a throwaway folder in the temp folder that a clean stop removes and the next start sweeps if the agent was killed, because Chromium keeps kiosk mode for the window it opens at startup only and only a profile launch opens one (a launch without a profile put a tab strip and an address bar on the TV). If the TV page dies, the agent starts the browser again the next time the page is needed, and after a crash on the screensaver without waiting for that (paused for ten seconds when the browser had only just started), rather than opening a replacement page, which would come up in a plain window too.
@@ -1566,7 +1835,9 @@ published protocol or from recordings of it. Each row's last column leads to the
 | The door sign's camera in UniFi Protect | Its people detection is built and not yet tried on a panel or against a Protect console. What was tried of the picture and the sound is in their specs. | [Specs and plans](#specs-and-plans) |
 | The quick start: the install with no config, the first-run screen, **Get started** | Run in a Debian 13 container at every change. Not yet on a Raspberry Pi or on real PC hardware, and no first call through it. | [A room's first run](#a-rooms-first-run) |
 | A PC as the room computer or the table screen | Verified in containers only (Debian 13 and Ubuntu 24.04). Never yet on real PC hardware. | [What was verified, and how](#what-was-verified-and-how) |
-| A Microsoft 365 room calendar | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
+| The SD card image for a Raspberry Pi | Built from Raspberry Pi's image, read back and compared with it. Two tries at an emulator did not reach Raspberry Pi OS. Never yet started on a Raspberry Pi. | [What was verified of the image](#what-was-verified-of-the-image) |
+| The package (`croom_<version>_all.deb`) and `croom-setup` | Installed, upgraded, removed and purged in containers (Debian 12 and 13, Ubuntu 24.04; x86-64 and arm64). Never yet on a Raspberry Pi or on real PC hardware. | [What was verified of the package](#what-was-verified-of-the-package) |
+| A Microsoft 365 room calendar, read and booked in | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
 | Jitsi Meet, on a server you name | Tested against a stand-in for a Jitsi Meet server, and tried against a self-hosted server in containers with a headless browser. Never in a real room with a camera, a microphone and a TV. | [What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
@@ -1587,9 +1858,11 @@ Mostly inherited from the first prototype, or work not yet done:
 - Room settings are verified against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android, not yet on a room's Pis or a panel: the hands-on checklist under [Settings on the table screen](#settings-on-the-table-screen) and the door sign's own are still to be run.
 - A PC as the room computer or the table screen is verified in containers only, never yet on real PC hardware: [What was verified, and how](#what-was-verified-and-how) lists what was run and what is still to be seen in a room.
 - Your own photographs on the door sign are verified with real picture files on a development machine and in a desktop Chromium, not yet on a Raspberry Pi, a wall panel or a phone: how long a Pi takes to convert a 50 megapixel picture is not known (it is given 60 seconds). An iPhone's HEIC pictures are refused: a browser that does not turn them into JPEG when they are chosen must be given JPEGs.
+- The package ([Install from the package](#install-from-the-package)) is the installer and not the room's software, and there is no apt repository: a newer package is a file to download and install, and `apt upgrade` finds none by itself. It is verified in containers only, never yet on a Raspberry Pi or on real PC hardware. `apt purge croom` does not undo the keyboard layout, the TV's mode, the user's groups, the packages the installer added or a PC's desktop.
+- The SD card image ([Start from the SD card image](#start-from-the-sd-card-image)) has never been started on a Raspberry Pi: it was built and inspected, and an emulator did not get as far as Raspberry Pi OS. Its first start needs the internet, a keyboard and a mouse for Raspberry Pi OS's own questions, and shows no progress on the TV while the room installs. It is for a Raspberry Pi only, and built on one release of Raspberry Pi OS.
 - The touch UI (`croom-ui`) is untested.
 - `--no-service` is verified by tests of the installer's steps against stand-ins, for a Raspberry Pi and a PC, and by one run in the PC's containers over an install that had its units already. It has not been run on a Raspberry Pi or on a machine that never had the services, and a room started by hand from the two commands was not run for a day.
-- The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. The room does not book in a Microsoft 365 calendar.
+- The Microsoft 365 calendar is verified against a stand-in for Microsoft Graph and Entra only, never against a real tenant: the sign-in, the pages of the room mailbox's calendar, recurring, all-day and cancelled meetings, a refused token, a busy Graph and a failed read keeping the last bookings are tested against a local server that answers in the shapes Microsoft documents (`tests/unit/calendar/test_microsoft_provider.py`). Still to be seen on a real tenant: that the application's scoped permission lets Graph answer, what an all-day booking's times look like, a room mailbox's own subject and invitation text, and links that Microsoft's safe-links rewriting has changed. Booking in a Microsoft 365 calendar from the room's screens is tested the same way and no further (`tests/unit/calendar/test_microsoft_bookings.py`): the create, the change and the delete of an event, a refusal for an application that may only read, a busy Graph and a lost answer. Still to be seen on a real tenant: that a room mailbox takes and keeps a booking written this way, that `transactionId` comes back with the calendar, and that showing a meeting as Free frees the room in Outlook. A Microsoft 365 room whose application may only read its mailbox does not book: people book it in Outlook.
 - Jitsi Meet has never run in a real room: it is tested against a stand-in, and was tried against a self-hosted server in containers with a headless browser and a made-up camera and microphone, where nothing checked the sound or the picture ([What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how)). The table has no **Reactions**, **Captions**, **Hide self view** or **Pin** in a Jitsi meeting, cannot admit from a lobby, record, lock or end the meeting for everyone, and the room does not share its screen. The camera's live picture on the table, **Frame people** and Auto framing do not work during a Jitsi meeting (the picture is taken from the call's own page, and Jitsi's camera is inside its frame). A link's own token (`?jwt=`) is not used, one server at most can have a key, and the key is a file to upload (it cannot be typed). A password is asked for at the table and never read from an invitation.
 - Teams and Webex are not supported. A Microsoft 365 booking with a Teams link is shown and not offered to join; what an outside fork found when it tried Teams on a real room is kept as [research](../docs/superpowers/research/2026-11-29-teams-join-findings.md), and nothing is built from it.
 - The browser path and boot-ordering fixes in the installer are verified by tests of the generated unit files, not yet on a Pi.

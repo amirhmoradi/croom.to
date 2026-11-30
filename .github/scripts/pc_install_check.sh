@@ -2,7 +2,7 @@
 #
 # Install a room computer (or a table screen) on a PC, in a container, and check what the installer left.
 #
-#   pc_install_check.sh [room|kiosk|quick] [REPORT_DIR]
+#   pc_install_check.sh [room|kiosk|quick|package] [REPORT_DIR]
 #
 # Run it INSIDE a disposable container of a system a PC may run, as root, with the checkout mounted read-only at /src:
 #
@@ -10,6 +10,7 @@
 #   docker run --rm -v "$PWD":/src:ro -v "$PWD/report":/report ubuntu:24.04 bash /src/.github/scripts/pc_install_check.sh room /report
 #   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh kiosk
 #   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh quick
+#   docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh package
 #
 # Never run it on a machine you keep: it runs installer/install.sh (or, for kiosk, installer/install-kiosk.sh) for real: packages,
 # a user's groups, files under /etc.
@@ -33,13 +34,22 @@
 # shows Get started with where each thing stands, that the room's .local name is given once Avahi answers for it, that hiding the
 # list ends the first run for good, and that a second run of the installer keeps the room as it is.
 #
+# package is the croom package (packaging/, spec 2026-11-29-system-package-design.md): the installer as a .deb. It is built from the
+# checkout here, or given as PACKAGE (a path in the container: the very file a release would carry). On Debian 13 and Ubuntu 24.04
+# it lives the package's whole life: apt installs it with its dependencies, which starts nothing and makes no room; croom-setup
+# installs a single room, which starts; a newer package installed over it leaves the running room exactly as it was; apt remove
+# takes the services and the software and keeps the settings; croom-setup brings the same room back; apt purge leaves nothing. On
+# another release of the system (Debian 12) the package installs and croom-setup refuses the PC, as the installer does. On a
+# processor that is not x86-64 (an arm64 container is Debian, not a Raspberry Pi with Raspberry Pi OS) the package is installed,
+# read and purged, and croom-setup is asked for its help only: a Raspberry Pi's steps are not run in a container.
+#
 # With a folder as its argument it writes junit.xml there (one test case per check, for .github/scripts/name_failures.py) and the
 # logs; with CHECK_SCREENSHOT=1 as well, tv.png: what the headless desktop shows (it installs grim for that).
 
 set -u
 
 MODE=room
-if [[ "${1:-}" == "room" || "${1:-}" == "kiosk" || "${1:-}" == "quick" ]]; then
+if [[ "${1:-}" == "room" || "${1:-}" == "kiosk" || "${1:-}" == "quick" || "${1:-}" == "package" ]]; then
     MODE="$1"
     shift
 fi
@@ -680,9 +690,219 @@ PYTHON
     check "a second run finishes, keeps the config and two releases, and does not bring the first run back" second_quick_run
 }
 
+# =================================================================================================================================
+# The package (packaging/build-deb.sh): the installer as a .deb, through apt install, croom-setup, a newer package, remove and purge
+# =================================================================================================================================
+check_package() {
+    local dist=/opt/croom-check/dist package="${PACKAGE:-}" newer version home system
+    home=$(getent passwd "$ROOM_USER" | cut -d: -f6)
+    system="$(uname -m):$(. /etc/os-release; echo "$ID:$VERSION_CODENAME")"
+
+    say "The package"
+    mkdir -p "$dist"
+    # apt runs a package's scripts with a PATH of its own, whatever its caller's: DPkg::Path, which is /usr/sbin:/usr/bin:/sbin:/bin
+    # on Debian 12, Debian 13 and Ubuntu 24.04 (apt-config dump DPkg::Path). The stand-ins for what a container lacks are first on
+    # the caller's PATH only, so the package's scripts would never reach them. Here apt is given the same PATH with the stand-ins'
+    # folder in front: what postrm asks of systemd is then written down, as what the installer asks is.
+    apt_get() { apt-get -o DPkg::Path="$STUB_DIR:/usr/sbin:/usr/bin:/sbin:/bin" "$@"; }
+    if [[ -z "$package" ]]; then
+        package=$(CROOM_PACKAGE_VERSION="${CROOM_PACKAGE_VERSION:-0.0.1~check}" bash /src/packaging/build-deb.sh "$dist") || { echo "the package could not be built"; exit 2; }
+    else
+        cp "$package" "$dist/" || { echo "the package given as PACKAGE could not be read: $package"; exit 2; }
+        package="$dist/$(basename "$package")"
+    fi
+    version=$(dpkg-deb --field "$package" Version)
+    echo "$package (version $version)"
+    # A later build of the same checkout, for the upgrade: a version apt must read as newer than the first
+    newer=$(CROOM_PACKAGE_VERSION="$version+later" bash /src/packaging/build-deb.sh "$dist/newer") || { echo "the later package could not be built"; exit 2; }
+
+    say "apt installs it (its dependencies come with it)"
+    apt_installs() {
+        local try
+        for try in 1 2 3; do
+            apt-get update > /opt/croom-check/apt-update.log 2>&1 && break
+            sleep $((try * 10))
+        done
+        apt_get install -y "$package" > /opt/croom-check/apt-install.log 2>&1 || { tail -n 30 /opt/croom-check/apt-install.log; return 1; }
+        [[ "$(dpkg-query -W -f='${db:Status-Abbrev}${Version}' croom)" == "ii $version" ]]
+    }
+    check "apt installs the package with what it depends on" apt_installs
+    if [[ $FAILED -ne 0 ]]; then
+        finish
+    fi
+    check "the installer in it is this checkout's, byte for byte, and croom-setup is a command" bash -c 'cmp /usr/share/croom/installer/install.sh /src/installer/install.sh && [[ "$(command -v croom-setup)" == /usr/sbin/croom-setup ]]'
+    check "it came with a Python that makes a venv, a compiler with the kernel's headers, git and curl" bash -c 'python3 -c "import sys, venv, ensurepip; assert sys.version_info >= (3, 11)" && command -v gcc git curl >/dev/null && test -f /usr/include/linux/input.h'
+    check "it brought no desktop, no browser and no sound: those are the installer's to add, after its checks" bash -c 'for p in lightdm labwc kanshi pipewire chromium pulseaudio; do ! dpkg -s $p >/dev/null 2>&1 || { echo "$p was installed"; exit 1; }; done'
+    check "installing it made no room and asked systemd nothing" bash -c 'test ! -e /opt/croom -a ! -e /etc/croom -a ! -e /var/lib/croom -a ! -e /etc/systemd/system/croom.service && test ! -s '"$STUB_LOG"
+    check "dpkg lists no file where a room keeps its software, its settings or its data" bash -c '! dpkg -L croom | grep -E "^/(opt|etc|var|lib/systemd|usr/lib/systemd)"'
+    check "it says what to run next: sudo croom-setup" grep -q "croom: the installer is in place. This machine is not a room yet" /opt/croom-check/apt-install.log
+    check "croom-setup --help is the installer's, under the name that was typed" bash -c 'out=$(croom-setup --help); grep -q "^Usage: croom-setup \[options\]" <<< "$out" && grep -q -- "--name NAME" <<< "$out"'
+
+    case "$system" in
+        x86_64:debian:trixie|x86_64:ubuntu:noble)
+            package_whole_life "$newer" "$version" "$home" ;;
+        x86_64:*)
+            package_on_a_system_the_installer_refuses ;;
+        *)
+            say "Not a PC ($system): a Raspberry Pi's steps are not run in a container"
+            check "croom-setup's installer takes this machine for a Raspberry Pi's kind, not a PC's" bash -c 'source /usr/share/croom/installer/install.sh; [[ "$(room_computer "$(uname -m)" "")" == pi ]]' ;;
+    esac
+
+    say "apt purge leaves nothing of the package or of a room"
+    purged() {
+        local path
+        apt_get purge -y croom > /opt/croom-check/apt-purge.log 2>&1 || { tail -n 20 /opt/croom-check/apt-purge.log; return 1; }
+        ! dpkg-query -W -f='${db:Status-Abbrev}' croom 2>/dev/null | grep -q . || { echo "dpkg still knows the package: $(dpkg-query -W -f='${db:Status-Abbrev}' croom)"; return 1; }
+        for path in /usr/sbin/croom-setup /usr/share/croom /usr/share/doc/croom /opt/croom /etc/croom /var/lib/croom /var/lib/croom-admin /var/log/croom \
+            /etc/systemd/system/croom.service /etc/systemd/system/croom-admin.service /etc/udev/rules.d/99-croom-uinput.rules \
+            /etc/modules-load.d/croom-uinput.conf /etc/systemd/journald.conf.d/90-croom.conf /etc/lightdm/lightdm.conf.d/50-croom.conf \
+            /etc/apparmor.d/croom-chromium; do
+            [[ ! -e "$path" && ! -L "$path" ]] || { echo "$path is still there"; return 1; }
+        done
+    }
+    check "after apt purge: no command, no installer, no software, no settings, no data, no unit, none of the installer's small system files" purged
+    if [[ -n "$REPORT_DIR" ]]; then
+        cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
+    fi
+}
+
+# Debian 12, or any release the installer does not set a PC up on: the package installs, and croom-setup refuses before it changes anything
+package_on_a_system_the_installer_refuses() {
+    say "A system the installer cannot set up: croom-setup refuses it, as the installer does"
+    mkdir -p /run/systemd/system
+    setup_refused() {
+        local before after output code
+        before=$(snapshot)
+        output=$(croom-setup --user "$ROOM_USER" 2>&1)
+        code=$?
+        after=$(snapshot)
+        [[ $code -eq 1 ]] || { echo "exit code $code, not 1"; echo "$output" | tail -n 5; return 1; }
+        grep -qF "Debian 13 (trixie) or Ubuntu 24.04 LTS" <<< "$output" || { echo "$output" | tail -n 5; return 1; }
+        grep -qF "nothing on this PC was changed" <<< "$output" || { echo "its last words did not say that nothing was changed"; return 1; }
+        [[ "$before" == "$after" ]] || { echo "files appeared or went:"; diff <(echo "$before") <(echo "$after") | head -n 10; return 1; }
+    }
+    check "croom-setup refuses this system and leaves every file as it was" setup_refused
+    check "the commands a container lacks were asked for nothing" test ! -s "$STUB_LOG"
+}
+
+# Debian 13 and Ubuntu 24.04: croom-setup, the room, a newer package, remove, the room again
+package_whole_life() {
+    local newer="$1" version="$2" home="$3"
+
+    say "croom-setup refuses before anything is changed, as the installer does"
+    setup_refused_without_systemd() {
+        local before after output code
+        before=$(snapshot)
+        output=$(croom-setup --user "$ROOM_USER" 2>&1)
+        code=$?
+        after=$(snapshot)
+        [[ $code -eq 1 ]] && grep -qF "systemd is not running this system" <<< "$output" && grep -qF "nothing on this PC was changed" <<< "$output" || { echo "exit code $code"; echo "$output" | tail -n 5; return 1; }
+        [[ "$before" == "$after" ]] || { echo "files appeared or went:"; diff <(echo "$before") <(echo "$after") | head -n 10; return 1; }
+    }
+    check "a system without systemd is refused by croom-setup, and every file is as it was" setup_refused_without_systemd
+    mkdir -p /run/systemd/system          # from here on the container passes for a machine systemd runs
+
+    say "croom-setup (several minutes: packages, the room software, the meeting browser)"
+    INSTALL_LIMIT_S=${INSTALL_LIMIT_S:-720}
+    set_up() {
+        local code=0 log="$1"
+        shift
+        CROOM_REPO="$SOURCE" timeout "$INSTALL_LIMIT_S" croom-setup --user "$ROOM_USER" "$@" > "$log" 2>&1 || code=$?
+        if [[ $code -ne 0 ]]; then
+            [[ $code -eq 124 ]] && echo "croom-setup did not finish within $INSTALL_LIMIT_S seconds. Its last lines:"
+            tail -n 40 "$log"
+            return 1
+        fi
+        grep -q "Croom installation complete" "$log"
+    }
+    check "croom-setup finishes, with no config given and no file edited" set_up "$INSTALL_LOG" --name "Board room"
+    if [[ $FAILED -ne 0 ]]; then
+        finish
+    fi
+    release_is_linked() {
+        local target
+        target=$(readlink /opt/croom/venv) && [[ "$target" =~ ^releases/[^/]+/venv$ ]] && [[ -x /opt/croom/venv/bin/python ]] && [[ -s /opt/croom/VERSION ]]
+    }
+    check "the room software is a release, with /opt/croom/venv a link to it, as the installer leaves it" release_is_linked
+    check "the releases are root's, and dpkg owns none of them" bash -c '[[ "$(stat -c %U /opt/croom/releases)" == root ]] && ! dpkg -S /opt/croom/venv /opt/croom/releases /etc/croom/config.yaml 2>/dev/null | grep -q .'
+    check "the room's config is a single room's, marked as on its first run" bash -c 'grep -q "name: \"Board room\"" /etc/croom/config.yaml && test -e /var/lib/croom/first-run && cmp -s /etc/croom/config.yaml /etc/croom/config.yaml.good'
+    check "croom.service and croom-admin.service are written and enabled" bash -c 'test -f /etc/systemd/system/croom.service -a -f /etc/systemd/system/croom-admin.service && grep -qx "systemctl enable croom.service" '"$STUB_LOG"' && grep -qx "systemctl enable --now croom-admin.service" '"$STUB_LOG"
+    echo "the room's software and its browser take $(du -sh /opt/croom 2>/dev/null | cut -f1) under /opt/croom"
+
+    start_the_room
+    on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"], d["room"]["name"]')" == "(True, 'Board room')" ]]; }
+    check "the room croom-setup installed says it is on its first run, under its name" on_its_first_run
+    if [[ -n "$REPORT_DIR" ]]; then
+        cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
+    fi
+
+    say "A newer package, installed over it while the room runs"
+    # What an upgrade must not touch: the release the link names, the folders of the room's software, its units, its config
+    room_as_it_is() {
+        readlink /opt/croom/venv
+        cat /opt/croom/VERSION
+        find /opt/croom/releases -maxdepth 2 | sort
+        sha256sum /etc/systemd/system/croom.service /etc/systemd/system/croom-admin.service /etc/croom/config.yaml /etc/croom/config.yaml.good
+        stat -c '%n %U %a %Y' /opt/croom/venv/bin/python /etc/croom/config.yaml /var/lib/croom/first-run
+    }
+    upgraded() {
+        local before asked pid
+        before=$(room_as_it_is)
+        asked=$(wc -l < "$STUB_LOG")
+        pid=$(pgrep -u "$ROOM_USER" -f "croom.core.agent" | head -n 1)
+        [[ -n "$pid" ]] || { echo "the room was not running before the upgrade"; return 1; }
+        apt_get install -y "$newer" > /opt/croom-check/apt-upgrade.log 2>&1 || { tail -n 20 /opt/croom-check/apt-upgrade.log; return 1; }
+        [[ "$(dpkg-query -W -f='${Version}' croom)" == "$version+later" ]] || { echo "apt did not take the later build as newer: $(dpkg-query -W -f='${Version}' croom)"; return 1; }
+        [[ "$(room_as_it_is)" == "$before" ]] || { echo "the room was changed:"; diff <(echo "$before") <(room_as_it_is); return 1; }
+        [[ "$(wc -l < "$STUB_LOG")" == "$asked" ]] || { echo "systemd was asked:"; tail -n "+$((asked + 1))" "$STUB_LOG"; return 1; }
+        kill -0 "$pid" 2>/dev/null || { echo "the room software was stopped"; return 1; }
+        curl -fs --max-time 5 -o /dev/null http://127.0.0.1:8080/api/status || { echo "the room page no longer answers"; return 1; }
+        grep -q "this machine is a room already, and its software was not changed or restarted" /opt/croom-check/apt-upgrade.log || { echo "it did not say the room was left alone"; tail -n 8 /opt/croom-check/apt-upgrade.log; return 1; }
+    }
+    check "the newer package replaces the installer and leaves the running room as it was: its release, its units, its config, its process; systemd is asked nothing" upgraded
+
+    say "apt remove: the machine stops being a room, and keeps the room's settings"
+    # The room is still running: remove is asked of a live room, as it would be. The stand-in for systemctl stops nothing, so the
+    # room is ended here afterwards, as systemd would have ended it.
+    removed() {
+        local asked
+        asked=$(wc -l < "$STUB_LOG")
+        apt_get remove -y croom > /opt/croom-check/apt-remove.log 2>&1 || { tail -n 20 /opt/croom-check/apt-remove.log; return 1; }
+        [[ "$(dpkg-query -W -f='${db:Status-Abbrev}' croom)" == "rc " ]] || { echo "dpkg says: $(dpkg-query -W -f='${db:Status-Abbrev}' croom)"; return 1; }
+        test ! -e /opt/croom -a ! -e /usr/sbin/croom-setup -a ! -e /etc/systemd/system/croom.service -a ! -e /etc/systemd/system/croom-admin.service -a ! -e /etc/apparmor.d/croom-chromium \
+            || { echo "something of the room's software is still there"; ls -d /opt/croom /usr/sbin/croom-setup /etc/systemd/system/croom* /etc/apparmor.d/croom-chromium 2>/dev/null; return 1; }
+        tail -n "+$((asked + 1))" "$STUB_LOG" > /opt/croom-check/asked-at-remove.log
+        [[ "$(cat /opt/croom-check/asked-at-remove.log)" == $'systemctl disable --now croom.service\nsystemctl disable --now croom-admin.service\nsystemctl daemon-reload' ]] \
+            || { echo "systemd was asked:"; cat /opt/croom-check/asked-at-remove.log; return 1; }
+        grep -q "name: \"Board room\"" /etc/croom/config.yaml && test -d /var/lib/croom/meet-profile -a -d /var/lib/croom-admin || { echo "the room's settings or data went"; return 1; }
+        ! grep -q "croom.tv.park_pointer" "$home/.config/labwc/autostart" && [[ "$(grep -cxF "kanshi &" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the desktop's autostart:"; cat "$home/.config/labwc/autostart"; return 1; }
+        test -f /etc/lightdm/lightdm.conf.d/50-croom.conf -a -f /etc/udev/rules.d/99-croom-uinput.rules && dpkg -s lightdm labwc >/dev/null 2>&1 || { echo "remove took more than the room's software"; return 1; }
+        grep -q "were kept (/etc/croom, /var/lib/croom): sudo apt purge croom removes them too" /opt/croom-check/apt-remove.log
+    }
+    check "apt remove asks systemd to stop and disable the services, deletes them and /opt/croom, and keeps the settings, the Google sign-in's folder and the desktop" removed
+    pkill -u "$ROOM_USER" > /dev/null 2>&1
+    pkill -f "croom.admin --owner" > /dev/null 2>&1
+    sleep 2
+
+    say "The package and croom-setup again: the same room comes back"
+    cp /etc/croom/config.yaml /opt/croom-check/config-before.yaml
+    comes_back() {
+        apt_get install -y "$newer" > /opt/croom-check/apt-install-2.log 2>&1 || { tail -n 20 /opt/croom-check/apt-install-2.log; return 1; }
+        grep -q "This machine is not a room yet" /opt/croom-check/apt-install-2.log || { echo "it did not say the machine is not a room"; return 1; }
+        set_up /opt/croom-check/install-2.log || return 1
+        cmp -s /opt/croom-check/config-before.yaml /etc/croom/config.yaml || { echo "the config was changed"; return 1; }
+        grep -q "Configuration already exists, skipping" /opt/croom-check/install-2.log || { echo "it did not say the config was kept"; return 1; }
+        release_is_linked && test -f /etc/systemd/system/croom.service -a -f /etc/systemd/system/croom-admin.service || { echo "the room is not whole"; return 1; }
+        [[ "$(grep -c "croom.tv.park_pointer" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the pointer is not parked once"; return 1; }
+        /opt/croom/venv/bin/python -m croom.admin --check
+    }
+    check "installed again and set up again, the room is back with the config it had, and its helper's own check passes" comes_back
+}
+
 case "$MODE" in
     kiosk) check_kiosk ;;
     quick) check_quick ;;
+    package) check_package ;;
     *) check_room ;;
 esac
 finish

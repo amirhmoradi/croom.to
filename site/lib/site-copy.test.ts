@@ -98,8 +98,10 @@ describe("home page", () => {
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
     expect(rowsIn("partly")).toContain("hosted by another account");
-    // A Microsoft 365 calendar is read, not booked in.
-    expect(w.groups[1].rows[1].note).toContain("Booking from the room's screens needs Google Calendar");
+    // A Microsoft 365 calendar is read, and booked in when the room may write to it: no page says booking needs Google any more.
+    expect(w.groups[1].rows[1].note).toContain("Books from the room's screens when the room is allowed to write to the room mailbox");
+    expect(JSON.stringify(SITE_COPY.en)).not.toContain("needs Google Calendar");
+    expect(JSON.stringify(SITE_COPY.en)).not.toContain("Booking from the room's screens needs Google Workspace.");
     for (const word of ["plain HTTP", "HTTPS is not built yet", "PIN", "network you trust"]) expect(w.network).toContain(word);
     expect(w.closing).toContain("To be honest");
     // What the repository's README says of itself, where a visitor sees it.

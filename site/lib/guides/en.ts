@@ -215,7 +215,7 @@ export const GUIDES_EN: Guide[] = [
     faq: [
       {
         q: "Does this work without Google Workspace?",
-        a: "This guide needs it: each room is a room resource in the Google Workspace Admin console. A room can read a Microsoft 365 room mailbox instead. It then shows and joins the bookings, but it cannot book from its own screens, and that path is tested against a stand-in only. The steps are in docs/reference.md in the repository.",
+        a: "This guide needs it: each room is a room resource in the Google Workspace Admin console. A room can read a Microsoft 365 room mailbox instead. It then shows and joins the bookings, and books from its own screens when it is allowed to write to the mailbox; that path is tested against a stand-in only. The steps are in docs/reference.md in the repository.",
       },
       {
         q: "What can the key do?",
@@ -456,7 +456,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Booking at the door" },
       {
         type: "p",
-        text: "Booking needs the room connected to Google Calendar, with its calendar shared so the room can make changes to events. A room that reads a Microsoft 365 calendar shows its bookings, and says Book this room in Outlook where the buttons would be. Nobody needs a login or a PIN at the sign.",
+        text: "Booking needs the room connected to a calendar it can write to: Google Calendar, shared so the room can make changes to events, or a Microsoft 365 room mailbox the room is allowed to write to. A Microsoft 365 room that may only read its calendar shows its bookings, and says Book this room in Outlook where the buttons would be. Nobody needs a login or a PIN at the sign.",
       },
       {
         type: "steps",
@@ -958,10 +958,9 @@ export const GUIDES_EN: Guide[] = [
           "A booking that has only a Teams or Webex link is shown as a booking and is not offered to join. The room joins Zoom and Google Meet.",
         ],
       },
-      // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "The room reads this calendar and does not book in it. Use now, Book room and End now need Google Calendar, so a Microsoft 365 room has none of them. Its screens say Book this room in Outlook: booking here needs Google Calendar. People book the room in Outlook.",
+        text: "With the read access this guide sets up, the room reads this calendar and does not book in it: its screens say Book this room in Outlook: booking here is not set up, and people book the room in Outlook. Use now, Book room, Cancel and End now work once the application may also write to the room mailbox: the role Application Calendars.ReadWrite, given with the same scope, so still for the room mailboxes only. The room then starts booking by itself. That step is in docs/reference.md in the repository, and it too is tested against a stand-in only.",
       },
       {
         type: "p",
@@ -1045,10 +1044,9 @@ export const GUIDES_EN: Guide[] = [
       },
     ],
     faq: [
-      // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Can people book the room at the door sign or the table?",
-        a: "Not with a Microsoft 365 calendar. The room reads it and does not book in it, and its screens say Book this room in Outlook. Booking from the room's screens needs Google Calendar.",
+        a: "Only when the application is allowed to write to the room mailbox. With the read access this guide sets up, the room reads the calendar and its screens say Book this room in Outlook. With the role Application Calendars.ReadWrite on the room mailboxes, Use now, Book, Cancel and End now write to that calendar. That is tested against a stand-in only, never against a real tenant.",
       },
       {
         q: "Will the room join a Teams meeting from the calendar?",
@@ -1056,7 +1054,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         q: "What can the application read?",
-        a: "Only the calendars of the room mailboxes you put in its scope, and it never writes. The role is Application Calendars.Read because the room needs each invitation's text to find its Zoom or Meet link and passcode.",
+        a: "Only the calendars of the room mailboxes you put in its scope, and with this role it never writes. The role is Application Calendars.Read because the room needs each invitation's text to find its Zoom or Meet link and passcode.",
       },
       {
         q: "Where is the client secret kept?",
