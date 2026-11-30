@@ -8,7 +8,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 
 - Zoom, the supported way: Croom joins through Zoom's own Meeting SDK, not a disguised browser.
 - Google Meet, as itself: Each room joins as its own Google Workspace user, so Meet lets it in.
-- Book it at the door: Use now, Book, Cancel and End now on the room's own screens, written to the room's Google calendar.
+- Book it at the door: Use now, Book, Cancel and End now on the room's own screens, written to the room's calendar.
 - The TV is part of the room: Croom finds the TV on the network, turns it on before a meeting, and gives the table a remote and a touchpad.
 - A camera that fits everyone in: Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered.
 - Settings without a terminal: Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN.
@@ -28,7 +28,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 ### Calendars
 
 - Google Calendar: Works. Shows, joins and books. Needs Google Workspace.
-- Microsoft 365: Stand-in only. Shows and joins bookings. Booking from the room's screens needs Google Calendar.
+- Microsoft 365: Stand-in only. Shows and joins bookings. Books from the room's screens when the room is allowed to write to the room mailbox.
 - No calendar: Works. Join with a link or a meeting ID.
 
 ### Room computers
@@ -63,7 +63,7 @@ Yes. The software is free and open source under the Apache 2.0 license. You pay 
 
 ### Which accounts do I need?
 
-None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. Booking from the room's screens needs Google Workspace.
+None with Croom. To join Google Meet, the room needs a Google account of its own: the project's rooms use Google Workspace users, and a personal account has not been tried. To join Zoom, it needs the keys of a Meeting SDK app, made with a Zoom developer account. Booking from the room's screens needs a calendar the room may write to: Google Workspace, or a Microsoft 365 room mailbox (tested against a stand-in only).
 
 ### Does the room listen or record?
 
@@ -130,7 +130,7 @@ To be honest, the room is yours, and the call is not. This is what a Croom room 
 ## When another system is a better fit
 
 - The room must join Microsoft Teams or Webex meetings by itself: not supported yet. Laptop mode lends the room's camera and TV to a laptop at the table instead.
-- The room's calendar is in Exchange, or people must book a Microsoft 365 room from its own screens: a room only reads a Microsoft 365 room mailbox (its bookings show and can be joined), booking from the room's screens needs Google Calendar, and the Microsoft 365 path is tested against a stand-in only.
+- The room's calendar is in Exchange or Microsoft 365 and must work on day one: a room reads a Microsoft 365 room mailbox (its bookings show and can be joined) and books in it from its own screens when it is allowed to write to the mailbox, but the Microsoft 365 path is tested against a stand-in only, never against a real tenant.
 - The buyer needs a system verified on real hardware by its maker: most of Croom has run in real rooms on a Raspberry Pi, but the project has not yet verified it on real hardware itself, and the quick start, a PC as the room computer, TV control and the Microsoft 365 calendar are tested in containers or against stand-ins only.
 - The room must sit on an untrusted or shared network: the room's pages are open on the local network with no sign-in and use plain HTTP for now. Only Settings is behind a PIN.
 - The buyer needs a vendor contract, certified hardware or a support line: Croom is a young open-source project, maintained by the people who use it.
