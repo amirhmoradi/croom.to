@@ -591,7 +591,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Plataformas de reuniones",
-        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
+        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación).",
         other: "Certificados para Google Meet, Microsoft Teams y Zoom, además de Neat Open para usarlos sin una plataforma de vídeo única.",
         edge: "other",
       },
@@ -709,7 +709,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Plataformas de reuniones",
-        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
+        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación).",
         other: "La página de la Rally Bar 2 dice que está certificada para su uso con Microsoft Teams, Zoom y Google Meet.",
         edge: "other",
       },
@@ -828,7 +828,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         criterion: "Plataformas de reuniones",
-        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real).",
+        croom: "Zoom, Google Meet, y Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación).",
         other: "La página de cada barra la presenta como certificada para Microsoft Teams, Zoom y Google Meet. La guía de HP nombra además Dialpad, GoToRoom, RingCentral Rooms y Tencent, no todos en todos los sistemas.",
         edge: "other",
       },
@@ -900,7 +900,7 @@ export const COMPARISONS_ES: Comparison[] = [
       },
       {
         q: "¿Puede Croom hacer llamadas SIP o H.323?",
-        a: "No. Croom solo se une a reuniones de Zoom y de Google Meet, y a Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real). Para cualquier otra llamada, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa, en las salas equipadas con su conmutador USB.",
+        a: "No. Croom solo se une a reuniones de Zoom y de Google Meet, y a Jitsi Meet en un servidor que tú indiques (esto último se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real), y a Microsoft Teams a través de Azure Communication Services, que tú configuras (probado solo con una simulación). Para cualquier otra llamada, Laptop mode (modo portátil) presta la cámara, el altavoz con micrófono y el televisor de la sala a un portátil en la mesa, en las salas equipadas con su conmutador USB.",
       },
     ],
     sources: [

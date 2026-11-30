@@ -607,7 +607,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じて Microsoft Teams にも参加します（模擬を相手にテストしただけです）。",
         other: "Google Meet、Microsoft Teams、Zoom の認定を受けています。加えて、単一のビデオプラットフォームなしで使うための Neat Open があります。",
         edge: "other",
       },
@@ -725,7 +725,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じて Microsoft Teams にも参加します（模擬を相手にテストしただけです）。",
         other: "Rally Bar 2 のページには、Microsoft Teams、Zoom、Google Meet での使用について認定を受けていると記載されています。",
         edge: "other",
       },
@@ -844,7 +844,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         criterion: "ミーティングプラットフォーム",
-        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。",
+        croom: "Zoom、Google Meet、そして自分で指定したサーバーの Jitsi Meet（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じて Microsoft Teams にも参加します（模擬を相手にテストしただけです）。",
         other: "各バーのページには、Microsoft Teams、Zoom、Google Meet の認定を受けていると記載されています。HP のガイドには、Dialpad、GoToRoom、RingCentral Rooms、Tencent の名前も挙がっていますが、すべてのシステムで使えるわけではありません。",
         edge: "other",
       },
@@ -916,7 +916,7 @@ export const COMPARISONS_JA: Comparison[] = [
       },
       {
         q: "Croom は SIP や H.323 の通話をかけられますか？",
-        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティング、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
+        a: "いいえ。Croom が参加するのは、Zoom と Google Meet のミーティング、そして自分で指定したサーバーの Jitsi Meet だけです（Jitsi Meet への参加は、模擬のサーバーと、コンテナの中で自前でホストしたサーバーを相手にテストしたもので、実際の会議室ではまだ試していません）。さらに、自分で用意する Azure Communication Services を通じた Microsoft Teams にも参加します（模擬を相手にテストしただけです）。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode が会議室のカメラ、スピーカーフォン、テレビをテーブルのノートパソコンに貸し出します。",
       },
     ],
     sources: [

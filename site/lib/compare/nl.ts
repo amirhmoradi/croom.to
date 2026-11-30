@@ -24,7 +24,7 @@ const C = {
   support: "Geen. Een jong communityproject zonder ondersteuning van een leverancier, zonder certificering en zonder garantie. Het project heeft het zelf nog niet op echte hardware geverifieerd.",
   accounts: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub, en met een Jitsi Meet-server als je er een opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
   accountsShort: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub, en met een Jitsi Meet-server als je er een opgeeft.",
-  platforms: "Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
+  platforms: "Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte), en Microsoft Teams via Azure Communication Services, dat je zelf instelt (alleen getest met een nabootsing).",
   ownLaptop: "Laptop mode, via een USB-switch en een relais op het apparaat van de ruimte. Het blokkeert de agenda van de ruimte voor die tijd.",
   tableAndDoor: "Een tafelscherm en een deurbord die door het apparaat van de ruimte worden aangeboden, op een tweede Pi, een tablet of een wandpaneel.",
   certifiedAnswer: "Nee. Croom is een onafhankelijk opensourceproject. Het neemt deel aan Zoom via de Meeting SDK van Zoom en aan Google Meet als aangemelde Google Workspace-gebruiker, zonder enige certificering van een van beide bedrijven.",
@@ -614,7 +614,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Vergaderplatforms",
-        croom: "Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte).",
+        croom: "Zoom, Google Meet, en Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte), en Microsoft Teams via Azure Communication Services, dat je zelf instelt (alleen getest met een nabootsing).",
         other: "Gecertificeerd voor Google Meet, Microsoft Teams en Zoom, plus Neat Open voor gebruik zonder één vast videoplatform.",
         edge: "other",
       },
@@ -923,7 +923,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Kan Croom via SIP of H.323 bellen?",
-        a: "Nee. Croom neemt alleen deel aan vergaderingen in Zoom en Google Meet, en aan Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte). Voor elk ander gesprek leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
+        a: "Nee. Croom neemt alleen deel aan vergaderingen in Zoom en Google Meet, en aan Jitsi Meet op een server die je opgeeft (de deelname aan Jitsi Meet is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte), en aan Microsoft Teams via Azure Communication Services, dat je zelf instelt (alleen getest met een nabootsing). Voor elk ander gesprek leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
       },
     ],
     sources: [

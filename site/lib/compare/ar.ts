@@ -591,7 +591,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "منصات الاجتماعات",
-        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
+        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية)، وMicrosoft Teams عبر Azure Communication Services الذي تُعدّه بنفسك (اختُبر على بديل فقط).",
         other: "معتمدة لـ Google Meet وMicrosoft Teams وZoom، إضافةً إلى Neat Open للاستخدام دون منصة فيديو واحدة بعينها.",
         edge: "other",
       },
@@ -709,7 +709,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "منصات الاجتماعات",
-        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
+        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية)، وMicrosoft Teams عبر Azure Communication Services الذي تُعدّه بنفسك (اختُبر على بديل فقط).",
         other: "تقول صفحة Rally Bar 2 إنه معتمد للاستخدام مع Microsoft Teams وZoom وGoogle Meet.",
         edge: "other",
       },
@@ -828,7 +828,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         criterion: "منصات الاجتماعات",
-        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية).",
+        croom: "Zoom وGoogle Meet، وJitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية)، وMicrosoft Teams عبر Azure Communication Services الذي تُعدّه بنفسك (اختُبر على بديل فقط).",
         other: "صفحة كل شريط تذكره معتمدًا لـ Microsoft Teams وZoom وGoogle Meet. ودليل HP يسمّي أيضًا Dialpad وGoToRoom وRingCentral Rooms وTencent، وليست كلها على كل نظام.",
         edge: "other",
       },
@@ -900,7 +900,7 @@ export const COMPARISONS_AR: Comparison[] = [
       },
       {
         q: "هل يستطيع Croom إجراء مكالمات SIP أو H.323؟",
-        a: "لا. Croom لا ينضم إلا إلى اجتماعات Zoom وGoogle Meet، وإلى Jitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية). ولأي مكالمة أخرى، يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة، في الغرف المجهّزة بمبدّل USB الخاص به.",
+        a: "لا. Croom لا ينضم إلا إلى اجتماعات Zoom وGoogle Meet، وإلى Jitsi Meet على خادم تحدّده (الانضمام إلى Jitsi Meet اختُبر على بديل يحاكي الخادم وعلى خادم مستضاف ذاتيًا في حاويات، ولم يُجرَّب بعد في غرفة حقيقية)، وإلى Microsoft Teams عبر Azure Communication Services الذي تُعدّه بنفسك (اختُبر على بديل فقط). ولأي مكالمة أخرى، يعير Laptop mode كاميرا الغرفة وسماعة المؤتمرات والتلفاز لحاسوب محمول على الطاولة، في الغرف المجهّزة بمبدّل USB الخاص به.",
       },
     ],
     sources: [

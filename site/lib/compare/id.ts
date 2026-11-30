@@ -38,7 +38,7 @@ const NO_SIGN_IN =
   "Kebijakan keamanan Anda tidak mengizinkan kontrol ruangan yang disajikan tanpa login, atau mewajibkan sertifikat dari otoritas yang dikelola organisasi Anda.";
 
 // Cells and sentences that repeat on the later pages, in the words of the Neat, Teams Rooms and Google Meet hardware pages above.
-const CROOM_PLATFORMS = `Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan ${JITSI_CAVEAT}.`;
+const CROOM_PLATFORMS = `Zoom, Google Meet, Jitsi Meet di server yang Anda tentukan ${JITSI_CAVEAT}, dan Microsoft Teams melalui Azure Communication Services yang Anda siapkan (baru diuji dengan simulasi).`;
 const CROOM_OWN_LAPTOP =
   "Laptop mode, lewat switch USB dan relay di perangkat ruangan. Laptop mode memblokir kalender ruangan selama waktu itu.";
 const CROOM_TABLE_DOOR =
@@ -952,7 +952,7 @@ export const COMPARISONS_ID: Comparison[] = [
       },
       {
         q: "Bisakah Croom melakukan panggilan SIP atau H.323?",
-        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet, serta ke Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan). Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
+        a: "Tidak. Croom hanya bergabung ke rapat Zoom dan Google Meet, serta ke Jitsi Meet di server yang Anda tentukan (bergabung ke Jitsi Meet diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan), serta ke Microsoft Teams melalui Azure Communication Services yang Anda siapkan (baru diuji dengan simulasi). Untuk panggilan lain, Laptop mode meminjamkan kamera, speakerphone, dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     sources: [

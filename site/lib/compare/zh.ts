@@ -590,7 +590,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。",
         other: "通过 Google Meet、Microsoft Teams 和 Zoom 的认证，另有 Neat Open，可在不绑定单一视频平台的情况下使用。",
         edge: "other",
       },
@@ -708,7 +708,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。",
         other: "Rally Bar 2 页面说，它通过了认证，可用于 Microsoft Teams、Zoom 和 Google Meet。",
         edge: "other",
       },
@@ -827,7 +827,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         criterion: "会议平台",
-        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。",
+        croom: "Zoom、Google Meet，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。",
         other: "每款视频条的页面都把它列为通过 Microsoft Teams、Zoom 和 Google Meet 认证。HP 的指南还提到 Dialpad、GoToRoom、RingCentral Rooms 和 Tencent，但并非每套系统上都全有。",
         edge: "other",
       },
@@ -899,7 +899,7 @@ export const COMPARISONS_ZH: Comparison[] = [
       },
       {
         q: "Croom 能发起 SIP 或 H.323 通话吗？",
-        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过）。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
+        a: "不能。Croom 只能加入 Zoom 和 Google Meet 会议，以及您指定的服务器上的 Jitsi Meet（加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过），以及通过您自己设置的 Azure Communication Services 加入的 Microsoft Teams（仅用模拟程序测试过）。对于其他任何通话，在装有相应 USB 切换器的会议室里，Laptop mode 会把会议室的摄像头、全向麦克风扬声器和电视借给桌上的笔记本电脑。",
       },
     ],
     sources: [
