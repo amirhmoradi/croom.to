@@ -21,7 +21,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // Hardware
     ["partly", "yes"], // Zoom meetings
     ["yes", "yes"], // Google Meet meetings
-    ["no", "yes"], // Microsoft Teams and Webex meetings
+    ["partly", "yes"], // Microsoft Teams and Webex meetings
     ["partly", "yes"], // Calendar
     ["yes", "yes"], // Door sign and booking
     null, // Management and access
@@ -35,7 +35,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // Google Workspace
     null, // How the room joins Google Meet
     ["partly", "yes"], // Zoom meetings
-    ["no", "yes"], // Microsoft Teams and Webex meetings
+    ["partly", "yes"], // Microsoft Teams and Webex meetings
     ["yes", "yes"], // Calendar and booking
     null, // Management and access
     null, // Certification and support
@@ -44,7 +44,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // What it is
     null, // License and fee
     null, // Hardware
-    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Microsoft Teams meetings
     ["partly", "yes"], // Zoom meetings
     ["yes", "yes"], // Google Meet meetings
     ["no", "yes"], // Webex meetings
@@ -58,7 +58,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // License and fee
     null, // Hardware
     ["no", "yes"], // Webex meetings
-    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Microsoft Teams meetings
     ["partly", "yes"], // Zoom meetings
     ["yes", "yes"], // Google Meet meetings
     ["partly", "yes"], // Calendar
@@ -71,7 +71,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // License and fee
     null, // Hardware
     null, // Meeting platforms
-    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Microsoft Teams meetings
     null, // Using your own laptop
     ["yes", "yes"], // Table controller and door display
     null, // Management and access
@@ -83,7 +83,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // License and fee
     null, // Hardware
     null, // Meeting platforms
-    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Microsoft Teams meetings
     null, // Using your own laptop
     ["yes", "yes"], // Table controller and door display
     null, // Management and access
@@ -95,7 +95,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // License and fee
     null, // Hardware
     null, // Meeting platforms
-    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Microsoft Teams meetings
     ["no", "yes"], // SIP and H.323 calls
     null, // Using your own laptop
     ["yes", "yes"], // Table controller and door display
@@ -107,7 +107,7 @@ export const COMPARE_MARKS: Record<string, readonly RowMarks[]> = {
     null, // What it is
     null, // License and fee
     null, // Hardware
-    ["no", "yes"], // Microsoft Teams meetings
+    ["partly", "yes"], // Microsoft Teams meetings
     ["partly", "yes"], // Zoom meetings
     null, // Google Meet meetings: the vendor's pages do not say, so the row keeps to its words
     ["no", "yes"], // SIP and H.323 calls

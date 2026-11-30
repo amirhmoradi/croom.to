@@ -70,7 +70,7 @@ describe("guides (content pages)", () => {
     expect(m365).toContain("verified against a stand-in for Microsoft Graph only, never against a real tenant");
     expect(m365).toContain("Do not add the Microsoft Graph application permission Calendars.Read under API permissions");
     expect(m365).toContain('-Role "Application Calendars.Read" -CustomResourceScope');
-    expect(m365).toContain("The room joins Zoom and Google Meet");
+    expect(m365).toContain("only a Teams link in a room that does not join Teams, is shown as a booking and is not offered to join");
     const quick = all("quick-start");
     expect(quick).toContain("installer/install.sh | sudo bash\nsudo reboot");
     expect(quick).toContain("has not yet tried the quick start on real hardware");

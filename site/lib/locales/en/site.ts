@@ -122,7 +122,7 @@ export const SITE_EN = {
       { title: "A camera that fits everyone in", body: "Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered." },
       { title: "Settings without a terminal", body: "Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN." },
       { title: "Updates that undo themselves", body: "A room updates from the table, and goes back by itself if it does not come back healthy." },
-      { title: "A laptop is welcome", body: "For a Teams or Webex call, Laptop mode lends the room's camera and TV to a laptop at the table." },
+      { title: "A laptop is welcome", body: "For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table." },
     ],
     worksTitle: "What works today, and what does not",
     works: {
@@ -135,7 +135,7 @@ export const SITE_EN = {
             { name: "Zoom, hosted by another account", note: "Your Meeting SDK app must pass Zoom's review. Not yet verified on a live meeting." },
             { name: "Google Meet", note: "The room signs in to its own Google account. Tried with Google Workspace accounts only." },
             { name: "Jitsi Meet, on a server you name", note: "Tried against a self-hosted server in containers. Not yet in a real room." },
-            { name: "Microsoft Teams", note: "Use Laptop mode." },
+            { name: "Microsoft Teams", note: "Through Azure Communication Services, which your organization sets up and pays for. Tested against a stand-in, never in a real meeting." },
             { name: "Webex", note: "Use Laptop mode." },
           ],
         },
@@ -306,7 +306,7 @@ export const SITE_EN = {
       {
         title: "To be honest, it is young",
         paras: [
-          "Croom does not join Microsoft Teams or Webex yet. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
+          "Croom does not join Webex yet, and has never joined a real Teams meeting: its Teams join is tested against a stand-in only. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
           "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and Jitsi Meet. The home page marks which is which.",
         ],
       },

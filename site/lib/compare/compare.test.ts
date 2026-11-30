@@ -135,11 +135,16 @@ describe('comparisons ("Croom or X?" pages)', () => {
     });
 
     // What the product does not do is marked as such, whatever the words beside it.
-    test("English: Teams and Webex are marked No for Croom, a Microsoft 365 calendar Partly", () => {
+    test("English: Webex is marked No for Croom, Teams Partly (a service you set up, never tried for real), a Microsoft 365 calendar Partly", () => {
       for (const c of COMPARISONS.en) {
         c.table.forEach((row, i) => {
           const marks = COMPARE_MARKS[c.competitor][i];
-          if (/Teams|Webex/.test(row.criterion) && /meetings$/.test(row.criterion)) expect(marks?.[0], `${c.competitor}: ${row.criterion}`).toBe("no");
+          if (/Teams/.test(row.criterion) && /meetings$/.test(row.criterion)) {
+            expect(marks?.[0], `${c.competitor}: ${row.criterion}`).toBe("partly");
+            expect(row.croom, c.competitor).toContain("never in a real Teams meeting");
+          } else if (/Webex/.test(row.criterion) && /meetings$/.test(row.criterion)) {
+            expect(marks?.[0], `${c.competitor}: ${row.criterion}`).toBe("no");
+          }
           if (row.criterion === "Calendar") {
             expect(marks?.[0], c.competitor).toBe("partly");
             // read and booked in, and still Partly: the Microsoft 365 path has never been run against a real tenant

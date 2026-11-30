@@ -127,7 +127,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         q: "Can it join Microsoft Teams or Webex?",
-        a: "Not yet. The room joins Zoom and Google Meet. For other calls, Laptop mode can lend the room's camera and TV to a laptop at the table, in rooms fitted with its USB switch.",
+        a: "Webex, not yet. Teams, where your organization sets up Azure Communication Services, tested against a stand-in and never in a real meeting. The room joins Zoom and Google Meet. For other calls, Laptop mode can lend the room's camera and TV to a laptop at the table, in rooms fitted with its USB switch.",
       },
     ],
     updated: "2026-11-29",
@@ -727,9 +727,9 @@ export const GUIDES_EN: Guide[] = [
     title: "How to use the room's camera and TV for a Teams or Webex call from a laptop",
     metaTitle: "Use the Room's Camera and TV for a Teams or Webex Call",
     description:
-      "Croom rooms do not join Teams or Webex. Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table and books the room meanwhile.",
+      "For Webex, or a Teams meeting the room cannot join: Laptop mode lends the room's camera, speakerphone and TV to a laptop at the table.",
     intro:
-      "A Croom room joins Zoom and Google Meet. It does not join Microsoft Teams or Webex. For those calls, Laptop mode hands the room's camera, microphones and speaker to a laptop at the table and puts the laptop on the TV, without anyone unplugging the room's equipment.",
+      "A Croom room joins Zoom and Google Meet, and Microsoft Teams where your organization has set up Azure Communication Services (tested against a stand-in, never in a real meeting). It does not join Webex. For a Webex call, or a Teams meeting the room cannot join, Laptop mode hands the room's camera, microphones and speaker to a laptop at the table and puts the laptop on the TV, without anyone unplugging the room's equipment.",
     body: [
       { type: "h2", text: "What Laptop mode does" },
       {
@@ -795,7 +795,7 @@ export const GUIDES_EN: Guide[] = [
     faq: [
       {
         q: "Can the room join a Teams or Webex meeting directly?",
-        a: "No. Teams and Webex joins are not supported. A Teams or Webex booking still shows on the door sign and the table, so everyone knows the room is taken, but it has no Join button.",
+        a: "Webex, no. Teams, only where your organization has set it up through Azure Communication Services, and that is tested against a stand-in only. A Webex booking, or a Teams booking the room does not join, still shows on the door sign and the table, so everyone knows the room is taken, but it has no Join button.",
       },
       {
         q: "What if the room has no USB switch?",
@@ -954,8 +954,8 @@ export const GUIDES_EN: Guide[] = [
         type: "list",
         items: [
           "It shows the room mailbox's bookings for the week, with every occurrence of a recurring meeting, and checks the calendar every 15 seconds.",
-          "Join now joins a booking that has a Zoom or Google Meet link. A Zoom or Meet link typed into the invitation wins over the Teams meeting Outlook attaches.",
-          "A booking that has only a Teams or Webex link is shown as a booking and is not offered to join. The room joins Zoom and Google Meet.",
+          "Join now joins a booking that has a Zoom or Google Meet link, and the Teams meeting Outlook attaches when the room joins Teams. A Zoom or Meet link typed into the invitation wins over the Teams meeting.",
+          "A booking that has only a Webex link, or only a Teams link in a room that does not join Teams, is shown as a booking and is not offered to join.",
         ],
       },
       {
@@ -1028,7 +1028,7 @@ export const GUIDES_EN: Guide[] = [
       { type: "h2", text: "Check it" },
       {
         type: "p",
-        text: "Open Settings, then Check, and tap Calendar. It signs in, names the room mailbox and lists the next seven days' bookings with the link each has. For a Teams meeting it says Teams link (the room does not join Teams). When the calendar is not read, it says why: the tenant, the client ID or the secret refused, with Microsoft's code, or the room mailbox not found or not open to this application, which is the Exchange step. The same check runs from a terminal on the room computer:",
+        text: "Open Settings, then Check, and tap Calendar. It signs in, names the room mailbox and lists the next seven days' bookings with the link each has. For a Teams meeting in a room that does not join Teams it says Teams link (the room does not join Teams). When the calendar is not read, it says why: the tenant, the client ID or the secret refused, with Microsoft's code, or the room mailbox not found or not open to this application, which is the Exchange step. The same check runs from a terminal on the room computer:",
       },
       {
         type: "code",
@@ -1050,7 +1050,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         q: "Will the room join a Teams meeting from the calendar?",
-        a: "No. A booking that has only a Teams link is shown as a booking, with no Join button. If a Zoom or Google Meet link is typed into the invitation, the room joins that one.",
+        a: "Only when the room joins Teams, which needs Azure Communication Services set up by your organization and is tested against a stand-in only. Otherwise a booking that has only a Teams link is shown as a booking, with no Join button. If a Zoom or Google Meet link is typed into the invitation, the room joins that one.",
       },
       {
         q: "What can the application read?",
@@ -1174,7 +1174,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         q: "Can the room join Microsoft Teams or Webex?",
-        a: "No. The room joins Zoom and Google Meet. For another call, join from your own laptop with its camera and microphone.",
+        a: "Webex, no. Teams, where your organization has set it up. The room joins Zoom and Google Meet. For another call, join from your own laptop with its camera and microphone.",
       },
       {
         q: "I forgot the Settings PIN. What now?",
