@@ -175,7 +175,13 @@ def teams_booking(event_id="t1", starts_in_minutes=30):
 
 
 async def test_the_status_says_the_calendar_is_read_only_and_carries_no_booking_block(client_factory):  # noqa: F811
-    client = await client_factory(make_service(meeting=StubMeeting(), calendar=MicrosoftCalendar(events=[event("e1", "Standup", 30)])))
+    standup = event("e1", "Standup", 30)
+    service = make_service(meeting=StubMeeting(), calendar=MicrosoftCalendar(events=[standup]))
+    # The status's "next" is the next booking of the room's own day. In the last half hour of the local day a booking 30 minutes
+    # ahead is tomorrow's, the status had no "next", and this test failed. So the room's day is set to the booking's day, as
+    # TestCalendarWeek sets it in test_service.py: the test then says the same thing at any hour, and is not skipped near midnight.
+    service._local_today = lambda: standup.start_time.astimezone().date()
+    client = await client_factory(service)
     calendar = (await (await client.get("/api/status")).json())["calendar"]
     assert calendar["provider"] == "microsoft" and calendar["connected"] is True
     assert calendar["read_only"] is True and calendar["booking"] is None and calendar["offline_since"] is None
