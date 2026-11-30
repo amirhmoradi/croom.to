@@ -65,6 +65,7 @@ const COPY: SovereigntyCopy = {
     { title: "Rapat itu sendiri", body: "Panggilan Zoom berjalan di server Zoom, dan panggilan Google Meet di server Google. Croom bergabung ke sana dan tidak menggantikannya. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan: jika server itu Anda hosting sendiri, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan." },
     { title: "Kalender", body: "Ruangan membaca Google Calendar atau Microsoft 365. Ruangan juga berjalan tanpa kalender: bergabunglah dengan tautan atau ID rapat." },
     { title: "Aturan layanan rapat", body: "Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Zoom Meeting SDK. Zoom meninjau aplikasi itu sebelum aplikasi itu boleh bergabung ke rapat yang diselenggarakan akun lain." },
+    { title: "Layanan AI, jika Anda memilih yang dihosting", body: "Catatan rapat bisa berjalan dengan model di jaringan Anda sendiri, dan dengan begitu tidak ada yang keluar dari jaringan itu. Penyedia yang dihosting menerima suara atau kata-kata dari setiap rapat yang memakainya." },
     { title: "Pembaruan", body: "Ruangan mencari versi Croom yang lebih baru di GitHub. Jika GitHub tidak bisa dijangkau, ruangan tetap menjalankan versi yang dimilikinya." },
     { title: "Anda", body: "Croom adalah proyek yang masih muda, tanpa perusahaan di belakangnya dan tanpa saluran dukungan. Anda sendiri yang menginstal dan merawat ruangan, atau Anda meminta orang yang bisa." },
   ],
@@ -86,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom menjaga rapat saya tetap di lingkungan internal?",
-      a: "Hanya jika rapatnya berjalan di server Jitsi Meet yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya.",
+      a: "Hanya jika rapatnya berjalan di server Jitsi Meet yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya. Catatan rapat, jika Anda mengaktifkannya, mengikuti layanan yang Anda pilih: dengan model di jaringan Anda sendiri, catatan rapat juga tetap di lingkungan internal.",
     },
     {
       q: "Apakah ruangan Croom berfungsi tanpa internet?",
@@ -94,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
-      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan.",
+      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat.",
     },
     {
       q: "Apa yang terjadi pada ruangan berlisensi saat lisensinya berakhir?",

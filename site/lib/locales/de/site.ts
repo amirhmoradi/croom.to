@@ -174,7 +174,7 @@ export const SITE_DE: SiteCopy = {
     faq: [
       { q: "Ist Croom wirklich kostenlos?", a: "Ja. Die Software ist kostenlos und Open Source unter der Apache-2.0-Lizenz. Du bezahlst die Hardware. Es gibt kein Croom-Konto, kein Abo und keine Bezahlversion." },
       { q: "Welche Konten brauche ich?", a: "Bei Croom keines. Um Google Meet beizutreten, braucht der Raum ein eigenes Google-Konto: Die Räume des Projekts nutzen Google-Workspace-Nutzer, und ein privates Konto wurde nicht ausprobiert. Um Zoom beizutreten, braucht er die Schlüssel einer Meeting-SDK-App, angelegt mit einem Zoom-Entwicklerkonto. Um Jitsi Meet beizutreten, braucht er den Namen deines Servers in „Settings“ (Einstellungen) und kein Konto, es sei denn, der Server verlangt ein Token. Buchen an den Bildschirmen des Raums braucht einen Kalender, in den der Raum schreiben darf: Google Workspace oder ein Microsoft-365-Raumpostfach (nur an einer Simulation getestet)." },
-      { q: "Hört der Raum mit oder nimmt er auf?", a: "Nein. Kamera und Mikrofon nutzt das Meeting, auf der Seite des Meetings selbst. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin." },
+      { q: "Hört der Raum mit oder nimmt er auf?", a: "Nur wenn du es einschaltest. Kamera und Mikrofon nutzt das Meeting. Sind Besprechungsnotizen in „Settings“ eingeschaltet, kann eine Person im Raum den Raum Notizen zu einem Meeting machen lassen: Der Fernseher zeigt das an, der Ton geht an den Spracherkennungsdienst, den du gewählt hast, und nirgendwohin sonst, und er wird gelöscht, sobald er zu Worten geworden ist." },
       { q: "Ist es sicher, Croom ins Büronetzwerk zu stellen?", a: "Die Seiten des Raums stehen jedem im selben Netzwerk offen, damit Tischbildschirm und Türschild ohne Anmeldung auskommen. Die Einstellungen liegen hinter einer PIN. Die Seiten antworten über unverschlüsseltes HTTP und über HTTPS, mit einem Zertifikat der eigenen Zertifizierungsstelle des Raums: Ein Bildschirm, der dieser Zertifizierungsstelle vertraut, ist vor jemandem geschützt, der im Netzwerk mitliest. Das wurde noch nicht auf echten Geräten ausprobiert. Stell Räume in ein Netzwerk, dem du vertraust, so wie einen Drucker." },
     ],
     guidesTitle: "Anleitungen",
@@ -351,7 +351,7 @@ export const SITE_DE: SiteCopy = {
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
-          "Dem Spracherkennungsdienst und dem Sprachmodell, die du für Besprechungsnotizen angibst, nur wenn jemand in „Settings“ auf „Check“ tippt. Der Raum schickt ihnen eine Aufnahme, die mit ihm ausgeliefert wird, und feste Texte, nie sein Mikrofon. Diese Version kann noch keine Notizen machen.",
+          "Dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, nur während ein Raum Notizen macht, und wenn jemand in „Settings“ auf „Check“ tippt. Besprechungsnotizen sind standardmäßig aus und nur an Simulationen dieser Dienste getestet.",
           "Deinem eigenen Dashboard, falls du eines betreibst.",
           "GitHub, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
@@ -360,7 +360,9 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Kamera und Mikrofon",
         paras: [
-          "Kamera und Mikrofon nutzt das Meeting, auf der Seite des Meetings selbst. Croom nimmt nichts auf, transkribiert nichts und sendet nichts irgendwohin.",
+          "Kamera und Mikrofon nutzt das Meeting, auf der Seite des Meetings selbst. Croom nimmt ein Meeting nicht auf und transkribiert es nicht, außer wenn Besprechungsnotizen in „Settings“ (Einstellungen) des Raums eingeschaltet sind und eine Person im Raum sie dann für dieses eine Meeting startet.",
+          "Besprechungsnotizen sind aus, bis du sie einschaltest. Während ein Raum Notizen macht, zeigen sein Fernseher und sein Tischbildschirm das an. Der Raum schickt dann den Ton dieses Meetings an den Spracherkennungsdienst, den du gewählt hast, und die Worte des Meetings an das Sprachmodell, das du gewählt hast, und an niemanden sonst. Laufen beide in deinem eigenen Netzwerk, verlässt nichts das Netzwerk. Hast du einen gehosteten Dienst gewählt, erhält dieser Dienst den Ton oder die Worte und bewahrt sie nach seinen eigenen Bedingungen auf, und der Tischbildschirm nennt ihn, bevor jemand startet.",
+          "Der Ton wird gelöscht, sobald er in Worte umgewandelt ist. Die Worte und die Notizen bleiben 24 Stunden auf dem Raumcomputer, wenn du keine andere Zeit einstellst, und lassen sich nur mit dem Link lesen, den der Tischbildschirm während des Meetings gezeigt hat. Dann werden sie gelöscht. Nichts davon wird an uns gesendet, und nichts davon an dein Dashboard.",
           "Wenn du „Auto framing“ (automatische Kameraausrichtung) oder das Zählen der Personen einschaltest, schaut sich der Raumcomputer das Bild der Kamera auch selbst an, um zu finden, wo Personen sind oder wie viele es sind. Er behält eine Zahl, nie ein Bild.",
           "Auf dem Wandpanel SMT1019 kann die App Door Sign als Kamera für UniFi Protect dienen. Das ist standardmäßig aus und bleibt aus, bis du es einschaltest.",
         ],

@@ -65,6 +65,7 @@ const COPY: SovereigntyCopy = {
     { title: "La réunion elle-même", body: "Un appel Zoom passe par les serveurs de Zoom, et un appel Google Meet par ceux de Google. Croom les rejoint et ne les remplace pas. Une salle rejoint aussi Jitsi Meet sur un serveur que vous indiquez : hébergez ce serveur vous-même, et l’appel passe par vos propres machines. Cette fonction est testée sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle." },
     { title: "L’agenda", body: "Une salle lit Google Agenda ou Microsoft 365. Elle fonctionne aussi sans agenda : on rejoint avec un lien ou un identifiant de réunion." },
     { title: "Les règles des services de réunion", body: "Pour rejoindre Zoom, une salle a besoin des clés d’une application Zoom Meeting SDK. Zoom examine cette application avant qu’elle puisse rejoindre des réunions organisées par d’autres comptes." },
+    { title: "Les services d’IA, si vous en choisissez un hébergé", body: "Les notes de réunion peuvent fonctionner avec un modèle sur votre propre réseau, et alors rien n’en sort. Un fournisseur hébergé reçoit le son ou les mots de chaque réunion pour laquelle il est utilisé." },
     { title: "Les mises à jour", body: "Une salle cherche sur GitHub une version plus récente de Croom. Si GitHub est injoignable, la salle continue de tourner avec la version qu’elle a." },
     { title: "Vous", body: "Croom est un projet jeune, sans entreprise derrière lui et sans service d’assistance. Vous installez la salle et vous vous en occupez, ou vous le demandez à quelqu’un qui sait le faire." },
   ],
@@ -86,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Avec Croom, mes réunions restent-elles chez moi ?",
-      a: "Seulement quand la réunion se tient sur un serveur Jitsi Meet que vous hébergez. Un appel Zoom passe par les serveurs de Zoom, et un appel Google Meet par ceux de Google, quel que soit le système qui les rejoint. Une salle rejoint aussi Jitsi Meet sur un serveur que vous indiquez, et quand ce serveur est le vôtre, l’appel passe par vos propres machines. Cette fonction est testée sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle. Dans tous les cas, la salle elle-même reste chez vous : son logiciel, ses clés, ses réglages et son tableau de bord.",
+      a: "Seulement quand la réunion se tient sur un serveur Jitsi Meet que vous hébergez. Un appel Zoom passe par les serveurs de Zoom, et un appel Google Meet par ceux de Google, quel que soit le système qui les rejoint. Une salle rejoint aussi Jitsi Meet sur un serveur que vous indiquez, et quand ce serveur est le vôtre, l’appel passe par vos propres machines. Cette fonction est testée sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle. Dans tous les cas, la salle elle-même reste chez vous : son logiciel, ses clés, ses réglages et son tableau de bord. Les notes de réunion, si vous les activez, suivent les services que vous choisissez : avec un modèle sur votre propre réseau, elles restent chez vous, elles aussi.",
     },
     {
       q: "Une salle Croom fonctionne-t-elle sans Internet ?",
@@ -94,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Croom envoie-t-il des données à ses auteurs ?",
-      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour.",
+      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion.",
     },
     {
       q: "Que devient une salle sous licence quand la licence prend fin ?",

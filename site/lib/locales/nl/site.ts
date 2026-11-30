@@ -175,7 +175,7 @@ export const SITE_NL: SiteCopy = {
     faq: [
       { q: "Is Croom echt gratis?", a: "Ja. De software is gratis en open source, onder de Apache 2.0-licentie. Je betaalt voor de hardware. Er is geen Croom-account, geen abonnement en geen betaalde versie." },
       { q: "Welke accounts heb ik nodig?", a: "Bij Croom geen enkel. Om deel te nemen aan Google Meet heeft de ruimte een eigen Google-account nodig: de ruimtes van het project gebruiken Google Workspace-gebruikers, en een persoonlijk account is niet geprobeerd. Om deel te nemen aan Zoom heeft ze de sleutels van een Meeting SDK-app nodig, gemaakt met een ontwikkelaarsaccount van Zoom. Om deel te nemen aan Jitsi Meet heeft ze in Settings (de instellingen) de naam van je server nodig, en geen account, tenzij de server om een token vraagt. Reserveren vanaf de schermen van de ruimte vereist een agenda waarin de ruimte mag schrijven: Google Workspace, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing)." },
-      { q: "Luistert de ruimte mee, of neemt ze iets op?", a: "Nee. De camera en de microfoon worden gebruikt door de vergadering, op de eigen pagina van de vergadering. Croom neemt niets op, schrijft niets uit en stuurt niets ergens heen." },
+      { q: "Luistert de ruimte mee, of neemt ze iets op?", a: "Niet tenzij je het aanzet. De camera en de microfoon worden gebruikt door de vergadering. Staan vergadernotities aan in Settings, dan kan iemand in de ruimte de ruimte notities laten maken van één vergadering: de tv meldt het, het geluid gaat naar de spraakdienst die je hebt gekozen en nergens anders heen, en het wordt verwijderd zodra het woorden is geworden." },
       { q: "Is het veilig om dit op mijn kantoornetwerk te zetten?", a: "De pagina's van de ruimte staan open voor iedereen op hetzelfde netwerk, zodat een tafelscherm en een deurbord zonder aanmelden werken. Settings (de instellingen) zit achter een pincode. De pagina's antwoorden over gewoon HTTP en over HTTPS, met een certificaat van de eigen autoriteit van de ruimte: een scherm dat die autoriteit vertrouwt, is beschermd tegen iemand die op het netwerk meeluistert. Dat is nog niet op echte apparaten geprobeerd. Zet ruimtes op een netwerk dat je vertrouwt, zoals je met een printer zou doen." },
     ],
     guidesTitle: "Handleidingen",
@@ -352,7 +352,7 @@ export const SITE_NL: SiteCopy = {
           "Een Jitsi Meet-server, alleen als je er een opgeeft: de ruimte laadt de vergaderpagina van die server, en van geen andere.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
-          "De spraakdienst en het taalmodel die je voor vergadernotities opgeeft, alleen als iemand in Settings op Check drukt. De ruimte stuurt ze een opname die met de software wordt meegeleverd en vaste teksten, nooit haar microfoon. Deze versie kan nog geen notities maken.",
+          "De spraakdienst en het taalmodel die je hebt gekozen, alleen terwijl een ruimte notities maakt, en als iemand in Settings op Check drukt. Vergadernotities staan standaard uit, en zijn alleen getest met nabootsingen van die diensten.",
           "Je eigen dashboard, als je er een hebt draaien.",
           "GitHub, om naar een nieuwere versie van Croom te zoeken.",
           "De openbare feed van ESPN, alleen als je op het deurbord de uitslagen van American football aanzet. Die staan standaard uit.",
@@ -361,7 +361,9 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Camera en microfoon",
         paras: [
-          "De camera en de microfoon worden gebruikt door de vergadering, op de eigen pagina van de vergadering. Croom neemt niets op, schrijft niets uit en stuurt niets ergens heen.",
+          "De camera en de microfoon worden gebruikt door de vergadering, op de eigen pagina van de vergadering. Croom neemt een vergadering niet op en schrijft haar niet uit, tenzij vergadernotities aanstaan in Settings (de instellingen) van de ruimte en iemand in de ruimte ze daarna voor die ene vergadering start.",
+          "Vergadernotities staan uit totdat jij ze aanzet. Terwijl een ruimte notities maakt, melden haar tv en haar tafelscherm dat. De ruimte stuurt dan het geluid van die vergadering naar de spraakdienst die je hebt gekozen, en de woorden ervan naar het taalmodel dat je hebt gekozen, en naar niemand anders. Draaien ze allebei op je eigen netwerk, dan verlaat niets dat netwerk. Heb je een gehoste dienst gekozen, dan ontvangt die dienst het geluid of de woorden en bewaart hij ze volgens zijn eigen voorwaarden, en het tafelscherm noemt hem voordat iemand begint.",
+          "Het geluid wordt verwijderd zodra het in woorden is omgezet. De woorden en de notities blijven 24 uur op de computer van de ruimte, tenzij je een andere tijd instelt, en zijn alleen te lezen met de link die het tafelscherm tijdens de vergadering liet zien. Daarna worden ze verwijderd. Niets daarvan wordt naar ons gestuurd, en niets daarvan naar je dashboard.",
           "Als je Auto framing (automatisch kaderen) of het tellen van de mensen aanzet, kijkt de computer van de ruimte ook zelf naar het beeld van de camera, om te vinden waar mensen zijn of hoeveel het er zijn. Hij bewaart een getal, nooit een beeld.",
           "Op het SMT1019-wandpaneel kan de Door Sign-app zich gedragen als een camera voor UniFi Protect. Dat staat standaard uit, en het blijft uit totdat jij het aanzet.",
         ],

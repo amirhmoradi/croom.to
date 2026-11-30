@@ -66,6 +66,7 @@ const COPY: SovereigntyCopy = {
     { title: "Das Meeting selbst", body: "Ein Zoom-Meeting läuft auf den Servern von Zoom, ein Google-Meet-Meeting auf denen von Google. Croom tritt ihnen bei und ersetzt sie nicht. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst: Hostest du diesen Server selbst, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum." },
     { title: "Der Kalender", body: "Ein Raum liest Google Kalender oder Microsoft 365. Er läuft auch ohne Kalender: Der Beitritt geht dann über einen Link oder eine Meeting-ID." },
     { title: "Die Regeln der Meeting-Dienste", body: "Um Zoom beizutreten, braucht ein Raum die Schlüssel einer Meeting-SDK-App von Zoom. Zoom prüft diese App, bevor sie Meetings beitreten darf, die andere Konten hosten." },
+    { title: "KI-Dienste, wenn du einen gehosteten wählst", body: "Besprechungsnotizen können mit einem Modell in deinem eigenen Netzwerk laufen, und dann verlässt nichts das Netzwerk. Ein gehosteter Anbieter erhält den Ton oder die Worte jedes Meetings, für das er genutzt wird." },
     { title: "Updates", body: "Ein Raum sucht auf GitHub nach einer neueren Version von Croom. Ist GitHub nicht erreichbar, läuft der Raum mit der Version weiter, die er hat." },
     { title: "Du", body: "Croom ist ein junges Projekt, ohne Firma dahinter und ohne Support-Hotline. Du installierst den Raum und kümmerst dich um ihn, oder du fragst jemanden, der es kann." },
   ],
@@ -87,7 +88,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Bleiben meine Meetings mit Croom im eigenen Haus?",
-      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard.",
+      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard. Besprechungsnotizen folgen, wenn du sie einschaltest, den Diensten, die du wählst: Mit einem Modell in deinem eigenen Netzwerk bleiben auch sie im eigenen Haus.",
     },
     {
       q: "Funktioniert ein Croom-Raum ohne Internet?",
@@ -95,7 +96,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Sendet Croom Daten an seine Macher?",
-      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub.",
+      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest.",
     },
     {
       q: "Was passiert mit einem lizenzierten Raum, wenn die Lizenz endet?",

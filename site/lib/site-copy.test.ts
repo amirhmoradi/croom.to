@@ -310,7 +310,7 @@ describe("pages", () => {
       const all = texts(SITE_COPY[l].privacy);
       const item = all.find((t) => t.includes("Check") && t.includes("Settings")) ?? "";
       expect(item, `${l}: the services, while a room takes notes and at Check in Settings`).not.toBe("");
-      const camera = SITE_COPY[l].privacy.sections.find((s) => s.paras.some((p) => p.includes("24")))?.paras ?? [];
+      const camera = SITE_COPY[l].privacy.sections.find((s) => s.paras?.some((p) => p.includes("24")))?.paras ?? [];
       expect(camera.length, `${l}: the camera section has the three paragraphs of section 12, Auto framing and the wall panel`).toBe(5);
       const keys = all.find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the meeting notes services' keys`).toContain(NOTES_KEYS[l]);

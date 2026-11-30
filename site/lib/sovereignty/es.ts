@@ -65,6 +65,7 @@ const COPY: SovereigntyCopy = {
     { title: "La reunión en sí", body: "Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google. Croom se une a ellas y no las sustituye. Una sala también se une a Jitsi Meet en un servidor que tú indiques: si alojas tú mismo ese servidor, la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real." },
     { title: "El calendario", body: "Una sala lee Google Calendar o Microsoft 365. También funciona sin calendario: únete con un enlace o con un ID de reunión." },
     { title: "Las reglas de los servicios de reuniones", body: "Para unirse a Zoom, una sala necesita las claves de una aplicación Meeting SDK de Zoom. Zoom revisa esa aplicación antes de que pueda unirse a reuniones organizadas por otras cuentas." },
+    { title: "Los servicios de IA, si eliges uno alojado", body: "Las notas de reunión pueden funcionar con un modelo en tu propia red, y entonces nada sale de ella. Un proveedor alojado recibe el sonido o las palabras de cada reunión para la que se usa." },
     { title: "Las actualizaciones", body: "Una sala busca en GitHub una versión más reciente de Croom. Si no se puede llegar a GitHub, la sala sigue funcionando con la versión que tiene." },
     { title: "Tú", body: "Croom es un proyecto joven, sin una empresa detrás y sin línea de soporte. La sala la instalas y la cuidas tú, o se lo pides a alguien que sepa." },
   ],
@@ -86,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "¿Croom mantiene mis reuniones dentro de mi organización?",
-      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control.",
+      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control. Las notas de reunión, si las activas, siguen a los servicios que elijas: con un modelo en tu propia red, también se quedan dentro.",
     },
     {
       q: "¿Una sala Croom funciona sin internet?",
@@ -94,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "¿Croom envía datos a quienes lo hacen?",
-      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones.",
+      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión.",
     },
     {
       q: "¿Qué le pasa a una sala con licencia cuando la licencia se acaba?",
