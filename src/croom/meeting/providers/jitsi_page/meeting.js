@@ -16,6 +16,8 @@
   let READ_MS = 4000;           // how long one of the API's functions is given to answer
   let SCRIPT_MS = 20000;        // how long the server is given to send external_api.js
   const STATE_AFTER_MS = 100;   // a burst of events is one reading
+  const SETTLE_MS = 1000;       // and one more reading this long after it: Jitsi's reads can lag its own events for a moment
+  const AGREE_EVERY_MS = 100;   // how often a read is asked again while it has still to agree with the event that confirmed a command
   // The commands the room uses. One the server's script does not list is not offered at the table (read().commands).
   const COMMANDS = ["toggleAudio", "toggleVideo", "toggleRaiseHand", "setTileView", "sendChatMessage", "password", "hangup",
                     "muteEveryone", "muteRemoteParticipant", "kickParticipant"];
@@ -28,6 +30,7 @@
   let params = null;
   let passwordSent = false;
   let stateTimer = null;
+  let settleTimer = null;
   const known = { id: null, name: "", role: null, tile: null, recording: false, transcribing: false, hands: {} };
 
   function report(state, detail) {
@@ -99,15 +102,20 @@
     const listed = room && Array.isArray(room.participants) ? room.participants.filter((p) => p && !p.isHidden) : null;
     let people = null;
     if (listed) {
-      people = listed.map((p) => ({
-        id: String(p.id),
-        name: String(p.displayName || ""),
-        me: p.id === known.id,
-        host: p.role === "moderator",
-        muted: typeof p.audioMuted === "boolean" ? p.audioMuted : undefined,
-        video: typeof p.videoMuted === "boolean" ? !p.videoMuted : undefined,
-        hand: Boolean(known.hands[p.id]),
-      }));
+      // Jitsi's roster says nothing of the room's own microphone and camera: the room's row has them from the room's own state
+      const own = (p, listedValue, mine) => (p.id === known.id && typeof mine === "boolean" ? mine : typeof listedValue === "boolean" ? listedValue : undefined);
+      people = listed.map((p) => {
+        const audioOff = own(p, p.audioMuted, audioMuted), videoOff = own(p, p.videoMuted, videoMuted);
+        return {
+          id: String(p.id),
+          name: String(p.displayName || ""),
+          me: p.id === known.id,
+          host: p.role === "moderator",
+          muted: audioOff,
+          video: typeof videoOff === "boolean" ? !videoOff : undefined,
+          hand: Boolean(known.hands[p.id]),
+        };
+      });
       const mine = listed.find((p) => p.id === known.id);
       if (mine && mine.role) known.role = mine.role;
       if (!mine && known.id) {
@@ -138,13 +146,29 @@
     };
   }
 
+  async function sayState() {
+    if (!api || bridge.state !== "connected") return;
+    const reading = await read();
+    if (api && bridge.state === "connected" && window.croomJitsiEvent) window.croomJitsiEvent("state", JSON.stringify(reading));
+  }
   function stateSoon() {
     if (bridge.state !== "connected") return;   // before the room is in, and once it is out, there is no meeting to read
     clearTimeout(stateTimer);
-    stateTimer = setTimeout(async () => {
-      const reading = await read();
-      if (api) window.croomJitsiEvent && window.croomJitsiEvent("state", JSON.stringify(reading));
-    }, STATE_AFTER_MS);
+    clearTimeout(settleTimer);
+    stateTimer = setTimeout(sayState, STATE_AFTER_MS);
+    settleTimer = setTimeout(sayState, STATE_AFTER_MS + SETTLE_MS);
+  }
+
+  // After the event that confirmed a command, Jitsi's own read may say the old state for a moment (seen against a real server:
+  // audioMuteStatusChanged said unmuted while isAudioMuted() still answered true). The control answers once the read agrees, so
+  // that the reading taken next cannot put the old state back on the table.
+  async function agrees(name, wanted, words) {
+    const deadline = Date.now() + CONFIRM_MS;
+    for (;;) {
+      if ((await ask(name)) === wanted) return;
+      if (Date.now() >= deadline) throw new Error(words);
+      await sleep(AGREE_EVERY_MS);
+    }
   }
 
   // ----- the controls: each sets what was asked, and answers from what Jitsi said afterwards
@@ -158,6 +182,7 @@
                          muted ? "Jitsi did not mute the microphone" : "Jitsi did not unmute the microphone (a moderator may have to allow it)");
     api.executeCommand("toggleAudio");
     await said;
+    await agrees("isAudioMuted", Boolean(muted), muted ? "Jitsi did not mute the microphone" : "Jitsi did not unmute the microphone");
     return Boolean(muted);
   }
 
@@ -170,6 +195,7 @@
                          on ? "Jitsi did not turn the camera on (a moderator may have to allow it)" : "Jitsi did not turn the camera off");
     api.executeCommand("toggleVideo");
     await said;
+    await agrees("isVideoMuted", !on, on ? "Jitsi did not turn the camera on" : "Jitsi did not turn the camera off");
     return Boolean(on);
   }
 
@@ -218,8 +244,9 @@
       moderator("Could not mute them");
       const id = person(value, "Could not mute them");
       need("muteRemoteParticipant", "Could not mute them");
-      const said = waitFor("participantMuted", (e) => String(e.participantId) === id && e.isMuted === true && (e.mediaType || "audio") === "audio",
-                           "Jitsi did not mute them");
+      // (the handbook names the person `participantId`; a real server, stable-11509, sends `id`: either is the person)
+      const said = waitFor("participantMuted", (e) => String(e.participantId !== undefined ? e.participantId : e.id) === id && e.isMuted === true
+                           && (e.mediaType || "audio") === "audio", "Jitsi did not mute them");
       api.executeCommand("muteRemoteParticipant", id, "audio");
       await said;
     },
@@ -261,6 +288,7 @@
 
   function close() {
     clearTimeout(stateTimer);
+    clearTimeout(settleTimer);
     const closing = api;
     api = null;
     if (closing) {

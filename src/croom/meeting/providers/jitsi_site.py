@@ -24,7 +24,7 @@ NO_STORE_HEADERS = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 # What the meeting's frame may use of the room: handed to the join's server and to nobody else. Screen capture is not: a room shares
 # nothing in this version.
 DELEGATED = ("camera", "microphone", "speaker-selection", "autoplay", "fullscreen", "screen-wake-lock")
-WITHHELD = ("display-capture", "geolocation", "usb", "hid", "serial", "bluetooth", "midi", "payment", "clipboard-read")
+WITHHELD = ("display-capture", "geolocation", "usb", "hid", "serial", "midi", "payment", "clipboard-read")
 
 
 def page_policies(server: str) -> Dict[str, str]:

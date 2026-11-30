@@ -617,6 +617,16 @@ class TestAModerator:
         finally:
             await shutdown(provider)
 
+    async def test_a_mute_is_confirmed_by_the_event_as_the_handbook_writes_it_too(self):
+        # A real server names the muted person `id`; Jitsi's handbook says `participantId`. Either confirms the mute.
+        provider = await provider_for(script=stub(role="moderator", people=[ANA], mutedEventKey="participantId"))
+        try:
+            info = await join(provider)
+            await provider.control("host.mute_one", "ana1")
+            assert info.people["list"][1]["muted"] is True
+        finally:
+            await shutdown(provider)
+
     async def test_a_participant_s_table_cannot_send_a_moderator_s_command(self):
         provider = await provider_for(script=stub(people=[ANA]))
         try:

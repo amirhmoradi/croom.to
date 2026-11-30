@@ -9,6 +9,7 @@ import logging
 
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
 from croom.meeting.providers.google_meet import GoogleMeetProvider
+from croom.meeting.providers.jitsi import JitsiProvider
 from croom.meeting.providers.teams import TeamsProvider
 from croom.meeting.providers.zoom import ZoomProvider
 from croom.meeting.providers.webex import WebexProvider
@@ -21,18 +22,12 @@ def get_provider(platform: str) -> type:
     Get provider class for platform name.
 
     Args:
-        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex')
+        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi')
 
     Returns:
         Provider class
     """
-    providers = {
-        "google_meet": GoogleMeetProvider,
-        "teams": TeamsProvider,
-        "zoom": ZoomProvider,
-        "webex": WebexProvider,
-    }
-    return providers.get(platform)
+    return get_all_providers().get(platform)
 
 
 def build_provider(platform: str, config, display=None) -> "MeetingProvider | None":
@@ -60,8 +55,6 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
         return GoogleMeetProvider.from_config(config, display)
     if platform == "jitsi":
         # Jitsi Meet on the room's own servers (spec 2026-11-29): its links are known by the room's list, not by their shape
-        from croom.meeting.providers.jitsi import JitsiProvider
-
         return JitsiProvider.from_config(config, display)
     provider_cls = get_provider(platform)
     return provider_cls() if provider_cls else None
@@ -74,6 +67,7 @@ def get_all_providers() -> dict:
         "teams": TeamsProvider,
         "zoom": ZoomProvider,
         "webex": WebexProvider,
+        "jitsi": JitsiProvider,
     }
 
 
@@ -82,6 +76,7 @@ __all__ = [
     "MeetingInfo",
     "MeetingState",
     "GoogleMeetProvider",
+    "JitsiProvider",
     "TeamsProvider",
     "ZoomProvider",
     "WebexProvider",

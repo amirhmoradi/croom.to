@@ -18,7 +18,9 @@ STUB_JS defines window.JitsiMeetExternalAPI as Jitsi's handbook documents the IF
   visitor}, videoConferenceLeft {roomName}, readyToClose, passwordRequired, errorOccurred {name, message, type, isFatal},
   audioMuteStatusChanged {muted}, videoMuteStatusChanged {muted}, raiseHandUpdated {id, handRaised}, tileViewChanged {enabled},
   participantJoined {id, displayName}, participantLeft {id}, participantKickedOut {kicked: {id, local}, kicker: {id}},
-  participantMuted {participantId, isMuted, mediaType}, participantRoleChanged {id, role}, displayNameChange {id, displayname},
+  participantMuted {participantId, isMuted, mediaType} (a real server, stable-11509, names the person `id` instead: the stand-in
+  does as the server does, and as the handbook says with mutedEventKey "participantId"), participantRoleChanged {id, role},
+  displayNameChange {id, displayname},
   incomingMessage {from, nick, privateMessage, message, stamp}, outgoingMessage {message, privateMessage},
   recordingStatusChanged {on, mode, transcription}, transcribingStatusChanged {on}.
 - The errors' coded names are lib-jitsi-meet's: conference.connectionError.membersOnly (a lobby), conference.passwordRequired,
@@ -39,7 +41,10 @@ How the stand-in behaves is set in window.JitsiStub.behaviour, by script appende
 - commands: the commands this script has (an older server's has fewer); every documented one when null.
 - ignore: commands that bring no event (a microphone a moderator will not let the room unmute).
 - role: the room's role ("participant", "moderator").
-- listsSelf: whether getRoomsInfo lists the room itself.
+- listsSelf: whether getRoomsInfo lists the room itself. A real server (stable-11509, tried 2026-11-30) lists it, with its role
+  and without audioMuted and videoMuted, and so does the stand-in.
+- readLagMs: how long isAudioMuted() and isVideoMuted() go on answering the old state after the event that says the new one. The
+  real server's read lagged its event for a moment; 150 here, so that every test meets it.
 - noMicrophone, noCamera: isAudioAvailable and isVideoAvailable answer false.
 - forceAudioMuted: the server starts everyone muted, whatever the room asked.
 - people: who is in the meeting already ([{id, displayName, role, audioMuted, videoMuted}]).
@@ -60,7 +65,7 @@ STUB_JS = r"""
   const behaviour = {
     lobby: false, lobbyAdmitAfterMs: null, waitForModerator: false, password: null, secured: false, token: null, joinError: null,
     silent: false, commands: null, ignore: [], role: "participant", listsSelf: true, noMicrophone: false, noCamera: false,
-    forceAudioMuted: false, people: [], joinAfterMs: 20, tileAtJoin: true,
+    forceAudioMuted: false, people: [], joinAfterMs: 20, tileAtJoin: true, readLagMs: 150, mutedEventKey: "id",
   };
   window.JitsiStub = { behaviour: behaviour };
   window.__jitsiCalls = [];
@@ -86,9 +91,12 @@ STUB_JS = r"""
       this._moderator = false;
       this._audioMuted = Boolean(this._config.startWithAudioMuted) || behaviour.forceAudioMuted;
       this._videoMuted = Boolean(this._config.startWithVideoMuted);
+      this._audioRead = this._audioMuted;     // what isAudioMuted() answers: the state, a moment late (readLagMs)
+      this._videoRead = this._videoMuted;
       this._hand = 0;
       this._tile = false;
       this._people = behaviour.people.map((p) => Object.assign({ role: "participant", audioMuted: false, videoMuted: false }, p));
+      this._muted = (id, isMuted, mediaType) => this._emit("participantMuted", { [behaviour.mutedEventKey]: id, isMuted: isMuted, mediaType: mediaType || "audio" });
       this._frame = document.createElement("iframe");
       this._frame.allow = "autoplay; camera; clipboard-write; compute-pressure; display-capture; fullscreen; hid; microphone; screen-wake-lock; speaker-selection";
       this._frame.name = this._frame.id = "jitsiConferenceFrame0";
@@ -161,11 +169,9 @@ STUB_JS = r"""
       } else if (!this._joined) {
         return;
       } else if (name === "toggleAudio") {
-        this._audioMuted = !this._audioMuted;
-        this._emit("audioMuteStatusChanged", { muted: this._audioMuted });
+        this._setAudio(!this._audioMuted);
       } else if (name === "toggleVideo") {
-        this._videoMuted = !this._videoMuted;
-        this._emit("videoMuteStatusChanged", { muted: this._videoMuted });
+        this._setVideo(!this._videoMuted);
       } else if (name === "toggleRaiseHand") {
         this._hand = this._hand ? 0 : Date.now();
         this._emit("raiseHandUpdated", { id: this._id, handRaised: this._hand });
@@ -179,10 +185,10 @@ STUB_JS = r"""
         this._emit("videoConferenceLeft", { roomName: this._options.roomName });
         this._emit("readyToClose");
       } else if (name === "muteEveryone" && moderator) {
-        for (const p of this._people) if (!p.audioMuted) { p.audioMuted = true; this._emit("participantMuted", { participantId: p.id, isMuted: true, mediaType: args[0] || "audio" }); }
+        for (const p of this._people) if (!p.audioMuted) { p.audioMuted = true; this._muted(p.id, true, args[0]); }
       } else if (name === "muteRemoteParticipant" && moderator && person(args[0])) {
         person(args[0]).audioMuted = true;
-        this._emit("participantMuted", { participantId: args[0], isMuted: true, mediaType: args[1] || "audio" });
+        this._muted(args[0], true, args[1]);
       } else if (name === "kickParticipant" && moderator && person(args[0])) {
         this._people = this._people.filter((p) => p.id !== args[0]);
         this._emit("participantKickedOut", { kicked: { id: args[0], local: false }, kicker: { id: this._id } });
@@ -191,8 +197,18 @@ STUB_JS = r"""
     }
 
     // --- functions
-    isAudioMuted() { return Promise.resolve(this._audioMuted); }
-    isVideoMuted() { return Promise.resolve(this._videoMuted); }
+    _setAudio(muted) {
+      this._audioMuted = muted;
+      this._emit("audioMuteStatusChanged", { muted: muted });
+      setTimeout(() => { this._audioRead = this._audioMuted; }, behaviour.readLagMs);
+    }
+    _setVideo(muted) {
+      this._videoMuted = muted;
+      this._emit("videoMuteStatusChanged", { muted: muted });
+      setTimeout(() => { this._videoRead = this._videoMuted; }, behaviour.readLagMs);
+    }
+    isAudioMuted() { return Promise.resolve(this._audioRead); }
+    isVideoMuted() { return Promise.resolve(this._videoRead); }
     isAudioAvailable() { return Promise.resolve(!behaviour.noMicrophone); }
     isVideoAvailable() { return Promise.resolve(!behaviour.noCamera); }
     getNumberOfParticipants() { return this._joined ? this._people.length + 1 : 0; }
@@ -201,7 +217,7 @@ STUB_JS = r"""
       const jid = (id) => this._options.roomName + "@conference.stub/" + id;
       const people = this._people.map((p) => ({ id: p.id, jid: jid(p.id), role: p.role, displayName: p.displayName, audioMuted: p.audioMuted, videoMuted: p.videoMuted, isHidden: Boolean(p.isHidden) }));
       if (behaviour.listsSelf && this._joined) {
-        people.unshift({ id: this._id, jid: jid(this._id), role: this._role, displayName: this._name, audioMuted: this._audioMuted, videoMuted: this._videoMuted });
+        people.unshift({ id: this._id, jid: jid(this._id), role: this._role, displayName: this._name });
       }
       return Promise.resolve({ rooms: [{ isMainRoom: true, id: this._options.roomName + "@conference.stub", jid: jid("focus"), participants: people }] });
     }
@@ -220,14 +236,14 @@ STUB_JS = r"""
     _remoteLeave(id) { this._people = this._people.filter((p) => p.id !== id); this._emit("participantLeft", { id: id }); }
     _remoteMute(id, muted) {
       const p = this._people.find((q) => q.id === id);
-      if (p) { p.audioMuted = muted; this._emit("participantMuted", { participantId: id, isMuted: muted, mediaType: "audio" }); }
+      if (p) { p.audioMuted = muted; this._muted(id, muted); }
     }
     _remoteHand(id, up) { this._emit("raiseHandUpdated", { id: id, handRaised: up ? Date.now() : 0 }); }
     _chat(id, text, isPrivate) {
       const p = this._people.find((q) => q.id === id) || { displayName: "" };
       this._emit("incomingMessage", { from: id, nick: p.displayName, privateMessage: Boolean(isPrivate), message: text, stamp: "2026-11-30T10:42:00.000Z" });
     }
-    _moderatorMutesMe() { this._audioMuted = true; this._emit("audioMuteStatusChanged", { muted: true }); }
+    _moderatorMutesMe() { this._setAudio(true); }
     _becomes(role) { this._role = role; this._emit("participantRoleChanged", { id: this._id, role: role }); }
     _record(on, mode) { this._emit("recordingStatusChanged", { on: on, mode: mode || "file", error: undefined, transcription: Boolean(this._transcribing) }); }
     _transcribe(on) { this._transcribing = on; this._emit("transcribingStatusChanged", { on: on }); }
