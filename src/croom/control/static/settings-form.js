@@ -285,7 +285,7 @@
           const other = when && rows.get(when.path);
           if (!other) continue;
           const now = other.control.read();
-          r.row.hidden = (Array.isArray(now) ? (now[0] || "") : now) !== when.value;
+          r.row.hidden = !(when.values || [when.value]).includes(Array.isArray(now) ? (now[0] || "") : now);
         }
       }
       showWhen();

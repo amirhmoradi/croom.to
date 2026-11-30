@@ -113,7 +113,7 @@ export const SITE_ES: SiteCopy = {
     features: [
       { title: "Zoom, por la vía que Zoom admite", body: "Croom se une mediante el Meeting SDK del propio Zoom, no con un navegador disfrazado." },
       { title: "Google Meet, con su propia identidad", body: "Cada sala se une como su propio usuario de Google Workspace, así que Meet la deja entrar." },
-      { title: "Resérvala en la puerta", body: "Use now (usar ahora), Book (reservar), Cancel (cancelar) y End now (terminar ahora) en las propias pantallas de la sala, anotados en el calendario de Google de la sala." },
+      { title: "Resérvala en la puerta", body: "Use now (usar ahora), Book (reservar), Cancel (cancelar) y End now (terminar ahora) en las propias pantallas de la sala, anotados en el calendario de la sala." },
       { title: "El televisor forma parte de la sala", body: "Croom encuentra el televisor en la red, lo enciende antes de una reunión y pone en la mesa un mando a distancia y un panel táctil." },
       { title: "Una cámara en la que caben todos", body: "Giro, inclinación, zoom, tres posiciones guardadas y Frame people (encuadrar a las personas), para cámaras orientables." },
       { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN." },
@@ -138,7 +138,7 @@ export const SITE_ES: SiteCopy = {
           title: "Calendarios",
           rows: [
             { name: "Google Calendar", note: "Muestra las reservas, se une a ellas y reserva. Requiere Google Workspace." },
-            { name: "Microsoft 365", note: "Muestra las reservas y se une a ellas. Reservar desde las pantallas de la sala requiere Google Calendar." },
+            { name: "Microsoft 365", note: "Muestra las reservas y se une a ellas. Reserva desde las pantallas de la sala cuando la sala tiene permiso para escribir en el buzón de sala." },
             { name: "Sin calendario", note: "Únete con un enlace o con un ID de reunión." },
           ],
         },
@@ -169,7 +169,7 @@ export const SITE_ES: SiteCopy = {
     faqTitle: "Preguntas frecuentes",
     faq: [
       { q: "¿De verdad Croom es gratis?", a: "Sí. El software es gratuito y de código abierto, bajo la licencia Apache 2.0. Pagas el hardware. No hay cuenta de Croom, ni suscripción, ni versión de pago." },
-      { q: "¿Qué cuentas necesito?", a: "Ninguna de Croom. Para unirse a Google Meet, la sala necesita una cuenta de Google propia: las salas del proyecto usan usuarios de Google Workspace, y no se ha probado con una cuenta personal. Para unirse a Zoom, necesita las claves de una aplicación Meeting SDK, creada con una cuenta de desarrollador de Zoom. Reservar desde las pantallas de la sala requiere Google Workspace." },
+      { q: "¿Qué cuentas necesito?", a: "Ninguna de Croom. Para unirse a Google Meet, la sala necesita una cuenta de Google propia: las salas del proyecto usan usuarios de Google Workspace, y no se ha probado con una cuenta personal. Para unirse a Zoom, necesita las claves de una aplicación Meeting SDK, creada con una cuenta de desarrollador de Zoom. Reservar desde las pantallas de la sala requiere un calendario en el que la sala pueda escribir: Google Workspace, o un buzón de sala de Microsoft 365 (solo probado con una simulación)." },
       { q: "¿La sala escucha o graba?", a: "No. La cámara y el micrófono los usa la reunión, en la propia página de la reunión, y nada más. Croom no graba, no transcribe ni envía nada a ningún sitio." },
       { q: "¿Es seguro ponerlo en la red de mi oficina?", a: "Las páginas de la sala están abiertas a cualquiera que esté en la misma red, para que la pantalla de la mesa y el letrero de la puerta no necesiten iniciar sesión. Los ajustes están protegidos por un PIN. Las páginas responden por HTTP sin cifrar y por HTTPS, con un certificado de la autoridad de la propia sala: una pantalla que confía en esa autoridad queda protegida de quien escuche en la red. Eso todavía no se ha probado en dispositivos reales. Pon las salas en una red de confianza, como harías con una impresora." },
     ],

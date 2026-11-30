@@ -317,7 +317,7 @@ sudo reboot</pre>
       <tr><td>calendar.google_credentials_path</td><td>""</td><td>Calendar</td><td><span class="chip">/etc/croom/google-service-account.json</span></td></tr>
       <tr><td>calendar.google_calendar_id</td><td>""</td><td>Calendar</td><td><span class="chip">c_…@resource.calendar.google.com</span></td></tr>
       <tr><td>calendar.sync_interval_seconds</td><td>15</td><td>—</td><td>How often the room reads its calendar: a meeting the room is added to shows within this. An unedited 60 (the old default) is read as 15.</td></tr>
-      <tr><td>calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path</td><td>""</td><td>Calendar</td><td>A Microsoft 365 room mailbox, read only (Section 05). The secret's file is <span class="chip">/etc/croom/microsoft-credentials.json</span>.</td></tr>
+      <tr><td>calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path</td><td>""</td><td>Calendar</td><td>A Microsoft 365 room mailbox: read, and booked in when the application may write to it (Section 05). The secret's file is <span class="chip">/etc/croom/microsoft-credentials.json</span>.</td></tr>
       <tr><td>calendar.booking_start, booking_end</td><td>08:00, 18:00</td><td>Calendar (live)</td><td>On the quarter hour; end after start.</td></tr>
       <tr><td>control.enabled, host, port</td><td>true, 0.0.0.0, 8080</td><td>Refused</td><td>Settings refuses to change them.</td></tr>
       <tr><td>control.https_port</td><td>8443</td><td>By hand</td><td>The same pages over HTTPS; 0 turns it off. No page of Settings offers it.</td></tr>
@@ -368,7 +368,7 @@ sudo reboot</pre>
     <thead><tr><th>Page</th><th>What it changes on the TV Pi</th></tr></thead>
     <tbody>
       <tr><td>Room</td><td>Name, location, company, and the Pi's own time zone.</td></tr>
-      <tr><td>Calendar</td><td>Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick), booking hours (live). For Microsoft 365: tenant ID, client ID, room mailbox, client secret.</td></tr>
+      <tr><td>Calendar</td><td>Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live).</td></tr>
       <tr><td>Meetings</td><td>Platforms (Zoom and Google Meet), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and <span class="ui">Sign in to Google</span>.</td></tr>
       <tr><td>Devices</td><td>Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live).</td></tr>
       <tr><td>TV</td><td>Opens <span class="ui">Options › TV</span>: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input).</td></tr>
@@ -460,7 +460,7 @@ sudo reboot</pre>
   <div class="callout"><p class="kicker">Good to know</p><p>With the placeholder calendar address or a missing key, the screens still accept bookings, but they stay "Not in Google Calendar yet" forever. A calendar shared read-only does the same, with "The room's calendar does not take bookings from Croom: share it with the service account with Make changes to events."</p></div>
 
   <h3 class="sub">A Microsoft 365 room mailbox instead</h3>
-  <p><span class="ui">Settings › Calendar</span> offers Google Calendar, Microsoft 365 or no calendar. A Microsoft 365 room mailbox is read only: the screens show its bookings, and <span class="ui">Join now</span> joins the ones with a Zoom or Google Meet link. Use now, Book room and End now need Google Calendar, so the screens say "Book this room in Outlook: booking here needs Google Calendar." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as <span class="chip">/etc/croom/microsoft-credentials.json</span> (mode 600). <span class="chip">croom --check-calendar</span> signs in, names the mailbox, lists the bookings and exits 0 when the calendar is read. The last read is kept in memory only, so a room that restarts while Microsoft is out of reach shows no bookings until it answers. The steps in Microsoft Entra and Exchange Online are in the reference (<span class="chip">docs/reference.md</span>, Read a Microsoft 365 room calendar). Verified against a stand-in for Microsoft Graph only, never against a real tenant.</p>
+  <p><span class="ui">Settings › Calendar</span> offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and <span class="ui">Join now</span> joins the ones with a Zoom or Google Meet link. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role <span class="chip">Application Calendars.ReadWrite</span> on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as <span class="chip">/etc/croom/microsoft-credentials.json</span> (mode 600). <span class="chip">croom --check-calendar</span> signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in <span class="chip">microsoft/</span> under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (<span class="chip">docs/reference.md</span>, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.</p>
 </section>
 
 <!-- 06 -->
@@ -795,7 +795,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
     <tbody>
       <tr><td>croom -c CONFIG</td><td>Runs the agent, as the unit does.</td><td>The desktop session</td><td>1 on failure</td></tr>
       <tr><td>-v, --debug</td><td>INFO or DEBUG logging.</td><td>—</td><td>—</td></tr>
-      <tr><td>--check-calendar</td><td>Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings and says the room does not book in it.</td><td>Network; readable key</td><td>0 ok, 1 not</td></tr>
+      <tr><td>--check-calendar</td><td>Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings, tests writing and says whether the room's screens book (a room that only reads still exits 0).</td><td>Network; readable key</td><td>0 ok, 1 not</td></tr>
       <tr><td>--check-zoom</td><td>Validates the credentials, mints a signature, gets a token and the room's ZAK.</td><td>Network</td><td>0 ok (also with no room user), 1 not</td></tr>
       <tr><td>--check-tv</td><td>Looks at the configured TV through a new connection (never wakes, pairs or switches), or lists TVs found.</td><td>Service user (key is 600)</td><td>0 answered, 1 not</td></tr>
       <tr><td>--check-laptop</td><td>Shows the pin, the GPIO chip and where the MeetUp is.</td><td>Service stopped</td><td>0 pin usable, 1 not</td></tr>
@@ -953,7 +953,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>Join now missing</td><td>No joinable video link.</td><td>Add a Meet or Zoom link to the event.</td></tr>
       <tr><td>Google: "Key creation is not allowed"</td><td>Organisation policy.</td><td>Turn off "Disable service account key creation" for the project.</td></tr>
       <tr><td>"Microsoft 365 calendar not configured: …" / "Could not sign in to Microsoft 365: …"</td><td>A missing or wrong tenant ID, client ID, room mailbox or client secret.</td><td>Put them right in Settings › Calendar; restart; run Check › Calendar. The steps are in the reference.</td></tr>
-      <tr><td>"Book this room in Outlook: booking here needs Google Calendar."</td><td>The room reads a Microsoft 365 calendar, which it does not book in.</td><td>Expected. Book the room in Outlook.</td></tr>
+      <tr><td>"Book this room in Outlook: booking here is not set up."</td><td>The room's application may only read its Microsoft 365 room mailbox.</td><td>Book the room in Outlook, or give the application the permission to write (the reference, "Read a Microsoft 365 room calendar", step 5): the room then books by itself.</td></tr>
     </tbody>
   </table>
 
@@ -1083,7 +1083,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
   <h3 class="sub">Repo material not to follow for the TV Pi</h3>
   <ul>
     <li><strong>scripts/ and services/</strong> (<span class="chip">startup.sh</span>, <span class="chip">tv-on.sh</span>, <span class="chip">tv-standby.sh</span>, <span class="chip">tv-lifecycle.service</span>, <span class="chip">firstboot.service</span>…): from the earlier "minimeet" setup; not installed.</li>
-    <li><strong>Packaging:</strong> <span class="chip">packaging/debian</span> is unused.</li>
+    <li><strong>The package:</strong> <span class="chip">packaging/</span> builds the installer as a Debian package, with the command <span class="chip">croom-setup</span>. It is checked in containers and has not been installed on a Raspberry Pi yet: install the TV Pi with the script, as this manual does.</li>
     <li><strong>Unused code:</strong> <span class="chip">croom.ai</span>, <span class="chip">croom.display</span> controls, <span class="chip">meeting/controls.py</span>, <span class="chip">quality.py</span>, the Teams and Webex providers, <span class="chip">croom-ui</span>.</li>
     <li><strong>Older text:</strong> the setup guide's Brio and Jabra example; <span class="chip">--check-tv</span> help saying "LG".</li>
   </ul>

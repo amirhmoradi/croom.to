@@ -5,6 +5,7 @@ again. Driven with the Playwright Chromium, as test_page.py is; Microsoft itself
 
 import json
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,7 +17,7 @@ from tests.unit.control.test_settings_page import unlocked_page
 
 playwright = pytest.importorskip("playwright.sync_api")
 
-NOTE = "Book this room in Outlook: booking here needs Google Calendar."
+NOTE = "Book this room in Outlook: booking here is not set up."
 SECRET = "abc8Q~s3cr3t.Value_of-the-client-secret"
 TENANT = "0a1b2c3d-aaaa-bbbb-cccc-444455556666"
 CLIENT = "9f8e7d6c-aaaa-bbbb-cccc-ddddeeeeffff"
@@ -126,6 +127,65 @@ def test_while_microsoft_is_out_of_reach_the_door_sign_keeps_the_day_and_says_si
         page.close()
 
 
+# --- a Microsoft 365 room whose application may write: booked as a Google room is, and its calendar is called Outlook
+
+
+def as_outlook(server):
+    """The page server's booking calendar as a Microsoft 365 room's is once it has proven it may write (spec 2026-11-29 booking): the
+    provider's name, and the calendar's name in the words the bookings say."""
+    server.calendar.provider = SimpleNamespace(name="microsoft")
+    server.calendar.read_only = False
+    server.rooms.calendar_name = "Outlook"
+    return server.google                # the fake calendar behind the real bookings: Outlook, here
+
+
+def test_the_room_page_of_a_microsoft_room_that_books_offers_booking_and_names_outlook(browser):  # noqa: F811
+    with PageServer(room_name="Room 1", bookings=True) as server:
+        outlook = as_outlook(server)
+        page = open_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.wait_for_selector("#actions button:has-text('Use now')", timeout=8000)
+        assert page.locator("#actions button:has-text('Book room')").count() == 1
+        assert "Outlook" not in page.locator("#calendar-note").inner_text()        # nothing to say: this room books here
+        outlook.up = False                                                         # Microsoft out of reach: the room books all the same
+        page.click("#actions button:has-text('Use now')")
+        page.fill(".bk-name", "Ben")
+        page.click(".bk-submit")
+        page.wait_for_selector(".bk-done:not([hidden])", timeout=8000)
+        said = " ".join(page.locator(".bk-done").inner_text().split())
+        assert said.startswith("The room is yours until") and said.endswith(
+            "Outlook can't be reached right now; the room will send it when it can.")
+        assert fits(page)
+        page.click(".bk-back")
+        page.wait_for_function("document.getElementById('detail').textContent === 'Booked here; not in Outlook yet.'", timeout=8000)
+        assert page.locator("#events .event .platform").inner_text() == "Not in Outlook yet"
+        assert "Google" not in page.locator("body").inner_text()
+        assert fits(page) and errors == []
+        page.close()
+
+
+def test_the_door_sign_of_a_microsoft_room_that_books_offers_booking_and_names_outlook(browser):  # noqa: F811
+    with PageServer(room_name="Room 1", bookings=True) as server:
+        outlook = as_outlook(server)
+        outlook.up = False
+        page = open_sign(browser, server)
+        page.wait_for_selector("#use-now", timeout=8000)
+        assert page.locator("#book").is_visible()
+        page.click("#use-now")
+        page.fill(".bk-name", "Ben")
+        page.click(".bk-submit")
+        page.wait_for_selector(".bk-done:not([hidden])", timeout=8000)
+        assert " ".join(page.locator(".bk-done").inner_text().split()).endswith(
+            "Outlook can't be reached right now; the room will send it when it can.")
+        assert fits_the_sign(page)
+        page.click(".bk-back")
+        page.wait_for_function("document.querySelectorAll('#events .event').length === 1", timeout=8000)
+        assert page.locator("#events .event .who").inner_text() == "Not in Outlook yet"
+        assert fits_the_sign(page)
+        page.close()
+
+
 def words(page, selector):
     """An element's text with every kind of space as a plain one (the pages write a time with a narrow no-break space before AM)."""
     return " ".join(page.locator(selector).inner_text().split())
@@ -147,15 +207,19 @@ def test_the_calendar_page_shows_each_calendars_own_settings_and_moves_a_room_to
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         open_settings_page(page, "calendar")
-        google = ("calendar.google_calendar_id", "calendar.google_credentials_path", "calendar.booking_start", "calendar.booking_end")
+        google = ("calendar.google_calendar_id", "calendar.google_credentials_path")
         microsoft = ("calendar.microsoft_tenant_id", "calendar.microsoft_client_id", "calendar.microsoft_room_mailbox",
                      "calendar.microsoft_credentials_path")
+        hours = ("calendar.booking_start", "calendar.booking_end")           # for either calendar: the room's screens book in both
         assert page.input_value("#setting-calendar-providers") == "google"
-        assert all(row(page, path).is_visible() for path in google) and not any(row(page, path).is_visible() for path in microsoft)
-        assert "need Google Calendar" in row(page, "calendar.providers").locator(".setting-help").inner_text()
+        assert all(row(page, path).is_visible() for path in google + hours) and not any(row(page, path).is_visible() for path in microsoft)
+        assert "A Microsoft 365 room books once its application may write to the room mailbox" in row(
+            page, "calendar.providers").locator(".setting-help").inner_text()
 
+        page.select_option("#setting-calendar-providers", "")                 # no calendar: nothing to book in, so no hours
+        assert not any(row(page, path).is_visible() for path in google + microsoft + hours)
         page.select_option("#setting-calendar-providers", "microsoft")       # the other calendar's settings take their place at once
-        assert all(row(page, path).is_visible() for path in microsoft) and not any(row(page, path).is_visible() for path in google)
+        assert all(row(page, path).is_visible() for path in microsoft + hours) and not any(row(page, path).is_visible() for path in google)
         assert fits(page)
 
         key = row(page, "calendar.microsoft_credentials_path")

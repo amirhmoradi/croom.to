@@ -8,6 +8,7 @@ import asyncio
 import json
 import logging
 import os
+import time
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Dict, Any, List, Callable, Set
 
@@ -15,6 +16,7 @@ from croom.calendar.bookings import RoomBookings
 from croom.calendar.providers.base import (
     CalendarProvider,
     CalendarEvent,
+    CalendarWriteRefused,
 )
 from croom.calendar.providers.google import GoogleCalendarProvider
 from croom.calendar.providers.microsoft import MicrosoftCalendarProvider, mailbox_problem, read_client_secret, tenant_problem
@@ -26,8 +28,17 @@ logger = logging.getLogger(__name__)
 PLACEHOLDER_PREFIX = "REPLACE_"
 # What each provider's calendar is called in the journal and by the check command
 CALENDAR_NAMES = {"google": "Google Calendar", "microsoft": "Microsoft 365 calendar"}
-# The calendars the room reads and never writes: Use now, Book room and End now at its screens need Google Calendar (spec 2026-11-29)
-READ_ONLY_PROVIDERS = ("microsoft",)
+# The calendars the room books in only once it has proven that it may write (spec 2026-11-29 booking, section 3.2): a Microsoft 365
+# room mailbox, which the application may be allowed to read and no more. Until the proof the room is read-only.
+PROVE_WRITES = ("microsoft",)
+PROVE_EVERY_S = 600                  # how often a read-only room tries the proof again
+# Where a Microsoft 365 room keeps its bookings, its last calendar and the proof, under the data directory: apart from a Google
+# room's, so a room whose calendar is changed never sends one calendar's waiting bookings to the other
+MICROSOFT_FOLDER = "microsoft"
+PROOF_FILE = "can-book.json"
+MICROSOFT_REFUSED = "The room may no longer change its Microsoft 365 calendar: book, end and cancel in Outlook"
+MICROSOFT_GRANT = ("give the application Application Calendars.ReadWrite on this mailbox in Exchange Online (a new grant can take up "
+                   "to two hours)")
 
 
 def google_not_configured_reason(calendar) -> Optional[str]:
@@ -73,6 +84,13 @@ def microsoft_not_configured_reason(calendar) -> Optional[str]:
     return None
 
 
+def bookings_dir(config: Config, provider: Optional[str]):
+    """Where the room keeps its own bookings and its last calendar: the data directory, or its `microsoft` folder for a Microsoft
+    365 room."""
+    data_dir = config.resolve_data_dir()
+    return data_dir / MICROSOFT_FOLDER if provider == "microsoft" else data_dir
+
+
 def service_account_email(path: str) -> str:
     """The client_email inside a service account key file, or '' when it cannot be read."""
     try:
@@ -108,7 +126,9 @@ class CalendarService(Service):
                 - poll_interval: How often to check for events (seconds)
                 - auto_join_minutes: Minutes before meeting to trigger auto-join
                 - bookings: the RoomBookings of the room's own bookings and the kept calendar (spec 2026-10-25), or None
-                - read_only: True for a calendar the room reads and never books in (Microsoft 365, spec 2026-11-29)
+                - prove_writes: True for a calendar the room books in only once a write has gone through (Microsoft 365, spec
+                  2026-11-29 booking): until then the room is read-only and `bookings` is None
+                - proof_path: where that proof is kept, so it is not made again at every start
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -120,7 +140,17 @@ class CalendarService(Service):
 
         # Event cache: Google's events as the last poll had them (or, until one has, as the device kept them)
         self._events: Dict[str, CalendarEvent] = {}
-        self.bookings: Optional[RoomBookings] = self.config.get('bookings')
+        # The room's own bookings and the kept calendar. For a calendar the room must prove it can write to, they are in use (and
+        # `bookings` is them) only while it has: the proof is kept in a file, tried every ten minutes while there is none, and
+        # withdrawn when a write is refused.
+        self._store: Optional[RoomBookings] = self.config.get('bookings')
+        self._prove_writes = bool(self.config.get('prove_writes'))
+        self._proof_path = self.config.get('proof_path')
+        self._can_book = not self._prove_writes or self._proof_kept()
+        self._proof_tried: Optional[float] = None     # on the monotonic clock: when the proof was last tried
+        self._proof_said: Optional[str] = None        # the last word on the proof in the journal, said once
+        if self._store is not None and self._prove_writes:
+            self._store.on_refused = self._writes_refused
         self._next_meeting: Optional[CalendarEvent] = None
 
         # Callbacks
@@ -166,6 +196,7 @@ class CalendarService(Service):
             mailbox = (calendar.microsoft_room_mailbox or "").strip()
             if mailbox:
                 calendar_ids = [mailbox]
+        prove_writes = provider in PROVE_WRITES
         return cls(config={
             "provider": provider,
             "credentials": credentials,
@@ -173,21 +204,26 @@ class CalendarService(Service):
             "poll_interval": calendar.sync_interval_seconds,
             "auto_join_minutes": config.meeting.join_early_minutes,
             "not_configured": not_configured,
-            "bookings": cls._bookings_for(config) if provider == "google" and calendar_ids else None,
-            "read_only": provider in READ_ONLY_PROVIDERS,
+            "bookings": cls._bookings_for(config, provider) if provider in ("google", "microsoft") and calendar_ids else None,
+            "prove_writes": prove_writes,
+            "proof_path": bookings_dir(config, provider) / PROOF_FILE if prove_writes else None,
         })
 
     @staticmethod
-    def _bookings_for(config: Config) -> RoomBookings:
+    def _bookings_for(config: Config, provider: str = "google") -> RoomBookings:
         """The room's own bookings and the kept calendar, in the data directory, with the room's booking hours (8 AM to 6 PM unless
-        the config says otherwise; hours it cannot use are warned about and the defaults kept)."""
-        data_dir = config.resolve_data_dir()
-        files = (data_dir / "bookings.json", data_dir / "calendar-cache.json", config.room.name)
+        the config says otherwise; hours it cannot use are warned about and the defaults kept). A Microsoft 365 room's are in a
+        folder of their own, and say "Outlook" where a Google room's say "Google Calendar"."""
+        folder = bookings_dir(config, provider)
+        files = (folder / "bookings.json", folder / "calendar-cache.json", config.room.name)
+        words: Dict[str, Any] = {}
+        if provider == "microsoft":
+            words = {"calendar_name": "Outlook", "refused": MICROSOFT_REFUSED, "read_only_when_refused": True}
         try:
-            return RoomBookings(*files, booking_start=config.calendar.booking_start, booking_end=config.calendar.booking_end)
+            return RoomBookings(*files, booking_start=config.calendar.booking_start, booking_end=config.calendar.booking_end, **words)
         except ValueError as e:
             logger.warning(f"calendar booking hours: {e}; using 08:00 to 18:00")
-            return RoomBookings(*files)
+            return RoomBookings(*files, **words)
 
     @property
     def provider(self) -> Optional[CalendarProvider]:
@@ -200,9 +236,107 @@ class CalendarService(Service):
         return self._initialized and self._last_poll_ok
 
     @property
+    def bookings(self) -> Optional[RoomBookings]:
+        """The room's own bookings and the kept calendar; None for a room with no calendar to book in, a Microsoft 365 room that has
+        not proven it may write among them. Everything that books (the room page, the door sign, Laptop mode, the release of a booking
+        nobody came to) asks here each time, so it follows the room as it turns to booking or back."""
+        return self._store if self._can_book else None
+
+    @bookings.setter
+    def bookings(self, store: Optional[RoomBookings]) -> None:
+        self._store = store
+
+    @property
     def read_only(self) -> bool:
-        """True for a calendar the room only reads (Microsoft 365): its screens offer no booking, and say that booking needs Google."""
-        return bool(self.config.get('read_only'))
+        """True for a calendar the room only reads: a Microsoft 365 room mailbox its application may not write to (or has not yet
+        proven it may). Its screens offer no booking and say to book in Outlook."""
+        return self._prove_writes and not self._can_book
+
+    def set_booking_hours(self, booking_start: str, booking_end: str) -> bool:
+        """The booking hours, from Settings: for the room's bookings whether or not it books at this moment. False when it has none."""
+        if self._store is None:
+            return False
+        self._store.set_hours(booking_start, booking_end)
+        return True
+
+    # -- the proof that a Microsoft 365 room may write (spec 2026-11-29 booking, section 3.2)
+
+    def _proof_for(self) -> Dict[str, str]:
+        """What a proof is good for: this room mailbox, asked as this application."""
+        credentials = self.config.get('credentials') or {}
+        mailbox = (self.config.get('calendar_ids') or [""])[0]
+        return {"mailbox": str(mailbox).lower(), "client_id": str(credentials.get("client_id", "")).lower()}
+
+    def _proof_kept(self) -> bool:
+        """True when the proof file is there and is for this mailbox and this application."""
+        if not self._proof_path:
+            return False
+        try:
+            with open(self._proof_path, encoding="utf-8") as f:
+                kept = json.load(f)
+        except (OSError, ValueError):
+            return False
+        wanted = self._proof_for()
+        return isinstance(kept, dict) and all(kept.get(key) == value for key, value in wanted.items())
+
+    def _keep_proof(self) -> None:
+        if not self._proof_path:
+            return
+        try:
+            os.makedirs(os.path.dirname(self._proof_path), exist_ok=True)
+            with open(self._proof_path, "w", encoding="utf-8") as f:
+                json.dump(dict(self._proof_for(), proven=datetime.now().astimezone().isoformat()), f, indent=1)
+        except OSError as e:
+            logger.warning(f"Could not keep {self._proof_path}: {e}; the room will prove that it can book again after a restart")
+
+    def _drop_proof(self) -> None:
+        if not self._proof_path:
+            return
+        try:
+            os.remove(self._proof_path)
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            logger.warning(f"Could not remove {self._proof_path}: {e}")
+
+    def _say_proof(self, words: str, level: int = logging.INFO) -> None:
+        if words != self._proof_said:
+            logger.log(level, words)
+            self._proof_said = words
+
+    async def _prove(self) -> None:
+        """Try to write to the calendar, when the room has yet to prove that it may and the last try is ten minutes old. A proof that
+        goes through turns booking on at once; a refusal leaves the room read-only; anything else is tried again at the next poll."""
+        if not self._prove_writes or self._can_book or self._store is None or not self._calendar_ids:
+            return
+        check = getattr(self._provider, "check_booking", None)
+        now = time.monotonic()
+        if check is None or (self._proof_tried is not None and now - self._proof_tried < PROVE_EVERY_S):
+            return
+        try:
+            await check(self._calendar_ids[0])
+        except CalendarWriteRefused:
+            self._proof_tried = now
+            self._say_proof("The room reads its Microsoft 365 calendar and does not book in it: the application may only read this "
+                            f"mailbox. People book the room in Outlook. To book from the room's screens, {MICROSOFT_GRANT}; the room "
+                            f"tries again every {PROVE_EVERY_S // 60} minutes")
+            return
+        except Exception as e:
+            logger.debug(f"Could not try whether the room can book in its calendar: {e}")
+            return
+        self._can_book = True
+        self._keep_proof()
+        self._store.attach(self._provider, self._calendar_ids[0])
+        self._say_proof("The room can book in its Microsoft 365 calendar: Use now, Book room and End now are on its screens")
+
+    def _writes_refused(self) -> None:
+        """The calendar refused a write the room had proven it could make (RoomBookings.on_refused): the room is read-only again, and
+        tries the proof again in ten minutes."""
+        self._can_book = False
+        self._drop_proof()
+        self._proof_tried = time.monotonic()
+        self._say_proof("The room's Microsoft 365 calendar refused a change: the room reads it and no longer books in it. People book "
+                        f"the room in Outlook. To book from the room's screens again, {MICROSOFT_GRANT}", logging.WARNING)
 
     @property
     def offline_since(self) -> Optional[datetime]:
@@ -382,6 +516,7 @@ class CalendarService(Service):
         """Fetch events from all calendars."""
         if not self._provider or not self._calendar_ids:
             return
+        await self._prove()              # a Microsoft 365 room that has yet to show it may write: booking starts with this read
         if self.bookings is not None:
             await self.bookings.sync()   # what the room booked goes first: the read that follows then has it
 

@@ -48,6 +48,11 @@ browser.
   `git clone https://github.com/amirhmoradi/croom.to.git && cd croom.to`, then
   `sudo bash installer/install.sh --name "Board room"`, then `sudo reboot`.
 - **On Debian without `sudo`**, run it as root and name the room's user: `bash installer/install.sh --user <name>`.
+- **To install without the script**: from a package (`croom_<version>_all.deb`, then `sudo croom-setup`:
+  [Install from the package](reference.md#install-from-the-package)), or, on a Raspberry Pi, from a card image that
+  runs this install at its first start (`croom-<version>-for-raspberry-pi-arm64.img.xz`:
+  [Start from the SD card image](reference.md#start-from-the-sd-card-image)). The package has not been
+  installed on a Raspberry Pi or on a real PC yet. The image has never been started on a Raspberry Pi yet.
 
 The installer writes the room's config itself: one room, no dashboard, no calendar, no TV control. Running it again
 later updates the software and keeps your settings.

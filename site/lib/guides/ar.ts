@@ -216,7 +216,7 @@ export const GUIDES_AR: Guide[] = [
     faq: [
       {
         q: "هل يعمل هذا بدون Google Workspace؟",
-        a: "هذا الدليل يحتاج إليه: كل غرفة هي مورد غرفة في Admin console الخاص بـ Google Workspace. وتستطيع الغرفة أن تقرأ بدلًا من ذلك صندوق بريد غرفة في Microsoft 365. عندئذ تعرض الحجوزات وتنضم إليها، لكنها لا تستطيع الحجز من شاشاتها، وهذا المسار لم يُختبر إلا على بديل يحاكي الخدمة. والخطوات في docs/reference.md في المستودع.",
+        a: "هذا الدليل يحتاج إليه: كل غرفة هي مورد غرفة في Admin console الخاص بـ Google Workspace. وتستطيع الغرفة أن تقرأ بدلًا من ذلك صندوق بريد غرفة في Microsoft 365. عندئذ تعرض الحجوزات وتنضم إليها، وتحجز من شاشاتها حين يُسمح لها بالكتابة في صندوق البريد؛ وهذا المسار لم يُختبر إلا على بديل يحاكي الخدمة. والخطوات في docs/reference.md في المستودع.",
       },
       {
         q: "ماذا يستطيع المفتاح أن يفعل؟",
@@ -457,7 +457,7 @@ export const GUIDES_AR: Guide[] = [
       { type: "h2", text: "الحجز عند الباب" },
       {
         type: "p",
-        text: "الحجز يحتاج إلى أن تكون الغرفة مربوطة بـ Google Calendar، وأن يكون تقويمها مشارَكًا بحيث تستطيع الغرفة إجراء تغييرات على الأحداث. والغرفة التي تقرأ تقويم Microsoft 365 تعرض حجوزاته، وتقول Book this room in Outlook (احجز هذه الغرفة في Outlook) في موضع الأزرار. ولا يحتاج أحد إلى تسجيل دخول أو رمز PIN عند اللافتة.",
+        text: "الحجز يحتاج إلى أن تكون الغرفة مربوطة بتقويم تستطيع الكتابة فيه: Google Calendar مشارَكًا بحيث تستطيع الغرفة إجراء تغييرات على الأحداث، أو صندوق بريد غرفة في Microsoft 365 يُسمح للغرفة بالكتابة فيه. وغرفة Microsoft 365 التي لا يُسمح لها إلا بقراءة تقويمها تعرض حجوزاته، وتقول Book this room in Outlook (احجز هذه الغرفة في Outlook) في موضع الأزرار. ولا يحتاج أحد إلى تسجيل دخول أو رمز PIN عند اللافتة.",
       },
       {
         type: "steps",
@@ -962,7 +962,7 @@ export const GUIDES_AR: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "الغرفة تقرأ هذا التقويم ولا تحجز فيه. Use now وBook room وEnd now تحتاج إلى Google Calendar، ولذلك ليس لغرفة Microsoft 365 أي منها. وتقول شاشاتها Book this room in Outlook: booking here needs Google Calendar (احجز هذه الغرفة في Outlook: الحجز هنا يحتاج إلى Google Calendar). ويحجز الناس الغرفة في Outlook.",
+        text: "بصلاحية القراءة التي يعدّها هذا الدليل، الغرفة تقرأ هذا التقويم ولا تحجز فيه: تقول شاشاتها Book this room in Outlook: booking here is not set up (احجز هذه الغرفة في Outlook: الحجز هنا غير مُعَدّ)، ويحجز الناس الغرفة في Outlook. وتعمل Use now وBook room وCancel وEnd now حين يُسمح للتطبيق بالكتابة أيضًا في صندوق بريد الغرفة: الدور Application Calendars.ReadWrite، يُمنح بالنطاق نفسه، فيبقى لصناديق بريد الغرف وحدها. وعندئذ تبدأ الغرفة الحجز من تلقاء نفسها. وهذه الخطوة في docs/reference.md في المستودع، وهي أيضًا لم تُختبر إلا على بديل يحاكي الخدمة.",
       },
       {
         type: "p",
@@ -1049,7 +1049,7 @@ export const GUIDES_AR: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "هل يستطيع الناس حجز الغرفة من لافتة الباب أو من الطاولة؟",
-        a: "ليس مع تقويم Microsoft 365. الغرفة تقرؤه ولا تحجز فيه، وتقول شاشاتها Book this room in Outlook. والحجز من شاشات الغرفة يحتاج إلى Google Calendar.",
+        a: "فقط حين يُسمح للتطبيق بالكتابة في صندوق بريد الغرفة. بصلاحية القراءة التي يعدّها هذا الدليل، الغرفة تقرأ التقويم وتقول شاشاتها Book this room in Outlook. ومع الدور Application Calendars.ReadWrite على صناديق بريد الغرف، تكتب Use now وBook وCancel وEnd now في ذلك التقويم. وهذا لم يُختبر إلا على بديل يحاكي الخدمة، لا على مستأجر (tenant) حقيقي قط.",
       },
       {
         q: "هل تنضم الغرفة إلى اجتماع Teams من التقويم؟",
@@ -1057,7 +1057,7 @@ export const GUIDES_AR: Guide[] = [
       },
       {
         q: "ماذا يستطيع التطبيق أن يقرأ؟",
-        a: "تقاويم صناديق بريد الغرف التي وضعتها في نطاقه فقط، وهو لا يكتب أبدًا. والدور هو Application Calendars.Read لأن الغرفة تحتاج إلى نص كل دعوة لتجد فيه رابط Zoom أو Meet ورمز المرور.",
+        a: "تقاويم صناديق بريد الغرف التي وضعتها في نطاقه فقط، وهو بهذا الدور لا يكتب أبدًا. والدور هو Application Calendars.Read لأن الغرفة تحتاج إلى نص كل دعوة لتجد فيه رابط Zoom أو Meet ورمز المرور.",
       },
       {
         q: "أين يُحفظ السر (client secret)؟",

@@ -1,0 +1,26 @@
+# Croom's SD card image: at every start until it has finished once, this card installs the room on itself
+# (/usr/lib/croom-image/croom-first-boot). It needs this machine's user and the internet, and waits for both.
+#
+# Type=exec, not oneshot: it may wait a long time for a person or a network, and must not hold the rest of the start-up.
+# What it says goes to a file of its own: the installer restarts the journal, and the log must outlive that.
+
+[Unit]
+Description=Croom: install the room on this card at its first start
+Documentation=https://github.com/amirhmoradi/croom.to/blob/main/docs/reference.md
+ConditionPathExists=!/var/lib/croom-image/done
+After=network-online.target cloud-final.service systemd-user-sessions.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/croom-image/croom-first-boot
+Environment=DEBIAN_FRONTEND=noninteractive
+Environment=HOME=/root
+StandardOutput=append:/var/log/croom-first-boot.log
+StandardError=inherit
+# An install that fails (the network went, a mirror did not answer) is tried again: the installer can be run twice
+Restart=on-failure
+RestartSec=300
+
+[Install]
+WantedBy=multi-user.target

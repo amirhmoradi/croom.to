@@ -135,7 +135,7 @@
       <tr><td>Options</td><td>Top bar, when no call is on</td><td>Opens Options.</td></tr>
     </tbody>
   </table>
-  <p>A room that reads a Microsoft 365 calendar has no <span class="ui">Book room</span>, <span class="ui">Use now</span> or <span class="ui">End now</span>. Under Today it says "Book this room in Outlook: booking here needs Google Calendar."</p>
+  <p>A Microsoft 365 room has these buttons once its application may write to the room mailbox (the reference, "Read a Microsoft 365 room calendar", step 5). One that may only read its calendar has no <span class="ui">Book room</span>, <span class="ui">Use now</span> or <span class="ui">End now</span>, and under Today it says "Book this room in Outlook: booking here is not set up."</p>
 
   <h4>Join with a link</h4>
   <ol class="steps">
@@ -146,7 +146,7 @@
   <p>If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the meeting passcode" with <span class="ui">Join again</span>.</p>
 
   <h4>The Today list</h4>
-  <p>Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry <span class="ui">Cancel</span> (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached. A Microsoft 365 room says "Calendar offline since 10:42 AM." while Microsoft can't be reached, and keeps the last bookings it read.</p>
+  <p>Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry <span class="ui">Cancel</span> (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached. A Microsoft 365 room that books says the same, with "Outlook" for "Google Calendar"; one that only reads its calendar says "Calendar offline since 10:42 AM." while Microsoft can't be reached, and keeps the last bookings it read.</p>
 
   <h4>Get started, on a room's first run</h4>
   <p>A room the installer wrote the config for starts on its first run. Its idle screen then shows <span class="ui">Get started</span> above Today: <span class="ui">Sign in to Google</span>, <span class="ui">Add Zoom keys</span>, <span class="ui">Choose a Settings PIN</span>, <span class="ui">Connect a calendar</span> and <span class="ui">Pair the TV</span>. Each row says where it stands and opens the screen that does it. A join that fails says first what the room lacks: the Google sign-in for Meet, or the Zoom keys. The list goes for good when the room joins its first call, or when <span class="ui">Hide this list</span> is tapped twice.</p>
@@ -348,7 +348,7 @@ sudo reboot</pre>
     <thead><tr><th>Page</th><th>What it holds</th></tr></thead>
     <tbody>
       <tr><td>Room</td><td>Name (required, up to 80 characters), location, company (shown on the door sign; blank shows the logo alone), time zone.</td></tr>
-      <tr><td>Calendar</td><td>Which calendar the room reads: Google Calendar, Microsoft 365 or No calendar. For Google: the room calendar address; the service-account key, by <span class="ui">Upload</span> or <span class="ui">From USB stick</span> (a <span class="chip">.json</span> at the top of a stick in the <strong>TV Pi</strong>), then shown only as "Key for …, saved …"; booking hours. For Microsoft 365: Directory (tenant) ID, Application (client) ID, Room mailbox, and the Client secret by <span class="ui">Type the secret</span>, <span class="ui">Upload</span> or <span class="ui">From USB stick</span>.</td></tr>
+      <tr><td>Calendar</td><td>Which calendar the room reads: Google Calendar, Microsoft 365 or No calendar, and the booking hours for either. For Google: the room calendar address; the service-account key, by <span class="ui">Upload</span> or <span class="ui">From USB stick</span> (a <span class="chip">.json</span> at the top of a stick in the <strong>TV Pi</strong>), then shown only as "Key for …, saved …". For Microsoft 365: Directory (tenant) ID, Application (client) ID, Room mailbox, and the Client secret by <span class="ui">Type the secret</span>, <span class="ui">Upload</span> or <span class="ui">From USB stick</span>.</td></tr>
       <tr><td>Meetings</td><td>Platforms, camera and mic on at join, kiosk mode, the dialogs the room answers, ask about every dialog, reactions, Zoom SDK keys (upload, USB or <span class="ui">Type the keys</span>), Meet participants domain, <span class="ui">Sign in to Google</span>.</td></tr>
       <tr><td>Devices</td><td>Speaker, microphone and camera on the TV Pi (or Automatic), camera travel time (1 to 60 s), the three camera preset names, the door sign camera password (UniFi Protect adopts the door signs' cameras with user <span class="chip">camera</span> and it; applies at once), Door sign camera sound (off: on, the door signs send their microphones to Protect too; applies at once; check the consent law first), and Door sign camera people detection (off: on, the door signs tell Protect when someone is in their picture, as motion; applies at once; adopt the cameras again in Protect).</td></tr>
       <tr><td>TV</td><td>Opens <span class="ui">Options › TV</span>; its Back returns to Settings.</td></tr>
@@ -377,7 +377,7 @@ sudo reboot</pre>
 <section class="section">
   <div class="section-head"><p class="kicker">Section 06 · Managing it from the room</p><h2>Once allowed, the room can reboot, update and move the touch Pi without SSH</h2></div>
   <p class="lede">The agent checks in with the TV Pi every 5 seconds, and each answer can carry one job. Everything here is done under <span class="ui">Options › Settings</span> with the room PIN.</p>
-  <div class="callout warn"><p class="kicker">Tested against stand-ins</p><p>The agent, updates and the Wi-Fi safety net are covered by automated tests that use stand-ins for Git, systemd and NetworkManager. <strong>They have not yet been proven on real Pis.</strong> Try the first update and the first Wi-Fi change with someone at the table, outside meeting hours.</p><p>Two more limits of the same kind. TV control is tested against stand-ins for each TV; none of the six brands is yet confirmed on a real TV by this project. A Microsoft 365 calendar is verified against a stand-in for Microsoft Graph only, never against a real tenant.</p></div>
+  <div class="callout warn"><p class="kicker">Tested against stand-ins</p><p>The agent, updates and the Wi-Fi safety net are covered by automated tests that use stand-ins for Git, systemd and NetworkManager. <strong>They have not yet been proven on real Pis.</strong> Try the first update and the first Wi-Fi change with someone at the table, outside meeting hours.</p><p>Two more limits of the same kind. TV control is tested against stand-ins for each TV; none of the six brands is yet confirmed on a real TV by this project. A Microsoft 365 calendar, the reading of it and the booking in it, is verified against a stand-in for Microsoft Graph only, never against a real tenant.</p></div>
 
   <h3 class="sub">The Touch Pi card</h3>
   <ul>
@@ -685,7 +685,7 @@ curl http://&lt;TV Pi&gt;:8080/api/meeting/diagnostics   <span class="c"># in a 
       <tr><td>"Wake unavailable · Add a MAC address in Change TV"</td><td>No TV MAC address saved.</td><td><span class="ui">Change TV › TV MAC address › Save connection</span>.</td></tr>
       <tr><td>"No speaker found" / "No microphone found" / "No controllable camera found"</td><td>The TV Pi does not see the device.</td><td>Check the USB cables on the TV Pi, reboot it, then <span class="ui">Settings › Devices</span>.</td></tr>
       <tr><td>"Reading the list from Meet"</td><td>Meet's people panel is still opening on the TV.</td><td>Wait a moment with the screen open.</td></tr>
-      <tr><td>"Calendar offline since …"</td><td>The TV Pi can't reach Google, or Microsoft for a Microsoft 365 room.</td><td>A Google room's bookings sync later. Check the TV Pi's internet and <span class="chip">croom --check-calendar</span>.</td></tr>
+      <tr><td>"Calendar offline since …"</td><td>The TV Pi can't reach Google, or Microsoft for a Microsoft 365 room.</td><td>Bookings made at the room sync later. Check the TV Pi's internet and <span class="chip">croom --check-calendar</span>.</td></tr>
     </tbody>
   </table>
 </section>

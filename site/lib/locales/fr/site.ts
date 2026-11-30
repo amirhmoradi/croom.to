@@ -110,7 +110,7 @@ export const SITE_FR: SiteCopy = {
     features: [
       { title: "Zoom, par la voie officielle", body: "Croom rejoint les réunions par le Meeting SDK de Zoom, pas par un navigateur déguisé." },
       { title: "Google Meet, sous son propre nom", body: "Chaque salle rejoint la réunion avec son propre utilisateur Google Workspace, donc Meet la laisse entrer." },
-      { title: "Réservez à la porte", body: "« Use now » (utiliser maintenant), « Book » (réserver), « Cancel » (annuler) et « End now » (terminer maintenant) sur les écrans de la salle, inscrits dans l’agenda Google de la salle." },
+      { title: "Réservez à la porte", body: "« Use now » (utiliser maintenant), « Book » (réserver), « Cancel » (annuler) et « End now » (terminer maintenant) sur les écrans de la salle, inscrits dans l’agenda de la salle." },
       { title: "Le téléviseur fait partie de la salle", body: "Croom trouve le téléviseur sur le réseau, l’allume avant une réunion, et donne à la table une télécommande et un pavé tactile." },
       { title: "Une caméra qui cadre tout le monde", body: "Panoramique, inclinaison, zoom, trois positions mémorisées et « Frame people » (cadrer les personnes), pour les caméras orientables." },
       { title: "Des réglages sans terminal", body: "Les clés, les vérifications, les journaux, le Wi-Fi et la connexion à Google sont sur l’écran de table, derrière un code PIN." },
@@ -135,7 +135,7 @@ export const SITE_FR: SiteCopy = {
           title: "Agendas",
           rows: [
             { name: "Google Agenda", note: "Affiche, rejoint et réserve. Nécessite Google Workspace." },
-            { name: "Microsoft 365", note: "Affiche et rejoint les réservations. Réserver sur les écrans de la salle demande Google Agenda." },
+            { name: "Microsoft 365", note: "Affiche et rejoint les réservations. Réserve depuis les écrans de la salle quand la salle est autorisée à écrire dans la boîte aux lettres de salle." },
             { name: "Sans agenda", note: "On rejoint avec un lien ou un identifiant de réunion." },
           ],
         },
@@ -166,7 +166,7 @@ export const SITE_FR: SiteCopy = {
     faqTitle: "Questions fréquentes",
     faq: [
       { q: "Croom est-il vraiment gratuit ?", a: "Oui. Le logiciel est gratuit et open source, sous licence Apache 2.0. Vous payez le matériel. Il n’y a ni compte Croom, ni abonnement, ni formule payante." },
-      { q: "De quels comptes ai-je besoin ?", a: "D’aucun compte chez Croom. Pour rejoindre Google Meet, la salle a besoin de son propre compte Google : les salles du projet utilisent des utilisateurs Google Workspace, et un compte personnel n’a pas été essayé. Pour rejoindre Zoom, elle a besoin des clés d’une application Meeting SDK, créée avec un compte de développeur Zoom. Réserver sur les écrans de la salle demande Google Workspace." },
+      { q: "De quels comptes ai-je besoin ?", a: "D’aucun compte chez Croom. Pour rejoindre Google Meet, la salle a besoin de son propre compte Google : les salles du projet utilisent des utilisateurs Google Workspace, et un compte personnel n’a pas été essayé. Pour rejoindre Zoom, elle a besoin des clés d’une application Meeting SDK, créée avec un compte de développeur Zoom. Réserver sur les écrans de la salle demande un agenda dans lequel la salle peut écrire : Google Workspace, ou une boîte aux lettres de salle Microsoft 365 (testée sur un simulateur seulement)." },
       { q: "La salle écoute-t-elle ou enregistre-t-elle ?", a: "Non. La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même, et par rien d’autre. Croom n’enregistre rien, ne transcrit rien et n’envoie rien nulle part." },
       { q: "Puis-je l’installer sans risque sur le réseau du bureau ?", a: "Les pages de la salle sont ouvertes à toute personne présente sur le même réseau, pour qu’un écran de table et un afficheur de porte fonctionnent sans identification. Les réglages sont derrière un code PIN. Les pages répondent en HTTP non chiffré et en HTTPS, avec un certificat de l’autorité propre à la salle : un écran qui fait confiance à cette autorité est protégé contre quelqu’un qui écoute sur le réseau. Cela n’a pas encore été essayé sur de vrais appareils. Placez les salles sur un réseau de confiance, comme vous le feriez pour une imprimante." },
     ],

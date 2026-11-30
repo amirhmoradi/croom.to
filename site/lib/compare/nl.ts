@@ -19,7 +19,7 @@ const C = {
   zoom: "Deelname via de Meeting SDK van Zoom. Vergaderingen op je eigen Zoom-account werken. Voor vergaderingen die door een ander account worden gehost, moet je eigen Meeting SDK-app zijn goedgekeurd in de beoordeling van Zoom.",
   meet: "De ruimte neemt deel terwijl ze is aangemeld als haar eigen Google Workspace-gebruiker, met dempen, camera, ondertiteling, indeling, chat en hostacties vanaf de tafel.",
   laptop: "Niet ondersteund. In plaats daarvan leent Laptop mode de camera, de speakerphone en de tv van de ruimte uit aan een laptop op tafel.",
-  calendar: "Google Agenda, met reserveren vanaf de schermen van de ruimte. Een ruimtepostvak van Microsoft 365 wordt alleen gelezen, en dat is alleen getest met een nabootsing.",
+  calendar: "Google Agenda of een ruimtepostvak van Microsoft 365, met reserveren vanaf de schermen van de ruimte. De route via Microsoft 365 is alleen getest met een nabootsing.",
   management: "Een dashboard dat je zelf host. De pagina's van de ruimte staan zonder aanmelden open voor iedereen op het lokale netwerk; alleen Settings (de instellingen) zit achter een pincode. Ze antwoorden over gewoon HTTP en over HTTPS met de eigen certificaatautoriteit van de ruimte, die je elk scherm moet laten vertrouwen.",
   support: "Geen. Een jong communityproject zonder ondersteuning van een leverancier, zonder certificering en zonder garantie. Het project heeft het zelf nog niet op echte hardware geverifieerd.",
   accounts: "Geen Croom-servers, geen account en geen telemetrie. De ruimte praat met Zoom, Google, je eigen dashboard en GitHub.",
@@ -110,7 +110,7 @@ export const COMPARISONS_NL: Comparison[] = [
     ],
     chooseOther: [
       "Je vergaderingen worden vaak gehost door andere organisaties, in Zoom, Teams of Webex, en de ruimte moet eraan deelnemen vanuit de agenda-uitnodiging.",
-      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom kan een ruimtepostvak van Microsoft 365 alleen lezen, en dat is nog niet met een echt postvak geprobeerd.",
+      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom leest een ruimtepostvak van Microsoft 365 en reserveert erin, maar dat is nog niet met een echt postvak geprobeerd.",
       "Je wilt gecertificeerde hardware, een leverancier achter het product en centraal beheer voor veel ruimtes.",
       "Je beveiligingsbeleid staat geen bediening van ruimtes toe die zonder aanmelden wordt aangeboden, of vereist certificaten van een autoriteit die je organisatie beheert.",
       "Niemand in het team wil software op een Raspberry Pi installeren en onderhouden.",
@@ -263,7 +263,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Werkt Croom zonder Google Workspace?",
-        a: "Deels. Een ruimte neemt deel aan Zoom met de sleutels van een Zoom Meeting SDK-app, en ze kan een ruimteagenda van Microsoft 365 lezen. Voor deelnemen aan Google Meet en voor reserveren vanaf de schermen van de ruimte is Google nodig: een Google Workspace-gebruiker en een resource-agenda voor elke ruimte.",
+        a: "Deels. Een ruimte neemt deel aan Zoom met de sleutels van een Zoom Meeting SDK-app, en ze kan een ruimteagenda van Microsoft 365 lezen en erin reserveren, al is dat alleen getest met een nabootsing. Voor deelnemen aan Google Meet is Google nodig: een Google Workspace-gebruiker voor elke ruimte.",
       },
       {
         q: "Is Croom een officieel Google Meet-apparaat?",
@@ -306,7 +306,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "Microsoft Teams Rooms is het ruimtesysteem van Microsoft voor Teams-vergaderingen. Het draait op gecertificeerde Windows- of Android-apparaten met een Teams Rooms-licentie. Croom is gratis opensourcesoftware voor een Raspberry Pi die deelneemt aan Zoom en Google Meet. Het korte antwoord: vergader je in Teams, dan kan Croom vandaag geen Teams Room vervangen.",
     verdict:
-      "Voor een organisatie op Microsoft 365 is Teams Rooms het juiste gereedschap. Het neemt systeemeigen deel aan Teams-vergaderingen, leest de ruimteagenda's van Exchange, en kan als gast deelnemen aan vergaderingen in Zoom, Webex en Google Meet. Croom neemt niet deel aan Teams, en een ruimteagenda van Microsoft 365 kan het alleen lezen: reserveren kan het daarin niet. Croom is alleen zinvol waar de organisatie op Google Workspace draait, vergadert in Zoom of Meet, en bereid is om zelf een jong opensourceproject te onderhouden.",
+      "Voor een organisatie op Microsoft 365 is Teams Rooms het juiste gereedschap. Het neemt systeemeigen deel aan Teams-vergaderingen, leest de ruimteagenda's van Exchange, en kan als gast deelnemen aan vergaderingen in Zoom, Webex en Google Meet. Croom neemt niet deel aan Teams, en zijn Microsoft 365-agenda, het lezen van een ruimtepostvak en het reserveren erin, is nog niet met een echte tenant geprobeerd. Croom is alleen zinvol waar de organisatie op Google Workspace draait, vergadert in Zoom of Meet, en bereid is om zelf een jong opensourceproject te onderhouden.",
     table: [
       {
         criterion: "Wat het is",
@@ -370,7 +370,7 @@ export const COMPARISONS_NL: Comparison[] = [
     ],
     chooseOther: [
       "Je organisatie vergadert in Microsoft Teams. Croom neemt niet deel aan Teams-vergaderingen.",
-      "De agenda's van je ruimtes staan in Exchange of Microsoft 365. Croom kan een ruimtepostvak van Microsoft 365 alleen lezen, en dat is nog niet met een echt postvak geprobeerd.",
+      "De agenda's van je ruimtes staan in Exchange of Microsoft 365. Croom leest een ruimtepostvak van Microsoft 365 en reserveert erin, maar dat is nog niet met een echt postvak geprobeerd.",
       "Je wilt gecertificeerde hardware en centraal beheer, met Conditional Access en apparaatanalyses bij de Pro-licentie.",
       "Je hebt maximaal 25 ruimtes en de Basic-licentie dekt wat je nodig hebt, zonder extra licentiekosten.",
       "De ruimte moet ook deelnemen aan Webex-vergaderingen, of aan Zoom-vergaderingen die door andere organisaties worden gehost.",
@@ -396,7 +396,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Werkt Croom met Microsoft 365-agenda's?",
-        a: "Deels. Een ruimte kan een ruimtepostvak van Microsoft 365 lezen: ze toont de reserveringen en neemt deel aan die met een link van Zoom of Google Meet. Ze reserveert niet in die agenda, en een reservering met alleen een Teams-link wordt wel getoond, maar de ruimte neemt er niet aan deel. Dit is alleen getest met een nabootsing, nog niet met een echte tenant.",
+        a: "Deels. Een ruimte kan een ruimtepostvak van Microsoft 365 lezen: ze toont de reserveringen en neemt deel aan die met een link van Zoom of Google Meet. Ze reserveert in die agenda vanaf haar eigen schermen wanneer ze in het postvak mag schrijven. Een reservering met alleen een Teams-link wordt wel getoond, maar de ruimte neemt er niet aan deel. Dit is alleen getest met een nabootsing, nog niet met een echte tenant.",
       },
     ],
     sources: [
@@ -1100,7 +1100,7 @@ export const COMPARISONS_NL: Comparison[] = [
     intro:
       "Joan is een werkplekplatform voor het reserveren van ruimtes, werkplekken, parkeerplaatsen en bedrijfsmiddelen, met eigen ePaper-schermen voor de deuren van vergaderruimtes. De pagina's van Joan beschrijven reserveren en schermen, geen camera en geen manier om aan een videogesprek deel te nemen. Croom is gratis opensourcesoftware die de vergadering op de tv van de ruimte zet en ook een deurbord aanbiedt. Deze pagina vergelijkt dus één onderdeel van Croom, het deurbord en het reserveren, met waar Joan voor is gemaakt.",
     verdict:
-      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert alleen in een Google-agenda, op een scherm dat je zelf levert en van stroom voorziet, en het staat zonder aanmelden open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
+      "Voor reserveren alleen doet Joan veel meer dan Croom. Het synchroniseert met Google Workspace, Microsoft 365 en Exchange, geeft ruimtes vrij waarvoor niemand heeft ingecheckt, toont gebruiksanalyses, en de ePaper-schermen van Joan werken op een batterij, zonder kabel. Het deurbord van Croom is één pagina die door de computer van de ruimte wordt aangeboden. Het reserveert in een Google-agenda, of in een ruimtepostvak van Microsoft 365 dat nog niet met een echte tenant is geprobeerd, op een scherm dat je zelf levert en van stroom voorziet, en het staat zonder aanmelden open op het lokale netwerk. Croom is zinvol als je het videosysteem van de ruimte en het deurbord uit één gratis project wilt dat je zelf host, en je een jong project zonder ondersteuning van een leverancier aanvaardt.",
     table: [
       {
         criterion: "Wat het is",
@@ -1133,7 +1133,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         criterion: "Reserveren bij de deur",
-        croom: "Use now en Book op het deurbord, voor 15 minuten tot 4 uur, vandaag of op een van de volgende zes dagen. Daarvoor is Google Agenda nodig.",
+        croom: "Use now en Book op het deurbord, voor 15 minuten tot 4 uur, vandaag of op een van de volgende zes dagen. Daarvoor is een agenda nodig waarin de ruimte mag schrijven: Google Agenda, of een ruimtepostvak van Microsoft 365 (alleen getest met een nabootsing).",
         other: "Ter plekke reserveren op het scherm, voor 15, 30, 45 of 60 minuten, zonder app en zonder login.",
       },
       {
@@ -1174,7 +1174,7 @@ export const COMPARISONS_NL: Comparison[] = [
     ],
     chooseOther: [
       "Je hebt alleen het reserveren van ruimtes en deurschermen nodig. De ruimtes hebben al een videosysteem, of hebben er geen nodig.",
-      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom kan een ruimtepostvak van Microsoft 365 alleen lezen, en dat is nog niet met een echt postvak geprobeerd.",
+      "De agenda's van je ruimtes staan in Microsoft 365 of Exchange. Croom leest een ruimtepostvak van Microsoft 365 en reserveert erin, maar dat is nog niet met een echt postvak geprobeerd.",
       "Je wilt schermen die maandenlang op een batterij werken, zonder kabel naar de deur.",
       "Je wilt inchecken, automatisch vrijgeven van ongebruikte ruimtes en gebruiksanalyses over veel ruimtes heen.",
       "Je wilt ook het reserveren van werkplekken, bezoekersbeheer of digital signage uit hetzelfde product.",
@@ -1202,7 +1202,7 @@ export const COMPARISONS_NL: Comparison[] = [
       },
       {
         q: "Kan Croom een ruimte reserveren in een Microsoft 365-agenda?",
-        a: "Nee. Een ruimte kan een ruimtepostvak van Microsoft 365 lezen en de reserveringen ervan tonen, en het deurbord zegt dan Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Het lezen van een Microsoft 365-agenda is alleen getest met een nabootsing, nog niet met een echte tenant.",
+        a: "Ja, wanneer de ruimte in het ruimtepostvak mag schrijven; met alleen leestoegang zegt het deurbord Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Het lezen van een Microsoft 365-agenda en het reserveren erin zijn alleen getest met een nabootsing, nog niet met een echte tenant.",
       },
     ],
     sources: [

@@ -77,7 +77,7 @@
     <div class="card"><p class="kicker">Cannot</p><ul>
       <li><strong>End a meeting early.</strong> End now is only on the table's touch screen; the server refuses it from the sign.</li>
       <li><strong>Cancel bookings made in Google Calendar.</strong> Those are changed in Google.</li>
-      <li><strong>Book a room whose calendar is Microsoft 365.</strong> The room only reads that calendar. The sign shows the bookings, has no Use now, Book or Cancel, and says "Book this room in Outlook: booking here needs Google Calendar." under Today.</li>
+      <li><strong>Book a room whose Microsoft 365 calendar the room may only read.</strong> A Microsoft 365 room is booked from the sign as a Google room is once its application may write to the room mailbox (the reference, "Read a Microsoft 365 room calendar", step 5). Until then the sign shows the bookings, has no Use now, Book or Cancel, and says "Book this room in Outlook: booking here is not set up." under Today.</li>
       <li><strong>Work without the TV Pi.</strong> It shows "Sign not connected" with the bar off.</li>
       <li><strong>Start or join a call.</strong> Calls are run from the table.</li>
     </ul></div>
@@ -144,8 +144,8 @@
 
   <h3 class="sub">Today and This week</h3>
   <ul>
-    <li><strong>Today</strong> shows up to three bookings that have not ended: time, title, and the platform, "Double-booked with …" or "Not in Google Calendar yet". The booking in progress is ringed in the status colour.</li>
-    <li><strong>Notes under the list:</strong> "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync." On a Microsoft 365 room: "Book this room in Outlook: booking here needs Google Calendar.", and while Microsoft can't be reached "Calendar offline since 10:42 AM." without "Bookings made here will sync."</li>
+    <li><strong>Today</strong> shows up to three bookings that have not ended: time, title, and the platform, "Double-booked with …" or "Not in Google Calendar yet" ("Not in Outlook yet" on a Microsoft 365 room). The booking in progress is ringed in the status colour.</li>
+    <li><strong>Notes under the list:</strong> "Nothing else scheduled today." or "Calendar offline since 10:42 AM. Bookings made here will sync." On a Microsoft 365 room that does not book (its application may only read the room mailbox): "Book this room in Outlook: booking here is not set up.", and while Microsoft can't be reached "Calendar offline since 10:42 AM." without "Bookings made here will sync." A Microsoft 365 room that books says what a Google room says.</li>
     <li><strong>This week</strong> opens seven days, today first, with "Nothing booked" or "+N more" where needed. <span class="ui">Back</span>, or 30 seconds without a tap, returns to Today.</li>
   </ul>
 
@@ -542,7 +542,7 @@ X-Croom-Device-Token: &lt;token&gt;
     <li><strong>Limits.</strong> 15-minute steps, 4 hours maximum, 7 days ahead, names up to 60 characters.</li>
     <li><strong>Booking hours.</strong> <span class="chip">calendar.booking_start</span> and <span class="chip">calendar.booking_end</span> in <span class="chip">/etc/croom/config.yaml</span>, default 08:00 to 18:00, on the quarter hour. Changed through Settings they apply at once; after editing the file by hand, restart croom.</li>
     <li><strong>Offline.</strong> Bookings are queued in <span class="chip">bookings.json</span> and the last calendar is kept in <span class="chip">calendar-cache.json</span>, both in <span class="chip">/var/lib/croom</span>. They sync when Google is back.</li>
-    <li><strong>Microsoft 365.</strong> A room that reads a Microsoft 365 calendar books nothing: a booking request is answered 503 "Booking at the room's screens needs Google Calendar: this room reads a Microsoft 365 calendar, so book it in Outlook".</li>
+    <li><strong>Microsoft 365.</strong> A Microsoft 365 room whose application may only read the room mailbox books nothing: a booking request is answered 503 "Booking at the room's screens is not set up: the room may only read its Microsoft 365 calendar, so book it in Outlook". One whose application may write is booked through the same routes as a Google room.</li>
   </ul>
 </section>
 
@@ -571,7 +571,7 @@ X-Croom-Device-Token: &lt;token&gt;
       <tr><td><span class="chip">INSTALL_FAILED_UPDATE_INCOMPATIBLE</span> from adb</td><td>Installed app signed with a different key (other computer's debug key, or debug vs release).</td><td>Old-style panel: <span class="chip">adb uninstall to.croom.doorsign</span>, install, redo home app and setup. Device owner: factory reset.</td></tr>
       <tr><td><span class="chip">adb devices</span> shows unauthorized</td><td>The USB debugging prompt hasn't been accepted.</td><td>Accept it on the panel and tick Always allow.</td></tr>
       <tr><td><span class="chip">dpm set-device-owner</span> fails: accounts or users exist</td><td>Not freshly reset, or a Google account was added.</td><td>Factory reset; skip adding an account.</td></tr>
-      <tr><td>Book and Use now missing</td><td>No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. Or the room reads a Microsoft 365 calendar: the note under Today says to book in Outlook, and that is how it works.</td><td>Share the room calendar with the service account with <span class="ui">Make changes to events</span>; check with <span class="chip">croom --check-calendar -c /etc/croom/config.yaml</span>.</td></tr>
+      <tr><td>Book and Use now missing</td><td>No booking calendar set up, the TV Pi unreachable, or (Use now) the room isn't free. Or the room may only read its Microsoft 365 calendar: the note under Today says to book in Outlook, until the application is given the permission to write (the reference, "Read a Microsoft 365 room calendar", step 5).</td><td>Share the room calendar with the service account with <span class="ui">Make changes to events</span>; check with <span class="chip">croom --check-calendar -c /etc/croom/config.yaml</span>.</td></tr>
       <tr><td>"Calendar offline since…", "Not in Google Calendar yet", "Double-booked with…"</td><td>Google unreachable; bookings are queued.</td><td>They sync by themselves. Resolve double bookings in Google Calendar.</td></tr>
       <tr><td>Plain navy background</td><td>Plain chosen, or the photo failed to load within 20 s (one of the room's own whose file was deleted by hand on the TV Pi does this until the room restarts).</td><td>Pick another under Options › Door sign.</td></tr>
       <tr><td>Forgotten PIN</td><td>—</td><td>See Section 05.</td></tr>

@@ -4,8 +4,10 @@ words (spec 2026-09-25 section 4.4): the calendar is read, and the room can book
 (spec 2026-10-25). Exit 0 when both are so, 1 otherwise. It also says what the room has
 booked at its screens that has still to reach Google, and what is double-booked.
 
-For a room that reads a Microsoft 365 room mailbox (spec 2026-11-29) it proves the sign-in and the read, lists the same
-bookings, and says that the room's screens do not book in that calendar. Exit 0 when the calendar is read.
+For a room whose calendar is a Microsoft 365 room mailbox (specs 2026-11-29) it proves the sign-in and the read, lists the same
+bookings, and tries the same write: it says that the room's screens can book, or, when the application may only read the
+mailbox, that the room reads it and people book in Outlook, with what to grant. Reading only is a way to run a Microsoft 365
+room, not a failure: exit 0 when the calendar is read.
 """
 
 import sys
@@ -16,7 +18,8 @@ from croom.calendar.bookings import RoomBookings
 from croom.calendar.providers.base import CalendarEvent, CalendarWriteRefused, MeetingPlatform
 from croom.calendar.providers.google import GoogleCalendarProvider
 from croom.calendar.providers.microsoft import GraphError, MicrosoftCalendarProvider
-from croom.calendar.service import google_not_configured_reason, microsoft_not_configured_reason, service_account_email
+from croom.calendar.service import (MICROSOFT_GRANT, bookings_dir, google_not_configured_reason, microsoft_not_configured_reason,
+                                    service_account_email)
 from croom.core.config import Config
 
 DAYS_AHEAD = 7
@@ -115,8 +118,9 @@ async def check_microsoft_calendar(
     out: TextIO = sys.stdout,
     provider_factory: Optional[Callable[[], Any]] = None,
 ) -> int:
-    """The check for a room that reads a Microsoft 365 room mailbox: the application signs in, the mailbox's calendar is read, and
-    the next bookings are listed. The room does not book in this calendar, which the last line says; that is not a failure."""
+    """The check for a room whose calendar is a Microsoft 365 room mailbox: the application signs in, the mailbox's calendar is read,
+    the next bookings are listed, and a write is tried (a quarter hour on January 1, 2000, deleted at once). The last line says
+    whether the room's screens book; a room that only reads is not a failure."""
     calendar = config.calendar
     reason = microsoft_not_configured_reason(calendar)
     if reason:
@@ -141,21 +145,30 @@ async def check_microsoft_calendar(
     except GraphError as e:
         print(f"The room mailbox's calendar could not be read: {e}.", file=out)
         return 1
-    print("Bookings: the room reads this calendar and does not book in it. Use now, Book room and End now at the room's "
-          "screens need Google Calendar: book this room in Outlook.", file=out)
+    try:
+        await provider.check_booking(mailbox)
+    except CalendarWriteRefused:
+        print("Bookings: the application may only read this room mailbox, so the door sign and the room page do not book it: "
+              f"people book the room in Outlook. To book from the room's screens, {MICROSOFT_GRANT}.", file=out)
+        return 0
+    except GraphError as e:
+        print(f"Bookings: whether the room can book could not be tried: {e}.", file=out)
+        return 1
+    print("Bookings: the door sign and the room page can book this calendar.", file=out)
+    report_room_bookings(config, out, "microsoft", "Outlook")
     return 0
 
 
-def report_room_bookings(config: Config, out: TextIO) -> None:
+def report_room_bookings(config: Config, out: TextIO, provider: str = "google", calendar: str = "Google") -> None:
     """What the room booked at its screens and has still to send to Google (the agent sends it on its next poll), and its bookings
-    that overlap another, as the device last had them."""
-    data_dir = config.resolve_data_dir()
+    that overlap another, as the device last had them. For a Microsoft 365 room, the same from its own folder, to Outlook."""
+    data_dir = bookings_dir(config, provider)
     if not (data_dir / "bookings.json").exists():
         return
     rooms = RoomBookings(data_dir / "bookings.json", data_dir / "calendar-cache.json", config.room.name)
     waiting = rooms.state()["pending"]
     if waiting:
-        print(f"Waiting to be sent to Google: {waiting} booking{'s' if waiting != 1 else ''} made at the room's screens.", file=out)
+        print(f"Waiting to be sent to {calendar}: {waiting} booking{'s' if waiting != 1 else ''} made at the room's screens.", file=out)
     for event in rooms.merge():
         if event.clash and event.end_time > datetime.now(timezone.utc):
             print(f"Double-booked: {event.title}, {' '.join(when_words(event).split())}, overlaps {event.clash}.", file=out)

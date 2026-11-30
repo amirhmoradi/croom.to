@@ -3,7 +3,8 @@
 //
 // Book: a day (today and the six after it), then one of its open start times, then a name and a length from a list in steps of
 // 15 minutes, as long as the time allows. Use now: a name and a length, from this minute. The room keeps what is booked here
-// and sends it to Google Calendar, so a room with Google out of reach books all the same, and says so.
+// and sends it to the room's calendar (Google Calendar, or a Microsoft 365 room mailbox, which people know as Outlook), so a room
+// with its calendar out of reach books all the same, and says so.
 //
 // Left alone for a minute the steps close; the page decides what shows then. Cancel is the pages' own button, and End now the room
 // page's alone, each with a second tap to confirm (confirmButton).
@@ -203,7 +204,7 @@
       const range = fmtTime(new Date(b.start_time)) + " to " + fmtTime(new Date(b.end_time));
       let words = (state.mode === "now" ? "The room is yours until " + fmtTime(new Date(b.end_time)) : "Booked: " + b.title + ", " + range) + ".";
       if (data.warning) words += " " + data.warning;
-      else if (data.pending) words += " Google Calendar can't be reached right now; the room will send it when it can.";
+      else if (data.pending) words += " " + (data.calendar || "Google Calendar") + " can't be reached right now; the room will send it when it can.";
       form.hidden = true;
       done.textContent = words;
       done.hidden = false;

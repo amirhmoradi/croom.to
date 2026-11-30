@@ -1,10 +1,14 @@
 """
-Microsoft 365 room calendar provider (spec 2026-11-29).
+Microsoft 365 room calendar provider (specs 2026-11-29: the calendar, and booking in it).
 
 Reads the bookings of one room mailbox through Microsoft Graph, as an application: an Entra app registration's client id and
 client secret buy a token for Graph (the OAuth 2.0 client credentials grant), and the room mailbox's `calendarView` gives the
-week, recurring meetings expanded into their occurrences, a page at a time. Nothing is written: a Microsoft 365 room shows and
-joins its bookings, and people book it in Outlook.
+week, recurring meetings expanded into their occurrences, a page at a time.
+
+It also writes the bookings made at the room's screens (Use now, Book room, Cancel, End now), when the application may: each is
+an event in the room mailbox's calendar with no guests, tagged with the room's id for it in the event's `transactionId`, which
+Graph gives back with the week and which is how the room knows its own. An application that may only read the mailbox is refused
+with HTTP 403 (CalendarWriteRefused), and the room stays one that shows and joins its bookings while people book it in Outlook.
 
 The token is kept in memory and asked for again five minutes before it runs out, or at once when Graph answers 401. A 429 or
 503 is waited out when Graph asks for a few seconds, and otherwise remembered: nothing is asked of Graph again before the time
@@ -15,7 +19,8 @@ A booking's link is the one the room can join: a Zoom or Google Meet link typed 
 Outlook attaches. A booking that has only a Teams or Webex link keeps its platform's name and no link, so it is shown as a
 booking and never offered to join (the room joins Zoom and Google Meet).
 
-Verified against a stand-in for Graph only (tests/unit/calendar/test_microsoft_provider.py), never against a real tenant.
+Verified against a stand-in for Graph only (tests/unit/calendar/test_microsoft_provider.py), never against a real tenant: the reads
+and the writes alike.
 """
 
 import asyncio
@@ -35,6 +40,7 @@ from yarl import URL
 from croom.calendar.providers.base import (
     CalendarEvent,
     CalendarProvider,
+    CalendarWriteRefused,
     MeetingPlatform,
     detect_meeting_platform,
     extract_meeting_urls,
@@ -58,7 +64,15 @@ RETRY_DEFAULT_S = 5                  # when Graph names no wait
 # Times in UTC, and the invitation as text, not HTML: the passcode and the link are read from it
 PREFER = 'outlook.timezone="UTC", outlook.body-content-type="text"'
 SELECT = ("id,subject,start,end,isAllDay,isCancelled,type,seriesMasterId,sensitivity,organizer,attendees,responseStatus,"
-          "location,body,bodyPreview,onlineMeeting,onlineMeetingUrl")
+          "location,body,bodyPreview,onlineMeeting,onlineMeetingUrl,transactionId")
+# A booking made at the room's screens carries the room's id for it in the event's transactionId, after this word: Graph keeps a
+# transactionId as the application set it at the create, and gives it back with the event (spec 2026-11-29 booking, section 3.3)
+BOOKING_TAG = "croom-"
+OWN_BOOKING = re.compile(r"croom-([0-9A-Za-z]{1,40})")
+# Where a booking's tag is looked for before a create (one whose answer was lost is found, not made twice): the week the room
+# books in, and a week back for a booking that waited through a long outage
+FIND_DAYS = 8
+FIND_AT_MOST = 2000
 # The tenant is part of the token address: its id or its domain, never one of the many-tenant names (an application signs in to one tenant)
 TENANT = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 SHARED_TENANTS = ("common", "organizations", "consumers")
@@ -164,6 +178,25 @@ def _graph_time(value: Dict[str, Any]) -> datetime:
         raise GraphError(f"Microsoft Graph answered in the time zone {zone!r}, not in UTC as asked: the bookings' times cannot be trusted") from None
 
 
+def graph_moment(moment: datetime) -> Dict[str, str]:
+    """A moment as the dateTimeTimeZone the room writes: the instant in UTC, which Graph and Exchange read alike whatever the device's
+    zone is called. A time with no zone is the device's own clock."""
+    if moment.tzinfo is None:
+        moment = moment.astimezone()
+    return {"dateTime": moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"), "timeZone": "UTC"}
+
+
+def booking_tag(booking_id: str) -> str:
+    """The transactionId of the event of a booking made at the room's screens."""
+    return BOOKING_TAG + booking_id
+
+
+def tagged_booking(transaction_id: Any) -> Optional[str]:
+    """The room's id for a booking, from its event's transactionId; None for an event made anywhere else (with none, or another's)."""
+    match = OWN_BOOKING.fullmatch(transaction_id) if isinstance(transaction_id, str) else None
+    return match.group(1) if match else None
+
+
 def _all_day(moment: datetime) -> datetime:
     """An all-day booking's edge as the device's own midnight, so that it sorts with timed bookings (as the Google provider keeps a
     day). Graph gives a midnight; one that arrives shifted by a time zone is taken to the nearest midnight on the device's clock."""
@@ -204,7 +237,8 @@ def choose_link(conference_url: Optional[str], *texts: str):
 
 class MicrosoftCalendarProvider(CalendarProvider):
     """
-    One room mailbox's calendar, read through Microsoft Graph with an application's own sign-in (client credentials).
+    One room mailbox's calendar, read through Microsoft Graph with an application's own sign-in (client credentials), and booked in
+    when the application may write to it.
 
     The calendar's id, wherever one is asked for, is the room mailbox's address. `graph_url` and `login_url` are Microsoft's unless a
     test stands in for them.
@@ -332,18 +366,27 @@ class MicrosoftCalendarProvider(CalendarProvider):
     # -- asking Graph
 
     async def _get(self, session: aiohttp.ClientSession, url: Any, params: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
-        """One GET of Graph, as JSON. A 401 is answered with a new token, once; a 429 or a 503 with the wait Graph names, when it is
-        short. Anything else that is not 200 is a GraphError."""
+        """One GET of Graph, as JSON."""
+        return await self._request(session, "GET", url, params)
+
+    async def _request(self, session: aiohttp.ClientSession, method: str, url: Any, params: Optional[Dict[str, str]] = None,
+                       body: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+        """One request of Graph: its JSON, or None for an answer with no body (204, a delete's). A 401 is answered with a new token,
+        once; a 429 or a 503 with the wait Graph names, when it is short. A create (POST) is sent again after a 429 only: a 503 does
+        not say that nothing was made, so the booking waits and is looked for before it is made again. A 403 on a write is the
+        application not being allowed to change this mailbox (CalendarWriteRefused); anything else that is not a success is a
+        GraphError."""
         wait = self._wait_until - self._clock()
         if wait > 0:
             raise GraphThrottled(f"Microsoft Graph asked the room to wait: it is asked again in {wait:.0f} s", 429)
+        write = method != "GET"
         renewed = False
         retries = 0
         while True:
             token = await self._fresh_token(session)
             headers = {"Authorization": f"Bearer {token}", "Prefer": PREFER, "Accept": "application/json"}
             try:
-                async with session.get(url, params=params, headers=headers, allow_redirects=False) as response:
+                async with session.request(method, url, params=params, json=body, headers=headers, allow_redirects=False) as response:
                     status = response.status
                     retry_after = response.headers.get("Retry-After")
                     try:
@@ -352,22 +395,27 @@ class MicrosoftCalendarProvider(CalendarProvider):
                         answer = None
             except (aiohttp.ClientError, asyncio.TimeoutError) as e:
                 raise GraphError(f"Microsoft Graph could not be reached ({type(e).__name__})") from None
-            if status == 200:
+            if status == 200 or (status == 201 and write):
                 if not isinstance(answer, dict):
                     raise GraphError("Microsoft Graph's answer was not understood")
                 return answer
+            if status == 204 and write:
+                return None
             if status == 401 and not renewed:       # the token was refused (run out early, or revoked): one new token, one more try
                 renewed = True
                 self._token = None
                 continue
             if status in (429, 503):
                 seconds = _retry_after(retry_after)
-                if seconds <= WAIT_AT_MOST_S and retries < RETRIES:
+                again = status == 429 or method != "POST"
+                if again and seconds <= WAIT_AT_MOST_S and retries < RETRIES:
                     retries += 1
                     await self._sleep(seconds)
                     continue
                 self._wait_until = self._clock() + seconds
                 raise GraphThrottled(f"Microsoft Graph is busy (HTTP {status}) and asked the room to wait {seconds:.0f} s", status)
+            if status == 403 and write:
+                raise CalendarWriteRefused(self._refusal_words(status, answer))
             raise GraphError(self._refusal_words(status, answer), status)
 
     @staticmethod
@@ -436,35 +484,120 @@ class MicrosoftCalendarProvider(CalendarProvider):
             time_min = time_min.replace(tzinfo=timezone.utc)
         if time_max.tzinfo is None:
             time_max = time_max.replace(tzinfo=timezone.utc)
+        events: Dict[str, CalendarEvent] = {}
+
+        def take(items: List[Any]) -> bool:
+            for item in items:
+                event = self._parse_event(item, calendar_id)
+                if event is not None:
+                    events.setdefault(event.id, event)
+            return len(events) >= max_results
+        await self._view(calendar_id, time_min, time_max, SELECT, max_results, take)
+        found = sorted(events.values(), key=lambda e: e.start_time)[:max_results]
+        logger.debug(f"Fetched {len(found)} events from {calendar_id}")
+        return found
+
+    async def _view(self, calendar_id: str, time_min: datetime, time_max: datetime, select: str, top: int, take) -> None:
+        """The room mailbox's calendar view between two moments, a page at a time: `take` is given each page's events and says when
+        it has enough. Every page is followed otherwise; pages that do not end fail the read."""
         # Without an offset Graph reads these as UTC, and a "+" in an offset would need escaping
         url: Any = self._mailbox_url(calendar_id, "calendar/calendarView")
         params: Optional[Dict[str, str]] = {
             "startDateTime": time_min.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
             "endDateTime": time_max.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
             "$orderby": "start/dateTime",
-            "$top": str(max(1, min(max_results, PAGE_SIZE))),
-            "$select": SELECT,
+            "$top": str(max(1, min(top, PAGE_SIZE))),
+            "$select": select,
         }
-        events: Dict[str, CalendarEvent] = {}
         async with self._session() as session:
             for _ in range(MAX_PAGES):
                 answer = await self._get(session, url, params)
                 items = answer.get("value")
                 if not isinstance(items, list):
                     raise GraphError("Microsoft Graph's answer was not understood: it has no list of events")
-                for item in items:
-                    event = self._parse_event(item, calendar_id)
-                    if event is not None:
-                        events.setdefault(event.id, event)
                 link = answer.get("@odata.nextLink")
-                if not link or len(events) >= max_results:
+                if take(items) or not link:
                     break
                 url, params = self._next_page(link), None    # the link carries the whole question
             else:
                 raise GraphError(f"Microsoft Graph's pages did not end after {MAX_PAGES}: the read was stopped")
-        found = sorted(events.values(), key=lambda e: e.start_time)[:max_results]
-        logger.debug(f"Fetched {len(found)} events from {calendar_id}")
-        return found
+
+    # The room's own bookings (spec 2026-11-29 booking), written straight into the room mailbox's calendar: nobody is invited and
+    # there is no link. The method names and arguments are the Google provider's, so RoomBookings drives either. A write the
+    # application is not allowed (HTTP 403) is CalendarWriteRefused; anything else that fails is Graph out of reach or busy
+    # (GraphError), and the booking waits. An event that has gone from the calendar (404) is changed already.
+
+    def _event_url(self, calendar_id: str, event_id: str) -> str:
+        return self._mailbox_url(calendar_id, "calendar/events/" + quote(str(event_id), safe=""))
+
+    async def _write(self, method: str, url: str, body: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+        if not self._authenticated:
+            raise GraphError("Microsoft 365 is not signed in to")
+        async with self._session() as session:
+            return await self._request(session, method, url, body=body)
+
+    async def _change(self, calendar_id: str, event_id: str, body: Optional[Dict[str, Any]]) -> None:
+        """PATCH an event, or DELETE it (no body). One that is no longer in the calendar needs no change."""
+        try:
+            await self._write("PATCH" if body is not None else "DELETE", self._event_url(calendar_id, event_id), body)
+        except GraphError as e:
+            if e.status not in (404, 410):
+                raise
+
+    async def find_booking(self, calendar_id: str, booking_id: str) -> Optional[str]:
+        """Graph's id of the event that carries the room's tag, or None: looked for in the calendar view from eight days back to
+        eight days ahead, which holds every booking the room can have made and not yet sent."""
+        if not self._authenticated:
+            raise GraphError("Microsoft 365 is not signed in to")
+        tag = booking_tag(booking_id)
+        found: List[str] = []
+
+        def take(items: List[Any]) -> bool:
+            found.extend(str(item["id"]) for item in items
+                         if isinstance(item, dict) and item.get("transactionId") == tag and item.get("id"))
+            return bool(found)
+        now = datetime.now(timezone.utc)
+        await self._view(calendar_id, now - timedelta(days=FIND_DAYS), now + timedelta(days=FIND_DAYS), "id,transactionId",
+                         FIND_AT_MOST, take)
+        return found[0] if found else None
+
+    async def create_booking(self, calendar_id: str, booking_id: Optional[str], title: str, start: datetime, end: datetime,
+                             description: str) -> str:
+        """A booking in the room mailbox's calendar, with the room's tag (none when `booking_id` is None: the check's own event).
+        Graph's id for it."""
+        body: Dict[str, Any] = {
+            "subject": title,
+            "body": {"contentType": "text", "content": description},
+            "start": graph_moment(start),
+            "end": graph_moment(end),
+        }
+        if booking_id is not None:
+            body["transactionId"] = booking_tag(booking_id)
+        answer = await self._write("POST", self._mailbox_url(calendar_id, "calendar/events"), body)
+        event_id = answer.get("id") if isinstance(answer, dict) else None
+        if not isinstance(event_id, str) or not event_id:
+            raise GraphError("Microsoft Graph's answer was not understood: the new event has no id")
+        return event_id
+
+    async def update_booking(self, calendar_id: str, event_id: str, title: str, start: datetime, end: datetime) -> None:
+        await self._change(calendar_id, event_id, {"subject": title, "start": graph_moment(start), "end": graph_moment(end)})
+
+    async def end_meeting_early(self, calendar_id: str, event_id: str, ended: datetime) -> None:
+        """End now for a meeting people booked in Outlook: the room's own copy of it is marked free, which frees the room for
+        Outlook's scheduling, mails nobody and deletes nothing (spec 2026-11-29 booking, section 3.5). The room's screens show it
+        ended at `ended` from what the device kept."""
+        await self._change(calendar_id, event_id, {"showAs": "free"})
+
+    async def delete_booking(self, calendar_id: str, event_id: str) -> None:
+        await self._change(calendar_id, event_id, None)
+
+    async def check_booking(self, calendar_id: str) -> None:
+        """Prove the room can book in the room mailbox's calendar: a quarter hour on January 1, 2000, written and deleted at once,
+        out of sight of any week anyone looks at. CalendarWriteRefused, with nothing written, when the application may only read."""
+        start = datetime(2000, 1, 1, tzinfo=timezone.utc)
+        event_id = await self.create_booking(calendar_id, None, "Croom booking check", start, start.replace(minute=15),
+                                             "Written and deleted by Croom, to see that the room can book in this calendar")
+        await self.delete_booking(calendar_id, event_id)
 
     def _parse_event(self, item: Any, calendar_id: str) -> Optional[CalendarEvent]:
         """One Graph event as a CalendarEvent; None, with a line in the journal that holds none of its text, for one that cannot be
@@ -500,6 +633,7 @@ class MicrosoftCalendarProvider(CalendarProvider):
                 status="cancelled" if item.get("isCancelled") else "confirmed",
                 attendees=attendees,
                 response_status=RESPONSES.get(response, "accepted"),
+                booking_id=tagged_booking(item.get("transactionId")),
             )
         except (KeyError, ValueError, TypeError, AttributeError) as e:
             logger.error(f"Could not read a Microsoft 365 event ({type(e).__name__}); it is left out")

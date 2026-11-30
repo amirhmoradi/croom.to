@@ -216,7 +216,7 @@ export const GUIDES_NL: Guide[] = [
     faq: [
       {
         q: "Werkt dit zonder Google Workspace?",
-        a: "Voor deze handleiding is het nodig: elke ruimte is een resource in de Beheerdersconsole van Google Workspace. Een ruimte kan in plaats daarvan een ruimtepostvak van Microsoft 365 lezen. Ze toont dan de reserveringen en neemt eraan deel, maar ze kan niet reserveren vanaf haar eigen schermen, en die route is alleen getest met een nabootsing. De stappen staan in docs/reference.md in de repository.",
+        a: "Voor deze handleiding is het nodig: elke ruimte is een resource in de Beheerdersconsole van Google Workspace. Een ruimte kan in plaats daarvan een ruimtepostvak van Microsoft 365 lezen. Ze toont dan de reserveringen en neemt eraan deel, en ze reserveert vanaf haar eigen schermen wanneer ze in het postvak mag schrijven; die route is alleen getest met een nabootsing. De stappen staan in docs/reference.md in de repository.",
       },
       {
         q: "Wat kan de sleutel?",
@@ -457,7 +457,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Reserveren bij de deur" },
       {
         type: "p",
-        text: "Om te reserveren moet de ruimte gekoppeld zijn aan Google Agenda, met de agenda zo gedeeld dat de ruimte afspraken mag wijzigen. Een ruimte die een Microsoft 365-agenda leest, toont haar reserveringen, en zegt Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Niemand heeft bij het bord een login of een pincode nodig.",
+        text: "Om te reserveren moet de ruimte gekoppeld zijn aan een agenda waarin ze kan schrijven: Google Agenda, zo gedeeld dat de ruimte afspraken mag wijzigen, of een ruimtepostvak van Microsoft 365 waarin de ruimte mag schrijven. Een Microsoft 365-ruimte die haar agenda alleen mag lezen, toont haar reserveringen, en zegt Book this room in Outlook (reserveer deze ruimte in Outlook) op de plek waar de knoppen zouden staan. Niemand heeft bij het bord een login of een pincode nodig.",
       },
       {
         type: "steps",
@@ -962,7 +962,7 @@ export const GUIDES_NL: Guide[] = [
       // Booking: the one block of this guide's body that says what a Microsoft 365 room cannot book. Change it when the reference does.
       {
         type: "p",
-        text: "De ruimte leest deze agenda en reserveert er niet in. Voor Use now, Book room en End now is Google Agenda nodig, dus een ruimte met Microsoft 365 heeft geen van die drie. Op haar schermen staat Book this room in Outlook: booking here needs Google Calendar (reserveer deze ruimte in Outlook: hier reserveren vereist Google Agenda). Mensen reserveren de ruimte in Outlook.",
+        text: "Met de leestoegang die deze handleiding instelt, leest de ruimte deze agenda en reserveert ze er niet in: op haar schermen staat Book this room in Outlook: booking here is not set up (reserveer deze ruimte in Outlook: reserveren is hier niet ingesteld), en mensen reserveren de ruimte in Outlook. Use now, Book room, Cancel en End now werken zodra de app ook in het ruimtepostvak mag schrijven: de rol Application Calendars.ReadWrite, toegekend met hetzelfde bereik, dus nog steeds alleen voor de ruimtepostvakken. De ruimte begint dan vanzelf te reserveren. Die stap staat in docs/reference.md in de repository, en ook die is alleen getest met een nabootsing.",
       },
       {
         type: "p",
@@ -1049,7 +1049,7 @@ export const GUIDES_NL: Guide[] = [
       // Booking: the one answer about booking in a Microsoft 365 calendar. Change it with the block above.
       {
         q: "Kunnen mensen de ruimte reserveren op het deurbord of aan tafel?",
-        a: "Niet met een Microsoft 365-agenda. De ruimte leest die en reserveert er niet in, en op haar schermen staat Book this room in Outlook. Voor reserveren vanaf de schermen van de ruimte is Google Agenda nodig.",
+        a: "Alleen wanneer de app in het ruimtepostvak mag schrijven. Met de leestoegang die deze handleiding instelt, leest de ruimte de agenda en staat op haar schermen Book this room in Outlook. Met de rol Application Calendars.ReadWrite op de ruimtepostvakken schrijven Use now, Book, Cancel en End now in die agenda. Dat is alleen getest met een nabootsing, nooit met een echte tenant.",
       },
       {
         q: "Neemt de ruimte vanuit de agenda deel aan een Teams-vergadering?",
@@ -1057,7 +1057,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         q: "Wat kan de applicatie lezen?",
-        a: "Alleen de agenda's van de ruimtepostvakken die je in haar bereik hebt gezet, en ze schrijft nooit. De rol is Application Calendars.Read omdat de ruimte de tekst van elke uitnodiging nodig heeft om de link van Zoom of Meet en de toegangscode te vinden.",
+        a: "Alleen de agenda's van de ruimtepostvakken die je in haar bereik hebt gezet, en met deze rol schrijft ze nooit. De rol is Application Calendars.Read omdat de ruimte de tekst van elke uitnodiging nodig heeft om de link van Zoom of Meet en de toegangscode te vinden.",
       },
       {
         q: "Waar wordt het clientgeheim bewaard?",
