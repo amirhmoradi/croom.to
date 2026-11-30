@@ -27,8 +27,7 @@ it, please [tell us how it went](https://github.com/amirhmoradi/croom.to/issues)
     ([Connect Croom rooms to Zoom](guides/croom-zoom.pdf)).
 
 Without either, the room starts and shows its pages, but it joins no call. Google Meet refuses a guest that arrives
-through an automated browser, and Zoom blocks one in its web client. Croom does not disguise its browser to get round
-that.
+through an automated browser, and Zoom blocks one in its web client. Croom does not disguise its browser.
 
 ## 1. Install
 
@@ -39,8 +38,7 @@ curl -fsSL https://raw.githubusercontent.com/amirhmoradi/croom.to/main/installer
 sudo reboot
 ```
 
-That is the whole install. There is no file to edit. It takes several minutes: it downloads the room software and a
-browser.
+That is the whole install, with no file to edit. It takes several minutes: it downloads the room software and a browser.
 
 - **To name the room**, end the first line with `| sudo bash -s -- --name "Board room"`. Without a name, the room is
   named after the machine.
@@ -106,8 +104,7 @@ review of your app, which the guide covers.
 During the call your phone shows the meeting's controls: mute, camera, and **Leave**.
 
 After the room's first call, the TV goes back to its screensaver and **Get started** leaves the room page, for good.
-You can also hide it yourself with **Hide this list** (two taps). Everything it listed stays under **Options**, then
-**Settings**.
+You can also hide it yourself with **Hide this list** (two taps). Everything it listed stays under **Settings**.
 
 ## 4. What to add next
 
@@ -124,10 +121,9 @@ You can also hide it yourself with **Hide this list** (two taps). Everything it 
 
 - **The room's pages are open on your network, over plain HTTP.** Anyone who can reach the room computer on port 8080
   can join and leave a meeting from it. **Settings** is the one part behind the PIN. Put the room on a network you trust.
-- **The same pages answer over HTTPS**, on port 8443, with a certificate from a certificate authority the room makes
-  for itself. A phone or a laptop is protected from someone listening on the network once it trusts that authority:
-  open the room page's address followed by `/trust` and compare the fingerprint with the one on the TV. Not yet tried
-  on real devices ([HTTPS on the room's pages](reference.md#https-on-the-rooms-pages)).
+- **The same pages answer over HTTPS** on port 8443, with the room's own certificate authority: a phone or laptop that
+  trusts it is protected from someone listening. Open the address with `/trust` added and compare the fingerprint with
+  the TV's. Not yet tried on real devices ([HTTPS on the room's pages](reference.md#https-on-the-rooms-pages)).
 - **A forgotten PIN** is reset on the room computer: `sudo rm /var/lib/croom/settings-pin.json`.
 - **To update the room**, open **Options**, **Settings**, **Software**, or run the installer again.
 - **Everything else** is in the [reference](reference.md): every screen, setting, file and known limitation. What a
