@@ -230,6 +230,7 @@ window.croomCatalog = {"lang": "zh", "words": {
   "tv.first_run_lead": "在连接此网络的手机或笔记本电脑上，打开",
   "tv.first_run_title": "设置这间会议室",
   "tv.hint": "按下桌上屏幕的“加入”即可开始会议",
+  "tv.https_lead": "如需 HTTPS，请在该地址后加上 /trust。此会议室证书颁发机构的指纹：",
   "tv.no_address": "本设备还没有网络地址。请把它连接到您的网络：地址会显示在这里。",
   "tv.offline_detail": "Croom 在本设备上没有响应。",
   "tv.or": "或",

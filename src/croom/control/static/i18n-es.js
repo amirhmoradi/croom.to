@@ -230,6 +230,7 @@ window.croomCatalog = {"lang": "es", "words": {
   "tv.first_run_lead": "En un móvil o un portátil de esta red, abre",
   "tv.first_run_title": "Configura esta sala",
   "tv.hint": "Pulsa Unirse en la pantalla de la mesa para empezar una reunión",
+  "tv.https_lead": "Para HTTPS, añade /trust a esa dirección. La huella de la autoridad de esta sala:",
   "tv.no_address": "Este dispositivo aún no tiene dirección de red. Conéctalo a tu red: la dirección aparecerá aquí.",
   "tv.offline_detail": "Croom no responde en este dispositivo.",
   "tv.or": "o",

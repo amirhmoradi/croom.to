@@ -117,7 +117,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         type: "warning",
-        text: "Las páginas de la sala están abiertas en la red local a propósito, por HTTP sin cifrar. Cualquiera que pueda llegar al puerto 8080 puede controlar una reunión y leer su título. Solo Settings está protegido por el PIN. Pon las salas en una red de confianza.",
+        text: "Las páginas de la sala están abiertas en la red local a propósito, por HTTP sin cifrar en el puerto 8080 y por HTTPS en el puerto 8443. Cualquiera que pueda llegar a ellas puede controlar una reunión y leer su título. Solo Settings está protegido por el PIN. El HTTPS usa un certificado de la autoridad de la propia sala y protege una pantalla que confía en ella. No se ha probado en dispositivos reales. Pon las salas en una red de confianza.",
       },
     ],
     faq: [
@@ -1164,7 +1164,7 @@ export const GUIDES_ES: Guide[] = [
       { type: "h2", text: "Conviene saberlo" },
       {
         type: "warning",
-        text: "Las páginas de la sala están abiertas en tu red, por HTTP sin cifrar. Cualquiera que pueda llegar al ordenador de la sala por el puerto 8080 puede unirse a una reunión y salir de ella desde ahí. Settings es la única parte protegida por el PIN. Pon la sala en una red de confianza.",
+        text: "Las páginas de la sala están abiertas en tu red, por HTTP sin cifrar. Cualquiera que pueda llegar al ordenador de la sala por el puerto 8080 puede unirse a una reunión y salir de ella desde ahí. Settings es la única parte protegida por el PIN. Las mismas páginas responden por HTTPS en el puerto 8443, con un certificado de la autoridad de la propia sala: un móvil o un portátil que confía en ella queda protegido de quien escuche en la red, y la dirección de la página de la sala seguida de /trust explica cómo hacerlo. Esto no se ha probado en dispositivos reales. Pon la sala en una red de confianza.",
       },
       {
         type: "warning",
@@ -1212,7 +1212,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         type: "p",
-        text: "Cinco PIN incorrectos bloquean el teclado del PIN durante 10 minutos. Security cambia el PIN: el actual, y después el nuevo dos veces. Los controles de todos los días quedan fuera del PIN: Camera framing (encuadre de la cámara), Mic level (nivel del micrófono), Screensaver (protector de pantalla), el aspecto de Door sign (letrero de puerta), el mando del televisor y Key click (clic de las teclas).",
+        text: "Cinco PIN incorrectos bloquean el teclado del PIN durante 10 minutos. Security cambia el PIN: el actual, y después el nuevo dos veces. También muestra las direcciones HTTPS de la sala y la huella digital de la autoridad de certificación de la propia sala, y puede limitar Settings a HTTPS. Los controles de todos los días quedan fuera del PIN: Camera framing (encuadre de la cámara), Mic level (nivel del micrófono), Screensaver (protector de pantalla), el aspecto de Door sign (letrero de puerta), el mando del televisor y Key click (clic de las teclas).",
       },
       { type: "h2", text: "Las páginas" },
       {
@@ -1224,7 +1224,7 @@ export const GUIDES_ES: Guide[] = [
           "Devices: el altavoz, el micrófono y la cámara, y los nombres de las posiciones guardadas de la cámara.",
           "Laptop switch, y AI & dashboard: Laptop mode, el encuadre automático, y la dirección del panel de control y su token de registro.",
           "Network: una tarjeta por dispositivo, con Change Wi-Fi (cambiar de wifi).",
-          "Check: un botón para cada uno de Calendar, TV, Laptop switch, Google sign-in, Zoom keys y Dashboard.",
+          "Check: un botón para cada uno de Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard y HTTPS.",
           "Logs: el registro del software de la sala, lo más reciente primero, como All (todo) o Warnings and errors (avisos y errores).",
           "Software: una tarjeta por dispositivo, con su versión, la más reciente en GitHub, Update (actualizar) y Reboot (reiniciar el equipo).",
         ],
@@ -1286,7 +1286,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         type: "warning",
-        text: "Siendo sinceros sobre las pruebas: guardar y deshacer, las actualizaciones del software y la vuelta a la versión anterior, y la wifi con su red de seguridad se han probado con simulaciones de las herramientas del propio sistema, de GitHub y de Android, todavía no en los dispositivos propios de una sala. Las páginas de Settings van por HTTP sin cifrar en la red de la oficina, así que el PIN y una clave subida la cruzan sin cifrar.",
+        text: "Siendo sinceros sobre las pruebas: guardar y deshacer, las actualizaciones del software y la vuelta a la versión anterior, y la wifi con su red de seguridad se han probado con simulaciones de las herramientas del propio sistema, de GitHub y de Android, todavía no en los dispositivos propios de una sala. Por HTTP sin cifrar, el PIN y una clave subida cruzan la red de la oficina sin cifrar. Por la dirección HTTPS de la sala, en una pantalla que confía en la autoridad de la propia sala, no lo hacen. El HTTPS se ha probado en una máquina de desarrollo y en contenedores, todavía no en los dispositivos propios de una sala.",
       },
     ],
     faq: [

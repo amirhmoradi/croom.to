@@ -116,7 +116,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         type: "warning",
-        text: "会议室的页面在本地网络上是有意开放的，使用明文 HTTP。任何能访问 8080 端口的人，都可以控制会议并看到会议标题。只有 Settings 受 PIN 码保护。请把会议室放在您信任的网络上。",
+        text: "会议室的页面在本地网络上是有意开放的，在 8080 端口上使用明文 HTTP，在 8443 端口上使用 HTTPS。任何能访问这些页面的人，都可以控制会议并看到会议标题。只有 Settings 受 PIN 码保护。HTTPS 使用会议室自己的证书颁发机构签发的证书，保护信任这个机构的屏幕。HTTPS 尚未在真实设备上试过。请把会议室放在您信任的网络上。",
       },
     ],
     faq: [
@@ -1163,7 +1163,7 @@ export const GUIDES_ZH: Guide[] = [
       { type: "h2", text: "需要知道的事" },
       {
         type: "warning",
-        text: "会议室的页面在您的网络上是开放的，使用明文 HTTP。任何能访问会议室主机 8080 端口的人，都可以通过它加入和离开会议。只有 Settings 受 PIN 码保护。请把会议室放在您信任的网络上。",
+        text: "会议室的页面在您的网络上是开放的，使用明文 HTTP。任何能访问会议室主机 8080 端口的人，都可以通过它加入和离开会议。只有 Settings 受 PIN 码保护。同样的页面也在 8443 端口上通过 HTTPS 提供，使用会议室自己的证书颁发机构签发的证书：信任这个机构的手机或笔记本电脑，可以防止网络上有人窃听，具体做法写在会议室页面的地址加上 /trust 的页面上。这一点尚未在真实设备上试过。请把会议室放在您信任的网络上。",
       },
       {
         type: "warning",
@@ -1211,7 +1211,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         type: "p",
-        text: "输错五次 PIN 码，数字键盘会锁定 10 分钟。在 Security 中可以修改 PIN 码：先输入当前的，再输入两遍新的。日常使用的控制不受 PIN 码限制：Camera framing、Mic level、Screensaver、Door sign 的外观、电视遥控器和 Key click。",
+        text: "输错五次 PIN 码，数字键盘会锁定 10 分钟。在 Security 中可以修改 PIN 码：先输入当前的，再输入两遍新的。Security 还显示会议室的 HTTPS 地址和会议室自己的证书颁发机构的指纹，并且可以让 Settings 只能通过 HTTPS 访问。日常使用的控制不受 PIN 码限制：Camera framing、Mic level、Screensaver、Door sign 的外观、电视遥控器和 Key click。",
       },
       { type: "h2", text: "各个页面" },
       {
@@ -1223,7 +1223,7 @@ export const GUIDES_ZH: Guide[] = [
           "Devices：扬声器、麦克风和摄像头，以及摄像头预设位的名称。",
           "Laptop switch 和 AI & dashboard：Laptop mode、自动取景，以及管理面板的地址和注册令牌。",
           "Network：每台设备一张卡片，带 Change Wi-Fi。",
-          "Check：Calendar、TV、Laptop switch、Google sign-in、Zoom keys 和 Dashboard 各有一个按钮。",
+          "Check：Calendar、TV、Laptop switch、Google sign-in、Zoom keys、Dashboard 和 HTTPS 各有一个按钮。",
           "Logs：会议室软件的日志，最新的在最前，可选 All 或 Warnings and errors。",
           "Software：每台设备一张卡片，显示它的版本和 GitHub 上的最新版本，带 Update 和 Reboot。",
         ],
@@ -1285,7 +1285,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         type: "warning",
-        text: "关于测试，实话实说：保存与撤销、软件更新与回退，以及带保险的 Wi-Fi 更改，都是用代替系统自带工具、GitHub 和 Android 的模拟程序测试的，尚未在会议室自己的设备上测试。Settings 的页面在办公室网络上使用明文 HTTP，所以 PIN 码和上传的密钥在网络上传输时没有加密。",
+        text: "关于测试，实话实说：保存与撤销、软件更新与回退，以及带保险的 Wi-Fi 更改，都是用代替系统自带工具、GitHub 和 Android 的模拟程序测试的，尚未在会议室自己的设备上测试。通过明文 HTTP 时，PIN 码和上传的密钥在办公室网络上传输时没有加密。在信任会议室自己的证书颁发机构的屏幕上，通过会议室的 HTTPS 地址访问时，它们在传输时是加密的。HTTPS 是在开发用的电脑上和容器中测试的，尚未在会议室自己的设备上测试。",
       },
     ],
     faq: [

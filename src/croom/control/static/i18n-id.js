@@ -230,6 +230,7 @@ window.croomCatalog = {"lang": "id", "words": {
   "tv.first_run_lead": "Di ponsel atau laptop pada jaringan ini, buka",
   "tv.first_run_title": "Siapkan ruangan ini",
   "tv.hint": "Tekan Gabung di layar meja untuk memulai rapat",
+  "tv.https_lead": "Untuk HTTPS, tambahkan /trust ke alamat itu. Sidik jari otoritas ruangan ini:",
   "tv.no_address": "Perangkat ini belum punya alamat jaringan. Hubungkan ke jaringan Anda: alamatnya akan tampil di sini.",
   "tv.offline_detail": "Croom tidak menjawab di perangkat ini.",
   "tv.or": "atau",

@@ -118,7 +118,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         type: "warning",
-        text: "De pagina's van de ruimte staan bewust open op het lokale netwerk, over gewoon HTTP. Iedereen die poort 8080 kan bereiken, kan een vergadering bedienen en de titel ervan lezen. Alleen Settings zit achter de pincode. Zet ruimtes op een netwerk dat je vertrouwt.",
+        text: "De pagina's van de ruimte staan bewust open op het lokale netwerk, over gewoon HTTP op poort 8080 en over HTTPS op poort 8443. Iedereen die ze kan bereiken, kan een vergadering bedienen en de titel ervan lezen. Alleen Settings zit achter de pincode. HTTPS gebruikt een certificaat van de eigen autoriteit van de ruimte en beschermt een scherm dat die autoriteit vertrouwt. Het is niet op echte apparaten geprobeerd. Zet ruimtes op een netwerk dat je vertrouwt.",
       },
     ],
     faq: [
@@ -1165,7 +1165,7 @@ export const GUIDES_NL: Guide[] = [
       { type: "h2", text: "Goed om te weten" },
       {
         type: "warning",
-        text: "De pagina's van de ruimte staan open op je netwerk, over gewoon HTTP. Iedereen die de computer van de ruimte op poort 8080 kan bereiken, kan de ruimte aan een vergadering laten deelnemen en die laten verlaten. Settings is het enige deel achter de pincode. Zet de ruimte op een netwerk dat je vertrouwt.",
+        text: "De pagina's van de ruimte staan open op je netwerk, over gewoon HTTP. Iedereen die de computer van de ruimte op poort 8080 kan bereiken, kan de ruimte aan een vergadering laten deelnemen en die laten verlaten. Settings is het enige deel achter de pincode. Dezelfde pagina's antwoorden over HTTPS op poort 8443, met een certificaat van de eigen autoriteit van de ruimte: een telefoon of laptop die deze autoriteit vertrouwt, is beschermd tegen iemand die op het netwerk meeluistert, en het adres van de pagina van de ruimte gevolgd door /trust legt uit hoe je dat doet. Dit is niet op echte apparaten geprobeerd. Zet de ruimte op een netwerk dat je vertrouwt.",
       },
       {
         type: "warning",
@@ -1213,7 +1213,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         type: "p",
-        text: "Na vijf verkeerde pincodes is het toetsenblok 10 minuten vergrendeld. Onder Security wijzig je de pincode: de huidige, dan twee keer de nieuwe. De dagelijkse bediening blijft buiten de pincode: Camera framing, Mic level, de Screensaver, het uiterlijk van de Door sign, de afstandsbediening van de tv en Key click.",
+        text: "Na vijf verkeerde pincodes is het toetsenblok 10 minuten vergrendeld. Onder Security wijzig je de pincode: de huidige, dan twee keer de nieuwe. Security toont ook de HTTPS-adressen van de ruimte en de vingerafdruk van de eigen certificaatautoriteit van de ruimte, en kan Settings tot HTTPS beperken. De dagelijkse bediening blijft buiten de pincode: Camera framing, Mic level, de Screensaver, het uiterlijk van de Door sign, de afstandsbediening van de tv en Key click.",
       },
       { type: "h2", text: "De pagina's" },
       {
@@ -1225,7 +1225,7 @@ export const GUIDES_NL: Guide[] = [
           "Devices: de luidspreker, de microfoon en de camera, en de namen van de camerapresets.",
           "Laptop switch, en AI & dashboard: Laptop mode, automatisch kaderen, en het adres en het registratietoken van het dashboard.",
           "Network: een kaart per apparaat, met Change Wi-Fi.",
-          "Check: één knop voor elk van Calendar, TV, Laptop switch, Google sign-in, Zoom keys en Dashboard.",
+          "Check: één knop voor elk van Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard en HTTPS.",
           "Logs: het logboek van de software van de ruimte, het nieuwste eerst, als All of Warnings and errors.",
           "Software: een kaart per apparaat, met de versie ervan, de nieuwste op GitHub, Update en Reboot.",
         ],
@@ -1287,7 +1287,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         type: "warning",
-        text: "Eerlijk is eerlijk over het testen: opslaan en ongedaan maken, software-updates en terugdraaien, en wifi met het vangnet zijn getest met nabootsingen van de eigen hulpprogramma's van het systeem, van GitHub en van Android, nog niet op de eigen apparaten van een ruimte. De pagina's van Settings gebruiken gewoon HTTP op het kantoornetwerk, dus de pincode en een geüploade sleutel gaan er onversleuteld overheen.",
+        text: "Eerlijk is eerlijk over het testen: opslaan en ongedaan maken, software-updates en terugdraaien, en wifi met het vangnet zijn getest met nabootsingen van de eigen hulpprogramma's van het systeem, van GitHub en van Android, nog niet op de eigen apparaten van een ruimte. Over gewoon HTTP gaan de pincode en een geüploade sleutel onversleuteld over het kantoornetwerk. Via het HTTPS-adres van de ruimte, op een scherm dat de eigen autoriteit van de ruimte vertrouwt, gebeurt dat niet. HTTPS is getest op een ontwikkelmachine en in containers, nog niet op de eigen apparaten van een ruimte.",
       },
     ],
     faq: [

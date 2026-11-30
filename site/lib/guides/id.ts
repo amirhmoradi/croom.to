@@ -116,7 +116,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         type: "warning",
-        text: "Halaman ruangan memang sengaja terbuka di jaringan lokal, lewat HTTP biasa. Siapa pun yang bisa menjangkau port 8080 dapat mengendalikan rapat dan membaca judulnya. Hanya Settings yang dilindungi PIN. Tempatkan ruangan di jaringan yang Anda percayai.",
+        text: "Halaman ruangan memang sengaja terbuka di jaringan lokal, lewat HTTP biasa di port 8080 dan lewat HTTPS di port 8443. Siapa pun yang bisa menjangkaunya dapat mengendalikan rapat dan membaca judulnya. Hanya Settings yang dilindungi PIN. HTTPS memakai sertifikat dari otoritas sertifikat milik ruangan itu sendiri dan melindungi layar yang memercayai otoritas itu. HTTPS belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai.",
       },
     ],
     faq: [
@@ -1163,7 +1163,7 @@ export const GUIDES_ID: Guide[] = [
       { type: "h2", text: "Yang perlu diketahui" },
       {
         type: "warning",
-        text: "Halaman ruangan terbuka di jaringan Anda, lewat HTTP biasa. Siapa pun yang bisa menjangkau komputer ruangan di port 8080 dapat bergabung ke rapat dan keluar dari rapat lewat komputer itu. Hanya Settings yang dilindungi PIN. Tempatkan ruangan di jaringan yang Anda percayai.",
+        text: "Halaman ruangan terbuka di jaringan Anda, lewat HTTP biasa. Siapa pun yang bisa menjangkau komputer ruangan di port 8080 dapat bergabung ke rapat dan keluar dari rapat lewat komputer itu. Hanya Settings yang dilindungi PIN. Halaman yang sama tersedia lewat HTTPS di port 8443, dengan sertifikat dari otoritas sertifikat milik ruangan itu sendiri: ponsel atau laptop yang memercayai otoritas itu terlindungi dari orang yang menyadap jaringan, dan alamat halaman ruangan dengan akhiran /trust menjelaskan caranya. Hal ini belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai.",
       },
       {
         type: "warning",
@@ -1211,7 +1211,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         type: "p",
-        text: "Lima kali salah memasukkan PIN mengunci papan tombolnya selama 10 menit. Security mengganti PIN: PIN yang sekarang, lalu PIN baru dua kali. Kontrol sehari-hari tetap berada di luar PIN: Camera framing, Mic level, Screensaver, tampilan Door sign, remote TV, dan Key click.",
+        text: "Lima kali salah memasukkan PIN mengunci papan tombolnya selama 10 menit. Security mengganti PIN: PIN yang sekarang, lalu PIN baru dua kali. Security juga menampilkan alamat HTTPS ruangan dan sidik jari otoritas sertifikat milik ruangan itu sendiri, dan dapat membatasi Settings hanya lewat HTTPS. Kontrol sehari-hari tetap berada di luar PIN: Camera framing, Mic level, Screensaver, tampilan Door sign, remote TV, dan Key click.",
       },
       { type: "h2", text: "Halaman-halamannya" },
       {
@@ -1223,7 +1223,7 @@ export const GUIDES_ID: Guide[] = [
           "Devices: speaker, mikrofon, dan kamera, serta nama preset kamera.",
           "Laptop switch, dan AI & dashboard: Laptop mode, pembingkaian otomatis, serta alamat dasbor dan token pendaftarannya.",
           "Network: satu kartu per perangkat, dengan Change Wi-Fi.",
-          "Check: masing-masing satu tombol untuk Calendar, TV, Laptop switch, Google sign-in, Zoom keys, dan Dashboard.",
+          "Check: masing-masing satu tombol untuk Calendar, TV, Laptop switch, Google sign-in, Zoom keys, Dashboard, dan HTTPS.",
           "Logs: log perangkat lunak ruangan, yang terbaru paling atas, sebagai All atau Warnings and errors.",
           "Software: satu kartu per perangkat, dengan versinya, versi terbaru di GitHub, Update, dan Reboot.",
         ],
@@ -1285,7 +1285,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         type: "warning",
-        text: "Terus terang soal pengujian: penyimpanan dan pembatalannya, pembaruan perangkat lunak dan rollback, serta Wi-Fi dengan jaring pengamannya diuji dengan simulasi alat-alat sistem itu sendiri, GitHub, dan Android, belum pada perangkat milik sebuah ruangan. Halaman Settings memakai HTTP biasa di jaringan kantor, jadi PIN dan kunci yang di-upload melintasinya tanpa enkripsi.",
+        text: "Terus terang soal pengujian: penyimpanan dan pembatalannya, pembaruan perangkat lunak dan rollback, serta Wi-Fi dengan jaring pengamannya diuji dengan simulasi alat-alat sistem itu sendiri, GitHub, dan Android, belum pada perangkat milik sebuah ruangan. Lewat HTTP biasa, PIN dan kunci yang di-upload melintasi jaringan kantor tanpa enkripsi. Lewat alamat HTTPS ruangan, di layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, hal itu tidak terjadi. HTTPS diuji di komputer pengembangan dan di container, belum pada perangkat milik sebuah ruangan.",
       },
     ],
     faq: [

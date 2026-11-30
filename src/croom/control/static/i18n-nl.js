@@ -230,6 +230,7 @@ window.croomCatalog = {"lang": "nl", "words": {
   "tv.first_run_lead": "Open op een telefoon of laptop in dit netwerk",
   "tv.first_run_title": "Deze ruimte instellen",
   "tv.hint": "Druk op het tafelscherm op Deelnemen om een vergadering te starten",
+  "tv.https_lead": "Voor HTTPS voeg je /trust toe aan dat adres. De vingerafdruk van de certificaatautoriteit van deze ruimte:",
   "tv.no_address": "Dit apparaat heeft nog geen netwerkadres. Verbind het met je netwerk: het adres verschijnt dan hier.",
   "tv.offline_detail": "Croom antwoordt niet op dit apparaat.",
   "tv.or": "of",

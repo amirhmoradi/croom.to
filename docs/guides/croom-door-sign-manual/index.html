@@ -92,7 +92,7 @@
     <tbody>
       <tr><td>Panel</td><td>SMT1019 10.1-inch wall panel by Apolosign / Hopestar. Rockchip RK3576, Android 14.</td></tr>
       <tr><td>Power</td><td>PoE from a switch or injector, or the panel's own power supply.</td></tr>
-      <tr><td>Network</td><td>Ethernet (<span class="chip">eth0</span>) or Wi-Fi. It must reach the TV Pi on TCP <strong>8080</strong>, plain HTTP. The panel itself needs no internet access.</td></tr>
+      <tr><td>Network</td><td>Ethernet (<span class="chip">eth0</span>) or Wi-Fi. It must reach the TV Pi on TCP <strong>8080</strong>, plain HTTP: the app does not use the room's HTTPS port (8443) yet. The panel itself needs no internet access.</td></tr>
       <tr><td>Ports</td><td>USB-C, used as the data cable for adb during setup.</td></tr>
       <tr><td>Light bar</td><td>RGB LEDs round the panel's edge, controlled through the kernel device <span class="chip">/dev/ledjni</span>.</td></tr>
       <tr><td>Other tablets</td><td>The app runs on any Android 8.0+ tablet, without the light bar. Remote updates need Android 12+, Wi-Fi changes Android 11+.</td></tr>

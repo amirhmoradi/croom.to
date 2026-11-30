@@ -230,6 +230,7 @@ window.croomCatalog = {"lang": "fr", "words": {
   "tv.first_run_lead": "Sur un téléphone ou un ordinateur portable de ce réseau, ouvrez",
   "tv.first_run_title": "Configurer cette salle",
   "tv.hint": "Touchez « Rejoindre » sur l’écran de table pour lancer une réunion",
+  "tv.https_lead": "Pour le HTTPS, ajoutez /trust à cette adresse. L’empreinte de l’autorité de cette salle :",
   "tv.no_address": "Cet appareil n’a pas encore d’adresse réseau. Reliez-le à votre réseau : l’adresse s’affichera ici.",
   "tv.offline_detail": "Croom ne répond pas sur cet appareil.",
   "tv.or": "ou",

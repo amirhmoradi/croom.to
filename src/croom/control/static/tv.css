@@ -128,6 +128,10 @@ body[data-first-run="on"] .first-run .kicker { color: var(--periwinkle-300); }  
 .first-run-url.wrap, .first-run-name.wrap { white-space: normal; overflow-wrap: anywhere; }
 .first-run-name[hidden] { display: none; }
 .first-run .hint { margin-top: 1.6em; max-width: 60ch; }
+.first-run-https { margin: 0.9em 0 0; font-size: clamp(0.75rem, 1.1vw, 1.2rem); color: var(--periwinkle-300); }
+.first-run-https[hidden] { display: none; }
+/* The fingerprint is compared group by group: it keeps to one line */
+.first-run-https .print { display: block; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; word-spacing: 0.1em; color: #fff; white-space: nowrap; }
 
 /* The idle camera preview: the room, full screen on black, while the room page's Camera panel is open. */
 body[data-preview="on"] { background: #000; }

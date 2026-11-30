@@ -230,6 +230,7 @@ window.croomCatalog = {"lang": "de", "words": {
   "tv.first_run_lead": "Öffne auf einem Handy oder Laptop in diesem Netzwerk",
   "tv.first_run_title": "Diesen Raum einrichten",
   "tv.hint": "Tippe auf dem Tischbildschirm auf Beitreten, um ein Meeting zu starten",
+  "tv.https_lead": "Für HTTPS hängst du /trust an diese Adresse an. Der Fingerabdruck der Zertifizierungsstelle dieses Raums:",
   "tv.no_address": "Dieses Gerät hat noch keine Netzwerkadresse. Verbinde es mit deinem Netzwerk: Die Adresse erscheint dann hier.",
   "tv.offline_detail": "Croom antwortet auf diesem Gerät nicht.",
   "tv.or": "oder",

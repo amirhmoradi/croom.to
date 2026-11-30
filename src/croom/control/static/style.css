@@ -928,6 +928,23 @@ body[data-laptop="on"] .link { display: none; }
 .menu.settings-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }   /* the thirteen pages, four to a row */
 .settings-menu .button.menu-item { min-height: 112px; font-size: 1.2rem; }
 .menu.settings-menu[hidden], .settings-page[hidden] { display: none; }
+/* Security's HTTPS part (settings.js, spec 2026-11-29): in the pad's block, under its words and beside its keys, so that the page
+   shows all of it at once on the table screen. */
+.pin.with-more > .pin-words { grid-column: 1; grid-row: 1; }
+.pin.with-more > .pin-pad { grid-column: 2; grid-row: 1 / span 2; }
+.pin.with-more > .https-card { grid-column: 1; grid-row: 2; align-self: end; }
+.https-card { min-width: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.https-title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; }
+.https-state, .https-print, .https-detail { margin: 0 0 4px; overflow-wrap: anywhere; }
+.https-card[data-secure="no"] .https-state { color: #FFE2A8; }
+.https-print { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9rem; word-spacing: 0.2em; }
+.https-print:empty, .https-detail:empty { display: none; }
+.https-detail { font-size: 0.9rem; max-width: none; }
+.https-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.https-actions .button { min-height: 52px; padding: 0 18px; }
+.https-actions .button.confirm { border-color: var(--warn-bar); }
+.https-actions .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.https-message { margin-top: 8px; max-width: none; }
 .settings-page { width: 100%; min-height: 0; }
 .settings-soon { margin: 0; font-size: 1.4rem; color: var(--periwinkle-300); }
 /* A Settings page that edits the config (settings-form.js): a row for each setting, its name on the left and its field on the right with
@@ -1142,6 +1159,7 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 @media (max-width: 640px) {
   .pictures-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* a phone, where pictures are added from: two to a row */
   .pin { grid-template-columns: minmax(0, 1fr); }
+  .pin.with-more > .pin-words, .pin.with-more > .pin-pad, .pin.with-more > .https-card { grid-column: auto; grid-row: auto; }
   .pin-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .menu.settings-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings-head { flex-wrap: wrap; row-gap: 12px; }

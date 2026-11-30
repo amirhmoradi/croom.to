@@ -42,7 +42,7 @@ Anda memerlukan Raspberry Pi 4 (4 GB) atau 5 dengan Raspberry Pi OS (64-bit, den
 
 - Croom masih muda. Sebagian besarnya dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi, di fork asalnya. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.
 - Croom bergabung ke Zoom dan Google Meet. Croom tidak bergabung ke Microsoft Teams atau Webex: untuk panggilan itu, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja.
-- Halaman ruangan terbuka di jaringan Anda lewat HTTP biasa, tanpa login. Hanya Settings yang dilindungi PIN. Tempatkan ruangan di jaringan yang Anda percayai.
+- Halaman ruangan terbuka di jaringan Anda, tanpa login, lewat HTTP biasa dan lewat HTTPS. HTTPS memakai sertifikat dari otoritas sertifikat milik ruangan itu sendiri dan melindungi sebuah layar setelah layar itu memercayai otoritas tersebut; HTTPS belum dicoba pada perangkat sungguhan. Hanya Settings yang dilindungi PIN. Tempatkan ruangan di jaringan yang Anda percayai.
 - Layar milik ruangan itu sendiri (papan pintu, TV, dan tampilan sehari-hari layar meja) memakai bahasa ruangan, yang dipilih di Settings, lalu Room, lalu Language: bahasa Inggris atau salah satu dari sepuluh bahasa halaman ini. Settings dan layar di balik Options tetap berbahasa Inggris. Terjemahannya belum dibaca oleh penutur asli, dan baru dicoba di browser, belum di ruangan sungguhan.
 
 ## Dokumentasi
