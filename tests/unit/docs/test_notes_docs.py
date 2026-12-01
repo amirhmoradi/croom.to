@@ -62,8 +62,15 @@ def test_the_group_and_every_document_say_which_meetings_and_verified_against_st
     agents = " ".join((REPO / "AGENTS.md").read_text(encoding="utf-8").split())
     assert ("Meeting notes are taken of a meeting held in the room with no call, and of a call on a Jitsi Meet server the organization "
             "runs (told in the room's name and in the chat before anything is recorded), never of a Zoom, Google Meet or Teams call; "
-            "verified against stand-in services and a stand-in for `pw-record`, and the telling of a call against a self-hosted Jitsi "
-            "Meet in containers, never with a real microphone in a real room.") in agents
+            "the silence is cut out on the room computer before the sound is sent, and the notes may also be mailed to the booking's "
+            "organizer when the person at the table ticks it; verified against stand-in services, a stand-in for `pw-record` and a "
+            "stand-in mail server, and the telling of a call against a self-hosted Jitsi Meet in containers, never with a real microphone "
+            "in a real room, a real mail relay or a Raspberry Pi.") in agents
+    # Phase 4: the mail, wherever it is said, against a stand-in mail server only, and a copy the room cannot delete
+    assert "verified against a stand-in mail server only" in SECTION_FLAT and "**A real mail relay or mailbox** | **Never.**" in SECTION_FLAT
+    assert "a mail is a copy the room cannot delete, it never holds the notes' link" in SECURITY
+    assert "the password of the mail relay that mails them" in SECURITY
+    assert "a stand-in mail server only" in " ".join((REPO / "README.md").read_text(encoding="utf-8").split())
     readme = " ".join((REPO / "README.md").read_text(encoding="utf-8").split())
     assert "No Zoom, Google Meet or Teams call allows notes." in readme
 

@@ -45,7 +45,7 @@ install it; they are design choices or work not yet done, not secrets:
   own pages.
 - **Keys are files on the room device**, readable by the room's user only: the Google service-account key, the Zoom
   credentials, the Microsoft 365 client secret, the Azure Communication Services key for Teams, the key of a Jitsi
-  Meet server that asks for one, the meeting notes services' keys, the TV's pairing key, the room's key for the dashboard
+  Meet server that asks for one, the meeting notes services' keys and the password of the mail relay that mails them, the TV's pairing key, the room's key for the dashboard
   and the key of its own HTTPS certificate authority. They are not encrypted on the disk: whoever has the SD card has
   them.
 - **Meeting notes**, when switched on, are kept on the room device for a set time, encrypted with a key that is only in
@@ -56,8 +56,14 @@ install it; they are design choices or work not yet done, not secrets:
   your network is refused until **Allow services outside this network** is on. In a call, notes are taken only of a Jitsi
   Meet call on a server you name as your organization's own, judged by the server the meeting's frame comes from, and only
   once the room has changed its name in the call and written in its chat, each confirmed by Jitsi's own event in the room's
-  page: that says Jitsi took the name and sent the message, not that anyone read it. This is verified against stand-ins only,
-  and the telling of a call against a self-hosted Jitsi Meet in containers ([docs/reference.md](docs/reference.md#meeting-notes)).
+  page: that says Jitsi took the name and sent the message, not that anyone read it. When a person at the table ticks it for
+  one meeting, the notes are also mailed to the organizer of the booking under way, as the room's calendar names them, and to
+  nobody else, through the mail relay you set: a mail is a copy the room cannot delete, it never holds the notes' link, and the
+  organizer's address is shown only on the allowed table screen over HTTPS. A relay outside your network is refused until
+  **Allow services outside this network** is on and is reached only with TLS whose certificate is verified; a relay on your
+  network may be reached with no encryption, and the notes then cross your network in the clear. This is verified against
+  stand-ins only (the mail against a stand-in mail server), and the telling of a call against a self-hosted Jitsi Meet in
+  containers ([docs/reference.md](docs/reference.md#meeting-notes)).
 - **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
   that commit is on `main`. Commits are not signed.
 - **A room proves itself to the dashboard with its own key**, handed out once when it enrols and kept by the dashboard

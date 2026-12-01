@@ -762,6 +762,10 @@ cross your network to the services you set, unencrypted if their address is an `
 hosted." A way to read notes without the link joins the list of what is treated as a
 vulnerability.
 
+Phase 4: "What a room talks to" gains the mail relay the organization names, only when a person at the table asks for the notes
+to be mailed; "Keys" gains the relay's password; and the paragraph on what is kept says that a mailed copy is the organizer's and
+is not deleted by the room. `SECURITY.md` says the same, and that an outside relay is reached only with verified TLS.
+
 **The rest.** `docs/reference.md` (a section, the room's files, the config table, the routes), the quick start if the first-run
 screen mentions it, a guide with its PDF, the ten translations of each sentence above, the site's published copy under `docs/`,
 and the needles in `tests/unit/docs` and the site's tests that hold today's sentence.
@@ -813,7 +817,9 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
   machine; no hosted provider was called. Phase 2 was tested against a stand-in for `pw-record` and stand-in services: no
   microphone was recorded and no room was used. Phase 3 was tested against the Jitsi stand-in, a stand-in for `pw-record` for both
   streams and stand-in services; the name and the chat message were tried against a self-hosted Jitsi Meet in containers with a
-  second browser as the other person. No call was recorded, and no speaker, microphone or room was used.
+  second browser as the other person. No call was recorded, and no speaker, microphone or room was used. Phase 4 was tested
+  against a stand-in mail server written for the tests, stand-in services, a stand-in for `pw-record` and recordings read by a
+  synthesized voice, with Silero VAD itself on a development PC: no real relay, mailbox, microphone or Raspberry Pi was used.
 
 ## 14. How this was looked up
 
