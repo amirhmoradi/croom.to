@@ -44,7 +44,7 @@ def test_the_defaults_and_the_range_are_the_configs():
 
 def test_the_group_and_every_document_say_notes_are_of_a_meeting_in_the_room_verified_against_stand_ins_only():
     title, words = GROUPS[NOTES]
-    assert title == "Meeting notes" and "take notes of one meeting held in the room, with no call" in words
+    assert title == "Meeting notes" and "take notes of one meeting: one held in the room with no call, or a call on a Jitsi Meet server your organization runs" in words
     assert "Verified against stand-in services only." in words
     assert "**This version takes notes of a meeting held in the room, with no call.** No call allows notes yet" in SECTION_FLAT
     assert ("**Verified against stand-ins only**: a stand-in for `pw-record` and stand-in services, never a real microphone in a real "
