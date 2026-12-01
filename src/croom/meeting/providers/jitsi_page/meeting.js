@@ -20,7 +20,10 @@
   const AGREE_EVERY_MS = 100;   // how often a read is asked again while it has still to agree with the event that confirmed a command
   // The commands the room uses. One the server's script does not list is not offered at the table (read().commands).
   const COMMANDS = ["toggleAudio", "toggleVideo", "toggleRaiseHand", "setTileView", "sendChatMessage", "password", "hangup",
-                    "muteEveryone", "muteRemoteParticipant", "kickParticipant"];
+                    "muteEveryone", "muteRemoteParticipant", "kickParticipant", "displayName"];
+  // What the agent says when the call could not be told that the room takes notes (croom.meeting.providers.jitsi reads these words)
+  const NAME_NOT_CONFIRMED = "Jitsi did not confirm the room's new name";
+  const CHAT_NOT_CONFIRMED = "Jitsi did not confirm the chat message";
 
   const status = document.getElementById("croom-status");
   const bridge = { state: "loading", detail: "" };
@@ -263,6 +266,55 @@
     },
   };
 
+  // ----- Meeting notes (spec 2026-11-30 AI in the room, section 3, phase 3): the call is told before a second of sound is kept.
+  // The room's name is changed by the IFrame API's displayName command and confirmed by displayNameChange for the room's own id with
+  // that name; the chat message is sent to everyone by sendChatMessage and confirmed by outgoingMessage with that text, not private.
+  // (Both seen on a self-hosted server, stable-11509-1: the room's own displayNameChange came within milliseconds, and Jitsi keeps
+  // the first 50 characters of a name, which the agent's name never passes.)
+
+  // (force: ask even when Jitsi has said this name already: after a change whose event never came, Jitsi may have the new name all
+  // the same)
+  async function rename(name, words, force) {
+    if (known.name === name && !force) return;   // Jitsi has said this name already (displayNameChange): asking again would bring no event
+    const said = waitFor("displayNameChange", (e) => String(e.id) === String(known.id)
+                         && String(e.displayname !== undefined ? e.displayname : e.displayName) === name, words);
+    api.executeCommand("displayName", name);
+    await said;
+    known.name = name;
+  }
+  async function say(message, words) {
+    const said = waitFor("outgoingMessage", (e) => e.message === message && !e.privateMessage, words);
+    api.executeCommand("sendChatMessage", message, "");
+    await said;
+  }
+
+  // on: the name, then the chat message, each confirmed, or the name goes back (and, when the message may have gone all the same,
+  // the chat is told the room has stopped) and the words say which Jitsi did not confirm. Off: the name back and the chat told,
+  // each tried whatever the other did.
+  async function notesTell(on, name, message, back, stopped) {
+    if (!api || bridge.state !== "connected") throw new Error("Not in a meeting");
+    if (on) {
+      need("displayName", NAME_NOT_CONFIRMED);
+      need("sendChatMessage", CHAT_NOT_CONFIRMED);
+      let named = false;
+      try {
+        await rename(String(name), NAME_NOT_CONFIRMED);
+        named = true;
+        await say(String(message), CHAT_NOT_CONFIRMED);
+      } catch (e) {
+        if (named && stopped) { try { await say(String(stopped), "no"); } catch (ignored) { /* said in the words below */ } }
+        try { await rename(String(back), "no", true); } catch (ignored) { /* the agent says the name may not be back */ }
+        throw e;
+      }
+      return true;
+    }
+    const failed = [];
+    try { await rename(String(name), "Jitsi did not confirm the room's name back"); } catch (e) { failed.push(e.message); }
+    try { await say(String(message), "Jitsi did not confirm the chat message that the room stopped"); } catch (e) { failed.push(e.message); }
+    if (failed.length) throw new Error(failed.join("; "));
+    return true;
+  }
+
   async function control(name, value) {
     if (!api) throw new Error("Not in a meeting");
     if (!Object.prototype.hasOwnProperty.call(controls, name)) throw new Error("Not available in a Jitsi meeting");
@@ -297,7 +349,7 @@
   }
 
   Object.assign(bridge, { read: read, setMuted: setMuted, setCamera: setCamera, control: control, leave: leave, close: close,
-                          supported: supported });
+                          supported: supported, notesTell: notesTell });
 
   // ----- joining
 
@@ -354,6 +406,8 @@
     on("transcribingStatusChanged", (e) => { known.transcribing = Boolean(e.on); stateSoon(); });
     for (const event of ["participantJoined", "participantLeft", "participantMuted", "displayNameChange"]) on(event, stateSoon);
     on("participantLeft", (e) => { delete known.hands[e.id]; });
+    // The room's own name as Jitsi has it (Meeting notes change it while they are taken)
+    on("displayNameChange", (e) => { if (known.id && String(e.id) === String(known.id)) known.name = String(e.displayname !== undefined ? e.displayname : e.displayName || ""); });
     on("incomingMessage", (e) => {
       window.croomJitsiEvent && window.croomJitsiEvent("chat", JSON.stringify({
         from: String(e.nick || ""), text: String(e.message || ""), at: String(e.stamp || ""), private: Boolean(e.privateMessage) }));

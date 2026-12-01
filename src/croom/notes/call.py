@@ -153,10 +153,17 @@ class Call:
     async def tell(self) -> None:
         """Tell the call before anything is recorded: NotTold when Jitsi did not confirm the name or the chat message (the name has
         then been put back)."""
+        from croom.meeting.providers.jitsi import CHAT_NOT_CONFIRMED, NAME_NOT_CONFIRMED
+
         teller = getattr(self._provider, "tell_notes", None)
         if teller is None:
             raise NotTold("page", "The room cannot tell this call")
-        await teller(True, self.words["name"], self.words["started"], self.words["back"])
+        try:
+            await teller(True, self.words["name"], self.words["started"], self.words["back"], self.words["stopped"])
+        except Exception as e:  # noqa: BLE001 - whatever it is, the call was not told, and nothing is recorded
+            words = str(e)
+            what = "name" if NAME_NOT_CONFIRMED in words else "chat" if CHAT_NOT_CONFIRMED in words else "page"
+            raise NotTold(what, words) from None
 
     async def untell(self) -> None:
         """The name back, and the chat told the room has stopped. Never raises: what was not confirmed is said in the journal."""
@@ -164,6 +171,6 @@ class Call:
         if teller is None:
             return
         try:
-            await teller(False, self.words["back"], self.words["stopped"], self.words["back"])
+            await teller(False, self.words["back"], self.words["stopped"], self.words["back"], "")
         except Exception as e:  # noqa: BLE001 - the call may be over already
             logger.info(f"The call was not told that the room stopped taking notes: {e}")

@@ -10,7 +10,8 @@ STUB_JS defines window.JitsiMeetExternalAPI as Jitsi's handbook documents the IF
   what Jitsi's own script names (camera, microphone, display-capture and the rest).
 - `addListener(event, listener)` and `removeListener(event, listener)` (and `on`, `off`, `addEventListener`, as its EventEmitter has).
 - `executeCommand(name, ...args)`: toggleAudio, toggleVideo, toggleRaiseHand, setTileView, toggleTileView, sendChatMessage, password,
-  hangup, muteEveryone, muteRemoteParticipant, kickParticipant. A command answers nothing; a name the script does not have is ignored.
+  hangup, muteEveryone, muteRemoteParticipant, kickParticipant, displayName (the room's own name, said by displayNameChange for its
+  own id, as a real server, stable-11509-1, says it). A command answers nothing; a name the script does not have is ignored.
 - `getSupportedCommands()`, `isAudioMuted()`, `isVideoMuted()`, `isAudioAvailable()`, `isVideoAvailable()` (promises),
   `getRoomsInfo()` (a promise of {rooms: [{isMainRoom, id, jid, participants: [{id, jid, role, displayName, audioMuted,
   videoMuted, isHidden}]}]}), `getNumberOfParticipants()`, `getIFrame()`, `dispose()`.
@@ -39,7 +40,10 @@ How the stand-in behaves is set in window.JitsiStub.behaviour, by script appende
 - joinError: {name, message, isFatal}: told in place of the join.
 - silent: the server answers nothing at all.
 - commands: the commands this script has (an older server's has fewer); every documented one when null.
-- ignore: commands that bring no event (a microphone a moderator will not let the room unmute).
+- ignore: commands that bring no event (a microphone a moderator will not let the room unmute; a chat message or a name change the
+  server swallows).
+- late: {command: milliseconds}: the command's event comes that long after it (a server slow to confirm a chat message or a name).
+- nameMax: a display name is cut to this many characters, as a real server (stable-11509-1, tried 2026-12-01) cuts it to 50.
 - role: the room's role ("participant", "moderator").
 - listsSelf: whether getRoomsInfo lists the room itself. A real server (stable-11509, tried 2026-11-30) lists it, with its role
   and without audioMuted and videoMuted, and so does the stand-in.
@@ -65,7 +69,7 @@ STUB_JS = r"""
   const behaviour = {
     lobby: false, lobbyAdmitAfterMs: null, waitForModerator: false, password: null, secured: false, token: null, joinError: null,
     silent: false, commands: null, ignore: [], role: "participant", listsSelf: true, noMicrophone: false, noCamera: false,
-    forceAudioMuted: false, people: [], joinAfterMs: 20, tileAtJoin: true, readLagMs: 150, mutedEventKey: "id",
+    forceAudioMuted: false, people: [], joinAfterMs: 20, tileAtJoin: true, readLagMs: 150, mutedEventKey: "id", late: {}, nameMax: 50,
   };
   window.JitsiStub = { behaviour: behaviour };
   window.__jitsiCalls = [];
@@ -179,7 +183,13 @@ STUB_JS = r"""
         const wanted = name === "setTileView" ? Boolean(args[0]) : !this._tile;
         if (wanted !== this._tile) { this._tile = wanted; this._emit("tileViewChanged", { enabled: wanted }); }
       } else if (name === "sendChatMessage") {
-        this._emit("outgoingMessage", { message: args[0], privateMessage: Boolean(args[1]) });
+        this._later(name, () => this._emit("outgoingMessage", { message: args[0], privateMessage: Boolean(args[1]) }));
+      } else if (name === "displayName") {
+        const said = String(args[0] || "").slice(0, behaviour.nameMax);
+        this._later(name, () => {
+          this._name = said;
+          this._emit("displayNameChange", { displayname: said, formattedDisplayName: said + " (me)", id: this._id });
+        });
       } else if (name === "hangup") {
         this._joined = false;
         this._emit("videoConferenceLeft", { roomName: this._options.roomName });
@@ -194,6 +204,12 @@ STUB_JS = r"""
         this._emit("participantKickedOut", { kicked: { id: args[0], local: false }, kicker: { id: this._id } });
         this._emit("participantLeft", { id: args[0] });
       }
+    }
+
+    // A command's event now, or `late[name]` milliseconds from now (a server slow to confirm)
+    _later(name, fn) {
+      const ms = behaviour.late[name];
+      if (typeof ms === "number" && ms > 0) setTimeout(() => { if (!this._gone) fn(); }, ms); else fn();
     }
 
     // --- functions

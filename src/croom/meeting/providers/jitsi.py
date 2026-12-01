@@ -14,9 +14,10 @@ import logging
 import re
 import time
 from typing import Any, Dict, List, Optional, Sequence
+from urllib.parse import parse_qs, urlsplit
 
 from croom.core.config import Config
-from croom.links import jitsi_domains, link_jitsi_room
+from croom.links import jitsi_domain, jitsi_domains, link_jitsi_room
 from croom.meeting.jitsi_auth import (
     JitsiAuthError,
     JitsiCredentials,
@@ -63,6 +64,10 @@ SET_CAMERA = "(on) => window.croomJitsi.setCamera(on)"
 CONTROL = "([name, value]) => window.croomJitsi.control(name, value)"
 LEAVE = "() => (window.croomJitsi && window.croomJitsi.leave) ? window.croomJitsi.leave() : true"
 CLOSE = "() => { if (window.croomJitsi && window.croomJitsi.close) window.croomJitsi.close(); }"
+NOTES_TELL = "([on, name, message, back, stopped]) => window.croomJitsi.notesTell(on, name, message, back, stopped)"
+# What the page says when the call could not be told that the room takes notes (meeting.js)
+NAME_NOT_CONFIRMED = "Jitsi did not confirm the room's new name"
+CHAT_NOT_CONFIRMED = "Jitsi did not confirm the chat message"
 # The controls the page's bridge carries out (meeting.js), by the names of the table's model.
 PAGE_CONTROLS = ("raise_hand", "layout", "chat.send", "host.mute_all", "host.mute_one", "host.remove")
 PEOPLE_LISTED = 50   # the model lists this many people at most (the count is whole)
@@ -549,6 +554,44 @@ class JitsiProvider(MeetingProvider):
         kept = {"from": str(message.get("from", "")), "text": str(message.get("text", "")), "at": str(message.get("at", ""))}
         info.chat["messages"] = (info.chat["messages"] + [kept])[-CHAT_KEPT:]
         info.chat["unread"] += 1
+
+    # ------------------------------------------------------------------
+    # Meeting notes of the call (spec 2026-11-30 AI in the room, section 3, phase 3)
+    # ------------------------------------------------------------------
+
+    async def notes_server(self) -> Optional[str]:
+        """The server this call is really on, as the browser has it, for the rule of which calls allow notes; None when it cannot be
+        told. Not the link's text, and not anything the page's script says: the page's own address (whose content security policy
+        lets it frame that one server's origin and no other) must name the join's server, and every frame the page holds must come
+        from https://<that server>, by the frame's own address as the browser reports it."""
+        if self._state != MeetingState.CONNECTED or self._page is None or not self._on_meeting_page() or not self._server:
+            return None
+        try:
+            asked = parse_qs(urlsplit(self._page.url).query).get("server", [""])
+            if asked != [self._server]:
+                return None
+            main = self._page.main_frame
+            frames = [frame for frame in self._page.frames if frame.parent_frame == main]
+        except Exception:  # noqa: BLE001 - a page that cannot be read says nothing
+            return None
+        if not frames:
+            return None
+        for frame in frames:
+            parts = urlsplit(frame.url)
+            if parts.scheme != "https" or jitsi_domain(parts.netloc) != self._server:
+                return None
+        return self._server
+
+    async def tell_notes(self, on: bool, name: str, message: str, back: str, stopped: str = "") -> None:
+        """Tell the call that the room takes notes (on: its name becomes `name`, then `message` goes to everyone in the chat, each
+        confirmed by Jitsi's own event), or that it has stopped (the name back to `name`, `message` in the chat). A failure is a
+        MeetingControlError in the page's words (NAME_NOT_CONFIRMED, CHAT_NOT_CONFIRMED); when telling fails the page has put the
+        name back to `back`, and, if the message may have gone all the same, told the chat `stopped`."""
+        if self._state != MeetingState.CONNECTED or self._page is None:
+            raise MeetingControlError("Not in a meeting")
+        confirm_s = self.PAGE_WAITS.get("confirmMs", 5000) / 1000
+        await self._page_call(NOTES_TELL, [bool(on), name, message, back, stopped], "Could not tell the call",
+                              timeout=4 * confirm_s + 5)
 
     async def diagnostics(self) -> Dict[str, Any]:
         """What the page reads of the meeting, and the commands this server's script has."""
