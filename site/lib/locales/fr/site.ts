@@ -301,7 +301,7 @@ export const SITE_FR: SiteCopy = {
         title: "Soyons honnêtes : il est jeune",
         paras: [
           "Croom ne rejoint pas encore Webex, et n’a jamais rejoint une vraie réunion Teams : son accès à Teams n’est testé que sur un simulateur. Les pages de la salle ne demandent aucune identification, et le HTTPS ne protège qu’un écran qui fait confiance à l’autorité propre à la salle : la place d’une salle est donc sur un réseau de confiance.",
-          "L’essentiel de Croom a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel. Les parties les plus récentes ne sont testées que dans des conteneurs ou sur des simulateurs : le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365 et Jitsi Meet. La page d’accueil indique ce qu’il en est pour chacune.",
+          "L’essentiel de Croom a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel. Les parties les plus récentes ne sont testées que dans des conteneurs ou sur des simulateurs : le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365, Jitsi Meet, la connexion à Microsoft Teams et les notes de réunion. La page d’accueil indique ce qu’il en est pour chacune.",
         ],
       },
       {
@@ -347,6 +347,7 @@ export const SITE_FR: SiteCopy = {
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
           "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",
           "Le service de reconnaissance vocale et le modèle de langage que vous avez choisis, uniquement pendant qu’une salle prend des notes, et quand quelqu’un appuie sur Check dans « Settings ». Les notes de réunion sont désactivées par défaut, et n’ont été testées que sur des simulateurs de ces services.",
+          "Le relais de courriel que vous indiquez, uniquement quand une personne à la table demande que les notes d’une réunion soient envoyées à l’organisateur de la réservation. L’envoi des notes par courriel est désactivé par défaut, et n’a été testé que sur un simulateur de serveur de courriel.",
           "Votre propre tableau de bord, si vous en avez un.",
           "GitHub, pour chercher une version plus récente de Croom.",
           "Le flux public d’ESPN, uniquement si vous activez les scores de football américain sur l’afficheur de porte. Ils sont désactivés par défaut.",
@@ -357,7 +358,7 @@ export const SITE_FR: SiteCopy = {
         paras: [
           "La caméra et le micro sont utilisés par la réunion, dans la page de la réunion elle-même. Croom n’enregistre ni ne transcrit une réunion, sauf si les notes de réunion sont activées dans « Settings » (les réglages) de la salle et qu’une personne dans la salle les lance ensuite pour cette réunion-là.",
           "Les notes de réunion restent désactivées tant que vous ne les activez pas. Pendant qu’une salle prend des notes, son téléviseur et son écran de table l’indiquent, et dans un appel la salle prévient les autres participants par son nom et dans la discussion. Elle ne prend des notes d’un appel que sur un serveur Jitsi Meet que vous gérez, jamais d’un appel Zoom, Google Meet ou Teams. La salle envoie alors le son de cette réunion au service de reconnaissance vocale que vous avez choisi, et ses mots au modèle de langage que vous avez choisi, et à personne d’autre. Si les deux tournent sur votre propre réseau, rien n’en sort. Si vous avez choisi un service hébergé, ce service reçoit le son ou les mots et les conserve selon ses propres conditions, et l’écran de table le nomme avant que quiconque commence.",
-          "Le son est supprimé dès qu’il a été transformé en mots. Les mots et les notes restent sur l’ordinateur de la salle pendant 24 heures, sauf si vous fixez une autre durée, et ne peuvent être lus qu’avec le lien que l’écran de table a montré pendant la réunion. Ensuite, ils sont supprimés. Rien de tout cela ne nous est envoyé, et rien non plus à votre tableau de bord.",
+          "Le son est supprimé dès qu’il a été transformé en mots. Les mots et les notes restent sur l’ordinateur de la salle pendant 24 heures, sauf si vous fixez une autre durée, et ne peuvent être lus qu’avec le lien que l’écran de table a montré pendant la réunion. Ensuite, ils sont supprimés. Rien de tout cela ne nous est envoyé, et rien non plus à votre tableau de bord. Si une personne à la table le demande, les notes sont aussi envoyées par courriel à l’organisateur de la réservation : cette copie lui appartient, et la salle ne peut pas la supprimer.",
           "Si vous activez « Auto framing » (le cadrage automatique) ou le comptage des personnes, l’ordinateur de la salle regarde aussi lui-même l’image de la caméra, pour trouver où sont les personnes ou combien elles sont. Il garde un nombre, jamais une image.",
           "Sur le panneau mural SMT1019, l’application Door Sign peut servir de caméra pour UniFi Protect. Cette fonction est désactivée par défaut, et elle le reste tant que vous ne l’activez pas.",
         ],
@@ -374,7 +375,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Les clés",
         paras: [
-          "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
+          "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
         ],
       },
       {

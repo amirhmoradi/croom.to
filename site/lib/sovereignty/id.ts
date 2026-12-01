@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "Perangkat keras", body: "Raspberry Pi atau PC yang Anda beli sendiri, sebuah TV, dan kamera USB. Masing-masing bisa diganti dengan yang lain, dari toko mana pun." },
     { title: "Perangkat lunak", body: "Setiap barisnya terbuka untuk umum, dengan lisensi Apache 2.0. Anda boleh menjalankannya, membacanya, mengubahnya, dan menyimpan perubahan Anda." },
     { title: "Pengelolaan", body: "Dasbor berjalan di komputer milik Anda sendiri. Tidak ada portal vendor tempat Anda harus login, dan tidak ada akun Croom." },
-    { title: "Kunci", body: "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan. Kunci itu tidak dikirim kepada kami: memang tidak ada tempat untuk mengirimnya." },
+    { title: "Kunci", body: "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan. Kunci itu tidak dikirim kepada kami: memang tidak ada tempat untuk mengirimnya." },
     { title: "Sakelar", body: "Tidak ada lisensi yang perlu diperpanjang. Ruangan tidak meminta izin siapa pun untuk memulai rapat." },
   ],
   dependTitle: "Pada siapa sebuah ruangan bergantung",
@@ -87,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom menjaga rapat saya tetap di lingkungan internal?",
-      a: "Hanya jika rapatnya berjalan di server Jitsi Meet yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya. Catatan rapat, jika Anda mengaktifkannya, mengikuti layanan yang Anda pilih: dengan model di jaringan Anda sendiri, catatan rapat juga tetap di lingkungan internal.",
+      a: "Hanya jika rapatnya berjalan di server Jitsi Meet yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya. Catatan rapat, jika Anda mengaktifkannya, mengikuti layanan yang Anda pilih: dengan model di jaringan Anda sendiri, catatan rapat juga tetap di lingkungan internal. Salinan catatan yang dikirim lewat email ke penyelenggara pemesanan pergi ke mana pun kotak suratnya berada.",
     },
     {
       q: "Apakah ruangan Croom berfungsi tanpa internet?",
@@ -95,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
-      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat.",
+      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
     },
     {
       q: "Apa yang terjadi pada ruangan berlisensi saat lisensinya berakhir?",

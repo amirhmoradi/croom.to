@@ -308,7 +308,7 @@ export const SITE_EN = {
         title: "To be honest, it is young",
         paras: [
           "Croom does not join Webex yet, and has never joined a real Teams meeting: its Teams join is tested against a stand-in only. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
-          "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and Jitsi Meet. The home page marks which is which.",
+          "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar, Jitsi Meet, joining Microsoft Teams and Meeting notes. The home page marks which is which.",
         ],
       },
       {
@@ -354,6 +354,7 @@ export const SITE_EN = {
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
           "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
+          "The mail relay you name, only when a person at the table asks for a meeting's notes to be mailed to the booking's organizer. Mailing the notes is off by default, and has been tested against a stand-in mail server only.",
           "Your own dashboard, if you run one.",
           "GitHub, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",
@@ -364,7 +365,7 @@ export const SITE_EN = {
         paras: [
           "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record or transcribe a meeting unless Meeting notes is switched on in the room's Settings and a person in the room then starts it for that one meeting.",
           "Meeting notes is off until you switch it on. While a room takes notes, its TV and its table screen say so, and in a call the room tells the other people in its name and in the chat. It takes notes of a call only on a Jitsi Meet server you run, never of a Zoom, Google Meet or Teams call. The room then sends the sound of that meeting to the speech service you chose, and its words to the language model you chose, and to nobody else. If both run on your own network, nothing leaves it. If you chose a hosted service, that service receives the sound or the words and keeps them under its own terms, and the table screen names it before anyone starts.",
-          "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard.",
+          "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard. If a person at the table asks for it, the notes are also mailed to the booking's organizer: that copy is the organizer's, and the room cannot delete it.",
           "If you switch on Auto framing or the people count, the room computer also looks at the camera's picture itself, to find where people are or how many there are. It keeps a number, never a picture.",
           "On the SMT1019 wall panel, the Door Sign app can act as a camera for UniFi Protect. This is off by default, and it stays off until you switch it on.",
         ],
@@ -381,7 +382,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

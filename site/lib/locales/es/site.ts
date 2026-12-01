@@ -305,7 +305,7 @@ export const SITE_ES: SiteCopy = {
         title: "Siendo sinceros, es joven",
         paras: [
           "Croom todavía no se une a Webex, y nunca se ha unido a una reunión real de Teams: su unión a Teams solo se ha probado con una simulación. Las páginas de la sala no piden inicio de sesión, y el HTTPS solo protege una pantalla que confía en la autoridad de la propia sala, así que las salas deben estar en una red de confianza.",
-          "La mayor parte de Croom se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi. Este proyecto todavía no lo ha verificado por sí mismo en hardware real. Las partes más recientes solo se han probado en contenedores o con simulaciones: el inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365 y Jitsi Meet. La página de inicio marca cuál es cuál.",
+          "La mayor parte de Croom se desarrolló y se usó en salas de reuniones reales, con una Raspberry Pi. Este proyecto todavía no lo ha verificado por sí mismo en hardware real. Las partes más recientes solo se han probado en contenedores o con simulaciones: el inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365, Jitsi Meet, unirse a Microsoft Teams y las notas de reunión. La página de inicio marca cuál es cuál.",
         ],
       },
       {
@@ -351,6 +351,7 @@ export const SITE_ES: SiteCopy = {
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
           "El servicio de voz a texto y el modelo de lenguaje que elegiste, solo mientras una sala toma notas, y cuando alguien pulsa Check en Settings. Las notas de reunión vienen desactivadas, y solo se han probado con simulaciones de esos servicios.",
+          "El relé de correo que indiques, solo cuando una persona en la mesa pide enviar las notas de una reunión al organizador de la reserva. El envío de las notas por correo viene desactivado, y solo se ha probado con la simulación de un servidor de correo.",
           "Tu propio panel de control, si tienes uno.",
           "GitHub, para buscar una versión más reciente de Croom.",
           "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
@@ -361,7 +362,7 @@ export const SITE_ES: SiteCopy = {
         paras: [
           "La cámara y el micrófono los usa la reunión, en la propia página de la reunión. Croom no graba ni transcribe una reunión, salvo que las notas de reunión estén activadas en Settings (los ajustes) de la sala y una persona en la sala las inicie después para esa reunión concreta.",
           "Las notas de reunión están desactivadas hasta que tú las actives. Mientras una sala toma notas, su televisor y su pantalla de la mesa lo indican, y en una llamada la sala avisa a las demás personas con su nombre y en el chat. Solo toma notas de una llamada en un servidor de Jitsi Meet que gestionas tú, nunca de una llamada de Zoom, Google Meet o Teams. La sala envía entonces el sonido de esa reunión al servicio de voz a texto que elegiste, y sus palabras al modelo de lenguaje que elegiste, y a nadie más. Si los dos funcionan en tu propia red, nada sale de ella. Si elegiste un servicio alojado, ese servicio recibe el sonido o las palabras y los guarda según sus propias condiciones, y la pantalla de la mesa lo nombra antes de que nadie empiece.",
-          "El sonido se borra en cuanto se ha convertido en palabras. Las palabras y las notas se quedan en el ordenador de la sala durante 24 horas, salvo que fijes otro tiempo, y solo se pueden leer con el enlace que la pantalla de la mesa mostró durante la reunión. Después se borran. Nada de ello se nos envía, y nada de ello a tu panel de control.",
+          "El sonido se borra en cuanto se ha convertido en palabras. Las palabras y las notas se quedan en el ordenador de la sala durante 24 horas, salvo que fijes otro tiempo, y solo se pueden leer con el enlace que la pantalla de la mesa mostró durante la reunión. Después se borran. Nada de ello se nos envía, y nada de ello a tu panel de control. Si una persona en la mesa lo pide, las notas también se envían por correo al organizador de la reserva: esa copia es suya, y la sala no puede borrarla.",
           "Si activas Auto framing (encuadre automático) o el recuento de personas, el ordenador de la sala también mira por sí mismo la imagen de la cámara, para saber dónde están las personas o cuántas hay. Guarda un número, nunca una imagen.",
           "En el panel de pared SMT1019, la aplicación Door Sign puede hacer de cámara para UniFi Protect. Viene desactivado, y sigue así hasta que tú lo actives.",
         ],
@@ -378,7 +379,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {

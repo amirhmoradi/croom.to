@@ -307,7 +307,7 @@ export const SITE_DE: SiteCopy = {
         title: "Ehrlich gesagt: Es ist jung",
         paras: [
           "Croom tritt Webex noch nicht bei und ist nie einem echten Teams-Meeting beigetreten: Sein Teams-Beitritt ist nur an einer Simulation getestet. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
-          "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender und Jitsi Meet. Auf der Startseite ist gekennzeichnet, was was ist.",
+          "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender, Jitsi Meet, die Teilnahme an Microsoft Teams und die Besprechungsnotizen. Auf der Startseite ist gekennzeichnet, was was ist.",
         ],
       },
       {
@@ -353,6 +353,7 @@ export const SITE_DE: SiteCopy = {
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
           "Dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, nur während ein Raum Notizen macht, und wenn jemand in „Settings“ auf „Check“ tippt. Besprechungsnotizen sind standardmäßig aus und nur an Simulationen dieser Dienste getestet.",
+          "Dem Mail-Relay, das du angibst, nur wenn jemand am Tisch darum bittet, die Notizen einer Besprechung per E-Mail an die Person zu schicken, die die Buchung organisiert hat. Das Senden der Notizen per E-Mail ist standardmäßig aus und nur an einer Simulation eines Mailservers getestet.",
           "Deinem eigenen Dashboard, falls du eines betreibst.",
           "GitHub, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
@@ -363,7 +364,7 @@ export const SITE_DE: SiteCopy = {
         paras: [
           "Kamera und Mikrofon nutzt das Meeting, auf der Seite des Meetings selbst. Croom nimmt ein Meeting nicht auf und transkribiert es nicht, außer wenn Besprechungsnotizen in „Settings“ (Einstellungen) des Raums eingeschaltet sind und eine Person im Raum sie dann für dieses eine Meeting startet.",
           "Besprechungsnotizen sind aus, bis du sie einschaltest. Während ein Raum Notizen macht, zeigen sein Fernseher und sein Tischbildschirm das an, und in einem Online-Meeting sagt der Raum es den anderen Teilnehmenden über seinen Namen und im Chat. Notizen zu einem Online-Meeting macht er nur auf einem Server mit Jitsi Meet, den du betreibst, nie in einem Meeting mit Zoom, Google Meet oder Teams. Der Raum schickt dann den Ton dieses Meetings an den Spracherkennungsdienst, den du gewählt hast, und die Worte des Meetings an das Sprachmodell, das du gewählt hast, und an niemanden sonst. Laufen beide in deinem eigenen Netzwerk, verlässt nichts das Netzwerk. Hast du einen gehosteten Dienst gewählt, erhält dieser Dienst den Ton oder die Worte und bewahrt sie nach seinen eigenen Bedingungen auf, und der Tischbildschirm nennt ihn, bevor jemand startet.",
-          "Der Ton wird gelöscht, sobald er in Worte umgewandelt ist. Die Worte und die Notizen bleiben 24 Stunden auf dem Raumcomputer, wenn du keine andere Zeit einstellst, und lassen sich nur mit dem Link lesen, den der Tischbildschirm während des Meetings gezeigt hat. Dann werden sie gelöscht. Nichts davon wird an uns gesendet, und nichts davon an dein Dashboard.",
+          "Der Ton wird gelöscht, sobald er in Worte umgewandelt ist. Die Worte und die Notizen bleiben 24 Stunden auf dem Raumcomputer, wenn du keine andere Zeit einstellst, und lassen sich nur mit dem Link lesen, den der Tischbildschirm während des Meetings gezeigt hat. Dann werden sie gelöscht. Nichts davon wird an uns gesendet, und nichts davon an dein Dashboard. Wenn jemand am Tisch darum bittet, gehen die Notizen auch per E-Mail an die Person, die die Buchung organisiert hat: Diese Kopie gehört ihr, und der Raum kann sie nicht löschen.",
           "Wenn du „Auto framing“ (automatische Kameraausrichtung) oder das Zählen der Personen einschaltest, schaut sich der Raumcomputer das Bild der Kamera auch selbst an, um zu finden, wo Personen sind oder wie viele es sind. Er behält eine Zahl, nie ein Bild.",
           "Auf dem Wandpanel SMT1019 kann die App Door Sign als Kamera für UniFi Protect dienen. Das ist standardmäßig aus und bleibt aus, bis du es einschaltest.",
         ],
@@ -380,7 +381,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {
