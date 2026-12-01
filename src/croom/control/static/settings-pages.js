@@ -134,17 +134,24 @@
       textField.classList.add("credential-secret");
       textField.maxLength = 512;
       textField.setAttribute("aria-label", "Language model key");
+      // Phase 4: the mail relay's password, for the notes mailed to the booking's organizer
+      const mailField = keyInput("Mail relay password (blank keeps it)", "password");
+      mailField.classList.add("credential-mail-password");
+      mailField.maxLength = 512;
+      mailField.setAttribute("aria-label", "Mail relay password");
       const saveKeys = button("Save the keys", "primary credential-save-typed");
-      typed.append(speechField, textField, saveKeys);
+      typed.append(speechField, textField, mailField, saveKeys);
       typedButton.addEventListener("click", () => {
         typed.hidden = !typed.hidden;
         usbList.hidden = true;
         if (!typed.hidden) speechField.focus();
       });
       saveKeys.addEventListener("click", () => {
-        send(() => S.post("/api/settings/credentials/notes/typed", { speech_key: speechField.value, text_key: textField.value }), () => {
+        send(() => S.post("/api/settings/credentials/notes/typed", { speech_key: speechField.value, text_key: textField.value,
+                                                                     mail_password: mailField.value }), () => {
           speechField.value = "";
           textField.value = "";
+          mailField.value = "";
         });
       });
     }

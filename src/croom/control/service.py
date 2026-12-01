@@ -48,6 +48,7 @@ from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CA
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
 from croom.notes import keys as notes_keys
+from croom.notes import mail as notes_mail
 from croom.notes import network as notes_network
 from croom.notes.call import Call as NotesCall
 from croom.notes.check import check as check_notes
@@ -118,7 +119,8 @@ ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options,
 # Meeting notes (spec 2026-11-30 AI in the room, phases 2 and 3): the settings that are read again when Settings saves them
 NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "notes.speech_model", "notes.text_kind", "notes.text_address",
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
-               "notes.credentials_path", "notes.jitsi_servers")
+               "notes.credentials_path", "notes.jitsi_servers", "notes.cut_silence", "notes.mail_enabled", "notes.mail_host",
+               "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -2467,7 +2469,8 @@ class ControlService(Service):
         """The meeting notes addresses whose name resolves outside this network while that is not allowed (or with an http://
         address), as {path: words}, for a save of AI & dashboard that changes an address or the switch. The address's text is the
         schema's to judge; a name that resolves to nothing now is left to Check, which says so."""
-        if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside")):
+        if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside", "notes.mail_host",
+                                                "notes.mail_security")):
             return {}
         try:
             values = {**self._editor.values("ai"), **changes}
@@ -2494,6 +2497,20 @@ class ControlService(Service):
                 refused = notes_network.refusal(destination, allow)
                 if refused:
                     errors[path] = refused
+        # Phase 4: the mail relay, by the same rule, and reached with TLS when it is outside this network (croom.notes.mail)
+        host = notes_mail.host_of(values.get("notes.mail_host"))
+        security = values.get("notes.mail_security") or "starttls"
+        if host and notes_network.by_text(host) is None and any(
+                path in changes for path in ("notes.mail_host", "notes.mail_security", "notes.allow_outside")):
+            try:
+                destination = await asyncio.wait_for(asyncio.to_thread(notes_mail.place, host, security, self._notes_resolver),
+                                                     self.NOTES_NAME_WAIT_S)
+            except asyncio.TimeoutError:
+                destination = None
+            if destination is not None and destination.on_network is False:
+                refused = notes_mail.refusal(destination, security, allow)
+                if refused:
+                    errors["notes.mail_host"] = refused.words
         return errors
 
     async def _handle_notes_typed(self, request: web.Request) -> web.Response:
@@ -2505,7 +2522,8 @@ class ControlService(Service):
         data = await self._read_object(request)
         if data is None:
             return self._error_response("Send a JSON object", 400)
-        return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key")))
+        return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key"),
+                                                                                     data.get("mail_password")))
 
     async def _handle_notes_check(self, request: web.Request) -> web.Response:
         """Check the meeting notes services as Settings has them saved: a recording that ships with the room to the speech service,

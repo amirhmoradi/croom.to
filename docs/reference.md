@@ -1164,6 +1164,46 @@ piece before it goes to the speech service, so that fewer minutes are sent, and 
    sound on one thread of an Intel Core i7-8700, a development PC and not a Raspberry Pi: about 12 seconds for an hour. How long
    it takes on a Raspberry Pi, and how well it tells a table microphone's speech from a real room's noise, were not measured.
 
+### The notes by mail to the organizer
+
+The notes may also be mailed to the organizer of the booking under way, through a mail relay your organization names. It is in
+addition to the room's own encrypted copy, never instead of it. **Verified against a stand-in mail server written for the tests
+only: no real relay, no real mailbox.**
+
+1. **Off until switched on.** **Mail the notes to the organizer** (`notes.mail_enabled`, off), with **Mail relay**
+   (`notes.mail_host`), **Mail relay port** (`notes.mail_port`, 587), **How the relay is reached** (`notes.mail_security`),
+   **Mail relay user name** (`notes.mail_user`, blank for no sign-in) and **Sender's address** (`notes.mail_from`). The relay's
+   password is the third field of the services' key file, `mail_password` ([The services' keys](#the-services-keys)).
+2. **Who receives it: the booking's organizer, and nobody else.** Only when exactly one booking of the room's calendar (Google
+   Calendar or Microsoft 365) is under way, not all day, and the calendar gives its organizer's address, which is not the room's
+   own (its calendar's address, its room mailbox, a Google service account). A booking made at the door sign or the room page
+   has the room as its organizer, and two bookings at once have no one organizer: no mail then. Never the attendees, never an
+   address typed at the table, never one from the call. The organizer is taken when notes start.
+3. **The tick, for each meeting.** The card on the table has a tick that is off each time it opens: "Also mail the notes to the
+   organizer (anna@example.org) through mail.example.org, on this network", and under it "A mail is a copy the room cannot
+   delete." The organizer's address is shown only to the room's allowed table screen over HTTPS, the rule of the code to the
+   notes; every other screen sees "the booking's organizer", and while notes are taken that mail was asked for, not to whom.
+   `/api/status` says nothing of it. With mail on and no organizer to mail, the card says so in one line and has no tick.
+4. **Where the relay is**, by the rule of [On this network, or outside it](#on-this-network-or-outside-it): a relay outside this
+   network is refused until **Allow services outside this network** is on, and must be reached with TLS, **STARTTLS** (the relay
+   must offer it, or nothing is sent: never an unencrypted session instead) or **TLS** from the first byte. The relay's
+   certificate and name are always checked against the room computer's trusted authorities, on your network as well: a relay
+   with a certificate of your organization's own authority needs that authority in the room computer's trust store. A relay on
+   your network may be reached with **No encryption**, and the notes then cross your network in the clear. Settings refuses a
+   relay the rule refuses when it saves, and the room judges it again before each try and connects to the very address it judged.
+5. **What is mailed.** Plain text, in the room's language: a subject with the room's name and the date; the notes; the stretches
+   with no speech; the words only when **Keep the words with the notes** is on; the line "Written by a language model from this
+   room's recording. Check it against what you remember."; and the day and hour the room deletes its own copy. **Never the notes
+   link**: the link is the key to the room's copy.
+6. **A mail is a copy the room cannot delete.** It is the organizer's, kept by their mailbox for as long as they keep it; **Delete
+   now** on the notes page and the end of **Keep notes for (hours)** delete the room's copy only.
+7. **When it cannot be sent.** A failure that may pass (the relay cannot be reached or drops the connection, a 4xx answer) is
+   tried again after 30 seconds, 90 seconds and 3 minutes; a refusal that will not pass (the sign-in or the recipient refused, no
+   STARTTLS, a certificate that does not verify, a relay the rule refuses) ends the tries at once. Then the notes page says, in
+   words, that the mail could not be sent and why; nothing else changes. A stop of the room software while it tries gives it up.
+8. **The journal** says that a mail was sent or could not be, through which relay host and why; never the recipient's address,
+   never the password, never a word of the notes.
+
 ### What you set up
 
 **Settings**, then **AI & dashboard**, a group **Meeting notes**:
@@ -1179,6 +1219,10 @@ piece before it goes to the speech service, so that fewer minutes are sent, and 
 | **Keep the words with the notes** | `keep_words` (`true`) | The words the notes are written from, kept beside them for the same time; off, the notes alone. |
 | **Cut the silence out before sending** | `cut_silence` (`true`) | Before the sound goes to the speech service, the room computer finds the speech in it and sends only that, with half a second kept on each side; a stretch with no speech is not sent ([Less sound sent](#less-sound-sent)). Off, every second is sent. |
 | **Keys of the services** | `credentials_path` | The key file, below. |
+| **Mail the notes to the organizer** | `mail_enabled` (`false`) | Off until you switch it on; on, the card offers a tick for each meeting that is a booking with an organizer ([The notes by mail to the organizer](#the-notes-by-mail-to-the-organizer)). |
+| **Mail relay**, **Mail relay port** | `mail_host`, `mail_port` (587) | The relay the room hands the mail to, a host name or an address. |
+| **How the relay is reached** | `mail_security` (`starttls`) | `starttls` (required and verified), `tls` (from the first byte) or `none` (only for a relay on your network). |
+| **Mail relay user name**, **Sender's address** | `mail_user`, `mail_from` | Blank user: no sign-in. The password is in the key file. |
 | **Jitsi servers your organization runs** | `jitsi_servers` (empty) | The Jitsi Meet servers whose calls a room may take notes of, each also under **Jitsi Meet servers**; empty, no call allows notes ([Notes of a call on your own Jitsi Meet server](#notes-of-a-call-on-your-own-jitsi-meet-server)). |
 
 The room ships no address and no model's name: you type both. The config section is `notes`, not the first prototype's `ai`.
@@ -1207,10 +1251,11 @@ resolves to: on this network only when every one of them is. Everything else is 
 keys**, **Upload** or **From USB stick**), as the room's other keys are:
 
 ```json
-{"speech_key": "the speech service's key", "text_key": "the language model's key"}
+{"speech_key": "the speech service's key", "text_key": "the language model's key", "mail_password": "the mail relay's password"}
 ```
 
-Either may be left out: a server on your network may need none, and Anthropic's needs one. A typed field left blank keeps the
+Any may be left out: a server on your network may need none, and Anthropic's needs one; `mail_password` is the mail relay's,
+for the notes mailed to the organizer, and may hold a space. A typed field left blank keeps the
 key the room has for that service. The keys are never in `config.yaml`, never written to the journal and never sent back to a
 page, which is told only which services have a key and since when ("Keys for the speech service and the language model, saved
 <date>"). The file is not encrypted on the card: whoever has the card has the keys, as [SECURITY.md](../SECURITY.md) says of
@@ -1286,7 +1331,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `tv` | `enabled`, `brand`, `host`, `mac`, `pi_input`, `laptop_input`, `keep_on` | Optional manual defaults; selecting a TV on the table overrides these connection settings. `brand` is `lg` (default), `samsung`, `sony`, `roku`, `firetv` or `androidtv`; what differs for each is under [TV brands](#tv-brands). For an LG webOS TV configured manually, control starts when `enabled` is `true` (the room files in `deploy/rooms/` carry the block with `enabled: false`). The TV needs **LG Connect Apps** switched on in its settings, and **Mobile TV On** too unless Quick Start+ is on (the room guide's The TV section says where). `host` is the TV's address, which **Options**, then **TV**, then **Find TVs** lists on the table; `mac` is the TV's MAC address, which every Turn on needs (the wake-up message goes out first, so a missing or malformed one stops it even with Quick Start+), and a `mac` of digits only, such as `001122334455` or `10:20:30:40:50:59`, is a number to YAML and must be quoted. `pi_input` is the TV input the room Pi is on (the default, `HDMI_1`, is a guess). `laptop_input` is the TV input a laptop at the table is on, chosen under **Options**, then **TV**, as **Laptop input**; empty (the default) leaves the TV alone in Laptop mode. `keep_on` (default `true`) wakes the TV when the agent starts, before every join and after an unexpected off, and before every join it also switches the TV to `pi_input`, live TV and apps included, and leaves a TV whose state is not known alone; a manual **Off** from the table holds until a manual **On** or the next join (`held_off` lives in memory only, so a restart forgets it). For legacy LG configurations, the key the TV hands out at pairing is kept in `tv-client-key` under the data directory, mode 600, never in the config. Selected TVs and Samsung configurations use a separate key per brand and address. `croom --check-tv` checks the TV from a terminal. |
 | `laptop` | `enabled`, `gpio_pin`, `active_low`, `press_ms`, `usb_id`, `switch_wait_s` | On a Raspberry Pi only (a PC has no GPIO header for the relay). Laptop mode: the room's Logitech MeetUp lent to a laptop at the table through an ATEN US234 USB switch whose remote button a relay on the pin presses (`enabled` is `false` by default; `gpio_pin` is 17, which is header pin 11; `active_low` is `false`, set it for a relay that closes on a low level; `press_ms` is how long the button is held, 200; `switch_wait_s` is how long a press is given to move the MeetUp, 10 seconds). Where the MeetUp is is read from the Pi's USB: `usb_id` is its vendor and product id, `046d:0866` by default (`lsusb` shows it). `croom --check-laptop -c /etc/croom/config.yaml` shows the pin, the GPIO chip and where the MeetUp is now, and with `--switch` moves it once; stop croom first, which holds the pin. From the table, **Settings**, then **Laptop switch** has **Test the switch**, which presses through the running service, moves the MeetUp over and back and says what it saw (refused in a meeting, and while the switch is off in the settings). The wiring is in `docs/superpowers/specs/2026-10-27-laptop-switch-design.md`. |
 | `ai` | `enabled`, `backend` and a switch per feature | From the first prototype. Nothing in the room software acts on it, and no page of **Settings** shows it: the settings on **AI & dashboard** are `control.camera_auto_framing`, `control.occupancy` and `control.release_empty_minutes`, above, and the `notes` section, below. |
-| `notes` | `enabled`, `speech_kind`, `speech_address`, `speech_model`, `text_kind`, `text_address`, `text_model`, `language`, `allow_outside`, `keep_hours`, `keep_words`, `credentials_path`, `jitsi_servers` | Meeting notes ([Meeting notes](#meeting-notes)): **Settings**, then **AI & dashboard**, **Meeting notes**, applied at once. Off (`enabled: false`), no address and no model unless you type them, `language: any`, `allow_outside: false`, `keep_hours: 24` (1 to 168), `keep_words: true`; `credentials_path` is `/etc/croom/notes-credentials.json` once a key is saved there. An address outside this network is refused while `allow_outside` is off, and one outside it must be `https://`. On, with both services set, the table offers **Take notes** for a meeting in the room with no call, and in a Jitsi Meet call on a server under `jitsi_servers` (each also under `meeting.jitsi_domains`; empty, no call allows notes). |
+| `notes` | `enabled`, `speech_kind`, `speech_address`, `speech_model`, `text_kind`, `text_address`, `text_model`, `language`, `allow_outside`, `keep_hours`, `keep_words`, `credentials_path`, `jitsi_servers`, `cut_silence`, `mail_enabled`, `mail_host`, `mail_port`, `mail_security`, `mail_user`, `mail_from` | Meeting notes ([Meeting notes](#meeting-notes)): **Settings**, then **AI & dashboard**, **Meeting notes**, applied at once. Off (`enabled: false`), no address and no model unless you type them, `language: any`, `allow_outside: false`, `keep_hours: 24` (1 to 168), `keep_words: true`; `credentials_path` is `/etc/croom/notes-credentials.json` once a key is saved there. `cut_silence: true`; `mail_enabled: false`, `mail_port: 587`, `mail_security: starttls`, no relay and no sender unless you type them. An address outside this network is refused while `allow_outside` is off, and one outside it must be `https://`. On, with both services set, the table offers **Take notes** for a meeting in the room with no call, and in a Jitsi Meet call on a server under `jitsi_servers` (each also under `meeting.jitsi_domains`; empty, no call allows notes). |
 | `dashboard` | `enabled`, `url`, `enrollment_token`, `heartbeat_interval_seconds` | A room with `enabled: false`, or with no `url`, reports to no dashboard and works the same. The token comes from the dashboard's Provisioning page and works once: the room exchanges it for its own device key, which it keeps with its id in `dashboard-state.json` under the data directory, mode 600, never in the config and never in the log. A new token is needed only to enrol again: a reinstalled room, one removed from the dashboard, or one enrolled before device keys. |
 | Room settings files (not in the config file) | `settings-pin.json`, `devices.json`, `door-sign/`, `sign-pictures/` | Under the data directory: the Settings PIN, hashed (scrypt with a random salt), mode 600; the table Pis and door signs that joined the room or were refused, with their tokens hashed, mode 600; the door sign releases the TV Pi downloaded, the two newest; and the room's own photographs for the door sign, twelve at most. The root helper keeps its own record (restarts, updates, Wi-Fi changes, the release kept before) in `/var/lib/croom-admin`, root's alone. |
 

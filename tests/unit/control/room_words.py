@@ -14,7 +14,8 @@ RTL = ("ar", "fa")
 SCRIPTS = ("sign.js", "tv.js", "booking.js", "app.js", "devices.js", "notes.js", "notes-page.js")   # the scripts whose words are looked up by key
 # The agent's own words from the same catalogs, written T("key", "English") as the scripts write them: what the room tells a call it
 # takes notes of (spec 2026-11-30 AI in the room, phase 3), relative to the static folder
-AGENT_FILES = ("../../notes/call.py",)
+# (phase 4: and the mail of the notes to the booking's organizer)
+AGENT_FILES = ("../../notes/call.py", "../../notes/mail.py")
 PAGES = ("index.html", "sign.html", "tv.html", "notes.html")
 # The plural categories each language's catalog must give (Intl.PluralRules); "many" in French, Spanish and Portuguese is for millions,
 # which no count on the screens reaches, and is not asked for.
