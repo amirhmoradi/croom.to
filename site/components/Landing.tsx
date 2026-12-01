@@ -15,6 +15,7 @@ import {
   ChevronIcon,
   CloudOffIcon,
   CodeIcon,
+  FileIcon,
   Flag,
   KeyIcon,
   LaptopIcon,
@@ -31,8 +32,8 @@ export type GuideTeaser = { slug: string; title: string };
 
 const TRUST_ICONS = [CloudOffIcon, UserOffIcon, CodeIcon, KeyIcon];
 
-/** One per feature, in the order of landing.features: Zoom, Meet, booking, the TV, the camera, settings, updates, Laptop mode. */
-const FEATURE_ICONS = [VideoIcon, UserIcon, CalendarCheckIcon, TvIcon, CameraIcon, SlidersIcon, UndoIcon, LaptopIcon];
+/** One per feature, in the order of landing.features: Zoom, Meet, booking, the TV, the camera, settings, updates, Laptop mode, meeting notes. */
+const FEATURE_ICONS = [VideoIcon, UserIcon, CalendarCheckIcon, TvIcon, CameraIcon, SlidersIcon, UndoIcon, LaptopIcon, FileIcon];
 
 /**
  * Under the hero: how to start (one room, three steps), what a room is made
@@ -92,7 +93,7 @@ export default function Landing({
         <h2 id="features" className={h2}>
           {l.featuresTitle}
         </h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {l.features.map((f, i) => {
             const Icon = FEATURE_ICONS[i] ?? VideoIcon;
             return (

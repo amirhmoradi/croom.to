@@ -123,6 +123,7 @@ export const SITE_NL: SiteCopy = {
       { title: "Instellingen zonder terminal", body: "Sleutels, controles, logboeken, wifi en het aanmelden bij Google staan op het tafelscherm, achter een pincode." },
       { title: "Updates die zichzelf terugdraaien", body: "Een ruimte werk je bij vanaf de tafel. Komt ze daarna niet goed terug, dan keert ze vanzelf terug naar de vorige versie." },
       { title: "Een laptop is welkom", body: "Voor een gesprek via Webex, of een Teams-vergadering waaraan de ruimte niet kan deelnemen, leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel." },
+      { title: "Vergadernotities, als je ze wilt", body: "Een samenvatting, de besluiten en de actiepunten van een vergadering in de ruimte, of van een gesprek op je eigen Jitsi Meet-server, door de AI-dienst die je kiest. Alleen getest met nabootsingen." },
     ],
     worksTitle: "Wat vandaag werkt, en wat niet",
     works: {

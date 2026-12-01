@@ -7,15 +7,15 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "Checked on real hardware",
-    body: "The quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and booking in it, the system package, the SD card image, HTTPS on the room's pages, the room's screens in other languages and joining Microsoft Teams are tested in containers or against stand-ins only. Joining Jitsi Meet was also tried against a server in containers. The SD card image has never been started on a Raspberry Pi, and no room has been in a real Teams meeting. The next step is to confirm each of them in a real room.",
+    body: "The quick start, a PC as the room computer, TV control, the Microsoft 365 calendar and booking in it, the system package and the SD card image are tested in containers or against stand-ins only. So are HTTPS on the room's pages, the room's screens in other languages, joining Microsoft Teams and Meeting notes. Joining Jitsi Meet, and how a room tells a Jitsi Meet call that it takes notes, were also tried against a server in containers. The SD card image has never been started on a Raspberry Pi, no room has been in a real Teams meeting, and no room has taken notes with a real microphone. The next step is to confirm each of them in a real room.",
   },
   "zoom-outside-hosts": {
     title: "Zoom meetings hosted by other accounts, checked on a live meeting",
     body: "The way in is built: your own Meeting SDK app, approved by Zoom's review. It has not yet been verified against a live meeting hosted by an outside account.",
   },
   "ai-with-your-provider": {
-    title: "AI help in the room, with the provider you choose",
-    body: "Notes and a summary after a meeting, live captions and translation, with the AI service you choose or a model you host yourself. Off unless you switch it on, and the page will say what is sent where.",
+    title: "More AI help in the room, with the provider you choose",
+    body: "Meeting notes are built: a summary, the decisions and the action items of a meeting held in the room, or of a call on your own Jitsi Meet server, with the AI service you choose or a model you host yourself. Next: notes sent by mail to the meeting's organizer, then live captions and translation. Off unless you switch it on, and the table says what is sent where before anyone starts.",
   },
   "door-sign-https": {
     title: "HTTPS for the door sign app",

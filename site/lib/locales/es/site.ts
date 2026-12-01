@@ -120,6 +120,7 @@ export const SITE_ES: SiteCopy = {
       { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN." },
       { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa, y regresa por sí sola a la versión anterior si no vuelve a arrancar en buen estado." },
       { title: "Un portátil es bienvenido", body: "Para una llamada de Webex, o una reunión de Teams a la que la sala no puede unirse, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
+      { title: "Notas de reunión, cuando las quieras", body: "Un resumen, las decisiones y las tareas de una reunión en la sala, o de una llamada en tu propio servidor de Jitsi Meet, con el servicio de IA que elijas. Probadas solo con simulaciones." },
     ],
     worksTitle: "Qué funciona hoy y qué no",
     works: {

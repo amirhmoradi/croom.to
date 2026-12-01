@@ -3,15 +3,15 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "Gecontroleerd op echte hardware",
-    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket, de image voor de SD-kaart, HTTPS op de pagina's van de ruimte, de schermen van de ruimte in andere talen en deelnemen aan Microsoft Teams zijn alleen getest in containers of met nabootsingen. Deelnemen aan Jitsi Meet is ook geprobeerd met een server in containers. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi, en geen enkele ruimte heeft aan een echte Teams-vergadering deelgenomen. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
+    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket en de image voor de SD-kaart zijn alleen getest in containers of met nabootsingen. Dat geldt ook voor HTTPS op de pagina's van de ruimte, de schermen van de ruimte in andere talen, deelnemen aan Microsoft Teams en vergadernotities. Deelnemen aan Jitsi Meet, en hoe een ruimte een Jitsi Meet-gesprek laat weten dat ze notities maakt, zijn ook geprobeerd met een server in containers. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi, geen enkele ruimte heeft aan een echte Teams-vergadering deelgenomen, en geen enkele ruimte heeft notities gemaakt met een echte microfoon. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
   },
   "zoom-outside-hosts": {
     title: "Zoom-vergaderingen van andere accounts, gecontroleerd met een echte vergadering",
     body: "De route is gebouwd: je eigen Meeting SDK-app, goedgekeurd in de beoordeling van Zoom. Ze is nog niet geverifieerd met een echte vergadering die door een extern account wordt gehost.",
   },
   "ai-with-your-provider": {
-    title: "AI-hulp in de ruimte, met de aanbieder die je kiest",
-    body: "Notities en een samenvatting na een vergadering, live ondertiteling en vertaling, met de AI-dienst die je kiest of een model dat je zelf host. Staat uit totdat je het aanzet, en de pagina zal zeggen wat waarheen wordt gestuurd.",
+    title: "Meer AI-hulp in de ruimte, met de aanbieder die je kiest",
+    body: "Vergadernotities zijn er al: een samenvatting, de besluiten en de actiepunten van een vergadering in de ruimte, of van een gesprek op je eigen Jitsi Meet-server, met de AI-dienst die je kiest of een model dat je zelf host. Hierna: notities per e-mail naar wie de vergadering organiseert, daarna live ondertiteling en vertaling. Staat uit totdat je het aanzet, en het tafelscherm zegt wat waarheen wordt gestuurd voordat iemand begint.",
   },
   "door-sign-https": {
     title: "HTTPS voor de app van het deurbord",

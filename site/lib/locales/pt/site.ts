@@ -116,6 +116,7 @@ export const SITE_PT: SiteCopy = {
       { title: "Configurações sem terminal", body: "Chaves, verificações, registros, Wi-Fi e o login do Google ficam na tela da mesa, protegidos por um PIN." },
       { title: "Atualizações que se desfazem sozinhas", body: "A sala é atualizada pela mesa e retorna sozinha à versão anterior se não voltar funcionando bem." },
       { title: "Um notebook é bem-vindo", body: "Para uma chamada do Webex, ou uma reunião do Teams em que a sala não consegue entrar, o Laptop mode (modo notebook) empresta a câmera e a TV da sala a um notebook na mesa." },
+      { title: "Notas de reunião, quando você quiser", body: "Um resumo, as decisões e as tarefas de uma reunião na sala, ou de uma chamada no seu próprio servidor Jitsi Meet, feitos pelo serviço de IA que você escolher. Testadas só com simuladores." },
     ],
     worksTitle: "O que funciona hoje e o que não funciona",
     works: {
