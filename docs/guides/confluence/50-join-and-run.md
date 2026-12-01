@@ -33,6 +33,7 @@
 - **Mic**: turn it up if people in the call can't hear the room.
 - **TV**: a remote for the TV, if you need it.
 - **Magnify** (at the top): makes the TV's picture larger, to read a shared screen. Tap the spot you want to see, drag the box to move around, and tap **Whole picture** to put it back.
+- **Take notes** (at the top, beside **Magnify**): only in a Jitsi Meet call on your organization's own server, where IT has switched Meeting notes on (below).
 
 - **Pop-up questions.** If Zoom or Meet asks something (for example, the host asking the room to unmute), a card appears on the table with its buttons. Tap your answer. A notice that the meeting is being recorded is answered by the room itself, and its words stay under the meeting's name.
 - **The next meeting.** When the next booking is 10 minutes away, the top of the table shows "Next: 10:00 AM …". The room doesn't hang up for you.
@@ -47,3 +48,7 @@
 ## Notes of a meeting with no call
 
 Where IT has switched Meeting notes on, the table's main screen has **Take notes** when no call is on. It says where the sound and the words go and how long the notes are kept. **Tell everyone before you tap** **Start taking notes**. The TV then says "This room is taking notes", and the table shows a code: scan it with your phone to read the notes when the meeting is over. Anyone at the table can tap **Pause**, **Stop and write the notes** or **Stop and throw away**. Joining a call stops the notes. The notes are written by a language model: check them against what you remember.
+
+## Notes of a Jitsi Meet call
+
+In a Jitsi Meet call on a server your organization runs, **Take notes** is at the top of the meeting screen, and the card also listens to the people on the call. **Tell everyone before you tap** **Start taking notes**. Before it records anything, the room changes its name in the call to "Room name (taking notes)" and writes in the chat that it is taking notes; if Jitsi doesn't confirm both, nothing is recorded and the table says so. The button turns red while the room takes notes. **Leave** stops the notes, puts the room's name back and tells the chat. A Zoom, Google Meet or Teams call has no **Take notes**.
