@@ -72,7 +72,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 A top bar runs across every screen: the room's name and location, the time and date, the meeting's state and time in call, during a call "Next: 2:00 PM Weekly sync" from 10 minutes before the next booking, and "Can't reach the room" when the TV Pi does not answer. Below it, one view at a time. Every button has an icon before its label.
 
 - **Back everywhere.** Every screen below the idle screen has **Back**.
-- **Going home.** Options screens return to the idle screen after 10 minutes untouched. Meeting screens (Participants, Chat, Host, Magnify, TV, Mic) return to the meeting after 2 minutes.
+- **Going home.** Options screens return to the idle screen after 10 minutes untouched. Meeting screens (Participants, Chat, Host, Magnify, Take notes, TV, Mic) return to the meeting after 2 minutes.
 - **Second taps.** Anything hard to undo asks "Tap again to …" and waits 5 seconds for the second tap (4 seconds for Cancel and in Settings).
 - **Mis-tap guard.** Taps are ignored for half a second after the layout shifts or a dialog appears.
 
@@ -113,6 +113,10 @@ A room the installer wrote the config for starts on its first run. Its idle scre
 
 Only where IT has switched **Meeting notes** on, and for a meeting held in the room with no call. The card says where the sound and the words go ("The sound goes to whisper.lan, on this network."), how long the notes are kept, and "Tell everyone before you start.", then **Start taking notes** and **Cancel**. Notes start only on this table screen when it opens the room page over HTTPS (set up with `--url https://<room>:8443/`): over plain HTTP the card says so and offers no start. While the room listens, the TV says "This room is taking notes", the card has **Pause** / **Go on**, **Stop and write the notes** and **Stop and throw away** (second tap), and a QR code with the notes' link that people scan with their phones. Anyone at the table may pause or stop, with no PIN. The room stops by itself after three hours, and when a call is joined. Verified against stand-ins only; the reference's "Meeting notes" has the rest.
 
+### Take notes, in a Jitsi Meet call
+
+Only in a Jitsi Meet call on a server named under **Jitsi servers your organization runs** in Settings, never in a Zoom, Google Meet or Teams call. **Take notes** is then in the top bar, beside **Magnify** (its picture alone while the bar also shows the next booking), and opens the same card, which says the room listens "to the people here and to the people on the call" and that its name in the call becomes "Room name (taking notes)". On **Start taking notes** the room first changes its name in the call and writes in the chat that it is taking notes; only when Jitsi has confirmed both does it record, its microphone and what its speaker plays, marked "In the room" and "On the call". If Jitsi does not confirm, nothing is recorded and the card says so ("The call could not be told, so nothing was recorded: …"). While the room listens the button is red and says **Taking notes** (**Notes paused** while paused; the name in the call stays). **Leave**, the call ending and being removed from it stop the notes; every stop puts the room's name back and tells the chat. Verified against stand-ins, and the name and the chat message tried against a self-hosted Jitsi Meet in containers; the reference's "Notes of a call on your own Jitsi Meet server" has the rest.
+
 ### Book room and Use now
 
 1. Tap **Book room**. Choose the day: today and the next six.
@@ -147,7 +151,7 @@ Opens by itself during a call. It is laid out as a control deck.
 | Second row | **Captions on** / **off**; on Zoom **Gallery view** / **Speaker view**, on Meet **Layout** (Auto, Tiled, Spotlight, Sidebar); **Hide self view** / **Show self view**; **Participants (N)**; **Chat (N)**; **Host** when the room is host or co-host. |
 | Camera strip | **Frame people**, **Tracking on** / **Tracking off** (only where the room can follow people: the AI HAT and a camera that says where it points), the saved presets (Wide, Table, Whiteboard by default), the arrows (hold to move; the middle key is Home) and **Zoom in** / **Zoom out**, with a line saying what the camera did. Not shown while the laptop has the camera or a dialog card is up. |
 | Dock | **Sound**: volume slider, **Quieter** / **Louder**, **Mute speaker**, and **Mic** for the mic level. **Camera**: presets and nudges. **Upcoming meetings**. |
-| Top bar | **Magnify**: the TV's picture made larger (below). **Touchpad**: a full-screen touchpad on the TV Pi's mouse. **TV**: the remote. |
+| Top bar | **Take notes**: in a Jitsi Meet call on your organization's own server (above). **Magnify**: the TV's picture made larger (below). **Touchpad**: a full-screen touchpad on the TV Pi's mouse. **TV**: the remote. |
 | Dialog card | A Zoom or Meet question that waits for a tap ("Zoom asks" / "Meet asks" when untitled), with the platform's own buttons. Questions the room is set to answer are answered by themselves: Zoom's "This meeting is being recorded" among them, whose **Leave Meeting** the room never presses. |
 
 - **Participants.** Each person with Host, Hand raised, Muted or Video off, and "(this room)". **Pin** / **Unpin** for anyone. As host: **Mute** one person and **Remove** (second tap). On Meet, a **Waiting room** with **Admit** and **Deny**. On Meet the list is read from Meet's people panel while this screen is open ("Reading the list from Meet").

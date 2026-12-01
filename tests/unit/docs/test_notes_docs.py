@@ -42,20 +42,55 @@ def test_the_defaults_and_the_range_are_the_configs():
         assert words in SECTION_FLAT, words
 
 
-def test_the_group_and_every_document_say_notes_are_of_a_meeting_in_the_room_verified_against_stand_ins_only():
+def test_the_group_and_every_document_say_which_meetings_and_verified_against_stand_ins_only():
     title, words = GROUPS[NOTES]
-    assert title == "Meeting notes" and "take notes of one meeting held in the room, with no call" in words
+    assert title == "Meeting notes" and "take notes of one meeting: one held in the room with no call, or a call on a Jitsi Meet server your organization runs" in words
     assert "Verified against stand-in services only." in words
-    assert "**This version takes notes of a meeting held in the room, with no call.** No call allows notes yet" in SECTION_FLAT
+    assert ("**This version takes notes of a meeting held in the room, with no call, and of a call on a Jitsi Meet server your "
+            "organization runs and names in Settings**") in SECTION_FLAT
+    assert ("No other call allows notes: a room in a Zoom, Google Meet or Teams call, or in a Jitsi Meet call on any other server, "
+            "offers no **Take notes**") in SECTION_FLAT
     assert ("**Verified against stand-ins only**: a stand-in for `pw-record` and stand-in services, never a real microphone in a real "
             "room, never a real hosted provider, never on a Raspberry Pi.") in SECTION_FLAT
     assert ("**Meeting notes**, when switched on, are kept on the room device for a set time, encrypted with a key that is only in the "
             "link shown on the table screen.") in SECURITY
     assert "a way to read meeting notes without their link" in SECURITY
-    assert "Meeting notes are taken of a meeting held in the room only, with no call" in FLAT
+    assert ("In a call, notes are taken only of a Jitsi Meet call on a server you name as your organization's own, judged by the server "
+            "the meeting's frame comes from") in SECURITY
+    assert ("Meeting notes are taken of a meeting held in the room, with no call, and of a call on a Jitsi Meet server the organization "
+            "runs and names in **Settings**, never of a Zoom, Google Meet or Teams call") in FLAT
     agents = " ".join((REPO / "AGENTS.md").read_text(encoding="utf-8").split())
-    assert ("Meeting notes are taken of a meeting held in the room with no call only (no call allows them yet), verified against "
-            "stand-in services and a stand-in for `pw-record`, never with a real microphone in a real room.") in agents
+    assert ("Meeting notes are taken of a meeting held in the room with no call, and of a call on a Jitsi Meet server the organization "
+            "runs (told in the room's name and in the chat before anything is recorded), never of a Zoom, Google Meet or Teams call; "
+            "verified against stand-in services and a stand-in for `pw-record`, and the telling of a call against a self-hosted Jitsi "
+            "Meet in containers, never with a real microphone in a real room.") in agents
+    readme = " ".join((REPO / "README.md").read_text(encoding="utf-8").split())
+    assert "No Zoom, Google Meet or Teams call allows notes." in readme
+
+
+def test_notes_of_a_call_are_the_codes():
+    """The reference's "Notes of a call on your own Jitsi Meet server" held to the code (phase 3)."""
+    from croom.meeting.providers import jitsi
+    from croom.notes import call, recorder, writing
+    section = " ".join(REFERENCE.split("\n### Notes of a call on your own Jitsi Meet server\n", 1)[1].split("\n### ", 1)[0].split())
+    assert "**Jitsi servers your organization runs** (`notes.jitsi_servers`, empty until you name one)" in section
+    assert BY_PATH["notes.jitsi_servers"].label == "Jitsi servers your organization runs" and NotesConfig().jitsi_servers == []
+    words = call.told("Room name")
+    assert f"to “{words['name']}”" in section or f"“{words['name']}”" in section
+    assert f'"{words["started"]}"' in section and f'"{words["stopped"]}"' in section
+    assert jitsi.JitsiProvider.PAGE_WAITS["confirmMs"] == 5000 and "Each has five seconds." in section
+    assert call.NAME_MAX == 50 and "Jitsi keeps the first 50 characters of a name" in section
+    assert recorder.CAPTURE_SINK == '{ "stream.capture.sink": true }'
+    assert recorder.command(Path("x.wav"), None, capture_sink=True)[:9] == [
+        "pw-record", "--rate", "16000", "--channels", "1", "--format", "s16", "-P", recorder.CAPTURE_SINK]
+    assert "`pw-record --rate 16000 --channels 1 --format s16 -P '{ \"stream.capture.sink\": true }'`" in section
+    assert (writing.IN_THE_ROOM, writing.ON_THE_CALL) == ("In the room", "On the call")
+    assert ("The room's microphone may also have picked up the call from the room's speaker, so the same words may appear under both "
+            "marks") in writing.CALL_INSTRUCTIONS
+    assert "the room's microphone may also have picked up the call from the room's speaker, so the same words may appear under both marks" in section
+    assert '"The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message."' in section
+    from croom.notes.room import NOT_TOLD
+    assert NOT_TOLD["chat"] + "." == "The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message."
 
 
 def test_the_notes_of_a_meeting_in_the_room_are_the_codes():

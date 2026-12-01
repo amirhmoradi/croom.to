@@ -26,6 +26,7 @@ the body as JSON or the multipart form's fields (the file as its size).
 import asyncio
 import re
 import threading
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from aiohttp import web
@@ -36,6 +37,28 @@ SENTENCE = ("This is the room checking its speech service. The meeting will star
 FIRST = re.compile(r"The first code word is (\w+)\.")
 LAST = re.compile(r"The last code word is (\w+)\.")
 SHORT_REPLY = "The launch moves to Thursday, and Sam tells the customer by Monday."
+# Phase 3: what the far end of a call says, in call-recording.wav (six seconds of silence, then this, read by Flite's voice slt). A
+# piece cut from that recording is "heard" as this sentence, and a piece of nothing but silence as no words; any other, as SENTENCE.
+CALL_SENTENCE = ("This is the far end of the call. We agree to ship the new release on Friday, and Ana sends the notes to the "
+                 "customer.")
+CALL_RECORDING = Path(__file__).with_name("call-recording.wav")
+
+
+def samples_of(wav: bytes) -> bytes:
+    """A 16 kHz WAV file's samples (after its 44-byte header, as the room's pieces are written)."""
+    return wav[44:] if wav[:4] == b"RIFF" else wav
+
+
+def heard(wav: bytes) -> str:
+    """What the stand-in speech service hears in a piece."""
+    if wav[8:12] != b"WAVE":
+        return SENTENCE
+    samples = samples_of(wav)
+    if samples and not samples.strip(b"\x00"):
+        return ""
+    if samples and samples in samples_of(CALL_RECORDING.read_bytes()):
+        return CALL_SENTENCE
+    return SENTENCE
 
 
 def tokens_of(text: str) -> int:
@@ -104,7 +127,9 @@ class Services:
 
     async def transcriptions(self, request):
         form = await request.post()
-        fields = {name: (len(value.file.read()) if hasattr(value, "file") else value) for name, value in form.items()}
+        uploaded = form["file"].file.read() if hasattr(form.get("file"), "file") else b""
+        fields = {name: (len(uploaded) if name == "file" else len(value.file.read()) if hasattr(value, "file") else value)
+                  for name, value in form.items()}
         self.requests.append((request.path, dict(request.headers), fields))
         if self._bearer_refused(request):
             return self._openai_error(401)
@@ -114,12 +139,12 @@ class Services:
         what = self._what(request)
         if not fields.get("file") or not fields.get("model"):
             return web.json_response({"error": {"message": "file and model are required"}}, status=400)
-        text = "" if what == "empty" else SENTENCE
+        text = "" if what == "empty" else heard(uploaded)
         if fields.get("response_format") == "verbose_json":
             if what == "no_verbose":
                 return web.json_response({"error": {"message": "response_format verbose_json is not supported"}}, status=400)
             if what != "no_times":
-                first, second = SENTENCE.split(". ", 1)
+                first, second = (text or SENTENCE).split(". ", 1)
                 return web.json_response({"task": "transcribe", "language": "english", "duration": 6.37, "text": text, "segments": [
                     {"id": 0, "seek": 0, "start": 0.0, "end": 2.9, "text": " " + first + ".", "tokens": [], "temperature": 0.0},
                     {"id": 1, "seek": 0, "start": 2.9, "end": 6.37, "text": " " + second, "tokens": [], "temperature": 0.0},

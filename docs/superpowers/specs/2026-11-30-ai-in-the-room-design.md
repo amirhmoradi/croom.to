@@ -6,6 +6,9 @@ says a thing only once the phase that makes it true has landed. **Phase 1 (the s
 (`src/croom/notes/`, plan `docs/superpowers/plans/2026-11-30-meeting-notes-services.md`); where it departs from this note, the
 sentence below was changed with it and says so ("Phase 1:"). **Phase 2 (notes of a meeting in the room, with no call) is built**
 (plan `docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md`), tested against stand-ins only; its departures say "Phase 2:".
+**Phase 3 (notes of a call on the organization's own Jitsi Meet server) is built** (plan
+`docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md`), tested against stand-ins, and the telling of a call tried against a
+self-hosted Jitsi Meet in containers; its departures say "Phase 3:".
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
@@ -187,7 +190,15 @@ nothing else about them.
 name becomes "Room name (taking notes)" and stays so, which every participant list and tile shows to people who join later; and
 the room writes in the chat: "Room name is taking notes of this meeting with an AI model. Tell the room if you object: anyone
 there can stop it." When notes stop, the name goes back and the chat says so. If the chat message is not confirmed, nothing
-starts (decision 6).
+starts (decision 6). Phase 3: built so, and the name is confirmed too: Jitsi's own events in the room's page (`displayNameChange`
+for the room's own id with the new name, then `outgoingMessage` with the message) must each come within five seconds, or nothing
+is recorded, the name goes back and the table says which did not come. The words are in the room's language, from the room
+screens' catalogs, and the chat at the stop says "Room name has stopped taking notes of this meeting." Jitsi keeps the first 50
+characters of a name, so a long room name is shortened to keep "(taking notes)" whole. While notes are paused the name stays
+"Room name (taking notes)" and the chat is not told: the notes of that call are still under way and **Go on** resumes them without
+telling it again; the TV says "Notes paused". Which calls: a new setting, **Jitsi servers your organization runs**
+(`notes.jitsi_servers`, empty by default, each also under `meeting.jitsi_domains`, which says only which servers a room may join
+and may name `meet.jit.si`), judged by the server the meeting's frame really comes from, as the TV's browser has it.
 
 ## 4. How a room could hear a meeting
 
@@ -211,7 +222,11 @@ microphone from PipeWire. The room software touches levels only (`pw-dump`, `wpc
 **A, as it would be done.** `pw-record` takes a stream from a node named by `--target`, at a rate and format it is given, into a
 WAV file (PipeWire's manual page for `pw-cat`). Recording what a sink plays needs the stream property `stream.capture.sink`,
 which an example in PipeWire's Rust bindings and community notes use and its manual page does not describe. Neither was tried on
-a room.
+a room. Phase 3: PipeWire's own documentation of its loopback module does name it, for exactly this: "if you want to capture sink
+monitor ports, uncomment the next line and set the target.object to the sink name. #stream.capture.sink = true"
+([module-loopback](https://docs.pipewire.org/page_module_loopback.html)), and `pw-record` takes stream properties as a JSON object
+(`-P`, its manual page). The room records the call with `pw-record --rate 16000 --channels 1 --format s16 -P '{ "stream.capture.sink":
+true }'` and no target: the default sink, which the room's volume setting makes its speaker. Still not tried on a room.
 
 ### 4.3 What each platform says (looked up 2026-11-30)
 
@@ -549,6 +564,9 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    "The room will listen to this meeting: to the people here [and to the people on the call]. The sound goes to *whisper.lan,
    on this network*. The words go to *api.mistral.ai, outside this network*. The notes are kept 24 hours for whoever scans the
    code. Tell everyone before you start." Then **Start taking notes** and **Cancel**.
+   Phase 3: built so; in a call the card says "to the people here and to the people on the call" and that the room's name becomes
+   "Room name (taking notes)" and it writes in the chat first; beside the next booking's warning the button is its picture alone,
+   as **Magnify**'s is, so that the kiosk's bar keeps its one row.
 3. **Telling.** The TV's badge, the table's red tile, and on a call the name and the chat message (section 3). A call that
    could not be told has no notes.
 4. **Listening.** `pw-record` writes the room's microphone, and on a call what the room's speaker plays, at 16 kHz into a
@@ -561,10 +579,18 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    systemd-logind mounts as tmpfs for the autologin session. That folder is usually a tenth of the memory, so the room also stops
    and writes the notes when less than 24 MB is left there. The three hours are counted from the start, pauses included, so the
    badge cannot stay up for longer. Pause ends a take of `pw-record` and going on starts the next: nothing is recorded between.
+   Phase 3: in a call both streams are recorded side by side into the same folder (`take-<n>.wav` and `call-<n>.wav`), each under
+   these limits and rules; two streams take twice the memory, so the room stops and writes sooner (about 50 minutes on a 2 GB
+   Raspberry Pi). Pause and **Go on** take both; **Go on** reads the call's server again first.
 5. **Stopping.** Anyone at the table, with no PIN: **Stop and write the notes**, or **Stop and throw away**. Leaving a call
    stops it. Joining a call on a platform where notes are not offered stops it first, and the table says so. Phase 2: in this
    phase no call allows notes, so any join stops them first (and writes them); so does handing the camera, microphone and speaker
    to the laptop, and the microphone's own stop. **Stop and throw away** asks twice.
+   Phase 3: a join still stops notes of a meeting in the room (a join is only ever from no call); notes of a call stop, and are
+   written, when the table's **Leave** is tapped (before the room hangs up, so that the call is told), when the call ends or the
+   room is removed from it or Jitsi loses it, when the meeting's page is no longer the one told, when the call's recording stops
+   by itself, and when its server is taken off the list in Settings. Every stop puts the name back and tells the chat while the
+   room is still in the call, the stop of the room software too.
 6. **The code.** While notes are being taken the card on the table shows a QR code and a short address. Only an allowed table
    screen is given them, by the rule the camera's live picture already follows: the socket's own address must be that of a
    table screen allowed in **Settings** that checked in within 30 seconds. `/api/status` never carries them. People scan the
@@ -580,6 +606,10 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    energy of 20 ms frames) of the minute before its ten-minute mark, from the end of the take, so the memory used grows by one
    piece at most. The waits between tries grow from 5 seconds to 5 minutes, and the hour is counted from the first failure of the
    meeting's writing. A refusal, a reply cut at the length limit and words longer than the model's context are not tried again.
+   Phase 3: in a call each stream is sent in its own pieces, and the words are merged in time order. The fixed instructions gain
+   one sentence when there are words from the call: the room's microphone may also have picked up the call from the room's
+   speaker, so the same words may appear under both marks, to be counted once. That the double is removed is not claimed
+   (section 13).
 8. **Keeping.** The notes and the words are one file in `/var/lib/croom/notes/`, mode 600, encrypted (AES-GCM, with the
    `cryptography` library the room already has) with a key that is only in the link. The room keeps the file under a hash of
    the link's first half and never keeps the key. So the room's own user, a copy of the card, and a later bug in a route
@@ -635,7 +665,7 @@ and every document says "verified against stand-ins only" until someone has run 
 | **0** | The owner's decisions (section 2), written into this note. The public words (section 12) agreed. No code. **Done on 2026-11-30.** | | |
 | **1** | **The services, and no microphone.** The interface of 7.3, the two provider files, the **Meeting notes** group in **Settings**, the key file through the root helper, **Check**, and "on this network" or "outside this network" from the address. | A stand-in server (aiohttp, as the Microsoft 365 tests have) that answers `/v1/audio/transcriptions`, `/v1/chat/completions` and `/v1/messages` in the documented shapes, and misbehaves on request: a 401, a 429, a timeout, a refusal, a reply cut short, a model that read less than it was sent. An outside address refused while the switch is off. The key never in a log, a page or `config.yaml`. | **Check** says what each service answered and where it is. Nothing can be recorded yet. |
 | **2** | **Notes of a meeting in the room.** **Built on 2026-11-30, tested against stand-ins only.** The card, the badge on the TV, the red tile, Pause, the two Stops, the three-hour limit, the pieces, the writing, the encrypted file, the code for the allowed table screen only, the notes page on the HTTPS port, the deleting. | `pw-record` behind the runner the sound tests already fake, writing a WAV that ships with the tests. The stand-in services. The page in a real browser at 1280 by 800. The store: no file opens without the link, each is gone on time, no route lists them, `/api/status` says only that notes are on. The reference, the privacy words and `SECURITY.md` held to the code by `tests/unit/docs`. | A whole meeting's notes, on a development machine with a microphone and a stand-in or a real service |
-| **3** | **A call on the organization's Jitsi server** (Jitsi Meet is on `main` since #63). The second stream, the name, the chat message with its confirmation, stopping on leave. | The Jitsi stand-in the provider's tests have (`jitsi_stub.py`), taught to confirm or to swallow the chat message and the name. A fake runner for the second stream. | Notes of a Jitsi call, both sides marked |
+| **3** | **A call on the organization's Jitsi server** (Jitsi Meet is on `main` since #63). **Built on 2026-12-01, tested against stand-ins; the name and the chat message also tried against a self-hosted Jitsi Meet in containers.** The second stream, the name, the chat message with its confirmation, stopping on leave. | The Jitsi stand-in the provider's tests have (`jitsi_stub.py`), taught to confirm or to swallow the chat message and the name. A fake runner for the second stream. | Notes of a Jitsi call, both sides marked |
 | **4** | **Less sound sent, and mail.** Silence cut on the Pi before sending; notes mailed to a booking's organizer through a relay the organization names, if the owner chose (b) in decision 2. | Recordings with known silences. A stand-in mail server. | The same notes for fewer minutes billed; a mail that arrives |
 | **5** | **Zoom and Google Meet**, only as the owner decides in 1: Zoom's own captions as text; Google's own transcript, or the room's own recording with its own notice. | The Zoom stub taught the caption event. A stand-in for Google's Meet API, as its participants list has. | Depends on the decision |
 | **Later** | Captions of the room's own making for a meeting with no call and for Jitsi, then translation; speech on the Pi itself for a room with nothing else. Each needs its own note: a stream is another interface, and captions on the TV are another promise. | | |
@@ -706,13 +736,24 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
 - **Google.** Whether Google applies its "automated means" clause to a signed-in browser. How long the paid Gemini API keeps
   what it logs. Vertex AI's prices.
 - **Jitsi.** The terms of Jitsi as a Service (8x8's site refused every request). The command by which a room would change its
-  name during a call (`displayName`) is from memory and was not looked up.
+  name during a call (`displayName`) is from memory and was not looked up. Phase 3: looked up on 2026-12-01 and tried. The
+  handbook's command is `displayName`, "Sets the display name of the local participant", with the new name as its one argument
+  ([IFrame API commands](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe-commands/)); `sendChatMessage` takes the
+  message and an empty `to` for the whole group. The events that report them are `displayNameChange` (`id`, `displayname`) and
+  `outgoingMessage` (`message`, `privateMessage`) ([IFrame API events](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe-events/)).
+  The handbook does not say that `displayNameChange` comes for one's own name; a self-hosted server (release `stable-11509-1`, in
+  containers) sent it for the room's own id within milliseconds, sent `outgoingMessage` for the room's own message, showed both to
+  a second participant (the message under the new name), kept the first 50 characters of a longer name, and named a room that had left under the new name by its own name when it joined
+  again (Jitsi keeps its settings in the browser, but the join's `userInfo.displayName` wins).
 - **Prices and terms.** Azure OpenAI's and most of Amazon Bedrock's prices; how long Azure's abuse monitoring keeps data;
   whether Mistral's paid plan trains by default; what Mistral keeps of sound. OpenAI's, Google's and the speech providers'
   pages were read through the summarizing tool: every figure should be read again on the day anything is published.
 - **The Pi.** whisper.cpp's speed on a Pi 5; any model's speed on a Pi that is in a call; a multilingual model on a Pi; how any
   small model does with a table microphone in a real room (the published error rates are for read speech).
 - **Sound.** Whether PipeWire on Raspberry Pi OS records what a sink plays with `stream.capture.sink` as the example code says.
+  Phase 3: PipeWire's documentation of its loopback module names the property for this (section 4.2), and the room uses it with
+  the default sink; it was not run on any machine, nor checked that WirePlumber links such a stream with no target to the
+  default sink's monitor.
   Whether `$XDG_RUNTIME_DIR` is in memory on a room computer.
   Whether the speakerphone removes the call from the microphone's stream as PipeWire hands it over, or the room would
   transcribe the far end twice.
@@ -730,7 +771,9 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
 - **Everything practical.** Nothing was run for this note: no recording, no model, no service, on any hardware. Phase 1 was
   tested against stand-ins, and tried by hand against whisper.cpp's and llama.cpp's servers in containers on a development
   machine; no hosted provider was called. Phase 2 was tested against a stand-in for `pw-record` and stand-in services: no
-  microphone was recorded and no room was used.
+  microphone was recorded and no room was used. Phase 3 was tested against the Jitsi stand-in, a stand-in for `pw-record` for both
+  streams and stand-in services; the name and the chat message were tried against a self-hosted Jitsi Meet in containers with a
+  second browser as the other person. No call was recorded, and no speaker, microphone or room was used.
 
 ## 14. How this was looked up
 
@@ -759,6 +802,7 @@ chart in workshop slides and are approximate.
 [Meet transcripts](https://support.google.com/meet/answer/12849897) ·
 [Meet "Take notes for me"](https://support.google.com/meet/answer/14754931) ·
 [Jitsi IFrame API events](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe-events/) ·
+[Jitsi IFrame API commands](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe-commands/) (read 2026-12-01) ·
 [Jitsi transcription](https://github.com/jitsi/handbook/blob/master/docs/devops-guide/transcription.md) ·
 [Jitsi's new transcription architecture](https://jitsi.org/blog/a-new-architecture-for-transcription-and-more/) ·
 [meet.jit.si terms](https://jitsi.org/meet-jit-si-terms-of-service/).
@@ -809,7 +853,8 @@ chart in workshop slides and are approximate.
 [Azure Speech pricing](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/) ·
 [Google Speech-to-Text pricing](https://cloud.google.com/speech-to-text/pricing) ·
 [AssemblyAI pricing](https://www.assemblyai.com/pricing) ·
-[PipeWire's pw-cat](https://docs.pipewire.org/page_man_pw-cat_1.html).
+[PipeWire's pw-cat](https://docs.pipewire.org/page_man_pw-cat_1.html) ·
+[PipeWire's loopback module](https://docs.pipewire.org/page_module_loopback.html) (read 2026-12-01).
 
 **The law and the practice.**
 [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) ·

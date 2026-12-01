@@ -166,7 +166,7 @@ def _section(cls, value: Any, where: str):
     return cls(**{key: setting for key, setting in value.items() if key in known})
 
 
-def _jitsi_domains(values: List[Any]) -> List[str]:
+def _jitsi_domains(values: List[Any], where: str = "meeting.jitsi_domains") -> List[str]:
     """The room's Jitsi Meet servers as the room compares them (croom.links.jitsi_domain): an entry that is not a server's name is left
     out with a warning, so that a slip in a hand-written file can never widen what the room opens."""
     from croom.links import jitsi_domain
@@ -175,7 +175,7 @@ def _jitsi_domains(values: List[Any]) -> List[str]:
     for value in values:
         domain = jitsi_domain(value)
         if not domain:
-            logger.warning(f"meeting.jitsi_domains: {value!r} is not a server's name (such as meet.example.org): left out")
+            logger.warning(f"{where}: {value!r} is not a server's name (such as meet.example.org): left out")
         elif domain not in kept:
             kept.append(domain)
     return kept
@@ -257,8 +257,8 @@ class AIConfig:
 @dataclass
 class NotesConfig:
     """Meeting notes (spec 2026-11-30 AI in the room, sections 7.3 and 7.4): the speech service and the language model the
-    organization names, each a kind, an address and a model's name. This version sets them up and checks them (Settings, AI &
-    dashboard, Check); it records nothing and takes no notes. The room ships no address and no model: both are typed. The keys are
+    organization names, each a kind, an address and a model's name, set up and checked in Settings, AI & dashboard (Check), and the
+    Jitsi Meet servers whose calls a room may take notes of (croom.notes.room). The room ships no address and no model: both are typed. The keys are
     in credentials_path (/etc/croom/notes-credentials.json on a room device), never in this file. Not the first prototype's `ai`
     section, which room configs still carry."""
     enabled: bool = False
@@ -273,6 +273,12 @@ class NotesConfig:
     keep_hours: int = 24            # Keep notes for (hours), 1 to 168
     keep_words: bool = True         # Keep the words with the notes
     credentials_path: str = ""
+    # Phase 3: the Jitsi Meet servers the organization runs, whose calls a room may take notes of. Each must also be on
+    # meeting.jitsi_domains (which says only which servers a room may join); empty, notes are never offered in a call.
+    jitsi_servers: List[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        self.jitsi_servers = _jitsi_domains(_listed(self.jitsi_servers, [], "notes.jitsi_servers"), "notes.jitsi_servers")
 
 
 @dataclass
@@ -487,6 +493,7 @@ class Config:
                 "keep_hours": self.notes.keep_hours,
                 "keep_words": self.notes.keep_words,
                 "credentials_path": self.notes.credentials_path,
+                "jitsi_servers": list(self.notes.jitsi_servers),
             },
             "audio": {
                 "backend": self.audio.backend,

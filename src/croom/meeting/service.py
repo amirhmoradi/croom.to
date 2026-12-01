@@ -425,6 +425,12 @@ class MeetingService(Service):
         return MeetingState.IDLE
 
     @property
+    def active_provider(self) -> Optional[MeetingProvider]:
+        """The provider of the meeting the room is in, or joining; None in no meeting. Meeting notes of a call reach the Jitsi
+        provider's telling and the server its call is on through it (spec 2026-11-30 AI in the room, phase 3)."""
+        return self._active_provider
+
+    @property
     def current_meeting(self) -> Optional[MeetingInfo]:
         """Get current meeting info."""
         if self._active_provider:

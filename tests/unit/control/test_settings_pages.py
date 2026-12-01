@@ -342,8 +342,8 @@ def test_the_ai_page_has_meeting_notes_which_says_what_take_notes_does_and_refus
         group = page.locator(".setting-group[data-group='notes']")
         assert group.locator(".setting-group-title").inner_text() == "Meeting notes"
         assert group.locator(".setting-group-words").inner_text().startswith(
-            "A person at the room's table screen can take notes of one meeting held in the room, with no call: the TV and the table "
-            "say so while the room listens.")
+            "A person at the room's table screen can take notes of one meeting: one held in the room with no call, or a call on a "
+            "Jitsi Meet server your organization runs and names below.")
         assert "Verified against stand-in services only." in group.locator(".setting-group-words").inner_text()
         assert page.locator("#setting-notes-enabled").get_attribute("aria-checked") == "false"       # off until switched on
         assert page.locator("#setting-notes-allow-outside").get_attribute("aria-checked") == "false"

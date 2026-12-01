@@ -290,19 +290,23 @@ describe("pages", () => {
   });
 
   test("privacy: meeting notes as section 12 of the AI design note words them, the services named, and their keys", () => {
-    // Phase 2 of the AI design note (docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md): notes of a meeting in the room, with no
-    // call. Its section 12's words, with "in a call" left out: no call allows notes yet.
+    // Phases 2 and 3 of the AI design note (docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md): notes of a meeting in the room,
+    // and of a call on a Jitsi Meet server the organization runs. Its section 12's words, "in a call" back in, with which calls said.
     const en = SITE_COPY.en;
     const privacy = texts(en.privacy);
     for (const words of [
       "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record or transcribe a meeting unless Meeting notes is switched on in the room's Settings and a person in the room then starts it for that one meeting.",
-      "Meeting notes is off until you switch it on. While a room takes notes, its TV and its table screen say so. The room then sends the sound of that meeting to the speech service you chose, and its words to the language model you chose, and to nobody else. If both run on your own network, nothing leaves it. If you chose a hosted service, that service receives the sound or the words and keeps them under its own terms, and the table screen names it before anyone starts.",
+      "Meeting notes is off until you switch it on. While a room takes notes, its TV and its table screen say so, and in a call the room tells the other people in its name and in the chat. It takes notes of a call only on a Jitsi Meet server you run, never of a Zoom, Google Meet or Teams call. The room then sends the sound of that meeting to the speech service you chose, and its words to the language model you chose, and to nobody else. If both run on your own network, nothing leaves it. If you chose a hosted service, that service receives the sound or the words and keeps them under its own terms, and the table screen names it before anyone starts.",
       "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard.",
       "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
     ])
       expect(privacy).toContain(words);
     expect(privacy.join(" ")).not.toContain("does not record, transcribe or send anything anywhere");
-    expect(privacy.join(" ")).not.toContain("in a call the room tells");
+    for (const l of LANG_CODES) {
+      // The second paragraph of the camera section: in a call the room tells the others, and which calls (a Jitsi Meet server you run)
+      const notes = SITE_COPY[l].privacy.sections.find((s) => s.paras?.some((p) => p.includes("24")))?.paras?.[1] ?? "";
+      for (const name of ["Jitsi Meet", "Zoom", "Google Meet", "Teams"]) expect(notes, `${l}: the notes paragraph names ${name}`).toContain(name);
+    }
     expect(en.landing.faq.find((f) => f.q === "Does the room listen or record?")?.a).toBe(
       "Not unless you switch it on. The camera and the microphone are used by the meeting. With Meeting notes switched on in Settings, a person in the room can have the room take notes of one meeting: the TV says so, the sound goes to the speech service you chose and nowhere else, and it is deleted once it is words."
     );

@@ -1194,6 +1194,17 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
    listens, as a muted microphone's tile does in a call; the card of its own says where the sound and the words go, with the code beside. */
 #actions .button.off { background: #B42318; border-color: #FDA29B; color: #fff; }
 #actions .button.off:hover { background: #912018; }
+/* Phase 3: in a Jitsi call that allows notes, Take notes is in the top bar beside Magnify, and red (it says Taking notes, or Notes
+   paused) while the room takes notes of the call. */
+body[data-state="meeting"] .button.nav.notes-on { background: #B42318; border-color: #FDA29B; color: #fff; }
+body[data-state="meeting"] .button.nav.notes-on:hover { background: #912018; }
+/* Beside the warning of the next booking, the kiosk's one row has no room for its words either: its picture alone, a square, as Magnify's
+   (it is named for a screen reader, notes.js), and the warning gives up a little more of its width. */
+@media (min-width: 1024px) {
+  .top:has(.next-warning:not([hidden])) #open-notes { width: 64px; padding: 0; }
+  .top:has(.next-warning:not([hidden])) #open-notes span { display: none; }
+  .top:has(#open-notes:not([hidden])) .next-warning { max-width: 26ch; }
+}
 #actions .button[data-badge]::after { content: attr(data-badge); padding: 2px 10px; border-radius: 999px; background: #fff; color: #B42318;
                                       font-size: 0.8em; font-weight: 700; white-space: nowrap; }
 .notes-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; width: 100%; align-items: start;

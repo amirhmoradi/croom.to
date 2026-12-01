@@ -139,10 +139,12 @@ _LABEL = r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
 JITSI_SERVER = rf"{_LABEL}(\.{_LABEL})*(:[0-9]{{1,5}})?"
 
 
-# Meeting notes (spec 2026-11-30 AI in the room, sections 7.3, 7.4 and 9): the services, and notes of a meeting in the room (phase 2)
+# Meeting notes (spec 2026-11-30 AI in the room, sections 7.3, 7.4 and 9): the services, notes of a meeting in the room (phase 2) and
+# of a call on a Jitsi Meet server the organization runs (phase 3)
 NOTES = "notes"
-NOTES_WORDS = ("A person at the room's table screen can take notes of one meeting held in the room, with no call: the TV and the "
-               "table say so while the room listens. The sound goes to the speech service and the words to the language model below, and "
+NOTES_WORDS = ("A person at the room's table screen can take notes of one meeting: one held in the room with no call, or a call on a "
+               "Jitsi Meet server your organization runs and names below. The TV and the table say so while the room listens, and in "
+               "such a call the room tells the other people in its name and in the chat before it records. The sound goes to the speech service and the words to the language model below, and "
                "to nobody else. The notes are kept encrypted on the room computer, for whoever scanned the code on the table. Verified "
                "against stand-in services only. Talk to your works council, where you have one, before you switch it on.")
 GROUPS = {NOTES: ("Meeting notes", NOTES_WORDS)}
@@ -265,7 +267,7 @@ SCHEMA: List[Setting] = [
     # AI & dashboard, Meeting notes (spec 2026-11-30 AI in the room, phases 1 and 2): read again at each Take notes, so live
     Setting("notes.enabled", "Meeting notes", "ai", "switch", group=NOTES, live=True,
             help="Off until you switch it on. On, with both services set, the table offers Take notes for a meeting in the room with "
-                 "no call"),
+                 "no call, and in a call on one of the Jitsi servers named below"),
     Setting("notes.speech_kind", "Speech service", "ai", "choice", choices=SPEECH_KINDS, group=NOTES, live=True,
             help="What turns the sound into words: a server on your network such as Speaches or vLLM, or a hosted provider"),
     Setting("notes.speech_address", "Speech service address", "ai", "text", max_length=500, pattern=URL,
@@ -294,6 +296,14 @@ SCHEMA: List[Setting] = [
     Setting("notes.credentials_path", "Keys of the services", "ai", "credential", max_length=4096, group=NOTES, live=True,
             help="Only for a service that asks for one: the speech service's key, the language model's, or both. A server on your "
                  "network may need none"),
+    # Phase 3: the calls a room may take notes of
+    Setting("notes.jitsi_servers", "Jitsi servers your organization runs", "ai", "list", max_items=8, max_length=259,
+            pattern=JITSI_SERVER, pattern_words="a server's name such as meet.example.org, without https:// and without a meeting's name",
+            group=NOTES, live=True,
+            help="The Jitsi Meet servers your organization runs itself, one a line, each also under Jitsi Meet servers on the Meetings "
+                 "page. In a call on one of these, the table offers Take notes, and the room tells the call in its name and in the "
+                 "chat before it records. Empty: no notes in any call. Never in a Zoom, Google Meet or Teams call, nor on meet.jit.si "
+                 "or any server your organization does not run"),
 ]
 
 BY_PATH: Dict[str, Setting] = {s.path: s for s in SCHEMA}
@@ -474,6 +484,24 @@ def _control(data: Any, key: str) -> Any:
     return CONTROL_DEFAULTS[key] if value is None else value
 
 
+NOTES_SERVER_NOT_JOINED = ("{server} is not one of the room's Jitsi Meet servers: name it under Jitsi Meet servers on the Meetings page "
+                           "first, or take it off this list")
+
+
+def _notes_servers_problem(servers: Any, domains: Any) -> Optional[str]:
+    """Why the Jitsi servers whose calls a room may take notes of cannot be saved: each must also be one the room may join."""
+    from croom.links import jitsi_domain
+
+    if servers in (None, "") or not isinstance(servers, (list, tuple, str)):
+        return None
+    joined = {jitsi_domain(d) for d in ([domains] if isinstance(domains, str) else domains or []) if isinstance(d, str)}
+    for server in [servers] if isinstance(servers, str) else servers:
+        domain = jitsi_domain(server) if isinstance(server, str) else None
+        if domain and domain not in joined:
+            return NOTES_SERVER_NOT_JOINED.format(server=domain)
+    return None
+
+
 def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
     """What is wrong with a whole config, as {path: words}; empty when nothing is. `current` is the config on disk now, when there is one:
     the room page's port and address may not change from it."""
@@ -502,6 +530,10 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
             problem = notes_network.text_problem(address, allow_outside)
             if problem:
                 errors[path] = problem
+    if "notes.jitsi_servers" not in errors:
+        problem = _notes_servers_problem(get_path(data, "notes.jitsi_servers", None), get_path(data, "meeting.jitsi_domains", None))
+        if problem:
+            errors["notes.jitsi_servers"] = problem
     enabled = _control(data, "enabled")
     if enabled is False or (isinstance(enabled, str) and enabled.strip().lower() in _FALSE):
         errors["control.enabled"] = CONTROL_OFF

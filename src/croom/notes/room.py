@@ -17,8 +17,13 @@ After that the room keeps no key; the file it keeps opens only with the link (cr
 written it keeps, until their hours are over, a check of the key (never the key) so that the page can say there are none.
 
 Three hours from the start the room stops and writes the notes. It stops and writes them too when the microphone stops by itself, when
-the memory the recording is in is nearly full, and when the room joins a call (in this version no call allows notes). The folder is
-emptied at every stop, at every failure and at every start of the room software.
+the memory the recording is in is nearly full, and when the room joins a call. The folder is emptied at every stop, at every failure
+and at every start of the room software.
+
+Phase 3: notes of a call, on a Jitsi Meet server the organization runs (croom.notes.call). The call is told before anything is
+recorded, in the room's name and in the chat, each confirmed by Jitsi, or nothing starts. Two streams then: the room's microphone ("In
+the room") and what the room's speaker plays ("On the call"). Every stop puts the name back and tells the chat; leaving the call, the
+call ending and the server taken off the list in Settings stop the notes and write them.
 
 The journal learns that notes started and stopped, how long, and which hosts the sound and the words went to: never a word of them and
 never a link. Its lines come from JOURNAL_LOGGER, at INFO whatever the agent's level (croom.core.logs).
@@ -37,11 +42,12 @@ from croom.core.config import NotesConfig
 from croom.core.logs import NOTES_LOGGER
 from croom.notes import keys as notes_keys
 from croom.notes import network
+from croom.notes.call import Call, NotTold, call_refusal, servers_allowed
 from croom.notes.pieces import MAX_PIECE_S, NotAWav, split
 from croom.notes.providers import provider_class
 from croom.notes.recorder import CannotRecord, Recorder, empty, free_bytes, memory_folder, spawn_process
 from croom.notes.store import NotesStore, key_check, name_of, new_link
-from croom.notes.writing import Failed, Tries, transcribe, write
+from croom.notes.writing import IN_THE_ROOM, ON_THE_CALL, Failed, Tries, merged, transcribe, write
 
 logger = logging.getLogger(__name__)
 journal = logging.getLogger(NOTES_LOGGER)
@@ -66,12 +72,23 @@ WHY = {
     "microphone": "the microphone stopped recording",
     "memory": "the memory the recording is kept in was nearly full",
     "software": "the room software stopped",
+    # Phase 3: notes of a call
+    "left": "the room left the call",
+    "ended": "the call ended, or the room was taken out of it",
+    "speaker": "the recording of the call stopped",
+    "settings": "the call's server is no longer one whose calls the room may take notes of",
+}
+
+# Phase 3: a call that could not be told has no notes, and nothing of it was recorded (decision 6)
+NOT_TOLD = {
+    "name": "The call could not be told, so nothing was recorded: Jitsi did not confirm the room's new name",
+    "chat": "The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message",
+    "page": "The call could not be told, so nothing was recorded: the meeting's page did not answer",
 }
 
 NOT_OFFERED = "Meeting notes is not switched on in Settings, or its services are not both set"
 ALREADY = "The room is already taking notes"
 STILL_WRITING = "The room is still writing the last meeting's notes"
-IN_A_CALL = "The room is in a call: notes are taken of a meeting in the room, with no call"
 
 
 class NotesRefused(Exception):
@@ -126,6 +143,9 @@ class RoomNotes:
         self._taking: Optional[NotesConfig] = None          # the settings the notes in hand were started with
         self._link: Optional[Tuple[str, str]] = None        # (id, key), in memory only, until the notes are written
         self._recorder: Optional[Recorder] = None
+        self._call: Optional[Call] = None                   # the call the notes in hand are of (phase 3), told at the start
+        self._call_server: Optional[str] = None             # its server, as the browser had it at the start
+        self._call_recorder: Optional[Recorder] = None      # what the room's speaker plays, in that call
         self._folder: Optional[Path] = None
         self._take_starts: List[float] = []
         self._started_at: Optional[float] = None
@@ -158,6 +178,11 @@ class RoomNotes:
     @property
     def taking(self) -> bool:
         return self.state in TAKING
+
+    @property
+    def of_call(self) -> bool:
+        """Whether the notes being taken are of a call (phase 3), rather than of a meeting held in the room."""
+        return self.state in TAKING and self._call is not None
 
     def status(self) -> Optional[Dict[str, bool]]:
         """What /api/status carries of the notes, and nothing else: whether they are being taken, and whether paused. None (no key at
@@ -202,8 +227,10 @@ class RoomNotes:
                 return NotesRefused(f"The {label} needs a key: save it in Settings", "no_key")
         return None
 
-    async def card(self) -> Dict[str, Any]:
-        """What the table's card shows (GET /api/notes): never the link (the caller adds the code for the allowed table screen)."""
+    async def card(self, call: Optional[Call] = None) -> Dict[str, Any]:
+        """What the table's card shows (GET /api/notes): never the link (the caller adds the code for the allowed table screen). `call`
+        is the call the room is in, when it is in one: the card then says whether notes may be taken of it, and the name it would
+        have (phase 3)."""
         config = self._taking or self.settings()
         answer: Dict[str, Any] = {"offered": self.offered(), "state": self.state if self.offered() else "off"}
         if not answer["offered"]:
@@ -221,10 +248,20 @@ class RoomNotes:
             "ends_at": _clock_time(self._started_at + LIMIT_S) if self._started_at is not None and self.state in TAKING else None,
             "outcome": dict(self._outcome) if self._outcome else None,
             "refused": None,
+            "call": None,
         })
+        if self.state in TAKING and self._call is not None:
+            answer["call"] = {"allowed": True, "server": self._call_server or "", "name": self._call.words["name"]}
         if self.state == READY:
+            refusal = None
+            if call is not None:
+                server = await call.server()
+                refused = call_refusal(config, call.joined, call.platform, call.connected, server)
+                answer["call"] = {"allowed": refused is None, "server": server or "", "name": call.words["name"]}
+                if refused is not None:
+                    refusal = NotesRefused(refused.words, refused.code, refused.host)
             keys = await asyncio.to_thread(self._keys, config.credentials_path)
-            refusal = self._refusal(config, found, keys)
+            refusal = refusal or self._refusal(config, found, keys)
             if refusal is None:
                 try:
                     await asyncio.to_thread(self._folder_of)
@@ -245,8 +282,13 @@ class RoomNotes:
     # Start, pause, stop
     # ------------------------------------------------------------------
 
-    async def start(self) -> None:
-        """Take notes: NotesRefused, in words, when they cannot start (nothing is recorded then)."""
+    async def start(self, call: Optional[Call] = None) -> None:
+        """Take notes: NotesRefused, in words, when they cannot start (nothing is recorded then).
+
+        In a call (`call`, phase 3), only one the rule of croom.notes.call allows, by the server the call is really on now; and the
+        call is told first, in the room's name and in the chat. Not a second of sound is recorded before Jitsi has confirmed both: a
+        call that could not be told is refused, with its name put back. Then two streams: the room's microphone, and what the room's
+        speaker plays."""
         async with self._lock:
             if self.state in TAKING:
                 raise NotesRefused(ALREADY, "already")
@@ -265,21 +307,47 @@ class RoomNotes:
                 folder = await asyncio.to_thread(self._folder_of)
             except CannotRecord as e:
                 raise NotesRefused(str(e), "memory") from None
+            server = None
+            if call is not None:
+                server = await call.server()            # by the meeting frame's real origin, now
+                refused = call_refusal(config, call.joined, call.platform, call.connected, server)
+                if refused is not None:
+                    raise NotesRefused(refused.words, refused.code, refused.host)
             await asyncio.to_thread(empty, folder)
             recorder = Recorder(folder, self._spawn)
+            call_recorder = Recorder(folder, self._spawn, capture_sink=True) if call is not None else None
+            if call is not None:
+                try:
+                    await call.tell()                   # before a second of sound is kept (decision 6)
+                except NotTold as e:
+                    journal.info(f"Meeting notes did not start in the Jitsi Meet call on {server}: the call could not be told "
+                                 f"({e}), and nothing was recorded")
+                    raise NotesRefused(NOT_TOLD.get(e.what, NOT_TOLD["page"]), f"not_told_{e.what}") from None
             now = self._clock()
             try:
                 await recorder.start_take()
+                if call_recorder is not None:
+                    await call_recorder.start_take()
             except CannotRecord as e:
+                await recorder.end_take()
+                if call_recorder is not None:
+                    await call_recorder.end_take()
                 await asyncio.to_thread(empty, folder)
+                if call is not None:
+                    await call.untell()
                 raise NotesRefused(str(e), "memory") from None
             self._folder, self._recorder, self._taking = folder, recorder, config
+            self._call, self._call_server, self._call_recorder = call, server, call_recorder
             self._link = new_link()
             self._started_at, self._listening_since, self._listened_s = now, now, 0.0
             self._take_starts = [0.0]
             self._where = {role: found[role].words for role in ("speech", "text")}
             self._outcome, self.state = {}, LISTENING
-            journal.info(f"Meeting notes started: the sound will go to {self._where['speech']}, the words to {self._where['text']}")
+            if call is not None:
+                journal.info(f"Meeting notes started in the Jitsi Meet call on {server}, told in the room's name and in the chat: the "
+                             f"sound of the room and of the call will go to {self._where['speech']}, the words to {self._where['text']}")
+            else:
+                journal.info(f"Meeting notes started: the sound will go to {self._where['speech']}, the words to {self._where['text']}")
 
     async def pause(self, paused: bool) -> None:
         """Pause (nothing is written while paused) or go on. Nothing when notes are not being taken."""
@@ -288,13 +356,25 @@ class RoomNotes:
                 return
             if paused and self.state == LISTENING:
                 await self._recorder.end_take()
+                if self._call_recorder is not None:
+                    await self._call_recorder.end_take()
                 self._listened_s += self._clock() - (self._listening_since or self._clock())
                 self._listening_since = None
                 self.state = PAUSED
                 journal.info("Meeting notes paused")
             elif not paused and self.state == PAUSED:
+                if self._call is not None:
+                    # The call is still the one that was told, on a server whose calls may have notes: else the notes stop here
+                    server = await self._call.server()
+                    refused = call_refusal(self.settings(), self._call.joined, self._call.platform, True, server)
+                    if refused is not None or server != self._call_server:
+                        journal.info(f"Meeting notes could not go on: {refused.words if refused else 'the call is not the one told'}")
+                        await self._stop(True, "settings")
+                        return
                 try:
                     await self._recorder.start_take()
+                    if self._call_recorder is not None:
+                        await self._call_recorder.start_take()
                 except CannotRecord as e:
                     journal.info(f"Meeting notes could not go on: {e}")
                     await self._stop(True, "microphone")
@@ -313,13 +393,21 @@ class RoomNotes:
     async def _stop(self, write: bool, why: str) -> bool:
         if self.state not in TAKING or self._recorder is None:
             return False
-        recorder, config = self._recorder, self._taking
+        recorder, call_recorder, config, call = self._recorder, self._call_recorder, self._taking, self._call
         await recorder.end_take()
+        if call_recorder is not None:
+            await call_recorder.end_take()
         now = self._clock()
         if self._listening_since is not None:
             self._listened_s += now - self._listening_since
         minutes = max(0, round((now - (self._started_at or now)) / 60))
-        self._recorder, self._listening_since = None, None
+        self._recorder, self._call_recorder, self._listening_since = None, None, None
+        if call is not None:
+            await call.untell()                         # the name back, and the chat told: whichever way the notes stopped
+            self._call = None
+        streams = [(IN_THE_ROOM, list(zip(recorder.takes, self._take_starts)))]
+        if call_recorder is not None:
+            streams.append((ON_THE_CALL, list(zip(call_recorder.takes, self._take_starts))))
         if not write:
             await asyncio.to_thread(empty, self._folder)
             self._forget()
@@ -332,19 +420,21 @@ class RoomNotes:
         self.state = WRITING
         self._outcome = {"why": why, "code": "writing"}
         journal.info(f"Meeting notes stopped after {minutes} minutes because {WHY.get(why, why)}: the notes are being written")
-        takes = list(zip(recorder.takes, self._take_starts))
-        self._writing = asyncio.create_task(self._write(config, takes, minutes, why))
+        self._writing = asyncio.create_task(self._write(config, streams, minutes, why))
         return True
 
     def _forget(self) -> None:
-        """Let go of the notes in hand: the link (and with it the key), the recorder, the folder's name."""
+        """Let go of the notes in hand: the link (and with it the key), the recorders, the call, the folder's name."""
         self._link = None
         self._recorder = None
+        self._call_recorder = None
+        self._call = None
+        self._call_server = None
         self._taking = None
         self._take_starts = []
         self._started_at = None
 
-    async def _write(self, config: NotesConfig, takes: List[Tuple[Path, float]], minutes: int, why: str) -> None:
+    async def _write(self, config: NotesConfig, streams: List[Tuple[str, List[Tuple[Path, float]]]], minutes: int, why: str) -> None:
         link = self._link
         folder = self._folder
         hosts = dict(self._where)
@@ -354,17 +444,20 @@ class RoomNotes:
             refusal = self._refusal(config, found, keys)
             if refusal is not None:                           # the rule again, before anything is sent
                 raise Failed(("refused", f"{refusal} There are no notes, and the recording was deleted"))
-            pieces = []
-            for path, start_s in takes:
-                try:
-                    pieces += await asyncio.to_thread(split, path, start_s, self._max_piece_s)
-                except (NotAWav, OSError) as e:
-                    logger.warning(f"A take of the recording could not be read ({e}): it is left out")
-                    path.unlink(missing_ok=True)
             tries = Tries(clock=self._clock, sleep=self._sleep)
             speech = provider_class(config.speech_kind)(config.speech_address, config.speech_model, keys.get("speech"))
             language = None if config.language in ("", "any") else config.language
-            words = await transcribe(pieces, speech, language, tries)
+            heard = []
+            for where, takes in streams:                      # each stream's words keep their mark: "In the room", "On the call"
+                pieces = []
+                for path, start_s in takes:
+                    try:
+                        pieces += await asyncio.to_thread(split, path, start_s, self._max_piece_s)
+                    except (NotAWav, OSError) as e:
+                        logger.warning(f"A take of the recording could not be read ({e}): it is left out")
+                        path.unlink(missing_ok=True)
+                heard.append(await transcribe(pieces, speech, language, tries, where))
+            words = merged(*heard)
             text = provider_class(config.text_kind)(config.text_address, config.text_model, keys.get("text"))
             notes = await write(words, text, tries)
             delete_at = self._clock() + max(1, min(168, int(config.keep_hours))) * 3600
@@ -373,7 +466,8 @@ class RoomNotes:
             await asyncio.to_thread(self.store.save, link[0], link[1], content, delete_at)
             self.state = WRITTEN
             self._outcome = {"why": why, "code": "written", "until": _clock_time(delete_at)}
-            journal.info(f"Meeting notes written from {minutes} minutes of the room: the sound went to {hosts.get('speech')} in "
+            of = "the room and the call" if len(streams) > 1 else "the room"
+            journal.info(f"Meeting notes written from {minutes} minutes of {of}: the sound went to {hosts.get('speech')} in "
                          f"{tries.pieces_sent} pieces, the words to {hosts.get('text')}; they are kept until "
                          f"{datetime.fromtimestamp(delete_at).astimezone():%Y-%m-%d %H:%M}")
         except asyncio.CancelledError:
@@ -478,12 +572,19 @@ class RoomNotes:
                 logger.exception("The look at the meeting notes failed")
 
     async def tick(self) -> None:
-        """The limits: three hours, a microphone that stopped by itself, the memory nearly full. And the end of what the table says
-        after a stop."""
+        """The limits: three hours, a microphone that stopped by itself, the memory nearly full; in a call, the call's recording that
+        stopped by itself, the server taken off the list, the call gone. And the end of what the table says after a stop."""
         if self.state in TAKING and self._started_at is not None and self._clock() - self._started_at >= LIMIT_S:
             await self.stop(True, "limit")
         elif self.state == LISTENING and self._recorder is not None and self._recorder.stopped_by_itself:
             await self.stop(True, "microphone")
+        elif self.state == LISTENING and self._call_recorder is not None and self._call_recorder.stopped_by_itself:
+            await self.stop(True, "speaker")
+        elif (self.state in TAKING and self._call is not None
+              and self._call_server not in servers_allowed(self.settings(), self._call.joined)):
+            await self.stop(True, "settings")         # the server was taken off the list in Settings: not a second more of it
+        elif self.state in TAKING and self._call is not None and await self._call.server() != self._call_server:
+            await self.stop(True, "ended")            # the call is gone, or its page is not the one told (the meeting state says it first)
         elif self.state == LISTENING and self._folder is not None:
             left = await asyncio.to_thread(self._free, self._folder)
             if left is not None and left < MEMORY_LEFT:
