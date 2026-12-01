@@ -40,8 +40,8 @@ def english_left(page, lang):
     return sorted({f"{text!r} ({known[text]})" for text in shown if text in known})
 
 
-def room_page(browser, server, state="free", width=1280, height=800):  # noqa: F811
-    page = browser.new_page(viewport={"width": width, "height": height})
+def room_page(browser, server, state="free", width=1280, height=800, **options):  # noqa: F811
+    page = browser.new_page(viewport={"width": width, "height": height}, **options)
     page.goto(f"http://127.0.0.1:{server.port}/", wait_until="networkidle")
     page.wait_for_function(f"document.body.dataset.state === '{state}'", timeout=5000)
     return page
@@ -66,9 +66,9 @@ def test_the_idle_screen_with_its_busiest_card_fits_and_is_in_the_language(brows
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_the_booking_steps_fit_and_are_in_the_language(browser, lang):  # noqa: F811
-    with PageServer(bookings=True, language=lang) as server:
-        page = room_page(browser, server)
+def test_the_booking_steps_fit_and_are_in_the_language(browser, lang, midday):  # noqa: F811
+    with PageServer(bookings=True, language=lang) as server:   # at midday, so that today has open times: its booking hours end at 11:45 PM
+        page = room_page(browser, server, timezone_id=midday)
         page.click("#actions button >> nth=0")          # Use now
         page.wait_for_selector("#booking-host .bk-form:not([hidden])")
         assert fits(page) and english_left(page, lang) == [], lang
