@@ -2,6 +2,7 @@
 
 import logging
 import time
+from datetime import datetime, timezone
 
 import pytest
 
@@ -24,6 +25,17 @@ def central_time(device_zone):
     """The device's clock set to US Central time (daylight saving from the second Sunday of March to the first of November), whatever
     zone the machine running the tests keeps."""
     device_zone("CST6CDT,M3.2.0,M11.1.0")
+
+
+@pytest.fixture
+def midday(device_zone):
+    """The device's clock set to a zone where it is now between noon and one in the afternoon, whatever the hour of the machine running
+    the tests; the instant stays the real one. A test whose bookings are "in 40 minutes" and must be on today's list then tests the same
+    thing at every hour, instead of finding them on tomorrow's when it runs shortly before midnight (CI runs in UTC). Gives the zone's
+    name for the browser (`browser.new_page(timezone_id=midday)`): the room's screens keep the agent's clock, so they keep its zone."""
+    hours = 12 - datetime.now(timezone.utc).hour        # from UTC+12 at midnight UTC to UTC-11 at 23:00 UTC
+    device_zone(f"<{hours:+03d}>{-hours}")              # POSIX counts west of Greenwich, so UTC+12 is "<+12>-12"
+    return f"Etc/GMT{-hours:+d}" if hours else "Etc/GMT"   # and so do the Etc zones: UTC+12 is Etc/GMT-12
 
 
 @pytest.fixture

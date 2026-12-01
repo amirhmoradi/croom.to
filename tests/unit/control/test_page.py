@@ -227,8 +227,8 @@ def test_the_next_sign_test_finds_the_browser_with_no_page_open(browser):
     assert LEFT_OPEN[0] not in browser.contexts and browser.contexts == []
 
 
-def open_page(browser, server):
-    page = browser.new_page(viewport={"width": 1280, "height": 800})
+def open_page(browser, server, **options):
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, **options)
     page.goto(f"http://127.0.0.1:{server.port}/", wait_until="networkidle")
     page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
     return page
@@ -285,9 +285,9 @@ def point_that_was_on_and_is_now_on(before_boxes, after_box):
     return None
 
 
-def test_join_by_id_mute_and_leave_flow(browser):
-    with PageServer(calendar_events=[event("e1", "Design review", 25)]) as server:
-        page = open_page(browser, server)
+def test_join_by_id_mute_and_leave_flow(browser, midday):
+    with PageServer(calendar_events=[event("e1", "Design review", 25)]) as server:   # at midday, so that the booking is on today's list
+        page = open_page(browser, server, timezone_id=midday)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         assert page.locator("#headline").inner_text().startswith("Free until")
@@ -457,14 +457,12 @@ def test_door_sign_without_the_panel_app_has_no_light_bar_to_tell(browser):
         page.close()
 
 
-def test_door_sign_shows_bookings_without_a_video_link(browser):
+def test_door_sign_shows_bookings_without_a_video_link(browser, midday):
     # An in-person booking has no link, so the API's "current" is null; the room is still taken.
-    # It began 5 minutes ago, but never before today's local midnight: the service lists only today's events.
-    now = datetime.now().astimezone()
-    minutes_into_the_day = (now - now.replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds() / 60
-    with PageServer(calendar_events=[event("b1", "Board lunch", -min(5, minutes_into_the_day), duration=20, url=None),
+    # At midday, so that the one that began 5 minutes ago and the one in 40 are both on today's list: the service lists only today's events.
+    with PageServer(calendar_events=[event("b1", "Board lunch", -5, duration=20, url=None),
                                      event("e2", "Design review", 40)], room_name="Room 1") as server:
-        page = browser.new_page(viewport={"width": 1024, "height": 600})
+        page = browser.new_page(viewport={"width": 1024, "height": 600}, timezone_id=midday)
         page.goto(f"http://127.0.0.1:{server.port}/sign", wait_until="networkidle")
         page.wait_for_function("document.body.dataset.state === 'occupied'", timeout=5000)
         assert page.locator("#chip-text").inner_text().startswith("Booked until")
@@ -2369,12 +2367,12 @@ def test_the_strip_keeps_the_last_score_through_a_feed_that_fails_or_has_nothing
         page.close()
 
 
-def test_a_feed_that_is_down_from_the_start_leaves_the_sign_with_no_strip_and_no_error(browser):
-    with PageServer(calendar_events=[event("e1", "Design review", 40)], schedules=every_school()) as server:
+def test_a_feed_that_is_down_from_the_start_leaves_the_sign_with_no_strip_and_no_error(browser, midday):
+    with PageServer(calendar_events=[event("e1", "Design review", 40)], schedules=every_school()) as server:   # at midday: free until it, today
         server.feed.down = ScheduleUnavailable("ESPN could not be reached: no route to host")
         choose(server, sign_scores=["texas", "michigan"])
         wait_for("the first reads", lambda: len(server.feed.asked) >= 2)
-        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page = browser.new_page(viewport={"width": 1280, "height": 800}, timezone_id=midday)
         problems = []
         page.on("pageerror", lambda e: problems.append(str(e)))
         page.on("console", lambda m: problems.append(m.text) if m.type in ("error", "warning") else None)
@@ -6495,9 +6493,9 @@ def test_the_page_switches_to_the_meeting_screen_and_back_on_its_own(browser):
         page.close()
 
 
-def test_a_short_day_keeps_each_booking_at_its_own_height(browser):
-    with PageServer(calendar_events=[event("e1", "Design review", 25)]) as server:
-        page = open_page(browser, server)
+def test_a_short_day_keeps_each_booking_at_its_own_height(browser, midday):
+    with PageServer(calendar_events=[event("e1", "Design review", 25)]) as server:   # at midday, so that the booking is on today's list
+        page = open_page(browser, server, timezone_id=midday)
         page.wait_for_function("document.querySelectorAll('#events .event').length === 1", timeout=5000)
         row, box = page.locator("#events .event").bounding_box(), page.locator("#events").bounding_box()
         assert row["height"] < 120 < box["height"]                           # a row, not the whole bookings box
