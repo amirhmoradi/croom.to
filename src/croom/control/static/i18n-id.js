@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "id", "words": {
   "notes_page.not_deleted": "Catatan tidak bisa dihapus: coba lagi.",
   "notes_page.on_the_call": "Di panggilan",
   "notes_page.select": "Dipilih: salin dengan fitur Salin di perangkat Anda.",
+  "notes_page.silent_call": "Dari {from} sampai {to} tidak terdengar ucapan di panggilan, jadi tidak ada bagian itu yang dikirim.",
+  "notes_page.silent_room": "Dari {from} sampai {to} tidak terdengar ucapan di ruangan, jadi tidak ada bagian itu yang dikirim.",
   "notes_page.title": "Catatan rapat",
   "notes_page.waiting": "Catatan akan ada di sini setelah rapat selesai.",
   "notes_page.waiting_more": "Biarkan halaman ini terbuka, atau buka tautannya lagi nanti: halaman ini memeriksa lagi setiap 20 detik.",

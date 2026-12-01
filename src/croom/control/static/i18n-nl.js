@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "nl", "words": {
   "notes_page.not_deleted": "De notities konden niet worden verwijderd: probeer het opnieuw.",
   "notes_page.on_the_call": "In het gesprek",
   "notes_page.select": "Geselecteerd: kopieer het met Kopiëren op je apparaat.",
+  "notes_page.silent_call": "Van {from} tot {to} was er in het gesprek geen spraak te horen, dus daarvan is niets verstuurd.",
+  "notes_page.silent_room": "Van {from} tot {to} was er in de ruimte geen spraak te horen, dus daarvan is niets verstuurd.",
   "notes_page.title": "Vergadernotities",
   "notes_page.waiting": "De notities staan hier als de vergadering voorbij is.",
   "notes_page.waiting_more": "Houd deze pagina open, of open de link later opnieuw: de pagina kijkt elke 20 seconden opnieuw.",

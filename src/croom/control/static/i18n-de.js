@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "de", "words": {
   "notes_page.not_deleted": "Die Notizen konnten nicht gelöscht werden: Versuch es noch mal.",
   "notes_page.on_the_call": "Im Anruf",
   "notes_page.select": "Markiert: Kopiere es mit der Kopierfunktion deines Geräts.",
+  "notes_page.silent_call": "Von {from} bis {to} war im Anruf keine Sprache zu hören, daher wurde davon nichts gesendet.",
+  "notes_page.silent_room": "Von {from} bis {to} war im Raum keine Sprache zu hören, daher wurde davon nichts gesendet.",
   "notes_page.title": "Meeting-Notizen",
   "notes_page.waiting": "Die Notizen erscheinen hier, wenn das Meeting vorbei ist.",
   "notes_page.waiting_more": "Lass diese Seite offen oder öffne den Link später wieder: Sie schaut alle 20 Sekunden nach.",

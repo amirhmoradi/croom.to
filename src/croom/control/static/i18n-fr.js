@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "fr", "words": {
   "notes_page.not_deleted": "Les notes n’ont pas pu être supprimées : réessayez.",
   "notes_page.on_the_call": "Dans l’appel",
   "notes_page.select": "Sélectionné : copiez-le avec la fonction Copier de votre appareil.",
+  "notes_page.silent_call": "De {from} à {to}, aucune parole n’a été entendue dans l’appel : rien de ce passage n’a donc été envoyé.",
+  "notes_page.silent_room": "De {from} à {to}, aucune parole n’a été entendue dans la salle : rien de ce passage n’a donc été envoyé.",
   "notes_page.title": "Notes de réunion",
   "notes_page.waiting": "Les notes seront ici à la fin de la réunion.",
   "notes_page.waiting_more": "Gardez cette page ouverte, ou rouvrez le lien plus tard : elle vérifie à nouveau toutes les 20 secondes.",

@@ -320,6 +320,16 @@ assert _library() is anthropic and hasattr(anthropic, "AsyncAnthropic")
 with wave.open(str(RECORDING)) as recording:
     assert recording.getframerate() == 16000 and recording.getnchannels() == 1
 print("anthropic", version("anthropic"), "and", RECORDING.name)'
+check "the model that cuts the silence out of meeting notes is installed with the room software, is the one its credits name, and runs with the room's onnxruntime" as_room /opt/croom/venv/bin/python -c '
+import hashlib
+import numpy as np
+import onnxruntime
+from croom.notes.silence import MODEL, Measure
+assert hashlib.sha256(MODEL.read_bytes()).hexdigest() == "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
+assert (MODEL.parent / "CREDITS.md").is_file()
+chances = Measure().chances(np.zeros(16000, dtype="<i2"))
+assert len(chances) == 31 and float(chances.max()) < 0.5, chances.max()
+print("Silero VAD", MODEL.name, "with onnxruntime", onnxruntime.__version__)'
 check "the meeting pages of Zoom, Jitsi Meet and Teams are installed with the room software" as_room /opt/croom/venv/bin/python -c '
 from pathlib import Path
 import croom.meeting.providers as providers

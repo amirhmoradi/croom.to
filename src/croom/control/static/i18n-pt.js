@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "pt", "words": {
   "notes_page.not_deleted": "Não foi possível apagar as notas: tente de novo.",
   "notes_page.on_the_call": "Na chamada",
   "notes_page.select": "Selecionado: copie com a função Copiar do seu aparelho.",
+  "notes_page.silent_call": "De {from} a {to} não se ouviu nenhuma fala na chamada, então nada desse trecho foi enviado.",
+  "notes_page.silent_room": "De {from} a {to} não se ouviu nenhuma fala na sala, então nada desse trecho foi enviado.",
   "notes_page.title": "Notas da reunião",
   "notes_page.waiting": "As notas vão aparecer aqui quando a reunião acabar.",
   "notes_page.waiting_more": "Deixe esta página aberta, ou abra o link de novo mais tarde: ela verifica de novo a cada 20 segundos.",

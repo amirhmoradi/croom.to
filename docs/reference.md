@@ -1137,6 +1137,33 @@ A call is told before the room keeps a second of its sound, and a call that coul
    message that the room stopped, the message in French for a room set to French, a long name kept whole, and a room that left under the new name joining again under its own (Jitsi keeps its settings in the browser, but the join's name wins). Nothing was
    recorded there: no real microphone, speaker or room, and no real hosted provider.
 
+### Less sound sent
+
+With **Cut the silence out before sending** on (`notes.cut_silence`, the default), the room computer cuts the silence out of each
+piece before it goes to the speech service, so that fewer minutes are sent, and billed by a hosted service.
+
+1. **The measure.** Silero VAD, a model of 2.2 MB that ships with the room (`src/croom/notes/models/silero_vad.onnx`, release
+   v6.3, MIT License; its source and SHA-256 are in `CREDITS.md` beside it), run with the room's `onnxruntime` on one thread. It
+   gives the chance of speech in each 32 ms of sound: speech from a chance of 0.5 until it falls below 0.35.
+2. **What is kept.** Half a second before and after every stretch of speech, where the model is least sure (the soft beginning
+   or end of a word, a breath). Then only a silence still longer than one second is cut: the pauses between sentences stay, no
+   cut falls inside a word, and each join keeps a second of quiet between the two parts.
+3. **The times stay true.** The piece sent carries the list of the stretches it keeps, and every time the speech service gives
+   back is mapped through it to the meeting's own clock, so the words keep "In the room, 00:14:05" as it was said.
+4. **A piece with no speech** (ten minutes at most) is not sent at all, and the notes page says "From 00:10:00 to 00:20:00 no
+   speech was heard in the room, so nothing of it was sent." A meeting with no speech anywhere has no notes.
+5. **In a call** each stream, the room's microphone and what its speaker plays, is cut by itself.
+6. **If the measure fails** (the model cannot be loaded or run), the piece is sent whole, and the journal says so: the cut never
+   stands between a meeting and its notes. The journal says, for each meeting, how many seconds were recorded and how many were
+   sent, and how long the cutting took.
+7. **What it risks.** Speech too quiet or too far from the microphone for the model may be taken for silence, and is then not
+   in the words. Switch it off and every second is sent.
+8. **What was measured.** On the four recordings that ship with the room and its tests, all read by a synthesized voice (Flite
+   2.2's `slt`; no recording of a real person): 67.9 seconds recorded, 41.0 sent (`tests/unit/notes/silence-recording.wav`, four
+   sentences with silences of up to 12 seconds between them, 33.3 to 13.5). The cutting took about 3.4 ms for each second of
+   sound on one thread of an Intel Core i7-8700, a development PC and not a Raspberry Pi: about 12 seconds for an hour. How long
+   it takes on a Raspberry Pi, and how well it tells a table microphone's speech from a real room's noise, were not measured.
+
 ### What you set up
 
 **Settings**, then **AI & dashboard**, a group **Meeting notes**:
@@ -1150,6 +1177,7 @@ A call is told before the room keeps a second of its sound, and a call that coul
 | **Allow services outside this network** | `allow_outside` (`false`) | Off, the room refuses an address outside your network. |
 | **Keep notes for (hours)** | `keep_hours` (24, 1 to 168) | How long notes stay on the room computer before they are deleted. |
 | **Keep the words with the notes** | `keep_words` (`true`) | The words the notes are written from, kept beside them for the same time; off, the notes alone. |
+| **Cut the silence out before sending** | `cut_silence` (`true`) | Before the sound goes to the speech service, the room computer finds the speech in it and sends only that, with half a second kept on each side; a stretch with no speech is not sent ([Less sound sent](#less-sound-sent)). Off, every second is sent. |
 | **Keys of the services** | `credentials_path` | The key file, below. |
 | **Jitsi servers your organization runs** | `jitsi_servers` (empty) | The Jitsi Meet servers whose calls a room may take notes of, each also under **Jitsi Meet servers**; empty, no call allows notes ([Notes of a call on your own Jitsi Meet server](#notes-of-a-call-on-your-own-jitsi-meet-server)). |
 
@@ -2338,7 +2366,7 @@ the plan holds the how, step by step with the code.
 | The room computer's installer as a Debian package: one `croom_<version>_all.deb` for a Raspberry Pi and a PC, the command `croom-setup`, nothing of the room's software in it (the release folders stay the root helper's), `apt remove` and `apt purge` as the first way to remove a room, built with `dpkg-deb` and checked in containers, never yet on a Raspberry Pi or a real PC | [spec](../docs/superpowers/specs/2026-11-29-system-package-design.md) | [plan](../docs/superpowers/plans/2026-11-29-system-package.md) |
 | The room's screens in eleven languages: `room.language` (Settings, Room), the door sign, the TV page and the table's everyday screens worded from one catalog per language with the English inline, times and counts from the browser's `Intl`, right to left for Arabic and Persian, booking refusals as codes | [spec](../docs/superpowers/specs/2026-11-29-room-screens-languages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-room-screens-languages.md) |
 | An SD card image for a Raspberry Pi: Raspberry Pi OS as Raspberry Pi publishes it, pinned by its SHA-256, with the croom package and a first-start unit added, so that the card installs the room by itself; built without root or an emulator by writing inside the image file, read back and compared; never yet started on a Raspberry Pi | [spec](../docs/superpowers/specs/2026-11-29-sd-card-image-design.md) | [plan](../docs/superpowers/plans/2026-11-29-sd-card-image.md) |
-| AI in the room: a design note, decided by the owner on 2026-11-30. Its phase 1 is built: the services, and no microphone (the provider interface with an OpenAI-compatible file and an Anthropic file, the **Meeting notes** group in **Settings**, the services' key, **Check**, on this network or outside it). So is its phase 2: notes of a meeting in the room, with no call (**Take notes**, the TV's badge, the encrypted notes behind their link on the HTTPS port). So is its phase 3: notes of a call on a Jitsi Meet server the organization runs (the call told in the room's name and in the chat before anything is recorded, a second stream for what the speaker plays). All three are tested against stand-ins only. Meeting notes as the first step (started by a person at the table for one meeting, said on the TV and to the call, off until switched on in **Settings**), which meetings a room may take notes of and what Zoom's, Google's and Jitsi's terms say, where the sound and the words go (a model on the organization's own network, or a hosted provider the table names), what is kept and for how long, one small interface for providers, what a meeting costs, and what is never to be built | [spec](../docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md) | [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-services.md), [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md) |
+| AI in the room: a design note, decided by the owner on 2026-11-30. Its phase 1 is built: the services, and no microphone (the provider interface with an OpenAI-compatible file and an Anthropic file, the **Meeting notes** group in **Settings**, the services' key, **Check**, on this network or outside it). So is its phase 2: notes of a meeting in the room, with no call (**Take notes**, the TV's badge, the encrypted notes behind their link on the HTTPS port). So is its phase 3: notes of a call on a Jitsi Meet server the organization runs (the call told in the room's name and in the chat before anything is recorded, a second stream for what the speaker plays). So is its phase 4: the silence cut out on the room computer before the sound is sent (Silero VAD, which ships with the room), and the notes also mailed to the booking's organizer when the person at the table ticks it, through a relay the organization names. All four are tested against stand-ins only. Meeting notes as the first step (started by a person at the table for one meeting, said on the TV and to the call, off until switched on in **Settings**), which meetings a room may take notes of and what Zoom's, Google's and Jitsi's terms say, where the sound and the words go (a model on the organization's own network, or a hosted provider the table names), what is kept and for how long, one small interface for providers, what a meeting costs, and what is never to be built | [spec](../docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md) | [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-services.md), [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-silence-and-mail.md) |
 
 ### Decisions worth knowing before changing things
 

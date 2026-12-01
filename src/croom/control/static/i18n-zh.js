@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "zh", "words": {
   "notes_page.not_deleted": "无法删除纪要：请重试。",
   "notes_page.on_the_call": "通话中",
   "notes_page.select": "已选中：请用设备的“复制”功能复制。",
+  "notes_page.silent_call": "从 {from} 到 {to}，通话中没有听到说话声，因此这一段没有发送任何内容。",
+  "notes_page.silent_room": "从 {from} 到 {to}，会议室内没有听到说话声，因此这一段没有发送任何内容。",
   "notes_page.title": "会议纪要",
   "notes_page.waiting": "会议结束后，纪要会显示在这里。",
   "notes_page.waiting_more": "请保持此页面打开，或稍后再次打开链接：页面每 20 秒检查一次。",

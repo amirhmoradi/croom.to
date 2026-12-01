@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "ar", "words": {
   "notes_page.not_deleted": "تعذّر حذف الملاحظات: حاول مرة أخرى.",
   "notes_page.on_the_call": "في المكالمة",
   "notes_page.select": "تم التحديد: انسخه بأمر النسخ في جهازك.",
+  "notes_page.silent_call": "من {from} إلى {to} لم يُسمع أي كلام في المكالمة، لذا لم يُرسل شيء من هذا الجزء.",
+  "notes_page.silent_room": "من {from} إلى {to} لم يُسمع أي كلام في الغرفة، لذا لم يُرسل شيء من هذا الجزء.",
   "notes_page.title": "ملاحظات الاجتماع",
   "notes_page.waiting": "ستظهر الملاحظات هنا عند انتهاء الاجتماع.",
   "notes_page.waiting_more": "أبقِ هذه الصفحة مفتوحة، أو افتح الرابط مرة أخرى لاحقًا: فهي تتحقق مجددًا كل ٢٠ ثانية.",

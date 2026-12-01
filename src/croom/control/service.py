@@ -2678,6 +2678,7 @@ class ControlService(Service):
         data: Dict[str, Any] = {"state": kind, "room": self._room_name}
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
+                        silent=content.get("silent") or [],
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
         elif kind == "none":

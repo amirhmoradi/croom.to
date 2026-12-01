@@ -264,6 +264,8 @@ window.croomCatalog = {"lang": "ja", "words": {
   "notes_page.not_deleted": "メモを削除できませんでした。もう一度お試しください。",
   "notes_page.on_the_call": "通話",
   "notes_page.select": "選択しました。端末のコピー機能でコピーしてください。",
+  "notes_page.silent_call": "{from}から{to}まで通話で話し声が聞き取れなかったため、この部分は何も送信していません。",
+  "notes_page.silent_room": "{from}から{to}まで会議室内で話し声が聞き取れなかったため、この部分は何も送信していません。",
   "notes_page.title": "ミーティングメモ",
   "notes_page.waiting": "ミーティングが終わると、ここにメモが表示されます。",
   "notes_page.waiting_more": "このページを開いたままにするか、あとでリンクを開き直してください。20秒ごとに確認し直します。",

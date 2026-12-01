@@ -114,12 +114,25 @@ def clock_words(seconds: float) -> str:
 
 
 async def transcribe(pieces: List[Piece], provider: Provider, language: Optional[str], tries: Tries,
-                     where: str = IN_THE_ROOM) -> List[Dict[str, Any]]:
+                     where: str = IN_THE_ROOM, cut: Optional[Callable[[Piece], Optional[Piece]]] = None,
+                     silent: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """The words of every piece, in order: [{"at", "start_s", "where", "text"}], each marked `where` (the stream it was heard in).
-    Each piece's file is deleted once it is words; when the hour of tries is over, every piece left is deleted and Failed is raised."""
+    Each piece's file is deleted once it is words; when the hour of tries is over, every piece left is deleted and Failed is raised.
+
+    Phase 4: `cut` (croom.notes.silence.Cutter) cuts the silence out of each piece just before it is sent, and each time the service
+    gives back is mapped to the piece as recorded; a piece it finds no speech in is not sent, and is added to `silent` as
+    {"at", "until", "start_s", "where"}."""
     words: List[Dict[str, Any]] = []
     try:
         for piece in pieces:
+            if cut is not None:
+                whole = piece
+                piece = await asyncio.to_thread(cut, piece)
+                if piece is None:
+                    if silent is not None:
+                        silent.append({"at": clock_words(whole.start_s), "until": clock_words(whole.start_s + whole.seconds),
+                                       "start_s": round(whole.start_s, 2), "where": where})
+                    continue
             while True:
                 try:
                     wav = await asyncio.to_thread(piece.path.read_bytes)
@@ -135,7 +148,7 @@ async def transcribe(pieces: List[Piece], provider: Provider, language: Optional
                 text = " ".join(segment.text.split())
                 if not text:
                     continue
-                at = piece.start_s + (segment.start_s or 0.0)
+                at = piece.start_s + piece.recorded_time(segment.start_s or 0.0)
                 words.append({"at": clock_words(at), "start_s": round(at, 2), "where": where, "text": text})
     finally:
         for piece in pieces:

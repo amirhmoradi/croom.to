@@ -627,7 +627,11 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    silence still longer than one second after that is cut, so no cut falls inside a word and each join leaves a second of quiet.
    The piece sent carries the list of what it keeps, and every time the service gives back is mapped through it to the meeting's
    own clock. A piece with no speech in it is not sent; the notes page says that stretch was silent. A measure that fails sends the
-   piece whole. In a call each stream is cut by itself.
+   piece whole. In a call each stream is cut by itself. Measured on the four recordings that ship with the room and its tests, all
+   read by a synthesized voice: 67.9 seconds recorded, 41.0 sent once cut (`silence-recording.wav`, four sentences with silences of
+   up to 12 seconds, 33.3 to 13.5; `call-recording.wav` 13.5 to 7.8; `room-recording.wav` 14.7 to 13.4; Check's recording 6.4 to
+   6.4). The measure took about 3.4 ms for each second of sound on one thread of an Intel Core i7-8700, a development PC and not a
+   Raspberry Pi: about 12 seconds for an hour. Its time on a Pi was not measured.
    Phase 3: in a call each stream is sent in its own pieces, and the words are merged in time order. The fixed instructions gain
    one sentence when there are words from the call: the room's microphone may also have picked up the call from the room's
    speaker, so the same words may appear under both marks, to be counted once. That the double is removed is not claimed

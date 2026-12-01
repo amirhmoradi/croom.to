@@ -46,6 +46,7 @@ from croom.notes.call import Call, NotTold, call_refusal, servers_allowed
 from croom.notes.pieces import MAX_PIECE_S, NotAWav, split
 from croom.notes.providers import provider_class
 from croom.notes.recorder import CannotRecord, Recorder, empty, free_bytes, memory_folder, spawn_process
+from croom.notes.silence import Cutter, Measure
 from croom.notes.store import NotesStore, key_check, name_of, new_link
 from croom.notes.writing import IN_THE_ROOM, ON_THE_CALL, Failed, Tries, merged, transcribe, write
 
@@ -128,7 +129,7 @@ class RoomNotes:
                  resolver: network.Resolver = network.resolve, spawn=spawn_process,
                  folder: Callable[[], Path] = memory_folder, clock: Callable[[], float] = time.time,
                  sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep, max_piece_s: float = MAX_PIECE_S,
-                 free: Callable[[Path], Optional[int]] = free_bytes):
+                 free: Callable[[Path], Optional[int]] = free_bytes, measure: Optional[Measure] = None):
         self._config = config
         self.store = store
         self._keys = keys
@@ -139,6 +140,7 @@ class RoomNotes:
         self._sleep = sleep
         self._max_piece_s = max_piece_s
         self._free = free
+        self._measure = measure or Measure()                # Silero VAD, loaded at its first use (phase 4)
         self.state = READY
         self._taking: Optional[NotesConfig] = None          # the settings the notes in hand were started with
         self._link: Optional[Tuple[str, str]] = None        # (id, key), in memory only, until the notes are written
@@ -448,6 +450,8 @@ class RoomNotes:
             speech = provider_class(config.speech_kind)(config.speech_address, config.speech_model, keys.get("speech"))
             language = None if config.language in ("", "any") else config.language
             heard = []
+            silent: List[Dict[str, Any]] = []
+            cutter = Cutter(self._measure) if config.cut_silence else None     # phase 4: the silence cut out before sending
             for where, takes in streams:                      # each stream's words keep their mark: "In the room", "On the call"
                 pieces = []
                 for path, start_s in takes:
@@ -456,13 +460,19 @@ class RoomNotes:
                     except (NotAWav, OSError) as e:
                         logger.warning(f"A take of the recording could not be read ({e}): it is left out")
                         path.unlink(missing_ok=True)
-                heard.append(await transcribe(pieces, speech, language, tries, where))
+                heard.append(await transcribe(pieces, speech, language, tries, where, cut=cutter, silent=silent))
+            if cutter is not None:
+                if cutter.failed:
+                    journal.info(f"The silence was not cut out of the recording: {cutter.failed}; it was sent whole")
+                journal.info(f"Of {round(cutter.recorded_s)} seconds recorded, {round(cutter.sent_s)} were sent to the speech service "
+                             f"once the silence was cut out (the cutting took {cutter.took_s:.1f} seconds)")
             words = merged(*heard)
             text = provider_class(config.text_kind)(config.text_address, config.text_model, keys.get("text"))
             notes = await write(words, text, tries)
             delete_at = self._clock() + max(1, min(168, int(config.keep_hours))) * 3600
             content = {"notes": notes, "words": [{k: w[k] for k in ("at", "where", "text")} for w in words] if config.keep_words else [],
-                       "written_at": _clock_time(self._clock()), "minutes": minutes}
+                       "written_at": _clock_time(self._clock()), "minutes": minutes,
+                       "silent": [{k: s[k] for k in ("at", "until", "where")} for s in sorted(silent, key=lambda s: s["start_s"])]}
             await asyncio.to_thread(self.store.save, link[0], link[1], content, delete_at)
             self.state = WRITTEN
             self._outcome = {"why": why, "code": "written", "until": _clock_time(delete_at)}

@@ -286,6 +286,13 @@ SCHEMA: List[Setting] = [
             group=NOTES, live=True, help="The model's name as the service knows it: the room ships none"),
     Setting("notes.language", "Language of the meetings", "ai", "choice", choices=NOTES_LANGUAGES, group=NOTES, live=True,
             help="Told to the speech service; Any lets it find the language itself"),
+    # Phase 4: the silence cut out on the room computer before the sound is sent (croom.notes.silence)
+    Setting("notes.cut_silence", "Cut the silence out before sending", "ai", "switch", group=NOTES, live=True,
+            help="On: before the sound goes to the speech service, the room computer finds the speech in it with a small model that "
+                 "comes with the room (Silero VAD) and sends only that, with half a second kept on each side, so fewer minutes are "
+                 "sent and billed; a stretch with no speech at all is not sent, and the notes say it was silent. The risk: speech too "
+                 "quiet or too far from the microphone for the model may be taken for silence, and is then not in the words. Off: "
+                 "every second is sent"),
     Setting("notes.allow_outside", "Allow services outside this network", "ai", "switch", group=NOTES, live=True,
             help="Off: the room refuses an address outside your network. On: the sound or the words of a meeting may go to the hosted "
                  "provider you named, which keeps them under its own terms. The sound is the more sensitive of the two"),

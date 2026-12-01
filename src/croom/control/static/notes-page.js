@@ -78,10 +78,28 @@
     }));
   }
 
+  // Phase 4: the stretches in which the room found no speech, so that nothing of them was sent to the speech service
+  const silentLine = (s) => (s.where === "On the call"
+    ? T("notes_page.silent_call", "From {from} to {to} no speech was heard on the call, so nothing of it was sent.", { from: I18N.digits(s.at), to: I18N.digits(s.until) })
+    : T("notes_page.silent_room", "From {from} to {to} no speech was heard in the room, so nothing of it was sent.", { from: I18N.digits(s.at), to: I18N.digits(s.until) }));
+
+  function drawSilent(silent) {
+    el("silent").hidden = !silent.length;
+    el("silent").replaceChildren(...silent.map((s) => {
+      const li = document.createElement("li");
+      li.textContent = silentLine(s);
+      return li;
+    }));
+  }
+
   function asText() {
     const lines = [data.room ? data.room + " · " + T("notes_page.title", "Meeting notes") : T("notes_page.title", "Meeting notes"), "",
       T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."), "",
       data.notes || ""];
+    if ((data.silent || []).length) {
+      lines.push("");
+      for (const s of data.silent) lines.push(silentLine(s));
+    }
     if ((data.words || []).length) {
       lines.push("", T("notes_page.what_was_said", "What was said"), "");
       for (const w of data.words) lines.push(w.at + " " + mark(w) + ": " + w.text);
@@ -105,6 +123,7 @@
       el("delete-at").textContent = T("notes_page.deleted_at", "They are deleted from the room computer on {day} at {time}.", { day: fmtDay(at), time: fmtTime(at) });
     }
     drawNotes(data.notes);
+    drawSilent(data.silent || []);
     drawWords(data.words || []);
   } else {
     show("none");
