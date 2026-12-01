@@ -121,6 +121,7 @@ export const SITE_ID: SiteCopy = {
       { title: "Pengaturan tanpa terminal", body: "Kunci, pemeriksaan, log, Wi-Fi, dan login Google ada di layar meja, dilindungi PIN." },
       { title: "Pembaruan yang membatalkan dirinya sendiri", body: "Ruangan diperbarui dari meja, dan kembali sendiri ke versi sebelumnya jika tidak kembali berjalan normal." },
       { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Webex, atau rapat Teams yang tidak bisa diikuti ruangan, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja." },
+      { title: "Catatan rapat, saat Anda membutuhkannya", body: "Ringkasan, keputusan, dan tindak lanjut dari rapat di ruangan, atau dari panggilan di server Jitsi Meet Anda sendiri, oleh layanan AI pilihan Anda. Hanya diuji dengan simulasi." },
     ],
     worksTitle: "Yang sudah berfungsi hari ini, dan yang belum",
     works: {

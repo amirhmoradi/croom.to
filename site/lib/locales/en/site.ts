@@ -123,6 +123,7 @@ export const SITE_EN = {
       { title: "Settings without a terminal", body: "Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN." },
       { title: "Updates that undo themselves", body: "A room updates from the table, and goes back by itself if it does not come back healthy." },
       { title: "A laptop is welcome", body: "For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table." },
+      { title: "Meeting notes, when you want them", body: "A summary, the decisions and the action items of a meeting in the room, or of a call on your own Jitsi Meet server, from the AI service you choose. Tested against stand-ins only." },
     ],
     worksTitle: "What works today, and what does not",
     works: {

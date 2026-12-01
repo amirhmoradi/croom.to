@@ -949,8 +949,8 @@ class TestStatus:
         config = Config.from_dict({"room": {"name": "Room 1", "company": "Lone Star Eye Care"}})
         assert ControlService.from_config(config).config["room_company"] == "Lone Star Eye Care"
 
-    async def test_status_reports_platforms_and_calendar(self, client_factory):
-        nxt = event("e1", "Design review", starts_in_minutes=20)
+    async def test_status_reports_platforms_and_calendar(self, client_factory, midday):
+        nxt = event("e1", "Design review", starts_in_minutes=20)   # at midday, so that it is today's next
         calendar = StubCalendar(events=[nxt])
         client = await client_factory(make_service(meeting=StubMeeting(), calendar=calendar))
         data = await (await client.get("/api/status")).json()
@@ -1819,8 +1819,8 @@ class TestReviewFixes:
         assert data["calendar"]["next"] is None
         assert (await (await client2.get("/api/calendar/events")).json())["events"] == []
 
-    async def test_event_fields_are_limited_to_what_the_page_needs(self, client_factory):
-        ev = event("e1", "Design review", starts_in_minutes=20)
+    async def test_event_fields_are_limited_to_what_the_page_needs(self, client_factory, midday):
+        ev = event("e1", "Design review", starts_in_minutes=20)   # at midday, so that it is on today's list
         ev.description = "Agenda: next year's budget"
         ev.organizer = "ceo@example.com"
         ev.location = "HQ 3rd floor"

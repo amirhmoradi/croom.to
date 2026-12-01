@@ -116,6 +116,7 @@ export const SITE_ZH: SiteCopy = {
       { title: "不用终端也能设置", body: "密钥、检查、日志、Wi-Fi 和 Google 登录都在桌上屏幕上，受 PIN 码保护。" },
       { title: "会自己撤回的更新", body: "会议室从桌上更新。如果更新后没有恢复正常，它会自己退回之前的版本。" },
       { title: "欢迎带笔记本电脑", body: "遇到 Webex 会议，或会议室无法加入的 Teams 会议，Laptop mode（笔记本模式）会把会议室的摄像头和电视借给桌上的笔记本电脑。" },
+      { title: "会议纪要，需要时就有", body: "为会议室里的会议，或您自己的 Jitsi Meet 服务器上的通话，生成摘要、决定和待办事项，使用您选择的 AI 服务。仅用模拟程序测试过。" },
     ],
     worksTitle: "现在能用什么，不能用什么",
     works: {

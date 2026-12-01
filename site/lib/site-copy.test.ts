@@ -65,7 +65,7 @@ describe("the site's words (parity between every language)", () => {
 });
 
 describe("home page", () => {
-  test("the same number of blocks in every language: 4 pills, 4 things to have, 3 steps, 2 ways to a first call, 4 promises, 8 features, 4 questions", () => {
+  test("the same number of blocks in every language: 4 pills, 4 things to have, 3 steps, 2 ways to a first call, 4 promises, 9 features, 4 questions", () => {
     for (const l of LANG_CODES) {
       const c = SITE_COPY[l];
       expect(c.hero.pills, l).toHaveLength(4);
@@ -73,7 +73,7 @@ describe("home page", () => {
       expect(c.landing.start, l).toHaveLength(3);
       expect(c.landing.firstCall, l).toHaveLength(2);
       expect(c.landing.trust, l).toHaveLength(4);
-      expect(c.landing.features, l).toHaveLength(8);
+      expect(c.landing.features, l).toHaveLength(9);
       expect(c.landing.faq, l).toHaveLength(4);
       expect(new Set(c.landing.faq.map((f) => f.q)).size, l).toBe(4);
     }

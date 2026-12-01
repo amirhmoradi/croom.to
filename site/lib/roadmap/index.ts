@@ -32,7 +32,7 @@ const ITEMS: { id: RoadmapId; status: RoadmapStatus }[] = [
   { id: "settings-in-more-languages", status: "idea" },
 ];
 
-/** What a room does today: the home page's eight feature cards, in the same order. */
+/** What a room does today: the home page's nine feature cards, in the same order. */
 export const SHIPPED_IDS = [
   "zoom",
   "google-meet",
@@ -42,6 +42,7 @@ export const SHIPPED_IDS = [
   "settings",
   "updates",
   "laptop-mode",
+  "meeting-notes",
 ] as const;
 
 export type RoadmapItem = { id: string; status: RoadmapStatus; text: Record<Lang, Text> };
