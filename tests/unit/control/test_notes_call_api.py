@@ -125,3 +125,13 @@ async def test_the_call_ending_stops_and_writes_the_notes(tmp_path, services):  
         await room.notes.written()
         assert room.notes._outcome["why"] == "ended" and room.notes.state == "written"
         assert room.jitsi.told[-1][:3] == (False, "Lab", STOPPED)
+
+
+async def test_notes_of_the_room_stop_when_the_room_goes_into_a_call_by_any_way(tmp_path, services):  # noqa: F811
+    async with Room(tmp_path, services) as room:
+        await room.post("/api/notes/start")
+        assert room.notes.taking and not room.notes.of_call
+        room.meeting.set_state(MeetingState.JOINING)       # a join the join route did not make
+        await room.service._notes_ending
+        assert room.notes._outcome["why"] == "call" and not room.notes.taking
+        await room.notes.written()

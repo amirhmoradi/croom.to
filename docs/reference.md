@@ -1134,7 +1134,7 @@ A call is told before the room keeps a second of its sound, and a call that coul
    `tests/unit/control/test_notes_call_page.py`). Against a self-hosted Jitsi Meet in containers (release `stable-11509-1`,
    `experiments/jitsi/real_notes.py`), with a second browser as the other person: the server read from the frame, the new name
    and the chat message each confirmed, the other person seeing the name and reading the message under it, the name back and the
-   message that the room stopped, the message in French for a room set to French, and a long name kept whole. Nothing was
+   message that the room stopped, the message in French for a room set to French, a long name kept whole, and a room that left under the new name joining again under its own (Jitsi keeps its settings in the browser, but the join's name wins). Nothing was
    recorded there: no real microphone, speaker or room, and no real hosted provider.
 
 ### What you set up

@@ -64,6 +64,15 @@ async def notes(playwright):
         except NotTold as e:
             say("a long room name is told", False, e)
         await long_name.untell()
+
+        # A room that left without putting its name back (its software cut off): Jitsi keeps its settings in the browser, so does the
+        # next join, which names the room by the join's userInfo, come back as the room's own name?
+        await call.tell()
+        await provider.leave_meeting()
+        await provider.join_meeting(f"https://{SERVER}/{room}", display_name=ROOM_NAME, camera_on=False, mic_on=False)
+        rejoined = await other.saw("participantJoined", matches=lambda e: e.get("id") != joined.get("id"))
+        say("a room that left as '(taking notes)' joins again under its own name", rejoined is not None
+            and rejoined.get("displayName") == ROOM_NAME, rejoined)
     finally:
         if other is not None:
             await other.close()

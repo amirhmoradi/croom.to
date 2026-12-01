@@ -906,13 +906,19 @@ class ControlService(Service):
         elif state in (MeetingState.IDLE, MeetingState.ERROR):
             self._joined_at = None
         # Notes of a call (spec 2026-11-30 AI in the room, phase 3) end with it: the call ended, the room was removed, Jitsi lost the
-        # meeting, or any way out of it but the table's Leave (which stops them first). They are written.
-        if self._notes is not None and self._notes.of_call and state in (MeetingState.IDLE, MeetingState.ERROR, MeetingState.LEAVING,
-                                                                         MeetingState.JOINING):
+        # meeting, or any way out of it but the table's Leave (which stops them first). And notes of a meeting in the room end when the
+        # room goes into a call by any way the join route did not see first. Either way they are written.
+        why = None
+        if self._notes is not None and self._notes.taking:
+            if self._notes.of_call and state in (MeetingState.IDLE, MeetingState.ERROR, MeetingState.LEAVING, MeetingState.JOINING):
+                why = "ended"
+            elif not self._notes.of_call and state in (MeetingState.JOINING, MeetingState.IN_LOBBY, MeetingState.CONNECTED):
+                why = "call"
+        if why is not None:
             try:
-                self._notes_ending = asyncio.get_running_loop().create_task(self._notes.stop(True, "ended"))
-            except RuntimeError:        # (no loop: the notes' own look, every five seconds, finds the call gone and stops them)
-                logger.warning("The call ended while notes were taken, and they could not be stopped at once")
+                self._notes_ending = asyncio.get_running_loop().create_task(self._notes.stop(True, why))
+            except RuntimeError:        # (no loop: notes of a call are stopped by their own look, which finds the call gone)
+                logger.warning("The meeting changed while notes were taken, and they could not be stopped at once")
 
     # ------------------------------------------------------------------
     # Status

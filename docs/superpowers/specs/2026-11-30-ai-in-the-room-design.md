@@ -743,7 +743,8 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
   `outgoingMessage` (`message`, `privateMessage`) ([IFrame API events](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe-events/)).
   The handbook does not say that `displayNameChange` comes for one's own name; a self-hosted server (release `stable-11509-1`, in
   containers) sent it for the room's own id within milliseconds, sent `outgoingMessage` for the room's own message, showed both to
-  a second participant (the message under the new name), and kept the first 50 characters of a longer name.
+  a second participant (the message under the new name), kept the first 50 characters of a longer name, and named a room that had left under the new name by its own name when it joined
+  again (Jitsi keeps its settings in the browser, but the join's `userInfo.displayName` wins).
 - **Prices and terms.** Azure OpenAI's and most of Amazon Bedrock's prices; how long Azure's abuse monitoring keeps data;
   whether Mistral's paid plan trains by default; what Mistral keeps of sound. OpenAI's, Google's and the speech providers'
   pages were read through the summarizing tool: every figure should be read again on the day anything is published.
