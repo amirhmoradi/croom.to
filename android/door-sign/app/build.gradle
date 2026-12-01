@@ -64,7 +64,7 @@ android {
 
 dependencies {
     // The people model's runtime (spec 2026-11-22): the app's only library. The model itself is src/main/assets/people.tflite
-    implementation "org.tensorflow:tensorflow-lite:2.16.1"
+    implementation "org.tensorflow:tensorflow-lite:2.17.0"
     testImplementation "junit:junit:4.13.2"
     // Android's org.json is a stub in unit tests on the JVM: the same API from Maven
     testImplementation "org.json:json:20231013"
