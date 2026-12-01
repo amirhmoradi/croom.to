@@ -71,5 +71,11 @@ spec's sentence changes with it and says "Phase 3:".
 
 ## Verified
 
-Against the Jitsi stand-in in Chromium, a fake `pw-record` for both streams and phase 1's stand-in services. Never in a real room,
-never with a real microphone or speaker, never against a real hosted provider, never on a Raspberry Pi.
+Against the Jitsi stand-in in Chromium, a fake `pw-record` for both streams and phase 1's stand-in services. The name and the chat
+message were also tried against a self-hosted Jitsi Meet in containers (Jitsi's own Docker setup, release `stable-11509-1`, by
+`experiments/jitsi/up.sh`) with `experiments/jitsi/real_notes.py`: the room's real provider, loopback site and page in a headless
+Chromium, and a second browser as the other person. All ten steps went as expected: the server read from the meeting's frame; the
+new name and the chat message each confirmed by Jitsi's own event; the other person seeing the new name and reading the message under
+it; the name back and the message that the room stopped; the message in French for a room set to French; a long room name kept whole
+within Jitsi's 50 characters. That run recorded nothing. Never in a real room, never with a real microphone or speaker, never against
+a real hosted provider, never on a Raspberry Pi.
