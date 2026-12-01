@@ -3,6 +3,11 @@
 // where the sound and the words go and how long the notes are kept, and asks the person to tell everyone, before Start taking notes.
 // While the room listens the tile is red with its badge, the card has Pause and the two Stops (anyone, no PIN), and the room's table
 // screen, opened over HTTPS, has the code to the notes page: /api/notes gives it to that screen and to no other.
+//
+// Phase 3: in a Jitsi Meet call on a server the organization runs, Take notes is in the meeting screen's top bar, beside Magnify, and
+// opens the same card, which says the room also listens to the people on the call and will tell them, in its name and in the chat,
+// before it records. /api/notes says whether the call allows notes (its `call`): the status keeps saying only on and paused, so in a
+// call the card's answer is asked every few seconds while the room offers notes. The card's Back goes to the screen that opened it.
 (function () {
   "use strict";
 
@@ -11,6 +16,7 @@
   const T = I18N.T, TN = I18N.TN;
   const el = P.el;
   const POLL_MS = 2000;
+  const CALL_POLL_MS = 5000;   // in a call, how often the card's answer is asked for the top bar's button
   const QUIET = 4;   // the QR code's quiet zone, in modules
   const fmtTime = (d) => (!I18N.english ? I18N.time(d) : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, " "));
 
@@ -20,6 +26,7 @@
   let askThrow = 0;        // when Stop and throw away had its first tap
   let wasOn = false;       // whether the last status said notes were on: a join that stops them is said on the meeting screen
   let poll = null;
+  let callPoll = null;     // in a call: the card's answer, for the top bar's button
   let drawnKey = null;
   let codeKey = null;
 
@@ -40,6 +47,10 @@
     microphone: T("notes.why.microphone", "Notes stopped because the microphone stopped recording."),
     memory: T("notes.why.memory", "Notes stopped because the memory the recording is kept in was nearly full."),
     laptop: T("notes.why.laptop", "Notes stopped when the camera, microphone and speaker went to the laptop."),
+    left: T("notes.why.left", "Notes stopped when the room left the call."),
+    ended: T("notes.why.ended", "Notes stopped when the call ended, or the room was taken out of it."),
+    speaker: T("notes.why.speaker", "Notes stopped because the recording of the call stopped."),
+    settings: T("notes.why.settings", "Notes stopped because the call's server is no longer one the room may take notes of."),
   };
 
   function refusal(code, host, words) {
@@ -51,7 +62,13 @@
       case "memory": return T("notes.refused.memory", "The room cannot record: it has no folder in memory to record into, and it never records onto the card.");
       case "address": return T("notes.refused.address", "A service's address or kind is not right: check it in Settings.");
       case "table": return T("notes.only_table", "Notes are started at the room's table screen, opened over HTTPS: the code to read them is shown there and nowhere else.");
-      case "call": return T("notes.refused.call", "The room is in a call: notes are taken of a meeting held in the room, with no call.");
+      case "call": return T("notes.refused.call_platform", "No notes in this call: a room takes notes only in a call on a Jitsi Meet server your organization runs.");
+      case "call_server": return host ? T("notes.refused.call_server", "{host} is not one of the Jitsi Meet servers your organization runs, as Settings names them: no notes in this call.", { host: host })
+        : T("notes.refused.call_unknown", "The room cannot tell which server this call is on: no notes in it.");
+      case "call_joining": return T("notes.refused.call_joining", "Notes of a call start once the room is in it.");
+      case "not_told_name": return T("notes.refused.not_told_name", "The call could not be told, so nothing was recorded: Jitsi did not confirm the room's new name.");
+      case "not_told_chat": return T("notes.refused.not_told_chat", "The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message.");
+      case "not_told_page": return T("notes.refused.not_told_page", "The call could not be told, so nothing was recorded: the meeting's page did not answer.");
       default: return words || "";
     }
   }
@@ -68,15 +85,37 @@
               icon: n.on ? "record" : "mic", onClick: openNotes }];
   });
 
+  const ofCall = () => Boolean(card && card.call && (card.state === "listening" || card.state === "paused"));
+  const home = () => P.setView(P.mode() === "meeting" ? "meeting" : "idle");   // the screen the card was opened from
+
   P.onRender((s) => {
     const on = Boolean(notesOf(s) && notesOf(s).on);
-    if (wasOn && !on && P.mode() === "meeting") {
+    if (wasOn && !on && P.mode() === "meeting" && !ofCall()) {   // notes of the meeting in the room, stopped by the join
       P.model.error = WHY.call + I18N.gap + T("notes.being_written", "The notes are being written.");
       P.model.errorOn = "meeting";
     }
     wasOn = on;
-    if (!notesOf(s) && P.view() === "notes") P.setView("idle");   // Meeting notes switched off in Settings
+    if (!notesOf(s) && P.view() === "notes") home();   // Meeting notes switched off in Settings
+    // In a call, the card's answer is asked every few seconds, for the top bar's button (the status says only on and paused)
+    const asking = P.mode() === "meeting" && Boolean(notesOf(s)) && P.view() !== "notes";
+    if (asking && !callPoll) { refresh(); callPoll = setInterval(refresh, CALL_POLL_MS); }
+    else if (!asking && callPoll) { clearInterval(callPoll); callPoll = null; }
+    if (P.mode() !== "meeting" && card && card.call) card = null;   // the call's answer is not the idle card's
+    topButton();
   });
+
+  // The top bar's Take notes, in a call that allows notes: red while the room takes notes of it
+  function topButton() {
+    const b = el("open-notes");
+    const s = P.model.status, n = notesOf(s);
+    const allowed = Boolean(card && card.call && card.call.allowed);
+    b.hidden = P.model.offline || P.mode() !== "meeting" || !n || !(n.on || allowed);
+    if (b.hidden) return;
+    const words = !n.on ? T("notes.take_notes", "Take notes") : n.paused ? T("notes.badge_paused", "Notes paused") : T("notes.badge_on", "Taking notes");
+    P.labelWithIcon(b, words, n.on ? "record" : "mic");
+    b.setAttribute("aria-label", words);
+    b.classList.toggle("notes-on", Boolean(n.on));
+  }
 
   P.onViewChange((name) => {
     clearInterval(poll);
@@ -99,6 +138,7 @@
       // keep the last card: the status poll says when the room cannot be reached
     }
     draw();
+    topButton();
   }
 
   async function send(path, body) {
@@ -117,6 +157,7 @@
     }
     busy = false;
     draw();
+    topButton();
     P.refreshStatus();
   }
 
@@ -152,7 +193,7 @@
     }));
   }
 
-  const done = () => ({ id: "notes-done", label: T("notes.done", "Done"), className: "quiet", icon: "check", onClick: () => P.setView("idle") });
+  const done = () => ({ id: "notes-done", label: T("notes.done", "Done"), className: "quiet", icon: "check", onClick: home });
 
   function draw() {
     if (P.view() !== "notes") return;
@@ -169,8 +210,11 @@
       el("notes-kicker").textContent = T("notes.take_notes", "Take notes");
       el("notes-headline").textContent = T("notes.ready_title", "Take notes of this meeting");
       const thrown = c.outcome && c.outcome.code === "thrown";
+      const call = c.call && c.call.allowed ? c.call : null;
       lines([thrown ? T("notes.thrown", "The recording was thrown away, and no notes were written.") : "",
-        T("notes.listen", "The room will listen to this meeting: to the people here."),
+        call ? T("notes.listen_call", "The room will listen to this meeting: to the people here and to the people on the call.")
+          : T("notes.listen", "The room will listen to this meeting: to the people here."),
+        call ? T("notes.tell_call", "First its name in the call becomes “{name}”, and it writes in the chat that it is taking notes.", { name: call.name }) : "",
         T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
         T("notes.words_to", "The words go to {where}.", { where: where("text") }),
         TN("notes.kept", c.keep_hours, "The notes are kept {n} hour for whoever scans the code.", "The notes are kept {n} hours for whoever scans the code."),
@@ -182,12 +226,13 @@
       reason = why;
       specs = [{ id: "notes-start", label: T("notes.start", "Start taking notes"), className: "primary", icon: "record", disabled: busy || !c.can_start,
                  onClick: () => send("/api/notes/start") },
-               { id: "notes-cancel", label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: () => P.setView("idle") }];
+               { id: "notes-cancel", label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: home }];
     } else if (c.state === "listening" || c.state === "paused") {
       const paused = c.state === "paused";
       el("notes-kicker").textContent = paused ? T("notes.badge_paused", "Notes paused") : T("notes.badge_on", "Taking notes");
       el("notes-headline").textContent = paused ? T("notes.paused_title", "Nothing is recorded while notes are paused") : T("notes.listening_title", "The room is listening to this meeting");
       lines([c.started_at ? T("notes.since", "Since {time}. The room stops by itself at {end}.", { time: fmtTime(new Date(c.started_at)), end: fmtTime(new Date(c.ends_at)) }) : "",
+        c.call ? T("notes.told_call", "In the call the room is named “{name}”, and the chat was told.", { name: c.call.name }) : "",
         T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
         T("notes.words_to", "The words go to {where}.", { where: where("text") })]);
       code = c.code;
@@ -237,5 +282,6 @@
     }));
   }
 
-  el("back-from-notes").addEventListener("click", () => P.setView("idle"));
+  el("back-from-notes").addEventListener("click", home);
+  el("open-notes").addEventListener("click", openNotes);
 })();

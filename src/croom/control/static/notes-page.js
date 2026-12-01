@@ -60,13 +60,16 @@
     }
   }
 
+  // Where the words were heard: the room's microphone, or, in a call (phase 3), what the room's speaker played
+  const mark = (w) => (w.where === "On the call" ? T("notes_page.on_the_call", "On the call") : T("notes_page.in_the_room", "In the room"));
+
   function drawWords(words) {
     el("words-section").hidden = !words.length;
     el("words").replaceChildren(...words.map((w) => {
       const li = document.createElement("li");
       const at = document.createElement("span");
       at.className = "at";
-      at.textContent = I18N.digits(w.at) + " · " + T("notes_page.in_the_room", "In the room");
+      at.textContent = I18N.digits(w.at) + " · " + mark(w);
       const said = document.createElement("span");
       said.className = "said";
       said.textContent = w.text;
@@ -81,7 +84,7 @@
       data.notes || ""];
     if ((data.words || []).length) {
       lines.push("", T("notes_page.what_was_said", "What was said"), "");
-      for (const w of data.words) lines.push(w.at + " " + T("notes_page.in_the_room", "In the room") + ": " + w.text);
+      for (const w of data.words) lines.push(w.at + " " + mark(w) + ": " + w.text);
     }
     return lines.join("\n") + "\n";
   }

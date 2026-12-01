@@ -11,7 +11,7 @@
   const VIEW_MODES = { idle: "idle", booking: "idle", options: "idle", screensaver: "idle", "door-sign": "idle", "settings-pin": "idle", settings: "idle", notes: "idle",
                        meeting: "meeting", upcoming: "meeting", participants: "meeting", chat: "meeting", host: "meeting", magnify: "meeting" };
   const MAIN_SCREEN = { idle: "idle", meeting: "meeting" };
-  const SUB_SCREENS = ["participants", "chat", "host", "tv", "mic", "magnify"];   // the screens that go back to the meeting screen after two idle minutes (armIdleReturn): its own, each with its Back, and the TV view when opened from it
+  const SUB_SCREENS = ["participants", "chat", "host", "tv", "mic", "magnify", "notes"];   // the screens that go back to the meeting screen after two idle minutes (armIdleReturn): its own, each with its Back, and the TV view when opened from it
 
   const el = (id) => document.getElementById(id);
   // The room's language (i18n.js, spec 2026-11-29 room screens languages): the everyday screens' words by their key, with their English
@@ -34,6 +34,7 @@
   let cameraMode = "idle";  // the mode that opened the camera view
   let micMode = "idle";     // the mode that opened Mic level (Options, or the meeting screen's dock)
   let tvMode = "idle";      // the mode that opened the TV view
+  let notesMode = "idle";   // the mode that opened Meeting notes' card: the idle card's Take notes, or the meeting screen's top bar in a call (notes.js)
   let tvReturnView = "options";
   let lastMeetingState = null;   // the meeting state the last render saw: a landing on the error screen happens once, on the change
   let passcodeCard = false;      // the last render showed the card for a join Zoom refused over the passcode: its landing happens once too
@@ -91,13 +92,14 @@
 
   const view = () => document.body.dataset.view;
   const mode = () => (model.status && IN_MEETING.includes(model.status.meeting.state) ? "meeting" : "idle");
-  const viewMode = (name) => (name === "camera" ? cameraMode : name === "mic" ? micMode : name === "tv" ? tvMode : VIEW_MODES[name]);
+  const viewMode = (name) => (name === "camera" ? cameraMode : name === "mic" ? micMode : name === "tv" ? tvMode : name === "notes" ? notesMode : VIEW_MODES[name]);
 
   function applyView(name, automatic) {
     const was = view();
     if (name === "camera") cameraMode = mode();
     if (name === "mic") micMode = mode();
     if (name === "tv") { tvMode = mode(); tvReturnView = was; }
+    if (name === "notes") notesMode = mode();
     document.body.dataset.view = name;
     if (was !== name) leftView(was);
     if (name === "chat") chatOpened = true;
