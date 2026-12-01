@@ -14,8 +14,8 @@ from tests.unit.control.test_page import PageServer, browser, event  # noqa: F40
 playwright = pytest.importorskip("playwright.sync_api")
 
 
-def open_tv(browser, server, width=1280, height=720):
-    page = browser.new_page(viewport={"width": width, "height": height})
+def open_tv(browser, server, width=1280, height=720, **options):
+    page = browser.new_page(viewport={"width": width, "height": height}, **options)
     page.goto(f"http://127.0.0.1:{server.port}/tv", wait_until="networkidle")
     page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
     return page
@@ -27,9 +27,9 @@ def set_style(page, server, style):
     page.wait_for_function(f"document.body.dataset.style === '{style}'", timeout=5000)
 
 
-def test_info_style_shows_name_status_next_booking_and_clock(browser):
-    with PageServer(calendar_events=[event("e1", "Design review", 25)], room_name="Room 3") as server:
-        page = open_tv(browser, server)
+def test_info_style_shows_name_status_next_booking_and_clock(browser, midday):
+    with PageServer(calendar_events=[event("e1", "Design review", 25)], room_name="Room 3") as server:   # at midday, so the booking is today's
+        page = open_tv(browser, server, timezone_id=midday)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         assert page.locator("body").get_attribute("data-style") == "info"
