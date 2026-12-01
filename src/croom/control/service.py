@@ -52,6 +52,7 @@ from croom.notes import mail as notes_mail
 from croom.notes import network as notes_network
 from croom.notes.call import Call as NotesCall
 from croom.notes.check import check as check_notes
+from croom.notes.room import NO_ORGANIZER as NOTES_NO_ORGANIZER
 from croom.notes.room import NotesRefused, RoomNotes
 from croom.notes.store import NotesStore
 from croom.notes.store import well_formed as notes_link_well_formed
@@ -476,7 +477,8 @@ class ControlService(Service):
         if notes is None:
             notes_dir = self.config.get("notes_dir") or (
                 Path(self.config["settings_file"]).parent / "notes" if self.config.get("settings_file") else None)
-            notes = RoomNotes(self._notes_config, NotesStore(notes_dir), resolver=self._notes_resolver) if notes_dir else None
+            notes = RoomNotes(self._notes_config, NotesStore(notes_dir), resolver=self._notes_resolver, room=self._room_name,
+                              language=self._language) if notes_dir else None
         self._notes: Optional[RoomNotes] = notes
         self._find_devices = find_devices or find_room_devices
         self._github = github
@@ -2610,11 +2612,41 @@ class ControlService(Service):
         return NotesCall(platform, self._meeting_state() == "connected", provider,
                          getattr(self._meeting, "jitsi_domains", None) or [], self._room_name, self._language)
 
+    def _booking_organizer(self) -> Optional[str]:
+        """The organizer of the booking under way, to whom the notes may be mailed (spec 2026-11-30 AI in the room, phase 4), or None:
+        exactly one booking of the room's calendar under way now, not all day, not cancelled or declined, not one the room made itself,
+        whose organizer's address the calendar gives and is not the room's own. Never an attendee, never an address from a screen."""
+        if self._calendar is None:
+            return None
+        try:
+            under_way = [e for e in self._calendar.events
+                         if not e.is_all_day and e.status != "cancelled" and e.response_status != "declined" and e.is_happening_now()]
+        except Exception as e:  # noqa: BLE001 - a calendar that cannot be read names nobody
+            logger.debug(f"The bookings under way could not be read: {e}")
+            return None
+        if len(under_way) != 1 or under_way[0].booking_id:
+            return None
+        organizer = notes_mail.address(under_way[0].organizer)
+        if organizer is None:
+            return None
+        try:
+            calendar = self._editor.config().calendar
+            own = {(calendar.google_calendar_id or "").strip().lower(), (calendar.microsoft_room_mailbox or "").strip().lower()}
+        except (SettingError, AttributeError):
+            own = set()
+        lowered = organizer.lower()
+        if lowered in own or lowered.endswith((".gserviceaccount.com", "resource.calendar.google.com")):
+            return None
+        return organizer
+
     async def _notes_answer(self, request: web.Request) -> Dict[str, Any]:
-        card = await self._notes.card(self._notes_call())
+        at_the_table = bool(request.secure) and self._table_screen(request)
+        card = await self._notes.card(self._notes_call(), self._booking_organizer())
         if not card.get("offered"):
             return card
-        at_the_table = bool(request.secure) and self._table_screen(request)
+        mail = card.get("mail")
+        if isinstance(mail, dict) and not at_the_table:
+            mail.pop("organizer", None)         # the organizer's address: for the allowed table screen over HTTPS only, as the code
         card["screen"] = {"table": self._table_screen(request), "secure": bool(request.secure)}
         card["can_start"] = card.get("state") == "ready" and not card.get("refused") and at_the_table
         card["code"] = self._notes_code(request)
@@ -2639,8 +2671,14 @@ class ControlService(Service):
             return self._error_response(self.NOTES_ONLY_AT_THE_TABLE, 403, "table")
         if self._laptop is not None and (self._laptop_status() or {}).get("holder") == "laptop":
             return self._error_response(self.NOTES_LAPTOP, 409, "laptop")
+        data = await self._read_object(request)
+        mail_to = None
+        if isinstance(data, dict) and data.get("mail") is True:      # phase 4: ticked at the table; the address is the calendar's
+            mail_to = self._booking_organizer()
+            if mail_to is None:
+                return web.json_response({"error": NOTES_NO_ORGANIZER, "code": "mail_no_organizer", "host": ""}, status=409)
         try:
-            await self._notes.start(self._notes_call())
+            await self._notes.start(self._notes_call(), mail_to)
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))
@@ -2696,7 +2734,7 @@ class ControlService(Service):
         data: Dict[str, Any] = {"state": kind, "room": self._room_name}
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
-                        silent=content.get("silent") or [],
+                        silent=content.get("silent") or [], mail=content.get("mail"),
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
         elif kind == "none":

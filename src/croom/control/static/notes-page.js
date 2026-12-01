@@ -92,6 +92,36 @@
     }));
   }
 
+  // Phase 4: what became of the copy mailed to the booking's organizer, when one was asked for (never to whom)
+  function drawMail(mail) {
+    const line = el("mail");
+    line.hidden = !mail;
+    if (!mail) return;
+    if (mail.state === "sending") {
+      line.textContent = T("notes_page.mail_sending", "The notes are being mailed to the booking's organizer through {host}.", { host: mail.host });
+    } else if (mail.state === "sent") {
+      line.textContent = T("notes_page.mail_sent", "A copy was mailed to the booking's organizer through {host}. The room cannot delete that copy.", { host: mail.host });
+    } else {
+      line.textContent = T("notes_page.mail_failed", "The notes could not be mailed to the booking's organizer through {host}. They are still here until they are deleted.", { host: mail.host })
+        + I18N.gap + mailWhy(mail.code);
+    }
+  }
+
+  function mailWhy(code) {
+    switch (code) {
+      case "unreachable": case "dropped": case "temporary": case "relay_not_found":
+        return T("notes.mail_why.reach", "The relay could not be reached, or asked the room to try again later.");
+      case "no_starttls": case "certificate": case "tls":
+        return T("notes.mail_why.tls", "The relay could not be reached over an encrypted connection the room could verify, so nothing was sent.");
+      case "login_refused": case "no_password": case "no_auth":
+        return T("notes.mail_why.login", "The relay refused the room's sign-in: check its user name and password in Settings.");
+      case "recipient_refused": return T("notes.mail_why.recipient", "The relay refused the organizer's address.");
+      case "sender_refused": case "refused": return T("notes.mail_why.refused", "The relay refused the mail.");
+      case "relay_outside": case "relay_clear": return T("notes.mail_why.outside", "The relay is outside this network, and Settings do not allow it to be reached this way.");
+      default: return T("notes.mail_why.error", "The room had a problem of its own: its log says what.");
+    }
+  }
+
   function asText() {
     const lines = [data.room ? data.room + " · " + T("notes_page.title", "Meeting notes") : T("notes_page.title", "Meeting notes"), "",
       T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."), "",
@@ -122,6 +152,7 @@
       const at = new Date(data.delete_at);
       el("delete-at").textContent = T("notes_page.deleted_at", "They are deleted from the room computer on {day} at {time}.", { day: fmtDay(at), time: fmtTime(at) });
     }
+    drawMail(data.mail);
     drawNotes(data.notes);
     drawSilent(data.silent || []);
     drawWords(data.words || []);
