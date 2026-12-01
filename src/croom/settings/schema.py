@@ -155,6 +155,10 @@ NOTES_LANGUAGES = (("any", "Any: the service finds it"), ("en", "English"), ("fr
                    ("fi", "Finnish"), ("tr", "Turkish"), ("cs", "Czech"), ("el", "Greek"), ("he", "Hebrew"), ("hi", "Hindi"),
                    ("ko", "Korean"), ("ro", "Romanian"), ("hu", "Hungarian"), ("uk", "Ukrainian"), ("ru", "Russian"))
 NOTES_ADDRESSES = ("notes.speech_address", "notes.text_address")
+# Phase 4: the mail relay (croom.notes.mail)
+MAIL_HOST = r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\[?[0-9A-Fa-f:.]+\]?"
+MAIL_SECURITY = (("starttls", "STARTTLS, required and verified (usually port 587)"), ("tls", "TLS from the first byte (usually port 465)"),
+                 ("none", "No encryption: only for a relay on this network"))
 ON_NETWORK_HTTP = ("An address on your network may be http://, and what is sent then crosses your network unencrypted; one outside it "
                    "must be https:// and needs Allow services outside this network")
 
@@ -286,6 +290,13 @@ SCHEMA: List[Setting] = [
             group=NOTES, live=True, help="The model's name as the service knows it: the room ships none"),
     Setting("notes.language", "Language of the meetings", "ai", "choice", choices=NOTES_LANGUAGES, group=NOTES, live=True,
             help="Told to the speech service; Any lets it find the language itself"),
+    # Phase 4: the silence cut out on the room computer before the sound is sent (croom.notes.silence)
+    Setting("notes.cut_silence", "Cut the silence out before sending", "ai", "switch", group=NOTES, live=True,
+            help="On: before the sound goes to the speech service, the room computer finds the speech in it with a small model that "
+                 "comes with the room (Silero VAD) and sends only that, with half a second kept on each side, so fewer minutes are "
+                 "sent and billed; a stretch with no speech at all is not sent, and the notes say it was silent. The risk: speech too "
+                 "quiet or too far from the microphone for the model may be taken for silence, and is then not in the words. Off: "
+                 "every second is sent"),
     Setting("notes.allow_outside", "Allow services outside this network", "ai", "switch", group=NOTES, live=True,
             help="Off: the room refuses an address outside your network. On: the sound or the words of a meeting may go to the hosted "
                  "provider you named, which keeps them under its own terms. The sound is the more sensitive of the two"),
@@ -294,8 +305,8 @@ SCHEMA: List[Setting] = [
     Setting("notes.keep_words", "Keep the words with the notes", "ai", "switch", group=NOTES, live=True,
             help="The words the notes are written from, kept beside them for the same time, to check them against"),
     Setting("notes.credentials_path", "Keys of the services", "ai", "credential", max_length=4096, group=NOTES, live=True,
-            help="Only for a service that asks for one: the speech service's key, the language model's, or both. A server on your "
-                 "network may need none"),
+            help="Only for a service that asks for one: the speech service's key, the language model's, or both, and the mail relay's "
+                 "password when it asks for a sign-in. A server on your network may need none"),
     # Phase 3: the calls a room may take notes of
     Setting("notes.jitsi_servers", "Jitsi servers your organization runs", "ai", "list", max_items=8, max_length=259,
             pattern=JITSI_SERVER, pattern_words="a server's name such as meet.example.org, without https:// and without a meeting's name",
@@ -304,6 +315,25 @@ SCHEMA: List[Setting] = [
                  "page. In a call on one of these, the table offers Take notes, and the room tells the call in its name and in the "
                  "chat before it records. Empty: no notes in any call. Never in a Zoom, Google Meet or Teams call, nor on meet.jit.si "
                  "or any server your organization does not run"),
+    # Phase 4: the notes also mailed to the organizer of the booking under way, ticked for each meeting at the table (croom.notes.mail)
+    Setting("notes.mail_enabled", "Mail the notes to the organizer", "ai", "switch", group=NOTES, live=True,
+            help="Off until you switch it on. On, with a relay and a sender's address, the card on the table offers a tick, off each "
+                 "time, to mail the notes also to the organizer of the booking under way, as the room's calendar names them, and to "
+                 "nobody else. The room keeps its own copy as before. A mail is a copy the room cannot delete: it is the organizer's"),
+    Setting("notes.mail_host", "Mail relay", "ai", "text", max_length=253, pattern=MAIL_HOST,
+            pattern_words="a host name or an address, such as mail.example.org, without smtp://", group=NOTES, live=True,
+            help="The relay the room hands the mail to. One outside your network needs Allow services outside this network, and "
+                 "STARTTLS or TLS"),
+    Setting("notes.mail_port", "Mail relay port", "ai", "number", range=(1, 65535), integer=True, group=NOTES, live=True,
+            help="587 for STARTTLS, 465 for TLS from the first byte, often 25 for a relay on your network with no encryption"),
+    Setting("notes.mail_security", "How the relay is reached", "ai", "choice", choices=MAIL_SECURITY, group=NOTES, live=True,
+            help="The relay's certificate and name are always checked against the room computer's trusted authorities. With "
+                 "STARTTLS the relay must offer it, or nothing is sent. No encryption only for a relay on your network: the notes "
+                 "then cross your network in the clear"),
+    Setting("notes.mail_user", "Mail relay user name", "ai", "text", max_length=200, group=NOTES, live=True,
+            help="Blank when the relay takes mail from the room without a sign-in. The password goes with the keys of the services"),
+    Setting("notes.mail_from", "Sender's address", "ai", "text", max_length=254, pattern=MAILBOX, pattern_words="an address such as "
+            "rooms@example.org", group=NOTES, live=True, help="The address the mail comes from"),
 ]
 
 BY_PATH: Dict[str, Setting] = {s.path: s for s in SCHEMA}
@@ -530,6 +560,13 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
             problem = notes_network.text_problem(address, allow_outside)
             if problem:
                 errors[path] = problem
+    host = get_path(data, "notes.mail_host", None)
+    if "notes.mail_host" not in errors and isinstance(host, str) and host.strip():
+        from croom.notes.mail import text_problem as mail_problem
+
+        problem = mail_problem(host, get_path(data, "notes.mail_security", "starttls") or "starttls", allow_outside)
+        if problem:
+            errors["notes.mail_host"] = problem
     if "notes.jitsi_servers" not in errors:
         problem = _notes_servers_problem(get_path(data, "notes.jitsi_servers", None), get_path(data, "meeting.jitsi_domains", None))
         if problem:

@@ -306,7 +306,7 @@ export const SITE_ID: SiteCopy = {
         title: "Terus terang, Croom masih muda",
         paras: [
           "Croom belum bisa bergabung ke Webex, dan belum pernah bergabung ke rapat Teams sungguhan: bergabung ke Teams hanya diuji dengan simulasi. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
-          "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365, dan Jitsi Meet. Beranda menandai mana yang mana.",
+          "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365, Jitsi Meet, bergabung ke Microsoft Teams, dan catatan rapat. Beranda menandai mana yang mana.",
         ],
       },
       {
@@ -352,6 +352,7 @@ export const SITE_ID: SiteCopy = {
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
           "Layanan pengenalan suara dan model bahasa yang Anda pilih, hanya selama ruangan membuat catatan, dan saat seseorang menekan Check di Settings. Catatan rapat mati secara bawaan, dan hanya diuji dengan simulasi layanan tersebut.",
+          "Relay email yang Anda tentukan, hanya saat seseorang di meja meminta catatan rapat dikirim lewat email ke penyelenggara pemesanan. Pengiriman catatan lewat email mati secara bawaan, dan hanya diuji dengan simulasi server email.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
           "GitHub, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
@@ -362,7 +363,7 @@ export const SITE_ID: SiteCopy = {
         paras: [
           "Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri. Croom tidak merekam atau mentranskripsi rapat, kecuali catatan rapat diaktifkan di Settings ruangan dan seseorang di ruangan lalu memulainya untuk satu rapat itu.",
           "Catatan rapat mati sampai Anda mengaktifkannya. Selama ruangan membuat catatan, TV dan layar mejanya memberitahukannya, dan dalam panggilan ruangan memberi tahu peserta lain lewat namanya dan di obrolan. Ruangan hanya mencatat panggilan di server Jitsi Meet yang Anda kelola, tidak pernah panggilan Zoom, Google Meet, atau Teams. Ruangan lalu mengirim suara rapat itu ke layanan pengenalan suara yang Anda pilih, dan kata-katanya ke model bahasa yang Anda pilih, dan tidak ke pihak lain. Jika keduanya berjalan di jaringan Anda sendiri, tidak ada yang keluar dari jaringan itu. Jika Anda memilih layanan yang dihosting, layanan itu menerima suara atau kata-katanya dan menyimpannya menurut ketentuannya sendiri, dan layar meja menyebutkan namanya sebelum siapa pun memulai.",
-          "Suara dihapus begitu sudah diubah menjadi kata-kata. Kata-kata dan catatannya tetap di komputer ruangan selama 24 jam, kecuali Anda mengatur waktu lain, dan hanya bisa dibaca dengan tautan yang ditampilkan layar meja selama rapat. Setelah itu semuanya dihapus. Tidak ada yang dikirim ke kami, dan tidak ada yang dikirim ke dasbor Anda.",
+          "Suara dihapus begitu sudah diubah menjadi kata-kata. Kata-kata dan catatannya tetap di komputer ruangan selama 24 jam, kecuali Anda mengatur waktu lain, dan hanya bisa dibaca dengan tautan yang ditampilkan layar meja selama rapat. Setelah itu semuanya dihapus. Tidak ada yang dikirim ke kami, dan tidak ada yang dikirim ke dasbor Anda. Jika seseorang di meja memintanya, catatan juga dikirim lewat email ke penyelenggara pemesanan: salinan itu milik penyelenggara, dan ruangan tidak bisa menghapusnya.",
           "Jika Anda mengaktifkan Auto framing (pembingkaian otomatis) atau penghitungan orang, komputer ruangan juga melihat sendiri gambar kamera, untuk mencari di mana orang berada atau berapa banyak. Yang disimpan hanya angka, tidak pernah gambar.",
           "Di panel dinding SMT1019, aplikasi Door Sign bisa berfungsi sebagai kamera untuk UniFi Protect. Fitur ini mati secara bawaan, dan tetap mati sampai Anda mengaktifkannya.",
         ],
@@ -379,7 +380,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kunci",
         paras: [
-          "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+          "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
         ],
       },
       {

@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "El hardware", body: "Una Raspberry Pi o un PC que has comprado tú, un televisor y una cámara USB. Cada pieza se puede cambiar por otra, de cualquier tienda." },
     { title: "El software", body: "Cada línea es pública, bajo la licencia Apache 2.0. Puedes ejecutarlo, leerlo, cambiarlo y quedarte con tus cambios." },
     { title: "La gestión", body: "El panel de control funciona en un ordenador tuyo. No hay ningún portal de un proveedor en el que iniciar sesión, ni cuenta de Croom." },
-    { title: "Las claves", body: "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala. No se nos envían: no hay adónde enviarlas." },
+    { title: "Las claves", body: "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala. No se nos envían: no hay adónde enviarlas." },
     { title: "El interruptor", body: "No hay licencia que renovar. Una sala no le pide permiso a nadie para empezar una reunión." },
   ],
   dependTitle: "De quién depende una sala",
@@ -87,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "¿Croom mantiene mis reuniones dentro de mi organización?",
-      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control. Las notas de reunión, si las activas, siguen a los servicios que elijas: con un modelo en tu propia red, también se quedan dentro.",
+      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control. Las notas de reunión, si las activas, siguen a los servicios que elijas: con un modelo en tu propia red, también se quedan dentro. Una copia de las notas enviada por correo al organizador de una reserva va allí donde esté su buzón.",
     },
     {
       q: "¿Una sala Croom funciona sin internet?",
@@ -95,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "¿Croom envía datos a quienes lo hacen?",
-      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión.",
+      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión. Y con el relé de correo que indiques, cuando alguien en la mesa pide enviar las notas por correo.",
     },
     {
       q: "¿Qué le pasa a una sala con licencia cuando la licencia se acaba?",

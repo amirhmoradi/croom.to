@@ -47,7 +47,7 @@
 
 ## Notes of a meeting with no call
 
-Where IT has switched Meeting notes on, the table's main screen has **Take notes** when no call is on. It says where the sound and the words go and how long the notes are kept. **Tell everyone before you tap** **Start taking notes**. The TV then says "This room is taking notes", and the table shows a code: scan it with your phone to read the notes when the meeting is over. Anyone at the table can tap **Pause**, **Stop and write the notes** or **Stop and throw away**. Joining a call stops the notes. The notes are written by a language model: check them against what you remember.
+Where IT has switched Meeting notes on, the table's main screen has **Take notes** when no call is on. It says where the sound and the words go and how long the notes are kept. **Tell everyone before you tap** **Start taking notes**. The TV then says "This room is taking notes", and the table shows a code: scan it with your phone to read the notes when the meeting is over. Anyone at the table can tap **Pause**, **Stop and write the notes** or **Stop and throw away**. Joining a call stops the notes. The notes are written by a language model: check them against what you remember. Where IT has set up mail, the card can also mail the notes to the meeting's organizer, the person who booked the room in the calendar, and to nobody else: tick it before you start. A mail is a copy the room cannot delete. The notes page says where nothing was heard, since the room sends only the stretches with speech in them.
 
 ## Notes of a Jitsi Meet call
 

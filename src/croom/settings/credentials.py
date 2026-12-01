@@ -340,13 +340,13 @@ class Credentials:
         """The app registration's client secret typed at the page, saved as the Microsoft 365 credentials file."""
         return await self.save("microsoft", typed_microsoft(secret))
 
-    async def save_typed_notes(self, speech: Any, text: Any) -> Dict[str, Any]:
-        """The meeting notes services' keys typed at the page, saved as their key file; a field left blank keeps the key the room
-        has for that service."""
+    async def save_typed_notes(self, speech: Any, text: Any, password: Any = None) -> Dict[str, Any]:
+        """The meeting notes services' keys, and the mail relay's password (phase 4), typed at the page, saved as their key file; a
+        field left blank keeps what the room has for it."""
         path = self._path_of(KINDS["notes"])
         current = read_key(path.strip()) if isinstance(path, str) and os.path.isabs(path.strip()) else None
         try:
-            content = notes_keys.typed(speech, text, current)
+            content = notes_keys.typed(speech, text, current, password)
         except notes_keys.KeyProblem as e:
             raise SettingError(str(e), {e.field: str(e)}) from None
         return await self.save("notes", content)

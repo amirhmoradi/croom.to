@@ -1214,6 +1214,11 @@ body[data-state="meeting"] .button.nav.notes-on:hover { background: #912018; }
 .notes-lines li { color: var(--periwinkle-300); overflow-wrap: anywhere; }
 .notes-lines li.strong { color: #fff; font-weight: 600; }
 .notes-box .message { max-width: 60ch; }
+.notes-mail { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0 0; max-width: 60ch; color: #fff; cursor: pointer; }
+.notes-mail[hidden] { display: none; }
+.notes-mail input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--periwinkle-300); }
+.notes-mail span { overflow-wrap: anywhere; }
+.notes-mail small { display: block; margin-top: 4px; color: var(--periwinkle-300); font-size: 0.9rem; }
 .notes-code { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 300px; }
 .notes-code[hidden], .notes-code canvas[hidden] { display: none; }
 .notes-code canvas { width: 240px; height: 240px; image-rendering: pixelated; border-radius: var(--radius-sm); }

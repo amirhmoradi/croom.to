@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "Le matériel", body: "Un Raspberry Pi ou un PC que vous avez acheté, un téléviseur et une caméra USB. Chacun peut être remplacé par un autre, acheté dans n’importe quel magasin." },
     { title: "Le logiciel", body: "Chaque ligne est publique, sous licence Apache 2.0. Vous pouvez l’utiliser, le lire, le modifier et garder vos modifications." },
     { title: "La gestion", body: "Le tableau de bord tourne sur un ordinateur à vous. Il n’y a ni portail de fournisseur où se connecter, ni compte Croom." },
-    { title: "Les clés", body: "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle. Elles ne nous sont pas envoyées : il n’y a nulle part où les envoyer." },
+    { title: "Les clés", body: "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle. Elles ne nous sont pas envoyées : il n’y a nulle part où les envoyer." },
     { title: "L’interrupteur", body: "Il n’y a pas de licence à renouveler. Une salle ne demande la permission de personne pour démarrer une réunion." },
   ],
   dependTitle: "De qui dépend une salle",
@@ -87,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Avec Croom, mes réunions restent-elles chez moi ?",
-      a: "Seulement quand la réunion se tient sur un serveur Jitsi Meet que vous hébergez. Un appel Zoom passe par les serveurs de Zoom, et un appel Google Meet par ceux de Google, quel que soit le système qui les rejoint. Une salle rejoint aussi Jitsi Meet sur un serveur que vous indiquez, et quand ce serveur est le vôtre, l’appel passe par vos propres machines. Cette fonction est testée sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle. Dans tous les cas, la salle elle-même reste chez vous : son logiciel, ses clés, ses réglages et son tableau de bord. Les notes de réunion, si vous les activez, suivent les services que vous choisissez : avec un modèle sur votre propre réseau, elles restent chez vous, elles aussi.",
+      a: "Seulement quand la réunion se tient sur un serveur Jitsi Meet que vous hébergez. Un appel Zoom passe par les serveurs de Zoom, et un appel Google Meet par ceux de Google, quel que soit le système qui les rejoint. Une salle rejoint aussi Jitsi Meet sur un serveur que vous indiquez, et quand ce serveur est le vôtre, l’appel passe par vos propres machines. Cette fonction est testée sur un simulateur et sur un serveur auto-hébergé dans des conteneurs, pas encore dans une vraie salle. Dans tous les cas, la salle elle-même reste chez vous : son logiciel, ses clés, ses réglages et son tableau de bord. Les notes de réunion, si vous les activez, suivent les services que vous choisissez : avec un modèle sur votre propre réseau, elles restent chez vous, elles aussi. Une copie des notes envoyée par courriel à l’organisateur d’une réservation va là où se trouve sa boîte aux lettres.",
     },
     {
       q: "Une salle Croom fonctionne-t-elle sans Internet ?",
@@ -95,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Croom envoie-t-il des données à ses auteurs ?",
-      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion.",
+      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion. Et au relais de courriel que vous indiquez, quand quelqu’un à la table demande que les notes soient envoyées par courriel.",
     },
     {
       q: "Que devient une salle sous licence quand la licence prend fin ?",

@@ -26,7 +26,7 @@ const COPY: SovereigntyCopy = {
     { title: "Die Hardware", body: "Ein Raspberry Pi oder ein PC, den du gekauft hast, ein Fernseher und eine USB-Kamera. Jedes Teil lässt sich durch ein anderes ersetzen, aus jedem Laden." },
     { title: "Die Software", body: "Jede Zeile ist öffentlich, unter der Apache-2.0-Lizenz. Du darfst sie ausführen, lesen, ändern und deine Änderungen behalten." },
     { title: "Die Verwaltung", body: "Das Dashboard läuft auf einem Computer, der dir gehört. Es gibt kein Herstellerportal, bei dem du dich anmelden musst, und kein Croom-Konto." },
-    { title: "Die Schlüssel", body: "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät. Sie werden nicht an uns gesendet: Es gibt keinen Ort, an den man sie senden könnte." },
+    { title: "Die Schlüssel", body: "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät. Sie werden nicht an uns gesendet: Es gibt keinen Ort, an den man sie senden könnte." },
     { title: "Der Schalter", body: "Es gibt keine Lizenz, die verlängert werden müsste. Ein Raum fragt niemanden um Erlaubnis, um ein Meeting zu starten." },
   ],
   dependTitle: "Von wem ein Raum abhängt",
@@ -88,7 +88,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Bleiben meine Meetings mit Croom im eigenen Haus?",
-      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard. Besprechungsnotizen folgen, wenn du sie einschaltest, den Diensten, die du wählst: Mit einem Modell in deinem eigenen Netzwerk bleiben auch sie im eigenen Haus.",
+      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard. Besprechungsnotizen folgen, wenn du sie einschaltest, den Diensten, die du wählst: Mit einem Modell in deinem eigenen Netzwerk bleiben auch sie im eigenen Haus. Eine Kopie der Notizen, die per E-Mail an die Person geht, die eine Buchung organisiert hat, landet dort, wo deren Postfach ist.",
     },
     {
       q: "Funktioniert ein Croom-Raum ohne Internet?",
@@ -96,7 +96,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Sendet Croom Daten an seine Macher?",
-      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest.",
+      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest. Und mit dem Mail-Relay, das du angibst, wenn jemand am Tisch darum bittet, die Notizen per E-Mail zu schicken.",
     },
     {
       q: "Was passiert mit einem lizenzierten Raum, wenn die Lizenz endet?",

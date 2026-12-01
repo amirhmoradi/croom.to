@@ -366,6 +366,42 @@ def test_the_ai_page_has_meeting_notes_which_says_what_take_notes_does_and_refus
         page.close()
 
 
+def test_the_cut_and_the_mail_are_in_meeting_notes_off_where_they_should_be_and_an_outside_relay_needs_tls(browser, tmp_path):  # noqa: F811
+    """Phase 4 (spec 2026-11-30 AI in the room): Cut the silence out before sending, on; the mail settings, off, STARTTLS and 587; a
+    relay outside this network refused with no encryption; the relay's password typed with the services' keys, never shown again."""
+    admin = helper(tmp_path)
+    with PageServer(admin=admin, config_file=admin.config) as server:
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        open_settings_page(page, "ai")
+        assert page.locator("#setting-notes-cut-silence").get_attribute("aria-checked") == "true"
+        assert "with half a second kept on each side" in row(page, "notes.cut_silence").inner_text()
+        assert "may be taken for silence" in row(page, "notes.cut_silence").inner_text()
+        assert page.locator("#setting-notes-mail-enabled").get_attribute("aria-checked") == "false"
+        assert "A mail is a copy the room cannot delete" in row(page, "notes.mail_enabled").inner_text()
+        assert page.input_value("#setting-notes-mail-port") == "587" and page.input_value("#setting-notes-mail-security") == "starttls"
+        assert page.input_value("#setting-notes-mail-host") == "" and page.input_value("#setting-notes-mail-from") == ""
+        assert "the notes then cross your network in the clear" in row(page, "notes.mail_security").inner_text()
+        page.fill("#setting-notes-mail-host", "203.0.113.5")
+        page.select_option("#setting-notes-mail-security", "none")
+        page.click(".settings-save")
+        refusal = row(page, "notes.mail_host").locator(".setting-error")
+        refusal.wait_for(state="visible", timeout=8000)
+        assert refusal.inner_text().startswith("203.0.113.5 is outside this network, so it must be reached with TLS")
+        assert "notes" not in config_of(admin)
+        key = row(page, "notes.credentials_path")
+        key.locator(".credential-type").click()
+        assert key.locator(".credential-mail-password").get_attribute("type") == "password"
+        key.locator(".credential-mail-password").fill("correct horse battery staple")
+        key.locator(".credential-save-typed").click()
+        page.wait_for_function("document.querySelector(\".setting-row[data-path='notes.credentials_path'] .credential-summary\")"
+                               ".textContent.startsWith('Password of the mail relay')", timeout=8000)
+        assert "correct horse" not in page.content() and "correct horse" not in admin.config.read_text()
+        assert errors == [] and fits(page)
+        page.close()
+
+
 def test_the_services_keys_are_typed_and_check_says_what_each_service_answered_and_where(browser, tmp_path):  # noqa: F811
     from tests.unit.notes.stand_in import KEY, SENTENCE, ServicesThread
 

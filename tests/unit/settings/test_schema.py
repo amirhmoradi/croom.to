@@ -52,7 +52,7 @@ def test_the_schema_covers_every_setting_the_pages_edit():
 def test_live_settings_are_the_booking_hours_the_camera_preset_names_auto_framing_the_door_sign_camera_and_meeting_notes():
     # Meeting notes' settings are read again at each Take notes (spec 2026-11-30 AI in the room, phase 2): they need no restart
     notes = {s.path for s in SCHEMA if s.path.startswith("notes.")}
-    assert len(notes) == 13   # phase 3 added the Jitsi servers whose calls a room may take notes of
+    assert len(notes) == 20   # phase 3 added the Jitsi servers whose calls a room may take notes of; phase 4 the cut and the mail
     assert {s.path for s in SCHEMA if s.live} == {"calendar.booking_start", "calendar.booking_end", "control.camera_presets",
                                                   "control.camera_auto_framing", "control.occupancy",
                                                   "control.release_empty_minutes", "control.door_sign_camera_password",

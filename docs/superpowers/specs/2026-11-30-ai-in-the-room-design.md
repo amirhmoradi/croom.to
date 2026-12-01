@@ -9,6 +9,9 @@ sentence below was changed with it and says so ("Phase 1:"). **Phase 2 (notes of
 **Phase 3 (notes of a call on the organization's own Jitsi Meet server) is built** (plan
 `docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md`), tested against stand-ins, and the telling of a call tried against a
 self-hosted Jitsi Meet in containers; its departures say "Phase 3:".
+**Phase 4 (less sound sent, and the notes by mail to the booking's organizer) is built** (plan
+`docs/superpowers/plans/2026-12-01-meeting-notes-silence-and-mail.md`), tested against stand-ins only (a stand-in mail server, stand-in
+services, recordings of a synthesized voice); its departures say "Phase 4:".
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
@@ -71,7 +74,7 @@ him, so that the reasons stay beside the choices.
 | | Decided |
 |---|---|
 | 1 | (a): meetings in the room with no call, then calls on the organization's own Jitsi server. No Zoom or Google Meet calls in the first step. |
-| 2 | (a) first: on the room computer for 24 hours (1 to 168, a setting), encrypted, opened by the link from the table. (b), mail to the booking's organizer, next. Never (c), the dashboard, by default. |
+| 2 | (a) first: on the room computer for 24 hours (1 to 168, a setting), encrypted, opened by the link from the table. (b), mail to the booking's organizer, next. Never (c), the dashboard, by default. Phase 4: (b) is built as an addition to (a), never instead of it: the room's encrypted copy is kept as before, and the mail is ticked for each meeting at the table. |
 | 3 | (a): the words are kept beside the notes, with a setting to keep the notes alone. |
 | 4 | (c): sound and words may go to a hosted provider, each named on the table before the start, behind one switch that is off: **Allow services outside this network**. |
 | 5 | The three hands only: the organization in **Settings**, a person at the table for each meeting, and anyone at the table may stop it. |
@@ -98,7 +101,7 @@ him, so that the reasons stay beside the choices.
    **I recommend (a) first and (b) next; never (c) by default.** (a) needs nothing new from the organization and works for a
    meeting nobody booked; it reaches people on the organization's network only, so someone on the call has the notes when a
    person in the room passes them on. (b) is what people expect, but it needs mail settings and one more key, and only a booked
-   meeting has an organizer. (c) would make the dashboard the one place that holds every room's meetings: the thing most worth
+   meeting has an organizer. Phase 4: built so, with the room's own copy kept as well (section 9, point 8). (c) would make the dashboard the one place that holds every room's meetings: the thing most worth
    stealing, behind a sign-in built for watching rooms. (d) reaches everyone in the call fairly, but a chat is gone when the
    call ends and the notes are not ready before it does.
 3. **Whether the words are kept beside the notes.** (a) Both, for the same time, deleted together. (b) The notes alone.
@@ -367,7 +370,7 @@ and no figure was found for that.
 | The work | On the room's Raspberry Pi | On a machine of the organization's, on its network | At a hosted provider |
 |---|---|---|---|
 | Record, cut into pieces, delete | Yes. An hour of one stream at 16 kHz is 115 MB as WAV. | | |
-| Tell speech from silence | Yes. Silero VAD is about 2 MB (MIT) and takes "less than 1ms" for a 30 ms piece "on a single CPU thread" (the processor is not named). The room already ships `onnxruntime`. | | |
+| Tell speech from silence | Yes. Silero VAD is about 2 MB (MIT) and takes "less than 1ms" for a 30 ms piece "on a single CPU thread" (the processor is not named). The room already ships `onnxruntime`. Phase 4: built with Silero VAD v6.3's `silero_vad.onnx` (2.2 MB), shipped with the room, run on one thread (section 9, point 7). | | |
 | Speech to words, after the meeting | Marginal. faster-whisper, 8-bit, English-only models, on news recordings: `tiny.en` takes about 0.2 to 0.3 of the sound's length on a Pi 5 and 0.6 on a Pi 4; `base.en` about 0.55 to 0.8 and 1.15. That is 11 to 17 minutes for an hour with `tiny.en`, 33 to 48 with `base.en`, all four cores busy, 0.75 to 1.3 GB of memory, with a fan. | A graphics card of 8 GB runs faster-whisper's `large-v2` at about 12 times the sound's speed, 46 times in batches: an hour in 1.3 to 5 minutes. With no card, an i7-12700K runs `small` at about 7.6 times. | $0.15 to $0.96 an hour (section 7.2) |
 | Speech to words, live | Marginal. Moonshine's streaming models (MIT) give the maker's own figures of 0.24 to 0.8 s behind the speaker on a Pi 5, in ten languages; French, Dutch, Portuguese and Farsi are not among them. | Speaches says "Real-time performance can only be achieved when using CUDA". Mistral's open Voxtral Mini 4B Realtime needs "a single GPU with >= 16GB memory". | $0.15 to $1.02 an hour |
 | Notes from the words | No. The only published reading speeds (a 2-billion-parameter model, Raspberry Pi's own test) are 24 to 99 tokens a second on a Pi 5: 2 to 9 minutes to read an hour's words, then 4 to 9 tokens a second to write. Only on a Pi 5 with 8 GB, only after the meeting, and how good such a model's notes are is unverified. A Pi 4 class machine writes 1.6 tokens a second with a 3-billion model. | A 12 GB card with a 12 to 14 billion parameter model writes about 60 tokens a second: notes in well under a minute. Ollama's default context is 4,000 tokens below 24 GiB of card memory, so it must be raised, or the model reads the first part of the meeting only. | Under 1 cent to 21 cents a meeting (section 8.2) |
@@ -464,7 +467,8 @@ class Provider:                                   # one file in croom/notes/prov
   from the environment, with redirects off), so the words go to the host the table named and to no other.
 - **Sound goes in pieces**: WAV, 16 kHz, one channel, ten minutes at most, cut at a pause. Ten minutes is 19 MB, under OpenAI's
   and vLLM's 25 MB, and WAV is all Ollama reads. A piece that fails is tried again; a meeting whose pieces cannot all be turned
-  into words has no notes, and says so.
+  into words has no notes, and says so. Phase 4: before a piece is sent, the room computer cuts the silence out of it (section 9,
+  point 7), and maps every time the service gives back to the meeting's own clock.
 - **A model that read only part of the meeting must not pass.** `write` reports how many tokens the model says it read. When
   that is far below what the room sent (Ollama with its default context), the notes page is not made: "The model read only the
   first part of the meeting: raise its context length." Whether Ollama reports the cut count this way is to be checked.
@@ -487,11 +491,22 @@ class Provider:                                   # one file in croom/notes/prov
   back to a page, which is told only that there is a key and since when. A server on the organization's network may need none.
   It is not encrypted on the disk: whoever has the card has it, as `SECURITY.md` says of the others. Phase 1: the file is
   `{"speech_key": "...", "text_key": "..."}`, either alone; a typed field left blank keeps the key the room has for that service.
+  Phase 4: a third field, `mail_password`, the mail relay's password, saved, kept and never read back as the two keys are; unlike
+  a key, it may hold a space. The group gains **Cut the silence out before sending** (`notes.cut_silence`, on) and the mail
+  settings, all off or empty until set: **Mail the notes to the organizer** (`notes.mail_enabled`), **Mail relay**
+  (`notes.mail_host`), **Mail relay port** (`notes.mail_port`, 587), **How the relay is reached** (`notes.mail_security`: STARTTLS
+  required and verified, the default; TLS from the first byte; or no encryption, for a relay on this network only), **Mail relay
+  user name** (`notes.mail_user`) and **Sender's address** (`notes.mail_from`).
 - **An address outside the network must be `https://`.** One on the organization's network may be `http://`, as self-hosted
   servers mostly are: the sound then crosses that network as it is, and the page that sets the address says so. Phase 1: an
   address that is a name (`whisper.lan`) is placed by the addresses it resolves to, on this network only when every one is in
   the ranges of section 3 (a `.local` name and `localhost` by their text); Settings judges it when it saves, and Check again
   before it sends. A name that resolves to nothing is saved, and Check says it cannot be found and sends nothing.
+  Phase 4: the mail relay is placed by the same rule. One outside this network is refused until **Allow services outside this
+  network** is on, and must be reached with TLS: implicit TLS, or STARTTLS that the relay must offer (never an unencrypted session
+  instead). The relay's certificate and name are always verified against the room computer's trusted authorities, on this network
+  as well; there is no setting to skip it. The room connects to the very address it judged. A relay on this network may be reached
+  with no encryption, and the setting's help and the card say the notes then cross the network in the clear.
 - **Check.** Phase 1: the sentence is read by a synthesized voice, not a person: Flite 2.2, Carnegie Mellon University's speech
   synthesizer (whose licence lets its output be used and shipped freely), voice `slt`, made in a Debian 13 container with
   `flite -voice slt -t "<the sentence>" -o check-recording.wav`; 16 kHz, one channel, 6.4 seconds. The long text is as long as
@@ -606,6 +621,17 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    energy of 20 ms frames) of the minute before its ten-minute mark, from the end of the take, so the memory used grows by one
    piece at most. The waits between tries grow from 5 seconds to 5 minutes, and the hour is counted from the first failure of the
    meeting's writing. A refusal, a reply cut at the length limit and words longer than the model's context are not tried again.
+   Phase 4: with **Cut the silence out before sending** on (the default), each piece is measured by Silero VAD on the room computer
+   before it is sent (32 ms windows, speech from a chance of 0.5 until it falls below 0.35, on one thread). Half a second is kept
+   before and after each stretch of speech, where the model is least sure (soft beginnings and ends of words, a breath), and only a
+   silence still longer than one second after that is cut, so no cut falls inside a word and each join leaves a second of quiet.
+   The piece sent carries the list of what it keeps, and every time the service gives back is mapped through it to the meeting's
+   own clock. A piece with no speech in it is not sent; the notes page says that stretch was silent. A measure that fails sends the
+   piece whole. In a call each stream is cut by itself. Measured on the four recordings that ship with the room and its tests, all
+   read by a synthesized voice: 67.9 seconds recorded, 41.0 sent once cut (`silence-recording.wav`, four sentences with silences of
+   up to 12 seconds, 33.3 to 13.5; `call-recording.wav` 13.5 to 7.8; `room-recording.wav` 14.7 to 13.4; Check's recording 6.4 to
+   6.4). The measure took about 3.4 ms for each second of sound on one thread of an Intel Core i7-8700, a development PC and not a
+   Raspberry Pi: about 12 seconds for an hour. Its time on a Pi was not measured.
    Phase 3: in a call each stream is sent in its own pieces, and the words are merged in time order. The fixed instructions gain
    one sentence when there are words from the call: the room's microphone may also have picked up the call from the room's
    speaker, so the same words may appear under both marks, to be counted once. That the double is removed is not claimed
@@ -622,6 +648,17 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    sealed with it, so a file copied under another name opens with no link. The room holds the link in memory while the notes are
    taken and written, and lets go of it then; for notes that could not be written it keeps, until their hours are over, a hash of
    the key (never the key), so that the page can say there are none.
+   Phase 4: the notes may also be mailed, in addition to this copy, to the organizer of the booking under way, and to nobody else:
+   only when **Mail the notes to the organizer** is on in Settings, when exactly one booking of the room's calendar is under way and
+   the calendar gives its organizer's address (not the room's own), and when the person at the table ticks it for this meeting, on
+   the card, with a tick that is off each time ("Also mail the notes to the organizer (anna@example.org) through mail.example.org,
+   on this network"). The address is shown only to the allowed table screen over HTTPS, the rule of the code; other screens see
+   that mail was asked for, not to whom, and `/api/status` says nothing of it. The mail is plain text: a subject with the room's
+   name and the date, the notes, the words only when they are kept, the line "Written by a language model from this room's
+   recording. Check it against what you remember.", and the hour the room's own copy is deleted. Never the link. A mail is a copy
+   the room cannot delete, and the card and the setting's help say so. A failure that may pass is tried again after 30 seconds,
+   90 seconds and 3 minutes; a refusal that will not pass ends the tries; then the notes page says in words that the mail could not
+   be sent, and nothing else changes.
 9. **Reading.** `https://<room>:8443/notes/<id>/<key>`: the notes, the words under **What was said**, **Copy**, **Download**,
    **Delete now**, the hour they will be deleted, and one line: "Written by a language model from this room's recording. Check
    it against what you remember." A wrong link is a 404 like any other. No route lists notes. Phase 2: the id's hash is compared
@@ -630,7 +667,9 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    access log writes a notes page's path as `/notes/…`, with no Referer.
 10. **What the journal and the dashboard learn.** The journal: that notes started and stopped, how long, and to which hosts
     the sound and the words went. Never a word of them, and never a notes link. The dashboard: nothing. Phase 2: the journal's
-    lines come from a logger of their own that writes at INFO whatever the agent's level, as Zoom's dialogs do.
+    lines come from a logger of their own that writes at INFO whatever the agent's level, as Zoom's dialogs do. Phase 4: the
+    journal also says how many seconds were recorded and how many sent, and that a mail was sent or not, through which relay host
+    and why; never the recipient's address and never a word of the notes.
 
 Considered and left out of the first step: a chime in the room when notes start (the Spanish and Baden-Württemberg texts both
 name a sound; the badge is the first answer, and a chime would be sent into the call by the room's own microphone); a word in
@@ -666,12 +705,13 @@ and every document says "verified against stand-ins only" until someone has run 
 | **1** | **The services, and no microphone.** The interface of 7.3, the two provider files, the **Meeting notes** group in **Settings**, the key file through the root helper, **Check**, and "on this network" or "outside this network" from the address. | A stand-in server (aiohttp, as the Microsoft 365 tests have) that answers `/v1/audio/transcriptions`, `/v1/chat/completions` and `/v1/messages` in the documented shapes, and misbehaves on request: a 401, a 429, a timeout, a refusal, a reply cut short, a model that read less than it was sent. An outside address refused while the switch is off. The key never in a log, a page or `config.yaml`. | **Check** says what each service answered and where it is. Nothing can be recorded yet. |
 | **2** | **Notes of a meeting in the room.** **Built on 2026-11-30, tested against stand-ins only.** The card, the badge on the TV, the red tile, Pause, the two Stops, the three-hour limit, the pieces, the writing, the encrypted file, the code for the allowed table screen only, the notes page on the HTTPS port, the deleting. | `pw-record` behind the runner the sound tests already fake, writing a WAV that ships with the tests. The stand-in services. The page in a real browser at 1280 by 800. The store: no file opens without the link, each is gone on time, no route lists them, `/api/status` says only that notes are on. The reference, the privacy words and `SECURITY.md` held to the code by `tests/unit/docs`. | A whole meeting's notes, on a development machine with a microphone and a stand-in or a real service |
 | **3** | **A call on the organization's Jitsi server** (Jitsi Meet is on `main` since #63). **Built on 2026-12-01, tested against stand-ins; the name and the chat message also tried against a self-hosted Jitsi Meet in containers.** The second stream, the name, the chat message with its confirmation, stopping on leave. | The Jitsi stand-in the provider's tests have (`jitsi_stub.py`), taught to confirm or to swallow the chat message and the name. A fake runner for the second stream. | Notes of a Jitsi call, both sides marked |
-| **4** | **Less sound sent, and mail.** Silence cut on the Pi before sending; notes mailed to a booking's organizer through a relay the organization names, if the owner chose (b) in decision 2. | Recordings with known silences. A stand-in mail server. | The same notes for fewer minutes billed; a mail that arrives |
+| **4** | **Less sound sent, and mail.** **Built on 2026-12-01, tested against stand-ins only.** Silence cut on the Pi before sending; notes mailed to a booking's organizer through a relay the organization names, if the owner chose (b) in decision 2. | Recordings with known silences. A stand-in mail server. | The same notes for fewer minutes billed; a mail that arrives |
 | **5** | **Zoom and Google Meet**, only as the owner decides in 1: Zoom's own captions as text; Google's own transcript, or the room's own recording with its own notice. | The Zoom stub taught the caption event. A stand-in for Google's Meet API, as its participants list has. | Depends on the decision |
 | **Later** | Captions of the room's own making for a meeting with no call and for Jitsi, then translation; speech on the Pi itself for a room with nothing else. Each needs its own note: a stream is another interface, and captions on the TV are another promise. | | |
 
 A real room is needed to learn what no stand-in can say: how well a table microphone is understood, whether the call's sound
-stays out of the microphone's stream, what a Pi in a call can spare.
+stays out of the microphone's stream, what a Pi in a call can spare. Phase 4 adds: how well Silero VAD tells a table microphone's
+speech from a real room's noise, how long it takes on a Raspberry Pi, and whether a real relay delivers the mail.
 
 ## 12. What changes in the documents when it lands
 
@@ -721,6 +761,10 @@ them; without it the kept file cannot be read, by the device's own user or by wh
 cross your network to the services you set, unencrypted if their address is an `http://` one, and go beyond it if those are
 hosted." A way to read notes without the link joins the list of what is treated as a
 vulnerability.
+
+Phase 4: "What a room talks to" gains the mail relay the organization names, only when a person at the table asks for the notes
+to be mailed; "Keys" gains the relay's password; and the paragraph on what is kept says that a mailed copy is the organizer's and
+is not deleted by the room. `SECURITY.md` says the same, and that an outside relay is reached only with verified TLS.
 
 **The rest.** `docs/reference.md` (a section, the room's files, the config table, the routes), the quick start if the first-run
 screen mentions it, a guide with its PDF, the ten translations of each sentence above, the site's published copy under `docs/`,
@@ -773,7 +817,9 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
   machine; no hosted provider was called. Phase 2 was tested against a stand-in for `pw-record` and stand-in services: no
   microphone was recorded and no room was used. Phase 3 was tested against the Jitsi stand-in, a stand-in for `pw-record` for both
   streams and stand-in services; the name and the chat message were tried against a self-hosted Jitsi Meet in containers with a
-  second browser as the other person. No call was recorded, and no speaker, microphone or room was used.
+  second browser as the other person. No call was recorded, and no speaker, microphone or room was used. Phase 4 was tested
+  against a stand-in mail server written for the tests, stand-in services, a stand-in for `pw-record` and recordings read by a
+  synthesized voice, with Silero VAD itself on a development PC: no real relay, mailbox, microphone or Raspberry Pi was used.
 
 ## 14. How this was looked up
 

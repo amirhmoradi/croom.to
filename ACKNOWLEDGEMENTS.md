@@ -47,4 +47,6 @@ Croom also stands on:
 - [Lucide](https://lucide.dev) for the icons (ISC license), [Lexend](https://www.lexend.com) for the typeface (SIL
   Open Font License), and the photographers credited in
   [CREDITS.md](src/croom/control/static/backgrounds/CREDITS.md) for the door sign's backgrounds;
+- [Silero VAD](https://github.com/snakers4/silero-vad) (MIT License), the model that tells speech from silence before
+  meeting notes are sent ([CREDITS.md](src/croom/notes/models/CREDITS.md));
 - [Cachety](https://github.com/cachety/cachety), whose website this project's website is built from.

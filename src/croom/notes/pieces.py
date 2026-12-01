@@ -5,7 +5,7 @@ at most, each cut at a pause where there is one.
 A take (one WAV file of pw-record's, croom.notes.recorder) longer than ten minutes is cut where the sound is quietest in the minute
 before each ten-minute mark: the half second of least energy (the mean of the squared samples, in frames of 20 ms), cut in its
 middle. That is a plain measure, enough to keep a cut out of the middle of a word in most meetings; telling speech from silence with
-a model (Silero) and sending less sound is the spec's phase 4.
+a model (Silero) and sending less sound is phase 4's, piece by piece once they are cut (croom.notes.silence).
 
 The pieces are cut from the end of the take: the last piece is copied into a file of its own and the take is shortened to the cut
 (os.truncate gives the memory back at once on tmpfs), then the one before, so the folder never holds more than the take and one
@@ -37,11 +37,35 @@ class NotAWav(ValueError):
 
 
 @dataclass(frozen=True)
+class Span:
+    """A stretch a piece keeps once its silence is cut out (phase 4, croom.notes.silence): where it starts in the piece as recorded,
+    where it starts in the piece as sent, and how long it is, in seconds."""
+    recorded_s: float
+    sent_s: float
+    seconds: float
+
+
+@dataclass(frozen=True)
 class Piece:
-    """One piece's file, and where it starts in the meeting (seconds since notes started), and how long it is."""
+    """One piece's file, and where it starts in the meeting (seconds since notes started), and how long it is as recorded. `spans`,
+    once its silence is cut out, are the stretches the file still holds; none, it holds the whole piece."""
     path: Path
     start_s: float
     seconds: float
+    spans: Tuple[Span, ...] = ()
+
+    def recorded_time(self, sent_s: float) -> float:
+        """A time in the piece as sent (what the speech service gives back) as a time in the piece as recorded: the stretch it falls in
+        is found, and a time in a join belongs to the stretch that follows it."""
+        if not self.spans:
+            return sent_s
+        span = self.spans[0]
+        for candidate in self.spans:
+            if candidate.sent_s <= sent_s:
+                span = candidate
+            else:
+                break
+        return span.recorded_s + min(max(0.0, sent_s - span.sent_s), span.seconds)
 
 
 def header(data_bytes: int) -> bytes:

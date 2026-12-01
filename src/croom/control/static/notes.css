@@ -26,6 +26,7 @@ h1 { margin: 2px 0 0; font-size: 1.7rem; font-weight: 600; line-height: 1.2; }
 .card { padding: 20px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
 .lead { margin: 0; font-size: 1.15rem; font-weight: 600; }
 .small { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
+.silent { padding-left: 1.2em; }
 .caution { margin: 0; padding: 12px 14px; border-left: 4px solid var(--warn-bar); border-radius: 8px; background: var(--warn-fill); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);

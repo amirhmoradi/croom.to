@@ -276,9 +276,35 @@ class NotesConfig:
     # Phase 3: the Jitsi Meet servers the organization runs, whose calls a room may take notes of. Each must also be on
     # meeting.jitsi_domains (which says only which servers a room may join); empty, notes are never offered in a call.
     jitsi_servers: List[str] = field(default_factory=list)
+    # Phase 4: the silence cut out of each piece on the room computer before it is sent (croom.notes.silence)
+    cut_silence: bool = True
+    # Phase 4: the notes also mailed to the organizer of the booking under way, when the person at the table ticks it (croom.notes.mail).
+    # The relay's password is the key file's mail_password, never in this file.
+    mail_enabled: bool = False
+    mail_host: str = ""             # the relay: a host name or an address, no scheme
+    mail_port: int = 587
+    mail_security: str = "starttls"  # "starttls" (required and verified), "tls" (from the first byte), "none" (on this network only)
+    mail_user: str = ""             # blank: no sign-in
+    mail_from: str = ""             # the sender's address
 
     def __post_init__(self):
         self.jitsi_servers = _jitsi_domains(_listed(self.jitsi_servers, [], "notes.jitsi_servers"), "notes.jitsi_servers")
+        self.cut_silence = _flag(self.cut_silence, True, "notes.cut_silence")
+        self.mail_enabled = _flag(self.mail_enabled, False, "notes.mail_enabled")
+        try:
+            port = int(self.mail_port)
+        except (TypeError, ValueError):
+            port = 0
+        if not 1 <= port <= 65535:
+            logger.warning(f"notes.mail_port should be a port from 1 to 65535, not {self.mail_port!r}: using 587")
+            port = 587
+        self.mail_port = port
+        if self.mail_security not in ("starttls", "tls", "none"):
+            logger.warning(f"notes.mail_security should be starttls, tls or none, not {self.mail_security!r}: using starttls")
+            self.mail_security = "starttls"
+        for name in ("mail_host", "mail_user", "mail_from"):
+            value = getattr(self, name)
+            setattr(self, name, value.strip() if isinstance(value, str) else "")
 
 
 @dataclass

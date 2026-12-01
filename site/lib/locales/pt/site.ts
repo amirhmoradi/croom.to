@@ -301,7 +301,7 @@ export const SITE_PT: SiteCopy = {
         title: "Sendo honestos, ele é jovem",
         paras: [
           "O Croom ainda não entra em reuniões do Webex e nunca entrou em uma reunião real do Teams: a entrada no Teams foi testada só com um simulador. As páginas da sala não pedem login, e o HTTPS só protege uma tela que confia na autoridade da própria sala, então o lugar das salas é em uma rede em que você confia.",
-          "A maior parte do Croom foi construída e usada em salas de reunião de verdade, em um Raspberry Pi. Este projeto ainda não o verificou por conta própria em hardware real. As partes mais novas são testadas só em contêineres ou com simuladores: o início rápido, um PC como computador da sala, o controle da TV, a agenda do Microsoft 365 e o Jitsi Meet. A página inicial indica qual é qual.",
+          "A maior parte do Croom foi construída e usada em salas de reunião de verdade, em um Raspberry Pi. Este projeto ainda não o verificou por conta própria em hardware real. As partes mais novas são testadas só em contêineres ou com simuladores: o início rápido, um PC como computador da sala, o controle da TV, a agenda do Microsoft 365, o Jitsi Meet, a entrada no Microsoft Teams e as notas de reunião. A página inicial indica qual é qual.",
         ],
       },
       {
@@ -347,6 +347,7 @@ export const SITE_PT: SiteCopy = {
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
           "O serviço de transcrição de fala e o modelo de linguagem que você escolheu, só enquanto uma sala faz anotações, e quando alguém toca em Check em Settings. As notas de reunião vêm desativadas por padrão e foram testadas só com simuladores desses serviços.",
+          "O relay de e-mail que você indicar, só quando uma pessoa na mesa pede que as notas de uma reunião sejam enviadas ao organizador da reserva. O envio das notas por e-mail vem desativado por padrão e foi testado só com o simulador de um servidor de e-mail.",
           "O seu próprio painel de controle, se você tiver um.",
           "O GitHub, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
@@ -357,7 +358,7 @@ export const SITE_PT: SiteCopy = {
         paras: [
           "A câmera e o microfone são usados pela reunião, na página da própria reunião. O Croom não grava nem transcreve uma reunião, a menos que as notas de reunião estejam ativadas em Settings, na sala, e que uma pessoa na sala as inicie em seguida para aquela reunião.",
           "As notas de reunião ficam desativadas até você ativá-las. Enquanto uma sala faz anotações, a TV e a tela da mesa dela avisam, e numa chamada a sala avisa as outras pessoas pelo nome dela e no chat. Ela só faz anotações de uma chamada em um servidor Jitsi Meet que você administra, nunca de uma chamada do Zoom, do Google Meet ou do Teams. A sala então envia o som dessa reunião para o serviço de transcrição de fala que você escolheu, e as palavras dela para o modelo de linguagem que você escolheu, e para mais ninguém. Se os dois rodam na sua própria rede, nada sai dela. Se você escolheu um serviço hospedado, esse serviço recebe o som ou as palavras e os guarda segundo os próprios termos, e a tela da mesa o nomeia antes que alguém comece.",
-          "O som é apagado assim que é transformado em palavras. As palavras e as notas ficam no computador da sala por 24 horas, a menos que você defina outro tempo, e só podem ser lidas com o link que a tela da mesa mostrou durante a reunião. Depois, são apagadas. Nada disso é enviado para nós, e nada disso para o seu painel de controle.",
+          "O som é apagado assim que é transformado em palavras. As palavras e as notas ficam no computador da sala por 24 horas, a menos que você defina outro tempo, e só podem ser lidas com o link que a tela da mesa mostrou durante a reunião. Depois, são apagadas. Nada disso é enviado para nós, e nada disso para o seu painel de controle. Se uma pessoa na mesa pedir, as notas também são enviadas por e-mail ao organizador da reserva: essa cópia é dele, e a sala não pode apagá-la.",
           "Se você ativar o Auto framing (enquadramento automático) ou a contagem de pessoas, o computador da sala também olha ele mesmo a imagem da câmera, para descobrir onde estão as pessoas ou quantas são. Ele guarda um número, nunca uma imagem.",
           "No painel de parede SMT1019, o app Door Sign pode funcionar como câmera para o UniFi Protect. Isso vem desativado por padrão e continua assim até você ativar.",
         ],
@@ -374,7 +375,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Chaves",
         paras: [
-          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
+          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
         ],
       },
       {

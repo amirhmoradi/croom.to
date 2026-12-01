@@ -48,9 +48,11 @@ from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CA
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
 from croom.notes import keys as notes_keys
+from croom.notes import mail as notes_mail
 from croom.notes import network as notes_network
 from croom.notes.call import Call as NotesCall
 from croom.notes.check import check as check_notes
+from croom.notes.room import NO_ORGANIZER as NOTES_NO_ORGANIZER
 from croom.notes.room import NotesRefused, RoomNotes
 from croom.notes.store import NotesStore
 from croom.notes.store import well_formed as notes_link_well_formed
@@ -118,7 +120,8 @@ ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options,
 # Meeting notes (spec 2026-11-30 AI in the room, phases 2 and 3): the settings that are read again when Settings saves them
 NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "notes.speech_model", "notes.text_kind", "notes.text_address",
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
-               "notes.credentials_path", "notes.jitsi_servers")
+               "notes.credentials_path", "notes.jitsi_servers", "notes.cut_silence", "notes.mail_enabled", "notes.mail_host",
+               "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -474,7 +477,8 @@ class ControlService(Service):
         if notes is None:
             notes_dir = self.config.get("notes_dir") or (
                 Path(self.config["settings_file"]).parent / "notes" if self.config.get("settings_file") else None)
-            notes = RoomNotes(self._notes_config, NotesStore(notes_dir), resolver=self._notes_resolver) if notes_dir else None
+            notes = RoomNotes(self._notes_config, NotesStore(notes_dir), resolver=self._notes_resolver, room=self._room_name,
+                              language=self._language) if notes_dir else None
         self._notes: Optional[RoomNotes] = notes
         self._find_devices = find_devices or find_room_devices
         self._github = github
@@ -2467,7 +2471,8 @@ class ControlService(Service):
         """The meeting notes addresses whose name resolves outside this network while that is not allowed (or with an http://
         address), as {path: words}, for a save of AI & dashboard that changes an address or the switch. The address's text is the
         schema's to judge; a name that resolves to nothing now is left to Check, which says so."""
-        if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside")):
+        if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside", "notes.mail_host",
+                                                "notes.mail_security")):
             return {}
         try:
             values = {**self._editor.values("ai"), **changes}
@@ -2494,6 +2499,20 @@ class ControlService(Service):
                 refused = notes_network.refusal(destination, allow)
                 if refused:
                     errors[path] = refused
+        # Phase 4: the mail relay, by the same rule, and reached with TLS when it is outside this network (croom.notes.mail)
+        host = notes_mail.host_of(values.get("notes.mail_host"))
+        security = values.get("notes.mail_security") or "starttls"
+        if host and notes_network.by_text(host) is None and any(
+                path in changes for path in ("notes.mail_host", "notes.mail_security", "notes.allow_outside")):
+            try:
+                destination = await asyncio.wait_for(asyncio.to_thread(notes_mail.place, host, security, self._notes_resolver),
+                                                     self.NOTES_NAME_WAIT_S)
+            except asyncio.TimeoutError:
+                destination = None
+            if destination is not None and destination.on_network is False:
+                refused = notes_mail.refusal(destination, security, allow)
+                if refused:
+                    errors["notes.mail_host"] = refused.words
         return errors
 
     async def _handle_notes_typed(self, request: web.Request) -> web.Response:
@@ -2505,7 +2524,8 @@ class ControlService(Service):
         data = await self._read_object(request)
         if data is None:
             return self._error_response("Send a JSON object", 400)
-        return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key")))
+        return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key"),
+                                                                                     data.get("mail_password")))
 
     async def _handle_notes_check(self, request: web.Request) -> web.Response:
         """Check the meeting notes services as Settings has them saved: a recording that ships with the room to the speech service,
@@ -2592,11 +2612,41 @@ class ControlService(Service):
         return NotesCall(platform, self._meeting_state() == "connected", provider,
                          getattr(self._meeting, "jitsi_domains", None) or [], self._room_name, self._language)
 
+    def _booking_organizer(self) -> Optional[str]:
+        """The organizer of the booking under way, to whom the notes may be mailed (spec 2026-11-30 AI in the room, phase 4), or None:
+        exactly one booking of the room's calendar under way now, not all day, not cancelled or declined, not one the room made itself,
+        whose organizer's address the calendar gives and is not the room's own. Never an attendee, never an address from a screen."""
+        if self._calendar is None:
+            return None
+        try:
+            under_way = [e for e in self._calendar.events
+                         if not e.is_all_day and e.status != "cancelled" and e.response_status != "declined" and e.is_happening_now()]
+        except Exception as e:  # noqa: BLE001 - a calendar that cannot be read names nobody
+            logger.debug(f"The bookings under way could not be read: {e}")
+            return None
+        if len(under_way) != 1 or under_way[0].booking_id:
+            return None
+        organizer = notes_mail.address(under_way[0].organizer)
+        if organizer is None:
+            return None
+        try:
+            calendar = self._editor.config().calendar
+            own = {(calendar.google_calendar_id or "").strip().lower(), (calendar.microsoft_room_mailbox or "").strip().lower()}
+        except (SettingError, AttributeError):
+            own = set()
+        lowered = organizer.lower()
+        if lowered in own or lowered.endswith((".gserviceaccount.com", "resource.calendar.google.com")):
+            return None
+        return organizer
+
     async def _notes_answer(self, request: web.Request) -> Dict[str, Any]:
-        card = await self._notes.card(self._notes_call())
+        at_the_table = bool(request.secure) and self._table_screen(request)
+        card = await self._notes.card(self._notes_call(), self._booking_organizer())
         if not card.get("offered"):
             return card
-        at_the_table = bool(request.secure) and self._table_screen(request)
+        mail = card.get("mail")
+        if isinstance(mail, dict) and not at_the_table:
+            mail.pop("organizer", None)         # the organizer's address: for the allowed table screen over HTTPS only, as the code
         card["screen"] = {"table": self._table_screen(request), "secure": bool(request.secure)}
         card["can_start"] = card.get("state") == "ready" and not card.get("refused") and at_the_table
         card["code"] = self._notes_code(request)
@@ -2621,8 +2671,14 @@ class ControlService(Service):
             return self._error_response(self.NOTES_ONLY_AT_THE_TABLE, 403, "table")
         if self._laptop is not None and (self._laptop_status() or {}).get("holder") == "laptop":
             return self._error_response(self.NOTES_LAPTOP, 409, "laptop")
+        data = await self._read_object(request)
+        mail_to = None
+        if isinstance(data, dict) and data.get("mail") is True:      # phase 4: ticked at the table; the address is the calendar's
+            mail_to = self._booking_organizer()
+            if mail_to is None:
+                return web.json_response({"error": NOTES_NO_ORGANIZER, "code": "mail_no_organizer", "host": ""}, status=409)
         try:
-            await self._notes.start(self._notes_call())
+            await self._notes.start(self._notes_call(), mail_to)
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))
@@ -2678,6 +2734,7 @@ class ControlService(Service):
         data: Dict[str, Any] = {"state": kind, "room": self._room_name}
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
+                        silent=content.get("silent") or [], mail=content.get("mail"),
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
         elif kind == "none":
