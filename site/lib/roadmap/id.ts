@@ -11,7 +11,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "ai-with-your-provider": {
     title: "Lebih banyak bantuan AI di ruangan, dengan penyedia pilihan Anda",
-    body: "Catatan rapat sudah tersedia: ringkasan, keputusan, dan tindak lanjut dari rapat yang diadakan di ruangan, atau dari panggilan di server Jitsi Meet Anda sendiri, dengan layanan AI pilihan Anda atau model yang Anda hosting sendiri. Berikutnya: catatan dikirim lewat email ke penyelenggara rapat, lalu subtitel langsung dan terjemahan. Mati kecuali Anda menyalakannya, dan layar meja menyebutkan apa yang dikirim ke mana sebelum siapa pun memulai.",
+    body: "Catatan rapat sudah tersedia: ringkasan, keputusan, dan tindak lanjut dari rapat yang diadakan di ruangan, atau dari panggilan di server Jitsi Meet Anda sendiri, dengan layanan AI pilihan Anda atau model yang Anda hosting sendiri, disimpan di ruangan atau juga dikirim lewat email ke penyelenggara rapat. Berikutnya: subtitel langsung dan terjemahan. Mati kecuali Anda menyalakannya, dan layar meja menyebutkan apa yang dikirim ke mana sebelum siapa pun memulai.",
   },
   "door-sign-https": {
     title: "HTTPS untuk aplikasi papan pintu",
