@@ -133,23 +133,36 @@ async def spawn_process(args: List[str]) -> Any:
                                                 stderr=asyncio.subprocess.DEVNULL)
 
 
-def command(path: Path, target: Optional[str]) -> List[str]:
+# What the room's speaker plays, for notes of a call (phase 3): a capture stream with this property is linked to a sink's monitor
+# ports instead of a source. PipeWire's documentation of its loopback module: "if you want to capture sink monitor ports, uncomment
+# the next line and set the target.object to the sink name. #stream.capture.sink = true" (docs.pipewire.org/page_module_loopback.html).
+# pw-record takes stream properties as a JSON object (-P, its manual page). With no --target, the stream is PipeWire's default: for a
+# capture of a sink, the default sink, which Settings' Volume makes the room's speaker. Not tried on a room.
+CAPTURE_SINK = '{ "stream.capture.sink": true }'
+
+
+def command(path: Path, target: Optional[str], capture_sink: bool = False) -> List[str]:
     """pw-record's command for one take into `path`: the room's microphone (`target`, a node's id or name; None is PipeWire's default
-    source), 16 kHz, one channel, 16 bits."""
+    source), or with `capture_sink` what the room's speaker plays (`target` a sink; None the default sink), 16 kHz, one channel, 16
+    bits."""
     args = ["pw-record", "--rate", str(RATE), "--channels", str(CHANNELS), "--format", "s16"]
+    if capture_sink:
+        args += ["-P", CAPTURE_SINK]
     if target:
         args += ["--target", str(target)]
     return args + [str(path)]
 
 
 class Recorder:
-    """The takes of one meeting's notes: `start_take` begins one, `end_take` ends it; `takes` are the files, in order, with the second
-    each began at (of the caller's clock)."""
+    """The takes of one stream of one meeting's notes: `start_take` begins one, `end_take` ends it; `takes` are the files, in order.
+    The room's microphone is one stream; in a call (phase 3) what the room's speaker plays is a second (`capture_sink`), whose files are
+    named `call-<n>.wav` beside the microphone's `take-<n>.wav`."""
 
-    def __init__(self, folder: Path, spawn: Spawn = spawn_process, target: Optional[str] = None):
+    def __init__(self, folder: Path, spawn: Spawn = spawn_process, target: Optional[str] = None, capture_sink: bool = False):
         self.folder = folder
         self._spawn = spawn
         self._target = target
+        self._capture_sink = capture_sink
         self._process = None
         self.takes: List[Path] = []
 
@@ -166,9 +179,9 @@ class Recorder:
         """Start pw-record into the next take's file. CannotRecord when it cannot be started."""
         if self._process is not None:
             return self.takes[-1]
-        path = self.folder / f"take-{len(self.takes) + 1:03d}.wav"
+        path = self.folder / f"{'call' if self._capture_sink else 'take'}-{len(self.takes) + 1:03d}.wav"
         try:
-            self._process = await self._spawn(command(path, self._target))
+            self._process = await self._spawn(command(path, self._target, self._capture_sink))
         except (OSError, ValueError):
             raise CannotRecord(NO_PW_RECORD) from None
         self.takes.append(path)

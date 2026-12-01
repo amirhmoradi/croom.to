@@ -49,6 +49,7 @@ from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
 from croom.notes import keys as notes_keys
 from croom.notes import network as notes_network
+from croom.notes.call import Call as NotesCall
 from croom.notes.check import check as check_notes
 from croom.notes.room import NotesRefused, RoomNotes
 from croom.notes.store import NotesStore
@@ -114,12 +115,10 @@ NOT_IN_A_MEETING = "Not in a meeting"
 # the card says what to do and not only what the platform's page showed.
 SIGN_IN_TO_GOOGLE_HINT = "The room is not signed in to Google, which Google Meet needs: open Options, Settings, Meetings, then Sign in to Google."
 ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options, Settings, Meetings, then add the Zoom SDK keys."
-# Meeting notes (spec 2026-11-30 AI in the room, phase 2): the settings that are read again when Settings saves them, and why a room in a
-# call offers no notes
+# Meeting notes (spec 2026-11-30 AI in the room, phases 2 and 3): the settings that are read again when Settings saves them
 NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "notes.speech_model", "notes.text_kind", "notes.text_address",
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
-               "notes.credentials_path")
-NOTES_IN_A_CALL = "The room is in a call: notes are taken of a meeting held in the room, with no call"
+               "notes.credentials_path", "notes.jitsi_servers")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -906,6 +905,14 @@ class ControlService(Service):
             self._end_first_run("the room joined its first call")
         elif state in (MeetingState.IDLE, MeetingState.ERROR):
             self._joined_at = None
+        # Notes of a call (spec 2026-11-30 AI in the room, phase 3) end with it: the call ended, the room was removed, Jitsi lost the
+        # meeting, or any way out of it but the table's Leave (which stops them first). They are written.
+        if self._notes is not None and self._notes.of_call and state in (MeetingState.IDLE, MeetingState.ERROR, MeetingState.LEAVING,
+                                                                         MeetingState.JOINING):
+            try:
+                self._notes_ending = asyncio.get_running_loop().create_task(self._notes.stop(True, "ended"))
+            except RuntimeError:        # (no loop: the notes' own look, every five seconds, finds the call gone and stops them)
+                logger.warning("The call ended while notes were taken, and they could not be stopped at once")
 
     # ------------------------------------------------------------------
     # Status
@@ -2569,8 +2576,18 @@ class ControlService(Service):
             qr = None
         return {"link": url, "qr": qr}
 
+    def _notes_call(self) -> Optional[NotesCall]:
+        """The call the room is in, or joining, as Meeting notes see it (spec 2026-11-30 AI in the room, phase 3); None in no call. The
+        rule of which calls allow notes, and the server the call is really on, are croom.notes.call's and the provider's."""
+        if self._meeting is None or self._meeting_state() not in IN_PROGRESS_STATES:
+            return None
+        provider = getattr(self._meeting, "active_provider", None)
+        platform = getattr(provider, "name", None) or getattr(self._meeting.current_meeting, "platform", None)
+        return NotesCall(platform, self._meeting_state() == "connected", provider,
+                         getattr(self._meeting, "jitsi_domains", None) or [], self._room_name, self._language)
+
     async def _notes_answer(self, request: web.Request) -> Dict[str, Any]:
-        card = await self._notes.card()
+        card = await self._notes.card(self._notes_call())
         if not card.get("offered"):
             return card
         at_the_table = bool(request.secure) and self._table_screen(request)
@@ -2587,7 +2604,8 @@ class ControlService(Service):
         return web.json_response(await self._notes_answer(request))
 
     async def _handle_notes_start(self, request: web.Request) -> web.Response:
-        """POST /api/notes/start: Start taking notes, at the room's table screen over HTTPS only, in a room that is in no call."""
+        """POST /api/notes/start: Start taking notes, at the room's table screen over HTTPS only: of a meeting in the room, or of a call
+        the rule of croom.notes.call allows (a Jitsi Meet call on a server the organization runs, phase 3), which is told first."""
         refused = self._require_json(request)
         if refused is not None:
             return refused
@@ -2595,12 +2613,10 @@ class ControlService(Service):
             return self._error_response(self.NOTES_NOT_HERE, 409, "off")
         if not request.secure or not self._table_screen(request):
             return self._error_response(self.NOTES_ONLY_AT_THE_TABLE, 403, "table")
-        if self._meeting_state() in IN_PROGRESS_STATES:
-            return self._error_response(NOTES_IN_A_CALL, 409, "call")
         if self._laptop is not None and (self._laptop_status() or {}).get("holder") == "laptop":
             return self._error_response(self.NOTES_LAPTOP, 409, "laptop")
         try:
-            await self._notes.start()
+            await self._notes.start(self._notes_call())
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))
@@ -3911,6 +3927,10 @@ class ControlService(Service):
                 return web.json_response({"state": "idle"})
             return self._error_response("No meeting to leave", 409)
         self._last_error = None
+        # Notes of this call (spec 2026-11-30 AI in the room, phase 3) stop and are written before the room hangs up, so that the call
+        # is told: the room's name goes back and the chat says the room has stopped
+        if self._notes is not None and self._notes.of_call:
+            await self._notes.stop(True, "left")
         self._task = asyncio.create_task(self._run_leave())
         return web.json_response({"state": "leaving"}, status=202)
 
