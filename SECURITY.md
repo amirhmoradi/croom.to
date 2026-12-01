@@ -53,8 +53,11 @@ install it; they are design choices or work not yet done, not secrets:
   device's own user or by whoever has the SD card. The sound and the words cross your network to the services you set,
   unencrypted if their address is an `http://` one, and go beyond it if those are hosted. The link is shown only on the
   room's allowed table screen opened over HTTPS, and the notes page is served on the HTTPS port only; an address outside
-  your network is refused until **Allow services outside this network** is on. This is verified against stand-ins only
-  ([docs/reference.md](docs/reference.md#meeting-notes)).
+  your network is refused until **Allow services outside this network** is on. In a call, notes are taken only of a Jitsi
+  Meet call on a server you name as your organization's own, judged by the server the meeting's frame comes from, and only
+  once the room has changed its name in the call and written in its chat, each confirmed by Jitsi's own event in the room's
+  page: that says Jitsi took the name and sent the message, not that anyone read it. This is verified against stand-ins only,
+  and the telling of a call against a self-hosted Jitsi Meet in containers ([docs/reference.md](docs/reference.md#meeting-notes)).
 - **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
   that commit is on `main`. Commits are not signed.
 - **A room proves itself to the dashboard with its own key**, handed out once when it enrols and kept by the dashboard
