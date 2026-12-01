@@ -124,7 +124,7 @@ def test_take_notes_at_the_table_screen_over_https_from_the_card_to_the_notes(br
             notes.locator("#delete").click()
             assert notes.locator("#delete").inner_text() == "Tap again to delete"
             notes.locator("#delete").click()
-            notes.wait_for_function("!document.querySelector('#deleted').hidden", timeout=5000)
+            notes.locator("#deleted").wait_for(state="visible", timeout=5000)   # (the page's CSP refuses a polled expression)
             assert room.notes.store.count() == 0
             response = notes.goto(notes.url)
             assert response.status == 404
