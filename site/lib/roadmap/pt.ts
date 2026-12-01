@@ -3,15 +3,15 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "Conferido em hardware real",
-    body: "O início rápido, um PC como computador da sala, o controle da TV, a agenda do Microsoft 365 e as reservas nela, o pacote do sistema, a imagem para o cartão SD, o HTTPS nas páginas da sala, as telas da sala em outros idiomas e a entrada no Microsoft Teams são testados só em contêineres ou com simuladores. A entrada no Jitsi Meet também foi experimentada com um servidor em contêineres. A imagem para o cartão SD nunca foi iniciada em um Raspberry Pi, e nenhuma sala esteve em uma reunião real do Teams. O próximo passo é confirmar cada um deles em uma sala de verdade.",
+    body: "O início rápido, um PC como computador da sala, o controle da TV, a agenda do Microsoft 365 e as reservas nela, o pacote do sistema e a imagem para o cartão SD são testados só em contêineres ou com simuladores. O mesmo vale para o HTTPS nas páginas da sala, as telas da sala em outros idiomas, a entrada no Microsoft Teams e as notas de reunião. A entrada no Jitsi Meet, e a forma como uma sala avisa uma chamada do Jitsi Meet de que está fazendo anotações, também foram experimentadas com um servidor em contêineres. A imagem para o cartão SD nunca foi iniciada em um Raspberry Pi, nenhuma sala esteve em uma reunião real do Teams, e nenhuma sala fez anotações com um microfone de verdade. O próximo passo é confirmar cada um deles em uma sala de verdade.",
   },
   "zoom-outside-hosts": {
     title: "Reuniões do Zoom organizadas por outras contas, conferidas em uma reunião real",
     body: "O caminho está pronto: o seu próprio app do Meeting SDK, aprovado na revisão do Zoom. Ele ainda não foi verificado em uma reunião real organizada por uma conta externa.",
   },
   "ai-with-your-provider": {
-    title: "Ajuda de IA na sala, com o provedor que você escolher",
-    body: "Notas e um resumo depois de uma reunião, legendas e tradução ao vivo, com o serviço de IA que você escolher ou um modelo que você mesmo hospeda. Desligada até que você a ligue, e a página dirá o que é enviado e para onde.",
+    title: "Mais ajuda de IA na sala, com o provedor que você escolher",
+    body: "As notas de reunião já estão prontas: um resumo, as decisões e as tarefas de uma reunião feita na sala, ou de uma chamada no seu próprio servidor Jitsi Meet, com o serviço de IA que você escolher ou um modelo que você mesmo hospeda. Em seguida: as notas enviadas por e-mail a quem organizou a reunião, depois legendas e tradução ao vivo. Desativadas até você ativá-las, e a tela da mesa diz o que é enviado e para onde antes que alguém comece.",
   },
   "door-sign-https": {
     title: "HTTPS para o app da placa da porta",

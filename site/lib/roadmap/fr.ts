@@ -3,15 +3,15 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "Vérifié sur du vrai matériel",
-    body: "Le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365 et la réservation dans ce calendrier, le paquet système, l’image de carte SD, le HTTPS sur les pages de la salle, les écrans de la salle dans d’autres langues et l’accès à Microsoft Teams ne sont testés que dans des conteneurs ou sur des simulateurs. L’accès à Jitsi Meet a aussi été essayé avec un serveur dans des conteneurs. L’image de carte SD n’a jamais été démarrée sur un Raspberry Pi, et aucune salle n’a participé à une vraie réunion Teams. L’étape suivante est de confirmer chacun d’eux dans une vraie salle.",
+    body: "Le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365 et la réservation dans ce calendrier, le paquet système et l’image de carte SD ne sont testés que dans des conteneurs ou sur des simulateurs. De même pour le HTTPS sur les pages de la salle, les écrans de la salle dans d’autres langues, l’accès à Microsoft Teams et les notes de réunion. L’accès à Jitsi Meet, et la façon dont une salle prévient un appel Jitsi Meet qu’elle prend des notes, ont aussi été essayés avec un serveur dans des conteneurs. L’image de carte SD n’a jamais été démarrée sur un Raspberry Pi, aucune salle n’a participé à une vraie réunion Teams, et aucune salle n’a pris de notes avec un vrai microphone. L’étape suivante est de confirmer chacun d’eux dans une vraie salle.",
   },
   "zoom-outside-hosts": {
     title: "Les réunions Zoom organisées par d’autres comptes, vérifiées sur une vraie réunion",
     body: "La voie d’accès est construite : votre propre application Meeting SDK, approuvée à l’issue de l’examen de Zoom. Elle n’a pas encore été vérifiée sur une vraie réunion organisée par un compte extérieur.",
   },
   "ai-with-your-provider": {
-    title: "L’aide de l’IA dans la salle, avec le fournisseur que vous choisissez",
-    body: "Des notes et un résumé après une réunion, des sous-titres et une traduction en direct, avec le service d’IA que vous choisissez ou un modèle que vous hébergez vous-même. Désactivée tant que vous ne l’activez pas, et la page dira ce qui est envoyé et où.",
+    title: "Plus d’aide de l’IA dans la salle, avec le fournisseur que vous choisissez",
+    body: "Les notes de réunion sont disponibles : un résumé, les décisions et les actions à mener d’une réunion tenue dans la salle, ou d’un appel sur votre propre serveur Jitsi Meet, avec le service d’IA que vous choisissez ou un modèle que vous hébergez vous-même. Ensuite : les notes envoyées par e-mail à l’organisateur de la réunion, puis des sous-titres et une traduction en direct. Désactivées tant que vous ne les activez pas, et l’écran de table dit ce qui est envoyé et où avant que quiconque commence.",
   },
   "door-sign-https": {
     title: "Le HTTPS pour l’application de l’afficheur de porte",
