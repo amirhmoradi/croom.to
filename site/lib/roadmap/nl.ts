@@ -11,7 +11,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "ai-with-your-provider": {
     title: "Meer AI-hulp in de ruimte, met de aanbieder die je kiest",
-    body: "Vergadernotities zijn er al: een samenvatting, de besluiten en de actiepunten van een vergadering in de ruimte, of van een gesprek op je eigen Jitsi Meet-server, met de AI-dienst die je kiest of een model dat je zelf host. Hierna: notities per e-mail naar wie de vergadering organiseert, daarna live ondertiteling en vertaling. Staat uit totdat je het aanzet, en het tafelscherm zegt wat waarheen wordt gestuurd voordat iemand begint.",
+    body: "Vergadernotities zijn er al: een samenvatting, de besluiten en de actiepunten van een vergadering in de ruimte, of van een gesprek op je eigen Jitsi Meet-server, met de AI-dienst die je kiest of een model dat je zelf host, bewaard in de ruimte of ook gemaild naar wie de vergadering organiseert. Hierna: live ondertiteling en vertaling. Staat uit totdat je het aanzet, en het tafelscherm zegt wat waarheen wordt gestuurd voordat iemand begint.",
   },
   "door-sign-https": {
     title: "HTTPS voor de app van het deurbord",

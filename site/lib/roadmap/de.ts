@@ -11,7 +11,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "ai-with-your-provider": {
     title: "Mehr KI-Hilfe im Raum, mit dem Anbieter deiner Wahl",
-    body: "Besprechungsnotizen gibt es schon: eine Zusammenfassung, die Entscheidungen und die Aufgaben eines Meetings im Raum oder eines Online-Meetings auf deinem eigenen Jitsi-Meet-Server, mit dem KI-Dienst deiner Wahl oder einem Modell, das du selbst hostest. Als Nächstes: Notizen per E-Mail an die Person, die das Meeting organisiert hat, dann Live-Untertitel und Übersetzung. Aus, solange du sie nicht einschaltest, und der Tischbildschirm sagt, was wohin gesendet wird, bevor jemand startet.",
+    body: "Besprechungsnotizen gibt es schon: eine Zusammenfassung, die Entscheidungen und die Aufgaben eines Meetings im Raum oder eines Online-Meetings auf deinem eigenen Jitsi-Meet-Server, mit dem KI-Dienst deiner Wahl oder einem Modell, das du selbst hostest. Sie bleiben im Raum oder gehen auch per E-Mail an die Person, die das Meeting organisiert hat. Als Nächstes: Live-Untertitel und Übersetzung. Aus, solange du sie nicht einschaltest, und der Tischbildschirm sagt, was wohin gesendet wird, bevor jemand startet.",
   },
   "door-sign-https": {
     title: "HTTPS für die Türschild-App",

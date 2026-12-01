@@ -15,7 +15,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "ai-with-your-provider": {
     title: "More AI help in the room, with the provider you choose",
-    body: "Meeting notes are built: a summary, the decisions and the action items of a meeting held in the room, or of a call on your own Jitsi Meet server, with the AI service you choose or a model you host yourself. Next: notes sent by mail to the meeting's organizer, then live captions and translation. Off unless you switch it on, and the table says what is sent where before anyone starts.",
+    body: "Meeting notes are built: a summary, the decisions and the action items of a meeting held in the room, or of a call on your own Jitsi Meet server, with the AI service you choose or a model you host yourself, kept in the room or also mailed to the meeting's organizer. Next: live captions and translation. Off unless you switch it on, and the table says what is sent where before anyone starts.",
   },
   "door-sign-https": {
     title: "HTTPS for the door sign app",

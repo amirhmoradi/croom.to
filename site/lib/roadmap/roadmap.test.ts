@@ -44,7 +44,8 @@ describe("roadmap", () => {
     expect(en["real-hardware"].body).toContain("no room has been in a real Teams meeting, and no room has taken notes with a real microphone");
     expect(en["ai-with-your-provider"].title).toBe("More AI help in the room, with the provider you choose");
     expect(en["ai-with-your-provider"].body).toContain("Meeting notes are built");
-    expect(en["ai-with-your-provider"].body).toContain("Next: notes sent by mail to the meeting's organizer, then live captions and translation.");
+    expect(en["ai-with-your-provider"].body).toContain("kept in the room or also mailed to the meeting's organizer. Next: live captions and translation.");
+    expect(en["ai-with-your-provider"].body).not.toContain("Next: notes sent by mail");
     expect(en["meeting-notes"].body).toContain("Tested against stand-ins only.");
     expect(en["door-sign-https"].body).toContain("The door sign app still talks to the room over plain HTTP.");
     expect(en["webex"].body).not.toContain("Teams");

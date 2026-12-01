@@ -11,7 +11,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "ai-with-your-provider": {
     title: "Más ayuda de IA en la sala, con el proveedor que tú elijas",
-    body: "Las notas de reunión ya están disponibles: un resumen, las decisiones y las tareas de una reunión celebrada en la sala, o de una llamada en tu propio servidor de Jitsi Meet, con el servicio de IA que elijas o con un modelo que alojes tú mismo. Después: las notas enviadas por correo a quien organiza la reunión, y luego subtítulos y traducción en directo. Desactivadas mientras no las actives, y la pantalla de la mesa dice qué se envía y adónde antes de que nadie empiece.",
+    body: "Las notas de reunión ya están disponibles: un resumen, las decisiones y las tareas de una reunión celebrada en la sala, o de una llamada en tu propio servidor de Jitsi Meet, con el servicio de IA que elijas o con un modelo que alojes tú mismo, guardadas en la sala o también enviadas por correo a quien organiza la reunión. Después: subtítulos y traducción en directo. Desactivadas mientras no las actives, y la pantalla de la mesa dice qué se envía y adónde antes de que nadie empiece.",
   },
   "door-sign-https": {
     title: "HTTPS para la aplicación del letrero de la puerta",
