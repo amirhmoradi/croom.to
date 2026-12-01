@@ -11,8 +11,8 @@ from croom.control.service import STATIC_DIR
 
 LANGUAGES = ("fr", "de", "es", "pt", "nl", "ja", "zh", "ar", "fa", "id")   # every language but English, which is in the code
 RTL = ("ar", "fa")
-SCRIPTS = ("sign.js", "tv.js", "booking.js", "app.js", "devices.js")      # the scripts whose words are looked up by key
-PAGES = ("index.html", "sign.html", "tv.html")
+SCRIPTS = ("sign.js", "tv.js", "booking.js", "app.js", "devices.js", "notes.js", "notes-page.js")   # the scripts whose words are looked up by key
+PAGES = ("index.html", "sign.html", "tv.html", "notes.html")
 # The plural categories each language's catalog must give (Intl.PluralRules); "many" in French, Spanish and Portuguese is for millions,
 # which no count on the screens reaches, and is not asked for.
 PLURALS = {"fr": ("one", "other"), "de": ("one", "other"), "es": ("one", "other"), "pt": ("one", "other"), "nl": ("one", "other"),

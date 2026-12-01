@@ -16,10 +16,10 @@ const texts = (lang: L): string[] => {
 };
 
 describe("sovereignty", () => {
-  test("the same shape in every language: five things owned, five rows, five dependencies, six what-ifs, five questions", () => {
+  test("the same shape in every language: five things owned, five rows, six dependencies (AI services among them), six what-ifs, five questions", () => {
     for (const lang of LANG_CODES) {
       const c = SOVEREIGNTY_COPY[lang];
-      expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 5, 6, 5]);
+      expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 6, 6, 5]);
       expect(Object.keys(c).sort(), lang).toEqual(Object.keys(SOVEREIGNTY_COPY.en).sort());
     }
   });

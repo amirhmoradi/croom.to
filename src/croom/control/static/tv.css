@@ -142,3 +142,14 @@ body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo, body[
 
 /* Right to left (spec 2026-11-29 room screens languages): the camera preview's caption sits in the corner the words begin from. */
 [dir="rtl"] .preview-caption { left: auto; right: var(--gutter); }
+
+/* Meeting notes (spec 2026-11-30 AI in the room, section 9 point 3): a badge in the screen's lower right corner for as long as the room
+   listens, on every style; "Notes paused" while it is paused. */
+.notes-badge { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 5; margin: 0; display: flex; align-items: center; gap: 14px;
+               padding: 12px 24px; border-radius: 999px; background: #B42318; color: #fff; font-weight: 600;
+               font-size: clamp(1.1rem, 1.8vw, 1.9rem); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+.notes-badge[hidden] { display: none; }
+.notes-dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: #fff; flex: 0 0 auto; }
+.notes-badge.paused { background: #4B5565; }
+.notes-badge.paused .notes-dot { background: transparent; border: 3px solid #fff; }
+[dir="rtl"] .notes-badge { right: auto; left: var(--gutter); }

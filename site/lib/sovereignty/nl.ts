@@ -65,6 +65,7 @@ const COPY: SovereigntyCopy = {
     { title: "De vergadering zelf", body: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google. Croom neemt eraan deel en vervangt ze niet. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft: host je die server zelf, dan draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte." },
     { title: "De agenda", body: "Een ruimte leest Google Agenda of Microsoft 365. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
     { title: "De regels van de vergaderdiensten", body: "Om deel te nemen aan Zoom heeft een ruimte de sleutels van een Zoom Meeting SDK-app nodig. Zoom beoordeelt die app voordat ze mag deelnemen aan vergaderingen die door andere accounts worden gehost." },
+    { title: "AI-diensten, als je een gehoste kiest", body: "Vergadernotities kunnen draaien op een model op je eigen netwerk, en dan verlaat niets dat netwerk. Een gehoste aanbieder ontvangt het geluid of de woorden van elke vergadering waarvoor hij wordt gebruikt." },
     { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Is GitHub niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
     { title: "Jij", body: "Croom is een jong project, zonder bedrijf erachter en zonder helpdesk. Je installeert en onderhoudt de ruimte zelf, of je vraagt het aan iemand die dat kan." },
   ],
@@ -86,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Houdt Croom mijn vergaderingen binnenshuis?",
-      a: "Alleen als de vergadering draait op een Jitsi Meet-server die je zelf host. Een Zoom-gesprek draait op de servers van Zoom en een Google Meet-gesprek op die van Google, wat er ook aan deelneemt. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft, en als die server van jou is, draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. In alle gevallen blijft de ruimte zelf binnenshuis: haar software, haar sleutels, haar instellingen en haar dashboard.",
+      a: "Alleen als de vergadering draait op een Jitsi Meet-server die je zelf host. Een Zoom-gesprek draait op de servers van Zoom en een Google Meet-gesprek op die van Google, wat er ook aan deelneemt. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft, en als die server van jou is, draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. In alle gevallen blijft de ruimte zelf binnenshuis: haar software, haar sleutels, haar instellingen en haar dashboard. Vergadernotities volgen, als je ze aanzet, de diensten die je kiest: met een model op je eigen netwerk blijven ook zij binnenshuis.",
     },
     {
       q: "Werkt een Croom-ruimte zonder internet?",
@@ -94,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Stuurt Croom gegevens naar zijn makers?",
-      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub voor updates.",
+      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet.",
     },
     {
       q: "Wat gebeurt er met een ruimte met licentie als de licentie afloopt?",

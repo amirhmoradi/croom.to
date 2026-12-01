@@ -23,8 +23,8 @@ install it; they are design choices or work not yet done, not secrets:
 
 - **The room's pages are open on the local network.** The table screen, the door sign and the TV page need no
   sign-in, by design. Anyone who can reach the room device on port 8080 can join, leave and control a meeting, drive
-  the room's touchpad, and read the meeting's title, link, participants and recent chat from `/api/status`. One route
-  is not open: the camera's live picture goes only to a table screen that was allowed in Settings.
+  the room's touchpad, and read the meeting's title, link, participants and recent chat from `/api/status`. Two things are
+  not open: the camera's live picture and the meeting notes' link go only to a table screen that was allowed in Settings.
 - **Only Settings is behind a PIN**, 4 to 8 digits, stored hashed (scrypt) on the device. The first person to open
   Settings chooses it.
 - **Plain HTTP still answers.** The room's pages are served over plain HTTP on port 8080, as they always were: over
@@ -48,11 +48,13 @@ install it; they are design choices or work not yet done, not secrets:
   Meet server that asks for one, the meeting notes services' keys, the TV's pairing key, the room's key for the dashboard
   and the key of its own HTTPS certificate authority. They are not encrypted on the disk: whoever has the SD card has
   them.
-- **Meeting notes cannot be taken yet.** This version only sets up the speech service and the language model your
-  organization names, and checks them when someone presses **Check** in Settings: it sends them a recording that ships
-  with the room and fixed texts, never the room's microphone. Those cross your network unencrypted when the address is
-  an `http://` one, and an address outside your network is refused until **Allow services outside this network** is
-  on ([docs/reference.md](docs/reference.md#meeting-notes-the-services-and-no-recording-yet)).
+- **Meeting notes**, when switched on, are kept on the room device for a set time, encrypted with a key that is only in
+  the link shown on the table screen. Whoever has that link reads them; without it the kept file cannot be read, by the
+  device's own user or by whoever has the SD card. The sound and the words cross your network to the services you set,
+  unencrypted if their address is an `http://` one, and go beyond it if those are hosted. The link is shown only on the
+  room's allowed table screen opened over HTTPS, and the notes page is served on the HTTPS port only; an address outside
+  your network is refused until **Allow services outside this network** is on. This is verified against stand-ins only
+  ([docs/reference.md](docs/reference.md#meeting-notes)).
 - **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
   that commit is on `main`. Commits are not signed.
 - **A room proves itself to the dashboard with its own key**, handed out once when it enrols and kept by the dashboard
@@ -61,8 +63,8 @@ install it; they are design choices or work not yet done, not secrets:
 
 Reports that only restate one of these limits are welcome as issues, but are not treated as vulnerabilities. A way
 past the PIN, a way to run a command through the root helper that it should refuse, a way to reach a room's keys, a
-way to make a screen that trusts a room's authority accept another server as the room, or anything reachable from
-outside the local network is.
+way to make a screen that trusts a room's authority accept another server as the room, a way to read meeting notes
+without their link, or anything reachable from outside the local network is.
 
 ## Scope
 

@@ -9,8 +9,12 @@ nothing else (no thinking setting, no tools, no fallback to another model than t
 `stop_reason` is "refusal", "max_tokens" or "model_context_window_exceeded" is a failure, never notes. `usage.input_tokens` (with the cache's counts, when any) is how
 many tokens the model read.
 
-The package retries nothing here (`max_retries=0`): the room says what happened, and Check is pressed again. Tested against a stand-in
-of /v1/messages held to the package's own request and reply shapes, never against Anthropic's service.
+The package retries nothing here (`max_retries=0`): the room says what happened, and Check is pressed again. Phase 2: the package's own
+HTTP client follows redirects and takes a proxy from the environment (HTTPS_PROXY, ALL_PROXY) by default; the room gives it one that
+does neither (`follow_redirects=False`, `trust_env=False`), as the OpenAI-compatible calls are made (aiohttp, which reads no proxy from
+the environment, with redirects off): the words go to the host the table named and to no other, and a redirect is a refusal (its
+status, in the room's words). Tested against a stand-in of /v1/messages held to the package's own request and reply shapes, never
+against Anthropic's service.
 """
 
 from typing import Dict, Optional
@@ -47,8 +51,10 @@ class AnthropicProvider(Provider):
         if not self.key:
             raise NotesError(NO_KEY, "key")
         try:
+            # The words go to the host the table named, and to no other: no redirect followed, no proxy from the environment
+            http_client = library.DefaultAsyncHttpxClient(follow_redirects=False, trust_env=False)
             async with library.AsyncAnthropic(api_key=self.key, base_url=self.base_url(), timeout=self.timeout_s,
-                                              max_retries=0) as client:
+                                              max_retries=0, http_client=http_client) as client:
                 message = await client.messages.create(
                     model=self.model, max_tokens=MAX_TOKENS, system=instructions,
                     messages=[{"role": "user", "content": text}])

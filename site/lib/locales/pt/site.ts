@@ -168,7 +168,7 @@ export const SITE_PT: SiteCopy = {
     faq: [
       { q: "O Croom é mesmo gratuito?", a: "Sim. O software é gratuito e de código aberto, sob a licença Apache 2.0. Você paga pelo hardware. Não há conta do Croom, assinatura nem versão paga." },
       { q: "De quais contas eu preciso?", a: "De nenhuma do Croom. Para entrar no Google Meet, a sala precisa de uma conta do Google só dela: as salas do projeto usam usuários do Google Workspace, e uma conta pessoal não foi experimentada. Para entrar no Zoom, ela precisa das chaves de um app do Meeting SDK, criado com uma conta de desenvolvedor do Zoom. Para entrar no Jitsi Meet, ela precisa do nome do seu servidor em Settings, e não precisa de conta, a menos que o servidor peça um token. Reservar pelas telas da sala exige uma agenda em que a sala possa escrever: o Google Workspace, ou uma caixa de correio de sala do Microsoft 365 (testada só com um simulador)." },
-      { q: "A sala escuta ou grava?", a: "Não. A câmera e o microfone são usados pela reunião, na página da própria reunião. O Croom não grava, não transcreve e não envia nada a lugar nenhum." },
+      { q: "A sala escuta ou grava?", a: "Não, a menos que você ative. A câmera e o microfone são usados pela reunião. Com as notas de reunião ativadas em Settings, uma pessoa na sala pode pedir que a sala faça anotações de uma reunião: a TV avisa, o som vai para o serviço de transcrição de fala que você escolheu e para nenhum outro lugar, e é apagado assim que vira palavras." },
       { q: "É seguro colocar na rede do meu escritório?", a: "As páginas da sala ficam abertas a qualquer pessoa na mesma rede, para que a tela da mesa e a placa da porta não precisem de login. As configurações ficam protegidas por um PIN. As páginas respondem em HTTP simples e em HTTPS, com um certificado da autoridade da própria sala: uma tela que confia nessa autoridade fica protegida de alguém que esteja escutando a rede. Isso ainda não foi experimentado em aparelhos reais. Coloque as salas em uma rede em que você confia, como faria com uma impressora." },
     ],
     guidesTitle: "Guias",
@@ -345,7 +345,7 @@ export const SITE_PT: SiteCopy = {
           "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
-          "O serviço de transcrição de fala e o modelo de linguagem que você indicar para as notas de reunião, só quando alguém toca em Check em Settings. A sala envia a eles uma gravação que vem com ela e textos fixos, nunca o seu microfone. Esta versão ainda não faz anotações de reunião.",
+          "O serviço de transcrição de fala e o modelo de linguagem que você escolheu, só enquanto uma sala faz anotações, e quando alguém toca em Check em Settings. As notas de reunião vêm desativadas por padrão e foram testadas só com simuladores desses serviços.",
           "O seu próprio painel de controle, se você tiver um.",
           "O GitHub, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
@@ -354,7 +354,9 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Câmera e microfone",
         paras: [
-          "A câmera e o microfone são usados pela reunião, na página da própria reunião. O Croom não grava, não transcreve e não envia nada a lugar nenhum.",
+          "A câmera e o microfone são usados pela reunião, na página da própria reunião. O Croom não grava nem transcreve uma reunião, a menos que as notas de reunião estejam ativadas em Settings, na sala, e que uma pessoa na sala as inicie em seguida para aquela reunião.",
+          "As notas de reunião ficam desativadas até você ativá-las. Enquanto uma sala faz anotações, a TV e a tela da mesa dela avisam. A sala então envia o som dessa reunião para o serviço de transcrição de fala que você escolheu, e as palavras dela para o modelo de linguagem que você escolheu, e para mais ninguém. Se os dois rodam na sua própria rede, nada sai dela. Se você escolheu um serviço hospedado, esse serviço recebe o som ou as palavras e os guarda segundo os próprios termos, e a tela da mesa o nomeia antes que alguém comece.",
+          "O som é apagado assim que é transformado em palavras. As palavras e as notas ficam no computador da sala por 24 horas, a menos que você defina outro tempo, e só podem ser lidas com o link que a tela da mesa mostrou durante a reunião. Depois, são apagadas. Nada disso é enviado para nós, e nada disso para o seu painel de controle.",
           "Se você ativar o Auto framing (enquadramento automático) ou a contagem de pessoas, o computador da sala também olha ele mesmo a imagem da câmera, para descobrir onde estão as pessoas ou quantas são. Ele guarda um número, nunca uma imagem.",
           "No painel de parede SMT1019, o app Door Sign pode funcionar como câmera para o UniFi Protect. Isso vem desativado por padrão e continua assim até você ativar.",
         ],

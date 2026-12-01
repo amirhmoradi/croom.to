@@ -1,0 +1,160 @@
+// The notes of one meeting (spec 2026-11-30 AI in the room, section 9 point 9). The server wrote what the link opens into the page
+// (#notes-data): the notes and the words, that they will be here when the meeting is over, or that there are none. Everything is
+// written as text, never as markup. Copy and Download use what the page holds; Delete now asks the room to delete the file.
+(function () {
+  "use strict";
+
+  const WAIT_MS = 20000;
+  const CONFIRM_MS = 5000;
+  const el = (id) => document.getElementById(id);
+  const I18N = window.croomI18n;
+  const T = I18N.T;
+  const data = JSON.parse((el("notes-data") || {}).textContent || "{}");
+  const fmtTime = (d) => (!I18N.english ? I18N.time(d) : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }));
+  const fmtDay = (d) => (I18N.english ? d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })
+    : I18N.date(d, { weekday: "long", month: "long", day: "numeric" }));
+  const NO_NOTES = {
+    no_words: T("notes.none.no_words", "No words were heard in the recording, so there are no notes."),
+    speech_failed: T("notes.none.speech_failed", "The speech service could not turn the recording into words within an hour. The recording was deleted."),
+    model_failed: T("notes.none.model_failed", "The language model could not write the notes within an hour. The recording was deleted."),
+    read_part: T("notes.none.read_part", "The model read only the first part of the meeting: its context length must be raised."),
+    too_long: T("notes.none.too_long", "The meeting's words are longer than the model's context: its context length must be raised."),
+    declined: T("notes.none.declined", "The model declined to write the notes."),
+    cut_short: T("notes.none.cut_short", "The model's notes stopped at its length limit, before their end."),
+  };
+
+  el("room").textContent = data.room || "";
+  document.body.dataset.state = data.state || "none";
+
+  function show(id) {
+    for (const name of ["waiting", "none", "deleted", "notes"]) el(name).hidden = name !== id;
+  }
+
+  // The notes as the model wrote them: a line that starts with # is a heading, one that starts with - or * an item; the rest are
+  // paragraphs. Text only.
+  function drawNotes(text) {
+    const holder = el("notes-text");
+    holder.replaceChildren();
+    let list = null;
+    for (const raw of String(text || "").split("\n")) {
+      const line = raw.trim();
+      if (!line) { list = null; continue; }
+      const heading = line.match(/^#{1,6}\s*(.*)$/);
+      const item = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (heading) {
+        list = null;
+        const h = document.createElement("h2");
+        h.textContent = heading[1].replace(/\*\*/g, "");
+        holder.append(h);
+      } else if (item) {
+        if (!list) { list = document.createElement("ul"); holder.append(list); }
+        const li = document.createElement("li");
+        li.textContent = item[1].replace(/\*\*/g, "");
+        list.append(li);
+      } else {
+        list = null;
+        const p = document.createElement("p");
+        p.textContent = line.replace(/\*\*/g, "");
+        holder.append(p);
+      }
+    }
+  }
+
+  function drawWords(words) {
+    el("words-section").hidden = !words.length;
+    el("words").replaceChildren(...words.map((w) => {
+      const li = document.createElement("li");
+      const at = document.createElement("span");
+      at.className = "at";
+      at.textContent = I18N.digits(w.at) + " · " + T("notes_page.in_the_room", "In the room");
+      const said = document.createElement("span");
+      said.className = "said";
+      said.textContent = w.text;
+      li.append(at, said);
+      return li;
+    }));
+  }
+
+  function asText() {
+    const lines = [data.room ? data.room + " · " + T("notes_page.title", "Meeting notes") : T("notes_page.title", "Meeting notes"), "",
+      T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."), "",
+      data.notes || ""];
+    if ((data.words || []).length) {
+      lines.push("", T("notes_page.what_was_said", "What was said"), "");
+      for (const w of data.words) lines.push(w.at + " " + T("notes_page.in_the_room", "In the room") + ": " + w.text);
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  const say = (words) => { el("message").textContent = words; };
+
+  if (data.state === "waiting") {
+    show("waiting");
+    setTimeout(() => location.reload(), WAIT_MS);
+  } else if (data.state === "none") {
+    show("none");
+    el("none-why").textContent = NO_NOTES[data.reason] || "";
+  } else if (data.state === "notes") {
+    show("notes");
+    if (data.written_at) el("when").textContent = fmtDay(new Date(data.written_at));
+    if (data.delete_at) {
+      const at = new Date(data.delete_at);
+      el("delete-at").textContent = T("notes_page.deleted_at", "They are deleted from the room computer on {day} at {time}.", { day: fmtDay(at), time: fmtTime(at) });
+    }
+    drawNotes(data.notes);
+    drawWords(data.words || []);
+  } else {
+    show("none");
+  }
+
+  el("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(asText());
+      say(T("notes_page.copied", "Copied."));
+    } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents(el("notes"));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      say(T("notes_page.select", "Selected: copy it with your device's Copy."));
+    }
+  });
+
+  el("download").addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([asText()], { type: "text/plain;charset=utf-8" }));
+    link.download = "meeting-notes.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  });
+
+  let askedAt = 0;
+  el("delete").addEventListener("click", async () => {
+    const button = el("delete");
+    if (Date.now() - askedAt > CONFIRM_MS) {
+      askedAt = Date.now();
+      button.textContent = T("notes_page.delete_ask", "Tap again to delete");
+      setTimeout(() => { if (Date.now() - askedAt >= CONFIRM_MS) button.textContent = T("notes_page.delete", "Delete now"); }, CONFIRM_MS + 50);
+      return;
+    }
+    askedAt = 0;
+    button.disabled = true;
+    try {
+      const response = await fetch(location.pathname + "/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+                                                                   referrerPolicy: "no-referrer", cache: "no-store" });
+      if (!response.ok) throw new Error(String(response.status));
+      data.notes = "";
+      data.words = [];
+      el("notes-text").replaceChildren();
+      el("words").replaceChildren();
+      show("deleted");
+    } catch (e) {
+      button.disabled = false;
+      button.textContent = T("notes_page.delete", "Delete now");
+      say(T("notes_page.not_deleted", "The notes could not be deleted: try again."));
+    }
+  });
+})();

@@ -1,0 +1,241 @@
+// Meeting notes at the table (spec 2026-11-30 AI in the room, section 9, phase 2): Take notes on the idle card, for a meeting held in
+// the room with no call, in a room whose Meeting notes is on (the status has a `notes` block then, and none otherwise). The card says
+// where the sound and the words go and how long the notes are kept, and asks the person to tell everyone, before Start taking notes.
+// While the room listens the tile is red with its badge, the card has Pause and the two Stops (anyone, no PIN), and the room's table
+// screen, opened over HTTPS, has the code to the notes page: /api/notes gives it to that screen and to no other.
+(function () {
+  "use strict";
+
+  const P = window.croomPage;
+  const I18N = window.croomI18n;
+  const T = I18N.T, TN = I18N.TN;
+  const el = P.el;
+  const POLL_MS = 2000;
+  const QUIET = 4;   // the QR code's quiet zone, in modules
+  const fmtTime = (d) => (!I18N.english ? I18N.time(d) : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s+(?=[AP]M$)/, " "));
+
+  let card = null;         // what /api/notes last answered
+  let message = "";        // a refusal, in words, until the next action
+  let busy = false;
+  let askThrow = 0;        // when Stop and throw away had its first tap
+  let wasOn = false;       // whether the last status said notes were on: a join that stops them is said on the meeting screen
+  let poll = null;
+  let drawnKey = null;
+  let codeKey = null;
+
+  const notesOf = (s) => (s && s.notes) || null;
+  const NO_NOTES = {
+    no_words: T("notes.none.no_words", "No words were heard in the recording, so there are no notes."),
+    speech_failed: T("notes.none.speech_failed", "The speech service could not turn the recording into words within an hour. The recording was deleted."),
+    model_failed: T("notes.none.model_failed", "The language model could not write the notes within an hour. The recording was deleted."),
+    read_part: T("notes.none.read_part", "The model read only the first part of the meeting: its context length must be raised."),
+    too_long: T("notes.none.too_long", "The meeting's words are longer than the model's context: its context length must be raised."),
+    declined: T("notes.none.declined", "The model declined to write the notes."),
+    cut_short: T("notes.none.cut_short", "The model's notes stopped at its length limit, before their end."),
+    error: T("notes.none.error", "The room had a problem of its own: its log says what."),
+  };
+  const WHY = {
+    call: T("notes.why.call", "Notes stopped when the room joined a call."),
+    limit: T("notes.why.limit", "Notes stopped after three hours, the longest a room takes notes."),
+    microphone: T("notes.why.microphone", "Notes stopped because the microphone stopped recording."),
+    memory: T("notes.why.memory", "Notes stopped because the memory the recording is kept in was nearly full."),
+    laptop: T("notes.why.laptop", "Notes stopped when the camera, microphone and speaker went to the laptop."),
+  };
+
+  function refusal(code, host, words) {
+    switch (code) {
+      case "outside": return T("notes.refused.outside", "{host} is outside this network: switch on Allow services outside this network in Settings to use it.", { host: host });
+      case "not_https": return T("notes.refused.not_https", "{host} is outside this network, so its address must start with https:\/\/.", { host: host });
+      case "not_found": return T("notes.refused.not_found", "{host} cannot be found on the network: check the address in Settings.", { host: host });
+      case "no_key": return T("notes.refused.no_key", "A service needs a key: save it in Settings.");
+      case "memory": return T("notes.refused.memory", "The room cannot record: it has no folder in memory to record into, and it never records onto the card.");
+      case "address": return T("notes.refused.address", "A service's address or kind is not right: check it in Settings.");
+      case "table": return T("notes.only_table", "Notes are started at the room's table screen, opened over HTTPS: the code to read them is shown there and nowhere else.");
+      case "call": return T("notes.refused.call", "The room is in a call: notes are taken of a meeting held in the room, with no call.");
+      default: return words || "";
+    }
+  }
+
+  const where = (role) => (card.outside[role] ? T("notes.outside", "{host}, outside this network", { host: card.hosts[role] })
+    : T("notes.on_network", "{host}, on this network", { host: card.hosts[role] }));
+
+  // The tile: Take notes, then red with its badge while the room listens
+  P.addIdleActions((s) => {
+    const n = notesOf(s);
+    if (!n) return [];
+    return [{ id: "notes", label: n.on ? T("notes.notes", "Notes") : T("notes.take_notes", "Take notes"), className: n.on ? "off" : "quiet",
+              badge: n.on ? (n.paused ? T("notes.badge_paused", "Notes paused") : T("notes.badge_on", "Taking notes")) : "",
+              icon: n.on ? "record" : "mic", onClick: openNotes }];
+  });
+
+  P.onRender((s) => {
+    const on = Boolean(notesOf(s) && notesOf(s).on);
+    if (wasOn && !on && P.mode() === "meeting") {
+      P.model.error = WHY.call + I18N.gap + T("notes.being_written", "The notes are being written.");
+      P.model.errorOn = "meeting";
+    }
+    wasOn = on;
+    if (!notesOf(s) && P.view() === "notes") P.setView("idle");   // Meeting notes switched off in Settings
+  });
+
+  P.onViewChange((name) => {
+    clearInterval(poll);
+    poll = null;
+    if (name !== "notes") { message = ""; askThrow = 0; return; }
+    refresh();
+    poll = setInterval(refresh, POLL_MS);
+  });
+
+  function openNotes() {
+    message = "";
+    P.setView("notes");
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch("/api/notes", { cache: "no-store" });
+      if (response.ok) card = await response.json();
+    } catch (e) {
+      // keep the last card: the status poll says when the room cannot be reached
+    }
+    draw();
+  }
+
+  async function send(path, body) {
+    if (busy) return;
+    busy = true;
+    message = "";
+    draw();
+    try {
+      const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+      let answer = {};
+      try { answer = await response.json(); } catch (e) { answer = {}; }
+      if (response.ok) card = answer;
+      else message = refusal(answer.code, answer.host, answer.error) || T("common.request_failed", "Request failed ({status})", { status: String(response.status) });
+    } catch (e) {
+      message = T("room.cant_reach", "Can't reach the room");
+    }
+    busy = false;
+    draw();
+    P.refreshStatus();
+  }
+
+  function drawCode(code) {
+    const figure = el("notes-code");
+    const rows = code && code.qr;
+    const ok = Array.isArray(rows) && rows.length > 0 && rows.every((row) => typeof row === "string" && row.length === rows.length);
+    figure.hidden = !code;
+    el("notes-link").textContent = code ? code.link : "";
+    const key = ok ? rows.join("") : "";
+    if (key === codeKey) return;
+    codeKey = key;
+    const canvas = el("notes-qr");
+    canvas.hidden = !ok;
+    if (!ok) return;
+    const scale = 6;
+    canvas.width = canvas.height = (rows.length + 2 * QUIET) * scale;
+    const pen = canvas.getContext("2d");
+    pen.fillStyle = "#fff";
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.fillStyle = "#000";
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) if (row[x] === "1") pen.fillRect((x + QUIET) * scale, (y + QUIET) * scale, scale, scale);
+    });
+  }
+
+  function lines(items) {
+    el("notes-lines").replaceChildren(...items.filter(Boolean).map((item) => {
+      const li = document.createElement("li");
+      li.textContent = typeof item === "string" ? item : item.text;
+      if (item.strong) li.className = "strong";
+      return li;
+    }));
+  }
+
+  const done = () => ({ id: "notes-done", label: T("notes.done", "Done"), className: "quiet", icon: "check", onClick: () => P.setView("idle") });
+
+  function draw() {
+    if (P.view() !== "notes") return;
+    const c = card;
+    let specs = [];
+    let code = null;
+    let reason = "";   // why the card cannot do more, said under it (a refusal of the last action, in `message`, comes first)
+    if (!c || !c.offered) {
+      el("notes-kicker").textContent = T("notes.take_notes", "Take notes");
+      el("notes-headline").textContent = c ? T("notes.off", "Meeting notes is off in this room") : T("common.connecting", "Connecting");
+      lines([]);
+      specs = [done()];
+    } else if (c.state === "ready") {
+      el("notes-kicker").textContent = T("notes.take_notes", "Take notes");
+      el("notes-headline").textContent = T("notes.ready_title", "Take notes of this meeting");
+      const thrown = c.outcome && c.outcome.code === "thrown";
+      lines([thrown ? T("notes.thrown", "The recording was thrown away, and no notes were written.") : "",
+        T("notes.listen", "The room will listen to this meeting: to the people here."),
+        T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
+        T("notes.words_to", "The words go to {where}.", { where: where("text") }),
+        TN("notes.kept", c.keep_hours, "The notes are kept {n} hour for whoever scans the code.", "The notes are kept {n} hours for whoever scans the code."),
+        c.keep_words ? "" : T("notes.notes_alone", "The words they are written from are not kept."),
+        { text: T("notes.tell_everyone", "Tell everyone before you start."), strong: true }]);
+      const why = c.refused ? refusal(c.refused.code, c.refused.host, c.refused.words)
+        : !c.can_start ? (c.screen && c.screen.table ? T("notes.only_https", "Notes are started at a table screen that opens the room page over HTTPS, so that the code to read them never crosses the network in the clear.")
+          : refusal("table")) : "";
+      reason = why;
+      specs = [{ id: "notes-start", label: T("notes.start", "Start taking notes"), className: "primary", icon: "record", disabled: busy || !c.can_start,
+                 onClick: () => send("/api/notes/start") },
+               { id: "notes-cancel", label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: () => P.setView("idle") }];
+    } else if (c.state === "listening" || c.state === "paused") {
+      const paused = c.state === "paused";
+      el("notes-kicker").textContent = paused ? T("notes.badge_paused", "Notes paused") : T("notes.badge_on", "Taking notes");
+      el("notes-headline").textContent = paused ? T("notes.paused_title", "Nothing is recorded while notes are paused") : T("notes.listening_title", "The room is listening to this meeting");
+      lines([c.started_at ? T("notes.since", "Since {time}. The room stops by itself at {end}.", { time: fmtTime(new Date(c.started_at)), end: fmtTime(new Date(c.ends_at)) }) : "",
+        T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
+        T("notes.words_to", "The words go to {where}.", { where: where("text") })]);
+      code = c.code;
+      if (!code) reason = (c.screen && c.screen.table ? T("notes.code_https", "The code to read the notes is shown when this table screen opens the room page over HTTPS.")
+        : T("notes.code_table", "The code to read the notes is shown on the room's table screen."));
+      const asking = Date.now() - askThrow < P.CONFIRM_MS;
+      specs = [{ id: "notes-pause", label: paused ? T("notes.go_on", "Go on") : T("notes.pause", "Pause"), className: "quiet", icon: paused ? "play" : "pause", disabled: busy,
+                 onClick: () => send("/api/notes/pause", { paused: !paused }) },
+               { id: "notes-write", label: T("notes.stop_write", "Stop and write the notes"), className: "primary", icon: "stop", disabled: busy,
+                 onClick: () => send("/api/notes/stop", { write: true }) },
+               { id: "notes-throw", label: asking ? T("notes.throw_ask", "Tap again to throw away") : T("notes.stop_throw", "Stop and throw away"), className: asking ? "danger" : "quiet",
+                 icon: "x-circle", disabled: busy, onClick: () => {
+                   if (Date.now() - askThrow < P.CONFIRM_MS) { askThrow = 0; send("/api/notes/stop", { write: false }); return; }
+                   askThrow = Date.now();
+                   draw();
+                   setTimeout(draw, P.CONFIRM_MS + 50);
+                 } }];
+    } else if (c.state === "writing") {
+      el("notes-kicker").textContent = T("notes.writing_kicker", "Writing the notes");
+      el("notes-headline").textContent = T("notes.writing_title", "The room is writing the notes");
+      lines([c.outcome && WHY[c.outcome.why],
+        T("notes.writing_detail", "The sound goes to the speech service, then the words to the language model. The sound is deleted as it becomes words.")]);
+      code = c.code;
+      specs = [done()];
+    } else if (c.state === "written") {
+      el("notes-kicker").textContent = T("notes.written_kicker", "Notes written");
+      el("notes-headline").textContent = T("notes.written_title", "The notes are written");
+      lines([c.outcome && WHY[c.outcome.why],
+        c.outcome && c.outcome.until ? T("notes.written_until", "Whoever scanned the code can read them until {time}, then they are deleted.", { time: fmtTime(new Date(c.outcome.until)) }) : ""]);
+      specs = [done()];
+    } else {
+      el("notes-kicker").textContent = T("notes.failed_kicker", "No notes");
+      el("notes-headline").textContent = T("notes.failed_title", "There are no notes of this meeting");
+      const o = c.outcome || {};
+      lines([WHY[o.why], NO_NOTES[o.code] || o.words || ""]);
+      specs = [done()];
+    }
+    drawCode(code);
+    el("notes-message").textContent = message || reason;
+    const key = JSON.stringify(specs.map((s) => [s.id, s.label, s.className, Boolean(s.disabled)]));
+    if (key === drawnKey) return;
+    drawnKey = key;
+    el("notes-actions").replaceChildren(...specs.map((s) => {
+      const b = P.button(s.label, s.className, s.onClick, s.disabled, s.icon);
+      b.dataset.key = s.id;
+      return b;
+    }));
+  }
+
+  el("back-from-notes").addEventListener("click", () => P.setView("idle"));
+})();

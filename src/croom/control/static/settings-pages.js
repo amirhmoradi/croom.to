@@ -14,7 +14,7 @@
 // AI & dashboard has the Meeting notes group (spec 2026-11-30 AI in the room, phase 1): its settings, the services' keys (Upload, From
 // USB stick, Type the keys: a field left blank keeps the key the room has) and, under the form, Check the services: a recording that
 // ships with the room goes to the speech service and fixed texts to the language model, and the page says what came back and where each
-// one is. This version records nothing, and the group says so.
+// one is. The group says what Take notes does at the table.
 (function () {
   "use strict";
   const S = window.croomSettings;

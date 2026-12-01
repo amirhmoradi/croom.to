@@ -173,7 +173,7 @@ export const SITE_ID: SiteCopy = {
     faq: [
       { q: "Apakah Croom benar-benar gratis?", a: "Ya. Perangkat lunaknya gratis dan open source dengan lisensi Apache 2.0. Anda membayar perangkat kerasnya. Tidak ada akun Croom, tidak ada langganan, dan tidak ada versi berbayar." },
       { q: "Akun apa saja yang saya perlukan?", a: "Untuk Croom sendiri, tidak ada. Untuk bergabung ke Google Meet, ruangan memerlukan akun Google miliknya sendiri: ruangan proyek ini memakai pengguna Google Workspace, dan akun pribadi belum dicoba. Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Meeting SDK, yang dibuat dengan akun developer Zoom. Untuk bergabung ke Jitsi Meet, ruangan memerlukan nama server Anda di Settings, dan tidak memerlukan akun kecuali server itu meminta token. Memesan dari layar ruangan memerlukan kalender yang boleh ditulisi ruangan: Google Workspace, atau kotak surat ruangan Microsoft 365 (hanya diuji dengan simulasi)." },
-      { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak. Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun." },
+      { q: "Apakah ruangan mendengarkan atau merekam?", a: "Tidak, kecuali Anda mengaktifkannya. Kamera dan mikrofon dipakai oleh rapat. Jika catatan rapat diaktifkan di Settings, seseorang di ruangan bisa meminta ruangan membuat catatan dari satu rapat: TV memberitahukannya, suaranya dikirim ke layanan pengenalan suara yang Anda pilih dan tidak ke tempat lain, dan suara itu dihapus begitu sudah menjadi kata-kata." },
       { q: "Amankah dipasang di jaringan kantor saya?", a: "Halaman ruangan terbuka bagi siapa pun di jaringan yang sama, supaya layar meja dan papan pintu tidak perlu login. Pengaturan dilindungi PIN. Halamannya tersedia lewat HTTP biasa dan lewat HTTPS, dengan sertifikat dari otoritas sertifikat milik ruangan itu sendiri: layar yang memercayai otoritas itu terlindungi dari orang yang menyadap jaringan. Hal itu belum dicoba pada perangkat sungguhan. Tempatkan ruangan di jaringan yang Anda percayai, seperti halnya printer." },
     ],
     guidesTitle: "Panduan",
@@ -350,7 +350,7 @@ export const SITE_ID: SiteCopy = {
           "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
-          "Layanan pengenalan suara dan model bahasa yang Anda tentukan untuk catatan rapat, hanya saat seseorang menekan Check di Settings. Ruangan mengirimkan rekaman yang disertakan bersama perangkat lunaknya dan teks tetap, tidak pernah suara mikrofonnya. Versi ini belum bisa membuat catatan rapat.",
+          "Layanan pengenalan suara dan model bahasa yang Anda pilih, hanya selama ruangan membuat catatan, dan saat seseorang menekan Check di Settings. Catatan rapat mati secara bawaan, dan hanya diuji dengan simulasi layanan tersebut.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
           "GitHub, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
@@ -359,7 +359,9 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kamera dan mikrofon",
         paras: [
-          "Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri. Croom tidak merekam, tidak mentranskripsi, dan tidak mengirim apa pun ke mana pun.",
+          "Kamera dan mikrofon dipakai oleh rapat, di halaman rapat itu sendiri. Croom tidak merekam atau mentranskripsi rapat, kecuali catatan rapat diaktifkan di Settings ruangan dan seseorang di ruangan lalu memulainya untuk satu rapat itu.",
+          "Catatan rapat mati sampai Anda mengaktifkannya. Selama ruangan membuat catatan, TV dan layar mejanya memberitahukannya. Ruangan lalu mengirim suara rapat itu ke layanan pengenalan suara yang Anda pilih, dan kata-katanya ke model bahasa yang Anda pilih, dan tidak ke pihak lain. Jika keduanya berjalan di jaringan Anda sendiri, tidak ada yang keluar dari jaringan itu. Jika Anda memilih layanan yang dihosting, layanan itu menerima suara atau kata-katanya dan menyimpannya menurut ketentuannya sendiri, dan layar meja menyebutkan namanya sebelum siapa pun memulai.",
+          "Suara dihapus begitu sudah diubah menjadi kata-kata. Kata-kata dan catatannya tetap di komputer ruangan selama 24 jam, kecuali Anda mengatur waktu lain, dan hanya bisa dibaca dengan tautan yang ditampilkan layar meja selama rapat. Setelah itu semuanya dihapus. Tidak ada yang dikirim ke kami, dan tidak ada yang dikirim ke dasbor Anda.",
           "Jika Anda mengaktifkan Auto framing (pembingkaian otomatis) atau penghitungan orang, komputer ruangan juga melihat sendiri gambar kamera, untuk mencari di mana orang berada atau berapa banyak. Yang disimpan hanya angka, tidak pernah gambar.",
           "Di panel dinding SMT1019, aplikasi Door Sign bisa berfungsi sebagai kamera untuk UniFi Protect. Fitur ini mati secara bawaan, dan tetap mati sampai Anda mengaktifkannya.",
         ],

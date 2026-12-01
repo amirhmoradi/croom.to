@@ -301,6 +301,26 @@
     </div>
   </section>
 
+  <!-- Meeting notes (spec 2026-11-30 AI in the room, section 9, phase 2): before anyone starts, the card says where the sound and the
+       words go and how long the notes are kept; then Pause and the two Stops, and the code to the notes page for the room's table screen
+       over HTTPS only. notes.js draws it from /api/notes. -->
+  <section class="view" data-view="notes">
+    <button type="button" id="back-from-notes" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="notes-box" aria-live="polite">
+      <div class="notes-words">
+        <p id="notes-kicker" class="kicker"></p>
+        <p id="notes-headline" class="headline"></p>
+        <ul id="notes-lines" class="notes-lines"></ul>
+        <p id="notes-message" class="message" role="status"></p>
+        <div id="notes-actions" class="actions"></div>
+      </div>
+      <figure id="notes-code" class="notes-code" hidden>
+        <canvas id="notes-qr" width="1" height="1" role="img" aria-label="QR code of the notes page" data-i18n-label="notes.qr_label"></canvas>
+        <figcaption><span data-i18n="notes.scan">Scan it to read the notes when the meeting is over</span><span id="notes-link" class="notes-link"></span></figcaption>
+      </figure>
+    </section>
+  </section>
+
   <section class="view" data-view="upcoming">
     <button type="button" id="back-from-upcoming" class="button quiet back" data-i18n="common.back">Back</button>
     <section class="upcoming-box">
@@ -579,6 +599,7 @@
 <script src="/static/keyboard.js"></script>
 <script src="/static/touchpad.js"></script>
 <script src="/static/magnify.js"></script>
+<script src="/static/notes.js"></script>
 <script src="/static/remote.js"></script>
 <script src="/static/settings.js"></script>
 <script src="/static/settings-form.js"></script>

@@ -279,12 +279,15 @@ def async_mock():
 # ============================================================================
 
 @pytest.fixture(autouse=True)
-def clean_environment(monkeypatch):
+def clean_environment(monkeypatch, tmp_path_factory):
     """Ensure clean environment for each test."""
     # Remove any Croom-specific env vars that might interfere
     for key in list(os.environ.keys()):
         if key.startswith("CROOM_"):
             monkeypatch.delenv(key, raising=False)
+    # Meeting notes empty $XDG_RUNTIME_DIR/croom-notes at every start of the room page (spec 2026-11-30 AI in the room, phase 2): a test
+    # must never reach the folder of a room running on the machine that runs the tests
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path_factory.mktemp("run")))
 
 
 # ---------------------------------------------------------------------------

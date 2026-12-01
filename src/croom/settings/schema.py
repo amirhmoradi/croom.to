@@ -139,11 +139,12 @@ _LABEL = r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
 JITSI_SERVER = rf"{_LABEL}(\.{_LABEL})*(:[0-9]{{1,5}})?"
 
 
-# Meeting notes (spec 2026-11-30 AI in the room, sections 7.3 and 7.4): this version sets up and checks the services, and records nothing
+# Meeting notes (spec 2026-11-30 AI in the room, sections 7.3, 7.4 and 9): the services, and notes of a meeting in the room (phase 2)
 NOTES = "notes"
-NOTES_WORDS = ("This version of Croom sets up and checks the services. It cannot take notes yet: nothing is recorded, the room's "
-               "microphone is not used, and there is no Take notes on the table. Check sends a recording that ships with the room, never "
-               "the room's microphone.")
+NOTES_WORDS = ("A person at the room's table screen can take notes of one meeting held in the room, with no call: the TV and the "
+               "table say so while the room listens. The sound goes to the speech service and the words to the language model below, and "
+               "to nobody else. The notes are kept encrypted on the room computer, for whoever scanned the code on the table. Verified "
+               "against stand-in services only. Talk to your works council, where you have one, before you switch it on.")
 GROUPS = {NOTES: ("Meeting notes", NOTES_WORDS)}
 # The meetings' language, as speech services name it (ISO 639-1), or any: the service then finds it
 NOTES_LANGUAGES = (("any", "Any: the service finds it"), ("en", "English"), ("fr", "French"), ("de", "German"), ("es", "Spanish"),
@@ -261,35 +262,36 @@ SCHEMA: List[Setting] = [
     Setting("dashboard.enabled", "Dashboard", "ai", "switch"),
     Setting("dashboard.url", "Dashboard address", "ai", "text", max_length=500, pattern=URL, pattern_words="an http:// or https:// address"),
     Setting("dashboard.enrollment_token", "Enrollment token", "ai", "secret", max_length=500),
-    # AI & dashboard, Meeting notes: the services, and no microphone (spec 2026-11-30 AI in the room, phase 1)
-    Setting("notes.enabled", "Meeting notes", "ai", "switch", group=NOTES,
-            help="Off until you switch it on. In this version it changes nothing else: the room cannot take notes yet"),
-    Setting("notes.speech_kind", "Speech service", "ai", "choice", choices=SPEECH_KINDS, group=NOTES,
+    # AI & dashboard, Meeting notes (spec 2026-11-30 AI in the room, phases 1 and 2): read again at each Take notes, so live
+    Setting("notes.enabled", "Meeting notes", "ai", "switch", group=NOTES, live=True,
+            help="Off until you switch it on. On, with both services set, the table offers Take notes for a meeting in the room with "
+                 "no call"),
+    Setting("notes.speech_kind", "Speech service", "ai", "choice", choices=SPEECH_KINDS, group=NOTES, live=True,
             help="What turns the sound into words: a server on your network such as Speaches or vLLM, or a hosted provider"),
     Setting("notes.speech_address", "Speech service address", "ai", "text", max_length=500, pattern=URL,
-            pattern_words="an http:// or https:// address", group=NOTES,
+            pattern_words="an http:// or https:// address", group=NOTES, live=True,
             help="Such as http://speech.example.lan:8000/v1: the room adds /audio/transcriptions. " + ON_NETWORK_HTTP),
     Setting("notes.speech_model", "Speech model", "ai", "text", max_length=200, pattern=NO_SPACES, pattern_words="a name with no spaces",
-            group=NOTES, help="The model's name as the service knows it: the room ships none"),
-    Setting("notes.text_kind", "Language model service", "ai", "choice", choices=TEXT_KINDS, group=NOTES,
+            group=NOTES, live=True, help="The model's name as the service knows it: the room ships none"),
+    Setting("notes.text_kind", "Language model service", "ai", "choice", choices=TEXT_KINDS, group=NOTES, live=True,
             help="What writes the notes from the words: an OpenAI-compatible address (Ollama, llama.cpp, vLLM on your network, or a "
                  "hosted provider), or Anthropic's own interface"),
     Setting("notes.text_address", "Language model address", "ai", "text", max_length=500, pattern=URL,
-            pattern_words="an http:// or https:// address", group=NOTES,
+            pattern_words="an http:// or https:// address", group=NOTES, live=True,
             help="Such as http://llm.example.lan:11434/v1 (the room adds /chat/completions), or https://api.anthropic.com for "
                  "Anthropic. " + ON_NETWORK_HTTP),
     Setting("notes.text_model", "Language model", "ai", "text", max_length=200, pattern=NO_SPACES, pattern_words="a name with no spaces",
-            group=NOTES, help="The model's name as the service knows it: the room ships none"),
-    Setting("notes.language", "Language of the meetings", "ai", "choice", choices=NOTES_LANGUAGES, group=NOTES,
+            group=NOTES, live=True, help="The model's name as the service knows it: the room ships none"),
+    Setting("notes.language", "Language of the meetings", "ai", "choice", choices=NOTES_LANGUAGES, group=NOTES, live=True,
             help="Told to the speech service; Any lets it find the language itself"),
-    Setting("notes.allow_outside", "Allow services outside this network", "ai", "switch", group=NOTES,
+    Setting("notes.allow_outside", "Allow services outside this network", "ai", "switch", group=NOTES, live=True,
             help="Off: the room refuses an address outside your network. On: the sound or the words of a meeting may go to the hosted "
                  "provider you named, which keeps them under its own terms. The sound is the more sensitive of the two"),
-    Setting("notes.keep_hours", "Keep notes for (hours)", "ai", "number", range=(1, 168), integer=True, group=NOTES,
-            help="How long notes will stay on the room computer once the room can take them"),
-    Setting("notes.keep_words", "Keep the words with the notes", "ai", "switch", group=NOTES,
-            help="The words the notes will be written from, kept beside them for the same time, to check them against"),
-    Setting("notes.credentials_path", "Keys of the services", "ai", "credential", max_length=4096, group=NOTES,
+    Setting("notes.keep_hours", "Keep notes for (hours)", "ai", "number", range=(1, 168), integer=True, group=NOTES, live=True,
+            help="How long notes stay on the room computer before they are deleted"),
+    Setting("notes.keep_words", "Keep the words with the notes", "ai", "switch", group=NOTES, live=True,
+            help="The words the notes are written from, kept beside them for the same time, to check them against"),
+    Setting("notes.credentials_path", "Keys of the services", "ai", "credential", max_length=4096, group=NOTES, live=True,
             help="Only for a service that asks for one: the speech service's key, the language model's, or both. A server on your "
                  "network may need none"),
 ]

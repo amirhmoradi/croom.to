@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title data-i18n="notes_page.title">Meeting notes</title>
+<link rel="stylesheet" href="/static/notes.css">
+</head>
+<!-- The notes of one meeting (spec 2026-11-30 AI in the room, section 9 point 9), served at /notes/<id>/<key> on the room's HTTPS port
+     only. The server writes the notes into the page as JSON (the script element of id notes-data); notes-page.js draws them. -->
+<body data-state="loading">
+<main class="notes-page">
+  <header class="notes-head">
+    <p id="room" class="room"></p>
+    <h1 data-i18n="notes_page.title">Meeting notes</h1>
+    <p id="when" class="when"></p>
+  </header>
+  <section id="waiting" class="card" hidden>
+    <p class="lead" data-i18n="notes_page.waiting">The notes will be here when the meeting is over.</p>
+    <p class="small" data-i18n="notes_page.waiting_more">Keep this page open, or open the link again later: it looks again every 20 seconds.</p>
+  </section>
+  <section id="none" class="card" hidden>
+    <p class="lead" data-i18n="notes_page.none">There are no notes of this meeting.</p>
+    <p id="none-why" class="small"></p>
+  </section>
+  <section id="deleted" class="card" hidden>
+    <p class="lead" data-i18n="notes_page.deleted">The notes and the words are deleted from the room computer.</p>
+  </section>
+  <section id="notes" hidden>
+    <p class="caution" data-i18n="notes_page.caution">Written by a language model from this room's recording. Check it against what you remember.</p>
+    <p id="delete-at" class="small"></p>
+    <div class="actions">
+      <button type="button" id="copy" data-i18n="notes_page.copy">Copy</button>
+      <button type="button" id="download" data-i18n="notes_page.download">Download</button>
+      <button type="button" id="delete" class="danger" data-i18n="notes_page.delete">Delete now</button>
+    </div>
+    <p id="message" class="small" role="status"></p>
+    <article id="notes-text" class="notes-text"></article>
+    <section id="words-section" class="words" hidden>
+      <h2 data-i18n="notes_page.what_was_said">What was said</h2>
+      <ol id="words"></ol>
+    </section>
+  </section>
+</main>
+<!-- NOTES -->
+<script src="/static/i18n.js"></script>
+<script src="/static/notes-page.js"></script>
+</body>
+</html>

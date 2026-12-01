@@ -4,7 +4,8 @@
 Nothing is built with this note: no code, no setting and no page changes with it. The phases of section 11 build it, and a page
 says a thing only once the phase that makes it true has landed. **Phase 1 (the services, and no microphone) is built**
 (`src/croom/notes/`, plan `docs/superpowers/plans/2026-11-30-meeting-notes-services.md`); where it departs from this note, the
-sentence below was changed with it and says so ("Phase 1:").
+sentence below was changed with it and says so ("Phase 1:"). **Phase 2 (notes of a meeting in the room, with no call) is built**
+(plan `docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md`), tested against stand-ins only; its departures say "Phase 2:".
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
@@ -443,6 +444,9 @@ class Provider:                                   # one file in croom/notes/prov
   notes. Phase 1: the package (2.15) sends the key as `Authorization: Bearer` with `anthropic-version: 2026-10-21`, not as the
   `x-api-key` of the table in 7.1; a reply that stopped because the model's context was full (`model_context_window_exceeded`)
   is a failure too; and no server-side fallback to another model is asked for, since the model is the one the organization named.
+  Phase 2: the package's own HTTP client follows redirects and takes a proxy from the environment (`HTTPS_PROXY`, `ALL_PROXY`)
+  by default; the room gives it one that does neither, as its OpenAI-compatible calls already do (aiohttp, which reads no proxy
+  from the environment, with redirects off), so the words go to the host the table named and to no other.
 - **Sound goes in pieces**: WAV, 16 kHz, one channel, ten minutes at most, cut at a pause. Ten minutes is 19 MB, under OpenAI's
   and vLLM's 25 MB, and WAV is all Ollama reads. A piece that fails is tried again; a meeting whose pieces cannot all be turned
   into words has no notes, and says so.
@@ -551,26 +555,52 @@ Self-hosted, the cost is the machine and its electricity. The price of a suitabl
    folder in memory (`$XDG_RUNTIME_DIR`, which I take from memory to be memory-backed on these systems), never onto the card: a
    power cut loses the recording, by design. **Pause** stops the
    writing and the badge says "Notes paused". Three hours is the longest; then the room stops and writes the notes.
+   Phase 2: the room checks where `$XDG_RUNTIME_DIR` is (the mount it is on, from `/proc/self/mountinfo`) and records only when
+   that is `tmpfs` or `ramfs`; otherwise Take notes says it cannot record, and nothing falls back to the card. Whether it is in
+   memory on a room computer is still not checked (section 13): the installed unit sets it to `/run/user/<uid>`, which
+   systemd-logind mounts as tmpfs for the autologin session. That folder is usually a tenth of the memory, so the room also stops
+   and writes the notes when less than 24 MB is left there. The three hours are counted from the start, pauses included, so the
+   badge cannot stay up for longer. Pause ends a take of `pw-record` and going on starts the next: nothing is recorded between.
 5. **Stopping.** Anyone at the table, with no PIN: **Stop and write the notes**, or **Stop and throw away**. Leaving a call
-   stops it. Joining a call on a platform where notes are not offered stops it first, and the table says so.
+   stops it. Joining a call on a platform where notes are not offered stops it first, and the table says so. Phase 2: in this
+   phase no call allows notes, so any join stops them first (and writes them); so does handing the camera, microphone and speaker
+   to the laptop, and the microphone's own stop. **Stop and throw away** asks twice.
 6. **The code.** While notes are being taken the card on the table shows a QR code and a short address. Only an allowed table
    screen is given them, by the rule the camera's live picture already follows: the socket's own address must be that of a
    table screen allowed in **Settings** that checked in within 30 seconds. `/api/status` never carries them. People scan the
-   code during the meeting; the page it opens says "The notes will be here when the meeting is over."
+   code during the meeting; the page it opens says "The notes will be here when the meeting is over." Phase 2: the code is given
+   to that screen only over HTTPS, and notes are started only there: over plain HTTP the link would cross the network in the
+   clear every two seconds, which decision 7 keeps the notes page from. A table screen on port 8080 shows the card and says why
+   it cannot start; anyone may still pause or stop. A room with no table screen on HTTPS takes no notes.
 7. **Writing.** The pieces go to the speech service; each stream's words keep their mark, "In the room" or "On the call", and
    their time. The words go to the model with fixed instructions: write in the meeting's own language; a summary, the
    decisions, the action items with a name only when one was said, the open questions; invent nothing; say where the words
-   were unclear. The sound is deleted as each piece becomes words, and after an hour of failed tries in any case.
+   were unclear. The sound is deleted as each piece becomes words, and after an hour of failed tries in any case. Phase 2:
+   the pieces are cut and sent after the stop, not during the meeting; each is cut at the quietest half second (by the mean
+   energy of 20 ms frames) of the minute before its ten-minute mark, from the end of the take, so the memory used grows by one
+   piece at most. The waits between tries grow from 5 seconds to 5 minutes, and the hour is counted from the first failure of the
+   meeting's writing. A refusal, a reply cut at the length limit and words longer than the model's context are not tried again.
 8. **Keeping.** The notes and the words are one file in `/var/lib/croom/notes/`, mode 600, encrypted (AES-GCM, with the
    `cryptography` library the room already has) with a key that is only in the link. The room keeps the file under a hash of
    the link's first half and never keeps the key. So the room's own user, a copy of the card, and a later bug in a route
    cannot read a meeting's notes; only a holder of the link can. The file is deleted after the hours set, looked at every
-   minute and at each start.
+   minute and at each start. Phase 2: the id is 96 random bits and the key 128, both from Python's `secrets`, each in URL-safe
+   base64 (16 and 22 characters). A guesser must find an id first, and every wrong one is the same 404: 2^96 ids at a million
+   tries a second is about 2.5 × 10^15 years, against notes kept 168 hours at most. Whoever has the card has the files and their
+   names, and must find a 128-bit AES key, the work AES-128 is trusted for. The link stays short enough for the QR code the room
+   already draws (106 characters at most). The file's name, the SHA-256 of the id, and its header (the hour it is deleted) are
+   sealed with it, so a file copied under another name opens with no link. The room holds the link in memory while the notes are
+   taken and written, and lets go of it then; for notes that could not be written it keeps, until their hours are over, a hash of
+   the key (never the key), so that the page can say there are none.
 9. **Reading.** `https://<room>:8443/notes/<id>/<key>`: the notes, the words under **What was said**, **Copy**, **Download**,
    **Delete now**, the hour they will be deleted, and one line: "Written by a language model from this room's recording. Check
-   it against what you remember." A wrong link is a 404 like any other. No route lists notes.
+   it against what you remember." A wrong link is a 404 like any other. No route lists notes. Phase 2: the id's hash is compared
+   with every file's name in constant time, and a miss decrypts a dummy as a wrong key would be decrypted, so a wrong id and a
+   wrong key take the same steps; the page sends no Referer and is not cached; the plain HTTP port serves no notes path; and the
+   access log writes a notes page's path as `/notes/…`, with no Referer.
 10. **What the journal and the dashboard learn.** The journal: that notes started and stopped, how long, and to which hosts
-    the sound and the words went. Never a word of them, and never a notes link. The dashboard: nothing.
+    the sound and the words went. Never a word of them, and never a notes link. The dashboard: nothing. Phase 2: the journal's
+    lines come from a logger of their own that writes at INFO whatever the agent's level, as Zoom's dialogs do.
 
 Considered and left out of the first step: a chime in the room when notes start (the Spanish and Baden-Württemberg texts both
 name a sound; the badge is the first answer, and a chime would be sent into the call by the room's own microphone); a word in
@@ -604,7 +634,7 @@ and every document says "verified against stand-ins only" until someone has run 
 |---|---|---|---|
 | **0** | The owner's decisions (section 2), written into this note. The public words (section 12) agreed. No code. **Done on 2026-11-30.** | | |
 | **1** | **The services, and no microphone.** The interface of 7.3, the two provider files, the **Meeting notes** group in **Settings**, the key file through the root helper, **Check**, and "on this network" or "outside this network" from the address. | A stand-in server (aiohttp, as the Microsoft 365 tests have) that answers `/v1/audio/transcriptions`, `/v1/chat/completions` and `/v1/messages` in the documented shapes, and misbehaves on request: a 401, a 429, a timeout, a refusal, a reply cut short, a model that read less than it was sent. An outside address refused while the switch is off. The key never in a log, a page or `config.yaml`. | **Check** says what each service answered and where it is. Nothing can be recorded yet. |
-| **2** | **Notes of a meeting in the room.** The card, the badge on the TV, the red tile, Pause, the two Stops, the three-hour limit, the pieces, the writing, the encrypted file, the code for the allowed table screen only, the notes page on the HTTPS port, the deleting. | `pw-record` behind the runner the sound tests already fake, writing a WAV that ships with the tests. The stand-in services. The page in a real browser at 1280 by 800. The store: no file opens without the link, each is gone on time, no route lists them, `/api/status` says only that notes are on. The reference, the privacy words and `SECURITY.md` held to the code by `tests/unit/docs`. | A whole meeting's notes, on a development machine with a microphone and a stand-in or a real service |
+| **2** | **Notes of a meeting in the room.** **Built on 2026-11-30, tested against stand-ins only.** The card, the badge on the TV, the red tile, Pause, the two Stops, the three-hour limit, the pieces, the writing, the encrypted file, the code for the allowed table screen only, the notes page on the HTTPS port, the deleting. | `pw-record` behind the runner the sound tests already fake, writing a WAV that ships with the tests. The stand-in services. The page in a real browser at 1280 by 800. The store: no file opens without the link, each is gone on time, no route lists them, `/api/status` says only that notes are on. The reference, the privacy words and `SECURITY.md` held to the code by `tests/unit/docs`. | A whole meeting's notes, on a development machine with a microphone and a stand-in or a real service |
 | **3** | **A call on the organization's Jitsi server** (Jitsi Meet is on `main` since #63). The second stream, the name, the chat message with its confirmation, stopping on leave. | The Jitsi stand-in the provider's tests have (`jitsi_stub.py`), taught to confirm or to swallow the chat message and the name. A fake runner for the second stream. | Notes of a Jitsi call, both sides marked |
 | **4** | **Less sound sent, and mail.** Silence cut on the Pi before sending; notes mailed to a booking's organizer through a relay the organization names, if the owner chose (b) in decision 2. | Recordings with known silences. A stand-in mail server. | The same notes for fewer minutes billed; a mail that arrives |
 | **5** | **Zoom and Google Meet**, only as the owner decides in 1: Zoom's own captions as text; Google's own transcript, or the room's own recording with its own notice. | The Zoom stub taught the caption event. A stand-in for Google's Meet API, as its participants list has. | Depends on the decision |
@@ -699,7 +729,8 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
 - **Hardware prices.** What a PC that can run both models costs.
 - **Everything practical.** Nothing was run for this note: no recording, no model, no service, on any hardware. Phase 1 was
   tested against stand-ins, and tried by hand against whisper.cpp's and llama.cpp's servers in containers on a development
-  machine; no hosted provider was called.
+  machine; no hosted provider was called. Phase 2 was tested against a stand-in for `pw-record` and stand-in services: no
+  microphone was recorded and no room was used.
 
 ## 14. How this was looked up
 

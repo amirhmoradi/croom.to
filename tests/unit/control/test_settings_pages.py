@@ -329,9 +329,10 @@ def test_on_a_pc_a_switch_the_config_has_on_can_be_turned_off_on_the_page(browse
         page.close()
 
 
-def test_the_ai_page_has_meeting_notes_which_says_it_cannot_take_notes_yet_and_refuses_an_outside_address(browser, tmp_path):  # noqa: F811
-    """Meeting notes (spec 2026-11-30 AI in the room, phase 1): the group's heading and the words that say this version sets up and
-    checks the services and records nothing; an address outside this network refused under its field while the switch is off."""
+def test_the_ai_page_has_meeting_notes_which_says_what_take_notes_does_and_refuses_an_outside_address(browser, tmp_path):  # noqa: F811
+    """Meeting notes (spec 2026-11-30 AI in the room, phases 1 and 2): the group's heading and the words that say what Take notes does at
+    the table and that it is verified against stand-ins only; an address outside this network refused under its field while the switch
+    is off."""
     admin = helper(tmp_path)
     with PageServer(admin=admin, config_file=admin.config) as server:
         page = unlocked_page(browser, server)
@@ -341,8 +342,9 @@ def test_the_ai_page_has_meeting_notes_which_says_it_cannot_take_notes_yet_and_r
         group = page.locator(".setting-group[data-group='notes']")
         assert group.locator(".setting-group-title").inner_text() == "Meeting notes"
         assert group.locator(".setting-group-words").inner_text().startswith(
-            "This version of Croom sets up and checks the services. It cannot take notes yet: nothing is recorded, the room's "
-            "microphone is not used, and there is no Take notes on the table.")
+            "A person at the room's table screen can take notes of one meeting held in the room, with no call: the TV and the table "
+            "say so while the room listens.")
+        assert "Verified against stand-in services only." in group.locator(".setting-group-words").inner_text()
         assert page.locator("#setting-notes-enabled").get_attribute("aria-checked") == "false"       # off until switched on
         assert page.locator("#setting-notes-allow-outside").get_attribute("aria-checked") == "false"
         assert page.input_value("#setting-notes-keep-hours") == "24" and page.input_value("#setting-notes-language") == "any"
@@ -358,7 +360,7 @@ def test_the_ai_page_has_meeting_notes_which_says_it_cannot_take_notes_yet_and_r
         assert "notes" not in config_of(admin)
         page.click("#setting-notes-allow-outside")
         page.click(".settings-save")
-        wait_message(page, "Saved: applies after a restart")
+        wait_message(page, "Saved")                                     # Meeting notes' settings apply at once (phase 2)
         assert config_of(admin)["notes"] == {"speech_address": "https://203.0.113.5/v1", "allow_outside": True}
         assert errors == [] and fits(page)
         page.close()

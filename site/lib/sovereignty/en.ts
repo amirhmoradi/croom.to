@@ -65,6 +65,7 @@ const COPY: SovereigntyCopy = {
     { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them and does not replace them. A room also joins Jitsi Meet on a server you name: host that server yourself, and the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room." },
     { title: "The calendar", body: "A room reads Google Calendar or Microsoft 365. It also runs with no calendar: join with a link or a meeting ID." },
     { title: "The meeting services' rules", body: "To join Zoom, a room needs the keys of a Zoom Meeting SDK app. Zoom reviews that app before it may join meetings hosted by other accounts." },
+    { title: "AI services, if you choose a hosted one", body: "Meeting notes can run on a model on your own network, and then nothing leaves it. A hosted provider receives the sound or the words of each meeting it is used for." },
     { title: "Updates", body: "A room looks for a newer version of Croom on GitHub. If GitHub cannot be reached, the room keeps running the version it has." },
     { title: "You", body: "Croom is a young project, with no company behind it and no support line. You install the room and look after it, or you ask someone who can." },
   ],
@@ -86,7 +87,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Does Croom keep my meetings in-house?",
-      a: "Only when the meeting runs on a Jitsi Meet server that you host. A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them. A room also joins Jitsi Meet on a server you name, and when that server is yours the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. In every case the room itself stays in-house: its software, its keys, its settings and its dashboard.",
+      a: "Only when the meeting runs on a Jitsi Meet server that you host. A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them. A room also joins Jitsi Meet on a server you name, and when that server is yours the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. In every case the room itself stays in-house: its software, its keys, its settings and its dashboard. Meeting notes, if you switch them on, follow the services you choose: with a model on your own network they stay in-house too.",
     },
     {
       q: "Does a Croom room work without the internet?",
@@ -94,7 +95,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Does Croom send data to its makers?",
-      a: "No. There are no Croom servers, no account and no telemetry. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub for updates.",
+      a: "No. There are no Croom servers, no account and no telemetry. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub for updates, and to the speech service and the language model you chose, if you switch Meeting notes on.",
     },
     {
       q: "What happens to a licensed room when the license ends?",
