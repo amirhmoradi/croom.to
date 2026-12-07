@@ -119,6 +119,29 @@ spec:
             - name: CORS_ORIGIN
               value: {{ .Values.corsOrigin | quote }}
             {{- end }}
+            # Optional keys of the Secret: without them /metrics and the alerts stay off.
+            - name: METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.secretName" . }}
+                  key: METRICS_TOKEN
+                  optional: true
+            - name: ALERT_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.secretName" . }}
+                  key: ALERT_WEBHOOK_URL
+                  optional: true
+            - name: ALERT_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "croom-dashboard.secretName" . }}
+                  key: ALERT_WEBHOOK_TOKEN
+                  optional: true
+            - name: ALERT_WEBHOOK_FORMAT
+              value: {{ .Values.alerts.webhookFormat | quote }}
+            - name: ALERT_OFFLINE_MINUTES
+              value: {{ .Values.alerts.offlineMinutes | quote }}
           ports:
             - name: http
               containerPort: 3001

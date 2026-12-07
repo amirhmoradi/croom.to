@@ -588,3 +588,41 @@ describe("a room's own devices", () => {
     expect(gateway.reportsDevices(device.row.id)).toBe(false);
   });
 });
+
+describe('presence, for the alerts', () => {
+  it('says when a room has authenticated and when it is gone, and nothing for a refused or replaced connection', async () => {
+    const heard: Array<[string, boolean]> = [];
+    gateway.onPresence((deviceId, online) => heard.push([deviceId, online]));
+    const device = enrolled();
+    const stranger = await connect();
+    stranger.send('auth', { deviceId: device.row.id, deviceKey: createSecret() });
+    await refused(stranger, 'invalid_credentials');
+    expect(heard).toEqual([]);
+
+    const first = await authenticated(device);
+    expect(heard).toEqual([[device.row.id, true]]);
+    const second = await authenticated(device);
+    await first.closed;
+    await settle();
+    expect(heard).toEqual([[device.row.id, true], [device.row.id, true]]); // the replaced one took nothing offline
+    second.ws.close();
+    await second.closed;
+    await settle();
+    expect(heard).toEqual([[device.row.id, true], [device.row.id, true], [device.row.id, false]]);
+  });
+
+  it('says a silent room is gone when the heartbeat runs out, and a listener that throws stops nothing', async () => {
+    const heard: boolean[] = [];
+    gateway.onPresence(() => {
+      throw new Error('a broken listener');
+    });
+    gateway.onPresence((_, online) => heard.push(online));
+    const device = enrolled();
+    const room = await authenticated(device);
+    await jest.advanceTimersByTimeAsync(2 * HEARTBEAT_TIMEOUT_MS);
+    await room.closed;
+    await settle();
+    expect(heard).toEqual([true, false]);
+    expect(device.row.status).toBe('offline');
+  });
+});
