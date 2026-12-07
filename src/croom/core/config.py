@@ -209,6 +209,9 @@ class MeetingConfig:
     # a Jitsi meeting only on one of these; the list is empty until someone names a server, and meet.jit.si is on it only if typed.
     jitsi_domains: List[str] = field(default_factory=list)
     jitsi_credentials_path: str = ""  # /etc/croom/jitsi-credentials.json on a room device, for a server that asks for a token; blank joins as a guest
+    # BigBlueButton (spec 2026-12-07): the hosts of the organization's own servers, Greenlight's and the client's, read as the Jitsi list is.
+    # A link is a BigBlueButton meeting only on one of these, and the TV loads no page of the meeting on any other; empty until named.
+    bigbluebutton_domains: List[str] = field(default_factory=list)
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -218,6 +221,8 @@ class MeetingConfig:
         self.platforms = _listed(self.platforms, DEFAULT_PLATFORMS, "meeting.platforms")
         self.display_name = without_placeholder(self.display_name)   # a name of only spaces is the room's name
         self.jitsi_domains = _jitsi_domains(_listed(self.jitsi_domains, [], "meeting.jitsi_domains"))
+        self.bigbluebutton_domains = _jitsi_domains(_listed(self.bigbluebutton_domains, [], "meeting.bigbluebutton_domains"),
+                                                    "meeting.bigbluebutton_domains")
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -491,6 +496,7 @@ class Config:
                 "google_profile_dir": self.meeting.google_profile_dir,
                 "jitsi_domains": list(self.meeting.jitsi_domains),
                 "jitsi_credentials_path": self.meeting.jitsi_credentials_path,
+                "bigbluebutton_domains": list(self.meeting.bigbluebutton_domains),
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},
