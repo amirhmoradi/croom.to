@@ -87,6 +87,7 @@ class GitSource:
         self._failure_until = 0.0
         self._version: Optional[Tuple[int, int]] = None
         self._infos: Dict[str, Dict[str, str]] = {}
+        self._tags: Dict[str, Tuple[float, Optional[str]]] = {}   # tag -> (until, the commit it names or None), kept as fetches are
         self._lock = threading.RLock()
 
     # --- words
@@ -207,7 +208,8 @@ class GitSource:
             self._fetched_until = self._clock() + CACHE_S
 
     def refresh(self) -> None:
-        """Fetch now, whatever the cache says (the helper, before it decides about a commit)."""
+        """Fetch now, whatever the cache says (the helper, before it decides about a commit); tags are asked again too."""
+        self._tags.clear()
         self._refresh(force=True)
 
     # --- what GitHub's client answers
@@ -283,7 +285,15 @@ class GitSource:
 
     def tag(self, name: str) -> Optional[str]:
         """The commit tag `name` names on the source now (as a tag, never a branch of that name); None when there is no such tag;
-        GitHubError when the source does not answer."""
+        GitHubError when the source does not answer. The answer is kept CACHE_S, as the branch's."""
+        kept = self._tags.get(name)
+        if kept is not None and self._clock() < kept[0]:
+            return kept[1]
+        commit = self._tag(name)
+        self._tags[name] = (self._clock() + CACHE_S, commit)
+        return commit
+
+    def _tag(self, name: str) -> Optional[str]:
         self._ensure()
         code, out = self._git("ls-remote", "--tags", REMOTE, f"refs/tags/{name}", long=True)
         if code != 0:

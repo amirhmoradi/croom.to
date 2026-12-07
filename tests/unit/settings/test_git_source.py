@@ -119,7 +119,9 @@ def test_a_tag_is_resolved_as_a_tag_never_as_a_branch(mirror, repo, tmp_path):
     git = source(mirror, tmp_path)
     assert git.tag("v2.4.0") == first and git.tag("light") == second and git.tag("v9") == first
     assert git.tag("nope") is None
-    repo.tag("v2.4.0", second)            # the mirror moves the tag: the hold follows it
+    repo.tag("v2.4.0", second)            # the mirror moves the tag: the hold follows it, after the 10 minutes an answer is kept
+    assert git.tag("v2.4.0") == first
+    git.refresh()                         # (the helper asks afresh)
     assert git.tag("v2.4.0") == second
 
 
