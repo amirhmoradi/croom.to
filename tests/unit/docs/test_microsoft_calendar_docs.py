@@ -200,7 +200,7 @@ def test_the_words_of_the_screens_and_of_the_check_are_the_ones_quoted():
     assert ('"Bookings: the application may only read this room mailbox, so the door sign and the room page do not book it: "'
             in check)
     assert '"Bookings: the door sign and the room page can book this calendar."' in text
-    assert check.count('"Bookings: the door sign and the room page can book this calendar."') == 2      # Google's check and Microsoft's
+    assert check.count('"Bookings: the door sign and the room page can book this calendar."') == 3      # Google's check, Microsoft's and CalDAV's
     assert "a room that only reads is not a failure" in text
     assert '"Room mailbox … not found or not open to this application"' in text
     assert "not found or not open to this application" in microsoft.MicrosoftCalendarProvider().unreadable_words("x@example.com")

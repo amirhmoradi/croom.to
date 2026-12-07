@@ -238,7 +238,10 @@
       const named = data.calendar || "Google Calendar";
       const calendar = named === "Google Calendar" ? T("calendar.google", "Google Calendar") : named;
       if (data.warning) words += I18N.gap + data.warning;
-      else if (data.pending) words += I18N.gap + T("booking.pending", "{calendar} can't be reached right now; the room will send it when it can.", { calendar: calendar });
+      else if (data.pending && named === "the calendar") {
+        // A calendar on the organization's own CalDAV server (spec 2026-12-07 CalDAV): it has no name, and a sentence of its own
+        words += I18N.gap + T("booking.pending_calendar", "The calendar can't be reached right now; the room will send it when it can.");
+      } else if (data.pending) words += I18N.gap + T("booking.pending", "{calendar} can't be reached right now; the room will send it when it can.", { calendar: calendar });
       form.hidden = true;
       done.textContent = words;
       done.hidden = false;
