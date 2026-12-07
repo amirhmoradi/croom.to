@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { ACKNOWLEDGEMENTS_URL, AUTHOR, CREDITS, REPO_URL } from "./brand";
 import { INQUIRY_TYPES } from "./contact";
 import { SITE_COPY } from "./site-copy";
+import { SOVEREIGNTY_COPY } from "./sovereignty";
 import { LANG_CODES } from "./site-meta";
 import { TV_BRANDS } from "./tv-brands";
 import { WORKS, WORKS_STATUSES } from "./works";
@@ -29,6 +30,14 @@ const MAIL_PASSWORD: Record<string, string> = {
   es: "la contraseña del relé de correo", pt: "a senha do relay de e-mail", nl: "het wachtwoord van de mailrelay",
   ja: "メール中継サーバーのパスワード", zh: "邮件中继服务器的密码", ar: "كلمة مرور مُرحِّل البريد", fa: "گذرواژهٔ رلهٔ ایمیل",
   id: "kata sandi relay email",
+};
+
+/** The password of a calendar on your own server (CalDAV), as each language's privacy page and sovereignty page name it. */
+const CALDAV_PASSWORD: Record<string, string> = {
+  en: "the password of your own calendar server", fr: "le mot de passe de votre propre serveur d’agenda",
+  de: "das Passwort deines eigenen Kalenderservers", es: "la contraseña de tu propio servidor de calendario",
+  pt: "a senha do seu próprio servidor de agenda", nl: "het wachtwoord van je eigen agendaserver", ja: "自前のカレンダーサーバーのパスワード",
+  zh: "您自己日历服务器的密码", ar: "كلمة مرور خادم التقويم الخاص بك", fa: "گذرواژهٔ سرور تقویم خودتان", id: "kata sandi server kalender Anda sendiri",
 };
 
 /** Every text of a dictionary, functions left out. */
@@ -295,6 +304,20 @@ describe("pages", () => {
     const all = texts(en).join(" ");
     expect(all).toContain("no telemetry of ours");
     expect(all).not.toContain("no telemetry.");
+  });
+
+  // docs/reference.md, "Read a calendar on your own server (CalDAV)": the room talks to that server, and keeps its password.
+  test("privacy: a calendar on your own server (CalDAV) is a place a room talks to, and its password a key it keeps", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      expect(items.filter((i) => i.includes("(CalDAV)") || i.includes("（CalDAV）")).length, l).toBe(1);
+      const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes(NOTES_KEYS[l])) ?? "";
+      expect(keys, l).toContain(CALDAV_PASSWORD[l]);
+      expect(SOVEREIGNTY_COPY[l].own.map((t) => t.body).join(" "), l).toContain(CALDAV_PASSWORD[l]);
+    }
+    const en = texts(SITE_COPY.en.privacy);
+    expect(en).toContain("Your own calendar server (CalDAV), only if the room reads its calendar there.");
+    expect(en.find((t) => t.includes("pairing key"))).toContain("The calendar key or the password of your own calendar server, the Zoom keys");
   });
 
   test("privacy (English): the camera is the meeting's, and Auto framing and the people count look at it too; every key is named", () => {
