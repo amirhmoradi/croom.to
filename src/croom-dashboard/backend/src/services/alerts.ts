@@ -356,7 +356,7 @@ export async function startRoomAlerts(settings: AlertSettings | null, presence: 
   alerts.start(rooms.map((d) => ({ id: d.id, lastSeen: d.lastSeen })));
   presence.onPresence((deviceId, online) => (online ? alerts.online(deviceId) : alerts.offline(deviceId)));
   logger.info(
-    `Alerts on: a room offline for ${settings.offlineAfterMs / 60_000} minutes, and its return, are sent to the webhook (${settings.format})`
+    `Alerts on: a room offline for ${duration(settings.offlineAfterMs)}, and its return, are sent to the webhook (${settings.format})`
   );
   return alerts;
 }

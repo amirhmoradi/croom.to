@@ -2194,6 +2194,66 @@ status and meeting events (see Rooms and the dashboard above). Under WSL2, turn 
 networking or forward ports 3000 and 3001 so the Pis can reach the dashboard.
 Restart the Vite dev server after changing `tailwind.config.js`.
 
+### Metrics and alerts from the dashboard
+
+Both are off until the dashboard's `.env` (or, on Kubernetes, the chart's
+Secret) sets them. `METRICS_TOKEN`, 32 characters or more, turns on
+`GET /metrics` in Prometheus's text format. The dashboard has one port: the
+web app, `/api`, `/ws` and `/metrics` all answer on 3001 (and on 80 under
+Docker Compose), so that token is the only guard of `/metrics`. A request
+must carry it as `Authorization: Bearer`; it is compared in constant time
+(both sides hashed with SHA-256 first), a request without it gets 401, and
+without `METRICS_TOKEN` the route answers 404, as an unknown path does. A
+shorter token, or a placeholder, leaves the route off with a line in the log.
+`/metrics` is outside `/api` and the dashboard's sign-in, with a rate limit of
+its own (600 requests a minute). Its gauges:
+
+| Metric | What it is |
+|---|---|
+| `croom_rooms` | Rooms on the dashboard, not counting tokens no room has used yet |
+| `croom_rooms_online` | Rooms connected now |
+| `croom_room_online` | 1 when the room is connected now, else 0 |
+| `croom_room_last_checkin_age_seconds` | Seconds since the room's last heartbeat, status or list of its devices |
+| `croom_room_in_meeting` | 1 when the room is connected and its last meeting event of the past 24 hours was a join |
+| `croom_room_devices_not_seen` | Its table screens and door signs that are not seen, for a room that reports them |
+| `croom_room_devices_update_failed` | Its devices whose last update failed, for a room that reports them |
+
+Each room's line is labelled with `room_id` and `room`, the room's name as
+the dashboard shows it; no meeting title, link or person is in it. A room that
+loses the dashboard during a call does not send its `meeting_left`, so it can
+show in a meeting until its next call ends, for 24 hours at most.
+`deploy/dashboard/prometheus/scrape-croom.yml` is a scrape job that reads the
+token from a file, and `deploy/dashboard/grafana/croom-rooms.json` a Grafana
+board to import (rooms known, online, offline and in a meeting, rooms online
+over time, a row per room, and each room's online state over time).
+
+`ALERT_WEBHOOK_URL` turns on a message when a room has been offline for
+`ALERT_OFFLINE_MINUTES` (5 unless set, 1 to 1440) and another when it is back.
+Offline means its WebSocket is gone: closed, or silent for 60 seconds. The
+count starts when the room first went away, and a return of less than a
+minute does not restart it, so a room that drops every few minutes is still
+reported; the back message comes once the room has stayed connected for a
+minute, and only after an offline message, so a room away for less than the
+minutes sends nothing. `ALERT_WEBHOOK_FORMAT` is `json` (the default:
+`event`, `room`, `offlineSince`, `at` and `text`), `ntfy` (the words as the
+body, with a title, tags and a priority), `matrix` (an `m.text` sent with a
+`PUT` to the room's `/_matrix/client/v3/rooms/{room id}/send/m.room.message`
+under a transaction id of the message's own, with a Matrix access token in
+`ALERT_WEBHOOK_TOKEN`) or `slack-compatible` (`{"text": ...}`).
+`ALERT_WEBHOOK_TOKEN`, when set, is sent as `Authorization: Bearer`. The words
+are "Croom: Room 7 has been offline for 5 minutes." and "Croom: Room 7 is back
+online after 12 minutes." A message is sent within 10 seconds or tried again
+after 10 seconds, 1 minute and 5 minutes when the webhook cannot be reached or
+answers 429 or 5xx; another answer in the 400s is not tried again. Messages go
+one at a time, and at most 100 wait. The log never holds the webhook's URL or
+token. A setting that cannot work stops the dashboard at start, in words.
+Which rooms were reported is kept in memory: at a start, a room seen within
+the minutes before has the rest of them to come back, and a room seen longer
+ago counts as already reported, so its return is announced. The webhook is
+sent a room's name, whether it went offline or came back, and when; nothing
+else. Tried once with Prometheus, Grafana and ntfy in containers; the Matrix
+and Slack-style formats only against a stand-in.
+
 ### The dashboard on Kubernetes
 
 An organisation that runs Kubernetes can install the dashboard with the Helm
@@ -2437,6 +2497,7 @@ the plan holds the how, step by step with the code.
 | The room's screens in eleven languages: `room.language` (Settings, Room), the door sign, the TV page and the table's everyday screens worded from one catalog per language with the English inline, times and counts from the browser's `Intl`, right to left for Arabic and Persian, booking refusals as codes | [spec](../docs/superpowers/specs/2026-11-29-room-screens-languages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-room-screens-languages.md) |
 | An SD card image for a Raspberry Pi: Raspberry Pi OS as Raspberry Pi publishes it, pinned by its SHA-256, with the croom package and a first-start unit added, so that the card installs the room by itself; built without root or an emulator by writing inside the image file, read back and compared; never yet started on a Raspberry Pi | [spec](../docs/superpowers/specs/2026-11-29-sd-card-image-design.md) | [plan](../docs/superpowers/plans/2026-11-29-sd-card-image.md) |
 | AI in the room: a design note, decided by the owner on 2026-11-30. Its phase 1 is built: the services, and no microphone (the provider interface with an OpenAI-compatible file and an Anthropic file, the **Meeting notes** group in **Settings**, the services' key, **Check**, on this network or outside it). So is its phase 2: notes of a meeting in the room, with no call (**Take notes**, the TV's badge, the encrypted notes behind their link on the HTTPS port). So is its phase 3: notes of a call on a Jitsi Meet server the organization runs (the call told in the room's name and in the chat before anything is recorded, a second stream for what the speaker plays). So is its phase 4: the silence cut out on the room computer before the sound is sent (Silero VAD, which ships with the room), and the notes also mailed to the booking's organizer when the person at the table ticks it, through a relay the organization names. All four are tested against stand-ins only. Meeting notes as the first step (started by a person at the table for one meeting, said on the TV and to the call, off until switched on in **Settings**), which meetings a room may take notes of and what Zoom's, Google's and Jitsi's terms say, where the sound and the words go (a model on the organization's own network, or a hosted provider the table names), what is kept and for how long, one small interface for providers, what a meeting costs, and what is never to be built | [spec](../docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md) | [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-services.md), [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-silence-and-mail.md) |
+| The dashboard's rooms for Prometheus and a message when a room goes offline: `GET /metrics` behind its own bearer token, seven gauges and no person's name, a Grafana board and a scrape example; a webhook in json, ntfy, Matrix or Slack-style after a room has been offline for some minutes and when it is back, debounced both ways and retried; the chart's optional Secret keys | [spec](../docs/superpowers/specs/2026-12-07-dashboard-metrics-and-alerts-design.md) | built without a separate plan |
 
 ### Decisions worth knowing before changing things
 
@@ -2488,6 +2549,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | Microsoft Teams, through Azure Communication Services | Tested against a stand-in for Microsoft's calling library; the room's page run against the real library with nothing off the machine reachable. Never in a real Teams meeting, with a real Azure resource, or on a Raspberry Pi. | [What was verified of Teams, and how](#what-was-verified-of-teams-and-how) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
+| The dashboard's metrics for Prometheus, its Grafana board, and its alerts to a webhook | Tested against a stand-in webhook for each format. Tried once with Prometheus, Grafana and ntfy in containers, with a scripted room. The Matrix and Slack-style formats only against the stand-in; never with a fleet of real rooms. | [Metrics and alerts from the dashboard](#metrics-and-alerts-from-the-dashboard) |
 | The dashboard's Helm chart | Rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas. Never installed on a real cluster. | [The dashboard on Kubernetes](#the-dashboard-on-kubernetes) |
 | Single sign-on in front of the dashboard | Two examples run in Docker on one machine, against stand-ins. Never in front of a real installation. | [Single sign-on in front of the dashboard](#single-sign-on-in-front-of-the-dashboard) |
 | The room's screens in other languages than English | Tried in Chromium on a development machine against the test server, at the sizes the page tests use (each language fits 1280 by 800 and the sign's sizes). Not yet on a table Pi, a wall panel or a TV, and the translations not yet read by native speakers. | [The room's language](#the-rooms-language) |
