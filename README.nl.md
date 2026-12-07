@@ -38,6 +38,10 @@ Je hebt een Raspberry Pi 4 (4 GB) of 5 nodig met Raspberry Pi OS (64-bit, met de
 
 De [handleidingen](https://croom.to/nl/guides) lopen elke stap door: de agenda, Zoom, Google Meet, het deurbord, de tv en het dashboard.
 
+## Voor gereguleerde sectoren en vertrouwelijk werk
+
+Voor overheden, de zorg, de financiële sector, advocatenkantoren en onderzoekslabs telt eerst dit: elke regel van Croom kan worden gecontroleerd, want de code is openbaar onder Apache 2.0. De ruimte, haar sleutels en haar dashboard draaien op je eigen hardware en netwerk, en met een Jitsi Meet-server van jezelf en vergadernotities op een eigen model blijven ook het gesprek en de notities daar. Croom stuurt niets naar zijn makers: geen servers, geen account, geen telemetrie. Er verandert niets voordat jij het zegt, want een ruimte installeert een nieuwe versie alleen als iemand op **Update** drukt, en keert vanzelf terug als die niet start. Wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet op echte hardware geprobeerd, en een gesprek op Zoom, Google Meet of Teams draait op de servers van die bedrijven.
+
 ## Eerlijk is eerlijk
 
 - Croom is jong. Het meeste is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi, in de fork waar het uit voortkomt. Dit project heeft het zelf nog niet op echte hardware geverifieerd.

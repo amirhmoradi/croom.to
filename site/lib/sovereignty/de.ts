@@ -70,6 +70,15 @@ const COPY: SovereigntyCopy = {
     { title: "Updates", body: "Ein Raum sucht auf GitHub nach einer neueren Version von Croom. Ist GitHub nicht erreichbar, läuft der Raum mit der Version weiter, die er hat." },
     { title: "Du", body: "Croom ist ein junges Projekt, ohne Firma dahinter und ohne Support-Hotline. Du installierst den Raum und kümmerst dich um ihn, oder du fragst jemanden, der es kann." },
   ],
+  fitTitle: "Für Organisationen, die Vertrauliches schützen müssen",
+  fitLead: "Öffentliche Verwaltungen, das Gesundheitswesen, die Finanzbranche, Anwaltskanzleien und Forschungslabore können einen Besprechungsraum oft nicht von der Cloud eines Herstellers abhängig machen oder Software betreiben, die niemand lesen darf. Genau dort passt Croom am besten.",
+  fit: [
+    { title: "Jede Zeile lässt sich prüfen", body: "Der Code ist öffentlich, unter der Lizenz Apache 2.0. Dein Sicherheitsteam kann alles lesen, ihn aus dem Quellcode bauen und die Version behalten, die es geprüft hat." },
+    { title: "Es läuft dort, wo deine Daten schon sind", body: "Der Raum, seine Schlüssel und sein Dashboard laufen auf deiner eigenen Hardware und in deinem eigenen Netzwerk. Mit einem eigenen Server mit Jitsi Meet und Besprechungsnotizen auf einem eigenen Modell bleiben das Meeting und seine Notizen auf deinen Rechnern." },
+    { title: "Es sendet nichts an seine Macher", body: "Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Die Seite Datenschutz zeigt Zeile für Zeile, womit ein Raum spricht." },
+    { title: "Nichts ändert sich, bevor du es sagst", body: "Ein Raum installiert eine neue Version nur, wenn jemand auf „Update“ drückt, und kehrt von selbst zur vorherigen Version zurück, wenn die neue nicht startet." },
+  ],
+  fitLimits: "Ehrlich gesagt, was noch fehlt: Croom hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert. Seine Seiten stehen in deinem lokalen Netzwerk offen, über unverschlüsseltes HTTP, außer für einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, und seine Updates kommen von GitHub. Ein Kalender auf deinem eigenen Server, BigBlueButton und La Suite Meet sowie Updates von einem eigenen Mirror stehen auf der Roadmap.",
   whatIfTitle: "Wenn etwas schiefgeht",
   whatIf: [
     { q: "Die Internetverbindung fällt aus", a: "Die eigenen Seiten des Raums kommen vom Raumcomputer, in deinem Netzwerk. Tischbildschirm und Türschild lassen sich also weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting braucht das Internet, weil diese Dienste im Internet sind." },
@@ -97,6 +106,10 @@ const COPY: SovereigntyCopy = {
     {
       q: "Sendet Croom Daten an seine Macher?",
       a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest. Und mit dem Mail-Relay, das du angibst, wenn jemand am Tisch darum bittet, die Notizen per E-Mail zu schicken.",
+    },
+    {
+      q: "Eignet sich Croom für regulierte Branchen und vertrauliche Arbeit?",
+      a: "Es erfüllt, was sie zuerst verlangen: Code, den jeder prüfen kann, einen Raum und ein Dashboard auf deinen eigenen Rechnern und nichts, was an seine Macher geht. Es hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert, also prüfe es wie jede Software, die du selbst betreibst. Ein Meeting über Zoom, Google Meet oder Teams läuft weiterhin auf den Servern dieser Unternehmen.",
     },
     {
       q: "Was passiert mit einem lizenzierten Raum, wenn die Lizenz endet?",

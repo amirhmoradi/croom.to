@@ -31,6 +31,11 @@ export type SovereigntyCopy = {
   othersLead: string;
   /** What still depends on someone else: said first by us, not found later by the reader. */
   others: Text[];
+  /** Where Croom fits best: regulated sectors and confidential work. Four strengths, then what is not done yet. */
+  fitTitle: string;
+  fitLead: string;
+  fit: Text[];
+  fitLimits: string;
   whatIfTitle: string;
   whatIf: { q: string; a: string }[];
   privacyLink: string;
