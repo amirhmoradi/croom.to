@@ -1,4 +1,5 @@
-import { readFileSync } from 'fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import path from 'path';
 import { createApp } from '../app';
 import { Op } from 'sequelize';
@@ -124,6 +125,33 @@ describe('GET /metrics', () => {
       'METRICS_TOKEN is shorter than 32 characters, so /metrics stays off: use 32 or more random characters (openssl rand -hex 32)',
       'METRICS_TOKEN is still a placeholder, so /metrics stays off: use 32 or more random characters (openssl rand -hex 32)',
     ]);
+  });
+
+  it('is a 404 too where the web app is served, as Compose serves it, for a client that takes anything', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'webapp-'));
+    writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>Croom</title>');
+    for (const env of [{ STATIC_DIR: dir }, { STATIC_DIR: dir, METRICS_TOKEN: 'short-token' }]) {
+      await withServer(createApp(env), async (base) => {
+        for (const accept of ['*/*', 'text/html', 'application/openmetrics-text;version=1.0.0,text/plain;version=0.0.4;q=0.5,*/*;q=0.1']) {
+          const res = await request(base + '/metrics', { headers: { accept } });
+          expect([accept, res.status]).toEqual([accept, 404]);
+          expect(res.text).not.toContain('<title>Croom</title>');
+        }
+        expect((await request(base + '/rooms', { headers: { accept: 'text/html' } })).text).toContain('<title>Croom</title>'); // the app is there
+      });
+    }
+  });
+
+  it('reads the Authorization header in linear time: many spaces do not hold it up', async () => {
+    await withServer(createApp({ METRICS_TOKEN: TOKEN }, gatewayOf([])), async (base) => {
+      const started = Date.now();
+      for (const header of ['Bearer ' + ' '.repeat(10_000) + 'x', 'bearer' + ' \t'.repeat(5_000), 'Bearer   ' + TOKEN + ' '.repeat(5_000) + 'x']) {
+        expect((await request(base + '/metrics', { headers: { authorization: header } })).status).toBe(401);
+      }
+      expect(Date.now() - started).toBeLessThan(1_000);
+      // spaces around the token are still taken
+      expect((await request(base + '/metrics', { headers: { authorization: `Bearer   ${TOKEN}  ` } })).status).toBe(200);
+    });
   });
 
   it('asks for the bearer token, and refuses another', async () => {

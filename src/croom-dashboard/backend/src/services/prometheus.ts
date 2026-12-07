@@ -132,13 +132,21 @@ export function metricsToken(env: NodeJS.ProcessEnv = process.env): string | nul
   return token;
 }
 
+/** The token of an `Authorization: Bearer <token>` header, or ''. Read without a regular expression, in one pass. */
+export function bearerToken(header: string): string {
+  const value = header.trim();
+  const space = value.search(/\s/);
+  if (space < 0 || value.slice(0, space).toLowerCase() !== 'bearer') return '';
+  return value.slice(space + 1).trim();
+}
+
 /** The handler of GET /metrics; null when there is no token, and the route is not mounted. */
 export function prometheusHandler(env: NodeJS.ProcessEnv, gateway?: DeviceGateway): RequestHandler | null {
   const token = metricsToken(env);
   if (!token) return null;
   return async (req: Request, res: Response) => {
     const header = req.get('authorization') || '';
-    const given = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim() || '';
+    const given = bearerToken(header);
     if (!sameToken(given, token)) {
       res.set('WWW-Authenticate', 'Bearer realm="croom-metrics"').status(401).json({ error: 'A valid bearer token is required' });
       return;
