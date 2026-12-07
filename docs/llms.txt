@@ -150,7 +150,7 @@ To be honest, the room is yours, and a call is yours only on a Jitsi Meet server
 - [Hardware for a Croom room: what you need to buy | Croom](https://croom.to/en/hardware): What a Croom room needs: a Raspberry Pi or a PC, a camera and a TV. What one room takes, what several rooms add, and which TVs the table can control.
 - [Why Croom exists | Croom](https://croom.to/en/why): A meeting room should work for any meeting, on hardware you own. Why Croom runs on a Raspberry Pi, in the open, and what it does not do yet.
 - [Privacy and security: what a Croom room talks to | Croom](https://croom.to/en/privacy): This website sets no cookies and has no analytics. A Croom room has no cloud behind it. What a room talks to, and what to know about your network.
-- [Roadmap: what's coming to Croom](https://croom.to/en/roadmap): What is next for Croom, the open-source meeting room on a Raspberry Pi: checks on real hardware, AI help with the provider you choose, and Webex.
+- [Roadmap: what's coming to Croom](https://croom.to/en/roadmap): What is next for Croom, the open-source meeting room on a Raspberry Pi: checks on real hardware, calendars and calls on your own servers, and AI help.
 - [Contact the Croom project | Croom](https://croom.to/en/contact): Write to the people who maintain Croom: questions, hardware notes, partnerships and contributions. Or open an issue on GitHub.
 
 ## Guides
