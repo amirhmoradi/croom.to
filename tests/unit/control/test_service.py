@@ -929,7 +929,7 @@ class TestStatus:
             "state": "idle", "platform": None, "meeting_id": None, "title": "", "url": None,
             "joined_at": None, "muted": False, "camera_on": False, "error": None,
             "controls": {}, "participants": {"count": 0, "list": []}, "chat": {"unread": 0, "messages": []},
-            "notice": "", "dialog": None, "join": None,
+            "notice": "", "dialog": None, "join": None, "waiting": None,
         }
         assert data["calendar"] == {"connected": False, "provider": None, "current": None, "next": None, "booking": None,
                                     "read_only": False, "offline_since": None}

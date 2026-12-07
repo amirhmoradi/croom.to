@@ -100,6 +100,7 @@ window.croomCatalog = {"lang": "fr", "words": {
   "meeting.host_controls": "Commandes de l’organisateur",
   "meeting.host_settings": "Paramètres de la réunion",
   "meeting.in_lobby_detail": "En attente que l’organisateur fasse entrer la salle.",
+  "meeting.waiting_start_detail": "En attente du début de la réunion.",
   "meeting.join_again": "Rejoindre à nouveau",
   "meeting.joining_label": "Connexion à {label}",
   "meeting.joining_opening": "Le téléviseur ouvre la réunion. La salle appuie d’elle-même sur Rejoindre.",

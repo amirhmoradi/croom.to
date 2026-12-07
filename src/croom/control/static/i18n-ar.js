@@ -100,6 +100,7 @@ window.croomCatalog = {"lang": "ar", "words": {
   "meeting.host_controls": "أدوات المضيف",
   "meeting.host_settings": "إعدادات الاجتماع",
   "meeting.in_lobby_detail": "في انتظار أن يُدخل المضيف الغرفة.",
+  "meeting.waiting_start_detail": "في انتظار بدء الاجتماع.",
   "meeting.join_again": "انضم مرة أخرى",
   "meeting.joining_label": "جارٍ الانضمام إلى {label}",
   "meeting.joining_opening": "يفتح التلفاز الاجتماع. وتضغط الغرفة زر الانضمام من تلقاء نفسها.",
