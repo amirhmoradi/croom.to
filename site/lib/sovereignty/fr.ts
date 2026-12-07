@@ -69,6 +69,15 @@ const COPY: SovereigntyCopy = {
     { title: "Les mises à jour", body: "Une salle cherche sur GitHub une version plus récente de Croom. Si GitHub est injoignable, la salle continue de tourner avec la version qu’elle a." },
     { title: "Vous", body: "Croom est un projet jeune, sans entreprise derrière lui et sans service d’assistance. Vous installez la salle et vous vous en occupez, ou vous le demandez à quelqu’un qui sait le faire." },
   ],
+  fitTitle: "Pour les organisations qui doivent préserver la confidentialité",
+  fitLead: "Les administrations publiques, la santé, la finance, les cabinets d’avocats et les laboratoires de recherche ne peuvent souvent pas laisser une salle de réunion dépendre du cloud d’un fournisseur, ni faire tourner un logiciel que personne n’a le droit de lire. C’est là que Croom convient le mieux.",
+  fit: [
+    { title: "Chaque ligne peut être auditée", body: "Le code est public, sous licence Apache 2.0. Votre équipe de sécurité peut tout lire, le compiler à partir des sources et garder la version qu’elle a examinée." },
+    { title: "Il tourne là où sont déjà vos données", body: "La salle, ses clés et son tableau de bord tournent sur votre propre matériel et votre propre réseau. Avec un serveur Jitsi Meet à vous et les notes de réunion sur un modèle à vous, l’appel et ses notes restent sur vos machines." },
+    { title: "Il n’envoie rien à ses auteurs", body: "Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. La page Confidentialité dit à qui parle une salle, ligne par ligne." },
+    { title: "Rien ne change sans votre accord", body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour). L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
+  ],
+  fitLimits: "Soyons honnêtes sur ce qui n’est pas encore fait : Croom n’a aucune certification, n’a fait l’objet d’aucun audit de sécurité indépendant et n’a pas été essayé sur du vrai matériel. Ses pages sont ouvertes sur votre réseau local, en HTTP non chiffré sauf pour un écran qui fait confiance à l’autorité de certification propre à la salle, et ses mises à jour viennent de GitHub. Un agenda sur votre propre serveur, BigBlueButton et La Suite Meet, et des mises à jour depuis un miroir à vous figurent dans la feuille de route.",
   whatIfTitle: "Si quelque chose se passe mal",
   whatIf: [
     { q: "La connexion Internet tombe", a: "Les pages de la salle viennent de l’ordinateur de la salle, sur votre réseau : l’écran de table et l’afficheur de porte s’ouvrent donc toujours. Un appel Zoom ou Google Meet a besoin d’Internet, parce que ces services sont sur Internet." },
@@ -96,6 +105,10 @@ const COPY: SovereigntyCopy = {
     {
       q: "Croom envoie-t-il des données à ses auteurs ?",
       a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion. Et au relais de courriel que vous indiquez, quand quelqu’un à la table demande que les notes soient envoyées par courriel.",
+    },
+    {
+      q: "Croom convient-il aux secteurs réglementés et au travail confidentiel ?",
+      a: "Il répond à ce qu’ils demandent en premier : un code que chacun peut auditer, une salle et un tableau de bord sur vos propres machines, et rien d’envoyé à ses auteurs. Il n’a aucune certification, n’a fait l’objet d’aucun audit de sécurité indépendant et n’a pas été essayé sur du vrai matériel : examinez-le donc comme tout logiciel que vous faites tourner vous-même. Un appel sur Zoom, Google Meet ou Teams passe toujours par les serveurs de ces entreprises.",
     },
     {
       q: "Que devient une salle sous licence quand la licence prend fin ?",

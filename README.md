@@ -176,6 +176,24 @@ All of it:
 - **Keys stay on the device**, readable only by the room's user: the Google service-account key, the Zoom credentials, the Microsoft 365 client secret, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the meeting notes services' keys, the TV's pairing key, the room's key for the dashboard and the key of its own HTTPS certificate authority.
 - **The dashboard's alerts and metrics are off until you set them.** With a webhook set, the dashboard sends it a room's name and whether the room went offline or came back, nothing else. With a metrics token set, `/metrics` answers your Prometheus with the rooms' names and states, and nothing to a request without that token.
 
+### For regulated sectors and confidential work
+
+Public administrations, healthcare, finance, law firms and research labs often cannot let a meeting room depend on a vendor's
+cloud, or run software nobody may read. That is where Croom fits best:
+
+- **Every line can be audited.** The code is public under Apache 2.0: read it, build it from source, keep the version you reviewed.
+- **It runs where your data already is.** The room, its keys and its dashboard run on your own hardware and network. With a Jitsi
+  Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines.
+- **It sends nothing to its makers.** No Croom servers, no account, no telemetry of ours.
+- **Nothing changes until you say so.** A room installs a new version only when someone presses **Update**. The room computer
+  and the table Pi go back by themselves if the new one does not start.
+
+What is not done yet, said plainly: Croom holds no certification, has had no independent security audit and has not been tried
+on real hardware; its pages are open on your local network as described above; updates come from GitHub; and a call on Zoom,
+Google Meet or Teams runs on those companies' servers. A calendar on your own server (CalDAV), BigBlueButton and La Suite Meet,
+and updates from a mirror of your own are on the [roadmap](https://croom.to/en/roadmap/), with the reasons in
+[a research note](docs/superpowers/research/2026-12-07-integrations-and-alternatives.md).
+
 [SECURITY.md](SECURITY.md) has the full list of what Croom protects and what it does not yet. Found a security problem? Please tell the maintainers privately, through a [GitHub security advisory](https://github.com/amirhmoradi/croom.to/security/advisories/new), before opening a public issue.
 
 ## Develop and test

@@ -17,6 +17,34 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS für die Türschild-App",
     body: "Die Seiten des Raums können über HTTPS ausgeliefert werden, und ein Tischbildschirm lässt sich so einrichten, dass er es nutzt. Die Türschild-App spricht mit dem Raum noch über unverschlüsseltes HTTP.",
   },
+  "caldav-calendars": {
+    title: "Kalender auf deinem eigenen Server",
+    body: "Ein Raum liest heute Google Kalender oder Microsoft 365. Als Nächstes: ein Kalender auf einem Server, den du betreibst, über CalDAV, etwa Nextcloud, SOGo oder Radicale, mit Buchen am Tisch und am Türschild wie bei den anderen beiden.",
+  },
+  "notes-on-your-network": {
+    title: "Besprechungsnotizen in deinem eigenen Netzwerk, startklar",
+    body: "Besprechungsnotizen können schon einen Spracherkennungsdienst und ein Sprachmodell auf deinen eigenen Rechnern nutzen. Als Nächstes: eine Anleitung und eine fertige Einrichtung, um beides auf einem deiner Rechner zu starten, damit nichts, was in einem Meeting gesagt wird, dein Netzwerk verlässt.",
+  },
+  "bigbluebutton": {
+    title: "BigBlueButton",
+    body: "BigBlueButton-Meetings auf einem Server beitreten, den du angibst, direkt vom Raum aus, wie bei Jitsi Meet. Ein Meeting auf deinem eigenen Server läuft auf deinen eigenen Rechnern.",
+  },
+  "la-suite-meet": {
+    title: "La Suite Meet",
+    body: "Meetings in La Suite Meet beitreten, dem Open-Source-Videodienst, den der französische Staat für seine Bediensteten gebaut hat, auf einem Server, den du hostest oder angibst.",
+  },
+  "building-systems": {
+    title: "Der Zustand des Raums für deine Gebäudetechnik",
+    body: "Ob der Raum gebucht ist, ob er belegt ist und wie viele Menschen darin sind, per MQTT an Home Assistant oder ein anderes Gebäudesystem gesendet, damit Licht, Heizung und Jalousien folgen können. Nur diese Angaben, nie ein Bild oder ein Ton.",
+  },
+  "fleet-alerts": {
+    title: "Warnungen und Überwachung für die Räume",
+    body: "Das Dashboard zeigt den Zustand jedes Raums. Als Nächstes: dieselben Werte für Prometheus und Grafana und eine Warnung per Webhook an einen Chat oder ein Telefon, wenn ein Raum offline geht.",
+  },
+  "updates-from-your-mirror": {
+    title: "Updates aus einer Quelle, die du kontrollierst",
+    body: "Ein Raum installiert eine neue Version nur, wenn jemand auf „Update“ drückt, und holt sie von GitHub. Als Nächstes: Updates von einem Mirror in deinem eigenen Netzwerk und eine Version, die du festlegst, für Räume, die nicht ins Internet dürfen.",
+  },
   "webex": {
     title: "Webex",
     body: "Webex-Meetings direkt vom Raum aus beitreten. Heute deckt Laptop mode (Laptop-Modus) diese Meetings ab.",
@@ -24,6 +52,30 @@ const ITEMS: Record<RoadmapId, Text> = {
   "settings-in-more-languages": {
     title: "Die Einstellungen in weiteren Sprachen",
     body: "Das Türschild, die Fernseherseite und die alltäglichen Bildschirme am Tisch folgen der Sprache des Raums. „Settings“ (Einstellungen) und die Meldungen, die die Raumsoftware schreibt, sind noch auf Englisch.",
+  },
+  "nextcloud-talk": {
+    title: "Nextcloud Talk",
+    body: "Anrufen in Nextcloud Talk auf deinem eigenen Nextcloud-Server vom Raum aus beitreten.",
+  },
+  "element-call": {
+    title: "Element Call",
+    body: "Meetings in Element Call beitreten, den Videoanrufen des Matrix-Netzwerks, auf einem Server, den du betreibst.",
+  },
+  "jitsi-own-transcripts": {
+    title: "Notizen aus der Transkription deines Jitsi-Servers",
+    body: "Wo dein Jitsi-Meet-Server seine Meetings schon transkribiert, könnte der Raum diesen Text für seine Notizen übernehmen, statt das Meeting noch einmal aufzunehmen.",
+  },
+  "signed-releases": {
+    title: "Signierte Versionen und eine Liste ihres Inhalts",
+    body: "Eine Signatur, gegen die sich jede Version prüfen lässt, und eine Software-Stückliste (SBOM), die jedes enthaltene Paket aufführt, für alle, die prüfen, was in ihren Räumen läuft.",
+  },
+  "notes-to-your-tools": {
+    title: "Besprechungsnotizen an deine eigenen Werkzeuge",
+    body: "Heute bleiben die Notizen im Raum und können per E-Mail an die Person gehen, die das Meeting organisiert hat. Eine Idee: sie an Nextcloud, La Suite Docs, Outline oder einen Chatraum deiner Wahl schicken, der am Tisch genannt wird, bevor jemand startet.",
+  },
+  "report-a-problem": {
+    title: "Ein Problem vom Tisch aus melden",
+    body: "Ein Knopf am Tisch, der ein Ticket in deinem Helpdesk öffnet, etwa GLPI oder Zammad, mit dem Zustand des Raums im Anhang.",
   },
 };
 
@@ -38,7 +90,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Fehlt dir etwas? Eröffne ein Issue auf GitHub. Ideen sind in jeder Sprache willkommen.",
   meta: {
     title: "Roadmap: was bei Croom als Nächstes kommt",
-    description: "Was bei Croom ansteht, dem Open-Source-Besprechungsraum auf dem Raspberry Pi: Prüfungen auf echter Hardware, KI-Hilfe mit dem Anbieter deiner Wahl und Webex.",
+    description: "Was bei Croom ansteht, dem Open-Source-Besprechungsraum auf dem Raspberry Pi: Prüfungen auf echter Hardware, Kalender und Meetings auf deinen Servern, KI-Hilfe.",
   },
 };
 

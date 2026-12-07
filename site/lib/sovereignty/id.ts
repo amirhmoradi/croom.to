@@ -69,6 +69,15 @@ const COPY: SovereigntyCopy = {
     { title: "Pembaruan", body: "Ruangan mencari versi Croom yang lebih baru di GitHub. Jika GitHub tidak bisa dijangkau, ruangan tetap menjalankan versi yang dimilikinya." },
     { title: "Anda", body: "Croom adalah proyek yang masih muda, tanpa perusahaan di belakangnya dan tanpa saluran dukungan. Anda sendiri yang menginstal dan merawat ruangan, atau Anda meminta orang yang bisa." },
   ],
+  fitTitle: "Untuk organisasi yang harus menjaga kerahasiaan",
+  fitLead: "Administrasi publik, layanan kesehatan, keuangan, firma hukum, dan laboratorium riset sering kali tidak bisa membiarkan ruang rapat bergantung pada cloud vendor, atau menjalankan perangkat lunak yang tidak boleh dibaca siapa pun. Di situlah Croom paling cocok.",
+  fit: [
+    { title: "Setiap baris bisa diaudit", body: "Kodenya terbuka untuk umum, di bawah lisensi Apache 2.0. Tim keamanan Anda bisa membaca seluruhnya, membangunnya dari kode sumber, dan menyimpan versi yang sudah ditinjaunya." },
+    { title: "Berjalan di tempat data Anda sudah berada", body: "Ruangan, kuncinya, dan dasbornya berjalan di perangkat keras Anda sendiri dan di jaringan Anda sendiri. Dengan server Jitsi Meet milik Anda dan catatan rapat yang memakai model milik Anda, panggilan dan catatannya tetap di mesin Anda." },
+    { title: "Tidak mengirim apa pun kepada pembuatnya", body: "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri yang dikirim kepada kami. Halaman privasi mencantumkan dengan siapa ruangan berkomunikasi, baris demi baris." },
+    { title: "Tidak ada yang berubah sebelum Anda memutuskannya", body: "Ruangan menginstal versi baru hanya saat seseorang menekan Update. Komputer ruangan dan Raspberry Pi di meja kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan." },
+  ],
+  fitLimits: "Terus terang soal yang belum selesai: Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan. Halaman ruangan terbuka di jaringan lokal Anda, lewat HTTP biasa kecuali sebuah layar memercayai otoritas sertifikat milik ruangan itu sendiri, dan pembaruannya datang dari GitHub. Kalender di server Anda sendiri, BigBlueButton dan La Suite Meet, serta pembaruan dari mirror milik Anda sendiri ada di rencana.",
   whatIfTitle: "Jika ada yang tidak beres",
   whatIf: [
     { q: "Koneksi internet terputus", a: "Halaman milik ruangan itu sendiri berasal dari komputer ruangan, di jaringan Anda, jadi layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet memerlukan internet, karena layanan-layanan itu ada di internet." },
@@ -96,6 +105,10 @@ const COPY: SovereigntyCopy = {
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
       a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
+    },
+    {
+      q: "Apakah Croom cocok untuk sektor yang diatur ketat dan pekerjaan yang bersifat rahasia?",
+      a: "Croom menjawab apa yang pertama kali mereka tanyakan: kode yang bisa diaudit siapa pun, ruangan dan dasbor di mesin Anda sendiri, dan tidak ada yang dikirim kepada pembuatnya. Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan, jadi tinjaulah seperti perangkat lunak lain yang Anda jalankan sendiri. Panggilan di Zoom, Google Meet, atau Teams tetap berjalan di server perusahaan-perusahaan itu.",
     },
     {
       q: "Apa yang terjadi pada ruangan berlisensi saat lisensinya berakhir?",

@@ -38,6 +38,10 @@ Anda memerlukan Raspberry Pi 4 (4 GB) atau 5 dengan Raspberry Pi OS (64-bit, den
 
 [Panduan](https://croom.to/id/guides) membahas setiap langkah: kalender, Zoom, Google Meet, papan pintu, TV, dan dasbor.
 
+## Untuk sektor yang diatur ketat dan pekerjaan rahasia
+
+Bagi administrasi publik, layanan kesehatan, keuangan, firma hukum, dan laboratorium riset, setiap baris Croom bisa diaudit: kodenya terbuka di bawah Apache 2.0. Ruangan, kuncinya, dan dasbornya berjalan di perangkat keras dan jaringan Anda sendiri, dan dengan server Jitsi Meet milik Anda serta catatan rapat yang memakai model milik Anda, panggilan dan catatannya juga tetap di mesin Anda. Croom tidak mengirim apa pun kepada pembuatnya: tidak ada server Croom, tidak ada akun, tidak ada telemetri yang dikirim kepada mereka. Ruangan menginstal versi baru hanya saat seseorang menekan **Update**; komputer ruangan dan Raspberry Pi di meja kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan. Yang belum selesai: Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan, dan panggilan di Zoom, Google Meet, atau Teams berjalan di server perusahaan-perusahaan itu.
+
 ## Terus terang
 
 - Croom masih muda. Sebagian besarnya dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi, di fork asalnya. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan.

@@ -17,6 +17,34 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "ドアサインのアプリの HTTPS 対応",
     body: "会議室のページは HTTPS でも配信でき、テーブルの画面はそれを使うように設定できます。ドアサインのアプリは、まだ暗号化なしの HTTP で会議室とやり取りしています。",
   },
+  "caldav-calendars": {
+    title: "自分のサーバーのカレンダー",
+    body: "会議室は現在、Google カレンダーか Microsoft 365 を読み取ります。次は、Nextcloud、SOGo、Radicale など、自分で運用するサーバーのカレンダーを CalDAV で読み取れるようにします。ほかの2つと同じように、テーブルとドアサインから予約もできるようにします。",
+  },
+  "notes-on-your-network": {
+    title: "自分のネットワークで動く会議メモを、すぐ使える形で",
+    body: "会議メモは、すでに自分のマシン上の音声認識サービスと言語モデルを使えます。次は、その両方を自分のコンピューター1台で起動するためのガイドと、すぐに使える構成を用意し、ミーティングで話されたことが何もネットワークの外に出ないようにします。",
+  },
+  "bigbluebutton": {
+    title: "BigBlueButton",
+    body: "Jitsi Meet と同じように、指定したサーバーの BigBlueButton のミーティングに、会議室そのものから参加できるようにします。自分のサーバーで行う通話は、自分のマシンで動きます。",
+  },
+  "la-suite-meet": {
+    title: "La Suite Meet",
+    body: "フランス政府が職員のために作ったオープンソースのビデオサービス La Suite Meet の通話に、自分でホストするサーバー、または指定したサーバーで参加できるようにします。",
+  },
+  "building-systems": {
+    title: "会議室の状態を建物の設備へ",
+    body: "会議室が予約されているか、使用中か、何人いるかを、MQTT で Home Assistant やほかのビル管理システムに送り、照明、空調、ブラインドが連動できるようにします。送るのはこれらの事実だけで、映像や音声は決して送りません。",
+  },
+  "fleet-alerts": {
+    title: "会議室のアラートと監視",
+    body: "ダッシュボードは、各会議室の状態を表示します。次は、同じ数値を Prometheus と Grafana でも使えるようにし、会議室がオフラインになったときには、Webhook を通じてチャットや電話にアラートを送れるようにします。",
+  },
+  "updates-from-your-mirror": {
+    title: "自分で管理する場所からの更新",
+    body: "会議室は、だれかが Update を押したときにだけ新しいバージョンをインストールし、それを GitHub から取得します。次は、インターネットに出られない会議室のために、自分のネットワーク上のミラーからの更新と、指定したバージョンでの更新ができるようにします。",
+  },
   "webex": {
     title: "Webex",
     body: "会議室そのものから、Webex のミーティングに参加できるようにします。現在は、Laptop mode がこれらの通話をカバーしています。",
@@ -24,6 +52,30 @@ const ITEMS: Record<RoadmapId, Text> = {
   "settings-in-more-languages": {
     title: "Settings（設定）をほかの言語でも",
     body: "ドアサイン、テレビのページ、テーブルのふだん使う画面は、会議室の言語で表示されます。Settings（設定）と、会議室のソフトウェアが出すメッセージは、まだ英語のままです。",
+  },
+  "nextcloud-talk": {
+    title: "Nextcloud Talk",
+    body: "自分の Nextcloud サーバーの Nextcloud Talk の通話に、会議室から参加できるようにします。",
+  },
+  "element-call": {
+    title: "Element Call",
+    body: "Matrix ネットワークのビデオ通話である Element Call のミーティングに、自分で運用するサーバーで参加できるようにします。",
+  },
+  "jitsi-own-transcripts": {
+    title: "Jitsi サーバー自身の文字起こしからメモを",
+    body: "Jitsi Meet サーバーがすでに通話を文字起こししている場合、会議室は通話をもう一度録音する代わりに、そのテキストをメモに使えるかもしれません。",
+  },
+  "signed-releases": {
+    title: "署名付きのリリースと、中身の一覧",
+    body: "各バージョンを確かめるための署名と、含まれるすべてのパッケージを一覧にしたソフトウェア部品表（SBOM）。会議室で何が動いているかを監査する人のためのものです。",
+  },
+  "notes-to-your-tools": {
+    title: "会議メモを自分のツールへ",
+    body: "現在、メモは会議室に保存され、ミーティングの主催者にメールで送ることもできます。アイデアとしては、Nextcloud、La Suite Docs、Outline、または選んだチャットルームに送ることです。送り先は、だれかが始める前にテーブルで示されます。",
+  },
+  "report-a-problem": {
+    title: "テーブルから問題を報告",
+    body: "GLPI や Zammad などのヘルプデスクに、会議室の状態を添えてチケットを作成する、テーブルのボタン。",
   },
 };
 
@@ -38,7 +90,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "足りないものはありますか？GitHub で Issue を作成してください。アイデアは何語でも歓迎です。",
   meta: {
     title: "ロードマップ：Croom のこれから",
-    description: "Raspberry Pi で動くオープンソースの会議室 Croom の今後の予定。実機での確認、自分で選んだプロバイダーの AI による手助け、Webex への参加。",
+    description: "Raspberry Pi で動くオープンソースの会議室 Croom の今後の予定。実機での確認、自分のサーバーでのカレンダーと通話、AI による手助け。",
   },
 };
 

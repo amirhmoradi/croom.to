@@ -20,16 +20,29 @@ describe("roadmap", () => {
     for (const id of ROADMAP_IDS) expect(ROADMAP.some((i) => i.id === id), id).toBe(true);
   });
 
-  test("next: four items, in their order; ideas: two; what a room does today: the home page's nine features", () => {
+  test("next: eleven items, in their order; ideas: eight; what a room does today: the home page's nine features", () => {
     expect(ROADMAP.filter((i) => i.status === "next").map((i) => i.id)).toEqual([
       "real-hardware",
       "zoom-outside-hosts",
       "ai-with-your-provider",
       "door-sign-https",
+      "caldav-calendars",
+      "notes-on-your-network",
+      "bigbluebutton",
+      "la-suite-meet",
+      "building-systems",
+      "fleet-alerts",
+      "updates-from-your-mirror",
     ]);
     expect(ROADMAP.filter((i) => i.status === "idea").map((i) => i.id)).toEqual([
       "webex",
       "settings-in-more-languages",
+      "nextcloud-talk",
+      "element-call",
+      "jitsi-own-transcripts",
+      "signed-releases",
+      "notes-to-your-tools",
+      "report-a-problem",
     ]);
     const shipped = ROADMAP.filter((i) => i.status === "shipped");
     expect(shipped.map((i) => i.id)).toEqual([...SHIPPED_IDS]);
@@ -50,6 +63,11 @@ describe("roadmap", () => {
     expect(en["door-sign-https"].body).toContain("The door sign app still talks to the room over plain HTTP.");
     expect(en["webex"].body).not.toContain("Teams");
     expect(en["settings-in-more-languages"].body).toContain("are still in English");
+    // What is only planned says so, and what exists today is not promised again.
+    expect(en["caldav-calendars"].body).toStartWith("A room reads Google Calendar or Microsoft 365 today. Next:");
+    expect(en["notes-on-your-network"].body).toStartWith("Meeting notes can already use a speech service and a language model on your own machines. Next:");
+    expect(en["updates-from-your-mirror"].body).toContain("only when someone presses Update, and fetches it from GitHub");
+    expect(en["building-systems"].body).toContain("never a picture or a sound");
   });
 
   test("the page's metadata within limits (title 60 at most, description 50 to 160)", () => {
