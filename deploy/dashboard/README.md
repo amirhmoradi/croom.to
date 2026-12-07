@@ -85,6 +85,34 @@ image, for an organisation that already runs a cluster. It has been rendered
 and checked against the Kubernetes schemas, and never installed on a real
 cluster. This directory, under Docker Compose, stays the default.
 
+Metrics and alerts: both are off until you set them in `.env` and apply it
+with `sudo docker compose up -d`. `METRICS_TOKEN` (32 characters or more:
+`openssl rand -hex 32`) turns on `GET /metrics` for a Prometheus of yours: rooms
+known and online, and for each room whether it is online, the seconds since its
+last check-in, whether it is in a meeting, and its table screens and door signs
+that are not seen or whose update failed, by the room's name and id. The
+dashboard has one port, so that token is the only guard of `/metrics`: a
+request without it gets 401, and without `METRICS_TOKEN` the route answers 404.
+It has a rate limit of its own, 600 requests a minute. `prometheus/scrape-croom.yml`
+is the scrape job, with the token read from a file, and `grafana/croom-rooms.json`
+a board to import in Grafana (**Dashboards**, **New**, **Import**), which asks
+for your Prometheus data source. `ALERT_WEBHOOK_URL` turns on a message when a
+room has been offline for `ALERT_OFFLINE_MINUTES` (5 unless set) and another
+when it has been back for a minute; a room away for less sends nothing.
+`ALERT_WEBHOOK_FORMAT` is `json` (the default), `ntfy`, `matrix` or
+`slack-compatible` (the `{"text": ...}` body of Slack-style incoming webhooks),
+and `ALERT_WEBHOOK_TOKEN`, when set, is sent as a bearer token (an ntfy access
+token; a Matrix access token, which `matrix` requires, with the URL of the
+room's `/_matrix/client/v3/rooms/<room id>/send/m.room.message`). A message is
+tried four times over about six minutes when the webhook cannot be reached or
+answers 429 or 5xx. The webhook is sent a room's name and whether it went
+offline or came back, and when, nothing else. A setting that cannot work (a
+format the dashboard does not know, minutes outside 1 to 1440) stops the
+dashboard at start with a line in `sudo docker compose logs dashboard` that
+says which. Which rooms were reported offline is kept in memory: after a
+restart of the dashboard a room that was away is announced when it comes
+back, even if its going was reported before the restart.
+
 Other websites: a page from another origin cannot read the API from a browser.
 The web app comes from the backend's own origin and needs nothing set. Only if
 a page of yours on another origin must call the API, list its origin in `.env`
