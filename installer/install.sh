@@ -555,7 +555,7 @@ set_pointer_parking() {
 # Xwayland either way (Ben, 2026-11-09). kanshi's profile for the desktop user names the mode for whichever screen is on; the profile it
 # had is kept beside it, once, as config.before-croom. It applies when the desktop next starts (a reboot).
 set_screen_mode() {
-    local home kanshi_dir config profile
+    local home kanshi_dir config profile labwc_dir autostart line
     log "Setting the TV's picture to 1920x1080 at 60 Hz..."
     home=$(getent passwd "$CROOM_USER" | cut -d: -f6)
     kanshi_dir="${KANSHI_DIR:-$home/.config/kanshi}"
@@ -567,6 +567,15 @@ set_screen_mode() {
     fi
     printf '%s\n' "$profile" > "$config"
     chown "$CROOM_USER:" "$kanshi_dir" "$config" 2>/dev/null || true
+    # A TV switched off and on again comes back at the mode it prefers, and kanshi does not put its profile back: the desktop's autostart
+    # keeps a watch that tells it to (croom.tv.keep_screen_mode)
+    labwc_dir="${LABWC_DIR:-$home/.config/labwc}"
+    autostart="$labwc_dir/autostart"
+    line="$INSTALL_DIR/venv/bin/python -m croom.tv.keep_screen_mode &"
+    mkdir -p "$labwc_dir"
+    touch "$autostart"
+    grep -qxF "$line" "$autostart" || echo "$line" >> "$autostart"
+    chown "$CROOM_USER:" "$labwc_dir" "$autostart" 2>/dev/null || true
 }
 
 # Create directory structure
