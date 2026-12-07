@@ -1,0 +1,105 @@
+"""
+The reference's CalDAV section and the spec, held to the code (spec 2026-12-07): the Settings fields by the labels the page draws,
+the file the password is saved in, the configuration keys, the words the screens and the check say, and what is said to be tried.
+"""
+
+from pathlib import Path
+
+import yaml
+
+from croom.calendar import service
+from croom.calendar.bookings import INTERACTIVE_WAIT_S
+from croom.calendar.providers import caldav
+from croom.core.config import CalendarConfig, Config
+from croom.settings.credentials import KINDS
+from croom.settings.schema import BY_PATH, CALENDARS
+
+REPO = Path(__file__).resolve().parents[3]
+REFERENCE = (REPO / "docs" / "reference.md").read_text(encoding="utf-8")
+SPEC = (REPO / "docs" / "superpowers" / "specs" / "2026-12-07-caldav-calendar-design.md").read_text(encoding="utf-8")
+STATIC = REPO / "src" / "croom" / "control" / "static"
+HEADING = "## Read a calendar on your own server (CalDAV)\n"
+ANCHOR = "](#read-a-calendar-on-your-own-server-caldav)"
+
+
+def section():
+    start = REFERENCE.index(HEADING)
+    return REFERENCE[start:REFERENCE.index("\n## ", start + len(HEADING))]
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
+def test_the_section_sits_with_the_other_calendars_and_is_pointed_at():
+    assert REFERENCE.index("## Read a Microsoft 365 room calendar") < REFERENCE.index(HEADING) < REFERENCE.index(
+        "## Join Jitsi Meet on a server of your own")
+    assert REFERENCE.count(ANCHOR) >= 5     # the guides list, the pieces, the quick path, the config table, Settings' pages
+
+
+def test_the_settings_fields_are_named_as_the_page_draws_them():
+    text = section()
+    assert f"**{dict(CALENDARS)['caldav']}**" in text
+    for path in ("calendar.caldav_url", "calendar.caldav_username", "calendar.caldav_credentials_path"):
+        assert f"| **{BY_PATH[path].label}** |" in text, path
+        assert f"`{path}`" in text, path
+    assert "**Type the password**" in text
+    assert (STATIC / "settings-pages.js").read_text(encoding="utf-8").count("Type the password") >= 1
+
+
+def test_the_password_file_and_the_bookings_folder_are_the_code_s():
+    kind = KINDS["caldav"]
+    text = flat(section())
+    assert f"`/etc/croom/{kind.file_name}`" in text and "mode 600" in text
+    assert f'{{"{caldav.PASSWORD_KEY}": "…"}}' in text
+    assert f"`{service.CALDAV_FOLDER}/` under its data directory" in text
+    assert f"`/var/lib/croom/{service.CALDAV_FOLDER}/bookings.json`" in REFERENCE
+    files_row = next(line for line in REFERENCE.splitlines() if line.startswith("| `/etc/croom/google-service-account.json`, "))
+    assert f"`{kind.file_name}`" in files_row and "CalDAV server" in files_row
+
+
+def test_the_yaml_example_is_a_config_the_room_reads():
+    text = section()
+    block = text[text.index("```yaml\n") + 8:]
+    data = yaml.safe_load(block[:block.index("```")])
+    assert set(data["calendar"]) <= set(CalendarConfig.__dataclass_fields__)
+    config = Config()
+    for key, value in data["calendar"].items():
+        setattr(config.calendar, key, value)
+    assert config.calendar.providers == ["caldav"] and caldav.url_problem(config.calendar.caldav_url) is None
+    assert config.calendar.caldav_credentials_path == f"/etc/croom/{KINDS['caldav'].file_name}"
+
+
+def test_the_words_the_room_says_are_quoted_as_they_are():
+    text = flat(section())
+    assert "The calendar server refused the user name or the password" in text
+    assert "The calendar server's certificate is not trusted by this device" in text
+    assert flat(service.CALDAV_REFUSED) in text
+    assert "Bookings: the door sign and the room page can book this calendar." in text
+    assert "That time was just booked in the calendar: " in text
+    pending = "The calendar can't be reached right now; the room will send it when it can."
+    assert pending in text and pending in (STATIC / "booking.js").read_text(encoding="utf-8")
+    assert '"Not in the calendar yet"' in text and "Not in the calendar yet" in (STATIC / "app.js").read_text(encoding="utf-8")
+    assert f"silent for {INTERACTIVE_WAIT_S:g} seconds" in text
+    assert f"after {caldav.CONFLICT_TRIES} tries" in text.replace("three tries", f"{caldav.CONFLICT_TRIES} tries")
+    assert "checked every 15 seconds" in text and CalendarConfig().sync_interval_seconds == 15
+
+
+def test_the_link_properties_named_are_the_ones_read():
+    text = section()
+    for name in caldav.LINK_PROPERTIES:
+        assert f"`{name}`" in text, name
+
+
+def test_what_is_tried_is_said_and_nothing_more():
+    text = flat(section())
+    claim = "tested against a stand-in CalDAV server and tried by hand against Radicale and Nextcloud in containers, not in a real room"
+    assert claim in text
+    assert "SOGo, Baïkal, Open-Xchange and Zimbra are not tried" in text
+    row = next(line for line in REFERENCE.splitlines() if line.startswith("| A calendar on your own server (CalDAV)"))
+    assert "Radicale and Nextcloud in containers, not in a real room" in row and "not tried" in row
+    for version in ("Radicale 3.9.3", "Nextcloud 35.0.3"):
+        assert version in SPEC
+    assert "Radicale** 3.9.3" in text and "Nextcloud** 35.0.3" in text
+    for word in ("verified in a real room", "works with SOGo", "works with Zimbra"):
+        assert word not in text
