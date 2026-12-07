@@ -62,7 +62,7 @@ const COPY: SovereigntyCopy = {
   othersTitle: "What still depends on someone else",
   othersLead: "To be honest, the room is yours, and a call is yours only on a Jitsi Meet server of your own. This is what a Croom room still needs from others.",
   others: [
-    { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them and does not replace them. A room also joins Jitsi Meet on a server you name: host that server yourself, and the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room." },
+    { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them and does not replace them. A room also joins Jitsi Meet on a server you name: host that server yourself, and the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. It also joins BigBlueButton on servers you name, in the same way; that join is tested against a stand-in only, never against a real server." },
     { title: "The calendar", body: "A room reads Google Calendar or Microsoft 365. It also runs with no calendar: join with a link or a meeting ID." },
     { title: "The meeting services' rules", body: "To join Zoom, a room needs the keys of a Zoom Meeting SDK app. Zoom reviews that app before it may join meetings hosted by other accounts." },
     { title: "AI services, if you choose a hosted one", body: "Meeting notes can run on a model on your own network, and then nothing leaves it. A hosted provider receives the sound or the words of each meeting it is used for." },
@@ -73,11 +73,11 @@ const COPY: SovereigntyCopy = {
   fitLead: "Public administrations, healthcare, finance, law firms and research labs often cannot let a meeting room depend on a vendor's cloud, or run software nobody may read. That is where Croom fits best.",
   fit: [
     { title: "Every line can be audited", body: "The code is public, under the Apache 2.0 license. Your security team can read all of it, build it from source and keep the version it reviewed." },
-    { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines." },
+    { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet or BigBlueButton server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines." },
     { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry. The privacy page lists what a room talks to, line by line." },
     { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update, and goes back by itself to the version before if the new one does not start." },
   ],
-  fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. A calendar on your own server, BigBlueButton and La Suite Meet, and updates from a mirror of your own are on the roadmap.",
+  fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. A calendar on your own server, La Suite Meet, and updates from a mirror of your own are on the roadmap.",
   whatIfTitle: "If something goes wrong",
   whatIf: [
     { q: "The internet connection drops", a: "The room's own pages come from the room computer, on your network, so the table screen and the door sign still open. A Zoom or Google Meet call needs the internet, because those services are on the internet." },

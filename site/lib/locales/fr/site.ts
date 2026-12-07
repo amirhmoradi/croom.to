@@ -344,6 +344,7 @@ export const SITE_FR: SiteCopy = {
           "Zoom, pour rejoindre les réunions Zoom.",
           "Google, pour l’agenda de la salle et pour Google Meet.",
           "Un serveur Jitsi Meet, uniquement si vous en indiquez un : la salle charge la page de la réunion depuis ce serveur, et depuis aucun autre.",
+          "Des serveurs BigBlueButton, uniquement si vous en indiquez : la salle charge les pages de la réunion depuis ces serveurs, et depuis aucun autre. Testé sur un simulateur seulement.",
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
           "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",
           "Le service de reconnaissance vocale et le modèle de langage que vous avez choisis, uniquement pendant qu’une salle prend des notes, et quand quelqu’un appuie sur Check dans « Settings ». Les notes de réunion sont désactivées par défaut, et n’ont été testées que sur des simulateurs de ces services.",

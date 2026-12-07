@@ -344,6 +344,7 @@ export const SITE_ZH: SiteCopy = {
           "Zoom：用于加入 Zoom 会议。",
           "Google：用于会议室的日历和 Google Meet。",
           "Jitsi Meet 服务器：仅当您指定了一台时才会访问。会议室从这台服务器加载会议页面，不从其他任何服务器加载。",
+          "BigBlueButton 服务器：仅当您指定了时才会访问。会议室从这些服务器加载会议页面，不从其他任何服务器加载。只用模拟程序测试过。",
           "Microsoft：仅当会议室读取 Microsoft 365 日历时才会访问。",
           "Microsoft 的 Azure Communication Services：仅当您打开加入 Teams 会议的功能时才会访问，使用您的组织自己的密钥。Microsoft 的通话库在会议室的页面中运行会议，它会自行把使用数据发送给 Microsoft。",
           "您选择的语音识别服务和语言模型：仅在会议室做纪要期间，以及有人在 Settings（设置）中按下 Check 时才会访问。会议纪要默认关闭，仅用模拟服务测试过。",

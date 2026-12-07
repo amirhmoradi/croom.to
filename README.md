@@ -190,7 +190,7 @@ cloud, or run software nobody may read. That is where Croom fits best:
 
 What is not done yet, said plainly: Croom holds no certification, has had no independent security audit and has not been tried
 on real hardware; its pages are open on your local network as described above; updates come from GitHub; and a call on Zoom,
-Google Meet or Teams runs on those companies' servers. A calendar on your own server (CalDAV), BigBlueButton and La Suite Meet,
+Google Meet or Teams runs on those companies' servers. A calendar on your own server (CalDAV), La Suite Meet
 and updates from a mirror of your own are on the [roadmap](https://croom.to/en/roadmap/), with the reasons in
 [a research note](docs/superpowers/research/2026-12-07-integrations-and-alternatives.md).
 
