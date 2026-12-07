@@ -62,7 +62,7 @@ class UpdatePolicy:
     def vcs(self, source: UpdateSource):
         """The client that answers for `source`: the GitHub client (another of the same, for another branch), or a GitSource."""
         if source.github:
-            if source.branch == self._github.branch:
+            if source.branch == getattr(self._github, "branch", "main"):
                 return self._github
             key = ("github", source.branch)
             if key not in self._sources:
@@ -100,25 +100,42 @@ class UpdatePolicy:
             return vcs.newest()["commit"]
         held = self.held(source, vcs)
         if held is None:
-            raise PolicyError(HELD_NOT_ON.format(hold=source.hold, on=vcs.on_words))
+            raise PolicyError(HELD_NOT_ON.format(hold=source.hold, on=source.on_words))
         return held
 
     def check(self, commit: str) -> None:
         """The helper's question before it installs `commit`, answered afresh: PolicyError in words when the source does not allow it,
         GitHubError when the source can't say. Without the file this is today's one question (is it on main on GitHub)."""
         source, vcs = self._source_and_vcs()
-        if isinstance(vcs, GitSource):
+        if hasattr(vcs, "refresh"):      # a named source: fetched now, whatever the cache says
             vcs.refresh()
         if source.hold is not None:
             held = self.held(source, vcs)
             if held is None:
-                raise PolicyError(HELD_NOT_ON.format(hold=source.hold, on=vcs.on_words))
+                raise PolicyError(HELD_NOT_ON.format(hold=source.hold, on=source.on_words))
             if commit != held:
                 raise PolicyError(HELD_ONLY.format(hold=source.hold, short=short(held)))
         if not vcs.on_branch(commit):
-            raise PolicyError(NOT_ON.format(on=vcs.on_words))
+            raise PolicyError(NOT_ON.format(on=source.on_words))
         if source.names_policy and not vcs.has_feature(commit):
             raise PolicyError(BEFORE_FEATURE)
+
+    def check_source(self, source: UpdateSource) -> Optional[str]:
+        """The root command's checks of a source before it is written (spec 4.1), in the helper's own clone: the branch is there and
+        answers, and a hold names a commit on it that reads the file. Answers the held commit (or None); PolicyError or GitHubError."""
+        vcs = self.vcs(source)
+        if hasattr(vcs, "refresh"):
+            vcs.refresh()
+        else:
+            vcs.newest()
+        if source.hold is None:
+            return None
+        held = self.held(source, vcs)
+        if held is None:
+            raise PolicyError(HELD_NOT_ON.format(hold=source.hold, on=source.on_words))
+        if not vcs.has_feature(held):
+            raise PolicyError(BEFORE_FEATURE)
+        return held
 
     def has_feature(self, commit: str) -> bool:
         """Whether `commit` reads the update source (for what is offered to a table Pi on a branch other than main)."""
@@ -159,7 +176,7 @@ class UpdatePolicy:
             answer["error"] = CANT_CHECK
             return answer
         if held is None:
-            answer["error"] = HELD_NOT_ON.format(hold=source.hold, on=vcs.on_words)
+            answer["error"] = HELD_NOT_ON.format(hold=source.hold, on=source.on_words)
             return answer
         answer["held"].update(commit=held, short=short(held))
         if not is_commit(running):

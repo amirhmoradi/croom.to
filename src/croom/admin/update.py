@@ -40,11 +40,16 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from croom.admin.jobs import HEALTH_TIMEOUT_S, UPDATE_UNDER_WAY, WIFI_UNDER_WAY, JobError, Jobs, _only
+from croom.settings.git_source import git_env
 from croom.settings.github import CANT_CHECK, GitHubError, is_commit, short
+from croom.settings.update_source import FEATURE_PATH, UpdateSource, UpdateSourceError
+from croom.settings.updates import PolicyError, UpdatePolicy
 
 logger = logging.getLogger(__name__)
 
 REPO_URL = "https://github.com/amirhmoradi/croom.to.git"
+NODE_CERTS = "/etc/ssl/certs/ca-certificates.crt"   # the system's authorities, for Playwright's download (Node has a list of its own)
+SOURCE_CLONE = "source.git"       # a named update source's bare clone, in the helper's own folder (spec 2026-12-07)
 UPDATE_TIMEOUT_S = 3 * 60         # how long a room on a new release has to answer GET /api/status
 MEETING_WAIT_S = 30 * 60          # how long an update waits for a meeting on the room to end before it restarts the room all the same
 MEETING_POLL_S = 30               # how often it asks the room whether the meeting is still on
@@ -192,7 +197,24 @@ class Updater:
             installed = datetime.fromtimestamp(version_file.stat().st_mtime).astimezone().isoformat(timespec="seconds")
         except OSError:
             version, installed = "", None
-        return {"version": version or "unknown", "installed": installed, "previous": self.previous()}
+        answer = {"version": version or "unknown", "installed": installed, "previous": self.previous()}
+        if answer["previous"] and not self._reads_source(answer["previous"]):
+            try:
+                names_policy = self.policy().source().names_policy
+            except UpdateSourceError:
+                names_policy = False
+            if names_policy:
+                answer["previous_from_github"] = True   # switched back to, that release would update from GitHub again
+        return answer
+
+    def _reads_source(self, name: str) -> bool:
+        """Whether release `name` reads the update source file (its croom has settings/update_source.py)."""
+        try:
+            lib = self._release(name) / "venv" / "lib"
+        except JobError:
+            return False
+        relative = Path(*Path(FEATURE_PATH).parts[1:])     # croom/settings/update_source.py
+        return any(lib.glob(f"python3*/site-packages/{relative}"))
 
     def _switch(self, name: str) -> None:
         """Point the venv link at release `name` in one step: a new link beside it, renamed over it (a reader sees the old link or the
@@ -323,15 +345,17 @@ class Updater:
             running = self._running_for_a_change()
             if commit == running:
                 raise JobError("This TV Pi runs that version already")
+            policy = self.policy()
             try:
-                on_main = self._host.github.on_branch(commit)
+                policy.check(commit)       # without the update source file: is it on main on GitHub, as it always was
+                source = policy.source()
+            except (PolicyError, UpdateSourceError) as e:
+                raise JobError(str(e)) from e
             except GitHubError as e:
-                raise JobError(CANT_CHECK) from e
-            if not on_main:
-                raise JobError("That version is not on main on GitHub")
+                raise JobError(str(e) or CANT_CHECK) from e
             self._jobs._update_state(update={"state": "building", "commit": commit, "from": running, "lines": [], "at": self._now(),
                                              "started": self._now()})
-            self._host.background(lambda: self._run(commit, running, build=True))
+            self._host.background(lambda: self._run(commit, running, build=True, source=source))
         except BaseException:
             self._end()
             raise
@@ -361,10 +385,16 @@ class Updater:
 
     # --- the work, in the background
 
-    def _run(self, commit: str, running: str, build: bool) -> None:
+    def policy(self) -> UpdatePolicy:
+        """What may be installed, from where (croom.settings.updates): the update source file in /etc/croom, read only when it and the
+        folder are the helper's own; a named source's clone in the helper's own folder, checked before each git command."""
+        return UpdatePolicy(self._host.github, self._paths.config_dir, self._paths.admin_dir / SOURCE_CLONE, owner=os.geteuid(),
+                            run=self._host.run, run_long=self._host.run_long)
+
+    def _run(self, commit: str, running: str, build: bool, source: Optional[UpdateSource] = None) -> None:
         """Build (unless the release is there whole), switch, restart, watch; never raises (the record says what happened)."""
         try:
-            if build and not self._build(commit, running):
+            if build and not self._build(commit, running, source or UpdateSource()):
                 return
             self._wait_for_the_meeting()
             self._record(state="switching")
@@ -377,7 +407,7 @@ class Updater:
         finally:
             self._end()
 
-    def _build(self, commit: str, running: str) -> bool:
+    def _build(self, commit: str, running: str, source: UpdateSource) -> bool:
         """Make release `commit` beside the running one; False (the record says why, the folder is gone) when it could not be made."""
         name = short(commit)
         if self._trusted(commit):
@@ -391,13 +421,16 @@ class Updater:
         os.chmod(release, 0o755)
         venv = release / "venv"
         python = str(venv / "bin" / "python")
+        pip = [str(venv / "bin" / "pip"), "install", "--no-input", "--disable-pip-version-check", f"git+{source.url}@{commit}"]
+        browser = [f"PLAYWRIGHT_BROWSERS_PATH={self._paths.browsers}"]
+        if source.browser_download_host:   # a mirror of Playwright's downloads, under the system's authorities (Node has its own)
+            browser += [f"PLAYWRIGHT_DOWNLOAD_HOST={source.browser_download_host}", f"NODE_EXTRA_CA_CERTS={NODE_CERTS}"]
         steps = [
             (f"Making a new environment for {name}", [self._host.python, "-m", "venv", str(venv)], True),
-            (f"Installing {name} from GitHub: this takes several minutes",
-             [str(venv / "bin" / "pip"), "install", "--no-input", "--disable-pip-version-check", f"git+{REPO_URL}@{commit}"], True),
+            (f"Installing {name} from {source.where}: this takes several minutes",
+             pip if source.github else [*git_env(), *pip], True),
             ("Installing the meeting browser it uses",
-             ["runuser", "-u", self._host.owner, "--", "env", f"PLAYWRIGHT_BROWSERS_PATH={self._paths.browsers}",
-              str(venv / "bin" / "playwright"), "install", "chromium"], True),
+             ["runuser", "-u", self._host.owner, "--", "env", *browser, str(venv / "bin" / "playwright"), "install", "chromium"], True),
             ("Checking that it starts", [python, "-c", IMPORT_CHECK], False),
             ("Checking that its helper starts", [python, "-m", "croom.admin", "--check"], False),
         ]
