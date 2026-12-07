@@ -166,10 +166,11 @@ A TV switched off and on comes back at the mode it prefers, and kanshi does not 
 desktop's autostart also runs `python -m croom.tv.keep_screen_mode`: every 5 seconds it reads each enabled output's current
 mode and scale from `wlr-randr` (which Raspberry Pi OS with the desktop has; without it the watch says so and stops), and
 when one is not 1920x1080 at 60 Hz (within the 50 mHz kanshi allows) and scale 1, it sends kanshi SIGHUP, which applies the
-profile again. After 3 signals that change nothing (a screen without that mode, which kanshi cannot give) it says so once,
-looks once a minute and signals no more until the screen changes. Its reading of `wlr-randr` follows the format in
-`wlr-randr`'s source and is tested against stand-in answers; it has not been run on a real TV by the project (the fault, and a
-first version of the watch, were seen on a Raspberry Pi with a Samsung TV).
+profile again. An output whose modes have no 1920x1080 at 60 Hz (a TV without it, a headless or virtual output) is named
+once in the desktop's log and left as it is, because kanshi cannot give it that mode. Should signals still change nothing
+(kanshi not running), after 3 it says so once, looks once a minute and signals no more until the screen changes. Its
+reading of `wlr-randr` follows the format in `wlr-randr`'s source and is tested against stand-in answers; it has not been
+run on a real TV by the project (the fault, and a first version of the watch, were seen on a Raspberry Pi with a Samsung TV).
 
 Since room settings, everything in the commands above but the install is on the table screen, under **Options**, then **Settings**, behind the room's PIN: the keys (**Calendar** and **Meetings**, by upload or from a USB stick in the TV Pi), the Google sign-in (**Meetings**, on the TV, with the service running), the checks (**Check**) and the log (**Logs**); the commands still work from a terminal.
 
@@ -531,8 +532,9 @@ screen on Debian 13). Nothing was run on real PC hardware.
   the meeting browser starts as the room's user.
 - With labwc run without a screen (wlroots' headless backend), the desktop's autostart runs, the agent started with
   `croom.service`'s own command line finds the X display, the room page, the door sign and the TV page answer on port 8080,
-  and the TV's browser opens in kiosk mode on that desktop. The watch that keeps the TV's mode runs there, and reads the
-  headless output (which lists no modes) as nothing to put right: kanshi is not signalled.
+  and the TV's browser opens in kiosk mode on that desktop. The watch that keeps the TV's mode runs there and reads the real
+  `wlr-randr`: the headless output lists one mode, 1280x720 with no refresh rate, so the watch names it once as offering no
+  1920x1080 mode at 60 Hz and kanshi is not signalled.
 - On Ubuntu, the AppArmor profile is accepted by Ubuntu's own parser.
 - A second run of the installer finishes and keeps two releases.
 - A third run with `--no-service` finishes, asks systemd nothing about the room's services, leaves the units of the first

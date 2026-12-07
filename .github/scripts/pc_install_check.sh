@@ -382,8 +382,10 @@ check "the authority's key and the certificate's key are the room user's alone" 
 check "the root helper listens on its socket, for the room user's group" bash -c 'for _ in $(seq 1 15); do test -S /run/croom-admin.sock && break; sleep 1; done; [[ "$(stat -c %G:%a /run/croom-admin.sock)" == '"$ROOM_USER"':660 ]]'
 not_on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"]')" == "False" ]]; }
 check "a room given its config says it is not on its first run: no first-run screen, no Get started" not_on_its_first_run
-# The watch on the TV's mode runs on the desktop. wlroots' headless output lists no modes, so there is nothing to put right: the real
-# wlr-randr's answer is read so, and kanshi is never signalled (it says "reloading config" when it is; what it says lands in labwc's log)
+# The watch on the TV's mode runs on the desktop. labwc's headless output lists one mode, 1280x720 with no refresh rate, which kanshi
+# cannot change to 1920x1080 at 60 Hz (it says "doesn't support mode" as it starts): the real wlr-randr's answer is read as nothing to
+# put right, the watch names the output once, and kanshi is never signalled (it says "reloading config" when it is). What kanshi and
+# the watch say lands in labwc's log.
 screen_mode_watch_runs() {
     local randr
     sleep 12                                                    # the watch looks every 5 seconds
@@ -393,9 +395,10 @@ screen_mode_watch_runs() {
     echo "$randr"
     grep -q "Enabled: yes" <<< "$randr" || { echo "no enabled output"; return 1; }
     /opt/croom/venv/bin/python -c 'import sys; from croom.tv.keep_screen_mode import is_wanted, read_outputs; r = sys.stdin.read(); print(read_outputs(r)); sys.exit(0 if is_wanted(r) else 1)' <<< "$randr" || { echo "the headless output was judged another picture"; return 1; }
-    grep -q "profile" /opt/croom-check/labwc.log || { echo "kanshi said nothing in labwc's log, so its silence proves nothing"; tail -n 30 /opt/croom-check/labwc.log; return 1; }
-    ! grep -q "reloading config" /opt/croom-check/labwc.log || { echo "kanshi was signalled"; grep -i "kanshi\|profile\|picture" /opt/croom-check/labwc.log; return 1; }
-    ! grep -q "picture is not kept\|could not be told" /opt/croom-check/labwc.log || { grep "picture\|kanshi" /opt/croom-check/labwc.log; return 1; }
+    grep -q "doesn't support mode" /opt/croom-check/labwc.log || { echo "kanshi said nothing in labwc's log, so its silence proves nothing"; tail -n 30 /opt/croom-check/labwc.log; return 1; }
+    grep -q "offers no 1920x1080 mode at 60 Hz" /opt/croom-check/labwc.log || { echo "the watch did not name the output"; tail -n 30 /opt/croom-check/labwc.log; return 1; }
+    ! grep -q "reloading config" /opt/croom-check/labwc.log || { echo "kanshi was signalled"; grep -i "kanshi\|profile\|picture\|mode" /opt/croom-check/labwc.log; return 1; }
+    ! grep -q "picture is not kept\|could not be told\|after kanshi was told" /opt/croom-check/labwc.log || { grep "picture\|kanshi" /opt/croom-check/labwc.log; return 1; }
 }
 check "the watch on the TV's mode runs on the desktop, reads the headless output as nothing to put right, and leaves kanshi alone" screen_mode_watch_runs
 screenshot_the_tv tv

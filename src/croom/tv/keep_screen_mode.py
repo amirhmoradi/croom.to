@@ -7,13 +7,14 @@ seconds and sends that when the picture is another one.
 
 The screen is read from wlr-randr's answer, output by output (its print_state): an output's name at the start of a line, then
 "Enabled: yes" or "no", "Modes:" with one line per mode, the current one marked "(current)" or "(preferred, current)", and, for an
-enabled output, "Scale: 1.000000". An output that is not enabled, an enabled one that lists no modes (a headless or virtual one) and no
-output at all are nothing to put right. A refresh rate counts as 60 Hz within 50 mHz of it, the tolerance kanshi itself chooses a
-mode by (match_refresh), so 59.999001 Hz is right and 59.940000 Hz is not.
+enabled output, "Scale: 1.000000". A refresh rate counts as 60 Hz within 50 mHz of it, the tolerance kanshi itself chooses a mode by
+(match_refresh), so 59.999001 Hz is right and 59.940060 Hz is not. Nothing to put right: no output at all (the TV off), an output that
+is not enabled, and one whose modes have no 1920x1080 at 60 Hz (a TV without it, a headless or virtual output): kanshi looks for the
+mode in that same list (match_mode), says "doesn't support mode" and changes nothing, so such an output is named once on stderr and
+never signalled for.
 
-A screen kanshi cannot give that picture (one with no 1920x1080 mode at 60 Hz: kanshi says "doesn't support mode" and changes
-nothing) would be signalled for ever: after a few signals in a row that left the same answer, this says so once on stderr, stops
-signalling and looks once a minute, until the picture is right or the screen changes.
+Should signalling still not help (kanshi not running, or not applying its profile), it stops after a few signals in a row that left
+the same answer, says so once on stderr, and looks once a minute, until the picture is right or the screen changes.
 """
 
 import os
@@ -21,7 +22,7 @@ import re
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 EVERY_S = 5.0        # how often the screen is looked at
@@ -34,6 +35,8 @@ REFRESH_TOLERANCE_MHZ = 50     # kanshi's match_refresh: a mode within 50 mHz of
 # "    3840x2160 px, 30.000000 Hz (preferred, current)": the refresh is left out for a mode that has none
 MODE_LINE = re.compile(r"^\s+(\d+)x(\d+) px(?:, ([0-9.]+) Hz)?(?: \(([^)]*)\))?\s*$")
 
+Mode = tuple[int, int, int]      # width, height, refresh in mHz (0 when it has none)
+
 
 @dataclass
 class Output:
@@ -41,8 +44,8 @@ class Output:
 
     name: str
     enabled: bool = False
-    lists_modes: bool = False
-    mode: Optional[tuple[int, int, int]] = None      # the current one: width, height, refresh in mHz (0 when it has none)
+    modes: list[Mode] = field(default_factory=list)
+    mode: Optional[Mode] = None          # the current one
     scale: Optional[float] = None
 
 
@@ -60,33 +63,40 @@ def read_outputs(randr: str) -> list[Output]:
         output, text = outputs[-1], line.strip()
         if text.startswith("Enabled:"):
             output.enabled = text.partition(":")[2].strip() == "yes"
-        elif text == "Modes:":
-            output.lists_modes = True
         elif text.startswith("Scale:"):
             try:
                 output.scale = float(text.partition(":")[2])
             except ValueError:
                 pass
-        elif (mode := MODE_LINE.match(line)) and "current" in [flag.strip() for flag in (mode.group(4) or "").split(",")]:
-            width, height, hz = mode.group(1, 2, 3)
-            output.mode = (int(width), int(height), round(float(hz) * 1000) if hz else 0)
+        elif found := MODE_LINE.match(line):
+            width, height, hz, flags = found.groups()
+            mode = (int(width), int(height), round(float(hz) * 1000) if hz else 0)
+            output.modes.append(mode)
+            if "current" in [flag.strip() for flag in (flags or "").split(",")]:
+                output.mode = mode
     return outputs
 
 
+def is_the_wanted_mode(mode: Mode) -> bool:
+    width, height, refresh = mode
+    return (width, height) == (WIDTH, HEIGHT) and abs(refresh - REFRESH_MHZ) < REFRESH_TOLERANCE_MHZ
+
+
+def can_have(output: Output) -> bool:
+    """Whether kanshi can give this output the wanted mode: one of its modes is that mode."""
+    return any(is_the_wanted_mode(mode) for mode in output.modes)
+
+
 def is_right(output: Output) -> bool:
-    """Whether this output shows the picture the room wants, or is nothing to put right."""
-    if not output.enabled or not output.lists_modes:
+    """Whether this output shows the picture the room wants, or is nothing kanshi could put right."""
+    if not output.enabled or not can_have(output):
         return True
-    if output.mode is None:
-        return False
-    width, height, refresh = output.mode
-    return ((width, height) == (WIDTH, HEIGHT) and abs(refresh - REFRESH_MHZ) < REFRESH_TOLERANCE_MHZ
+    return (output.mode is not None and is_the_wanted_mode(output.mode)
             and (output.scale is None or abs(output.scale - SCALE) < 0.001))
 
 
 def is_wanted(randr: str) -> bool:
-    """Whether wlr-randr's answer shows the picture the room wants on every enabled output. No screen at all (the TV off) is nothing
-    to put right."""
+    """Whether wlr-randr's answer leaves nothing to put right on any output. No screen at all (the TV off) is nothing to put right."""
     return all(is_right(output) for output in read_outputs(randr))
 
 
@@ -111,7 +121,12 @@ def watch(run: Callable = subprocess.run, sleep: Callable[[float], None] = time.
             say(f"The TV's picture is not kept: wlr-randr could not be run ({e}). It comes with the wlr-randr package.")
             return 1
         randr = answer.stdout if answer.returncode == 0 else ""     # no desktop to ask (yet) is nothing to put right
-        if is_wanted(randr):
+        outputs = read_outputs(randr)
+        for output in outputs:
+            if output.enabled and not can_have(output) and ("mode", output.name) not in told:
+                told.add(("mode", output.name))
+                say(f"{output.name} offers no {WIDTH}x{HEIGHT} mode at 60 Hz, so kanshi cannot give it that picture: it is left as it is")
+        if all(is_right(output) for output in outputs):
             wait, tries, signalled_for = EVERY_S, 0, None
             continue
         if randr != signalled_for:                                    # the screen changed: signalling may help again
@@ -127,8 +142,8 @@ def watch(run: Callable = subprocess.run, sleep: Callable[[float], None] = time.
                 say(f"kanshi could not be told to put the TV's picture back: {e}")
         tries += 1
         if tries == TRIES:
-            say(f"The TV's picture is still not {WIDTH}x{HEIGHT} at 60 Hz after kanshi was told {TRIES} times (a screen without that "
-                f"mode cannot have it): it is looked at once a minute now, and kanshi told again when the screen changes")
+            say(f"The TV's picture is still not {WIDTH}x{HEIGHT} at 60 Hz after kanshi was told {TRIES} times: it is looked at once a "
+                f"minute now, and kanshi told again when the screen changes")
             wait = PATIENT_S
     return 0
 
