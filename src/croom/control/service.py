@@ -35,7 +35,8 @@ from croom.control.https import HttpsProblem, RoomHttps
 from croom.control.qr import matrix as qr_matrix
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
-from croom.core.config import CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, room_language
+from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
+                               room_language)
 from croom.core.logs import logged
 from croom.links import link_is_jitsi, link_teams_meeting, teams_refusal
 from croom.core.service import Service
@@ -328,7 +329,8 @@ class ControlService(Service):
     Room control service ("control" under the ServiceManager).
 
     Args:
-        config: dict with host, port, room_name, room_location, room_company (the organization's name on the
+        config: dict with host, port, room_name, meeting_name (Name in meetings: the name the room joins calls under, blank for the
+            room's name), room_location, room_company (the organization's name on the
             door sign), language (the room's screens' language, croom.core.config.LANGUAGES; English when absent), static_dir, screensaver (the default idle style) and settings_file (where the chosen
             style is kept).
         meeting: the MeetingService instance, or None.
@@ -418,6 +420,8 @@ class ControlService(Service):
         self._host = str(self.config.get("host", "0.0.0.0"))
         self._port = int(self.config.get("port", 8080))
         self._room_name = self.config.get("room_name", "Conference Room")
+        # The name the room joins calls under and is known by in them (Settings, Meetings, Name in meetings; blank is the room's name)
+        self._meeting_name = name_in_meetings(self.config.get("meeting_name"), self._room_name)
         self._room_location = self.config.get("room_location", "")
         self._room_company = self.config.get("room_company", DEFAULT_COMPANY)
         self._sign_camera_password = str(self.config.get("sign_camera_password") or "")   # the door signs' camera (spec 2026-11-06)
@@ -2611,7 +2615,7 @@ class ControlService(Service):
         provider = getattr(self._meeting, "active_provider", None)
         platform = getattr(provider, "name", None) or getattr(self._meeting.current_meeting, "platform", None)
         return NotesCall(platform, self._meeting_state() == "connected", provider,
-                         getattr(self._meeting, "jitsi_domains", None) or [], self._room_name, self._language)
+                         getattr(self._meeting, "jitsi_domains", None) or [], self._meeting_name, self._language)
 
     def _booking_organizer(self) -> Optional[str]:
         """The organizer of the booking under way, to whom the notes may be mailed (spec 2026-11-30 AI in the room, phase 4), or None:
@@ -3963,7 +3967,7 @@ class ControlService(Service):
         try:
             # The organizer goes only when the booking has one (Google Meet's participants list is read as them)
             extra = {"organizer": organizer} if organizer else {}
-            await self._meeting.join_meeting(url, display_name=self.config.get("meeting_name") or self._room_name, passcode=passcode, **extra)
+            await self._meeting.join_meeting(url, display_name=self._meeting_name, passcode=passcode, **extra)
         except asyncio.CancelledError:
             raise
         except Exception as e:

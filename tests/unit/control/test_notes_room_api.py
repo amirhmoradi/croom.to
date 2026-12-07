@@ -55,7 +55,7 @@ class Clock:
 class Room:
     """A running room with HTTPS, a table screen at 127.0.0.1 (allowed, or not), and Meeting notes on the stand-in services."""
 
-    def __init__(self, tmp_path, services, enabled=True, allowed=True):
+    def __init__(self, tmp_path, services, enabled=True, allowed=True, **settings):
         self.tmp_path, self.allowed = tmp_path, allowed
         self.config = NotesConfig(enabled=enabled, speech_address=services.openai_address, speech_model="whisper-large-v3",
                                   text_address=services.openai_address, text_model="llama3.3")
@@ -70,7 +70,7 @@ class Room:
         self.meeting = StubMeeting()
         self.service = ControlService(
             config={"host": "127.0.0.1", "port": 0, "room_name": "Lab", "settings_file": str(tmp_path / "control-settings.json"),
-                    "https_port": 0, "https_dir": str(tmp_path / "https")},
+                    "https_port": 0, "https_dir": str(tmp_path / "https"), **settings},
             meeting=self.meeting, find_devices=no_room_devices, keyboard=StubKeyboard(), registry=self.registry, notes=self.notes,
             https=RoomHttps(tmp_path / "https", names=lambda: ["127.0.0.1", "localhost"], hostname="croom-room"),
             addresses=lambda port, host: {"url": None, "name_url": None})

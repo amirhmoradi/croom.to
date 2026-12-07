@@ -27,7 +27,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 from croom.meeting.meet_page import (
     GATHER_PRIVATE, MARK_CLOSE, NAMES_OF, PAGE_STATE, READ_DIALOGS, RECORD_ELEMENTS, UNMARK_CLOSE,
@@ -194,7 +194,7 @@ class MeetCapture:
     ANSWER_S = 10            # a page script or a screenshot answers within this
     LIMIT_S = 60             # the whole capture
 
-    def __init__(self, page, redact: Optional[Redactor] = None, screenshots: bool = True, room_name: str = "",
+    def __init__(self, page, redact: Optional[Redactor] = None, screenshots: bool = True, room_names: Sequence[str] = (),
                  lock: Optional[asyncio.Lock] = None, in_call: Optional[Callable[[], bool]] = None,
                  on_meet: Optional[Callable[[], bool]] = None):
         self.page = page
@@ -206,7 +206,8 @@ class MeetCapture:
         self._lock = lock if lock is not None else asyncio.Lock()
         self.redact = redact if redact is not None else Redactor()
         self.screenshots = bool(screenshots)
-        self.room_name = room_name or ""
+        # The names the room's own tile can carry (the name it joined under, and the room's name): its menu is the one naming one of them, or "you"
+        self.room_names = [str(name).lower() for name in room_names if name]
         self.images: Dict[str, bytes] = {}
         self.pressed: List[str] = []
         self._facts: Dict[str, str] = {}
@@ -495,8 +496,7 @@ class MeetCapture:
             if found:
                 break
         if own:
-            room = self.room_name.lower()
-            found = [(e, n) for e, n in found if (room and room in n.lower()) or re.search(r"\byou\b", n, re.I)]
+            found = [(e, n) for e, n in found if any(room in n.lower() for room in self.room_names) or re.search(r"\byou\b", n, re.I)]
         if not found:
             return None
         element, label = found[0]

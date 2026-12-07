@@ -569,8 +569,8 @@ _FIND = r"""
         return [...(root.matches && root.matches(pool) ? [root] : []), ...root.querySelectorAll(pool)]; })
       .filter((el) => drawn(el) && enabled(el));
     if (arg.own) {
-      const room = String(arg.own).toLowerCase();
-      candidates = candidates.filter((el) => { const n = nameOf(el).toLowerCase(); return (room && n.includes(room)) || /\byou\b/.test(n); });
+      const rooms = [].concat(arg.own).map((name) => String(name || "").toLowerCase()).filter(Boolean);
+      candidates = candidates.filter((el) => { const n = nameOf(el).toLowerCase(); return rooms.some((room) => n.includes(room)) || /\byou\b/.test(n); });
     }
     for (const word of arg.labels) {
       const el = candidates.find((c) => arg.exact ? nameOf(c).toLowerCase() === word.toLowerCase() : starts(nameOf(c), [word]));

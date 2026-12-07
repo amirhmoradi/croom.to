@@ -34,6 +34,7 @@ from croom.core.config import (
     DEFAULT_PLATFORMS,
     UNSUPPORTED_PLATFORMS,
     DEFAULT_REACTIONS,
+    name_in_meetings,
 )
 
 
@@ -93,6 +94,18 @@ class TestMeetingConfig:
         assert config.auto_leave is True
         assert config.camera_default_on is True
         assert config.mic_default_on is True
+
+    def test_the_name_in_meetings_is_blank_by_default_and_trimmed_as_the_file_is_read(self):
+        assert MeetingConfig().display_name == ""                       # every room joins under its own name until one is set
+        assert Config.from_dict({"meeting": {"display_name": "  Boardroom "}}).meeting.display_name == "Boardroom"
+        for blank in ("   ", None, ""):
+            assert Config.from_dict({"meeting": {"display_name": blank}}).meeting.display_name == ""
+        assert Config.from_dict({"meeting": {"display_name": "Boardroom"}}).to_dict()["meeting"]["display_name"] == "Boardroom"
+
+    def test_the_room_joins_under_its_name_in_meetings_else_the_room_s_name_else_conference_room(self):
+        assert name_in_meetings("Boardroom", "B2-014") == "Boardroom"
+        assert name_in_meetings("   ", "B2-014") == name_in_meetings("", "B2-014") == name_in_meetings(None, "B2-014") == "B2-014"
+        assert name_in_meetings("", "  ") == "Conference Room"
 
 
 class TestAIConfig:

@@ -758,6 +758,11 @@ class GoogleMeetProvider(MeetingProvider):
                 return
             await self._read_controls()
 
+    def _own_names(self) -> List[str]:
+        """The names the room's own tile can carry in the call: the name it joined under (Name in meetings, which a guest browser types),
+        then the room's name. A signed-in profile joins under the account's own name, and its tile is found by "you"."""
+        return list(dict.fromkeys(n for n in (self._name_in_call, self._room_name) if n))
+
     def _is_room(self, name: str) -> bool:
         """Whether a name the Meet API gives is the room's own in the call: the name it joined under, or the room's name (any case)."""
         said = " ".join(str(name).split()).casefold()
@@ -1026,10 +1031,10 @@ class GoogleMeetProvider(MeetingProvider):
         state = await self._answered(self._page.evaluate(READ_PANELS, MEET))
         return {"open": list(state.get("open") or []), "pressed": list(state.get("pressed") or [])}
 
-    async def _press_label(self, labels: List[str], container: Any = None, *, exact: bool = False, own: Optional[str] = None,
+    async def _press_label(self, labels: List[str], container: Any = None, *, exact: bool = False, own: Optional[List[str]] = None,
                            buttons: bool = False) -> Optional[str]:
-        """Press what PRESS_BY_LABEL finds for the words, where the container says (`exact`: the whole label; `own`: only one naming the room
-        or "you"; `buttons`: only a button, never a switch, check box, radio, option or menu item): the label pressed, or None (nothing was
+        """Press what PRESS_BY_LABEL finds for the words, where the container says (`exact`: the whole label; `own`: only one naming one of
+        these names of the room (_own_names) or "you"; `buttons`: only a button, never a switch, check box, radio, option or menu item): the label pressed, or None (nothing was
         pressed)."""
         arg = self._by_label(labels, container, exact, own)
         if buttons:
@@ -1041,7 +1046,7 @@ class GoogleMeetProvider(MeetingProvider):
         return await self._answered(self._page.evaluate(STATE_BY_LABEL, self._by_label(labels, container, False, None)))
 
     @staticmethod
-    def _by_label(labels: List[str], container: Any, exact: bool, own: Optional[str]) -> Dict[str, Any]:
+    def _by_label(labels: List[str], container: Any, exact: bool, own: Optional[List[str]]) -> Dict[str, Any]:
         arg = {"meet": MEET, "labels": list(labels), "container": container}
         if exact:
             arg["exact"] = True
@@ -1453,7 +1458,7 @@ class GoogleMeetProvider(MeetingProvider):
             return None
 
         async def choose():
-            if await self._press_label(MEET["tile_menu"], own=self._room_name) is None:
+            if await self._press_label(MEET["tile_menu"], own=self._own_names()) is None:
                 raise MeetingControlError("Meet's menu for the room's own tile isn't on the screen")
             offered = await self._until(which)
             if not offered:
@@ -1686,7 +1691,7 @@ class GoogleMeetProvider(MeetingProvider):
         # never sent in the middle of one, and waits for one key, not the whole minute.
         # It opens nothing new once the call is no longer connected (a Leave, the agent's shutdown), and presses nothing once the TV has left
         # Meet's page.
-        capture = MeetCapture(self._page, screenshots=screenshots, room_name=self._room_name, lock=self._pressing,
+        capture = MeetCapture(self._page, screenshots=screenshots, room_names=self._own_names(), lock=self._pressing,
                               in_call=lambda: self._state == MeetingState.CONNECTED,
                               on_meet=lambda: self._state in (MeetingState.CONNECTED, MeetingState.LEAVING))
         self._capturing = True   # a tap on the table's box is refused in words meanwhile, not held for the minute

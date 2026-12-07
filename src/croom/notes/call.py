@@ -8,7 +8,7 @@ the organization's). The server is the one the meeting's frame really comes from
 starting (croom.meeting.providers.jitsi.JitsiProvider.notes_server): never a link's text. Zoom, Google Meet, Teams and any other
 Jitsi server: no notes, and the refusal says why.
 
-**What the call is told**, before a second of sound is kept: the room's name becomes "Room name (taking notes)", and the room writes in
+**What the call is told**, before a second of sound is kept: the room's name in the call becomes "Room name (taking notes)", and the room writes in
 the chat that it is taking notes and that anyone in the room can stop it. Both must be confirmed by Jitsi's own events, or nothing is
 recorded. When the notes stop, the name goes back and the chat says so. The words are in the room's language, from the room screens'
 catalogs (static/i18n-<lang>.js), since the people on the call are most likely the organization's.
@@ -129,7 +129,8 @@ class NotTold(Exception):
 class Call:
     """The call the room is in, as the notes see it: its platform, whether the room is in it, the server it is really on, and the
     telling. `provider` is the meeting's provider (a JitsiProvider has notes_server and tell_notes); `joined` the servers the room may
-    join; `room` the room's name, which the call knew it by at the join."""
+    join; `room` the name the call knew the room by at the join (Name in meetings, else the room's name: croom.core.config.name_in_meetings),
+    which the notes add their words to and put back."""
 
     def __init__(self, platform: Optional[str], connected: bool, provider: Any, joined: Sequence[str], room: str, language: str = "en"):
         self.platform = platform

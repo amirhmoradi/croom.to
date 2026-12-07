@@ -110,7 +110,7 @@ async def fake_meet():
 
 
 def quick(page, **options):
-    capture = MeetCapture(page, room_name="Room 1", **options)
+    capture = MeetCapture(page, room_names=["Room 1"], **options)
     capture.OPEN_WAIT_S, capture.CLOSE_WAIT_S, capture.POLL_S = 0.5, 0.4, 0.05
     return capture
 
