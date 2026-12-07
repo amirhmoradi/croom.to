@@ -85,20 +85,22 @@ remove_services() {
 }
 
 # What the installer left in the room user's own folders that would now point at nothing: the Start Croom icon, and the
-# line of labwc's autostart that parks the TV's pointer with the room's Python. The rest of the autostart is kept.
+# lines of labwc's autostart that run the room's Python: the one that parks the TV's pointer and the one that keeps the TV's
+# picture. The rest of the autostart is kept.
 remove_from_home() {
     local user="$1" home autostart line tmp
     home=$(home_of "$user") || return 0
     rm -f -- "$home/Desktop/croom.desktop"
     autostart="$home/.config/labwc/autostart"
-    line="$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &"
-    if [[ -f "$autostart" ]] && grep -qxF "$line" "$autostart"; then
-        tmp=$(mktemp "$autostart.XXXXXX") || return 0
-        grep -vxF "$line" "$autostart" > "$tmp" || true
-        chown --reference="$autostart" "$tmp" 2>/dev/null || true
-        chmod --reference="$autostart" "$tmp" 2>/dev/null || true
-        mv -f "$tmp" "$autostart"
-    fi
+    for line in "$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &" "$INSTALL_DIR/venv/bin/python -m croom.tv.keep_screen_mode &"; do
+        if [[ -f "$autostart" ]] && grep -qxF "$line" "$autostart"; then
+            tmp=$(mktemp "$autostart.XXXXXX") || return 0
+            grep -vxF "$line" "$autostart" > "$tmp" || true
+            chown --reference="$autostart" "$tmp" 2>/dev/null || true
+            chmod --reference="$autostart" "$tmp" 2>/dev/null || true
+            mv -f "$tmp" "$autostart"
+        fi
+    done
 }
 
 remove_room() {
