@@ -77,6 +77,7 @@ describe('the words', () => {
 class Webhook {
   readonly requests: Array<{ method: string; url: string; headers: IncomingMessage['headers']; body: string }> = [];
   statuses: number[] = [];
+  location = '';
   private server: Server = createServer((req, res) => {
     let body = '';
     req.setEncoding('utf8');
@@ -84,6 +85,7 @@ class Webhook {
     req.on('end', () => {
       this.requests.push({ method: req.method || '', url: req.url || '', headers: req.headers, body });
       res.statusCode = this.statuses.shift() ?? 200;
+      if (this.location && res.statusCode >= 300 && res.statusCode < 400) res.setHeader('Location', this.location);
       res.end('{}');
     });
   });
@@ -151,6 +153,18 @@ describe('each format, sent to a stand-in webhook', () => {
     const [req] = hook.requests;
     expect([req.method, req.url, req.headers['content-type']]).toEqual(['POST', '/services/T0/B0/x', 'application/json']);
     expect(JSON.parse(req.body)).toEqual({ text: 'Croom: Salle Écoute has been offline for 5 minutes.' });
+  });
+
+  it('does not follow a redirect, and does not try again after one', async () => {
+    for (const status of [301, 302, 307, 308]) {
+      hook.requests.length = 0;
+      hook.statuses = [status];
+      hook.location = `${hook.base}/elsewhere`;
+      expect(await deliver(settings('json', '/hook', 'tk_secret'), alert)).toEqual({
+        ok: false, retry: false, why: `it answered ${status}; the dashboard does not follow redirects`,
+      });
+      expect(hook.requests.map((req) => req.url)).toEqual(['/hook']); // nothing went to /elsewhere
+    }
   });
 
   it('is tried again after a 429, a 5xx or no answer, and not after another 4xx', async () => {

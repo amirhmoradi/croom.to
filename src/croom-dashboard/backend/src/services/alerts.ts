@@ -168,9 +168,14 @@ export async function deliver(settings: AlertSettings, alert: Alert): Promise<Ou
       headers: request.headers,
       body: request.body,
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      // A redirect would carry the message, and on 307 or 308 its token, to wherever it points: it is not followed
+      redirect: 'manual',
     });
     await res.arrayBuffer().catch(() => undefined);
     if (res.ok) return { ok: true, retry: false, why: String(res.status) };
+    if (res.status >= 300 && res.status < 400) {
+      return { ok: false, retry: false, why: `it answered ${res.status}; the dashboard does not follow redirects` };
+    }
     return { ok: false, retry: res.status === 429 || res.status >= 500, why: `it answered ${res.status}` };
   } catch (error) {
     // The error's own words can carry the URL: only its kind is kept.
