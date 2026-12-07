@@ -73,6 +73,21 @@ changing it, restart the dashboard with
 `kubectl --namespace croom rollout restart deployment/croom-dashboard`. A new
 `JWT_SECRET` signs everyone out.
 
+Optional: `METRICS_TOKEN`, `ALERT_WEBHOOK_URL` and `ALERT_WEBHOOK_TOKEN`, in
+the same Secret, or as `secrets.metricsToken`, `secrets.alertWebhookUrl` and
+`secrets.alertWebhookToken` for a Secret the chart makes. Each turns on
+something that is off without it: `GET /metrics` for Prometheus (the token is
+32 characters or more, and the only guard of that route), and a message to the
+webhook when a room has been offline for `alerts.offlineMinutes` (5) and when
+it is back, in the format `alerts.webhookFormat` names (`json`, `ntfy`,
+`matrix` or `slack-compatible`). The pod reads the three with
+`optional: true`, so a Secret without them is no error. The webhook is sent a
+room's name and whether it went offline or came back, nothing else.
+`deploy/dashboard/README.md` has the scrape example and the Grafana board.
+
+    kubectl --namespace croom patch secret croom-dashboard-secrets --type merge \
+      -p "{\"stringData\": {\"METRICS_TOKEN\": \"$(openssl rand -hex 32)\"}}"
+
 ## 3. Install
 
 With your own PostgreSQL (the dashboard is tested against PostgreSQL 16),
@@ -356,6 +371,8 @@ Delete them yourself when you mean to delete the data.
 | `admin.email` | none, required | The first admin: `ADMIN_EMAIL`. |
 | `secrets.existingSecret` | none | Your Secret with `JWT_SECRET`, `DB_PASSWORD`, `ADMIN_PASSWORD`. Recommended. |
 | `secrets.jwtSecret`, `secrets.dbPassword`, `secrets.adminPassword` | none | The same three, for a Secret the chart makes. |
+| `secrets.metricsToken`, `secrets.alertWebhookUrl`, `secrets.alertWebhookToken` | none | Optional, for a Secret the chart makes: `/metrics` and the alerts (section 2). |
+| `alerts.webhookFormat`, `alerts.offlineMinutes` | `json`, `5` | `ALERT_WEBHOOK_FORMAT` and `ALERT_OFFLINE_MINUTES`. |
 | `database.host`, `database.port`, `database.name`, `database.user` | none, `5432`, `croom`, `croom` | An external PostgreSQL. |
 | `database.existingSecret`, `database.existingSecretKey` | none, `password` | Another Secret to read the database password from. |
 | `postgresql.enabled` | `false` | The small bundled PostgreSQL. Not for production. |
@@ -385,7 +402,10 @@ development machine, and what each run shows:
   missing image; two replicas, a short or placeholder `JWT_SECRET`, both kinds
   of secrets at once, no database, `trustProxy: true` and an Ingress without a
   host are each refused with their message. (`helm lint` with the defaults
-  passes: Helm's lint turns a chart's refusals into notes.)
+  passes: Helm's lint turns a chart's refusals into notes.) The optional keys
+  for `/metrics` and the alerts were added later, and rendered and linted with
+  the same two versions of Helm, and checked with kubeconform against
+  Kubernetes 1.31.
 - **kubeconform 0.8.0, strict**, on what each value set rendered to, against
   the schemas of Kubernetes 1.27, 1.31, 1.34 and the current development
   branch. This shows every object has the fields and types the API expects.

@@ -28,6 +28,8 @@ BACKEND = REPO / "src" / "croom-dashboard" / "backend"
 HELM = shutil.which("helm")
 VALUE_SETS = ("external-database", "bundled-database", "ingress")
 SECRET_KEYS = ("JWT_SECRET", "DB_PASSWORD", "ADMIN_PASSWORD")
+# Keys the Secret may hold, each turning on something that is off without it: /metrics and the alerts
+OPTIONAL_SECRET_KEYS = ("METRICS_TOKEN", "ALERT_WEBHOOK_URL", "ALERT_WEBHOOK_TOKEN")
 
 
 def flat(path: Path) -> str:
@@ -131,7 +133,8 @@ def test_one_replica_is_the_rule_and_more_is_refused():
 
 def test_no_secret_has_a_default():
     secrets = values()["secrets"]
-    assert secrets == {"existingSecret": "", "jwtSecret": "", "dbPassword": "", "adminPassword": ""}
+    assert secrets == {"existingSecret": "", "jwtSecret": "", "dbPassword": "", "adminPassword": "",
+                       "metricsToken": "", "alertWebhookUrl": "", "alertWebhookToken": ""}
     assert values()["database"]["existingSecret"] == ""
     everything = "".join(path.read_text(encoding="utf-8") for path in TEMPLATES.iterdir())
     for maker in ("randAlpha", "randAscii", "randNumeric", "randBytes", "genPrivateKey", "derivePassword", "uuidv4", "htpasswd", "lookup"):
@@ -145,12 +148,30 @@ def test_no_secret_has_a_default():
     assert not re.search(r"- name: (JWT_SECRET|DB_PASSWORD|ADMIN_PASSWORD|POSTGRES_PASSWORD|PGPASSWORD)\n\s+value:", everything)
     secret = template("secret.yaml")
     assert "{{- if not .Values.secrets.existingSecret }}" in secret
-    assert sorted(re.findall(r"^  ([A-Z_]+): ", secret, re.M)) == sorted(SECRET_KEYS)
+    assert sorted(re.findall(r"^  ([A-Z_]+): ", secret, re.M)) == sorted(SECRET_KEYS + OPTIONAL_SECRET_KEYS)
     for refusal in ("No secrets are set.", "secrets.adminPassword is not set.", "secrets.dbPassword is not set",
                     "The chart has no default secret and never makes one up."):
         assert refusal in HELPERS, refusal
     assert "Three secrets, none with a default. The chart never makes one up" in README
     assert "Recommended: make the Secret yourself" in README
+
+
+def test_metrics_and_alerts_are_off_unless_set_and_their_secrets_come_from_the_secret():
+    assert values()["alerts"] == {"webhookFormat": "json", "offlineMinutes": 5}
+    alerts = (BACKEND / "src" / "services" / "alerts.ts").read_text(encoding="utf-8")
+    assert "export const ALERT_FORMATS = ['json', 'ntfy', 'matrix', 'slack-compatible'] as const;" in alerts
+    assert "export const DEFAULT_OFFLINE_MINUTES = 5;" in alerts and "export const MAX_OFFLINE_MINUTES = 24 * 60;" in alerts
+    schema = json.loads((CHART / "values.schema.json").read_text(encoding="utf-8"))["properties"]["alerts"]["properties"]
+    assert schema["webhookFormat"]["enum"] == ["json", "ntfy", "matrix", "slack-compatible"]
+    assert (schema["offlineMinutes"]["minimum"], schema["offlineMinutes"]["maximum"]) == (1, 1440)
+    # each optional key reaches the pod from the Secret, and a Secret without it is no error
+    for key in OPTIONAL_SECRET_KEYS:
+        assert re.search(rf"- name: {key}\n\s+valueFrom:\n\s+secretKeyRef:\n\s+name: {{{{ include \"croom-dashboard.secretName\" \. }}}}\n"
+                         rf"\s+key: {key}\n\s+optional: true\n", DEPLOYMENT), key
+    assert "secrets.metricsToken is shorter than 32 characters" in HELPERS
+    assert "export const JWT_SECRET_MIN_LENGTH = 32;" in (BACKEND / "src" / "security.ts").read_text(encoding="utf-8")
+    assert "jwtSecretProblem(token)" in (BACKEND / "src" / "services" / "prometheus.ts").read_text(encoding="utf-8")
+    assert "Optional: `METRICS_TOKEN`, `ALERT_WEBHOOK_URL` and `ALERT_WEBHOOK_TOKEN`" in README
 
 
 def test_the_chart_refuses_a_signing_secret_the_backend_would_refuse():
@@ -422,6 +443,25 @@ def test_what_cannot_work_is_refused():
     assert "postgresql.enabled is true and database.host is set" in refused(*external, "--set", "postgresql.enabled=true")
     assert "ingress.enabled is true and ingress.host is not set" in refused(*external, "--set", "ingress.enabled=true")
     assert "additional properties 'existingsecret' not allowed" in refused(*external, "--set", "secrets.existingsecret=x")     # a mistyped key
+
+
+@needs_helm
+def test_metrics_and_alerts_from_the_secret_the_chart_makes_or_yours():
+    token = "0123456789abcdef0123456789abcdef"
+    objects = render("bundled-database", "--set", f"secrets.metricsToken={token}", "--set", "secrets.alertWebhookUrl=http://ntfy.example.com/rooms",
+                     "--set", "alerts.webhookFormat=ntfy", "--set", "alerts.offlineMinutes=10")
+    secret = one(objects, "Secret", "croom-dashboard")
+    assert sorted(secret["stringData"]) == sorted(SECRET_KEYS + ("METRICS_TOKEN", "ALERT_WEBHOOK_URL"))   # no empty key for the token not given
+    assert secret["stringData"]["METRICS_TOKEN"] == token
+    env = environment(one(objects, "Deployment", "croom-dashboard")["spec"]["template"]["spec"]["containers"][0])
+    for key in OPTIONAL_SECRET_KEYS:
+        assert env[key] == {"secretKeyRef": {"name": "croom-dashboard", "key": key, "optional": True}}, key
+    assert (env["ALERT_WEBHOOK_FORMAT"], env["ALERT_OFFLINE_MINUTES"]) == ("ntfy", "10")
+    external = ("-f", str(CHART / "ci" / "external-database-values.yaml"))
+    assert "Put them in your Secret as METRICS_TOKEN" in refused(*external, "--set", f"secrets.metricsToken={token}")
+    bundled = ("-f", str(CHART / "ci" / "bundled-database-values.yaml"))
+    assert "secrets.metricsToken is shorter than 32 characters" in refused(*bundled, "--set", "secrets.metricsToken=short")
+    assert "webhookFormat" in refused(*bundled, "--set", "alerts.webhookFormat=teams")
 
 
 @needs_helm
