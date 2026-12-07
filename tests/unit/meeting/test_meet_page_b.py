@@ -80,3 +80,18 @@ async def test_the_message_box_is_focused_only_when_it_is_drawn_and_never_the_se
     assert await page.evaluate("document.activeElement.tagName") == "BODY"
     page = await fake_meet(PAGE.replace(CHAT_BOX, CHAT_BOX.replace("<textarea", '<textarea style="display:none"')))   # a box that is not drawn
     assert await page.evaluate(FOCUS_CHAT_BOX, MEET) is False
+
+
+# Two tiles' menus, neither saying "you": the room, named "Room 1", joined as a guest under its Name in meetings, "Boardroom"
+TILES = """<!DOCTYPE html><html><body>
+<div data-participant-id="p1"><span>Pat Doe</span><button aria-label="More options for Pat Doe">more_vert</button></div>
+<div data-participant-id="p2"><span>Boardroom</span><button aria-label="More options for Boardroom">more_vert</button></div>
+</body></html>"""
+
+
+async def test_the_rooms_own_tile_menu_is_found_by_any_of_its_names_and_never_another_persons(fake_meet):  # noqa: F811
+    page = await fake_meet(TILES)
+    menu = MEET["tile_menu"]
+    assert await page.evaluate(PRESS_BY_LABEL, {"meet": MEET, "labels": menu, "own": ["Room 1"]}) is None       # the call never saw that name
+    assert await page.evaluate(PRESS_BY_LABEL, {"meet": MEET, "labels": menu, "own": ["Boardroom", "Room 1"]}) == "More options for Boardroom"
+    assert await page.evaluate(PRESS_BY_LABEL, {"meet": MEET, "labels": menu, "own": "boardroom"}) == "More options for Boardroom"

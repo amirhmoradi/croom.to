@@ -27,6 +27,15 @@ def test_meet_provider_gets_the_display_and_the_room_name():
     assert provider.room_name == "Room 3"
 
 
+def test_meet_knows_its_own_tile_by_the_name_it_joined_under_then_the_room_s_name():
+    provider = build_provider("google_meet", Config.from_dict({"room": {"name": "Room 3"}}), None)
+    assert provider._own_names() == ["Room 3"]
+    provider._name_in_call = "Boardroom"        # Name in meetings, which a guest browser types into Meet's name field
+    assert provider._own_names() == ["Boardroom", "Room 3"]
+    provider._name_in_call = "Room 3"
+    assert provider._own_names() == ["Room 3"]
+
+
 def test_meet_provider_without_a_room_name_is_called_conference_room():
     provider = build_provider("google_meet", Config.from_dict({"room": {"name": ""}}), None)
     assert provider.display is None
