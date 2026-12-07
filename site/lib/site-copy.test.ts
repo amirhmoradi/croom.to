@@ -277,6 +277,21 @@ describe("pages", () => {
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
   });
 
+  // docs/reference.md, "Metrics and alerts from the dashboard": the dashboard sends a webhook you set a room's name and when it went
+  // offline or came back. The item that names the dashboard says so, in every language, just before GitHub's.
+  test("privacy: the dashboard's item names the webhook for alerts, and what it is sent", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const github = items.findIndex((i) => i.includes("GitHub"));
+      expect(github, l).toBeGreaterThan(0);
+      expect(items[github - 1], l).toMatch(/webhook/i);
+    }
+    const items = texts(SITE_COPY.en.privacy);
+    expect(items).toContain(
+      "Your own dashboard, if you run one. It sends nothing on, unless you give it a webhook for alerts: then it sends that webhook a room's name, and when the room went offline or came back.",
+    );
+  });
+
   // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
   // Microsoft. A list that names Microsoft for the calendar and leaves Teams out would hide it.
   test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
