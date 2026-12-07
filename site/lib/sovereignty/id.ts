@@ -83,7 +83,7 @@ const COPY: SovereigntyCopy = {
     { q: "Koneksi internet terputus", a: "Halaman milik ruangan itu sendiri berasal dari komputer ruangan, di jaringan Anda, jadi layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet memerlukan internet, karena layanan-layanan itu ada di internet." },
     { q: "Dasbor mati", a: "Ruangan bergabung ke rapat tanpa dasbor. Dasbor menampilkan ruangan; dasbor tidak menjalankannya." },
     { q: "Sebuah Raspberry Pi rusak", a: "Beli yang baru, atau pakai PC, lalu instal ulang ruangan dari file konfigurasi dan kuncinya." },
-    { q: "Pembaruan bermasalah", a: "Ruangan kembali sendiri ke versi yang dijalankannya sebelumnya, jika tidak kembali berjalan normal." },
+    { q: "Pembaruan bermasalah", a: "Komputer ruangan dan Raspberry Pi di meja kembali sendiri ke versi yang dijalankan sebelumnya, jika versi baru tidak mau berjalan." },
     { q: "Sebuah layanan rapat mengubah harga atau ketentuannya", a: "Ruangan bukan produk layanan itu. Ruangan bergabung ke Zoom, Google Meet, dan Jitsi Meet di server yang Anda tentukan, dan Anda bisa berhenti memakai yang mana pun di antaranya tanpa mengganti ruangan." },
     { q: "Proyek Croom berhenti", a: "Tidak ada apa pun di ruangan yang menghubungi kami, jadi tidak ada yang berhenti. Perangkat lunaknya tetap Anda pegang, begitu juga hak untuk mengubahnya." },
   ],
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
-      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
+      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri yang dikirim kepada kami. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
     },
     {
       q: "Apakah Croom cocok untuk sektor yang diatur ketat dan pekerjaan yang bersifat rahasia?",

@@ -84,7 +84,7 @@ const COPY: SovereigntyCopy = {
     { q: "Die Internetverbindung fällt aus", a: "Die eigenen Seiten des Raums kommen vom Raumcomputer, in deinem Netzwerk. Tischbildschirm und Türschild lassen sich also weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting braucht das Internet, weil diese Dienste im Internet sind." },
     { q: "Das Dashboard ist ausgefallen", a: "Räume treten Meetings auch ohne Dashboard bei. Das Dashboard zeigt die Räume; es betreibt sie nicht." },
     { q: "Ein Raspberry Pi geht kaputt", a: "Kauf einen anderen oder nimm einen PC, und installiere den Raum neu, mit seiner Konfigurationsdatei und seinen Schlüsseln." },
-    { q: "Ein Update geht schief", a: "Läuft ein Raum danach nicht einwandfrei, kehrt er von selbst zu der Version zurück, die vorher lief." },
+    { q: "Ein Update geht schief", a: "Der Raumcomputer und der Raspberry Pi am Tisch kehren von selbst zu der Version zurück, die vorher lief, wenn die neue nicht startet." },
     { q: "Ein Meeting-Dienst ändert seinen Preis oder seine Bedingungen", a: "Der Raum ist kein Produkt dieses Dienstes. Er tritt Zoom und Google Meet bei sowie Jitsi Meet auf einem Server, den du angibst, und du kannst auf jedes davon verzichten, ohne den Raum zu ersetzen." },
     { q: "Das Croom-Projekt hört auf", a: "Nichts in einem Raum meldet sich bei uns, also hört auch nichts auf. Du behältst die Software und das Recht, sie zu ändern." },
   ],
@@ -105,7 +105,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Sendet Croom Daten an seine Macher?",
-      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest. Und mit dem Mail-Relay, das du angibst, wenn jemand am Tisch darum bittet, die Notizen per E-Mail zu schicken.",
+      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest. Und mit dem Mail-Relay, das du angibst, wenn jemand am Tisch darum bittet, die Notizen per E-Mail zu schicken.",
     },
     {
       q: "Eignet sich Croom für regulierte Branchen und vertrauliche Arbeit?",
