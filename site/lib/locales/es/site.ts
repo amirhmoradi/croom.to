@@ -118,7 +118,7 @@ export const SITE_ES: SiteCopy = {
       { title: "El televisor forma parte de la sala", body: "Croom encuentra el televisor en la red, lo enciende antes de una reunión y pone en la mesa un mando a distancia y un panel táctil." },
       { title: "Una cámara en la que caben todos", body: "Giro, inclinación, zoom, tres posiciones guardadas y Frame people (encuadrar a las personas), para cámaras orientables." },
       { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN." },
-      { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa, y regresa por sí sola a la versión anterior si no vuelve a arrancar en buen estado." },
+      { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa. El ordenador de la sala y la Raspberry Pi de la mesa vuelven solos a la versión anterior si la nueva no arranca." },
       { title: "Un portátil es bienvenido", body: "Para una llamada de Webex, o una reunión de Teams a la que la sala no puede unirse, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
       { title: "Notas de reunión, cuando las quieras", body: "Un resumen, las decisiones y las tareas de una reunión en la sala, o de una llamada en tu propio servidor de Jitsi Meet, con el servicio de IA que elijas. Probadas solo con simulaciones." },
     ],

@@ -5,6 +5,13 @@ import { LANG_CODES } from "../site-meta";
 
 type L = (typeof LANG_CODES)[number];
 
+/** "No telemetry of ours", as each language's privacy page says it: Microsoft's library on the Teams path sends its own. */
+const OURS: Record<L, string> = {
+  en: "no telemetry of ours", fr: "télémétrie de notre part", de: "Telemetrie von uns", es: "telemetría nuestra",
+  pt: "telemetria nossa", nl: "telemetrie van ons", id: "telemetri yang dikirim kepada kami", ja: "私たちへのテレメトリー",
+  zh: "发给我们的遥测", ar: "نجمعها نحن", fa: "تله‌متری‌ای از سوی ما",
+};
+
 const texts = (lang: L): string[] => {
   const c = SOVEREIGNTY_COPY[lang];
   return [
@@ -83,6 +90,23 @@ describe("sovereignty", () => {
     expect(c.fitLimits).toContain("over plain HTTP unless a screen trusts the room's own certificate authority");
     const fitFaq = c.faq.find((f) => f.q === "Is Croom suited to regulated sectors and confidential work?")!.a;
     expect(fitFaq).toContain("A call on Zoom, Google Meet or Teams still runs on those companies' servers");
+    // docs/reference.md, "Software updates": the TV Pi and the table Pi go back by themselves, the door sign cannot. And the
+    // Teams path's Microsoft library sends its own telemetry to Microsoft, so "no telemetry" is said of Croom's makers only.
+    expect(c.fit[2].body).toContain("no telemetry of ours");
+    expect(c.fit[3].body).toContain("The room computer and the table Pi go back by themselves");
+    for (const lang of LANG_CODES) expect(SOVEREIGNTY_COPY[lang].fit[3].body, lang).toContain("Pi");
+    // The same two precisions in the what-if on a failed update and in the answer on what a room sends its makers.
+    const updateWhatIf = c.whatIf.find((f) => f.q === "An update goes wrong")!.a;
+    expect(updateWhatIf).toContain("The room computer and the table Pi go back by themselves");
+    expect(updateWhatIf).not.toContain("A room goes back");
+    expect(c.faq[3].q).toBe("Does Croom send data to its makers?");
+    expect(c.faq[3].a).toContain("no telemetry of ours");
+    for (const lang of LANG_CODES) {
+      const t = SOVEREIGNTY_COPY[lang];
+      expect(t.whatIf[3].a, lang).toContain("Pi");
+      expect(t.fit[2].body, lang).toContain(OURS[lang]);
+      expect(t.faq[3].a, lang).toContain(OURS[lang]);
+    }
     for (const lang of LANG_CODES) for (const t of texts(lang)) expect(t, lang).not.toMatch(/militar|defen[cs]e|armed forces|weapon/i);
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");

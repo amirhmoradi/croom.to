@@ -120,7 +120,7 @@ export const SITE_DE: SiteCopy = {
       { title: "Der Fernseher gehört zum Raum", body: "Croom findet den Fernseher im Netzwerk, schaltet ihn vor einem Meeting ein und gibt dem Tisch eine Fernbedienung und ein Touchpad." },
       { title: "Eine Kamera, auf der alle Platz haben", body: "Schwenken, Neigen, Zoomen, drei Voreinstellungen und „Frame people“ (Personen ins Bild holen), für steuerbare Kameras." },
       { title: "Einstellungen ohne Terminal", body: "Schlüssel, Prüfungen, Protokolle, WLAN und die Google-Anmeldung findest du auf dem Tischbildschirm, hinter einer PIN." },
-      { title: "Updates, die sich selbst zurücknehmen", body: "Ein Raum wird vom Tisch aus aktualisiert. Läuft er danach nicht einwandfrei, kehrt er von selbst zur vorherigen Version zurück." },
+      { title: "Updates, die sich selbst zurücknehmen", body: "Ein Raum wird vom Tisch aus aktualisiert. Startet die neue Version nicht, kehren der Raumcomputer und der Raspberry Pi am Tisch von selbst zur vorherigen Version zurück." },
       { title: "Ein Laptop ist willkommen", body: "Für ein Webex-Meeting oder ein Teams-Meeting, dem der Raum nicht beitreten kann, leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch." },
       { title: "Besprechungsnotizen, wenn du sie willst", body: "Eine Zusammenfassung, die Entscheidungen und die Aufgaben eines Meetings im Raum oder eines Online-Meetings auf deinem eigenen Jitsi-Meet-Server, vom KI-Dienst deiner Wahl. Nur an Simulationen getestet." },
     ],

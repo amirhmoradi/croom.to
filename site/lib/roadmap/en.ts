@@ -35,7 +35,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "la-suite-meet": {
     title: "La Suite Meet",
-    body: "Joining calls on La Suite Meet, the open-source video service the French state built for its agents, on a server you host or one you name.",
+    body: "Joining calls on La Suite Meet, the open-source video service the French state built for its civil servants, on a server you host or one you name.",
   },
   "building-systems": {
     title: "The room's state for your building systems",
