@@ -2244,15 +2244,18 @@ under a transaction id of the message's own, with a Matrix access token in
 are "Croom: Room 7 has been offline for 5 minutes." and "Croom: Room 7 is back
 online after 12 minutes." A message is sent within 10 seconds or tried again
 after 10 seconds, 1 minute and 5 minutes when the webhook cannot be reached or
-answers 429 or 5xx; another answer in the 400s is not tried again. Messages go
+answers 429 or 5xx; another answer in the 400s is not tried again. A redirect
+from the webhook is not followed, and not tried again. Messages go
 one at a time, and at most 100 wait. The log never holds the webhook's URL or
 token. A setting that cannot work stops the dashboard at start, in words.
 Which rooms were reported is kept in memory: at a start, a room seen within
 the minutes before has the rest of them to come back, and a room seen longer
 ago counts as already reported, so its return is announced. The webhook is
 sent a room's name, whether it went offline or came back, and when; nothing
-else. Tried once with Prometheus, Grafana and ntfy in containers; the Matrix
-and Slack-style formats only against a stand-in.
+else. Tried once in containers: scraped by Prometheus, the alerts received by
+ntfy, and the board imported into Grafana with each of its queries answered
+(its panels were not looked at); the Matrix and Slack-style formats only
+against a stand-in.
 
 ### The dashboard on Kubernetes
 
@@ -2549,7 +2552,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | Microsoft Teams, through Azure Communication Services | Tested against a stand-in for Microsoft's calling library; the room's page run against the real library with nothing off the machine reachable. Never in a real Teams meeting, with a real Azure resource, or on a Raspberry Pi. | [What was verified of Teams, and how](#what-was-verified-of-teams-and-how) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
 | A room's table screens and door signs on the dashboard | Run with stand-ins that check in as they do. Not with a real table Pi or door sign. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
-| The dashboard's metrics for Prometheus, its Grafana board, and its alerts to a webhook | Tested against a stand-in webhook for each format. Tried once with Prometheus, Grafana and ntfy in containers, with a scripted room. The Matrix and Slack-style formats only against the stand-in; never with a fleet of real rooms. | [Metrics and alerts from the dashboard](#metrics-and-alerts-from-the-dashboard) |
+| The dashboard's metrics for Prometheus, its Grafana board, and its alerts to a webhook | Tested against a stand-in webhook for each format. Tried once in containers, with a scripted room: scraped by Prometheus, the alerts received by ntfy, and the board imported into Grafana with each of its queries answered; its panels were not looked at. The Matrix and Slack-style formats only against the stand-in; never with a fleet of real rooms. | [Metrics and alerts from the dashboard](#metrics-and-alerts-from-the-dashboard) |
 | The dashboard's Helm chart | Rendered with Helm 3 and Helm 4 and checked against the Kubernetes schemas. Never installed on a real cluster. | [The dashboard on Kubernetes](#the-dashboard-on-kubernetes) |
 | Single sign-on in front of the dashboard | Two examples run in Docker on one machine, against stand-ins. Never in front of a real installation. | [Single sign-on in front of the dashboard](#single-sign-on-in-front-of-the-dashboard) |
 | The room's screens in other languages than English | Tried in Chromium on a development machine against the test server, at the sizes the page tests use (each language fits 1280 by 800 and the sign's sizes). Not yet on a table Pi, a wall panel or a TV, and the translations not yet read by native speakers. | [The room's language](#the-rooms-language) |

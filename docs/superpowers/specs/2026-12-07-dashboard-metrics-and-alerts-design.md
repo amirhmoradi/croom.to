@@ -85,7 +85,7 @@ records `offline`: a close, or 60 seconds without a heartbeat). Then, per room:
 
 **Retries.** A message is sent within 10 seconds, or tried again after 10 seconds, 1 minute and 5 minutes: four tries. A network
 error, a timeout, a 429 or a 5xx is tried again; any other 4xx is not (the URL or the token is wrong, and trying again will not
-mend it). Messages go one at a time, in the order they came; at most 100 wait, and the oldest is dropped beyond that, with a line in
+mend it), and neither is a redirect, which is not followed: it could carry the message and its token elsewhere. Messages go one at a time, in the order they came; at most 100 wait, and the oldest is dropped beyond that, with a line in
 the log. The log never holds the URL or the token: a Slack-style URL is a secret.
 
 **Formats.** The words are the same in all four: "Croom: Room 7 has been offline for 5 minutes." and "Croom: Room 7 is back online
@@ -129,9 +129,10 @@ for a Prometheus elsewhere, since its token protects it. `test_dashboard_sso_gui
 
 ## 9. What is verified, and how
 
-- Jest: the exposition (names, labels, escaping, the rooms counted), the token (404 off, 401 wrong or missing, constant-time
-  compare, a short token refused), the alert timing on a faked clock (debounce both ways, flapping, start, a removed room), the
+- Jest: the exposition (names, labels, escaping, the rooms counted), the token (404 off, also beside the web app, 401 wrong or
+  missing, constant-time compare, a header read in linear time, a short token refused), a redirect from the webhook not followed, the alert timing on a faked clock (debounce both ways, flapping, start, a removed room), the
   retries, and each format against a stand-in webhook (a local HTTP server).
-- Once, by hand, recorded in the reference: the real backend scraped by a real Prometheus in Docker, the board loaded in a real
-  Grafana in Docker, and the alerts sent to a real ntfy server in Docker. Matrix and Slack-style webhooks are tested against the
+- Once, by hand, recorded in the reference: the real backend scraped by a real Prometheus in Docker, the board imported into a real
+  Grafana in Docker and each of its queries answered through Grafana's query API (its panels were not looked at: a
+  headless browser could not capture them), and the alerts sent to a real ntfy server in Docker. Matrix and Slack-style webhooks are tested against the
   stand-in only. Never with a fleet of real rooms.
