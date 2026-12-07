@@ -325,6 +325,16 @@ class TestInTheMeeting:
         finally:
             await shutdown(provider)
 
+    async def test_the_room_s_own_row_carries_the_name_it_joined_under(self, tmp_path):
+        # Name in meetings set: the room "Room 1" joined as "Boardroom", and is listed as the call knows it
+        provider = await provider_for(tmp_path, stub(people=[ANA], me=ME))
+        try:
+            info = await provider.join_meeting(LINK, display_name="Boardroom")
+            await until(lambda: info.people["count"] == 2)
+            assert [(p["name"], p.get("me", False)) for p in info.people["list"]] == [("Boardroom", True), ("Ana", False)]
+        finally:
+            await shutdown(provider)
+
     async def test_recording_transcription_and_a_consent_request_are_said_under_the_title(self, tmp_path):
         provider = await provider_for(tmp_path, stub(consent=True))
         try:
