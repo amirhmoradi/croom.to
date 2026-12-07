@@ -74,8 +74,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Cada línea se puede auditar", body: "El código es público, bajo la licencia Apache 2.0. Tu equipo de seguridad puede leerlo entero, compilarlo desde el código fuente y quedarse con la versión que revisó." },
     { title: "Funciona donde ya están tus datos", body: "La sala, sus claves y su panel de control funcionan en tu propio hardware y en tu propia red. Con un servidor de Jitsi Meet propio y las notas de reunión con un modelo propio, la llamada y sus notas se quedan en tus máquinas." },
-    { title: "No envía nada a quienes lo hacen", body: "No hay servidores de Croom, ni cuenta, ni telemetría. La página de privacidad dice, línea por línea, con quién habla una sala." },
-    { title: "Nada cambia hasta que tú lo decides", body: "Una sala instala una versión nueva solo cuando alguien pulsa Update (actualizar), y vuelve sola a la versión anterior si la nueva no arranca." },
+    { title: "No envía nada a quienes lo hacen", body: "No hay servidores de Croom, ni cuenta, ni telemetría nuestra. La página de privacidad dice, línea por línea, con quién habla una sala." },
+    { title: "Nada cambia hasta que tú lo decides", body: "Una sala instala una versión nueva solo cuando alguien pulsa Update (actualizar). El ordenador de la sala y la Raspberry Pi de la mesa vuelven solos a la versión anterior si la nueva no arranca." },
   ],
   fitLimits: "Siendo sinceros sobre lo que aún falta: Croom no tiene ninguna certificación, no ha pasado ninguna auditoría de seguridad independiente y no se ha probado en hardware real. Sus páginas están abiertas en tu red local, por HTTP sin cifrar salvo para una pantalla que confía en la autoridad de certificación propia de la sala, y sus actualizaciones vienen de GitHub. Un calendario en tu propio servidor, BigBlueButton y La Suite Meet, y las actualizaciones desde un espejo propio están en la hoja de ruta.",
   whatIfTitle: "Si algo va mal",

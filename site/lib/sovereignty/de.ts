@@ -75,8 +75,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Jede Zeile lässt sich prüfen", body: "Der Code ist öffentlich, unter der Lizenz Apache 2.0. Dein Sicherheitsteam kann alles lesen, ihn aus dem Quellcode bauen und die Version behalten, die es geprüft hat." },
     { title: "Es läuft dort, wo deine Daten schon sind", body: "Der Raum, seine Schlüssel und sein Dashboard laufen auf deiner eigenen Hardware und in deinem eigenen Netzwerk. Mit einem eigenen Server mit Jitsi Meet und Besprechungsnotizen auf einem eigenen Modell bleiben das Meeting und seine Notizen auf deinen Rechnern." },
-    { title: "Es sendet nichts an seine Macher", body: "Es gibt keine Croom-Server, kein Konto und keine Telemetrie. Die Seite Datenschutz zeigt Zeile für Zeile, womit ein Raum spricht." },
-    { title: "Nichts ändert sich, bevor du es sagst", body: "Ein Raum installiert eine neue Version nur, wenn jemand auf „Update“ drückt, und kehrt von selbst zur vorherigen Version zurück, wenn die neue nicht startet." },
+    { title: "Es sendet nichts an seine Macher", body: "Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Die Seite Datenschutz zeigt Zeile für Zeile, womit ein Raum spricht." },
+    { title: "Nichts ändert sich, bevor du es sagst", body: "Ein Raum installiert eine neue Version nur, wenn jemand auf „Update“ drückt. Der Raumcomputer und der Raspberry Pi am Tisch kehren von selbst zur vorherigen Version zurück, wenn die neue nicht startet." },
   ],
   fitLimits: "Ehrlich gesagt, was noch fehlt: Croom hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert. Seine Seiten stehen in deinem lokalen Netzwerk offen, über unverschlüsseltes HTTP, außer für einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, und seine Updates kommen von GitHub. Ein Kalender auf deinem eigenen Server, BigBlueButton und La Suite Meet sowie Updates von einem eigenen Mirror stehen auf der Roadmap.",
   whatIfTitle: "Wenn etwas schiefgeht",

@@ -83,6 +83,11 @@ describe("sovereignty", () => {
     expect(c.fitLimits).toContain("over plain HTTP unless a screen trusts the room's own certificate authority");
     const fitFaq = c.faq.find((f) => f.q === "Is Croom suited to regulated sectors and confidential work?")!.a;
     expect(fitFaq).toContain("A call on Zoom, Google Meet or Teams still runs on those companies' servers");
+    // docs/reference.md, "Software updates": the TV Pi and the table Pi go back by themselves, the door sign cannot. And the
+    // Teams path's Microsoft library sends its own telemetry to Microsoft, so "no telemetry" is said of Croom's makers only.
+    expect(c.fit[2].body).toContain("no telemetry of ours");
+    expect(c.fit[3].body).toContain("The room computer and the table Pi go back by themselves");
+    for (const lang of LANG_CODES) expect(SOVEREIGNTY_COPY[lang].fit[3].body, lang).toContain("Pi");
     for (const lang of LANG_CODES) for (const t of texts(lang)) expect(t, lang).not.toMatch(/militar|defen[cs]e|armed forces|weapon/i);
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");
