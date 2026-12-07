@@ -171,6 +171,8 @@ once in the desktop's log and left as it is, because kanshi cannot give it that 
 (kanshi not running), after 3 it says so once, looks once a minute and signals no more until the screen changes. Its
 reading of `wlr-randr` follows the format in `wlr-randr`'s source and is tested against stand-in answers; it has not been
 run on a real TV by the project (the fault, and a first version of the watch, were seen on a Raspberry Pi with a Samsung TV).
+A room installed before the watch existed gets it when the installer is run again: a software update from **Settings** brings
+the module and not the autostart line.
 
 Since room settings, everything in the commands above but the install is on the table screen, under **Options**, then **Settings**, behind the room's PIN: the keys (**Calendar** and **Meetings**, by upload or from a USB stick in the TV Pi), the Google sign-in (**Meetings**, on the TV, with the service running), the checks (**Check**) and the log (**Logs**); the commands still work from a terminal.
 
