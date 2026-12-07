@@ -355,7 +355,7 @@ export const SITE_NL: SiteCopy = {
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
           "De spraakdienst en het taalmodel die je hebt gekozen, alleen terwijl een ruimte notities maakt, en als iemand in Settings op Check drukt. Vergadernotities staan standaard uit, en zijn alleen getest met nabootsingen van die diensten.",
           "De mailrelay die je opgeeft, alleen als iemand aan tafel vraagt de notities van een vergadering naar de organisator van de boeking te mailen. Het mailen van de notities staat standaard uit, en is alleen getest met een nagebootste mailserver.",
-          "Je eigen dashboard, als je er een hebt draaien.",
+          "Je eigen dashboard, als je er een hebt draaien. Het stuurt niets door, tenzij je het een webhook voor meldingen geeft: dan stuurt het die webhook de naam van een ruimte, en wanneer die offline ging of terugkwam.",
           "GitHub, om naar een nieuwere versie van Croom te zoeken.",
           "De openbare feed van ESPN, alleen als je op het deurbord de uitslagen van American football aanzet. Die staan standaard uit.",
         ],
