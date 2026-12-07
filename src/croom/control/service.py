@@ -714,6 +714,7 @@ class ControlService(Service):
         app.router.add_get("/api/settings/credentials", self._handle_credentials)
         app.router.add_post("/api/settings/credentials/zoom/typed", self._handle_zoom_typed)
         app.router.add_post("/api/settings/credentials/microsoft/typed", self._handle_microsoft_typed)
+        app.router.add_post("/api/settings/credentials/caldav/typed", self._handle_caldav_typed)
         app.router.add_post("/api/settings/credentials/notes/typed", self._handle_notes_typed)
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
@@ -2426,6 +2427,17 @@ class ControlService(Service):
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_microsoft(data.get("secret")))
 
+    async def _handle_caldav_typed(self, request: web.Request) -> web.Response:
+        """{"password"}: the password of the room's account on its CalDAV server typed at the page, saved as the CalDAV credentials
+        file (spec 2026-12-07 CalDAV). It is never logged, and never read back."""
+        refused = self._settings_refusal(request, post=True)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None:
+            return self._error_response("Send a JSON object", 400)
+        return await self._credential_answer(self._credentials.save_typed_caldav(data.get("password")))
+
     def _teams_library_dir(self) -> Optional[Path]:
         folder = self.config.get("data_dir")
         return Path(folder) if folder else None
@@ -2636,7 +2648,8 @@ class ControlService(Service):
             return None
         try:
             calendar = self._editor.config().calendar
-            own = {(calendar.google_calendar_id or "").strip().lower(), (calendar.microsoft_room_mailbox or "").strip().lower()}
+            own = {(calendar.google_calendar_id or "").strip().lower(), (calendar.microsoft_room_mailbox or "").strip().lower(),
+                   (calendar.caldav_username or "").strip().lower()}
         except (SettingError, AttributeError):
             own = set()
         lowered = organizer.lower()
