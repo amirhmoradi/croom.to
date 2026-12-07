@@ -271,6 +271,16 @@ check "LightDM is the display manager the system starts" bash -c '[[ "$(basename
 check "LightDM itself reads the sign-in it was given (lightdm --show-config)" bash -c 'out=$(lightdm --show-config 2>&1); echo "$out"; grep -q "autologin-user='"$ROOM_USER"'" <<< "$out" && grep -q "autologin-session=labwc" <<< "$out"'
 check "labwc starts kanshi and parks the pointer, with a US layout" bash -c 'a='"$home"'/.config/labwc/autostart; [[ "$(grep -cxF "kanshi &" $a)" == 1 ]] && [[ "$(grep -c "croom.tv.park_pointer" $a)" == 1 ]] && grep -qx "XKB_DEFAULT_LAYOUT=us" '"$home"'/.config/labwc/environment && [[ "$(stat -c %U $a)" == '"$ROOM_USER"' ]] && command -v kanshi labwc Xwayland >/dev/null'
 check "kanshi drives the TV at 1920x1080 and 60 Hz" grep -q "mode 1920x1080@60.000" "$home/.config/kanshi/config"
+# The watch that has kanshi put that mode back after the TV is switched off and on: started once, after kanshi, and wlr-randr, which it
+# reads the screen with, installed
+screen_mode_watch_starts() {
+    local a="$home/.config/labwc/autostart" kanshi watch
+    kanshi=$(grep -nxF "kanshi &" "$a" | cut -d: -f1)
+    watch=$(grep -nxF "/opt/croom/venv/bin/python -m croom.tv.keep_screen_mode &" "$a" | cut -d: -f1)
+    [[ "$(grep -c "croom.tv.keep_screen_mode" "$a")" == 1 && -n "$kanshi" && -n "$watch" && "$watch" -gt "$kanshi" ]] || { cat "$a"; return 1; }
+    dpkg -s wlr-randr > /dev/null 2>&1 && command -v wlr-randr > /dev/null
+}
+check "labwc starts the watch on the TV's mode once, after kanshi, and wlr-randr is installed" screen_mode_watch_starts
 check "what was made under the user's home is the user's own" bash -c 'for d in .config .config/labwc .config/kanshi; do [[ "$(stat -c %U '"$home"'/$d)" == '"$ROOM_USER"' ]] || { echo "$d is $(stat -c %U '"$home"'/$d)'"'"'s"; exit 1; }; done'
 check "a PC's own keyboard setting is left alone (only labwc's is set)" bash -c '! grep -q "keyboard layout to US" '"$INSTALL_LOG"
 check "the virtual mouse's rule and module are in place" bash -c 'grep -q "KERNEL==\"uinput\", GROUP=\"input\"" /etc/udev/rules.d/99-croom-uinput.rules && [[ "$(cat /etc/modules-load.d/croom-uinput.conf)" == uinput ]]'
@@ -372,6 +382,22 @@ check "the authority's key and the certificate's key are the room user's alone" 
 check "the root helper listens on its socket, for the room user's group" bash -c 'for _ in $(seq 1 15); do test -S /run/croom-admin.sock && break; sleep 1; done; [[ "$(stat -c %G:%a /run/croom-admin.sock)" == '"$ROOM_USER"':660 ]]'
 not_on_its_first_run() { [[ "$(json_of /opt/croom-check/status.json 'd["setup"]["first_run"]')" == "False" ]]; }
 check "a room given its config says it is not on its first run: no first-run screen, no Get started" not_on_its_first_run
+# The watch on the TV's mode runs on the desktop. wlroots' headless output lists no modes, so there is nothing to put right: the real
+# wlr-randr's answer is read so, and kanshi is never signalled (it says "reloading config" when it is; what it says lands in labwc's log)
+screen_mode_watch_runs() {
+    local randr
+    sleep 12                                                    # the watch looks every 5 seconds
+    pgrep -u "$ROOM_USER" -f "croom.tv.keep_screen_mode" > /dev/null || { echo "the watch is not running"; tail -n 20 /opt/croom-check/labwc.log; return 1; }
+    pgrep -u "$ROOM_USER" -x kanshi > /dev/null || { echo "kanshi is not running"; tail -n 20 /opt/croom-check/labwc.log; return 1; }
+    randr=$(runuser -u "$ROOM_USER" -- env XDG_RUNTIME_DIR="/run/user/$(id -u "$ROOM_USER")" WAYLAND_DISPLAY=wayland-0 wlr-randr) || { echo "wlr-randr did not answer"; return 1; }
+    echo "$randr"
+    grep -q "Enabled: yes" <<< "$randr" || { echo "no enabled output"; return 1; }
+    /opt/croom/venv/bin/python -c 'import sys; from croom.tv.keep_screen_mode import is_wanted, read_outputs; r = sys.stdin.read(); print(read_outputs(r)); sys.exit(0 if is_wanted(r) else 1)' <<< "$randr" || { echo "the headless output was judged another picture"; return 1; }
+    grep -q "profile" /opt/croom-check/labwc.log || { echo "kanshi said nothing in labwc's log, so its silence proves nothing"; tail -n 30 /opt/croom-check/labwc.log; return 1; }
+    ! grep -q "reloading config" /opt/croom-check/labwc.log || { echo "kanshi was signalled"; grep -i "kanshi\|profile\|picture" /opt/croom-check/labwc.log; return 1; }
+    ! grep -q "picture is not kept\|could not be told" /opt/croom-check/labwc.log || { grep "picture\|kanshi" /opt/croom-check/labwc.log; return 1; }
+}
+check "the watch on the TV's mode runs on the desktop, reads the headless output as nothing to put right, and leaves kanshi alone" screen_mode_watch_runs
 screenshot_the_tv tv
 if [[ -n "$REPORT_DIR" ]]; then
     cp /opt/croom-check/*.log "$REPORT_DIR/" 2>/dev/null
@@ -385,6 +411,7 @@ second_run() {
     CROOM_REPO="$SOURCE" bash "$SOURCE/installer/install.sh" --user "$ROOM_USER" --config /root/room.yaml > /opt/croom-check/install-2.log 2>&1 || { tail -n 30 /opt/croom-check/install-2.log; return 1; }
     [[ "$(grep -cxF "kanshi &" "$home/.config/labwc/autostart")" == 1 ]] || { echo "kanshi is started twice"; return 1; }
     [[ "$(grep -c "croom.tv.park_pointer" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the pointer is parked twice"; return 1; }
+    [[ "$(grep -c "croom.tv.keep_screen_mode" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the TV's mode is watched twice"; return 1; }
     [[ "$(find /opt/croom/releases -mindepth 1 -maxdepth 1 -type d | wc -l)" == 2 ]] || { echo "not two releases kept:"; ls /opt/croom/releases; return 1; }
     [[ -x /opt/croom/venv/bin/python ]]
 }
@@ -1038,7 +1065,7 @@ package_whole_life() {
         [[ "$(cat /opt/croom-check/asked-at-remove.log)" == $'systemctl disable --now croom.service\nsystemctl disable --now croom-admin.service\nsystemctl daemon-reload' ]] \
             || { echo "systemd was asked:"; cat /opt/croom-check/asked-at-remove.log; return 1; }
         grep -q "name: \"Board room\"" /etc/croom/config.yaml && test -d /var/lib/croom/meet-profile -a -d /var/lib/croom-admin || { echo "the room's settings or data went"; return 1; }
-        ! grep -q "croom.tv.park_pointer" "$home/.config/labwc/autostart" && [[ "$(grep -cxF "kanshi &" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the desktop's autostart:"; cat "$home/.config/labwc/autostart"; return 1; }
+        ! grep -q "croom.tv.park_pointer\|croom.tv.keep_screen_mode" "$home/.config/labwc/autostart" && [[ "$(grep -cxF "kanshi &" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the desktop's autostart:"; cat "$home/.config/labwc/autostart"; return 1; }
         test -f /etc/lightdm/lightdm.conf.d/50-croom.conf -a -f /etc/udev/rules.d/99-croom-uinput.rules && dpkg -s lightdm labwc >/dev/null 2>&1 || { echo "remove took more than the room's software"; return 1; }
         grep -q "were kept (/etc/croom, /var/lib/croom): sudo apt purge croom removes them too" /opt/croom-check/apt-remove.log
     }
@@ -1057,6 +1084,7 @@ package_whole_life() {
         grep -q "Configuration already exists, skipping" /opt/croom-check/install-2.log || { echo "it did not say the config was kept"; return 1; }
         release_is_linked && test -f /etc/systemd/system/croom.service -a -f /etc/systemd/system/croom-admin.service || { echo "the room is not whole"; return 1; }
         [[ "$(grep -c "croom.tv.park_pointer" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the pointer is not parked once"; return 1; }
+        [[ "$(grep -c "croom.tv.keep_screen_mode" "$home/.config/labwc/autostart")" == 1 ]] || { echo "the TV's mode is not watched once"; return 1; }
         /opt/croom/venv/bin/python -m croom.admin --check
     }
     check "installed again and set up again, the room is back with the config it had, and its helper's own check passes" comes_back

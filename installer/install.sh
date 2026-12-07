@@ -74,11 +74,12 @@ PC_STAGE=""
 #   python3-dev, gcc, libc6-dev   evdev (the virtual mouse) has no wheel: pip compiles it
 #   lightdm ... libgl1-mesa-dri   the desktop: LightDM signs the room's user in to labwc (with Xwayland, for the TV's browser), kanshi
 #                                 sets the TV's mode; xserver-xorg is for LightDM's own sign-in screen, seen only if the desktop ends
+#   wlr-randr                     how croom.tv.keep_screen_mode reads the TV's mode (Raspberry Pi OS with the desktop has it already)
 #   pipewire ... rtkit            the room's sound: PipeWire with its PulseAudio server (the browser's), wpctl and pw-dump (the volume)
 #   v4l-utils, iputils-ping, kmod the camera's controls, the root helper's network check, modprobe for the virtual mouse
 PC_PACKAGES=(
     python3 python3-venv python3-dev gcc libc6-dev git curl ca-certificates
-    lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland kanshi libgl1-mesa-dri
+    lightdm lightdm-gtk-greeter xserver-xorg labwc xwayland kanshi libgl1-mesa-dri wlr-randr
     pipewire pipewire-audio pipewire-bin wireplumber libpulse0 dbus-user-session rtkit
     v4l-utils iputils-ping kmod
 )
@@ -568,7 +569,8 @@ set_screen_mode() {
     printf '%s\n' "$profile" > "$config"
     chown "$CROOM_USER:" "$kanshi_dir" "$config" 2>/dev/null || true
     # A TV switched off and on again comes back at the mode it prefers, and kanshi does not put its profile back: the desktop's autostart
-    # keeps a watch that tells it to (croom.tv.keep_screen_mode)
+    # keeps a watch that tells it to (croom.tv.keep_screen_mode; Ben, 2026-12-07). On a PC the line comes after the one that starts
+    # kanshi (start_kanshi_with_the_desktop runs first); on a Pi, Raspberry Pi OS starts kanshi itself
     labwc_dir="${LABWC_DIR:-$home/.config/labwc}"
     autostart="$labwc_dir/autostart"
     line="$INSTALL_DIR/venv/bin/python -m croom.tv.keep_screen_mode &"
