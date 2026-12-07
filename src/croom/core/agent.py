@@ -227,7 +227,7 @@ class CroomAgent:
                 logger.warning(f"Room control page not available: {e}")
 
         # Building systems over MQTT (spec 2026-12-07): off until switched on; the facts are the room page's, so none without it
-        if self.config.building.enabled:
+        if self.config.building.enabled and self.config.building.broker_host:
             control = self.service_manager.get_service("control")
             if control is not None and hasattr(control, "building_facts"):
                 from croom.building.publisher import BuildingService
