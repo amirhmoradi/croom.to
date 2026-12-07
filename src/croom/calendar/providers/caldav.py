@@ -189,6 +189,15 @@ def _is_calendar(props: Dict[str, ET.Element]) -> bool:
     return kind is not None and kind.find("c:calendar", NS) is not None
 
 
+def _writable(props: Dict[str, ET.Element]) -> bool:
+    """Whether the account may write to a collection, by its current-user-privilege-set (RFC 3744); True when the server does not say."""
+    privileges = props.get(f"{{{DAV}}}current-user-privilege-set")
+    if privileges is None:
+        return True
+    names = {child.tag for privilege in privileges.findall("d:privilege", NS) for child in privilege}
+    return bool(names & {f"{{{DAV}}}{name}" for name in ("write", "write-content", "all", "bind")})
+
+
 def _holds_events(props: Dict[str, ET.Element]) -> bool:
     components = props.get(f"{{{CALDAV}}}supported-calendar-component-set")
     if components is None or not list(components):
@@ -402,9 +411,12 @@ class CalDAVCalendarProvider(CalendarProvider):
             raise self._lookup_error(f"The calendar server names no calendars for {self._username}: put the calendar's own address "
                                      "in Settings")
         answers, base = await self._props(session, urljoin(base, home), "1", "d:resourcetype", "d:displayname",
-                                          "c:supported-calendar-component-set")
-        calendars = [(urljoin(base, href), _name(props, _segment(href))) for href, props in answers
-                     if _is_calendar(props) and _holds_events(props)]
+                                          "c:supported-calendar-component-set", "d:current-user-privilege-set")
+        found = [(urljoin(base, href), _name(props, _segment(href)), _writable(props)) for href, props in answers
+                 if _is_calendar(props) and _holds_events(props)]
+        # A calendar the account may only read (Nextcloud's "Contact birthdays", a subscription) is not the room's own: the room books
+        # in its calendar. With no calendar it may write to, the one it may read is still the room's, and the check says it cannot book.
+        calendars = [(url, name) for url, name, can_write in found if can_write] or [(url, name) for url, name, _ in found]
         if len(calendars) == 1:
             return calendars[0]
         if not calendars:

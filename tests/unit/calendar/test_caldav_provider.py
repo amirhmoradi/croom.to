@@ -91,6 +91,18 @@ async def test_several_calendars_are_refused_with_their_names_and_addresses(serv
     assert "Board room: " in words and "Tasks" not in words and "put the address of the room's own in Settings" in words
 
 
+async def test_a_calendar_the_account_may_only_read_is_passed_over_for_its_own(server):
+    """As Nextcloud gives every account a "Contact birthdays" calendar it may only read, beside its own."""
+    from tests.unit.calendar.caldav_stand_in import HOME, Calendar
+    server.calendars[f"{HOME}contact_birthdays/"] = Calendar("Contact birthdays", writable=False)
+    provider, _ = await signed_in(server)
+    assert (await provider.get_calendar(server.base))["url"] == server.calendar_url
+    server.personal().writable = False             # no calendar it may write to: the one it reads is not guessed among two
+    with pytest.raises(LookupError):
+        await provider.get_calendar(server.base)
+    assert "room1 has 2 calendars on the server" in provider.unreadable_words(server.base)
+
+
 async def test_a_wrong_password_is_said_plainly_and_never_repeated(server, caplog):
     caplog.set_level(logging.DEBUG)
     provider, ok = await signed_in(server, password="wrong-one")

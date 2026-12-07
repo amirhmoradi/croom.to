@@ -41,8 +41,10 @@ there and book in it from the door sign and the room page, as a Google room does
 2. **The server's address** (`https://cloud.example.org`). The room then finds the calendar the way RFC 6764 and RFC 4791 describe:
    the address's own `current-user-principal`, or that of `/.well-known/caldav` when the address has none; the principal's
    `calendar-home-set`; and the calendars in that home (`PROPFIND`, depth 1) that hold events (`supported-calendar-component-set`
-   names `VEVENT`, or names nothing). **One** such calendar is used. **Several** are refused, with their names and addresses, for the
-   person to paste the one meant: a room that guessed would show the wrong room's day.
+   names `VEVENT`, or names nothing). A calendar the account may only read (its `current-user-privilege-set` names none of
+   `write`, `write-content`, `bind` or `all`) is passed over when there is one it may write to: Nextcloud gives every account a
+   "Contact birthdays" calendar beside its own (found in the trial, section 5). **One** calendar left is used. **Several** are
+   refused, with their names and addresses, for the person to paste the one meant: a room that guessed would show the wrong room's day.
 
 Redirects are followed five times at most, and only to the same scheme, host and port: the password is never sent to another
 server. The calendar found is kept in memory and found again at each start.
@@ -183,10 +185,24 @@ provider, the real `RoomBookings` and the real calendar service against it: disc
 the room, time zones (IANA, a Windows name with its `VTIMEZONE`, floating, all-day), links, the four actions, a lost answer, an etag
 conflict, a TLS failure and a wrong password, each with the person's words.
 
-By hand, against two real servers in containers on a development machine (section 7 of the reference says the same):
+By hand, on 2026-12-08, against two real servers in containers on a development machine, with the real provider driven by a script
+(the reference's "What was tried, and how" says the same):
 
-- **Radicale** and **Nextcloud**: see the notes in the reference's section "Read a calendar on your own server (CalDAV)", "What was
-  tried", which lists the images, their versions and what each did.
+- **Radicale 3.9.3** (`tomsquest/docker-radicale@sha256:7e202356e891644306c26254e9624979eb668f9b1c4808df8a6a4c25767f04df`), with
+  Radicale's own TLS and a certificate made for the trial, a user in a plain htpasswd file, the calendar made with `MKCALENDAR`.
+  The server's root names the principal. The server expanded the weekly series itself.
+- **Nextcloud 35.0.3** (`nextcloud@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f`, `nextcloud:apache`,
+  SQLite) behind `nginx:1.27` for TLS, a room user and an app password made with `occ user:auth-tokens:add`. The root answers 405,
+  `/.well-known/caldav` redirects to `/remote.php/dav/`, and the server expanded the series itself. The first run was refused: the
+  new account had two calendars, its own and "Contact birthdays", which it may only read. 3.1 now passes over a calendar the account
+  may only read, and the second run went through.
+
+On both: the calendar found from the server's address and from its own; a weekly series on Paris time read as eight occurrences
+at 9:00; a Zoom link and its passcode; a booking written, written again with no second copy (412), found, moved (`If-Match`), read
+back as the room's own and cancelled; End now on a meeting booked elsewhere (`TRANSP:TRANSPARENT`) and on one occurrence of a series
+(an overridden occurrence written, the series still eight); the check's quarter hour written and deleted; a wrong password and a
+certificate the device does not trust refused in the words of 3.2. Not seen on a real server: the room's own expansion (both
+servers expand), and an etag conflict (only against the stand-in).
 
 ## 6. Not verified
 

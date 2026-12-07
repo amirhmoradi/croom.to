@@ -179,8 +179,10 @@ class CalDAVStandIn:
 
     def _calendar_props(self, calendar: Calendar) -> str:
         comps = "".join(f'<c:comp name="{c}"/>' for c in calendar.components)
+        rights = "<d:privilege><d:read/></d:privilege>" + ("<d:privilege><d:write/></d:privilege>" if calendar.writable else "")
         return (f"<d:resourcetype><d:collection/><c:calendar/></d:resourcetype><d:displayname>{escape(calendar.name)}</d:displayname>"
-                f"<c:supported-calendar-component-set>{comps}</c:supported-calendar-component-set>")
+                f"<c:supported-calendar-component-set>{comps}</c:supported-calendar-component-set>"
+                f"<d:current-user-privilege-set>{rights}</d:current-user-privilege-set>")
 
     def _propfind(self, path: str, depth: str) -> web.Response:
         principal = f"<d:current-user-principal><d:href>{PRINCIPAL}</d:href></d:current-user-principal>"
