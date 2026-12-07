@@ -260,14 +260,14 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 
 | Key | Default | Settings page | Notes |
 | --- | --- | --- | --- |
-| room.name | Conference Room | Room | Shown on every screen and the dashboard; the Meet and Zoom name falls back to it. |
-| meeting.display_name | Crystal Conference Room | Meetings | The name the other participants see the room as; blank uses room.name. |
+| room.name | Conference Room | Room | Shown on every screen and the dashboard; the room's name in calls unless meeting.display_name is set. |
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
 | Time zone (not in the config) | The Pi's own | Room | The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (`timedatectl set-timezone`), for the room software from its next start; a `room.timezone` line in an older config is not read. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |
 | room.language | en | Room | Language of the door sign, the TV page and the table's everyday screens: en, fr, de, es, pt, nl, ja, zh, ar, fa or id, from the next start; any other value is English. Japanese and Chinese need a typeface for them on the Pi (`fonts-noto-cjk`). |
 | meeting.platforms | room files [zoom, google_meet] | Meetings | Joins are limited to these platforms' hosts. Settings offers Zoom, Google Meet, Jitsi Meet and Microsoft Teams; jitsi joins meetings only on the servers meeting.jitsi_domains names (Jitsi Meet servers in Settings: none until one is typed), and a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room. teams joins Teams meetings through your organization's Azure Communication Services resource (meeting.teams_credentials_path) and Microsoft's calling library, downloaded in Settings; it is tested against a stand-in, never in a real Teams meeting. Webex is shown there, marked not supported, only where the config names it: its join code is the first prototype's, untested. |
 | meeting.camera_default_on, mic_default_on | true | Meetings | Camera and mic state at join. |
+| meeting.display_name | "" | Meetings | The name the other people in a Zoom, Jitsi Meet or Teams call see the room as, at most 64 characters; blank uses room.name. Google Meet shows the room's Google account's name. |
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
 | meeting.teams_credentials_path | "" | Meetings | The Azure Communication Services key Teams needs, `/etc/croom/teams-credentials.json`. Without it, or without Microsoft's calling library, a Teams link is refused in words. |

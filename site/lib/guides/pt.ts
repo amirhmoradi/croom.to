@@ -1365,7 +1365,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         type: "p",
-        text: "Em uma reserva, no Google Agenda ou no Microsoft 365, a sala lê o link no local e na descrição, e Join now entra na reunião. Na mesa, digite ou cole o link inteiro na caixa da tela de espera: não existe uma forma curta, como é o ID de reunião do Zoom. A sala lê o servidor e o nome da reunião, e mais nada do link, porque ela entra com as próprias configurações e em nome próprio. O nome dela na reunião é o nome da sala.",
+        text: "Em uma reserva, no Google Agenda ou no Microsoft 365, a sala lê o link no local e na descrição, e Join now entra na reunião. Na mesa, digite ou cole o link inteiro na caixa da tela de espera: não existe uma forma curta, como é o ID de reunião do Zoom. A sala lê o servidor e o nome da reunião, e mais nada do link, porque ela entra com as próprias configurações e em nome próprio. O nome dela na reunião é o nome da sala, a menos que Name in meetings esteja preenchido em Settings, Meetings.",
       },
       { type: "h2", text: "O que a mesa consegue fazer na reunião, e o que não consegue" },
       {
@@ -1411,7 +1411,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         type: "p",
-        text: "Com esse arquivo, a sala assina um token a cada entrada: só para aquela reunião, válido por três horas, com o nome da sala. A chave vai para o servidor que ela indica e para nenhum outro, e uma entrada em qualquer outro servidor da lista é feita como convidado. Há um único arquivo de chave, portanto um único servidor protegido. Sem chave, um servidor assim recusa a sala, e a mesa diz para adicionar a chave do servidor em Settings, Meetings.",
+        text: "Com esse arquivo, a sala assina um token a cada entrada: só para aquela reunião, válido por três horas, com o nome dela na reunião. A chave vai para o servidor que ela indica e para nenhum outro, e uma entrada em qualquer outro servidor da lista é feita como convidado. Há um único arquivo de chave, portanto um único servidor protegido. Sem chave, um servidor assim recusa a sala, e a mesa diz para adicionar a chave do servidor em Settings, Meetings.",
       },
       { type: "h2", text: "O que a página da sala carrega" },
       {

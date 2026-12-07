@@ -228,3 +228,10 @@ Built on `room-settings` in twelve tasks; the plan's deviations, and the rulings
   platforms the room joins: Teams and Webex are no longer a choice, nor in the default list of a config that names no platforms. One
   that a config written by hand names is still accepted, is said in the journal at each start, and is shown on the page, marked not
   supported, so that it can be taken off.
+- **Name in meetings (December 2026).** `meeting.display_name`, on the Meetings page, is the name the room joins Zoom, Jitsi Meet and
+  Teams calls under, separate from `room.name`, which the door sign, the TV and the dashboard show. A room named for the building's
+  floor plan ("B2-014") can be "Boardroom" to the people on the call. It is blank by default, so a room joins under its own name until
+  someone sets it, and a name of only spaces is blank; one line of 64 characters at most, in force after a restart. Every place that knows
+  the room by its name in a call uses the name it joined under (`croom.core.config.name_in_meetings`): Meeting notes of a Jitsi call
+  rename the room from it and put it back, Teams lists the room by it, and Meet finds the room's own tile by it or by the room's name. A
+  signed-in Google profile joins Meet under the account's own name, as before.

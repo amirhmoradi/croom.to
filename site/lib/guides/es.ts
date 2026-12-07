@@ -1366,7 +1366,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         type: "p",
-        text: "En una reserva, en Google Calendar o en Microsoft 365, la sala lee el enlace de la ubicación y de la descripción, y Join now se une a esa reunión. En la mesa, escribe o pega el enlace completo en el cuadro de la pantalla de reposo: no hay una forma corta, como sí lo es un ID de reunión de Zoom. La sala lee del enlace el servidor y el nombre de la reunión, y nada más, porque se une con sus propios ajustes y con su propia identidad. Su nombre en la reunión es el nombre de la sala.",
+        text: "En una reserva, en Google Calendar o en Microsoft 365, la sala lee el enlace de la ubicación y de la descripción, y Join now se une a esa reunión. En la mesa, escribe o pega el enlace completo en el cuadro de la pantalla de reposo: no hay una forma corta, como sí lo es un ID de reunión de Zoom. La sala lee del enlace el servidor y el nombre de la reunión, y nada más, porque se une con sus propios ajustes y con su propia identidad. Su nombre en la reunión es el nombre de la sala, salvo que Name in meetings tenga un valor en Settings, Meetings.",
       },
       { type: "h2", text: "Qué puede hacer la mesa en la reunión, y qué no" },
       {
@@ -1412,7 +1412,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         type: "p",
-        text: "Con ese archivo, la sala firma un token cada vez que se une: solo para esa reunión, válido durante tres horas y con el nombre de la sala. La clave va al servidor que indica su archivo y a ningún otro, y en cualquier otro servidor de la lista la sala se une como invitada. Hay un solo archivo de clave, así que un solo servidor protegido. Sin clave, un servidor así rechaza a la sala, y la mesa dice que añadas la clave del servidor en Settings, Meetings.",
+        text: "Con ese archivo, la sala firma un token cada vez que se une: solo para esa reunión, válido durante tres horas y con su nombre en la reunión. La clave va al servidor que indica su archivo y a ningún otro, y en cualquier otro servidor de la lista la sala se une como invitada. Hay un solo archivo de clave, así que un solo servidor protegido. Sin clave, un servidor así rechaza a la sala, y la mesa dice que añadas la clave del servidor en Settings, Meetings.",
       },
       { type: "h2", text: "Qué carga la página de la sala" },
       {

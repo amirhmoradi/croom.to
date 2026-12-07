@@ -1365,7 +1365,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         type: "p",
-        text: "Dans une réservation, dans Google Agenda ou dans Microsoft 365, la salle lit le lien dans le lieu et dans la description, et « Join now » le rejoint. À la table, saisissez ou collez le lien entier dans le champ de l’écran d’accueil : il n’existe pas de forme courte, comme l’est un identifiant de réunion Zoom. La salle lit dans le lien le serveur et le nom de la réunion, et rien d’autre, parce qu’elle rejoint la réunion avec ses propres réglages, sous sa propre identité. Son nom dans la réunion est le nom de la salle.",
+        text: "Dans une réservation, dans Google Agenda ou dans Microsoft 365, la salle lit le lien dans le lieu et dans la description, et « Join now » le rejoint. À la table, saisissez ou collez le lien entier dans le champ de l’écran d’accueil : il n’existe pas de forme courte, comme l’est un identifiant de réunion Zoom. La salle lit dans le lien le serveur et le nom de la réunion, et rien d’autre, parce qu’elle rejoint la réunion avec ses propres réglages, sous sa propre identité. Son nom dans la réunion est le nom de la salle, sauf si « Name in meetings » est rempli dans « Settings », puis « Meetings ».",
       },
       { type: "h2", text: "Ce que la table peut faire pendant la réunion, et ce qu’elle ne peut pas faire" },
       {
@@ -1411,7 +1411,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         type: "p",
-        text: "Avec ce fichier, la salle signe un jeton chaque fois qu’elle rejoint une réunion : pour cette réunion seulement, valable trois heures, et portant le nom de la salle. La clé va au serveur qu’elle désigne et à aucun autre, et sur tout autre serveur de la liste, la salle entre comme invitée. Il n’y a qu’un fichier de clé, donc un seul serveur protégé. Sans clé, un tel serveur refuse la salle, et la table dit d’ajouter la clé du serveur dans « Settings », puis « Meetings ».",
+        text: "Avec ce fichier, la salle signe un jeton chaque fois qu’elle rejoint une réunion : pour cette réunion seulement, valable trois heures, et portant son nom dans la réunion. La clé va au serveur qu’elle désigne et à aucun autre, et sur tout autre serveur de la liste, la salle entre comme invitée. Il n’y a qu’un fichier de clé, donc un seul serveur protégé. Sans clé, un tel serveur refuse la salle, et la table dit d’ajouter la clé du serveur dans « Settings », puis « Meetings ».",
       },
       { type: "h2", text: "Ce que charge la page de la salle" },
       {

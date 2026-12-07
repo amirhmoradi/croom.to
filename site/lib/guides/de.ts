@@ -1367,7 +1367,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         type: "p",
-        text: "In einer Buchung, in Google Kalender oder Microsoft 365, liest der Raum den Link aus dem Ort und der Beschreibung, und „Join now“ tritt dem Meeting bei. Am Tisch tippst du den ganzen Link in das Feld auf dem Hauptbildschirm oder fügst ihn dort ein: Eine Kurzform, wie es die Meeting-ID bei Zoom ist, gibt es nicht. Der Raum liest aus dem Link den Server und den Namen des Meetings und sonst nichts, denn er tritt mit seinen eigenen Einstellungen bei, als er selbst. Sein Name im Meeting ist der Name des Raums.",
+        text: "In einer Buchung, in Google Kalender oder Microsoft 365, liest der Raum den Link aus dem Ort und der Beschreibung, und „Join now“ tritt dem Meeting bei. Am Tisch tippst du den ganzen Link in das Feld auf dem Hauptbildschirm oder fügst ihn dort ein: Eine Kurzform, wie es die Meeting-ID bei Zoom ist, gibt es nicht. Der Raum liest aus dem Link den Server und den Namen des Meetings und sonst nichts, denn er tritt mit seinen eigenen Einstellungen bei, als er selbst. Sein Name im Meeting ist der Name des Raums, außer unter „Settings“, „Meetings“ ist „Name in meetings“ gesetzt.",
       },
       { type: "h2", text: "Was der Tisch im Meeting kann und was nicht" },
       {
@@ -1413,7 +1413,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         type: "p",
-        text: "Mit dieser Datei signiert der Raum für jeden Beitritt ein Token: nur für dieses Meeting, drei Stunden gültig, mit dem Namen des Raums darin. Der Schlüssel geht an den Server, den er nennt, und an keinen anderen, und ein Beitritt auf jedem anderen Server der Liste erfolgt als Gast. Es gibt eine Schlüsseldatei, also einen gesicherten Server. Ohne Schlüssel weist ein solcher Server den Raum ab, und der Tisch sagt, dass der Schlüssel des Servers unter „Settings“, „Meetings“ hinzuzufügen ist.",
+        text: "Mit dieser Datei signiert der Raum für jeden Beitritt ein Token: nur für dieses Meeting, drei Stunden gültig, mit seinem Namen im Meeting darin. Der Schlüssel geht an den Server, den er nennt, und an keinen anderen, und ein Beitritt auf jedem anderen Server der Liste erfolgt als Gast. Es gibt eine Schlüsseldatei, also einen gesicherten Server. Ohne Schlüssel weist ein solcher Server den Raum ab, und der Tisch sagt, dass der Schlüssel des Servers unter „Settings“, „Meetings“ hinzuzufügen ist.",
       },
       { type: "h2", text: "Was die Seite des Raums lädt" },
       {
