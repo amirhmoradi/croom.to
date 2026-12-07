@@ -3,6 +3,7 @@ import { ACKNOWLEDGEMENTS_URL, AUTHOR, CREDITS, REPO_URL } from "./brand";
 import { INQUIRY_TYPES } from "./contact";
 import { SITE_COPY } from "./site-copy";
 import { LANG_CODES } from "./site-meta";
+import { SOVEREIGNTY_COPY } from "./sovereignty";
 import { TV_BRANDS } from "./tv-brands";
 import { WORKS, WORKS_STATUSES } from "./works";
 
@@ -29,6 +30,14 @@ const MAIL_PASSWORD: Record<string, string> = {
   es: "la contraseña del relé de correo", pt: "a senha do relay de e-mail", nl: "het wachtwoord van de mailrelay",
   ja: "メール中継サーバーのパスワード", zh: "邮件中继服务器的密码", ar: "كلمة مرور مُرحِّل البريد", fa: "گذرواژهٔ رلهٔ ایمیل",
   id: "kata sandi relay email",
+};
+
+/** The MQTT broker's password (building systems, spec 2026-12-07), as each language's privacy page and sovereignty page name it. */
+const MQTT_PASSWORD: Record<string, string> = {
+  en: "the MQTT broker's password", fr: "le mot de passe du broker MQTT", de: "das Passwort des MQTT-Brokers",
+  es: "la contraseña del bróker MQTT", pt: "a senha do broker MQTT", nl: "het wachtwoord van de MQTT-broker",
+  ja: "MQTT ブローカーのパスワード", zh: "MQTT 代理服务器的密码", ar: "كلمة مرور وسيط MQTT", fa: "گذرواژهٔ کارگزار MQTT",
+  id: "kata sandi broker MQTT",
 };
 
 /** Every text of a dictionary, functions left out. */
@@ -341,6 +350,24 @@ describe("pages", () => {
       const keys = all.find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the meeting notes services' keys`).toContain(NOTES_KEYS[l]);
       expect(keys, `${l}: and the mail relay's password`).toContain(MAIL_PASSWORD[l]);
+    }
+  });
+
+  test("privacy: the MQTT broker of building systems, after the mail relay, what it is sent, and its password among the keys", () => {
+    // docs/reference.md, "The room's state for building systems (MQTT)": off by default, never a picture or a sound
+    expect(texts(SITE_COPY.en.privacy)).toContain(
+      "The MQTT broker you name, only if you switch on building systems: whether the room is booked and in use, how many people are in it while they are counted, and when its next booking starts (its title only if you allow it). Never a picture or a sound. It is off by default, and has been tested against a stand-in broker, and once against Mosquitto and Home Assistant in containers."
+    );
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const broker = items.findIndex((i) => i.includes("MQTT"));
+      expect(broker, `${l}: the broker is listed`).toBeGreaterThan(0);
+      for (const word of ["Mosquitto", "Home Assistant"]) expect(items[broker], `${l}: ${word}`).toContain(word);
+      const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
+      expect(keys, `${l}: the keys name the MQTT broker's password`).toContain(MQTT_PASSWORD[l]);
+      expect(keys.indexOf(MQTT_PASSWORD[l]), `${l}: after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
+      // and the sovereignty page's "The keys" says it too
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MAIL_PASSWORD[l]) && t.body.includes(MQTT_PASSWORD[l])), l).toBe(true);
     }
   });
 

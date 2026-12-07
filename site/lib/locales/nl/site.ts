@@ -355,6 +355,7 @@ export const SITE_NL: SiteCopy = {
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
           "De spraakdienst en het taalmodel die je hebt gekozen, alleen terwijl een ruimte notities maakt, en als iemand in Settings op Check drukt. Vergadernotities staan standaard uit, en zijn alleen getest met nabootsingen van die diensten.",
           "De mailrelay die je opgeeft, alleen als iemand aan tafel vraagt de notities van een vergadering naar de organisator van de boeking te mailen. Het mailen van de notities staat standaard uit, en is alleen getest met een nagebootste mailserver.",
+          "De MQTT-broker die je opgeeft, alleen als je de gebouwsystemen aanzet: of de ruimte geboekt en in gebruik is, hoeveel mensen er zijn zolang ze geteld worden, en wanneer de volgende boeking begint (de titel alleen als je dat toestaat). Nooit een beeld of geluid. Dit staat standaard uit, en is getest met een nagebootste broker, en één keer met Mosquitto en Home Assistant in containers.",
           "Je eigen dashboard, als je er een hebt draaien.",
           "GitHub, om naar een nieuwere versie van Croom te zoeken.",
           "De openbare feed van ESPN, alleen als je op het deurbord de uitslagen van American football aanzet. Die staan standaard uit.",
@@ -382,7 +383,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Sleutels",
         paras: [
-          "De sleutel van de agenda, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
+          "De sleutel van de agenda, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord van de MQTT-broker, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
         ],
       },
       {
