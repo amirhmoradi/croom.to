@@ -38,6 +38,7 @@ SKIP_AGENT="${SKIP_AGENT:-}"
 KIOSK_FROM_AGENT="${KIOSK_FROM_AGENT:-}"      # set by the agent when it runs this from a new release: the agent stays as it is
 KIOSK_SOURCE="${KIOSK_SOURCE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 KIOSK_REPO_URL="${KIOSK_REPO_URL:-https://github.com/amirhmoradi/croom.to.git}"
+KIOSK_BRANCH="${KIOSK_BRANCH:-main}"          # the branch the agent updates from (spec 2026-12-07 updates from a mirror)
 AGENT_DIR="${AGENT_DIR:-/opt/croom-kiosk}"
 AGENT_STATE="${AGENT_STATE:-/var/lib/croom-kiosk}"
 AGENT_PYTHON="${AGENT_PYTHON:-/usr/bin/python3}"
@@ -437,16 +438,31 @@ point_agent_link() {
 }
 
 # What the agent needs to know: the room page, and the desktop user the kiosk setup is for.
+# Where the agent updates from (spec 2026-12-07 updates from a mirror, 3.3 and 3.6): an https:// address with no user or password,
+# query or fragment, and a branch name. Whoever could choose them would choose what root runs on this Pi.
+check_update_source() {
+    local url="$KIOSK_REPO_URL" branch="$KIOSK_BRANCH"
+    if [[ ${#url} -gt 300 || ! "$url" =~ ^https://[^/@?#[:space:]]+(/[^?#[:space:]]*)?$ ]]; then
+        error "KIOSK_REPO_URL must be an https:// address with no user, password, query or fragment: $url"
+    fi
+    if [[ ! "$branch" =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]{0,99}$ || "$branch" == *..* || "$branch" == *//* || "$branch" == */.* \
+          || "$branch" == */ || "$branch" == *.lock || "$branch" == *. ]]; then
+        error "KIOSK_BRANCH must be a branch name: $branch"
+    fi
+}
+
 write_agent_config() {
     install -d -m 700 "$AGENT_STATE"
     local authority=""
     if over_https; then authority="$AUTHORITY_FILE"; fi     # the agent checks in with the room's own authority and no other
-    python3 - "$AGENT_STATE/config.json" "$KIOSK_URL" "$KIOSK_USER" "$authority" << 'AGENT_CONFIG'
+    python3 - "$AGENT_STATE/config.json" "$KIOSK_URL" "$KIOSK_USER" "$authority" "$KIOSK_BRANCH" << 'AGENT_CONFIG'
 import json, os, sys
-path, url, user, authority = sys.argv[1:5]
+path, url, user, authority, branch = sys.argv[1:6]
 config = {"url": url, "user": user}
 if authority:
     config["authority"] = authority
+if branch and branch != "main":
+    config["branch"] = branch
 fd = os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, "w") as f:
     json.dump(config, f)
@@ -478,6 +494,7 @@ AGENT_UNIT_FILE
 
 install_agent() {
     [[ -n "$SKIP_AGENT" ]] && return 0
+    check_update_source
     if [[ -n "$KIOSK_FROM_AGENT" ]]; then
         # Run by the agent from a new release: its unit is brought up to date, and the agent is not restarted (it reboots next)
         write_agent_unit
@@ -577,6 +594,10 @@ run_installer() {
                 echo "  --fingerprint F The authority's fingerprint, as Settings > Security on the room page shows it:"
                 echo "                  the setup stops unless the room's authority is that one. Without it the"
                 echo "                  fingerprint is printed, for you to compare."
+                echo ""
+                echo "Environment:"
+                echo "  KIOSK_REPO_URL  Where the agent's updates come from (default GitHub): an https:// address"
+                echo "  KIOSK_BRANCH    Its branch (default main)"
                 exit 0
                 ;;
             *)

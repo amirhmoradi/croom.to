@@ -47,7 +47,7 @@ class FakeSource:
         return commit in self.featured
 
 
-def write(paths, data, mode=0o644):
+def write(paths, data, mode=0o644):  # noqa: F811
     path = paths.config_dir / FILE_NAME
     path.write_text(json.dumps(data))
     path.chmod(mode)
@@ -73,7 +73,7 @@ def browser_call(m):
 
 
 def test_an_update_from_a_mirror_installs_from_it_with_gits_safe_environment(mirrored):
-    layout, source = mirrored
+    layout, source = mirrored  # noqa: F811
     m = Machine(layout)
     assert m.job("update", commit=B) == {"updating": True}
     assert source.refreshed == 1 and ("on", B) in source.asked and ("feature", B) in source.asked
@@ -85,13 +85,13 @@ def test_an_update_from_a_mirror_installs_from_it_with_gits_safe_environment(mir
 
 
 def test_a_commit_off_the_mirrors_branch_is_refused(mirrored):
-    layout, source = mirrored
+    layout, source = mirrored  # noqa: F811
     with pytest.raises(JobError, match="^That version is not on main of git.example.org$"):
         Machine(layout).job("update", commit=C)
 
 
 def test_a_version_from_before_updates_from_a_mirror_is_refused(mirrored):
-    layout, source = mirrored
+    layout, source = mirrored  # noqa: F811
     source.on.add(C)
     with pytest.raises(JobError) as e:
         Machine(layout).job("update", commit=C)
@@ -99,14 +99,14 @@ def test_a_version_from_before_updates_from_a_mirror_is_refused(mirrored):
 
 
 def test_a_mirror_that_does_not_answer_cant_check(mirrored):
-    layout, source = mirrored
+    layout, source = mirrored  # noqa: F811
     source.down = True
     with pytest.raises(JobError, match=CANT_CHECK):
         Machine(layout).job("update", commit=B)
 
 
 def test_the_hold_is_the_only_version_installed(mirrored):
-    layout, source = mirrored
+    layout, source = mirrored  # noqa: F811
     write(layout, {"source": MIRROR, "hold": "v2.4.0"})
     source.tags = {"v2.4.0": B}
     source.on.add(C)
@@ -135,14 +135,14 @@ def test_a_hold_with_github_refuses_another_commit(layout):  # noqa: F811
 
 
 def test_a_file_that_is_not_roots_refuses_every_update(mirrored):
-    layout, _ = mirrored
+    layout, _ = mirrored  # noqa: F811
     (layout.config_dir / FILE_NAME).chmod(0o666)
     with pytest.raises(JobError, match="is not root's: fix it over SSH"):
         Machine(layout).job("update", commit=B)
 
 
 def test_the_browser_step_takes_the_download_host_and_the_systems_authorities(mirrored):
-    layout, _ = mirrored
+    layout, _ = mirrored  # noqa: F811
     write(layout, {"source": MIRROR, "browser_download_host": "https://mirror.example.org/playwright"})
     m = Machine(layout)
     m.job("update", commit=B)
@@ -154,14 +154,14 @@ def test_the_browser_step_takes_the_download_host_and_the_systems_authorities(mi
 
 
 def test_without_a_download_host_the_browser_step_is_todays(mirrored):
-    layout, _ = mirrored
+    layout, _ = mirrored  # noqa: F811
     m = Machine(layout)
     m.job("update", commit=B)
     assert not any(a.startswith(("PLAYWRIGHT_DOWNLOAD_HOST", "NODE_EXTRA_CA_CERTS")) for a in browser_call(m))
 
 
 def test_the_version_job_warns_when_the_release_before_would_update_from_github(mirrored):
-    layout, _ = mirrored
+    layout, _ = mirrored  # noqa: F811
     assert Machine(layout).job("version")["previous_from_github"] is True       # P has no update_source.py
     site = layout.releases / P / "venv" / "lib" / "python3.11" / "site-packages" / "croom" / "settings"
     site.mkdir(parents=True)
@@ -181,7 +181,7 @@ def test_no_credential_kind_is_the_update_source_file():
 
 
 def test_a_config_write_never_touches_the_update_source_file(mirrored):
-    layout, _ = mirrored
+    layout, _ = mirrored  # noqa: F811
     before = (layout.config_dir / FILE_NAME).read_text()
     m = Machine(layout)
     with pytest.raises(JobError):

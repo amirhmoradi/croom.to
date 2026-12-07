@@ -511,12 +511,20 @@ def test_going_back_to_a_release_that_is_not_whole_stays_and_says_so(device):
 
 # --- the real git and tar
 
-def test_with_the_real_git_and_tar(tmp_path):
-    """The commands as they are run, on a clone of a repository with a main of two commits and a commit that is not on main."""
+def test_with_the_real_git_and_tar(tmp_path, monkeypatch):
+    """The commands as they are run, on a clone of a repository with a main of two commits and a commit that is not on main. The clone's
+    origin is served over HTTPS by the stand-in mirror (the agent fetches from https:// only, spec 2026-12-07), its test authority
+    given to git by GIT_SSL_CAINFO."""
     import shutil
     import subprocess
     if shutil.which("git") is None or shutil.which("tar") is None:
         pytest.skip("git or tar not here")
+    from tests.unit.settings.git_https_stand_in import GitMirror
+    mirror = GitMirror(tmp_path / "mirror").__enter__()
+    bare = mirror.srv / "it" / "croom.to.git"
+    bare.parent.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(bare)], check=True)
+    monkeypatch.setenv("GIT_SSL_CAINFO", str(mirror.paths["authority"]))
 
     def sh(*args, cwd=None):
         return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
@@ -533,16 +541,19 @@ def test_with_the_real_git_and_tar(tmp_path):
     sh("git", "add", ".", cwd=origin)
     sh("git", "commit", "-q", "-m", "one", cwd=origin)
     first = sh("git", "rev-parse", "HEAD", cwd=origin)
+    sh("git", "push", "-q", str(bare), "main", cwd=origin)
     device = Device(tmp_path / "pi", running=first)
-    sh("git", "clone", "-q", "--bare", str(origin), str(device.paths.repo))
+    sh("git", "clone", "-q", "--bare", mirror.url("it/croom.to"), str(device.paths.repo))
     (origin / "installer" / "install-kiosk.sh").write_text("# two\n")
     sh("git", "commit", "-q", "-am", "two", cwd=origin)
     second = sh("git", "rev-parse", "HEAD", cwd=origin)
+    sh("git", "push", "-q", str(bare), "main", cwd=origin)
     sh("git", "checkout", "-q", "-b", "elsewhere", cwd=origin)
     (origin / "README").write_text("not on main\n")
     sh("git", "add", ".", cwd=origin)
     sh("git", "commit", "-q", "-m", "elsewhere", cwd=origin)
     stray = sh("git", "rev-parse", "HEAD", cwd=origin)
+    sh("git", "push", "-q", str(bare), "elsewhere", cwd=origin)
     sh("git", "checkout", "-q", "main", cwd=origin)
 
     played = device.runner
@@ -562,3 +573,4 @@ def test_with_the_real_git_and_tar(tmp_path):
     assert device.job()["words"] == f"Restarting on {second[:7]}", device.job()
     assert (device.paths.releases / second / "installer" / "install-kiosk.sh").read_text() == "# two\n"
     assert device.links() == (second, first) and played.setups == [second] and played.reboots == 1
+    mirror.__exit__(None, None, None)
