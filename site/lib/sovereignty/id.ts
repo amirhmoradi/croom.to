@@ -74,8 +74,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Setiap baris bisa diaudit", body: "Kodenya terbuka untuk umum, di bawah lisensi Apache 2.0. Tim keamanan Anda bisa membaca seluruhnya, membangunnya dari kode sumber, dan menyimpan versi yang sudah ditinjaunya." },
     { title: "Berjalan di tempat data Anda sudah berada", body: "Ruangan, kuncinya, dan dasbornya berjalan di perangkat keras Anda sendiri dan di jaringan Anda sendiri. Dengan server Jitsi Meet milik Anda dan catatan rapat yang memakai model milik Anda, panggilan dan catatannya tetap di mesin Anda." },
-    { title: "Tidak mengirim apa pun kepada pembuatnya", body: "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Halaman privasi mencantumkan dengan siapa ruangan berkomunikasi, baris demi baris." },
-    { title: "Tidak ada yang berubah sebelum Anda memutuskannya", body: "Ruangan menginstal versi baru hanya saat seseorang menekan Update, dan kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan." },
+    { title: "Tidak mengirim apa pun kepada pembuatnya", body: "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri yang dikirim kepada kami. Halaman privasi mencantumkan dengan siapa ruangan berkomunikasi, baris demi baris." },
+    { title: "Tidak ada yang berubah sebelum Anda memutuskannya", body: "Ruangan menginstal versi baru hanya saat seseorang menekan Update. Komputer ruangan dan Raspberry Pi di meja kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan." },
   ],
   fitLimits: "Terus terang soal yang belum selesai: Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan. Halaman ruangan terbuka di jaringan lokal Anda, lewat HTTP biasa kecuali sebuah layar memercayai otoritas sertifikat milik ruangan itu sendiri, dan pembaruannya datang dari GitHub. Kalender di server Anda sendiri, BigBlueButton dan La Suite Meet, serta pembaruan dari mirror milik Anda sendiri ada di rencana.",
   whatIfTitle: "Jika ada yang tidak beres",

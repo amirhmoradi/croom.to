@@ -74,8 +74,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Every line can be audited", body: "The code is public, under the Apache 2.0 license. Your security team can read all of it, build it from source and keep the version it reviewed." },
     { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines." },
-    { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry. The privacy page lists what a room talks to, line by line." },
-    { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update, and goes back by itself to the version before if the new one does not start." },
+    { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry of ours. The privacy page lists what a room talks to, line by line." },
+    { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
   ],
   fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. A calendar on your own server, BigBlueButton and La Suite Meet, and updates from a mirror of your own are on the roadmap.",
   whatIfTitle: "If something goes wrong",

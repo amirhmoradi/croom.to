@@ -74,8 +74,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Chaque ligne peut être auditée", body: "Le code est public, sous licence Apache 2.0. Votre équipe de sécurité peut tout lire, le compiler à partir des sources et garder la version qu’elle a examinée." },
     { title: "Il tourne là où sont déjà vos données", body: "La salle, ses clés et son tableau de bord tournent sur votre propre matériel et votre propre réseau. Avec un serveur Jitsi Meet à vous et les notes de réunion sur un modèle à vous, l’appel et ses notes restent sur vos machines." },
-    { title: "Il n’envoie rien à ses auteurs", body: "Il n’y a ni serveur Croom, ni compte, ni télémétrie. La page Confidentialité dit à qui parle une salle, ligne par ligne." },
-    { title: "Rien ne change sans votre accord", body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour), et revient d’elle-même à la version précédente si la nouvelle ne démarre pas." },
+    { title: "Il n’envoie rien à ses auteurs", body: "Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. La page Confidentialité dit à qui parle une salle, ligne par ligne." },
+    { title: "Rien ne change sans votre accord", body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour). L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
   ],
   fitLimits: "Soyons honnêtes sur ce qui n’est pas encore fait : Croom n’a aucune certification, n’a fait l’objet d’aucun audit de sécurité indépendant et n’a pas été essayé sur du vrai matériel. Ses pages sont ouvertes sur votre réseau local, en HTTP non chiffré sauf pour un écran qui fait confiance à l’autorité de certification propre à la salle, et ses mises à jour viennent de GitHub. Un agenda sur votre propre serveur, BigBlueButton et La Suite Meet, et des mises à jour depuis un miroir à vous figurent dans la feuille de route.",
   whatIfTitle: "Si quelque chose se passe mal",
