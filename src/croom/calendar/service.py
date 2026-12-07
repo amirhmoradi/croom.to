@@ -18,6 +18,8 @@ from croom.calendar.providers.base import (
     CalendarEvent,
     CalendarWriteRefused,
 )
+from croom.calendar.providers.caldav import CalDAVCalendarProvider
+from croom.calendar.providers.caldav import not_configured_reason as caldav_reason
 from croom.calendar.providers.google import GoogleCalendarProvider
 from croom.calendar.providers.microsoft import MicrosoftCalendarProvider, mailbox_problem, read_client_secret, tenant_problem
 from croom.core.config import Config
@@ -27,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 PLACEHOLDER_PREFIX = "REPLACE_"
 # What each provider's calendar is called in the journal and by the check command
-CALENDAR_NAMES = {"google": "Google Calendar", "microsoft": "Microsoft 365 calendar"}
+CALENDAR_NAMES = {"google": "Google Calendar", "microsoft": "Microsoft 365 calendar", "caldav": "CalDAV calendar"}
 # The calendars the room books in only once it has proven that it may write (spec 2026-11-29 booking, section 3.2): a Microsoft 365
 # room mailbox, which the application may be allowed to read and no more. Until the proof the room is read-only.
 PROVE_WRITES = ("microsoft",)
@@ -37,6 +39,10 @@ PROVE_EVERY_S = 600                  # how often a read-only room tries the proo
 MICROSOFT_FOLDER = "microsoft"
 PROOF_FILE = "can-book.json"
 MICROSOFT_REFUSED = "The room may no longer change its Microsoft 365 calendar: book, end and cancel in Outlook"
+# A calendar on the organization's own CalDAV server (spec 2026-12-07 CalDAV): its bookings in a folder of their own too, and its words
+CALDAV_FOLDER = "caldav"
+CALDAV_REFUSED = ("The room's calendar does not take bookings from Croom: give the room's account write access to it. Bookings made "
+                  "here are kept and sent when it does.")
 MICROSOFT_GRANT = ("give the application Application Calendars.ReadWrite on this mailbox in Exchange Online (a new grant can take up "
                    "to two hours)")
 
@@ -84,11 +90,21 @@ def microsoft_not_configured_reason(calendar) -> Optional[str]:
     return None
 
 
+def caldav_not_configured_reason(calendar) -> Optional[str]:
+    """Why a CalDAV calendar cannot be read yet, in words for the person setting up the room (spec 2026-12-07 CalDAV); None when it
+    can. The password's file is opened to see that it is one, and nothing of it is kept or said."""
+    url = (calendar.caldav_url or "").strip()
+    if url.startswith(PLACEHOLDER_PREFIX):
+        return f"caldav_url is still the placeholder {url}; put the calendar's address in the config"
+    return caldav_reason(url, calendar.caldav_username, calendar.caldav_credentials_path)
+
+
 def bookings_dir(config: Config, provider: Optional[str]):
     """Where the room keeps its own bookings and its last calendar: the data directory, or its `microsoft` folder for a Microsoft
-    365 room."""
+    365 room, or its `caldav` folder for a CalDAV one."""
     data_dir = config.resolve_data_dir()
-    return data_dir / MICROSOFT_FOLDER if provider == "microsoft" else data_dir
+    folders = {"microsoft": MICROSOFT_FOLDER, "caldav": CALDAV_FOLDER}
+    return data_dir / folders[provider] if provider in folders else data_dir
 
 
 def service_account_email(path: str) -> str:
@@ -112,6 +128,7 @@ class CalendarService(Service):
     PROVIDERS = {
         'google': GoogleCalendarProvider,
         'microsoft': MicrosoftCalendarProvider,
+        'caldav': CalDAVCalendarProvider,
     }
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
@@ -197,6 +214,16 @@ class CalendarService(Service):
             mailbox = (calendar.microsoft_room_mailbox or "").strip()
             if mailbox:
                 calendar_ids = [mailbox]
+        elif provider == "caldav":
+            # The address Settings gives is the calendar's id; the password stays in its file until the sign-in reads it
+            not_configured = caldav_not_configured_reason(calendar)
+            credentials = {
+                "url": (calendar.caldav_url or "").strip(),
+                "username": (calendar.caldav_username or "").strip(),
+                "password_file": calendar.caldav_credentials_path,
+            }
+            if credentials["url"]:
+                calendar_ids = [credentials["url"]]
         prove_writes = provider in PROVE_WRITES
         return cls(config={
             # The room's Jitsi Meet servers, when it joins Jitsi (spec 2026-11-29): a booking's link on one of them is a meeting link
@@ -209,7 +236,7 @@ class CalendarService(Service):
             "poll_interval": calendar.sync_interval_seconds,
             "auto_join_minutes": config.meeting.join_early_minutes,
             "not_configured": not_configured,
-            "bookings": cls._bookings_for(config, provider) if provider in ("google", "microsoft") and calendar_ids else None,
+            "bookings": cls._bookings_for(config, provider) if provider in ("google", "microsoft", "caldav") and calendar_ids else None,
             "prove_writes": prove_writes,
             "proof_path": bookings_dir(config, provider) / PROOF_FILE if prove_writes else None,
         })
@@ -224,6 +251,9 @@ class CalendarService(Service):
         words: Dict[str, Any] = {}
         if provider == "microsoft":
             words = {"calendar_name": "Outlook", "refused": MICROSOFT_REFUSED, "read_only_when_refused": True}
+        elif provider == "caldav":
+            # A CalDAV calendar has no name people know: the screens have sentences of their own for it (spec 2026-12-07 CalDAV, 3.10)
+            words = {"calendar_name": "the calendar", "short_name": "CalDAV", "refused": CALDAV_REFUSED}
         try:
             return RoomBookings(*files, booking_start=config.calendar.booking_start, booking_end=config.calendar.booking_end, **words)
         except ValueError as e:

@@ -129,7 +129,7 @@ def test_one_calendar_is_written_as_a_list_of_one(value, written):
     assert validate("calendar.providers", value) == written
 
 
-@pytest.mark.parametrize("value", ["caldav", ["caldav"], 5, None, {"google": True}])
+@pytest.mark.parametrize("value", ["exchange", ["exchange"], 5, None, {"google": True}])
 def test_a_calendar_the_room_does_not_read_is_refused(value):
     with pytest.raises(SettingError, match="^Calendar: choose one of the list$"):
         validate("calendar.providers", value)
