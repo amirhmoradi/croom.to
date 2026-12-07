@@ -259,6 +259,14 @@ class TestJoinMeeting:
         await service.join_meeting("https://zoom.us/j/98765432100", passcode="940104")
         assert [join["passcode"] for join in provider.joins] == ["940104"]
 
+    async def test_the_room_joins_under_its_meeting_name_and_under_the_room_name_when_that_is_blank(self):
+        service, provider = self.service_with_zoom()
+        service.config.room.name = "Boardroom"
+        await service.join_meeting("https://zoom.us/j/98765432100")
+        service.config.meeting.display_name = ""
+        await service.join_meeting("https://zoom.us/j/98765432100")
+        assert [join["display_name"] for join in provider.joins] == ["Crystal Conference Room", "Boardroom"]
+
     async def test_without_a_passcode_the_provider_is_given_none(self):
         service, provider = self.service_with_zoom()
         await service.join_meeting("https://zoom.us/j/98765432100?pwd=abc")

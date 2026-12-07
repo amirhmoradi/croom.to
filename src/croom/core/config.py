@@ -190,6 +190,7 @@ class MeetingConfig:
     auto_leave: bool = True
     camera_default_on: bool = True
     mic_default_on: bool = True
+    display_name: str = "Crystal Conference Room"  # the name the room joins meetings under; "" is the room's name
     zoom_credentials_path: str = ""  # /etc/croom/zoom-credentials.json on a room device
     teams_credentials_path: str = ""  # /etc/croom/teams-credentials.json: the Azure Communication Services key Teams needs (spec 2026-11-29 Teams)
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
@@ -474,6 +475,7 @@ class Config:
                 "auto_leave": self.meeting.auto_leave,
                 "camera_default_on": self.meeting.camera_default_on,
                 "mic_default_on": self.meeting.mic_default_on,
+                "display_name": self.meeting.display_name,
                 "zoom_credentials_path": self.meeting.zoom_credentials_path,
                 "teams_credentials_path": self.meeting.teams_credentials_path,
                 "google_profile_dir": self.meeting.google_profile_dir,
