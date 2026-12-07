@@ -130,6 +130,7 @@ class CalendarService(Service):
                   2026-11-29 booking): until then the room is read-only and `bookings` is None
                 - proof_path: where that proof is kept, so it is not made again at every start
                 - jitsi_domains: the room's Jitsi Meet servers, whose links in a booking are meeting links (spec 2026-11-29)
+                - bigbluebutton_domains: the room's BigBlueButton servers, likewise (spec 2026-12-07)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -201,6 +202,8 @@ class CalendarService(Service):
         return cls(config={
             # The room's Jitsi Meet servers, when it joins Jitsi (spec 2026-11-29): a booking's link on one of them is a meeting link
             "jitsi_domains": list(config.meeting.jitsi_domains) if "jitsi" in config.meeting.platforms else [],
+            # and its BigBlueButton servers, when it joins BigBlueButton (spec 2026-12-07)
+            "bigbluebutton_domains": list(config.meeting.bigbluebutton_domains) if "bigbluebutton" in config.meeting.platforms else [],
             "provider": provider,
             # Whether the room joins Teams (spec 2026-11-29 Teams): a Microsoft 365 booking's Teams meeting is then its link
             "joins_teams": "teams" in config.meeting.platforms,
@@ -397,6 +400,7 @@ class CalendarService(Service):
             provider_class = self.PROVIDERS[provider_name]
             self._provider = provider_class()
             self._provider.jitsi_domains = tuple(self.config.get('jitsi_domains') or ())
+            self._provider.bigbluebutton_domains = tuple(self.config.get('bigbluebutton_domains') or ())
             self._provider.joins_teams = bool(self.config.get('joins_teams'))
 
             # Authenticate
