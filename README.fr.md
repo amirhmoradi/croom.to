@@ -38,6 +38,10 @@ Il vous faut un Raspberry Pi 4 (4 Go) ou 5 sous Raspberry Pi OS (64 bits, avec b
 
 Les [guides](https://croom.to/fr/guides) détaillent chaque étape : l’agenda, Zoom, Google Meet, l’afficheur de porte, le téléviseur et le tableau de bord.
 
+## Pour les secteurs réglementés et le travail confidentiel
+
+Pour les administrations publiques, la santé, la finance, les cabinets d’avocats et les laboratoires de recherche, chaque ligne de Croom peut être auditée : le code est public, sous licence Apache 2.0. La salle, ses clés et son tableau de bord tournent sur votre propre matériel et votre réseau, et avec votre propre serveur Jitsi Meet et les notes de réunion sur votre propre modèle, l’appel et ses notes restent sur vos machines. Croom n’envoie rien à ses auteurs : ni serveur, ni compte, ni télémétrie. Rien ne change sans votre accord, car une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur **Update** (mettre à jour), et revient d’elle-même à la précédente si la nouvelle ne démarre pas. Ce qui n’est pas encore fait : Croom n’a aucune certification, n’a fait l’objet d’aucun audit de sécurité indépendant et n’a pas été essayé sur du vrai matériel, et un appel sur Zoom, Google Meet ou Teams passe par les serveurs de ces entreprises.
+
 ## Soyons honnêtes
 
 - Croom est jeune. L’essentiel a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi, dans le fork dont il est issu. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel.
