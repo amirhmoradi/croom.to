@@ -204,8 +204,10 @@ SCHEMA: List[Setting] = [
             pattern_words="a server's name such as meet.example.org, without https:// and without a meeting's name",
             help="Your organization's own Jitsi Meet servers, one a line, with the port if it has one. A link is joined as a Jitsi "
                  "meeting only on one of these, and a link to any other server is never opened"),
+    # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
-            help="What the other participants see the room as; blank uses the room's name"),
+            help="What the other people in a Zoom, Jitsi Meet or Teams call see the room as; blank uses the room's name. "
+                 "In Google Meet the room has its Google account's name"),
     Setting("meeting.camera_default_on", "Camera on at join", "meetings", "switch"),
     Setting("meeting.mic_default_on", "Microphone on at join", "meetings", "switch"),
     Setting("meeting.kiosk", "Kiosk", "meetings", "switch", help="The TV's browser fills the screen with no window around it"),

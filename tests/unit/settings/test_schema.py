@@ -99,6 +99,14 @@ def test_text_is_trimmed_one_line_and_bounded():
             validate("room.name", value)
 
 
+def test_the_name_in_meetings_is_one_trimmed_line_of_64_and_blank_is_allowed():
+    assert validate("meeting.display_name", "  Boardroom ") == "Boardroom"
+    assert validate("meeting.display_name", "   ") == ""             # blank: the room joins under the room's name
+    assert BY_PATH["meeting.display_name"].page == "meetings" and BY_PATH["meeting.display_name"].live is False
+    with pytest.raises(SettingError, match="at most 64"):
+        validate("meeting.display_name", "x" * 65)
+
+
 def test_text_with_a_pattern():
     assert validate("laptop.usb_id", "046d:0866") == "046d:0866"
     assert validate("dashboard.url", "https://dash.example.com/rooms") == "https://dash.example.com/rooms"
