@@ -96,6 +96,11 @@ def test_what_leaves_is_said_where_people_look_and_the_settings_are_in_the_examp
 def test_what_was_tried_is_said_and_no_more():
     row = next(line for line in (REPO / "docs" / "reference.md").read_text(encoding="utf-8").splitlines()
                if line.startswith("| The dashboard's metrics for Prometheus"))
-    assert "Tried once with Prometheus, Grafana and ntfy in containers, with a scripted room." in row
+    assert ("Tried once in containers, with a scripted room: scraped by Prometheus, the alerts received by ntfy, and the board imported into "
+            "Grafana with each of its queries answered; its panels were not looked at.") in row
     assert "The Matrix and Slack-style formats only against the stand-in; never with a fleet of real rooms." in row
-    assert "Tried once with Prometheus, Grafana and ntfy in containers; the Matrix and Slack-style formats only against a stand-in." in REFERENCE
+    assert ("Tried once in containers: scraped by Prometheus, the alerts received by ntfy, and the board imported into Grafana with each "
+            "of its queries answered (its panels were not looked at); the Matrix and Slack-style formats only against a stand-in.") in REFERENCE
+    assert "A redirect from the webhook is not followed, and not tried again." in REFERENCE
+    assert "redirect: 'manual'" in ALERTS and "the dashboard does not follow redirects" in ALERTS
+    assert "const RESERVED = ['/api', '/ws', '/health', '/metrics'];" in (BACKEND / "webapp.ts").read_text(encoding="utf-8")
