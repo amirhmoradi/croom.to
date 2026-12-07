@@ -30,7 +30,15 @@ SYSTEMD_DIR="${SYSTEMD_DIR:-/etc/systemd/system}"
 # The agent runs as the desktop user that invoked sudo, so Chromium can use the
 # screen and audio of the signed-in session. Override the source with CROOM_REPO.
 CROOM_USER="${SUDO_USER:-}"
+CROOM_REPO_GIVEN="${CROOM_REPO:-}"
 CROOM_REPO="${CROOM_REPO:-git+https://github.com/amirhmoradi/croom.to.git}"
+# Updates from a mirror the organization controls (spec 2026-12-07): with CROOM_UPDATE_SOURCE (an https:// git address) the first
+# release comes from it, and its own `python -m croom.admin --update-source` writes /etc/croom/update-source.json before the switch.
+CROOM_UPDATE_SOURCE="${CROOM_UPDATE_SOURCE:-}"
+CROOM_UPDATE_BRANCH="${CROOM_UPDATE_BRANCH:-}"
+CROOM_UPDATE_HOLD="${CROOM_UPDATE_HOLD:-}"
+CROOM_UPDATE_DOOR_SIGN="${CROOM_UPDATE_DOOR_SIGN:-}"
+CROOM_UPDATE_BROWSER_DOWNLOAD_HOST="${CROOM_UPDATE_BROWSER_DOWNLOAD_HOST:-}"
 DEFAULT_REPO="git+https://github.com/amirhmoradi/croom.to.git"
 # The TV Pi's releases (room settings spec 2026-10-29, section 6): $INSTALL_DIR/releases/<commit>/venv, with $INSTALL_DIR/venv a link to
 # the running one. They are root's (the root helper runs from them, and updates them), readable by all; the tests name their own user.
@@ -621,6 +629,61 @@ main_commit() {
     if [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then echo "$commit"; else echo "unknown"; fi
 }
 
+# CROOM_UPDATE_SOURCE's checks (spec 2026-12-07, 3.3 and 4.1), before anything is built: an https:// address with no user or
+# password, query or fragment; a branch name; CROOM_REPO, when given, the same source. CROOM_REPO is then set from it.
+settle_update_source() {
+    local url="$CROOM_UPDATE_SOURCE" branch="${CROOM_UPDATE_BRANCH:-main}"
+    if [[ ${#url} -gt 300 || ! "$url" =~ ^https://[^/@?#[:space:]]+(/[^?#[:space:]]*)?$ ]]; then
+        error "CROOM_UPDATE_SOURCE must be an https:// address with no user, password, query or fragment: $url"
+    fi
+    if [[ ! "$branch" =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]{0,99}$ || "$branch" == *..* || "$branch" == *//* || "$branch" == */.* \
+          || "$branch" == */ || "$branch" == *.lock || "$branch" == *. ]]; then
+        error "CROOM_UPDATE_BRANCH must be a branch name: $branch"
+    fi
+    if [[ -n "$CROOM_REPO_GIVEN" && "$CROOM_REPO_GIVEN" != "git+$url" ]]; then
+        error "CROOM_REPO and CROOM_UPDATE_SOURCE name different sources: give one of them"
+    fi
+    CROOM_UPDATE_BRANCH="$branch"
+    CROOM_REPO="git+$url"
+}
+
+# The commit to build from CROOM_UPDATE_SOURCE: the held commit, the held tag's (peeled, when it is an annotated tag), or the branch's
+# newest; git asked over https:// only
+source_commit() {
+    local answer commit=""
+    if [[ "$CROOM_UPDATE_HOLD" =~ ^[0-9a-f]{40}$ ]]; then
+        echo "$CROOM_UPDATE_HOLD"
+        return 0
+    fi
+    if [[ -n "$CROOM_UPDATE_HOLD" ]]; then
+        answer=$(GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 git ls-remote "$CROOM_UPDATE_SOURCE" "refs/tags/$CROOM_UPDATE_HOLD" \
+                 "refs/tags/$CROOM_UPDATE_HOLD^{}" 2>/dev/null || true)
+        commit=$(printf '%s\n' "$answer" | awk -v ref="refs/tags/$CROOM_UPDATE_HOLD^{}" '$2 == ref {print $1}')
+        [[ -n "$commit" ]] || commit=$(printf '%s\n' "$answer" | awk -v ref="refs/tags/$CROOM_UPDATE_HOLD" '$2 == ref {print $1}')
+        [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || error "The hold $CROOM_UPDATE_HOLD is not a tag on $CROOM_UPDATE_SOURCE" >&2
+    else
+        commit=$(GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 git ls-remote "$CROOM_UPDATE_SOURCE" "refs/heads/$CROOM_UPDATE_BRANCH" \
+                 2>/dev/null | cut -f1 || true)
+        [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || error "Can't find the branch $CROOM_UPDATE_BRANCH on $CROOM_UPDATE_SOURCE" >&2
+    fi
+    echo "$commit"
+}
+
+# The new release's own helper writes /etc/croom/update-source.json, after asking the source in its own clone (the hold on the branch,
+# a version that reads the file); when it refuses, the release is removed and the install stops before the switch
+set_update_source() {
+    local release="$INSTALL_DIR/releases/$1" args
+    args=(--update-source "$CROOM_UPDATE_SOURCE" --branch "$CROOM_UPDATE_BRANCH")
+    [[ -z "$CROOM_UPDATE_HOLD" ]] || args+=(--hold "$CROOM_UPDATE_HOLD")
+    [[ -z "$CROOM_UPDATE_DOOR_SIGN" ]] || args+=(--door-sign "$CROOM_UPDATE_DOOR_SIGN")
+    [[ -z "$CROOM_UPDATE_BROWSER_DOWNLOAD_HOST" ]] || args+=(--browser-download-host "$CROOM_UPDATE_BROWSER_DOWNLOAD_HOST")
+    make_admin_dir
+    if ! "$release/venv/bin/python" -m croom.admin "${args[@]}"; then
+        rm -rf "$release"
+        error "The update source was refused (above): nothing was switched"
+    fi
+}
+
 # A release folder is root's and readable by all: the room's user can read and run its code, and not change it
 seal_release() {
     chown -R "$RELEASE_OWNER" "$1"
@@ -698,7 +761,11 @@ build_release() {
     python3 -m venv "$release/venv"
     "$release/venv/bin/pip" install --upgrade pip
     log "Installing from $source"
-    "$release/venv/bin/pip" install "$source"
+    if [[ -n "$CROOM_UPDATE_SOURCE" ]]; then
+        GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 "$release/venv/bin/pip" install "$source"
+    else
+        "$release/venv/bin/pip" install "$source"
+    fi
     if [[ ! "$name" =~ ^[0-9a-f]{40}$ ]]; then
         version=$(venv_commit "$release/venv")
     fi
@@ -728,15 +795,22 @@ install_croom() {
     chmod 755 "$INSTALL_DIR/releases"
     migrate_venv
 
-    commit=$(main_commit)
+    if [[ -n "$CROOM_UPDATE_SOURCE" ]]; then
+        settle_update_source
+        commit=$(source_commit) || exit 1
+    else
+        commit=$(main_commit)
+    fi
     if [[ "$commit" == "unknown" ]]; then
         commit="local-$(date +%s)"   # a source other than main on GitHub: a release of its own
     fi
     current=$(running_release)
     if [[ -n "$current" && "$current" == "$commit" ]]; then
         log "This device runs $commit already"
+        [[ -z "$CROOM_UPDATE_SOURCE" ]] || set_update_source "$commit"
     else
         build_release "$commit"
+        [[ -z "$CROOM_UPDATE_SOURCE" ]] || set_update_source "$commit"
         switch_release "$commit"
         if [[ -n "$current" ]]; then
             record_previous_release "$current"
@@ -1435,6 +1509,8 @@ run_installer() {
                 echo ""
                 echo "Environment:"
                 echo "  CROOM_REPO      pip source to install (default: the Croom repository on GitHub)"
+                echo "  CROOM_UPDATE_SOURCE  an https:// git mirror the room installs and updates from (with CROOM_UPDATE_BRANCH,"
+                echo "                  CROOM_UPDATE_HOLD, CROOM_UPDATE_DOOR_SIGN, CROOM_UPDATE_BROWSER_DOWNLOAD_HOST)"
                 echo ""
                 echo "A Raspberry Pi (Raspberry Pi OS 64-bit with the desktop) is installed onto the desktop it has. A PC (x86-64, Debian 13 or"
                 echo "Ubuntu 24.04 LTS, installed without a desktop) is checked first, and nothing is changed on one the installer cannot"
