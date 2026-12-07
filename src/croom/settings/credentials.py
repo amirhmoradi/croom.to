@@ -21,6 +21,7 @@ from datetime import datetime
 from typing import Any, Dict, Optional
 
 from croom.admin.client import AdminError
+from croom.building import keys as mqtt_keys
 from croom.meeting.jitsi_auth import problem_with as jitsi_problem
 from croom.meeting.teams_auth import problem_with as teams_problem
 from croom.meeting.teams_auth import summary as teams_summary
@@ -37,7 +38,7 @@ MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 creden
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 ANY_KEY = ("The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams "
-           "key or the meeting notes services' keys")
+           "key, the meeting notes services' keys or the MQTT broker's password")
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,8 @@ KINDS: Dict[str, Kind] = {
     "teams": Kind("teams", "meeting.teams_credentials_path", "meetings", "teams-credentials.json", "Teams key"),
     # The meeting notes services' keys (spec 2026-11-30 AI in the room, section 7.4): {"speech_key": "...", "text_key": "..."}
     "notes": Kind("notes", "notes.credentials_path", "ai", "notes-credentials.json", "Meeting notes keys"),
+    # The MQTT broker's password, for building systems (spec 2026-12-07): {"password": "..."}
+    "mqtt": Kind("mqtt", "building.credentials_path", "ai", "mqtt-credentials.json", "MQTT broker password"),
 }
 
 
@@ -96,6 +99,8 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a Teams key"
     if any(key in data for key in notes_keys.FIELDS):
         return "a meeting notes key file"
+    if set(data) == set(mqtt_keys.FIELDS):
+        return "an MQTT broker password"
     return None
 
 
@@ -178,8 +183,19 @@ def _notes_summary(data: Dict[str, Any]) -> str:
     return notes_keys.summary(data)
 
 
+def _mqtt_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "an MQTT broker password":
+        raise CredentialError(f"This is {what}, not the MQTT broker's password")
+    problem = mqtt_keys.problem_with(data)
+    if problem:
+        raise CredentialError(f"This is not an MQTT key file: {problem}")
+    return mqtt_keys.summary(data)
+
+
 _SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "jitsi": _jitsi_summary,
               "teams": _teams_summary, "notes": _notes_summary}
+_SUMMARIES["mqtt"] = _mqtt_summary
 
 
 def summary(kind: str, data: Any) -> str:
@@ -339,6 +355,14 @@ class Credentials:
     async def save_typed_microsoft(self, secret: Any) -> Dict[str, Any]:
         """The app registration's client secret typed at the page, saved as the Microsoft 365 credentials file."""
         return await self.save("microsoft", typed_microsoft(secret))
+
+    async def save_typed_mqtt(self, password: Any) -> Dict[str, Any]:
+        """The MQTT broker's password typed at the page (spec 2026-12-07 building systems), saved as its key file."""
+        try:
+            content = mqtt_keys.typed(password)
+        except ValueError as e:
+            raise SettingError(str(e), {"password": str(e)}) from None
+        return await self.save("mqtt", content)
 
     async def save_typed_notes(self, speech: Any, text: Any, password: Any = None) -> Dict[str, Any]:
         """The meeting notes services' keys, and the mail relay's password (phase 4), typed at the page, saved as their key file; a

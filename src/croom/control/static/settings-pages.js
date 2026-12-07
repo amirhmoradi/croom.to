@@ -14,7 +14,8 @@
 // AI & dashboard has the Meeting notes group (spec 2026-11-30 AI in the room, phase 1): its settings, the services' keys (Upload, From
 // USB stick, Type the keys: a field left blank keeps the key the room has) and, under the form, Check the services: a recording that
 // ships with the room goes to the speech service and fixed texts to the language model, and the page says what came back and where each
-// one is. The group says what Take notes does at the table.
+// one is. The group says what Take notes does at the table. The group Building systems (MQTT) (spec 2026-12-07) has the broker's
+// password: Type the password, Upload or From USB stick.
 (function () {
   "use strict";
   const S = window.croomSettings;
@@ -24,6 +25,7 @@
   const KIND_OF = { "calendar.google_credentials_path": "google", "meeting.zoom_credentials_path": "zoom",
                     "calendar.microsoft_credentials_path": "microsoft", "meeting.jitsi_credentials_path": "jitsi",
                     "meeting.teams_credentials_path": "teams", "notes.credentials_path": "notes" };
+  KIND_OF["building.credentials_path"] = "mqtt";   // building systems over MQTT (spec 2026-12-07): the broker's password
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";
@@ -153,6 +155,25 @@
           textField.value = "";
           mailField.value = "";
         });
+      });
+    }
+    // Building systems over MQTT (spec 2026-12-07): the broker's password is a line of text, typed
+    if (kind === "mqtt") {
+      typedButton = button("Type the password", "quiet credential-type");
+      actions.append(typedButton);
+      const passwordField = keyInput("MQTT broker password", "password");
+      passwordField.classList.add("credential-secret");
+      passwordField.maxLength = 512;
+      passwordField.setAttribute("aria-label", "MQTT broker password");
+      const savePassword = button("Save the password", "primary credential-save-typed");
+      typed.append(passwordField, savePassword);
+      typedButton.addEventListener("click", () => {
+        typed.hidden = !typed.hidden;
+        usbList.hidden = true;
+        if (!typed.hidden) passwordField.focus();
+      });
+      savePassword.addEventListener("click", () => {
+        send(() => S.post("/api/settings/credentials/mqtt/typed", { password: passwordField.value }), () => { passwordField.value = ""; });
       });
     }
     const message = make("p", "setting-error credential-message");

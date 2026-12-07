@@ -35,6 +35,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from croom import __version__
 from croom.building import keys, mqtt
+from croom.building.where import host_of, place, refusal, text_problem  # noqa: F401 - text_problem: the tests' and Settings'
 from croom.core.service import Service
 from croom.notes import network
 
@@ -48,8 +49,6 @@ MAX_TITLE = 200
 NONE = "None"               # a sensor's unknown, as Home Assistant reads it
 SECURITY = ("tls", "none")
 MACHINE_ID = "/etc/machine-id"
-CLEAR_OUTSIDE = "{host} is outside this network, so it must be reached with TLS: choose TLS in Settings"
-NOT_FOUND = "{host} cannot be found on the network: check the broker in Settings"
 FACTS = ("booked", "in_use", "people", "next_start", "next_title")
 OPTIONAL = {"people": "counting", "next_title": "send_title"}
 
@@ -73,46 +72,6 @@ def room_id(machine_id_file: str = MACHINE_ID) -> str:
         seed = ""
     seed = seed or socket.gethostname()
     return "croom_" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
-
-
-def host_of(text: Any) -> str:
-    value = text.strip() if isinstance(text, str) else ""
-    return value.strip("[]").lower().rstrip(".")
-
-
-def text_problem(host: Any, security: Any) -> Optional[str]:
-    """What the broker's text alone says is wrong (for Settings when it saves): an address outside this network with no encryption."""
-    name = host_of(host)
-    if name and security == "none" and network.by_text(name) is False:
-        return CLEAR_OUTSIDE.format(host=name)
-    return None
-
-
-def place(host: str, resolver: network.Resolver = network.resolve) -> network.Destination:
-    """Where the broker is, and the addresses to connect to (it blocks when a name must be resolved: call it in a thread)."""
-    name = host_of(host)
-    placed = network.by_text(name)
-    if placed is not None:
-        return network.Destination(name, placed, True, (name,))
-    found = resolver(name)
-    if not found:
-        return network.Destination(name, None, True)
-    on_network = True
-    for ip in found:
-        try:
-            on_network = on_network and network.ip_on_network(ip)
-        except ValueError:
-            on_network = False
-    return network.Destination(name, on_network, True, found)
-
-
-def refusal(destination: network.Destination, security: str) -> Optional[str]:
-    """Why the room may not connect to the broker at `destination`, in words; None when it may."""
-    if destination.on_network is None:
-        return NOT_FOUND.format(host=destination.host)
-    if security != "tls" and not destination.on_network:
-        return CLEAR_OUTSIDE.format(host=destination.host)
-    return None
 
 
 def trusted() -> ssl.SSLContext:

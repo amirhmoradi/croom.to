@@ -226,6 +226,18 @@ class CroomAgent:
             except ImportError as e:
                 logger.warning(f"Room control page not available: {e}")
 
+        # Building systems over MQTT (spec 2026-12-07): off until switched on; the facts are the room page's, so none without it
+        if self.config.building.enabled:
+            control = self.service_manager.get_service("control")
+            if control is not None and hasattr(control, "building_facts"):
+                from croom.building.publisher import BuildingService
+                building = BuildingService.from_config(self.config, facts=control.building_facts)
+                self.service_manager.register(building, dependencies=["control"])
+                control.building = building     # for Settings › Check › Building systems
+                logger.info("Building systems over MQTT registered")
+            else:
+                logger.warning("Building systems over MQTT are on, but the room page is off: nothing is sent")
+
         # What the dashboard may ask of the room (spec 2026-11-29 dashboard device authentication): its status, and its name and
         # location, which go through the Settings pages' own editor. Nothing else: no shell, no restart, no update
         dashboard = self.service_manager.get_service("dashboard")
