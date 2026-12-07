@@ -69,6 +69,18 @@ async def test_in_a_call_on_a_listed_server_the_card_offers_notes_and_the_start_
         assert SERVER not in json.loads(raw)["notes"].__repr__() and "taking notes" not in raw.decode()
 
 
+async def test_a_room_with_a_name_in_meetings_is_told_and_put_back_under_that_name_not_the_room_s(tmp_path, services):  # noqa: F811
+    # The room "Lab" joined the call as "Boardroom" (Settings, Meetings, Name in meetings): the call never saw the name "Lab"
+    async with CallRoom(tmp_path, services, meeting_name="Boardroom") as room:
+        status, card = await room.get("/api/notes")
+        assert card["call"]["name"] == "Boardroom (taking notes)"
+        await room.post("/api/notes/start")
+        assert room.jitsi.told[0][:3] == (True, "Boardroom (taking notes)", "Boardroom is taking notes of this meeting with an AI model. "
+                                                                             "Tell the room if you object: anyone there can stop it.")
+        await room.post("/api/meeting/leave", secure=False)
+        assert room.jitsi.told[-1][:3] == (False, "Boardroom", "Boardroom has stopped taking notes of this meeting.")
+
+
 @pytest.mark.parametrize("platform", ["zoom", "google_meet", "teams"])
 async def test_a_zoom_google_meet_or_teams_call_is_never_recorded(tmp_path, services, platform):  # noqa: F811
     async with CallRoom(tmp_path, services, platform=platform) as room:

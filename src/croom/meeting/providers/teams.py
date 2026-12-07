@@ -149,6 +149,7 @@ class TeamsProvider(MeetingProvider):
         self._identity_api = identity or (TeamsIdentity(credentials) if credentials else None)
         self._library = library or (lambda: None)
         self._room_name = room_name
+        self._name_in_call = ""   # the name the room joined the call under (join_meeting's display_name: Name in meetings, or the room's)
         self._display = display
         self._site = site or TeamsSite(self._library)
         self._page = None
@@ -317,6 +318,7 @@ class TeamsProvider(MeetingProvider):
         await self._cancel_tasks()
         self._join_task = asyncio.current_task()
         self._muted, self._camera_on = not mic_on, camera_on
+        self._name_in_call = display_name
         self._reset_meeting()
         self._current_meeting = MeetingInfo(platform=self.name, meeting_id=found["id"], meeting_url=found["link"],
                                             is_camera_on=camera_on, is_muted=not mic_on)
@@ -481,7 +483,7 @@ class TeamsProvider(MeetingProvider):
         reading = self._reading
         info.controls = teams_controls(reading, self._muted, self._camera_on, self._magnifier.state())
         me = reading.get("me") if isinstance(reading.get("me"), dict) else {}
-        own = {"id": str(me.get("id") or "me"), "name": self._room_name, "me": True, "muted": self._muted, "video": self._camera_on}
+        own = {"id": str(me.get("id") or "me"), "name": self._name_in_call or self._room_name, "me": True, "muted": self._muted, "video": self._camera_on}
         if me.get("hand"):
             own["hand"] = True
         listed = [own] + [row for row in (self._person(p) for p in reading.get("participants") or []) if row is not None]

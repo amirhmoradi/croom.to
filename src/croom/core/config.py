@@ -148,6 +148,15 @@ class ControlsConfig:
         self.reactions = _listed(self.reactions, DEFAULT_REACTIONS, "meeting.controls.reactions")
 
 
+DEFAULT_ROOM_NAME = "Conference Room"
+
+
+def name_in_meetings(display_name: Any, room_name: Any) -> str:
+    """The name the room joins meetings under, which the other participants see it as: Name in meetings on the Meetings page of
+    Settings (meeting.display_name), else the room's name, else "Conference Room". A name of only spaces is blank."""
+    return without_placeholder(display_name) or without_placeholder(room_name) or DEFAULT_ROOM_NAME
+
+
 def _section(cls, value: Any, where: str):
     """A nested section of the meeting config, as its dataclass. From a file it is a dict: a key the section does not know is left out
     with a warning (not a TypeError, which makes load_config throw the whole file away), and nothing at all, or anything that is not a
@@ -190,6 +199,7 @@ class MeetingConfig:
     auto_leave: bool = True
     camera_default_on: bool = True
     mic_default_on: bool = True
+    display_name: str = ""  # the name the room joins meetings under (name_in_meetings); "" is the room's name
     zoom_credentials_path: str = ""  # /etc/croom/zoom-credentials.json on a room device
     teams_credentials_path: str = ""  # /etc/croom/teams-credentials.json: the Azure Communication Services key Teams needs (spec 2026-11-29 Teams)
     google_profile_dir: str = ""  # /var/lib/croom/meet-profile on a room device; empty means a guest browser
@@ -206,6 +216,7 @@ class MeetingConfig:
         # Read as the dialog settings are: a bare word is one platform (not its letters), and `platforms: no`, which YAML reads as False, is the defaults
         # with a warning and not a TypeError that stops the meeting service, and with it the agent.
         self.platforms = _listed(self.platforms, DEFAULT_PLATFORMS, "meeting.platforms")
+        self.display_name = without_placeholder(self.display_name)   # a name of only spaces is the room's name
         self.jitsi_domains = _jitsi_domains(_listed(self.jitsi_domains, [], "meeting.jitsi_domains"))
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
@@ -474,6 +485,7 @@ class Config:
                 "auto_leave": self.meeting.auto_leave,
                 "camera_default_on": self.meeting.camera_default_on,
                 "mic_default_on": self.meeting.mic_default_on,
+                "display_name": self.meeting.display_name,
                 "zoom_credentials_path": self.meeting.zoom_credentials_path,
                 "teams_credentials_path": self.meeting.teams_credentials_path,
                 "google_profile_dir": self.meeting.google_profile_dir,

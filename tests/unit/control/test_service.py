@@ -1089,6 +1089,21 @@ class TestCalendarWeek:
 
 
 class TestJoin:
+    async def test_the_room_joins_under_its_meeting_name_when_it_has_one(self, client_factory):
+        meeting = StubMeeting()
+        client = await client_factory(make_service(meeting=meeting, meeting_name="Example Company"))
+        await client.post("/api/meeting/join", json={"url": "https://zoom.us/j/98765432100"})
+        await wait_until(lambda: meeting.joins)
+        assert meeting.joins == [("https://zoom.us/j/98765432100", "Example Company", None)]
+
+    @pytest.mark.parametrize("meeting_name", ["", "   ", None])
+    async def test_a_blank_meeting_name_joins_under_the_room_s_name(self, client_factory, meeting_name):
+        meeting = StubMeeting()
+        client = await client_factory(make_service(meeting=meeting, meeting_name=meeting_name))
+        await client.post("/api/meeting/join", json={"url": "https://zoom.us/j/98765432100"})
+        await wait_until(lambda: meeting.joins)
+        assert meeting.joins == [("https://zoom.us/j/98765432100", "Lab", None)]
+
     async def test_join_by_link_starts_in_background(self, client_factory):
         meeting = StubMeeting()
         service = make_service(meeting=meeting)

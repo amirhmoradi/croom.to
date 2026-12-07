@@ -1367,7 +1367,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         type: "p",
-        text: "In een reservering, in Google Agenda of Microsoft 365, leest de ruimte de link uit de locatie en de beschrijving, en met Join now neem je eraan deel. Aan tafel typ of plak je de hele link in het vak op het beginscherm: er is geen korte vorm, zoals een Zoom-vergader-ID dat is. De ruimte leest de server en de naam van de vergadering en verder niets van de link, omdat ze deelneemt met haar eigen instellingen, als zichzelf. Haar naam in de vergadering is de naam van de ruimte.",
+        text: "In een reservering, in Google Agenda of Microsoft 365, leest de ruimte de link uit de locatie en de beschrijving, en met Join now neem je eraan deel. Aan tafel typ of plak je de hele link in het vak op het beginscherm: er is geen korte vorm, zoals een Zoom-vergader-ID dat is. De ruimte leest de server en de naam van de vergadering en verder niets van de link, omdat ze deelneemt met haar eigen instellingen, als zichzelf. Haar naam in de vergadering is de naam van de ruimte, tenzij Name in meetings is ingevuld onder Settings, Meetings.",
       },
       { type: "h2", text: "Wat de tafel in de vergadering kan doen, en wat niet" },
       {
@@ -1413,7 +1413,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         type: "p",
-        text: "Met dat bestand ondertekent de ruimte voor elke deelname een token: alleen voor die vergadering, drie uur geldig, met de naam van de ruimte erin. De sleutel gaat naar de server die in het bestand wordt genoemd en naar geen andere, en aan een vergadering op elke andere server van de lijst neemt de ruimte deel als gast. Er is één sleutelbestand, dus één beveiligde server. Zonder sleutel weigert zo'n server de ruimte, en de tafel zegt dat je de sleutel van de server moet toevoegen onder Settings, Meetings.",
+        text: "Met dat bestand ondertekent de ruimte voor elke deelname een token: alleen voor die vergadering, drie uur geldig, met haar naam in de vergadering erin. De sleutel gaat naar de server die in het bestand wordt genoemd en naar geen andere, en aan een vergadering op elke andere server van de lijst neemt de ruimte deel als gast. Er is één sleutelbestand, dus één beveiligde server. Zonder sleutel weigert zo'n server de ruimte, en de tafel zegt dat je de sleutel van de server moet toevoegen onder Settings, Meetings.",
       },
       { type: "h2", text: "Wat de pagina van de ruimte laadt" },
       {

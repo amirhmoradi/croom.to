@@ -10,7 +10,7 @@ import logging
 from pathlib import Path
 from typing import Optional, Dict, Any, List, Callable, Awaitable
 
-from croom.core.config import UNSUPPORTED_PLATFORMS, Config
+from croom.core.config import UNSUPPORTED_PLATFORMS, Config, name_in_meetings
 from croom.core.service import Service
 from croom.meeting.providers.base import (
     MeetingControlError,
@@ -278,7 +278,7 @@ class MeetingService(Service):
 
         Args:
             meeting_url: Meeting URL or code
-            display_name: Name to display (default: room name)
+            display_name: Name to display (default: meeting.display_name, or the room name when that is blank)
             camera_on: Start with camera (default: config setting)
             mic_on: Start with mic (default: config setting)
             passcode: The meeting's passcode (Zoom uses it, over the link's own pwd)
@@ -292,7 +292,7 @@ class MeetingService(Service):
 
         # Apply defaults from config
         if display_name is None:
-            display_name = self.config.room.name or "Conference Room"
+            display_name = name_in_meetings(self.config.meeting.display_name, self.config.room.name)
         if camera_on is None:
             camera_on = self.config.meeting.camera_default_on
         if mic_on is None:

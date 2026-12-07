@@ -1362,7 +1362,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "p",
-        text: "In a booking, in Google Calendar or Microsoft 365, the room reads the link from the location and the description, and Join now joins it. At the table, type or paste the whole link into the box on the idle screen: there is no short form, as a Zoom meeting ID is. The room reads the server and the meeting's name and nothing else of the link, because it joins with its own settings, as itself. Its name in the meeting is the room's name.",
+        text: "In a booking, in Google Calendar or Microsoft 365, the room reads the link from the location and the description, and Join now joins it. At the table, type or paste the whole link into the box on the idle screen: there is no short form, as a Zoom meeting ID is. The room reads the server and the meeting's name and nothing else of the link, because it joins with its own settings, as itself. Its name in the meeting is the room's name, unless Name in meetings is set under Settings, Meetings.",
       },
       { type: "h2", text: "What the table can do in the meeting, and what it cannot" },
       {
@@ -1408,7 +1408,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         type: "p",
-        text: "With that file, the room signs a token for each join: for that meeting only, good for three hours, carrying the room's name. The key goes to the server it names and to no other, and a join on any other listed server is made as a guest. There is one key file, so one secured server. Without a key, such a server refuses the room, and the table says to add the server's key in Settings, Meetings.",
+        text: "With that file, the room signs a token for each join: for that meeting only, good for three hours, carrying its name in the meeting. The key goes to the server it names and to no other, and a join on any other listed server is made as a guest. There is one key file, so one secured server. Without a key, such a server refuses the room, and the table says to add the server's key in Settings, Meetings.",
       },
       { type: "h2", text: "What the room's page loads" },
       {

@@ -32,7 +32,7 @@ def test_every_setting_is_a_key_the_config_loads_on_a_page_of_a_known_kind():
 def test_the_schema_covers_every_setting_the_pages_edit():
     paths = set(BY_PATH)
     assert {"room.name", "room.location", "room.company", "room.timezone"} <= paths
-    assert {"meeting.platforms", "meeting.camera_default_on", "meeting.mic_default_on", "meeting.kiosk", "meeting.dialogs.acknowledge",
+    assert {"meeting.platforms", "meeting.display_name", "meeting.camera_default_on", "meeting.mic_default_on", "meeting.kiosk", "meeting.dialogs.acknowledge",
             "meeting.dialogs.ask_everything", "meeting.controls.reactions"} <= paths
     assert {"calendar.google_calendar_id", "calendar.booking_start", "calendar.booking_end"} <= paths
     assert BY_PATH["calendar.google_credentials_path"].kind == "credential"
@@ -97,6 +97,14 @@ def test_text_is_trimmed_one_line_and_bounded():
     for value, words in ((" ", "can't be blank"), ("A\nB", "one line"), ("x" * 81, "at most 80"), (5, "must be text")):
         with pytest.raises(SettingError, match=words):
             validate("room.name", value)
+
+
+def test_the_name_in_meetings_is_one_trimmed_line_of_64_and_blank_is_allowed():
+    assert validate("meeting.display_name", "  Boardroom ") == "Boardroom"
+    assert validate("meeting.display_name", "   ") == ""             # blank: the room joins under the room's name
+    assert BY_PATH["meeting.display_name"].page == "meetings" and BY_PATH["meeting.display_name"].live is False
+    with pytest.raises(SettingError, match="at most 64"):
+        validate("meeting.display_name", "x" * 65)
 
 
 def test_text_with_a_pattern():

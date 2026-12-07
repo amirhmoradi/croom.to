@@ -1365,7 +1365,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         type: "p",
-        text: "Pada pemesanan, di Google Calendar atau Microsoft 365, ruangan membaca tautan dari lokasi dan deskripsinya, dan Join now bergabung ke rapat itu. Di meja, ketik atau tempel tautan lengkapnya ke kolom di layar siaga: tidak ada bentuk singkatnya, tidak seperti ID rapat Zoom. Ruangan membaca server dan nama rapat dari tautan itu dan tidak yang lain, karena ruangan bergabung dengan pengaturannya sendiri, sebagai dirinya sendiri. Namanya di dalam rapat adalah nama ruangan.",
+        text: "Pada pemesanan, di Google Calendar atau Microsoft 365, ruangan membaca tautan dari lokasi dan deskripsinya, dan Join now bergabung ke rapat itu. Di meja, ketik atau tempel tautan lengkapnya ke kolom di layar siaga: tidak ada bentuk singkatnya, tidak seperti ID rapat Zoom. Ruangan membaca server dan nama rapat dari tautan itu dan tidak yang lain, karena ruangan bergabung dengan pengaturannya sendiri, sebagai dirinya sendiri. Namanya di dalam rapat adalah nama ruangan, kecuali Name in meetings diisi di Settings, lalu Meetings.",
       },
       { type: "h2", text: "Yang bisa dilakukan meja dalam rapat, dan yang tidak" },
       {
@@ -1411,7 +1411,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         type: "p",
-        text: "Dengan file itu, ruangan menandatangani sebuah token setiap kali bergabung: hanya untuk rapat itu, berlaku tiga jam, dan memuat nama ruangan. Kunci itu hanya dipakai untuk server yang disebutnya, tidak untuk server lain, dan di server lain mana pun yang ada di daftar, ruangan bergabung sebagai tamu. Hanya ada satu file kunci, jadi hanya satu server yang diamankan. Tanpa kunci, server seperti itu menolak ruangan, dan meja meminta agar kunci server ditambahkan di Settings, lalu Meetings.",
+        text: "Dengan file itu, ruangan menandatangani sebuah token setiap kali bergabung: hanya untuk rapat itu, berlaku tiga jam, dan memuat nama ruangan di dalam rapat. Kunci itu hanya dipakai untuk server yang disebutnya, tidak untuk server lain, dan di server lain mana pun yang ada di daftar, ruangan bergabung sebagai tamu. Hanya ada satu file kunci, jadi hanya satu server yang diamankan. Tanpa kunci, server seperti itu menolak ruangan, dan meja meminta agar kunci server ditambahkan di Settings, lalu Meetings.",
       },
       { type: "h2", text: "Yang dimuat halaman ruangan" },
       {

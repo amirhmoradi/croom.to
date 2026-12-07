@@ -259,6 +259,24 @@ class TestJoinMeeting:
         await service.join_meeting("https://zoom.us/j/98765432100", passcode="940104")
         assert [join["passcode"] for join in provider.joins] == ["940104"]
 
+    async def test_the_room_joins_under_its_room_name_until_a_meeting_name_is_set(self):
+        service, provider = self.service_with_zoom()
+        service.config.room.name = "B2-014"
+        assert service.config.meeting.display_name == ""          # by default every room joins as it always has
+        await service.join_meeting("https://zoom.us/j/98765432100")
+        service.config.meeting.display_name = "Boardroom"
+        await service.join_meeting("https://zoom.us/j/98765432100")
+        service.config.meeting.display_name = ""
+        await service.join_meeting("https://zoom.us/j/98765432100")
+        assert [join["display_name"] for join in provider.joins] == ["B2-014", "Boardroom", "B2-014"]
+
+    async def test_a_meeting_name_of_only_spaces_is_the_room_s_name(self):
+        service, provider = self.service_with_zoom()
+        service.config.room.name = "B2-014"
+        service.config.meeting.display_name = "   "               # as a hand-written file may have it
+        await service.join_meeting("https://zoom.us/j/98765432100")
+        assert [join["display_name"] for join in provider.joins] == ["B2-014"]
+
     async def test_without_a_passcode_the_provider_is_given_none(self):
         service, provider = self.service_with_zoom()
         await service.join_meeting("https://zoom.us/j/98765432100?pwd=abc")
