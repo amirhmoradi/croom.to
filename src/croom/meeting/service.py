@@ -278,7 +278,7 @@ class MeetingService(Service):
 
         Args:
             meeting_url: Meeting URL or code
-            display_name: Name to display (default: room name)
+            display_name: Name to display (default: meeting.display_name, or the room name when that is blank)
             camera_on: Start with camera (default: config setting)
             mic_on: Start with mic (default: config setting)
             passcode: The meeting's passcode (Zoom uses it, over the link's own pwd)
@@ -292,7 +292,7 @@ class MeetingService(Service):
 
         # Apply defaults from config
         if display_name is None:
-            display_name = self.config.room.name or "Conference Room"
+            display_name = self.config.meeting.display_name or self.config.room.name or "Conference Room"
         if camera_on is None:
             camera_on = self.config.meeting.camera_default_on
         if mic_on is None:

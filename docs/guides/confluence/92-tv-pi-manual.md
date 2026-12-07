@@ -261,6 +261,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | Key | Default | Settings page | Notes |
 | --- | --- | --- | --- |
 | room.name | Conference Room | Room | Shown on every screen and the dashboard; the Meet and Zoom name falls back to it. |
+| meeting.display_name | Crystal Conference Room | Meetings | The name the other participants see the room as; blank uses room.name. |
 | room.location | "" | Room | A `REPLACE_…` placeholder counts as none. |
 | Time zone (not in the config) | The Pi's own | Room | The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (`timedatectl set-timezone`), for the room software from its next start; a `room.timezone` line in an older config is not read. |
 | room.company | (blank) | Room | Door sign; blank shows the logo alone. |

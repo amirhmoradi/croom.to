@@ -301,6 +301,7 @@ sudo reboot</pre>
     <thead><tr><th>Key</th><th>Default</th><th>Settings page</th><th>Notes</th></tr></thead>
     <tbody>
       <tr><td>room.name</td><td>Conference Room</td><td>Room</td><td>Shown on every screen and the dashboard; the Meet and Zoom name falls back to it.</td></tr>
+      <tr><td>meeting.display_name</td><td>Crystal Conference Room</td><td>Meetings</td><td>The name the other participants see the room as; blank uses room.name.</td></tr>
       <tr><td>room.location</td><td>""</td><td>Room</td><td>A <span class="chip">REPLACE_…</span> placeholder counts as none.</td></tr>
       <tr><td>Time zone (not in the config)</td><td>The Pi's own</td><td>Room</td><td>The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper (<span class="chip">timedatectl set-timezone</span>), for the room software from its next start; a <span class="chip">room.timezone</span> line in an older config is not read.</td></tr>
       <tr><td>room.company</td><td>(blank)</td><td>Room</td><td>Door sign; blank shows the logo alone.</td></tr>

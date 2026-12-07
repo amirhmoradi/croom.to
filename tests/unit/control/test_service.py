@@ -1089,6 +1089,13 @@ class TestCalendarWeek:
 
 
 class TestJoin:
+    async def test_the_room_joins_under_its_meeting_name_when_it_has_one(self, client_factory):
+        meeting = StubMeeting()
+        client = await client_factory(make_service(meeting=meeting, meeting_name="Crystal PM"))
+        await client.post("/api/meeting/join", json={"url": "https://zoom.us/j/98765432100"})
+        await wait_until(lambda: meeting.joins)
+        assert meeting.joins == [("https://zoom.us/j/98765432100", "Crystal PM", None)]
+
     async def test_join_by_link_starts_in_background(self, client_factory):
         meeting = StubMeeting()
         service = make_service(meeting=meeting)

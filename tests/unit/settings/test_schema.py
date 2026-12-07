@@ -32,7 +32,7 @@ def test_every_setting_is_a_key_the_config_loads_on_a_page_of_a_known_kind():
 def test_the_schema_covers_every_setting_the_pages_edit():
     paths = set(BY_PATH)
     assert {"room.name", "room.location", "room.company", "room.timezone"} <= paths
-    assert {"meeting.platforms", "meeting.camera_default_on", "meeting.mic_default_on", "meeting.kiosk", "meeting.dialogs.acknowledge",
+    assert {"meeting.platforms", "meeting.display_name", "meeting.camera_default_on", "meeting.mic_default_on", "meeting.kiosk", "meeting.dialogs.acknowledge",
             "meeting.dialogs.ask_everything", "meeting.controls.reactions"} <= paths
     assert {"calendar.google_calendar_id", "calendar.booking_start", "calendar.booking_end"} <= paths
     assert BY_PATH["calendar.google_credentials_path"].kind == "credential"

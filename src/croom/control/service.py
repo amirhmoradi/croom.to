@@ -565,6 +565,7 @@ class ControlService(Service):
                 "host": config.control.host,
                 "port": config.control.port,
                 "room_name": config.room.name,
+                "meeting_name": config.meeting.display_name,
                 "room_location": config.room.location,
                 "room_company": config.room.company,
                 "language": config.room.language,
@@ -3962,7 +3963,7 @@ class ControlService(Service):
         try:
             # The organizer goes only when the booking has one (Google Meet's participants list is read as them)
             extra = {"organizer": organizer} if organizer else {}
-            await self._meeting.join_meeting(url, display_name=self._room_name, passcode=passcode, **extra)
+            await self._meeting.join_meeting(url, display_name=self.config.get("meeting_name") or self._room_name, passcode=passcode, **extra)
         except asyncio.CancelledError:
             raise
         except Exception as e:
