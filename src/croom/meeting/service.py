@@ -71,6 +71,11 @@ class MeetingService(Service):
         """The room's Jitsi Meet servers (spec 2026-11-29): a link is a Jitsi meeting only when its host is one of these."""
         return list(self.config.meeting.jitsi_domains)
 
+    @property
+    def bigbluebutton_domains(self) -> List[str]:
+        """The room's BigBlueButton servers (spec 2026-12-07): a link is a BigBlueButton meeting only on one of these."""
+        return list(self.config.meeting.bigbluebutton_domains)
+
     def pointer_in_use(self) -> None:
         """The table's touchpad drove the room Pi's mouse (or typed on its keyboard): the TV shows its pointer for a moment
         (TvDisplay.pointer_in_use), and a sign-in to Google that is on starts its 15 minutes again."""
