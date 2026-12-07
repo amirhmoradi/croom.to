@@ -69,9 +69,9 @@ def test_the_files_and_packages_named_are_the_ones_written_and_installed():
     assert "`/etc/apparmor.d/croom-chromium`" in PC and '"$APPARMOR_DIR/croom-chromium"' in INSTALL
     assert "`playwright install-deps chromium`" in PC and 'playwright" install-deps chromium' in INSTALL
     packages = INSTALL.split("PC_PACKAGES=(", 1)[1].split(")", 1)[0].split()
-    for package in ("lightdm", "labwc", "xwayland", "kanshi", "pipewire-audio", "wireplumber", "pipewire-bin", "v4l-utils", "python3-dev"):
+    for package in ("lightdm", "labwc", "xwayland", "kanshi", "wlr-randr", "pipewire-audio", "wireplumber", "pipewire-bin", "v4l-utils", "python3-dev"):
         assert package in packages, package
-    assert "LightDM, labwc, Xwayland and kanshi" in PC and "PipeWire with its PulseAudio server, WirePlumber and `pw-dump`" in PC
+    assert "LightDM, labwc, Xwayland, kanshi and `wlr-randr`" in PC and "PipeWire with its PulseAudio server, WirePlumber and `pw-dump`" in PC
     assert "`video`, `audio`, `input`, `render` and `dialout`, those the system has" in PC
     assert "for group in video audio input render dialout; do" in INSTALL
     assert "--user NAME" in PC and "--user)" in INSTALL

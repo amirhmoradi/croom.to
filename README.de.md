@@ -38,6 +38,10 @@ Du brauchst einen Raspberry Pi 4 (4 GB) oder 5 mit Raspberry Pi OS (64-bit, mit 
 
 Die [Anleitungen](https://croom.to/de/guides) gehen jeden Schritt durch: den Kalender, Zoom, Google Meet, das Türschild, den Fernseher und das Dashboard.
 
+## Für regulierte Branchen und vertrauliche Arbeit
+
+Für öffentliche Verwaltungen, das Gesundheitswesen, die Finanzbranche, Anwaltskanzleien und Forschungslabore lässt sich jede Zeile von Croom prüfen: Der Code ist öffentlich, unter der Lizenz Apache 2.0. Der Raum, seine Schlüssel und sein Dashboard laufen auf deiner eigenen Hardware und in deinem Netzwerk, und mit einem eigenen Server mit Jitsi Meet und Besprechungsnotizen auf einem eigenen Modell bleiben das Meeting und seine Notizen auf deinen Rechnern. Croom sendet nichts an seine Macher: keine Server, kein Konto, keine Telemetrie an sie. Nichts ändert sich, bevor du es sagst, denn ein Raum installiert eine neue Version nur, wenn jemand auf **Update** drückt; der Raumcomputer und der Raspberry Pi am Tisch kehren von selbst zur vorherigen zurück, wenn die neue nicht startet. Was noch fehlt: Croom hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert, und ein Meeting über Zoom, Google Meet oder Teams läuft auf den Servern dieser Unternehmen.
+
 ## Ehrlich gesagt
 
 - Croom ist jung. Das meiste davon wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi, in dem Fork, aus dem es stammt. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft.

@@ -160,7 +160,20 @@ the desktop before starting, and `croom-admin.service`, the root helper. It also
 sets the room Pi's keyboard layout to US (`XKBLAYOUT="us"` in `/etc/default/keyboard`
 and `XKB_DEFAULT_LAYOUT=us` in the desktop user's labwc environment), because
 **Sign in to Google** types on the TV with US key codes and Raspberry Pi OS starts
-with a GB layout, where Shift and 2 is `"` and not `@`; a reboot applies it.
+with a GB layout, where Shift and 2 is `"` and not `@`; a reboot applies it. It drives the TV at 1920x1080 and 60 Hz,
+whatever mode the TV prefers (a TV can prefer 4K at 30 Hz, where a call's video judders): kanshi's profile for the desktop
+user, `~/.config/kanshi/config` (a file that was there is kept once as `config.before-croom`), applied at the next boot.
+A TV switched off and on comes back at the mode it prefers, and kanshi does not apply its profile again by itself, so the
+desktop's autostart also runs `python -m croom.tv.keep_screen_mode`: every 5 seconds it reads each enabled output's current
+mode and scale from `wlr-randr` (which Raspberry Pi OS with the desktop has; without it the watch says so and stops), and
+when one is not 1920x1080 at 60 Hz (within the 50 mHz kanshi allows) and scale 1, it sends kanshi SIGHUP, which applies the
+profile again. An output whose modes have no 1920x1080 at 60 Hz (a TV without it, a headless or virtual output) is named
+once in the desktop's log and left as it is, because kanshi cannot give it that mode. Should signals still change nothing
+(kanshi not running), after 3 it says so once, looks once a minute and signals no more until the screen changes. Its
+reading of `wlr-randr` follows the format in `wlr-randr`'s source and is tested against stand-in answers; it has not been
+run on a real TV by the project (the fault, and a first version of the watch, were seen on a Raspberry Pi with a Samsung TV).
+A room installed before the watch existed gets it when the installer is run again: a software update from **Settings** brings
+the module and not the autostart line.
 
 Since room settings, everything in the commands above but the install is on the table screen, under **Options**, then **Settings**, behind the room's PIN: the keys (**Calendar** and **Meetings**, by upload or from a USB stick in the TV Pi), the Google sign-in (**Meetings**, on the TV, with the service running), the checks (**Check**) and the log (**Logs**); the commands still work from a terminal.
 
@@ -279,7 +292,7 @@ room runs as (`sudo`'s user, or `--user NAME`).
 | `sudo apt install ./croom_<version>_all.deb` | Puts the installer and `croom-setup` in place and says what to run next. It starts nothing and makes no room. |
 | The same command with a newer file | Replaces the installer and `croom-setup`. On a machine that is a room it says "this machine is a room already, and its software was not changed or restarted": no release is built, the link is not moved, no service is restarted. |
 | `sudo croom-setup` | Runs the installer: on a new machine it makes the room; on a room it updates the software and keeps the settings, as running the script again does. |
-| `sudo apt remove croom` | The machine stops being a room. `croom.service`, `croom-admin.service` and `croom-ui.service` are stopped, disabled and deleted, and `/opt/croom` is removed (the releases and the meeting browser), with `/etc/sudoers.d/croom`, the Start Croom desktop icon, the line of the desktop's autostart that parks the pointer and, on Ubuntu, `/etc/apparmor.d/croom-chromium`. **Kept:** `/etc/croom` (the config and the keys), `/var/lib/croom` (the Google sign-in, the PIN, the bookings), `/var/lib/croom-admin` and `/var/log/croom`. Installing the package and running `croom-setup` again brings the same room back. |
+| `sudo apt remove croom` | The machine stops being a room. `croom.service`, `croom-admin.service` and `croom-ui.service` are stopped, disabled and deleted, and `/opt/croom` is removed (the releases and the meeting browser), with `/etc/sudoers.d/croom`, the Start Croom desktop icon, the lines of the desktop's autostart that park the pointer and keep the TV's mode and, on Ubuntu, `/etc/apparmor.d/croom-chromium`. **Kept:** `/etc/croom` (the config and the keys), `/var/lib/croom` (the Google sign-in, the PIN, the bookings), `/var/lib/croom-admin` and `/var/log/croom`. Installing the package and running `croom-setup` again brings the same room back. |
 | `sudo apt purge croom` | Also removes those four folders, and the small system files the installer wrote for the room: `/etc/udev/rules.d/99-croom-uinput.rules`, `/etc/modules-load.d/croom-uinput.conf`, `/etc/systemd/journald.conf.d/90-croom.conf` and, on a PC, `/etc/lightdm/lightdm.conf.d/50-croom.conf` (the PC then shows LightDM's sign-in screen at its next start). |
 
 **Never undone**, by remove or by purge: the keyboard layout, kanshi's profile for the TV (the one it replaced is still
@@ -460,17 +473,18 @@ In this order, so that an install that stops half way has enabled nothing:
    and every package the room needs must be installable, which it asks of apt without installing any
    (`apt-get install --simulate`; on Ubuntu several come from the universe component). Each refusal ends with "Nothing was
    changed."
-2. **It fetches the room's software.** The system packages (Python and what compiles `evdev`; LightDM, labwc, Xwayland and
-   kanshi; PipeWire with its PulseAudio server, WirePlumber and `pw-dump`; `v4l-utils`), without the packages apt only
-   recommends; the room software as a release in `/opt/croom/releases`; the meeting browser in `/opt/croom/browsers`, and
-   the libraries and fonts that browser needs (`playwright install-deps chromium`); the room's config and keys. If this
+2. **It fetches the room's software.** The system packages (Python and what compiles `evdev`;
+   LightDM, labwc, Xwayland, kanshi and `wlr-randr`; PipeWire with its PulseAudio server, WirePlumber and `pw-dump`;
+   `v4l-utils`), without the packages apt only recommends; the room software as a release in `/opt/croom/releases`; the
+   meeting browser in `/opt/croom/browsers`, and the libraries and fonts that browser needs (`playwright install-deps chromium`); the room's config and keys. If this
    step stops (the network, a mirror), nothing was enabled and the PC starts as it did before: run the installer again.
 3. **Only then it sets the PC up to start the room.** The room's user joins the groups for the camera, the sound, the
    virtual mouse and the GPU (`video`, `audio`, `input`, `render` and `dialout`, those the system has); the virtual mouse
    gets its udev rule and the `uinput` module; LightDM signs the room's user in at boot
    (`/etc/lightdm/lightdm.conf.d/50-croom.conf`) straight into labwc, whose autostart starts kanshi (the TV at 1920x1080,
-   60 Hz) and parks the pointer, with a US keyboard layout for typing on the TV; the journal is kept across restarts; and
-   `croom.service` and `croom-admin.service` are written and enabled, the same units as on a Raspberry Pi.
+   60 Hz), parks the pointer and then starts the watch that has kanshi put that mode back after the TV is switched off and on
+   (`croom.tv.keep_screen_mode`, as on a Raspberry Pi), with a US keyboard layout for typing on the TV; the journal is kept
+   across restarts; and `croom.service` and `croom-admin.service` are written and enabled, the same units as on a Raspberry Pi.
 
 Running the installer again is safe at any point, and is also how a PC is updated by hand.
 
@@ -521,7 +535,9 @@ screen on Debian 13). Nothing was run on real PC hardware.
   the meeting browser starts as the room's user.
 - With labwc run without a screen (wlroots' headless backend), the desktop's autostart runs, the agent started with
   `croom.service`'s own command line finds the X display, the room page, the door sign and the TV page answer on port 8080,
-  and the TV's browser opens in kiosk mode on that desktop.
+  and the TV's browser opens in kiosk mode on that desktop. The watch that keeps the TV's mode runs there and reads the real
+  `wlr-randr`: the headless output lists one mode, 1280x720 with no refresh rate, so the watch names it once as offering no
+  1920x1080 mode at 60 Hz and kanshi is not signalled.
 - On Ubuntu, the AppArmor profile is accepted by Ubuntu's own parser.
 - A second run of the installer finishes and keeps two releases.
 - A third run with `--no-service` finishes, asks systemd nothing about the room's services, leaves the units of the first
@@ -532,9 +548,9 @@ screen on Debian 13). Nothing was run on real PC hardware.
 
 What a container cannot show, and so is **not verified**: LightDM signing the user in at boot and systemd starting the
 units (a container has no systemd of its own: `systemctl`, `udevadm` and `modprobe` were stand-ins that wrote down what they
-were asked); the picture on a real TV and kanshi's 1920x1080 at 60 Hz there; a real camera, microphone and speaker, and
-sound over HDMI; the virtual mouse and keyboard, which need `/dev/uinput`; a real Zoom or Google Meet call and **Sign in to
-Google**; a software update from **Settings**; and what the PC does after a power cut or when it sleeps (the installer
+were asked); the picture on a real TV and kanshi's 1920x1080 at 60 Hz there, and the watch putting it back after the TV is
+switched off and on; a real camera, microphone and speaker, and sound over HDMI; the virtual mouse and keyboard, which
+need `/dev/uinput`; a real Zoom or Google Meet call and **Sign in to Google**; a software update from **Settings**; and what the PC does after a power cut or when it sleeps (the installer
 changes no power setting: set the PC's firmware to start when power returns).
 
 ## Read a Microsoft 365 room calendar

@@ -69,6 +69,15 @@ const COPY: SovereigntyCopy = {
     { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Is GitHub niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
     { title: "Jij", body: "Croom is een jong project, zonder bedrijf erachter en zonder helpdesk. Je installeert en onderhoudt de ruimte zelf, of je vraagt het aan iemand die dat kan." },
   ],
+  fitTitle: "Voor organisaties die dingen vertrouwelijk moeten houden",
+  fitLead: "Overheden, de zorg, de financiële sector, advocatenkantoren en onderzoekslabs kunnen een vergaderruimte vaak niet laten afhangen van de cloud van een leverancier, of software draaien die niemand mag lezen. Daar past Croom het best.",
+  fit: [
+    { title: "Elke regel kan worden gecontroleerd", body: "De code is openbaar, onder de Apache 2.0-licentie. Je securityteam kan alles lezen, het vanuit de broncode bouwen en de versie houden die het heeft beoordeeld." },
+    { title: "Het draait waar je gegevens al staan", body: "De ruimte, haar sleutels en haar dashboard draaien op je eigen hardware en je eigen netwerk. Met een Jitsi Meet-server van jezelf en vergadernotities op een model van jezelf blijven het gesprek en de notities op je eigen machines." },
+    { title: "Het stuurt niets naar zijn makers", body: "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. De privacypagina somt regel voor regel op waar een ruimte mee praat." },
+    { title: "Niets verandert voordat jij het zegt", body: "Een ruimte installeert een nieuwe versie alleen als iemand op Update drukt. De computer van de ruimte en de Raspberry Pi op tafel keren vanzelf terug naar de vorige versie als de nieuwe niet start." },
+  ],
+  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub. Een agenda op je eigen server, BigBlueButton en La Suite Meet, en updates van een eigen mirror staan op de roadmap.",
   whatIfTitle: "Als er iets misgaat",
   whatIf: [
     { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een Zoom- of Google Meet-gesprek is internet nodig, want die diensten staan op internet." },
@@ -96,6 +105,10 @@ const COPY: SovereigntyCopy = {
     {
       q: "Stuurt Croom gegevens naar zijn makers?",
       a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen.",
+    },
+    {
+      q: "Is Croom geschikt voor gereguleerde sectoren en vertrouwelijk werk?",
+      a: "Het geeft antwoord op wat zij als eerste vragen: code die iedereen kan controleren, een ruimte en een dashboard op je eigen machines, en niets dat naar de makers wordt gestuurd. Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware, dus beoordeel het zoals je alle software beoordeelt die je zelf draait. Een gesprek op Zoom, Google Meet of Teams draait nog steeds op de servers van die bedrijven.",
     },
     {
       q: "Wat gebeurt er met een ruimte met licentie als de licentie afloopt?",
