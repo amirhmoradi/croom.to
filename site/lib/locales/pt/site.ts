@@ -114,7 +114,7 @@ export const SITE_PT: SiteCopy = {
       { title: "A TV faz parte da sala", body: "O Croom encontra a TV na rede, liga-a antes de uma reunião e dá à mesa um controle remoto e um touchpad." },
       { title: "Uma câmera que enquadra todo mundo", body: "Movimento horizontal, vertical e zoom, três posições salvas e Frame people (enquadrar as pessoas), para câmeras que podem ser movidas." },
       { title: "Configurações sem terminal", body: "Chaves, verificações, registros, Wi-Fi e o login do Google ficam na tela da mesa, protegidos por um PIN." },
-      { title: "Atualizações que se desfazem sozinhas", body: "A sala é atualizada pela mesa e retorna sozinha à versão anterior se não voltar funcionando bem." },
+      { title: "Atualizações que se desfazem sozinhas", body: "A sala é atualizada pela mesa. O computador da sala e o Raspberry Pi da mesa voltam sozinhos para a versão anterior se a nova não iniciar." },
       { title: "Um notebook é bem-vindo", body: "Para uma chamada do Webex, ou uma reunião do Teams em que a sala não consegue entrar, o Laptop mode (modo notebook) empresta a câmera e a TV da sala a um notebook na mesa." },
       { title: "Notas de reunião, quando você quiser", body: "Um resumo, as decisões e as tarefas de uma reunião na sala, ou de uma chamada no seu próprio servidor Jitsi Meet, feitos pelo serviço de IA que você escolher. Testadas só com simuladores." },
     ],

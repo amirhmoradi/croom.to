@@ -121,7 +121,7 @@ export const SITE_NL: SiteCopy = {
       { title: "De tv hoort bij de ruimte", body: "Croom vindt de tv op het netwerk, zet hem aan voor een vergadering, en geeft de tafel een afstandsbediening en een touchpad." },
       { title: "Een camera waar iedereen op past", body: "Draaien, kantelen, zoomen, drie voorkeurstanden en Frame people (iedereen in beeld), voor camera's die je kunt besturen." },
       { title: "Instellingen zonder terminal", body: "Sleutels, controles, logboeken, wifi en het aanmelden bij Google staan op het tafelscherm, achter een pincode." },
-      { title: "Updates die zichzelf terugdraaien", body: "Een ruimte werk je bij vanaf de tafel. Komt ze daarna niet goed terug, dan keert ze vanzelf terug naar de vorige versie." },
+      { title: "Updates die zichzelf terugdraaien", body: "Een ruimte werk je bij vanaf de tafel. Start de nieuwe versie niet, dan keren de computer van de ruimte en de Raspberry Pi op tafel vanzelf terug naar de vorige versie." },
       { title: "Een laptop is welkom", body: "Voor een gesprek via Webex, of een Teams-vergadering waaraan de ruimte niet kan deelnemen, leent Laptop mode de camera en de tv van de ruimte uit aan een laptop op tafel." },
       { title: "Vergadernotities, als je ze wilt", body: "Een samenvatting, de besluiten en de actiepunten van een vergadering in de ruimte, of van een gesprek op je eigen Jitsi Meet-server, door de AI-dienst die je kiest. Alleen getest met nabootsingen." },
     ],

@@ -108,6 +108,15 @@ describe("home page", () => {
     }
   });
 
+  // docs/reference.md, "Software updates": the TV Pi and the table Pi go back by themselves; the door sign cannot.
+  test("home: the updates feature names the devices that undo an update, not the whole room", () => {
+    const updates = SITE_COPY.en.landing.features.find((f) => f.title === "Updates that undo themselves")!;
+    expect(updates.body).toContain("The room computer and the table Pi go back by themselves");
+    expect(updates.body).not.toContain("goes back by itself");
+    const i = SITE_COPY.en.landing.features.indexOf(updates);
+    for (const l of LANG_CODES) expect(SITE_COPY[l].landing.features[i].body, l).toContain("Pi");
+  });
+
   test("what works today: one row per state in every group, and every mark has a name and a meaning", () => {
     for (const l of LANG_CODES) {
       const c = SITE_COPY[l];

@@ -74,8 +74,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Chaque ligne peut être auditée", body: "Le code est public, sous licence Apache 2.0. Votre équipe de sécurité peut tout lire, le compiler à partir des sources et garder la version qu’elle a examinée." },
     { title: "Il tourne là où sont déjà vos données", body: "La salle, ses clés et son tableau de bord tournent sur votre propre matériel et votre propre réseau. Avec un serveur Jitsi Meet à vous et les notes de réunion sur un modèle à vous, l’appel et ses notes restent sur vos machines." },
-    { title: "Il n’envoie rien à ses auteurs", body: "Il n’y a ni serveur Croom, ni compte, ni télémétrie. La page Confidentialité dit à qui parle une salle, ligne par ligne." },
-    { title: "Rien ne change sans votre accord", body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour), et revient d’elle-même à la version précédente si la nouvelle ne démarre pas." },
+    { title: "Il n’envoie rien à ses auteurs", body: "Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. La page Confidentialité dit à qui parle une salle, ligne par ligne." },
+    { title: "Rien ne change sans votre accord", body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour). L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
   ],
   fitLimits: "Soyons honnêtes sur ce qui n’est pas encore fait : Croom n’a aucune certification, n’a fait l’objet d’aucun audit de sécurité indépendant et n’a pas été essayé sur du vrai matériel. Ses pages sont ouvertes sur votre réseau local, en HTTP non chiffré sauf pour un écran qui fait confiance à l’autorité de certification propre à la salle, et ses mises à jour viennent de GitHub. BigBlueButton et La Suite Meet, et des mises à jour depuis un miroir à vous figurent dans la feuille de route.",
   whatIfTitle: "Si quelque chose se passe mal",
@@ -83,7 +83,7 @@ const COPY: SovereigntyCopy = {
     { q: "La connexion Internet tombe", a: "Les pages de la salle viennent de l’ordinateur de la salle, sur votre réseau : l’écran de table et l’afficheur de porte s’ouvrent donc toujours. Un appel Zoom ou Google Meet a besoin d’Internet, parce que ces services sont sur Internet." },
     { q: "Le tableau de bord est en panne", a: "Les salles rejoignent les réunions sans lui. Le tableau de bord montre les salles, il ne les fait pas tourner." },
     { q: "Un Raspberry Pi tombe en panne", a: "Achetez-en un autre, ou prenez un PC, et réinstallez la salle à partir de son fichier de configuration et de ses clés." },
-    { q: "Une mise à jour se passe mal", a: "Une salle revient d’elle-même à la version précédente si elle ne redémarre pas en bon état." },
+    { q: "Une mise à jour se passe mal", a: "L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
     { q: "Un service de réunion change son prix ou ses conditions", a: "La salle n’est pas le produit de ce service. Elle rejoint Zoom, Google Meet et Jitsi Meet sur un serveur que vous indiquez, et vous pouvez cesser d’utiliser n’importe lequel d’entre eux sans remplacer la salle." },
     { q: "Le projet Croom s’arrête", a: "Rien dans une salle ne nous contacte, donc rien ne s’arrête. Vous gardez le logiciel, et le droit de le modifier." },
   ],
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Croom envoie-t-il des données à ses auteurs ?",
-      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion. Et au relais de courriel que vous indiquez, quand quelqu’un à la table demande que les notes soient envoyées par courriel.",
+      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion. Et au relais de courriel que vous indiquez, quand quelqu’un à la table demande que les notes soient envoyées par courriel.",
     },
     {
       q: "Croom convient-il aux secteurs réglementés et au travail confidentiel ?",

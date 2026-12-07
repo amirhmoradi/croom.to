@@ -88,8 +88,8 @@ Until now nothing removed a room. The package's `postrm` does, in the two steps 
 - `croom.service`, `croom-ui.service` and `croom-admin.service` are stopped and disabled (where systemd runs the machine) and
   their unit files deleted.
 - `/opt/croom` is removed: the releases, the link, the meeting browser.
-- What would now point at nothing is removed: `/etc/sudoers.d/croom` and the Start Croom desktop icon (a Raspberry Pi), the line
-  of the room user's labwc autostart that parks the pointer with the room's Python, and Ubuntu's `/etc/apparmor.d/croom-chromium`.
+- What would now point at nothing is removed: `/etc/sudoers.d/croom` and the Start Croom desktop icon (a Raspberry Pi), the lines
+  of the room user's labwc autostart that run the room's Python (parking the pointer, keeping the TV's mode), and Ubuntu's `/etc/apparmor.d/croom-chromium`.
 - **Kept:** `/etc/croom` (the config and the keys), `/var/lib/croom` (the Google sign-in, the PIN, the bookings),
   `/var/lib/croom-admin`, `/var/log/croom`. Installing the package and running `croom-setup` again brings the same room back.
 

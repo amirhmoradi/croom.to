@@ -114,7 +114,7 @@ export const SITE_FR: SiteCopy = {
       { title: "Le téléviseur fait partie de la salle", body: "Croom trouve le téléviseur sur le réseau, l’allume avant une réunion, et donne à la table une télécommande et un pavé tactile." },
       { title: "Une caméra qui cadre tout le monde", body: "Panoramique, inclinaison, zoom, trois positions mémorisées et « Frame people » (cadrer les personnes), pour les caméras orientables." },
       { title: "Des réglages sans terminal", body: "Les clés, les vérifications, les journaux, le Wi-Fi et la connexion à Google sont sur l’écran de table, derrière un code PIN." },
-      { title: "Des mises à jour qui s’annulent toutes seules", body: "Une salle se met à jour depuis la table, et revient d’elle-même à la version précédente si elle ne redémarre pas en bon état." },
+      { title: "Des mises à jour qui s’annulent toutes seules", body: "Une salle se met à jour depuis la table. L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
       { title: "Les ordinateurs portables sont les bienvenus", body: "Pour un appel Webex, ou une réunion Teams que la salle ne peut pas rejoindre, Laptop mode (le mode ordinateur portable) prête la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table." },
       { title: "Des notes de réunion, quand vous le voulez", body: "Un résumé, les décisions et les actions à mener d’une réunion dans la salle, ou d’un appel sur votre propre serveur Jitsi Meet, par le service d’IA que vous choisissez. Testées uniquement sur des simulateurs." },
     ],
