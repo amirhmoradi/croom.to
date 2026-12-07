@@ -30,7 +30,7 @@ REFUSED: Dict[int, str] = {
     2: "the broker refused the room's client identifier",
     3: "the broker is not available now",
     4: "the broker refused the room's user name or password",
-    5: "the broker does not allow the room to connect",
+    5: "the broker does not allow the room to connect: check the user name and the password",
 }
 
 
