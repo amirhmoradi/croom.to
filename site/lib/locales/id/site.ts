@@ -119,7 +119,7 @@ export const SITE_ID: SiteCopy = {
       { title: "TV adalah bagian dari ruangan", body: "Croom menemukan TV di jaringan, menyalakannya sebelum rapat, dan memberi meja sebuah remote serta touchpad." },
       { title: "Kamera yang memuat semua orang", body: "Gerakan kiri-kanan, atas-bawah, zoom, tiga preset, dan Frame people, untuk kamera yang bisa digerakkan." },
       { title: "Pengaturan tanpa terminal", body: "Kunci, pemeriksaan, log, Wi-Fi, dan login Google ada di layar meja, dilindungi PIN." },
-      { title: "Pembaruan yang membatalkan dirinya sendiri", body: "Ruangan diperbarui dari meja, dan kembali sendiri ke versi sebelumnya jika tidak kembali berjalan normal." },
+      { title: "Pembaruan yang membatalkan dirinya sendiri", body: "Ruangan diperbarui dari meja. Komputer ruangan dan Raspberry Pi di meja kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan." },
       { title: "Laptop pun bisa dipakai", body: "Untuk panggilan Webex, atau rapat Teams yang tidak bisa diikuti ruangan, Laptop mode meminjamkan kamera dan TV ruangan ke laptop di meja." },
       { title: "Catatan rapat, saat Anda membutuhkannya", body: "Ringkasan, keputusan, dan tindak lanjut dari rapat di ruangan, atau dari panggilan di server Jitsi Meet Anda sendiri, oleh layanan AI pilihan Anda. Hanya diuji dengan simulasi." },
     ],

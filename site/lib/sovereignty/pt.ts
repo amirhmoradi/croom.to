@@ -83,7 +83,7 @@ const COPY: SovereigntyCopy = {
     { q: "A conexão com a internet cai", a: "As páginas da própria sala vêm do computador da sala, na sua rede, então a tela da mesa e a placa da porta continuam abrindo. Uma chamada do Zoom ou do Google Meet precisa da internet, porque esses serviços ficam na internet." },
     { q: "O painel de controle está fora do ar", a: "As salas entram em reuniões sem ele. O painel de controle mostra as salas; ele não as faz funcionar." },
     { q: "Um Raspberry Pi quebra", a: "Compre outro, ou use um PC, e instale a sala de novo a partir do arquivo de configuração e das chaves dela." },
-    { q: "Uma atualização dá errado", a: "A sala retorna sozinha à versão que rodava antes, se não voltar funcionando bem." },
+    { q: "Uma atualização dá errado", a: "O computador da sala e o Raspberry Pi da mesa voltam sozinhos para a versão que rodavam antes, se a nova não iniciar." },
     { q: "Um serviço de reunião muda o preço ou os termos", a: "A sala não é um produto desse serviço. Ela entra no Zoom, no Google Meet e no Jitsi Meet em um servidor que você indica, e você pode deixar de usar qualquer um deles sem trocar a sala." },
     { q: "O projeto Croom acaba", a: "Nada em uma sala se comunica conosco, então nada deixa de funcionar. Você fica com o software e com o direito de modificá-lo." },
   ],
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "O Croom envia dados a quem o faz?",
-      a: "Não. Não há servidores do Croom, conta nem telemetria. Uma sala fala com os serviços de reunião, com a agenda dela, com o seu próprio painel de controle e com o GitHub, para as atualizações, e também com o serviço de transcrição de fala e o modelo de linguagem que você escolheu, se você ativar as notas de reunião. E com o relay de e-mail que você indicar, quando alguém na mesa pede que as notas sejam enviadas por e-mail.",
+      a: "Não. Não há servidores do Croom, conta nem telemetria nossa. Uma sala fala com os serviços de reunião, com a agenda dela, com o seu próprio painel de controle e com o GitHub, para as atualizações, e também com o serviço de transcrição de fala e o modelo de linguagem que você escolheu, se você ativar as notas de reunião. E com o relay de e-mail que você indicar, quando alguém na mesa pede que as notas sejam enviadas por e-mail.",
     },
     {
       q: "O Croom serve para setores regulados e trabalho confidencial?",
