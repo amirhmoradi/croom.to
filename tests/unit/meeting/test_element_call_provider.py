@@ -32,6 +32,10 @@ def account_file(tmp_path, stub=None, **changes):
     return str(path)
 
 
+def kept_file(tmp_path):
+    return str(tmp_path / "element-call-sign-out.json")
+
+
 async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=True, credentials=None, language="en"):
     from croom.meeting.display import TvDisplay
     stub = stub or EcStub(pollMs=100)
@@ -39,7 +43,7 @@ async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=T
     await display.start()
     await stub.serve(display.context, "elsewhere.example.test", "posthog.example.test", "matrix.other.test")
     path = account_file(tmp_path, stub) if credentials is None else credentials
-    provider = ElementCallProvider(servers, credentials_path=path, display=display, language=language)
+    provider = ElementCallProvider(servers, credentials_path=path, display=display, language=language, kept_path=kept_file(tmp_path))
     if fast:
         provider.CONFIRM_S, provider.WATCH_S, provider.LOST_READS, provider.RECONNECT_S = 1.5, 0.2, 5, 1
     await provider.initialize()
@@ -364,6 +368,201 @@ class TestTheSession:
             assert await page.evaluate("Object.keys(localStorage).length") == 0
         finally:
             await display.stop()
+
+
+LEFT = """(token) => localStorage.setItem("matrix-auth-store", JSON.stringify({user_id: "@room-1:example.test", device_id: "OLD",
+                                                                              access_token: token, passwordlessUser: false}))"""
+
+
+async def crashed(tmp_path, stub, token="syt_crash"):
+    """A TV browser as a power cut in a call leaves it: the session in the call server's storage, alive on the homeserver, and the
+    screensaver back when the room software starts again."""
+    from croom.meeting.display import TvDisplay
+    display = TvDisplay("about:blank", headless=True)
+    await display.start()
+    await stub.serve(display.context)
+    stub.tokens.add(token)
+    page = await display.claim()
+    await page.goto(f"https://{SERVER}/config.json")
+    await page.evaluate(LEFT, token)
+    await display.show_idle()
+    stub.requests.clear()
+    return display, page
+
+
+async def started(tmp_path, stub, display):
+    provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=account_file(tmp_path, stub), display=display,
+                                   kept_path=kept_file(tmp_path))
+    await provider.initialize()
+    await provider._sweep_task
+    return provider
+
+
+def kept(tmp_path):
+    path = tmp_path / "element-call-sign-out.json"
+    return json.loads(path.read_text())["sessions"] if path.exists() else []
+
+
+async def storage_of(page, server=SERVER):
+    await page.goto(f"https://{server}/config.json")
+    keys = await page.evaluate("Object.keys(localStorage)")
+    await page.goto("about:blank")
+    return keys
+
+
+class TestASessionNotSignedOut:
+    """A session the room could not sign out, because a server could not be reached (task T-014): taken out of the browser's storage
+    and kept in the room's data folder (mode 600) until the homeserver ends it, tried again at each start and before each join, said
+    in the journal (never its token) and on the Check page."""
+
+    async def test_the_homeserver_down_at_start_keeps_the_session_and_the_next_start_signs_it_out(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub)
+        try:
+            stub.down = {HOMESERVER}
+            await started(tmp_path, stub, display)
+            assert stub.logouts == [] and "syt_crash" in stub.tokens
+            sessions = kept(tmp_path)
+            assert [(s["homeserver"], s["user_id"], s["device_id"], s["access_token"]) for s in sessions] == [
+                (HOMESERVER, "@room-1:example.test", "OLD", "syt_crash")]
+            assert sessions[0]["reason"] == "the homeserver could not be reached" and sessions[0]["since"]
+            assert (tmp_path / "element-call-sign-out.json").stat().st_mode & 0o777 == 0o600
+            assert await storage_of(page) == []                    # nothing left in the browser: the token is in the file
+            warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+            assert any(f"Could not sign out the Matrix session of @room-1:example.test on {HOMESERVER}" in w for w in warnings)
+            assert "syt_crash" not in caplog.text
+            assert page.url == "about:blank"
+            # the homeserver back, the room software starts again: signed out, from the homeserver's own page, and forgotten
+            stub.down = set()
+            caplog.clear()
+            await started(tmp_path, stub, display)
+            assert stub.logouts == ["syt_crash"] and "syt_crash" not in stub.tokens
+            assert f"https://{HOMESERVER}/_matrix/client/versions" in stub.requests
+            assert not (tmp_path / "element-call-sign-out.json").exists()
+            assert f"Signed out the Matrix session of @room-1:example.test on {HOMESERVER}" in caplog.text
+            assert "syt_crash" not in caplog.text and page.url == "about:blank"
+        finally:
+            await display.stop()
+
+    async def test_the_call_server_down_at_start_the_session_is_read_without_it_and_signed_out(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub)
+        try:
+            stub.down = {SERVER}
+            await started(tmp_path, stub, display)
+            assert stub.logouts == ["syt_crash"] and kept(tmp_path) == []
+            assert not any(url.startswith(f"https://{SERVER}/") for url in stub.requests if url != f"https://{SERVER}/config.json")
+            stub.down = set()
+            assert await storage_of(page) == []
+        finally:
+            await display.stop()
+
+    async def test_both_down_at_start_the_session_is_signed_out_before_the_next_join(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        display, page = await crashed(tmp_path, stub)
+        provider = None
+        try:
+            stub.down = {SERVER, HOMESERVER}
+            provider = await started(tmp_path, stub, display)
+            assert stub.logouts == [] and [s["access_token"] for s in kept(tmp_path)] == ["syt_crash"]
+            assert kept(tmp_path)[0]["reason"] == "the homeserver could not be reached"   # the latest try's reason
+            stub.down = set()
+            stub.requests.clear()
+            await join(provider)
+            assert stub.logouts == ["syt_crash"] and kept(tmp_path) == []
+            logout = stub.requests.index(f"https://{HOMESERVER}/_matrix/client/v3/logout")
+            assert logout < stub.requests.index(f"https://{HOMESERVER}/_matrix/client/v3/login")
+        finally:
+            if provider is not None:
+                await provider.shutdown()
+            await display.stop()
+
+    async def test_a_homeserver_that_refuses_the_sign_out_keeps_the_session(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub)
+        try:
+            stub.logout_status = 502
+            await started(tmp_path, stub, display)
+            assert [(s["access_token"], s["reason"]) for s in kept(tmp_path)] == [("syt_crash", "the homeserver answered 502")]
+            # tried again at the next start, still refused: kept once, not twice
+            await started(tmp_path, stub, display)
+            assert [s["access_token"] for s in kept(tmp_path)] == ["syt_crash"]
+        finally:
+            await display.stop()
+
+    async def test_the_homeserver_down_when_the_room_leaves_keeps_the_session_for_the_next_join(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        provider = await provider_for(tmp_path)
+        try:
+            stub = provider._test_stub
+            await join(provider)
+            stub.down = {HOMESERVER}
+            await provider.leave_meeting()
+            assert stub.logouts == [] and [s["access_token"] for s in kept(tmp_path)] == ["syt_stub_1"]
+            assert await storage_of(provider._page) == []
+            assert "syt_stub_1" not in caplog.text
+            stub.down = set()
+            await join(provider)
+            assert stub.logouts == ["syt_stub_1"] and kept(tmp_path) == [] and stub.tokens == {"syt_stub_2"}
+        finally:
+            await shutdown(provider)
+
+    async def test_a_homeserver_that_never_answers_holds_the_join_one_wait_and_every_session_stays_kept(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(ElementCallProvider, "PAGE_CALL_TIMEOUT_S", 2)
+        from croom.meeting import element_call_kept
+        element_call_kept.write(kept_file(tmp_path), [
+            element_call_kept.entry(HOMESERVER, {"user_id": "@room-1:example.test", "device_id": f"D{n}", "access_token": f"syt_k{n}"},
+                                    "the homeserver could not be reached") for n in range(5)])
+        stub = EcStub(pollMs=100)
+        stub.logout_hangs = True
+        provider = await provider_for(tmp_path, stub)     # its start sweep waits once too
+        try:
+            stub.requests.clear()
+            loop = asyncio.get_running_loop()
+            began = loop.time()
+            await join(provider)
+            took = loop.time() - began
+            assert provider.state == MeetingState.CONNECTED
+            # one sign-out asked, one wait, then the join went on (without the bound: five waits of 2 s before the sign-in)
+            assert stub.requests.count(f"https://{HOMESERVER}/_matrix/client/v3/logout") == 1
+            assert took < 2 * provider.PAGE_CALL_TIMEOUT_S + 3
+            sessions = kept(tmp_path)
+            assert sorted(s["access_token"] for s in sessions) == [f"syt_k{n}" for n in range(5)]
+            # the first was asked (at the start, and again at the join) and did not answer; the others were not asked
+            assert [s["reason"] for s in sessions] == ["the homeserver did not answer"] + ["the homeserver could not be reached"] * 4
+        finally:
+            stub.logout_hangs = False
+            await shutdown(provider)
+
+    async def test_the_storage_is_cleared_at_start_even_when_the_screensaver_cannot_be_given_back(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub)
+        try:
+            async def broken():
+                raise RuntimeError("the screensaver's page did not load")
+            display.show_idle = broken
+            await started(tmp_path, stub, display)
+            assert stub.logouts == ["syt_crash"] and kept(tmp_path) == []
+            assert ("Could not give the TV its screensaver back after the Element Call sign-out: the screensaver's page did not load"
+                    in caplog.text)
+            assert await storage_of(page) == []
+        finally:
+            await display.stop()
+
+    async def test_a_session_kept_for_a_homeserver_no_longer_listed_is_left_alone(self, tmp_path):
+        from croom.meeting import element_call_kept
+        element_call_kept.write(kept_file(tmp_path), [element_call_kept.entry("matrix.gone.test", {"user_id": "@room:gone.test",
+                                                                                                   "access_token": "syt_gone"}, "x")])
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            assert provider.state == MeetingState.CONNECTED
+            assert not any("matrix.gone.test" in url for url in provider._test_stub.requests)
+            assert [s["access_token"] for s in kept(tmp_path)] == ["syt_gone"]
+        finally:
+            await shutdown(provider)
 
 
 class TestOnlyTheListedServers:

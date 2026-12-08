@@ -5,7 +5,10 @@ Not a test of the suite, and nothing the room runs. `up.sh up` starts Element Ca
 loopback address; this script then checks the homeserver's answers the provider reads, the media server's authorization service,
 and the provider's own steps on the call server's page in a headless Chromium: reading Element Call's config.json, refusing an
 account on another homeserver and a homeserver off the list, ending a session after a meeting and after a crash, clearing the
-storage, and refusing a request off the list. It prints one line a check, PASS or FAIL, and never a password, a token or an answer.
+storage, and refusing a request off the list; then, after a crash, Synapse stopped and then the front stopped (docker stop and start
+of the stack's own containers) at the start: the session kept (mode 600) and signed out at the next start (task T-014). It prints
+one line a check, PASS or FAIL, and never a password, a token or an answer (the provider's own warnings, which hold neither, go to
+the standard error).
 
     sh experiments/element-call/up.sh up
     PYTHONPATH=src python experiments/element-call/real_checks.py
@@ -19,8 +22,10 @@ import asyncio
 import json
 import os
 import ssl
+import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -75,6 +80,31 @@ def sign_in(user, secret):
 
 def alive(session):
     return api("GET", "/_matrix/client/v3/account/whoami", session)[0] == 200
+
+
+def docker(*args):
+    """Stop or start one of the stack's own containers (section 6), and nothing else."""
+    subprocess.run(["docker", *args], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _wait_until(ready, seconds=60):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            if ready():
+                return
+        except (OSError, urllib.error.URLError, ValueError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("the stack did not come back within a minute")
+
+
+def synapse_up():
+    _wait_until(lambda: api("GET", "/_matrix/client/versions")[0] == 200)
+
+
+def front_up():
+    _wait_until(lambda: call("GET", CALL, "/config.json")[0] == 200)
 
 
 class Display:
@@ -219,6 +249,55 @@ async def main():
         check("a session a crash left is ended on the homeserver when the provider starts (401 after)", not alive(left))
         check("and the call server's storage is empty after the start", await storage_empty(display.page))
         await again.shutdown()
+
+        # 6. a crash, then servers that cannot be reached at the start (task T-014): the session kept (mode 600) until the
+        # homeserver ends it, tried again at the next start, from a page of the homeserver itself
+        data_dir = tempfile.mkdtemp(prefix="croom-ec-data-")
+        kept_path = os.path.join(data_dir, "element-call-sign-out.json")
+
+        async def start_again():
+            provider = ElementCallProvider(SERVERS, credentials_path=path, display=display, kept_path=kept_path)
+            await provider.initialize()
+            if provider._sweep_task is not None:
+                await provider._sweep_task
+            await provider.shutdown()
+
+        def kept_count():
+            if not os.path.exists(kept_path):
+                return 0
+            with open(kept_path, encoding="utf-8") as f:
+                return len(json.load(f)["sessions"])
+
+        # 6a. Synapse stopped: the front answers 502 for the homeserver
+        left = await stored_session(display.page, secret)
+        await display.show_idle()
+        docker("stop", "croomec-synapse")
+        await start_again()
+        check("with Synapse stopped the session is kept in the room's data folder (one session, mode 600)",
+              kept_count() == 1 and os.stat(kept_path).st_mode & 0o777 == 0o600)
+        check("and the call server's storage is empty", await storage_empty(display.page))
+        docker("start", "croomec-synapse")
+        synapse_up()
+        check("Synapse back: the token still works, nothing ended it", alive(left))
+        await display.show_idle()
+        await start_again()
+        check("the next start signs it out from the homeserver's own page (401 after) and forgets it",
+              not alive(left) and not os.path.exists(kept_path))
+
+        # 6b. the front stopped: neither the call server nor the homeserver can be reached
+        left = await stored_session(display.page, secret)
+        await display.show_idle()
+        docker("stop", "croomec-front")
+        await start_again()
+        check("with no server reachable the session is read from the storage all the same and kept", kept_count() == 1)
+        docker("start", "croomec-front")
+        front_up()
+        check("and the call server's storage is empty", await storage_empty(display.page))
+        check("the front back: the token still works", alive(left))
+        await display.show_idle()
+        await start_again()
+        check("the next start signs it out (401 after) and forgets it", not alive(left) and not os.path.exists(kept_path))
+        os.rmdir(data_dir)
     finally:
         await display.stop()
         os.remove(path)
