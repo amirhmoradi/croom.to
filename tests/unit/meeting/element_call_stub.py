@@ -31,7 +31,10 @@ What it answers, as Element Call's own sources say (read 2026-12-08, main at 470
     other language is a 404, and the page is in English). Its end views, the call-ended page and the reconnecting notice are in the
     page's language.
 - The homeserver: `POST /_matrix/client/v3/register` as EcStub.registration says (`open`, `off`: 403, `captcha`, `token`, `email`,
-  `hangs`: no answer), `PUT /_matrix/client/v3/profile/<user>/displayname` (EcStub.display_names), `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
+  `hangs`: no answer), `PUT /_matrix/client/v3/profile/<user>/displayname` (EcStub.display_names),
+  `POST /_matrix/client/v3/account/deactivate` (the session's token and User-Interactive Authentication with the guest's password, as
+  Synapse asks it, then every session of the account ended: EcStub.deactivated; or EcStub.deactivate_status, or no answer with
+  EcStub.deactivate_hangs; 401 M_UNKNOWN_TOKEN for a token it does not know, 401 M_FORBIDDEN for a wrong password), `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
   or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know, or
   EcStub.logout_status, or no answer at all with EcStub.logout_hangs), `GET /_matrix/client/versions`, with the CORS headers a homeserver sends (the page is on another origin).
 - A server named in EcStub.down cannot be reached: each of its requests fails as a refused connection.
@@ -326,6 +329,18 @@ class EcStub:
         self.registration = "open"                # what the homeserver does with a guest's registration (see the module's words)
         self.registered: List[str] = []           # the guests registered, by their user id
         self.display_names: List[str] = []        # the display names set on the homeserver
+        self.passwords: Dict[str, str] = {}       # each guest's random password, by its user id
+        self.owners: Dict[str, str] = {}          # each token's user
+        self.deactivated: List[Dict[str, Any]] = []   # each account deactivated: its user and the `erase` it was asked with
+        self.deactivate_status: Optional[int] = None  # what the homeserver answers every deactivation, when set (nothing changes)
+        self.deactivate_hangs = False             # the homeserver never answers a deactivation (its request held, unanswered)
+
+    def add_guest(self, user: str, token: str, password: str) -> None:
+        """A guest Element Call's page registered, its session alive."""
+        self.registered.append(user)
+        self.passwords[user] = password
+        self.tokens.add(token)
+        self.owners[token] = user
 
     def admit(self) -> None:
         self.knock = "accepted"
@@ -411,6 +426,7 @@ class EcStub:
                 return
             token = f"syt_stub_{len(self.logins)}"
             self.tokens.add(token)
+            self.owners[token] = self.user
             await self._json(route, 200, {"user_id": self.user, "access_token": token, "device_id": f"DEVICE{len(self.logins)}"}, cors=True)
             return
         if path == "/_matrix/client/v3/register" and request.method == "POST":
@@ -441,6 +457,9 @@ class EcStub:
             self.logouts.append(token)
             await self._json(route, 200, {}, cors=True)
             return
+        if path == "/_matrix/client/v3/account/deactivate" and request.method == "POST":
+            await self._deactivate(route, request)
+            return
         await self._json(route, 404, {"errcode": "M_UNRECOGNIZED"}, cors=True)
 
     STAGES = {"open": ["m.login.terms", "m.login.dummy"], "captcha": ["m.login.recaptcha", "m.login.terms"],
@@ -462,11 +481,41 @@ class EcStub:
         if auth.get("type") == "m.login.dummy" and self.registration == "open":
             user = f"@{body.get('username')}:example.test"
             token = f"syt_guest_{len(self.registered) + 1}"
-            self.registered.append(user)
-            self.tokens.add(token)
+            self.add_guest(user, token, str(body.get("password") or ""))
             await self._json(route, 200, {"user_id": user, "access_token": token, "device_id": f"GUEST{len(self.registered)}"}, cors=True)
             return
         answer: Dict[str, Any] = {"session": "s1", "flows": [{"stages": self.STAGES[self.registration]}], "params": {}}
         if auth:
             answer.update(errcode="M_UNAUTHORIZED", error="Captcha is required")
         await self._json(route, 401, answer, cors=True)
+
+    async def _deactivate(self, route, request) -> None:
+        """The Client-Server API's deactivation, as Synapse answers it: the session's own token, User-Interactive Authentication with
+        the account's password (`m.login.password`, an `m.id.user` identifier), and then every session of the account ended."""
+        token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
+        if self.deactivate_hangs:
+            self.held.append(route)
+            return
+        if self.deactivate_status is not None:
+            await self._json(route, self.deactivate_status, {"errcode": "M_UNKNOWN", "error": "Stand-in"}, cors=True)
+            return
+        if token not in self.tokens:
+            await self._json(route, 401, {"errcode": "M_UNKNOWN_TOKEN", "error": "Unrecognised access token"}, cors=True)
+            return
+        try:
+            body = json.loads(request.post_data or "{}")
+        except ValueError:
+            body = {}
+        user = self.owners.get(token, "")
+        auth = body.get("auth") or {}
+        identifier = auth.get("identifier") or {}
+        right = (auth.get("type") == "m.login.password" and identifier.get("type") == "m.id.user" and identifier.get("user") == user
+                 and user in self.passwords and auth.get("password") == self.passwords[user])
+        if not right:
+            await self._json(route, 401, {"session": "d1", "flows": [{"stages": ["m.login.password"]}], "params": {},
+                                          "errcode": "M_FORBIDDEN", "error": "Invalid password"}, cors=True)
+            return
+        self.deactivated.append({"user": user, "erase": body.get("erase")})
+        for one in [t for t, owner in self.owners.items() if owner == user]:
+            self.tokens.discard(one)
+        await self._json(route, 200, {"id_server_unbind_result": "no-support"}, cors=True)

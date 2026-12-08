@@ -275,7 +275,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | meeting.jitsi_domains, bigbluebutton_domains, lasuite_meet_domains, nextcloud_talk_domains, element_call_domains | [], [], [], [] | Meetings | The Jitsi Meet servers, the BigBlueButton servers (Greenlight's, and the one its meetings run on when it is another), the La Suite Meet servers, the Nextcloud servers whose Talk calls the room joins and the Element Call servers (the call server, its homeserver, its server name when that is another host, and its media server), one a line, with the port if one has it, 8 at most of each. A link is joined only on one of these; none until one is typed. |
 | meeting.jitsi_credentials_path | "" | Meetings | The key of a Jitsi Meet server that asks for a token, `/etc/croom/jitsi-credentials.json`. Blank joins as a guest. |
 | meeting.element_call_credentials_path | "" | Meetings | The room's Matrix account for Element Call, `/etc/croom/element-call-credentials.json`. Blank: no Element Call call is joined. |
-| meeting.element_call_guest | false | Meetings | Joins an Element Call call as a guest that Element Call's page registers on the homeserver, where the room's account cannot sign in (another homeserver, or no account), once a person at the table accepts the server's licence agreement (Element Call's page also accepts the homeserver's own terms of service, unseen); the homeserver must let anyone register, and each guest join leaves an account there. |
+| meeting.element_call_guest | false | Meetings | Joins an Element Call call as a guest that Element Call's page registers on the homeserver, where the room's account cannot sign in (another homeserver, or no account), once a person at the table accepts the server's licence agreement (Element Call's page also accepts the homeserver's own terms of service, unseen); the homeserver must let anyone register, and the room deactivates each guest's account after the call, or leaves it signed out where the homeserver refuses. |
 | meeting.google_profile_dir | room files /var/lib/croom/meet-profile | Meetings | Without it the TV browser is a guest and Meet refuses it. |
 | meeting.meet_api_domain | "" | Meetings | For example `example.com`; blank means off. |
 | meeting.dialogs.acknowledge | 9 phrases | Meetings | One-button notices the room presses at once. |
@@ -797,7 +797,7 @@ sudo systemctl daemon-reload && sudo systemctl restart croom
 | Zoom keys | The same as `croom --check-zoom`. |
 | Dashboard | Says whether the room is connected to the dashboard and as which device, or why not and what to do. Opens no connection of its own. It has no `croom` command. |
 | HTTPS | Opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. It has no `croom` command. |
-| Element Call | Says the Element Call servers and the room account, and each Matrix session of the account that the room could not sign out yet (a server down), with since when and why, never its token. Opens no connection. It has no `croom` command. |
+| Element Call | Says the Element Call servers and the room account, and each Matrix session of the account, or of a guest, that the room could not sign out yet (a server down), with since when and why, and which are a guest's, never a token or a password. Opens no connection. It has no `croom` command. |
 
 Each check stops after 60 seconds. Checks run side by side but not twice at once ("Already running"). None is refused during a meeting.
 
@@ -998,7 +998,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /opt/croom/browsers/ | room user | Playwright's Chromium |
 | /var/lib/croom/ | room user | Data folder (falls back to `~/.local/share/croom` if not writable) |
 | …/meet-profile/ | 700 | TV browser profile and Google session |
-| …/element-call-sign-out.json | 600 | Element Call sessions the room could not sign out yet (a server down), each with its token; signed out at the next start or before the next join, then removed |
+| …/element-call-sign-out.json | 600 | Element Call sessions the room could not sign out yet (a server down), each with its token, and a guest's with its random password; signed out (a guest's account deactivated first) at the next start or before the next join, then removed |
 | …/first-run | room user, 644 | Empty mark of a room not used yet: the TV shows where the room page is, and the room page shows Get started. Removed at the first call or when the list is hidden |
 | …/control-settings.json | 600 | Screensaver, door sign look, key click, camera home and presets, mic level |
 | …/settings-pin.json | 600 | Settings PIN hash; delete to reset |

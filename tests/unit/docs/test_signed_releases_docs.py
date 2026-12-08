@@ -90,12 +90,13 @@ def test_the_door_signs_documents_name_the_secrets_the_release_job_reads():
 def test_the_spec_records_the_owners_answers_and_their_steps():
     decided = SPEC[SPEC.index("## 11. Decided by the owner on 2026-12-08"):]
     for needle in ("**Keyless**", "**CycloneDX only**", "**sigstore-python on the room**", "**The dashboard image stays unpublished**",
-                   "**Immutable releases**", "### The owner's steps (repository settings)", "Enable release immutability",
+                   "**Immutable releases**", "### The owner's steps (repository settings, and one commit)", "Enable release immutability",
                    "opens an issue", "### What phase 2 built"):
         assert needle in decided, needle
     assert "## 11. Decisions the owner makes" not in SPEC
-    steps = decided[decided.index("### The owner's steps (repository settings)"):]
-    assert "4. **General › Releases › Enable release immutability.**" in steps and "\n5. " not in steps
+    steps = decided[decided.index("### The owner's steps (repository settings, and one commit)"):]
+    assert "4. **General › Releases › Enable release immutability.**" in steps and "\n6. " not in steps
+    assert "5. **The door sign's certificate, in a reviewed commit** (decision 12)" in steps
     assert '"Allow GitHub Actions to create and approve pull requests" stays off' in steps  # it would let every workflow approve
 
 
@@ -105,3 +106,27 @@ def test_reference_says_which_key_is_kept_and_where():
     assert "No key signs the Sigstore signatures" in who
     assert "the door sign's Android key, kept in the `release` environment's secrets" in who
     assert "refreshed by a weekly workflow that proposes a new one in an issue" in who
+
+
+PIN_COMMAND = "keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'"
+
+
+def test_the_documents_give_the_owners_one_command_to_pin_the_door_signs_certificate():
+    pinned = (REPO / "android" / "door-sign" / "release-certificate.sha256").read_text(encoding="utf-8")
+    release = (REPO / ".github" / "scripts" / "release.py").read_text(encoding="utf-8")
+    assert 'PIN_PLACEHOLDER = "PLACEHOLDER-NO-FINGERPRINT-YET"' in release
+    door = (WORKFLOWS / "door-sign.yml").read_text(encoding="utf-8")
+    assert "release.py door-sign-pin android/door-sign/release-certificate.sha256" in door
+    assert "release.py door-sign-cert android/door-sign/release-certificate.sha256" in door
+    decided = SPEC[SPEC.index("## 11. Decided by the owner on 2026-12-08"):]
+    for document in (pinned, SECTION, DOOR_README, MANUAL_MD, MANUAL_HTML.replace("&#39;", "'"), decided):
+        assert PIN_COMMAND in document
+    for document in (SECTION, DOOR_README, decided):
+        assert "`PLACEHOLDER-NO-FINGERPRINT-YET`" in document
+    text = flat(SECTION)
+    assert "**The door sign's certificate is pinned.**" in text and "`android/door-sign/release-certificate.sha256`" in text
+    # What is said while the placeholder is there: the owner's pinning commit changes this sentence with the file.
+    if "PLACEHOLDER-NO-FINGERPRINT-YET" in pinned.splitlines():
+        assert "**The file holds a placeholder until the owner commits the fingerprint**, so no door sign release can be made yet." in text
+    for manual in (MANUAL_MD, MANUAL_HTML):
+        assert "refuses unless the APK's certificate is the one" in flat(manual) and "release-certificate.sha256" in manual
