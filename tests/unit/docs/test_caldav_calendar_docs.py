@@ -3,6 +3,7 @@ The reference's CalDAV section and the spec, held to the code (spec 2026-12-07):
 the file the password is saved in, the configuration keys, the words the screens and the check say, and what is said to be tried.
 """
 
+import inspect
 from pathlib import Path
 
 import yaml
@@ -10,6 +11,7 @@ import yaml
 from croom.calendar import service
 from croom.calendar.bookings import INTERACTIVE_WAIT_S
 from croom.calendar.providers import caldav
+from croom.calendar.providers.microsoft import choose_link
 from croom.core.config import CalendarConfig, Config
 from croom.settings.credentials import KINDS
 from croom.settings.schema import BY_PATH, CALENDARS
@@ -89,6 +91,22 @@ def test_the_link_properties_named_are_the_ones_read():
     text = section()
     for name in caldav.LINK_PROPERTIES:
         assert f"`{name}`" in text, name
+
+
+# The platforms whose servers the room names, by the list choose_link takes, as the section names them
+SERVER_LISTS = {"jitsi_domains": "Jitsi Meet", "bigbluebutton_domains": "BigBlueButton", "lasuite_meet_domains": "La Suite Meet",
+                "nextcloud_talk_domains": "Nextcloud Talk", "element_call_domains": "Element Call"}
+
+
+def test_join_now_names_every_platform_whose_servers_a_booking_s_link_may_be_on():
+    lists = sorted(name for name in inspect.signature(choose_link).parameters if name.endswith("_domains"))
+    assert lists == sorted(SERVER_LISTS)       # a new platform's servers: name them here and in the section's Join now sentence
+    sentence = flat(section()).split("**Join now** joins a booking", 1)[1].split(". ", 1)[0]
+    for name in lists:
+        assert SERVER_LISTS[name] in sentence, name
+        assert f"{name}=self.{name}" in Path(caldav.__file__).read_text(encoding="utf-8"), name   # and the provider passes it
+    claim = "on one of the room's Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or Element Call servers"
+    assert claim in flat(SPEC)
 
 
 def test_what_is_tried_is_said_and_nothing_more():

@@ -121,8 +121,8 @@ def test_no_notes_are_claimed_of_an_element_call_call():
 
 def test_the_readme_names_the_servers_the_room_talks_to():
     assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver and the media "
-            "server), signed in as the room's own Matrix account; the room refuses the TV's requests to any other host in those calls, "
-            "and ends the join when the call's page goes to one.") in README_FLAT
+            "server), signed in as the room's own Matrix account; the room refuses the TV's requests addressed to any other host in those "
+            "calls (a listed server can still redirect one there), and ends the join when the call's page goes to one.") in README_FLAT
     assert "the password of the room's Matrix account for Element Call" in README_FLAT
     for text in (FLAT, README_FLAT):
         assert "reaches no host" not in text and "reaches no other host" not in text
@@ -166,3 +166,18 @@ def test_a_session_the_room_could_not_sign_out_is_said_as_the_code_keeps_it():
         text = " ".join(path.read_text(encoding="utf-8").split())
         assert "element-call-sign-out.json" in text and "Check › Element Call" in text, path
     assert "`/var/lib/croom/element-call-sign-out.json`, mode 600" in " ".join(SPEC.split())
+
+
+def test_no_copy_claims_a_redirected_request_is_refused():
+    """The guard is a route, which sees a request's first address only, and Element Call's page sends no policy: a request a listed
+    server redirects to another host is followed (T-009). The copy says the room refuses requests addressed to another host."""
+    assert ("The room sees only where a request is addressed: a request a listed server redirects to another host (a script, a "
+            "picture, an answer of its API) is followed, since Element Call's page sets no policy of its own that would stop it.") in FLAT
+    manuals = [(REPO / "docs" / "guides" / "confluence" / "92-tv-pi-manual.md").read_text(encoding="utf-8"),
+               (REPO / "docs" / "guides" / "croom-tv-pi-manual" / "index.html").read_text(encoding="utf-8")]
+    for manual in manuals:
+        assert manual.count("the room refuses the TV's requests addressed to") == 2
+    for text in [FLAT, README_FLAT, " ".join(SPEC.split())] + manuals:
+        for claim in ("refuses the TV's requests to any", "refuses the TV's requests to other", "refuses every request to a host",
+                      "refuses every request and WebSocket to a host"):
+            assert claim not in text, claim

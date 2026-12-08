@@ -246,12 +246,12 @@ SCHEMA: List[Setting] = [
     Setting("meeting.bigbluebutton_domains", "BigBlueButton servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as bbb.example.org, without https:// and without a room's address",
             help="Your organization's own BigBlueButton servers, one a line: Greenlight's and the server its meetings run on, with the "
-                 "port if one has it. A link is joined as a BigBlueButton meeting only on one of these, and no page of the meeting on "
-                 "any other server is opened"),
+                 "port if one has it. A link is joined as a BigBlueButton meeting only on one of these, and a page of the meeting "
+                 "that leaves them ends the join"),
     Setting("meeting.lasuite_meet_domains", "La Suite Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as visio.example.org, without https:// and without a meeting's code",
             help="Your organization's own La Suite Meet servers, one a line, with the port if one has it: the host in the call links. "
-                 "A link is joined as a La Suite Meet call only on one of these, and no page of the call on any other server is opened"),
+                 "A link is joined as a La Suite Meet call only on one of these, and a page of the call that leaves them ends the join"),
     Setting("meeting.nextcloud_talk_domains", "Nextcloud Talk servers", "meetings", "list", max_items=8, max_length=259,
             pattern=JITSI_SERVER, pattern_words="a server's name such as cloud.example.org, without https:// and without a conversation's link",
             help="Your organization's own Nextcloud servers whose Talk calls the room joins, one a line, with the port if one has it: the "
@@ -261,8 +261,8 @@ SCHEMA: List[Setting] = [
             pattern_words="a server's name such as call.example.org, without https:// and without a call's name",
             help="Every server the TV reaches for your organization's Element Call calls, one a line, with the port if one has it: the "
                  "call server, the homeserver its config.json names, and the media server (SFU) and its authorization service. A link "
-                 "is joined as an Element Call call only on one of these; in the call the room refuses the TV's requests to any other server, "
-                 "and ends the join when the call's page goes to one"),
+                 "is joined as an Element Call call only on one of these; in the call the room refuses the TV's requests addressed to any other "
+                 "server (a listed server can still redirect one there), and ends the join when the call's page goes to one"),
     # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
             help="What the other people in a Zoom, Jitsi Meet, La Suite Meet, Nextcloud Talk or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "

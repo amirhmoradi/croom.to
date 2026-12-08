@@ -239,6 +239,20 @@ describe("home page", () => {
     expect(items("en").join(" ")).toContain(
       "the room loads a call's pages from those servers, and a page that leaves them ends the join (a redirect from the server loads first)"
     );
+    // BigBlueButton's and La Suite Meet's say the same, in each language as Talk's does: never "from no other" (T-009).
+    for (const l of LANG_CODES) {
+      for (const name of ["BigBlueButton", "Suite"]) expect(items(l).filter((t) => t.includes(name)).length, `${l} ${name}`).toBe(1);
+    }
+    for (const name of ["BigBlueButton", "La Suite Meet"]) {
+      expect(items("en").find((t) => t.startsWith(name))!).toContain(
+        "pages from those servers, and a page that leaves them ends the join (a redirect from the server loads first)"
+      );
+    }
+    for (const word of ["and from no other", "y de ningún otro", "et depuis aucun autre", "und von keinem anderen", "en van geen andere",
+      "e de nenhum outro", "dan tidak dari server lain", "不从其他任何服务器加载", "ほかのサーバーからは読み込みません", "و نه از هیچ سرور دیگری",
+      "ولا تحمّلها من أي خادم غيرها"]) {
+      for (const l of LANG_CODES) expect(items(l).filter((t) => t.includes("BigBlueButton") || t.includes("Suite")).join(" "), `${l} ${word}`).not.toContain(word);
+    }
     expect(note("Element Call")).toStartWith("Tested against a stand-in, and its servers' answers in containers.");
     expect(note("Your own calendar server (CalDAV)")).toContain("Tried against Radicale and Nextcloud in containers. Not yet in a real room.");
     expect(note("Building systems")).toContain("Mosquitto and Home Assistant in containers");
@@ -413,7 +427,7 @@ describe("pages", () => {
     const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
     const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
     expect(item).toBe(
-      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests to any other host in those calls, and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
+      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests addressed to any other host in those calls (a listed server can still redirect one there), and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
     );
     expect(item).toContain("Tested against a stand-in");
     for (const l of LANG_CODES) {

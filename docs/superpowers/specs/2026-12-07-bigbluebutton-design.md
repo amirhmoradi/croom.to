@@ -70,7 +70,9 @@ JoinMeeting.java`), and BigBlueButton's own browser tests (`bigbluebutton-tests/
    Named after `meeting.jitsi_domains`, so that the two lists read alike. **Every page the meeting goes through is on the list**:
    Greenlight's host and the host of the client it sends the room to (with a load balancer such as Scalelite, each server's
    name). The room watches every address the TV's page is sent to while it joins and while it is in the meeting, and **a page on
-   a host that is not on the list is never loaded**: the join ends, naming the host ("The meeting went on to bbb3.example.org,
+   a host that is not on the list ends the join**: a navigation the page starts there is refused, and one a server redirects
+   there loads (the guard sees only a navigation's first address; corrected 2026-12-08, T-009), and the room ends the join or the
+   meeting as soon as it reads it, naming the host ("The meeting went on to bbb3.example.org,
    which is not one of the room's BigBlueButton servers: add it in Settings, Meetings"). The list is empty by default.
 3. **The links the room joins:** a Greenlight 3 room (`/rooms/<id>/join` or `/rooms/<id>`, under any path), and a signed join
    link (`…/bigbluebutton/api/join?…&checksum=…`), joined as it is written, over `https`. *Not joined:* Greenlight 2's links
@@ -126,8 +128,9 @@ given them.
 
 **The provider** (`croom.meeting.providers.bigbluebutton.BigBlueButtonProvider`, platform `bigbluebutton`, "BigBlueButton"):
 joins (90 seconds to be in the client; five minutes waiting), joins the sound, sets the microphone and the camera, reads the
-page every second, keeps the control model and leaves. A guard on the TV's page refuses every page load on a host off the list
-while the provider has the page. `build_provider` makes it from the config.
+page every second, keeps the control model and leaves. A guard on the TV's page refuses every navigation to a host off the list
+while the provider has the page, and a page that lands off the list all the same (a server's redirect) ends the join or the
+meeting when the page is next read. `build_provider` makes it from the config.
 
 **The control service:** a link on a listed server in a recognized form is a `bigbluebutton` link (`_platform_for`); an access
 code is any one line of up to 64 characters, as a Jitsi password. **Settings**: **BigBlueButton** among the **Platforms**,

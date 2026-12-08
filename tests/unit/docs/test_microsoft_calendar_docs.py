@@ -4,6 +4,7 @@ the commands an admin is given, the Settings fields by the labels the page draws
 screens and the check say, and what is said to be verified. Teams stays unsupported everywhere.
 """
 
+import inspect
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,7 @@ import yaml
 from croom.calendar import service
 from croom.calendar.bookings import INTERACTIVE_WAIT_S
 from croom.calendar.providers import microsoft
+from croom.calendar.providers.base import MeetingPlatform
 from croom.calendar.service import MICROSOFT_GRANT
 from croom.core.config import CalendarConfig, Config
 from croom.settings.credentials import KINDS
@@ -263,3 +265,23 @@ def test_every_relative_link_in_the_note_and_the_spec_leads_somewhere():
             if target.startswith(("#", "http://", "https://", "mailto:")):
                 continue
             assert (page.parent / target.split("#")[0]).exists(), (page.name, target)
+
+
+# The platforms whose servers the room names, by the list choose_link takes, as the section names them (as CalDAV's are held)
+SERVER_LISTS = {"jitsi_domains": "Jitsi Meet", "bigbluebutton_domains": "BigBlueButton", "lasuite_meet_domains": "La Suite Meet",
+                "nextcloud_talk_domains": "Nextcloud Talk", "element_call_domains": "Element Call"}
+
+
+def test_join_now_names_every_platform_whose_servers_a_booking_s_link_may_be_on():
+    lists = sorted(name for name in inspect.signature(microsoft.choose_link).parameters if name.endswith("_domains"))
+    assert lists == sorted(SERVER_LISTS)       # a new platform's servers: name them here and in the section's Join now sentence
+    sentence = flat(section()).split("**Join now** joins a booking", 1)[1].split(". ", 1)[0]
+    source = Path(microsoft.__file__).read_text(encoding="utf-8")
+    for name in lists:
+        assert SERVER_LISTS[name] in sentence, name
+        assert f"{name}=self.{name}" in source, name       # and the provider passes it
+    # Teams' section: a link the room joins otherwise, typed into a Teams invitation, still wins (JOINABLE is tried before Teams)
+    assert ("a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or "
+            "Element Call servers, typed into the invitation still wins") in flat(REFERENCE)
+    assert {MeetingPlatform.BIGBLUEBUTTON, MeetingPlatform.LASUITE_MEET, MeetingPlatform.NEXTCLOUD_TALK,
+            MeetingPlatform.ELEMENT_CALL} <= set(microsoft.JOINABLE)

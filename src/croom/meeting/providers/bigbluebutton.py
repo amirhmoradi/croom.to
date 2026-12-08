@@ -6,7 +6,8 @@ page that embeds it, so the room reads and presses the client's buttons by the `
 use (spec, section 2), and a control whose button is not on the page is not offered.
 
 A link is a BigBlueButton meeting only when its host is on the room's list (meeting.bigbluebutton_domains), and while the provider
-has the TV's page no page on any other host is loaded: a meeting that goes on to another host ends, naming it.
+has the TV's page a page on any other host ends the join or the meeting, naming it: a navigation the page starts there is refused, and
+one a server redirects there (the guard sees only a navigation's first address) loads, and is read and ended.
 """
 
 import asyncio
@@ -622,6 +623,12 @@ class BigBlueButtonProvider(MeetingProvider):
                 ending = self._ending(str(reading.get("url") or ""))
                 if ending is not None:
                     await self._meeting_gone(ending[1] if ending[0] else None)
+                    return
+                if not self._listed(str(reading.get("url") or ""))[0]:
+                    # A page off the list the guard did not see (a server's redirect: the guard sees a navigation's first address
+                    # only) has loaded: the meeting ends as the guard's refusal ends it, naming the host
+                    self._left_for = str(reading.get("url") or "")
+                    await self._meeting_gone(self._left_words())
                     return
                 if reading.get("ended"):
                     words = self._ended_words(reading)
