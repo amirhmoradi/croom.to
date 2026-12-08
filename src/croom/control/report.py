@@ -36,7 +36,7 @@ HELPDESK_PATHS = tuple(f"helpdesk.{name}" for name in ("enabled", "kind", "url",
                                                        "zammad_group", "mail_to", "mail_host", "mail_port", "mail_security",
                                                        "mail_user", "mail_from", "asset_tag", "credentials_path"))
 SETTINGS_KEPT_S = 10.0
-HELPER_WAIT_S = 3.0
+HELPER_WAIT_S = 3.0       # the helper's two answers and the room's address, side by side: with the send's 12 s, the page hears within 15 s
 MODEL = Path("/proc/device-tree/model")
 OS_RELEASE = Path("/etc/os-release")
 TV_REFUSED = "The TV refused the key this room was paired with: pair it again (Options, TV)"
@@ -104,18 +104,25 @@ class RoomReport:
 
     async def _helper_software(self) -> Optional[Dict[str, Any]]:
         """The room computer's commit, when it was installed, the one before, and the last update's record (the root helper's version
-        and update_status jobs); None without the helper, or when it does not answer within HELPER_WAIT_S."""
+        and update_status jobs, asked together); None without the helper, or when both have not answered within HELPER_WAIT_S."""
         admin = self._service._admin
         if admin is None:
             return None
         try:
-            version = await asyncio.wait_for(admin.call("version"), HELPER_WAIT_S)
-            update = await asyncio.wait_for(admin.call("update_status"), HELPER_WAIT_S)
+            version, update = await asyncio.wait_for(asyncio.gather(admin.call("version"), admin.call("update_status")), HELPER_WAIT_S)
         except Exception as e:  # noqa: BLE001 - the report says the software it knows
             logger.debug(f"The root helper did not say the room's version for a report: {type(e).__name__}")
             return None
         return {"available": True, "version": version.get("version"), "installed": version.get("installed"),
                 "previous": version.get("previous"), "update": update if isinstance(update, dict) else None}
+
+    async def _addresses(self) -> Dict[str, Any]:
+        """The room page's address, or none when it is not worked out within HELPER_WAIT_S."""
+        try:
+            return await asyncio.wait_for(self._service._room_addresses(), HELPER_WAIT_S)
+        except Exception as e:  # noqa: BLE001 - the report goes without the address
+            logger.debug(f"The room's address was not worked out for a report: {type(e).__name__}")
+            return {}
 
     def _titles(self) -> List[str]:
         """Today's bookings' titles and organizers, and the meeting's title: taken out of the problems' words."""
@@ -165,7 +172,7 @@ class RoomReport:
     async def gather(self, category: str, note: str) -> Facts:
         service = self._service
         status = service._status()
-        addresses = await service._room_addresses()
+        addresses, software = await asyncio.gather(self._addresses(), self._helper_software())
         config = self.reporter.settings()
         dashboard_client = getattr(service, "_dashboard", None)
         dashboard = dashboard_client.status() if dashboard_client is not None else None
@@ -177,7 +184,7 @@ class RoomReport:
             at=datetime.now().astimezone(), time_zone=system_zone() or datetime.now().astimezone().tzname() or "",
             room={"name": service._room_name, "location": service._room_location, "asset_tag": config.asset_tag,
                   "address": addresses.get("url") or ""},
-            croom_version=getattr(croom, "__version__", ""), tv_software=await self._helper_software(),
+            croom_version=getattr(croom, "__version__", ""), tv_software=software,
             computer=model, operating_system=release,
             meeting=status["meeting"],
             calendar={"kind": status["calendar"].get("provider"), "connected": status["calendar"].get("connected"),
@@ -202,7 +209,7 @@ class RoomReport:
         answer = await self.reporter.report(category, note)
         if answer.get("sent") or answer.get("retrying"):
             return web.json_response(answer)
-        status = {"off": 409, "too_soon": 429, "day_limit": 429, "category": 400}.get(answer.get("code"), 502)
+        status = {"off": 409, "too_soon": 429, "day_limit": 429, "category": 400, "error": 500}.get(answer.get("code"), 502)
         body = {"error": answer.get("error", ""), "code": answer.get("code", ""), "sent": False}
         if answer.get("last"):
             body["last"] = answer["last"]

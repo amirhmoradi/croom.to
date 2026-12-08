@@ -3,12 +3,14 @@ the last report, and nothing while it is off; POST /api/report answers what happ
 from the room's own blocks and nothing of a meeting's title leaves; the helpdesk key typed in Settings is saved by the root helper's own
 job (mode 600) behind the PIN. The helpdesk is a stand-in sender: nothing leaves this machine."""
 
+import asyncio
 import json
 import os
 import stat
 
 import yaml
 
+from croom.control import report as control_report
 from croom.core.config import HelpdeskConfig
 from croom.report.room import Reporter
 from croom.report.send import Outcome, failed
@@ -71,7 +73,50 @@ async def test_a_report_kept_for_another_try_and_a_refusal_answer_in_codes(clien
     client = await client_factory(make_service(meeting=StubMeeting(), report=reporting(Sender(failed("login", "help.lan")))))
     response = await client.post("/api/report", json={"category": "call", "note": ""})
     body = await response.json()
-    assert response.status == 502 and body["code"] == "refused" and "help.lan refused the room's key" in body["error"]
+    assert response.status == 502 and body["code"] == "refused" and "help.lan" not in body["error"]
+
+
+async def test_a_failure_while_gathering_the_facts_answers_a_code_and_does_not_spend_the_rooms_report(client_factory):  # noqa: F811
+    sender = Sender(Outcome(True, ticket="5"))
+    service = make_service(meeting=StubMeeting(), report=reporting(sender))
+    client = await client_factory(service)
+
+    def broken():
+        raise RuntimeError("no status")
+
+    service._status = broken
+    response = await client.post("/api/report", json={"category": "tv", "note": ""})
+    body = await response.json()
+    assert response.status == 500 and body["code"] == "error" and body["sent"] is False and sender.sent == []
+    del service._status
+    response = await client.post("/api/report", json={"category": "tv", "note": ""})
+    assert response.status == 200 and (await response.json())["ticket"] == "5"
+
+
+class SlowHelper:
+    """A root helper that takes `seconds` for each answer."""
+
+    def __init__(self, seconds):
+        self.seconds = seconds
+
+    def available(self):
+        return True
+
+    async def call(self, job, **args):
+        await asyncio.sleep(self.seconds)
+        return {"version": "abc", "installed": "2026-12-01"} if job == "version" else {"result": "ok"}
+
+
+async def test_the_helpers_two_answers_are_waited_for_together_under_one_wait(client_factory, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(control_report, "HELPER_WAIT_S", 0.3)
+    service = make_service(meeting=StubMeeting(), report=reporting(Sender(Outcome(True))))
+    service._admin = SlowHelper(0.2)               # each answer within the wait, both together within it too
+    software = await service._report._helper_software()
+    assert software["version"] == "abc" and software["update"] == {"result": "ok"}
+    service._admin = SlowHelper(0.5)               # neither within it: the report goes without them, in one wait's time
+    started = asyncio.get_running_loop().time()
+    assert await service._report._helper_software() is None
+    assert asyncio.get_running_loop().time() - started < 0.45
 
 
 async def test_the_report_route_takes_json_only_and_a_known_category(client_factory):  # noqa: F811

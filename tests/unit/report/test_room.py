@@ -9,7 +9,7 @@ from pathlib import Path
 
 import croom.report
 from croom.core.config import HelpdeskConfig
-from croom.report.room import Reporter
+from croom.report.room import PAGE_WORDS, Reporter
 from croom.report.send import Outcome, failed
 from tests.unit.report.room_facts import facts
 
@@ -87,12 +87,14 @@ async def test_a_second_report_within_ten_minutes_names_the_one_before_and_twelv
     assert (await room.report("camera", ""))["code"] == "day_limit"
 
 
-async def test_a_refusal_is_not_tried_again():
+async def test_a_refusal_is_not_tried_again_and_the_page_is_not_told_the_helpdesks_host(caplog):
     clock = Clock()
     sender = Sender(failed("login", "glpi.lan"))
     room, _ = reporter(sender, clock)
-    answer = await room.report("call", "")
-    assert answer == {"sent": False, "code": "refused", "error": "glpi.lan refused the room's key: check the helpdesk key in Settings"}
+    with caplog.at_level("INFO", logger="croom.report.room"):
+        answer = await room.report("call", "")
+    assert answer == {"sent": False, "code": "refused", "error": PAGE_WORDS["refused"]} and "glpi.lan" not in str(answer)
+    assert "glpi.lan refused the room's key" in caplog.text
     clock.now += 3 * 3600
     await settle()
     assert len(sender.sent) == 1 and len(room.queue) == 0 and room.status()["last"]["state"] == "refused"
@@ -105,6 +107,7 @@ async def test_an_unreachable_helpdesk_is_tried_again_after_1_5_15_and_60_minute
     start = clock.now
     answer = await room.report("sound", "")
     assert answer["sent"] is False and answer["retrying"] is True and answer["code"] == "retrying"
+    assert answer["error"] == PAGE_WORDS["retrying"] and "glpi.lan" not in answer["error"]
     tried_at = []
     original = sender.send
 
@@ -157,6 +160,65 @@ async def test_a_report_kept_while_report_a_problem_is_switched_off_is_dropped_a
     config.enabled = False
     await asyncio.wait_for(room._retrying, 5)
     assert len(sender.sent) == 1 and len(room.queue) == 0
+
+
+async def test_a_report_the_room_could_not_put_together_is_not_sent_and_does_not_count(caplog):
+    clock = Clock()
+    sender = Sender(Outcome(True, ticket="9"))
+    room, config = reporter(sender, clock)
+    good = room._gather
+
+    async def broken(category, note):
+        raise KeyError("tv")
+
+    room._gather = broken
+    with caplog.at_level("WARNING", logger="croom.report.room"):
+        answer = await room.report("tv", "")
+    assert answer == {"sent": False, "code": "error", "error": PAGE_WORDS["error"]}
+    assert sender.sent == [] and room.status()["last"] is None and "KeyError" in caplog.text
+    room._gather = good
+    assert await room.report("tv", "") == {"sent": True, "ticket": "9"}     # at once: the first one did not count
+
+
+class Slow:
+    """A relay that takes the report after the page's wait: the first try ends only when `release` is set."""
+
+    def __init__(self):
+        self.release = asyncio.Event()
+        self.sent = []
+
+    async def send(self, report, config, keys):
+        self.sent.append(report)
+        await self.release.wait()
+        return Outcome(True, ticket="")
+
+
+async def test_a_try_that_outlasts_the_pages_wait_is_not_cut_and_never_sent_twice():
+    clock = Clock()
+    slow = Slow()
+    room, _ = reporter(slow, clock)
+    room._answer_s = 0.01
+    answer = await room.report("sound", "")
+    assert answer["code"] == "retrying" and len(room.queue) == 1
+    await settle()
+    clock.now += 2 * 3600                            # every try again is due, and the first try is still under way
+    await settle()
+    assert len(slow.sent) == 1
+    slow.release.set()
+    await asyncio.wait_for(room._retrying, 5)
+    assert len(slow.sent) == 1 and len(room.queue) == 0 and room.status()["last"]["state"] == "sent"
+
+
+async def test_a_stop_ends_a_try_still_under_way():
+    clock = Clock()
+    slow = Slow()
+    room, _ = reporter(slow, clock)
+    room._answer_s = 0.01
+    await room.report("sound", "")
+    pending = room.queue.kept[0].pending
+    await room.stop()
+    await asyncio.sleep(0)
+    assert pending.cancelled() and len(room.queue) == 0
 
 
 def test_the_report_modules_import_nothing_of_the_camera_the_pictures_the_notes_recorder_or_the_tvs_frames():

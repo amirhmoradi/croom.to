@@ -9,6 +9,8 @@ from croom.core.config import HelpdeskConfig
 from croom.report import keys
 from croom.report.build import CATEGORIES, NOTE_MAX, PROBLEM_MAX, PROBLEMS_MAX
 from croom.report.limits import AGAIN_AFTER_S, INTERVAL_S, KEPT, PER_DAY
+from croom.control.report import HELPER_WAIT_S
+from croom.notes.mail import TIMEOUT_S as MAIL_TIMEOUT_S
 from croom.report.room import ANSWER_S
 from croom.report.send import ATTACHMENT
 from croom.settings.credentials import KINDS
@@ -39,10 +41,13 @@ def test_the_section_says_off_by_default_and_how_far_it_is_verified():
 def test_the_numbers_are_the_codes():
     assert (INTERVAL_S, PER_DAY, KEPT, AGAIN_AFTER_S, NOTE_MAX, PROBLEM_MAX, PROBLEMS_MAX, ANSWER_S) == (
         600, 12, 3, (60, 300, 900, 3600), 500, 300, 10, 12.0)
+    assert (HELPER_WAIT_S, ANSWER_S + HELPER_WAIT_S, MAIL_TIMEOUT_S) == (3.0, 15.0, 30.0)
     text = flat(SECTION)
     for words in ("**one report in 10 minutes and 12 in 24 hours per room**", "tried again 1, 5, 15 and 60 minutes after the first try",
                   "three are kept at most (a fourth drops the oldest)", "500 characters at most", "ten at most, each one line of 300",
-                  "answers the table within 12 seconds", f"`{ATTACHMENT}`"):
+                  "answers the table within 15 seconds: up to 3 to put its state together, 12 for the send",
+                  "**A send that outlasts the 12 seconds is not cut**", "the room waits up to 30 seconds for one",
+                  "the table is never told the helpdesk's address", "the report does not count against the limits", f"`{ATTACHMENT}`"):
         assert words in text, words
 
 

@@ -1847,12 +1847,15 @@ address outside this network is refused while **Allow services outside this netw
 
 ### Sending, the tries again, and the limits
 
-The room sends at once and answers the table within 12 seconds. **A report the helpdesk could not take** (unreachable, no answer, a
-429 or a 5xx) is kept in memory and tried again 1, 5, 15 and 60 minutes after the first try, then dropped with a line in the log;
+The room sends at once and answers the table within 15 seconds: up to 3 to put its state together, 12 for the send. **A report the
+helpdesk could not take** (unreachable, no answer, a 429 or a 5xx) is kept in memory and tried again 1, 5, 15 and 60 minutes after the first try, then dropped with a line in the log;
 three are kept at most (a fourth drops the oldest), and a restart of the room software drops them, with a line in the log. **A
-refusal** (a wrong key, a missing right, a 4xx, a redirect) is not tried again: the table says so, and the journal says why. **A
-retry can open a second ticket** when the helpdesk made the first one and its answer was lost: neither GLPI's legacy API nor Zammad's
-takes a key that would make a repeat harmless.
+refusal** (a wrong key, a missing right, a 4xx, a redirect) is not tried again: the table says so, and the journal says why (the table
+is never told the helpdesk's address; the journal names it). **A send that outlasts the 12 seconds is not cut**: the table is told the
+room tries again, and the next try waits for that send's own answer first, so a slow mail relay (the room waits up to 30 seconds for
+one) or helpdesk that takes the report after all is not sent it twice. **A retry can open a second ticket** when the helpdesk made the
+first one and its answer was lost: neither GLPI's legacy API nor Zammad's takes a key that would make a repeat harmless. If the room
+could not put its state together, nothing is sent, the table says so, and the report does not count against the limits below.
 
 The room page is open to anyone on the local network over plain HTTP, so anyone there can press **Send**: **one report in 10 minutes
 and 12 in 24 hours per room**, and the note cut to 500 characters. That bounds what a person on the network can do to the helpdesk

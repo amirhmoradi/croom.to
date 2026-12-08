@@ -26,6 +26,9 @@ class Kept:
     report: Dict[str, Any]
     first_try: float
     tries: int = 0
+    # The last try when it outlasted the page's wait and is still under way (an asyncio task giving its Outcome): the next try waits
+    # for it first, so that a slow helpdesk or relay that took the report after all is not sent it a second time
+    pending: Any = field(default=None, compare=False, repr=False)
 
     @property
     def due(self) -> Optional[float]:

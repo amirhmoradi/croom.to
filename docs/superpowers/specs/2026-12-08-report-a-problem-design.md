@@ -222,6 +222,10 @@ it. A helpdesk's rules can then match one subject from every room, whatever the 
   missing right, a 4xx) is not: trying again will not mend it, and the table says "Not sent: the helpdesk refused it. Tell IT."
 - **A retry can make a second ticket** when the helpdesk made the first one and its answer was lost. Neither GLPI's legacy API nor
   Zammad's takes a key that would make a repeat harmless; the reference says so.
+- **Built (review of PR #117):** the room's state is put together in at most 3 seconds (the helper's two answers and the address
+  side by side), the send has 12; a send that outlasts them is not cut, and the next try waits for its answer first, so a mail
+  relay that is slow to answer (the mail code waits 30 seconds) is never sent the same report twice. The page is told a code and
+  words that name no host; the journal names it. A report whose state could not be put together is not sent and does not count.
 - **Limits.** The room page is open to anyone on the local network over plain HTTP, so anyone there can press **Send**. One report in
   10 minutes per room (the answer names the one before it) and 12 in a day; the note is cut to 500 characters. That bounds what a
   person on the network can do to the helpdesk to 12 tickets a day per room, each with the room's real state.
