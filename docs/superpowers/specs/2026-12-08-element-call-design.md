@@ -462,6 +462,65 @@ for a sign-in, with `passwordlessUser` true and the random password beside the t
    name (the provider reading the page's own `/register` answers), was in the call, left, and its session was ended, its account
    left on the homeserver and the storage cleared. The room was alone in the call, with a made-up camera and microphone.
 
-*Open for the owner, not built:* deactivating each guest's account at the end (`/account/deactivate`, with the random password
-the page keeps), so that none piles up on the homeserver. Recommended: a follow-up task, because it is one more request with the
-session the room already ends, but it removes an account the organization's homeserver may want to keep for its records.
+*Decided by the owner on 2026-12-08:* deactivate each guest's account at the end. Built in section 13 (task T-015); point 6's
+"the account stays" holds only where section 13 says the room could not deactivate it.
+
+## 13. Deactivating the guest's account (added 2026-12-08, task T-015)
+
+The owner decided on 2026-12-08 that a guest's account does not stay on the homeserver: the room deactivates it when the call is
+over. This section settles how, from the Client-Server API (`POST /_matrix/client/v3/account/deactivate`, which takes
+User-Interactive Authentication and an `erase` flag) and from Element Call's own source (release v0.30.1, read in its image on
+2026-12-08: the session it keeps for a guest it registered is `{user_id, device_id, access_token, passwordlessUser: true,
+tempPassword}`, and its own page authenticates as that guest with `m.login.password`, an `m.id.user` identifier and `tempPassword`
+when it turns the guest into a full account).
+
+1. **Which accounts.** Only a guest's: a session whose `matrix-auth-store` says `passwordlessUser: true` and holds a `tempPassword`,
+   which Element Call writes only for an account its page registered. The room's own account signs in on Element Call's sign-in
+   page, whose session says `passwordlessUser: false` and holds no password; and the room never deactivates a session whose user is
+   the account in its key file, whatever the storage says. Nothing else on the homeserver is touched.
+2. **When.** Each time the room ends a guest's session: after every meeting, however it ended (**Leave**, the call ended, a member
+   removed the room, the connection lost, a join that failed after the page registered the guest); before each join (a session an
+   earlier meeting left); and when the room software starts (a session a crash or a power cut left, from each listed server's
+   `config.json`, as for the sign-out). It does not depend on **Element Call guest join** still being on: a guest's account made
+   before it was turned off is deactivated all the same, wherever the room ends that session.
+3. **`erase`: false.** Recommended and built: the guest holds nothing of a person. Its user name and password are random, its
+   display name is the room's **Name in meetings**, and what it sent is its membership of the call's Matrix room and the call's own
+   state events (the room sends no message, reaction or hand there). `erase: true` asks the homeserver to forget what the account
+   sent and to show it to people who join later as removed, and Synapse then also clears its display name: the call's Matrix room
+   would lose, for those who come after, who was in the call, which the organization may keep for its records, and no person's data
+   is spared by it. Deactivation alone already parts the account from every room, ends every session of it, and stops it from ever
+   signing in again (Synapse never gives its user name to anyone else).
+4. **The order: deactivate, then sign out, then clear the storage.** Deactivation needs the guest's own session (its token, with
+   the random password for the authentication), so it comes first, from the same page as the sign-out (the call server's
+   `config.json` after a meeting and at the start, the homeserver's own `/_matrix/client/versions` for a kept one), in the same page
+   call and under the same wait (`PAGE_CALL_TIMEOUT_S`, 10 seconds). Synapse ends every session of an account it deactivates, so the
+   sign-out that follows then answers 401, which the room already counts as ended; it is sent all the same, so that a homeserver
+   that deactivated without ending the session still ends it. Signing out first would end the token, and the room would have to
+   sign in again with the password, making a new session, only to remove the account. The storage is cleared last, as before.
+5. **What the homeserver's answer does.** A 200: deactivated (said in the journal by the guest's user name, never its password or
+   token). No answer, no connection, a 5xx or a 429: nothing is signed out, and the session is kept for later (point 6). Any other
+   refusal (a 4xx: the homeserver does not deactivate accounts this way, or refused the password): the room signs the session out as
+   before, and the journal says the homeserver refused to deactivate the guest's account, with its answer, that the account stays
+   on the homeserver signed out, and that its administrator can deactivate it; it is not tried again, since a refusal does not
+   change by waiting. A 401 `M_UNKNOWN_TOKEN` means the session was already ended (by an administrator, or by a try whose answer
+   was lost): the account may stay, the room cannot deactivate it without signing in again, and the journal says so.
+6. **A guest's account the room could not deactivate (task T-014's kept list).** It is kept in
+   `/var/lib/croom/element-call-sign-out.json` (mode 600, the room's user's, at most 32 sessions) as a kept sign-out is, with the
+   guest's random password beside its token (`password`, written only for a guest's session), and tried again with the same
+   limits: when the room starts and before each join, from a page of the homeserver, only for homeservers on the room's list,
+   deactivated first and then signed out, all of it within one 10-second wait for a join, stopping at the first try that is not
+   answered. The password is never logged, never on the Check page (which says the session is a guest's whose account is
+   deactivated when the homeserver answers), and never sent anywhere but to that homeserver. Sessions kept before this change carry
+   no password: they are only signed out, as before. With the call server down at the start, a guest's session is still left in the
+   browser for the next start or join (section 12, point 6), and with it the deactivation.
+7. **What is left.** A guest's account stays on the homeserver, signed out, when the homeserver refused to deactivate it, when its
+   session had already been ended, when the kept list was full (the oldest session dropped, its password with it), and when a
+   room with no Google profile crashed in a call (its TV's browser folder is deleted at start, so the room has nothing left to
+   deactivate it with, and the account stays signed in as well). The homeserver's administrator removes those. The documents say
+   so.
+8. **Tested against the stand-in** (the homeserver answers `/account/deactivate` as Synapse does: User-Interactive Authentication
+   with `m.login.password`, every session of the account ended): the guest's account deactivated with `erase: false` before the
+   sign-out after a meeting, after a join that failed, before the next join and at the start; the room's own account never; a
+   homeserver down, a 502 and no answer keep it with its password, and the next start or join deactivates it; a 403 signs out
+   without keeping it; the password in no log line and not on the Check page. **In containers**, once, under `xvfb-run`
+   (`real_join.py`): see section 11's run and the reference's "What was verified of Element Call".
