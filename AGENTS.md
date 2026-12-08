@@ -51,9 +51,11 @@ the same locally when you need all of it.
    is not supported. Meeting notes are taken of a meeting held in the room with no call, and of a call on a Jitsi Meet server the
    organization runs (told in the room's name and in the chat before anything is recorded), never of a Zoom, Google Meet or Teams
    call; the silence is cut out on the room computer before the sound is sent, and the notes may also be mailed to the booking's
-   organizer when the person at the table ticks it; verified against stand-in services, a stand-in for `pw-record` and a stand-in
-   mail server, and the telling of a call against a self-hosted Jitsi Meet in containers, never with a real microphone in a real
-   room, a real mail relay or a Raspberry Pi. The room's pages are open on
+   organizer, and sent to a WebDAV folder or signed webhook the organization names, when the person at the table ticks it; verified
+   against stand-in services, a stand-in for `pw-record`, a stand-in mail server and a stand-in WebDAV server and receiver, the
+   destinations once against Nextcloud and a webhook receiver in containers, and the telling of a call against a self-hosted Jitsi
+   Meet in containers, never with a real microphone in a real room, a real mail relay, a real organization's Nextcloud or a
+   Raspberry Pi. The room's pages are open on
    the local network over plain HTTP, and HTTPS protects only a screen that trusts the room's own authority. Do not write
    copy that promises more than `docs/reference.md` does.
 6. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.

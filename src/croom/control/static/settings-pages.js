@@ -161,8 +161,13 @@
       mailField.classList.add("credential-mail-password");
       mailField.maxLength = 512;
       mailField.setAttribute("aria-label", "Mail relay password");
+      // 2026-12-08: the notes destination's password or secret (spec 2026-12-08 notes to your tools)
+      const sendField = keyInput("Notes destination password or secret (blank keeps it)", "password");
+      sendField.classList.add("credential-send-secret");
+      sendField.maxLength = 512;
+      sendField.setAttribute("aria-label", "Notes destination password or secret");
       const saveKeys = button("Save the keys", "primary credential-save-typed");
-      typed.append(speechField, textField, mailField, saveKeys);
+      typed.append(speechField, textField, mailField, sendField, saveKeys);
       typedButton.addEventListener("click", () => {
         typed.hidden = !typed.hidden;
         usbList.hidden = true;
@@ -170,10 +175,11 @@
       });
       saveKeys.addEventListener("click", () => {
         send(() => S.post("/api/settings/credentials/notes/typed", { speech_key: speechField.value, text_key: textField.value,
-                                                                     mail_password: mailField.value }), () => {
+                                                                     mail_password: mailField.value, send_secret: sendField.value }), () => {
           speechField.value = "";
           textField.value = "";
           mailField.value = "";
+          sendField.value = "";
         });
       });
     }

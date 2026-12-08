@@ -25,7 +25,7 @@ from tests.unit.tv.helpers import service_for, silent_tv, until
 
 
 def test_the_checks_and_their_minute():
-    assert NAMES == ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https", "building", "helpdesk") and CHECK_TIMEOUT_S == 60.0
+    assert NAMES == ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https", "building", "helpdesk", "notes_send") and CHECK_TIMEOUT_S == 60.0
 
 
 # --- each check, as its command says it
