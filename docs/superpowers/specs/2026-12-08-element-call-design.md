@@ -199,6 +199,7 @@ What they say:
 
 ## 4. What phase 2 would build
 
+Built on 2026-12-08, way (b) only, as listed here; section 11 says where the build differs from this design.
 The same parts as BigBlueButton, in the same places:
 
 - **Links** (`croom.links`): `link_element_call(url, servers)` answers an `ElementCallLink` (the call server, the room's ID or
@@ -265,7 +266,7 @@ calendar invitation from a real Element client.
 
 ## 8. A real stack
 
-Not tried in phase 1. Every part is published as a ready image: `ghcr.io/element-hq/element-call:v0.30.1` and
+Run once in phase 2, on 2026-12-08: section 11 says what it checked and what it could not. Not tried in phase 1. Every part is published as a ready image: `ghcr.io/element-hq/element-call:v0.30.1` and
 `ghcr.io/element-hq/lk-jwt-service:0.10.0` (both found in the registry on 2026-12-08), `livekit/livekit-server:v1.13.11` and
 Synapse v1.166.0. Element Call's own `docker-compose-dev.yml` runs the same parts (two Synapse homeservers, two SFUs, two
 authorization services, nginx with a local certificate authority for `*.m.localhost`) and is the model; it uses Synapse's
@@ -278,6 +279,9 @@ private room with the account invited; the lobby's switches and **Join call**; e
 in the call; a request off the list refused; leaving; removal. Then the containers, their network and images are removed.
 
 ## 9. What is not known
+
+Answered by the build (section 11): the lobby's markers, the camera's, the hand, analytics, and which hosts the list needs with
+lk-jwt-service 0.10.0. The rest stands.
 
 - Whether a guest's registration works on a homeserver behind the Matrix Authentication Service (its compatibility layer does
   not list `/register`), and whether a room account's password sign-in works there (it lists `/login`): read, not tried.
@@ -305,3 +309,54 @@ The owner answered "all recommended": each recommendation below, and each decisi
    one way to accept its calls: the decision stays the organization's, and the refusal names the host to add.
 4. **The stack in containers** (section 8) is run in phase 2, before the documents claim anything beyond a stand-in, and the
    documents say exactly what it checked.
+
+## 11. What was built, and what the stack showed (2026-12-08)
+
+**Built:** way (b), the room account, in the parts of section 4. Not built: way (a), the guest, and with it the table's SSLA link.
+
+**Answers from Element Call's source** (main `4708126545`, release v0.30.1), which the stand-in imitates:
+
+- The lobby uses the call's own footer, so its microphone and camera are `incall_mute` and `incall_videomute` there too, and the
+  camera's split button carries its `data-testid` as the microphone's does. `incall_leave` is in the lobby as well: the room is in
+  the call when `lobby_joinCall` is gone and `incall_leave` is there. While a knock waits, `lobby_joinCall` stays, disabled.
+- The session is localStorage `matrix-auth-store` (`user_id`, `device_id`, `access_token`, `passwordlessUser`); analytics consent is
+  localStorage `matrix-setting-opt-in-analytics` (null is undecided), which the room sets to false before the page runs.
+- The hand is reached only by its label in the reactions menu: not offered.
+- The views that end a join carry no marker; the room reads them by their English titles.
+
+**A deviation from decision 6:** the room opens the page with `lang=en`, not the room's language, because it reads the views that
+end a join by their English titles; a page that does not open in English ends the join, saying so. The table's own sentences stay
+in the room's language. If Element Call gives those views markers, the room can follow decision 6.
+
+**The session's lifecycle.** The room ends its session on the homeserver at the end of every meeting, however it ended (the
+Client-Server API's logout, with the session's own token, from a page of the call server that runs nothing of Element Call: its
+`config.json`), then clears the call server's and the homeserver's storage through the browser (CDP `Storage.clearDataForOrigin`).
+Both happen again before each join, and the storage is cleared when the provider starts. WebSockets off the list are refused by a
+script on the listed hosts' pages that wraps the page's `WebSocket`, because Playwright's WebSocket routes cannot be taken off a page.
+
+**The stack in containers** (section 8), run once on the development machine, removed afterwards: Element Call v0.30.1 (its own
+image, with a `config.json` of the test's), Synapse v1.166.0 (SQLite, `msc4143_enabled`, `matrix_rtc` naming the authorization
+service), lk-jwt-service 0.10.0 and LiveKit v1.13.11, behind nginx with a certificate authority of the test's own, every port on the
+loopback address (`call.localhost`, `matrix.localhost`, `rtc.localhost`). What it checked:
+
+- The room account's password sign-in, as Element Call's page makes it (`m.login.password`, the full Matrix ID, a password with
+  spaces): 200; a wrong password: 403 `M_FORBIDDEN`, which the room says as a refused account.
+- The real provider in headless Chromium read the real `config.json`, took its homeserver, and refused an account on another
+  homeserver and a homeserver off the list; it ended a real session stored as Element Call stores it (the homeserver then answered
+  401 `M_UNKNOWN_TOKEN` to its token: the logout works across origins) and emptied the call server's storage; the guard refused a
+  request to a host off the list.
+- lk-jwt-service 0.10.0 gave the room's account a LiveKit token at `/livekit/jwt/sfu/get` and named the SFU on the same host. With
+  that release the list needs the call server, the homeserver, and the host of the authorization service and the SFU.
+- Synapse's answers to the room account: a knock, then a member's invite, let it join; a private room's summary is 404 and its join
+  403 `M_FORBIDDEN`; an unknown room ID's summary is 400 and its join 404 `M_UNKNOWN`; a banned account's join is 403 `M_BAD_STATE`.
+  Element Call shows **Call not found** only for `M_NOT_FOUND` and "is not joinable" only when the summary names another join rule
+  (`RoomPage.tsx`, `useLoadGroupCall.ts`), so on this Synapse all three end in **Something went wrong**: the table now says the room
+  could not open the call, and to check the link, the invitation and a ban.
+
+What was not run: Element Call's own page. In that machine's headless Chromium (the headless shell, and full Chromium in its new
+headless mode, with and without made-up devices), `navigator.mediaDevices.enumerateDevices()` never answers, and Element Call calls
+it as it starts, so its page never drew. The sign-in through its page, the lobby, the join, the controls against a second browser,
+leaving and removal were not tried against the real thing; they are tested against the stand-in only.
+
+Two faults the stack found in the provider, fixed: a timeout's empty message made the journal line itself fail the join, and a
+CDP session's detach on a page whose code hangs never returned.
