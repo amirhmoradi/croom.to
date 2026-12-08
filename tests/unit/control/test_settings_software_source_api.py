@@ -126,3 +126,11 @@ async def test_a_broken_file_is_said_on_the_card(client_factory, pins, registry,
     client = await client_factory(service(pins, registry, helper, {}, tmp_path))
     tv = (await (await client.get("/api/settings/software", headers=unlocked)).json())["tv"]
     assert "https://" in tv["error"] and tv["source"] is None
+
+
+async def test_the_touch_pis_card_says_it_updates_from_elsewhere(client_factory, pins, registry, helper, unlocked, tmp_path):  # noqa: F811
+    write(helper, {"source": MIRROR})
+    client = await client_factory(service(pins, registry, helper, {}, tmp_path))
+    await join(client, registry, A, {"url": "https://git.example.org/other/croom.to.git", "branch": "main"})
+    card = (await (await client.get("/api/settings/software", headers=unlocked)).json())["devices"][0]
+    assert card["source_differs"].startswith("The touch Pi updates from https://git.example.org/other/croom.to, main; the TV Pi from ")

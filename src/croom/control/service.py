@@ -2977,8 +2977,9 @@ class ControlService(Service):
             if self._updates is None:
                 card.update(newest=None, running=None, changes=None, more=0, up_to_date=None, error=CANT_CHECK)
             else:
+                told = card.get("source")    # what the agent said of its source, before the summary puts the TV Pi's there
                 card.update(await asyncio.to_thread(self._updates.summary, card["version"] or None))
-                elsewhere = self._touch_source_differs(card)
+                elsewhere = self._touch_source_differs(dict(card, source=told))
                 if elsewhere:
                     card["source_differs"] = elsewhere
         return cards
