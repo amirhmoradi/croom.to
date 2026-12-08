@@ -142,17 +142,31 @@ What they say:
    - **(a) As a guest, with no key.** The room opens the link with `displayName=` set to its **Name in meetings**
      (`meeting.display_name`; blank is the room's name), and the page registers an account by itself (section 2). This works only
      where the organization's homeserver allows registration without verification, which Element Call itself advises on a
-     homeserver kept for the purpose and Synapse calls a vector for abuse. The account lives in the TV browser's storage: on the
-     signed-in Google profile it stays, and the room comes back as the same account; on a throwaway profile each meeting
-     registers **a new account** on the homeserver, which the room never removes. The documents would say so.
+     homeserver kept for the purpose and Synapse calls a vector for abuse. The page keeps the account's random password and its
+     access token in the TV browser's storage, which the room clears after every meeting ("Where the session lands", below): so **each meeting
+     registers a new account** on the homeserver, which the room never removes. The documents would say so.
    - **(b) As a room account, held in a key file.** `/etc/croom/element-call-credentials.json`, mode 600, saved by the root
      helper from **Settings**, then **Meetings** (**Upload** or **From USB stick**), never in `config.yaml`, never logged, never
-     read back: `{"homeserver": "matrix.example.org", "user": "@room-4:example.org", "password": "REPLACE"}`. When the page asks
+     read back: `{"homeserver": "matrix.example.org", "user": "@room-4:example.org", "password": "REPLACE"}`. The CalDAV and MQTT
+     key files are `{"password": …}` and this one has a password too, so, as for those two, **the upload slot decides the kind**
+     (`element_call`, a `Kind` in `croom.settings.credentials`), never the shape alone; the file is refused in that slot unless it
+     has all three keys, and `ANY_KEY` and `what_it_is` name the new kind beside the others. When the page asks
      for a sign-in, the room types the account into Element Call's own `/login` page **on the call server whose `config.json`
      names that homeserver, and on no other**. The account is one the organization makes, like the room account Google Meet uses:
      it can be invited to a private Matrix room, so a private call can be joined, and as a user of the organization's own
-     homeserver it may always send sound and picture through its SFU, as `lk-jwt-service`'s security notes say. It needs password sign-in: a homeserver that signs in
-     only through single sign-on is not joined (section 6).
+     homeserver it may always send sound and picture through its SFU, as `lk-jwt-service`'s security notes say. It needs
+     password sign-in: a homeserver that signs in only through single sign-on is not joined (section 6).
+   - **Where the session lands, and when it goes.** After a sign-in (b) or a registration (a), Element Call keeps the Matrix
+     session in the TV browser's own storage for the call server's origin: an access token, and for a guest its random password.
+     On a room with the signed-in Google profile that storage is `/var/lib/croom/meet-profile`, the service user's folder (mode
+     700, beside the Google session), not root-only as the key file is. So the room **signs out at the end of every meeting**
+     (Element Call's own sign-out, which ends the access token on the homeserver, whether the room left, was removed or the join
+     failed) and then **clears the call server's origin storage**; it clears it again before each join and when the TV's browser
+     starts, for a meeting a crash or a power cut ended without a sign-out. Between meetings nothing of the Matrix session stays in
+     the profile; only the key file keeps the secret. **The password never goes in a URL, the journal or a trace**: it is typed
+     into the login page's field and nowhere else, never given as a link parameter, never in a log line or an error, and the
+     login page is never captured (the Meet page capture, armed under **Settings**, then **Check**, never runs on an Element Call
+     page).
    *My recommendation:* (b) first, because it works with an ordinary homeserver, joins private calls, and makes no account per
    meeting; (a) after it, for organizations that already run a homeserver for guests.
 6. **The room's own parameters on the link**, each to be confirmed against the release in containers before it is used:
@@ -271,7 +285,9 @@ in the call; a request off the list refused; leaving; removal. Then the containe
 - How long Element Call keeps trying after the connection is lost, and what it shows when it gives up.
 - Whether the page still asks for analytics consent in the release, and where the choice is kept.
 - How `lk-jwt-service` releases after 0.10.0 and Synapse 1.167.0 change what a self-hosted stack needs: neither was released
-  when this was written.
+  when this was written. In particular, `lk-jwt-service`'s `main` has the client ask its homeserver for the token, which passes
+  the request on: with that backend the TV may never reach `/livekit/jwt` at all, only the SFU's WebSocket. Phase 2 checks, for
+  the released set it pins, which hosts the list really needs, and the reference would say it per backend version.
 - Whether the knock flow behaves as its source reads with Synapse's room summary, and what a call in `matrix_2_0` mode changes for
   the room, if anything.
 
@@ -281,7 +297,12 @@ in the call; a request off the list refused; leaving; removal. Then the containe
    is (b) first).
 2. **The licence agreement.** A guest's join with `displayName=` skips the page that says joining accepts the server's SSLA (by
    default Element's own). Is the room joining as a guest acceptable without that page, or should the room show the agreement's
-   link on the table, or keep to way (b)?
+   link on the table, or keep to way (b)? *Recommendation:* keep to way (b) until the owner has answered this; if (a) is built,
+   the table shows the agreement's link (`config.json`'s `ssla`) before a guest join, so a person accepts it, not the room.
 3. **A call on another organization's SFU** is refused (decision 2), which keeps "the call stays on your machines" true but turns
    away federated calls started elsewhere. Keep that, or allow listing another organization's hosts as the way to accept them?
+   *Recommendation:* keep the refusal, with listing another organization's hosts as the one way to accept its calls: the
+   decision stays the organization's, made in **Settings**, and the refusal names the host to add.
 4. **The stack in containers** (section 8): run it in phase 2, before the documents claim anything beyond a stand-in?
+   *Recommendation:* yes. Section 7 finds it feasible with released images, and without it the documents can say only "tested
+   against a stand-in", for a service whose sources section 2 shows are still changing.
