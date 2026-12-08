@@ -1,0 +1,86 @@
+"""The reference's "Join La Suite Meet on a server of your own" held to the code (spec 2026-12-08): the settings by their names, the
+words the table says, the numbers, the links the room joins, and how far it is verified, which is said wherever the feature is claimed."""
+
+import re
+from pathlib import Path
+
+import yaml
+
+from croom.core.config import DEFAULT_PLATFORMS, Config
+from croom.links import link_lasuite_meet
+from croom.meeting.providers.lasuite_meet import (NO_MEDIA, NO_SUCH_MEETING, NOBODY_LET_IN, NOT_LET_IN, OFF_LIST, REMOVED,
+                                                  LaSuiteMeetProvider)
+from croom.settings.schema import BY_PATH
+
+REPO = Path(__file__).resolve().parents[3]
+REFERENCE = (REPO / "docs" / "reference.md").read_text(encoding="utf-8")
+FLAT = " ".join(REFERENCE.split())
+SECTION = REFERENCE.split("## Join La Suite Meet on a server of your own", 1)[1].split("\n## ", 1)[0]
+SECTION_FLAT = " ".join(SECTION.split())
+README = (REPO / "README.md").read_text(encoding="utf-8")
+APP = (REPO / "src" / "croom" / "control" / "static" / "app.js").read_text(encoding="utf-8")
+
+
+def test_the_settings_are_named_as_the_page_names_them():
+    assert BY_PATH["meeting.lasuite_meet_domains"].label == "La Suite Meet servers"
+    assert ("lasuite_meet", "La Suite Meet") in BY_PATH["meeting.platforms"].options()
+    for words in ("Under **Platforms**, turn on **La Suite Meet**.", "Under **La Suite Meet servers**, type each server's name, one a line"):
+        assert words in SECTION_FLAT, words
+    assert "the **La Suite Meet servers** ([Join La Suite Meet on a server of your own](#join-la-suite-meet-on-a-server-of-your-own))" in FLAT
+    assert 'lasuite_meet: "La Suite Meet"' in APP
+
+
+def test_the_config_example_is_a_room_that_joins_la_suite_meet_on_that_server_and_no_default_does():
+    example = yaml.safe_load(re.search(r"```yaml\n(.*?)```", SECTION, re.DOTALL).group(1))
+    config = Config.from_dict(example)
+    assert config.meeting.platforms == ["zoom", "google_meet", "lasuite_meet"] and config.meeting.lasuite_meet_domains == ["visio.example.org"]
+    assert "lasuite_meet" not in DEFAULT_PLATFORMS and Config().meeting.lasuite_meet_domains == []
+
+
+def test_the_links_it_names_are_the_links_the_room_joins_and_does_not():
+    servers = ["visio.example.org"]
+    assert "`https://visio.example.org/abc-defg-hij`" in SECTION_FLAT and "the hyphens may be left out" in SECTION_FLAT
+    for link in ("https://visio.example.org/abc-defg-hij", "https://visio.example.org/abcdefghij", "https://visio.example.org/ABC-DEFG-HIJ?x=1#y"):
+        assert link_lasuite_meet(link, servers).url == "https://visio.example.org/abc-defg-hij?silentLogin=false"
+    for link in ("https://visio.example.org/", "https://visio.example.org/recordings/abc", "https://other.example.org/abc-defg-hij"):
+        assert link_lasuite_meet(link, servers) is None, link
+
+
+def test_the_table_s_words_are_the_provider_s():
+    for words in (NOT_LET_IN, NOBODY_LET_IN.format(minutes=5), REMOVED, OFF_LIST.format(host="id.example.org"),
+                  NO_SUCH_MEETING.format(code="abc-defg-hij", server="visio.example.org"), NO_MEDIA.format(server="visio.example.org"),
+                  "La Suite Meet did not unmute the microphone",
+                  "La Suite Meet's microphone button is disabled: the call's host does not let participants use theirs"):
+        assert f'"{words}"' in SECTION_FLAT, words
+
+
+def test_the_waits_are_the_provider_s():
+    assert LaSuiteMeetProvider.LOBBY_TIMEOUT_S == 300 and "for five minutes" in SECTION_FLAT
+    assert LaSuiteMeetProvider.CONFIRM_S == 5 and "A press that changes nothing within five seconds" in SECTION_FLAT
+
+
+def test_the_room_page_says_what_a_waiting_room_waits_for_as_the_reference_does():
+    assert '"Waiting for the host to let the room in."' in SECTION_FLAT and '"Waiting for the host to let the room in."' in APP
+
+
+def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
+    assert "**Where this stands:** it is tested against a stand-in for a La Suite Meet server only." in SECTION_FLAT
+    assert "never in a call on a real server or in a real room" in README
+    assert ("| La Suite Meet, on servers you name | Tested against a stand-in for a La Suite Meet server only. A real La Suite Meet in "
+            "containers answered a join and a waiting room as the room reads them; the room never joined its page there.") in FLAT
+    assert (REPO / "tests" / "unit" / "meeting" / "lasuite_meet_stub.py").exists()
+    spec = (REPO / "docs" / "superpowers" / "specs" / "2026-12-08-la-suite-meet-design.md").read_text(encoding="utf-8")
+    assert "What was not run: the real provider joining through La Suite Meet's page." in spec
+
+
+def test_no_notes_are_claimed_of_a_la_suite_meet_call():
+    assert "Meeting notes are never taken of a La Suite Meet call." in SECTION_FLAT
+    for text in (REFERENCE, README):        # a sentence, a list item or a table cell
+        for sentence in re.split(r"(?<=[.!?;])\s|\|\s|\n\s*\n|\n-\s", text):
+            if "La Suite Meet" in sentence and "notes" in sentence.lower():
+                assert "never" in sentence or "without notes" in sentence, sentence
+
+
+def test_the_readme_names_the_servers_the_room_talks_to():
+    assert ("With La Suite Meet switched on, it talks to the La Suite Meet servers you list and to the LiveKit server each call names"
+            in README)
