@@ -33,6 +33,7 @@ from croom.control.authority import der as certificate_der
 from croom.control.https import LOOK_S as HTTPS_LOOK_S
 from croom.control.https import HttpsProblem, RoomHttps
 from croom.control.qr import matrix as qr_matrix
+from croom.control.report import RoomReport
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
@@ -60,6 +61,7 @@ from croom.notes.store import well_formed as notes_link_well_formed
 from croom.settings.apk import DOOR_SIGN_OFF, ApkError, ApkStore
 from croom.settings.checkin import (APK_KINDS, COMMIT_KINDS, DEVICE_ID_HEADER, KINDS, SIGN_CAMERA_USER, TOKEN_HEADER, CheckinError,
                                    Registry)
+from croom.report.log import LogCount
 from croom.settings.checks import CheckBusy, Checks
 from croom.settings.config_edit import ConfigEditor
 from croom.settings.credentials import MAX_KEY_FILE, CredentialError, Credentials
@@ -377,6 +379,9 @@ class ControlService(Service):
         addresses: where a person finds the room page, for the TV's first-run screen: called with the port and the address the page
             listens on, it answers {"url", "name_url"} (croom.control.addresses.room_addresses, which asks the system, unless a test
             stands in for it).
+        report: what makes Report a problem's reporter (spec 2026-12-08) from the settings' reader and the facts' gatherer, as
+            croom.report.room.Reporter(config, gather) does: a test's own; None makes the room's, which reads the helpdesk settings as saved. log_count: the counting handler on the room's log (croom.report.log.LogCount) whose two
+            numbers go in a report; None counts nothing (from_config installs the room's).
         https: the room's authority and certificate (croom.control.https.RoomHttps); None opens the config's https_dir when the config
             has an https_port (from_config: the data directory's https/, and control.https_port unless it is 0), and otherwise the
             room has no HTTPS. The config's https_port is the port of the second listener, which serves this same application over
@@ -420,6 +425,8 @@ class ControlService(Service):
         https=None,
         notes_resolver=None,
         notes=None,
+        report=None,
+        log_count=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -514,6 +521,7 @@ class ControlService(Service):
         self._last_capture: Optional[Dict[str, Any]] = None
         self._arm = CaptureArm(meeting, self._armed_capture) if meeting is not None else None
         self.building = None      # the building systems' MQTT publisher, set by the agent when it runs (for Settings › Check)
+        self._dashboard = dashboard   # where the room stands with the dashboard, for Report a problem (spec 2026-12-08)
         self._checks = checks if checks is not None else Checks(
             self._editor.config, tv=tv, laptop=laptop, meeting=meeting, discover=discover, dashboard=dashboard,
             https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only),
@@ -526,6 +534,8 @@ class ControlService(Service):
         self._editor.on_change(("control.door_sign_camera_password",), self._apply_sign_camera_password)
         self._editor.on_change(("control.door_sign_camera_sound",), self._apply_sign_camera_sound)
         self._editor.on_change(("control.door_sign_camera_people",), self._apply_sign_camera_people)
+        # Report a problem from the table (spec 2026-12-08): off until Settings names a helpdesk
+        self._report = RoomReport(self, reporter=report, log_count=log_count)
 
         # The room's first run (docs/quick-start.md): on while the installer's mark is in the data directory
         first_run_file = self.config.get("first_run_file")
@@ -618,6 +628,7 @@ class ControlService(Service):
             github=github if github is not None else GitHub(),
             mouse=mouse,
             dashboard=dashboard,
+            log_count=LogCount().install(),     # the room log's warnings and errors, counted for Report a problem (spec 2026-12-08)
         )
 
     @property
@@ -772,6 +783,8 @@ class ControlService(Service):
         app.router.add_post("/api/notes/pause", self._handle_notes_pause)
         app.router.add_post("/api/notes/stop", self._handle_notes_stop)
         app.router.add_get("/notes/{link_id}/{key}", self._handle_notes_page)
+        app.router.add_post("/api/report", self._report.handle_report)       # Report a problem (spec 2026-12-08), croom.control.report
+        app.router.add_post("/api/settings/credentials/helpdesk/typed", self._report.handle_typed_key)
         app.router.add_post("/notes/{link_id}/{key}/delete", self._handle_notes_delete)
         if self._static_dir.is_dir():
             app.router.add_static("/static/", self._static_dir)
@@ -864,6 +877,7 @@ class ControlService(Service):
         self._running = False
         if self._notes is not None:
             await self._notes.end()         # notes being taken are thrown away, and the recording folder is emptied
+        await self._report.stop()           # the reports kept for another try are dropped, with a line in the log
         if self._https_task is not None:
             self._https_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -1107,6 +1121,9 @@ class ControlService(Service):
         notes = self._notes.status() if self._notes is not None else None
         if notes is not None:
             status["notes"] = notes     # whether notes are being taken, and paused, and nothing else; no key in a room that offers none
+        report = self._report.status()
+        if report is not None:
+            status["report"] = report   # Report a problem (spec 2026-12-08): on, and the last report; no key while it is off
         return status
 
     def _scores_status(self) -> List[Dict[str, Any]]:

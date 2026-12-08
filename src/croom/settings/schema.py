@@ -174,6 +174,20 @@ BUILDING_WORDS = ("When you switch it on, the room publishes a few facts to an M
 GROUPS[BUILDING] = ("Building systems (MQTT)", BUILDING_WORDS)
 BUILDING_SECURITY = (("tls", "TLS, verified (usually port 8883)"), ("none", "No encryption: only for a broker on this network"))
 TOPIC_PREFIX = r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*"
+# Report a problem from the table (spec 2026-12-08, croom.report): a ticket in the organization's own helpdesk, opened by a person at the
+# table, with the room's state attached. Read each time the room sends: live
+HELPDESK = "helpdesk"
+HELPDESK_WORDS = ("When you switch it on, a person at the room's table screen can report a problem from Options, or under a failed join: "
+                  "what is wrong, and a note if they want. The room opens a ticket in your organization's helpdesk with its state: its "
+                  "name, place and address, its software, what it is doing now, its table screen and door signs, and the problems it "
+                  "has noted. Never a picture or a sound, nothing said, shown or named in a meeting, and no line of the room's log. The "
+                  "ticket is in English. One report every 10 minutes and 12 a day. Verified against stand-ins for GLPI's and Zammad's "
+                  "APIs, a mail relay and a webhook, never with a real helpdesk in a real room.")
+GROUPS[HELPDESK] = ("Report a problem", HELPDESK_WORDS)
+HELPDESK_KINDS = (("glpi", "GLPI, by its REST API"), ("zammad", "Zammad"), ("mail", "Mail to the helpdesk's address"),
+                  ("webhook", "A webhook of your own (JSON)"))
+HELPDESK_URL = ("helpdesk.kind", ("glpi", "zammad", "webhook"))
+HELPDESK_GLPI, HELPDESK_ZAMMAD, HELPDESK_MAIL = ("helpdesk.kind", "glpi"), ("helpdesk.kind", "zammad"), ("helpdesk.kind", "mail")
 ON_NETWORK_HTTP = ("An address on your network may be http://, and what is sent then crosses your network unencrypted; one outside it "
                    "must be https:// and needs Allow services outside this network")
 
@@ -395,6 +409,48 @@ SCHEMA: List[Setting] = [
             help="Where Home Assistant looks for new devices: homeassistant unless you changed it there"),
     Setting("building.send_title", "Send the next booking's title", "ai", "switch", group=BUILDING,
             help="Off: the next booking's start is sent, never its title. On: its title too, which can name a person or a project"),
+    # Report a problem from the table (spec 2026-12-08): read each time the room sends, so live
+    Setting("helpdesk.enabled", "Report a problem", "ai", "switch", group=HELPDESK, live=True,
+            help="Off until you switch it on: until then the table has no Report a problem, and nothing is sent"),
+    Setting("helpdesk.kind", "Helpdesk", "ai", "choice", choices=HELPDESK_KINDS, group=HELPDESK, live=True,
+            help="Where the report goes: a ticket through GLPI's or Zammad's API, a mail that the helpdesk turns into a ticket (GLPI's "
+                 "receivers and Zammad's email channels take one), or your own automation"),
+    Setting("helpdesk.url", "Helpdesk address", "ai", "text", max_length=500, pattern=URL, pattern_words="an http:// or https:// address",
+            group=HELPDESK, live=True, when=HELPDESK_URL,
+            help="GLPI's REST API, such as https://glpi.example.org/apirest.php; Zammad's address, such as https://help.example.org; or "
+                 "the webhook's. " + ON_NETWORK_HTTP),
+    Setting("helpdesk.allow_outside", "Allow services outside this network", "ai", "switch", group=HELPDESK, live=True,
+            help="Off: the room refuses a helpdesk, a relay or a webhook outside your network. On: a hosted one may be used, which "
+                 "keeps the reports under its own terms"),
+    Setting("helpdesk.glpi_urgency", "GLPI urgency", "ai", "number", range=(1, 5), integer=True, group=HELPDESK, live=True,
+            when=HELPDESK_GLPI, help="1 is very low, 3 medium, 5 very high, as GLPI names them"),
+    Setting("helpdesk.glpi_category", "GLPI category", "ai", "number", range=(0, 2 ** 31 - 1), integer=True, group=HELPDESK, live=True,
+            when=HELPDESK_GLPI, help="The ID of an ITIL category, as GLPI shows it; 0 leaves it to GLPI's rules"),
+    Setting("helpdesk.zammad_group", "Zammad group", "ai", "text", max_length=160, required=True, group=HELPDESK, live=True,
+            when=HELPDESK_ZAMMAD, help="The group the ticket is filed in, as Zammad names it"),
+    Setting("helpdesk.mail_to", "Helpdesk's mail address", "ai", "text", max_length=254, pattern=MAILBOX,
+            pattern_words="an address such as helpdesk@example.org", group=HELPDESK, live=True, when=HELPDESK_MAIL,
+            help="The mailbox your helpdesk reads and turns into tickets"),
+    Setting("helpdesk.mail_host", "Mail relay", "ai", "text", max_length=253, pattern=MAIL_HOST,
+            pattern_words="a host name or an address, such as mail.example.org, without smtp://", group=HELPDESK, live=True,
+            when=HELPDESK_MAIL, help="The relay the room hands the mail to. One outside your network needs Allow services outside "
+                                     "this network, and STARTTLS or TLS"),
+    Setting("helpdesk.mail_port", "Mail relay port", "ai", "number", range=(1, 65535), integer=True, group=HELPDESK, live=True,
+            when=HELPDESK_MAIL, help="587 for STARTTLS, 465 for TLS from the first byte, often 25 for a relay on your network with no "
+                                     "encryption"),
+    Setting("helpdesk.mail_security", "How the relay is reached", "ai", "choice", choices=MAIL_SECURITY, group=HELPDESK, live=True,
+            when=HELPDESK_MAIL, help="The relay's certificate and name are always checked against the room computer's trusted "
+                                     "authorities. No encryption only for a relay on your network: the report then crosses your "
+                                     "network in the clear"),
+    Setting("helpdesk.mail_user", "Mail relay user name", "ai", "text", max_length=200, group=HELPDESK, live=True, when=HELPDESK_MAIL,
+            help="Blank when the relay takes mail from the room without a sign-in. The password goes in the helpdesk key below"),
+    Setting("helpdesk.mail_from", "Sender's address", "ai", "text", max_length=254, pattern=MAILBOX, pattern_words="an address such as "
+            "rooms@example.org", group=HELPDESK, live=True, when=HELPDESK_MAIL, help="The address the report comes from"),
+    Setting("helpdesk.asset_tag", "Asset tag of the room computer", "ai", "text", max_length=64, group=HELPDESK, live=True,
+            help="Put in every report, so that IT finds the room computer in Snipe-IT or your own asset register; blank leaves it out"),
+    Setting("helpdesk.credentials_path", "Helpdesk key", "ai", "credential", max_length=4096, group=HELPDESK, live=True,
+            help="GLPI's remote access key of the rooms' account (and the App-Token, when its API client has one), Zammad's token, "
+                 "the webhook's bearer token, or the mail relay's password. Kept on the room computer, never shown again"),
 ]
 
 BY_PATH: Dict[str, Setting] = {s.path: s for s in SCHEMA}
@@ -635,6 +691,21 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
         problem = broker_problem(broker, get_path(data, "building.security", "tls") or "tls")
         if problem:
             errors["building.broker_host"] = problem
+    # Report a problem (spec 2026-12-08): the helpdesk's address and its relay, by the notes' rule, with the helpdesk's own switch
+    helpdesk_outside = get_path(data, "helpdesk.allow_outside", False)
+    helpdesk_outside = helpdesk_outside is True or (isinstance(helpdesk_outside, str) and helpdesk_outside.strip().lower() in _TRUE)
+    address = get_path(data, "helpdesk.url", None)
+    if "helpdesk.url" not in errors and isinstance(address, str) and address.strip():
+        problem = notes_network.text_problem(address, helpdesk_outside)
+        if problem:
+            errors["helpdesk.url"] = problem
+    host = get_path(data, "helpdesk.mail_host", None)
+    if "helpdesk.mail_host" not in errors and isinstance(host, str) and host.strip():
+        from croom.notes.mail import text_problem as mail_problem
+
+        problem = mail_problem(host, get_path(data, "helpdesk.mail_security", "starttls") or "starttls", helpdesk_outside)
+        if problem:
+            errors["helpdesk.mail_host"] = problem
     if "notes.jitsi_servers" not in errors:
         problem = _notes_servers_problem(get_path(data, "notes.jitsi_servers", None), get_path(data, "meeting.jitsi_domains", None))
         if problem:

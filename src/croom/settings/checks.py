@@ -24,6 +24,10 @@ What each one looks at:
 - **building**: where the running building systems' MQTT publisher stands (croom.building.publisher, spec 2026-12-07): the broker,
   connected since when and with which TLS version, or why not, and the topics it publishes. It opens no connection of its own, and
   the broker's password is never part of what it says.
+- **helpdesk**: Report a problem's helpdesk as Settings has it (croom.report.send, spec 2026-12-08), which opens no ticket: GLPI's
+  initSession, getActiveProfile (a warning when the rooms' account has GLPI's central interface) and killSession; Zammad's
+  /api/v1/users/me (a warning for an agent or an administrator); the mail relay's connection and sign-in, and no mail; the webhook,
+  a POST of {"event": "check"} with no room state. The key is never part of what it says.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
@@ -49,6 +53,7 @@ CHECK_TIMEOUT_S = 60.0
 ALREADY_RUNNING = "Already running"
 NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https")
 NAMES += ("building",)       # building systems over MQTT (spec 2026-12-07)
+NAMES += ("helpdesk",)       # Report a problem (spec 2026-12-08)
 HTTPS_CONNECT_S = 5.0             # the HTTPS check's own connection, to the room device itself
 AUTHORITY_WARN_DAYS = 90          # the check does not pass once the authority has this little left: someone must make a new one
 
@@ -66,8 +71,9 @@ class Checks:
 
     def __init__(self, load_config: Callable[[], Config], tv=None, laptop=None, meeting=None, calendar_provider=None, zoom_api=None,
                  tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None, https=None, now=None,
-                 building: Optional[Callable[[], Any]] = None):
+                 building: Optional[Callable[[], Any]] = None, helpdesk=None):
         self._https = https
+        self._helpdesk = helpdesk                       # Report a problem's sender (croom.report.send.Sender), a test's own
         self._building = building or (lambda: None)     # gives the running MQTT publisher, or None
         self._now = now or (lambda: datetime.now(timezone.utc))
         self._load_config = load_config
@@ -82,6 +88,7 @@ class Checks:
             "dashboard": self._dashboard_check, "https": self._https_check,
         }
         self._runs["building"] = self._building_check
+        self._runs["helpdesk"] = self._helpdesk_check
 
     def running(self, name: str) -> bool:
         return name in self._running
@@ -247,6 +254,15 @@ class Checks:
         print("A screen is protected only when it opens the HTTPS address and trusts this authority.", file=out)
         return code
 
+
+    async def _helpdesk_check(self, out: TextIO) -> int:
+        """Report a problem (spec 2026-12-08): the helpdesk as Settings has it, reached as a report would be, and no ticket opened."""
+        from croom.report import keys
+        from croom.report.send import Sender
+
+        config = self._load_config().helpdesk
+        found = await asyncio.to_thread(keys.read, config.credentials_path)
+        return await (self._helpdesk or Sender()).check(config, found, out)
 
     async def _building_check(self, out: TextIO) -> int:
         """Building systems over MQTT (spec 2026-12-07): what the running publisher knows. It opens no connection of its own."""
