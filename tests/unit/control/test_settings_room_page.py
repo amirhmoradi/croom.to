@@ -192,7 +192,8 @@ def test_the_form_draws_every_kind_of_setting_and_sends_what_changed(browser, tm
         meet = page.locator(".setting-choice[data-value='google_meet']")
         assert zoom.get_attribute("aria-pressed") == "true" and meet.get_attribute("aria-pressed") == "true"
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet"]      # what the room joins: no Webex
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet",
+                                             "Nextcloud Talk"]      # what the room joins: no Webex
         meet.click()
         kiosk = page.locator("#setting-meeting-kiosk")
         assert kiosk.get_attribute("role") == "switch" and kiosk.get_attribute("aria-checked") == "true"
