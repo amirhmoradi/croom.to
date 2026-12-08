@@ -19,7 +19,6 @@ ts = 1764500000
 payload = '{"type":"meeting_notes.written","timestamp":"2025-11-30T10:53:20Z","data":{"room":"Salle 3","notes":"Décidé : lundi."}}'
 wh = Webhook(secret)
 signature = wh.sign(msg_id, datetime.fromtimestamp(ts, tz=timezone.utc), payload)
-print("SECRET", secret)
 print("SIGNATURE", signature)
 # and the verification of it, as a receiver does
 headers = {"webhook-id": msg_id, "webhook-timestamp": str(ts), "webhook-signature": signature}
