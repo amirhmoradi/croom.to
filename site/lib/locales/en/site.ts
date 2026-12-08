@@ -351,6 +351,7 @@ export const SITE_EN = {
           "Zoom, to join Zoom meetings.",
           "Google, for the room's calendar and for Google Meet.",
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
+          "Your own calendar server (CalDAV), only if the room reads its calendar there.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
           "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
@@ -383,7 +384,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

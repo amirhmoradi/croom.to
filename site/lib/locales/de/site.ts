@@ -350,6 +350,7 @@ export const SITE_DE: SiteCopy = {
           "Zoom, um Zoom-Meetings beizutreten.",
           "Google, für den Kalender des Raums und für Google Meet.",
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
+          "Dein eigener Kalenderserver (CalDAV), nur wenn der Raum dort seinen Kalender liest.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
           "Dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, nur während ein Raum Notizen macht, und wenn jemand in „Settings“ auf „Check“ tippt. Besprechungsnotizen sind standardmäßig aus und nur an Simulationen dieser Dienste getestet.",
@@ -382,7 +383,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, das Passwort des MQTT-Brokers, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel oder das Passwort deines eigenen Kalenderservers, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, das Passwort des MQTT-Brokers, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {

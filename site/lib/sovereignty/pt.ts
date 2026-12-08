@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "O hardware", body: "Um Raspberry Pi ou um PC que você comprou, uma TV e uma câmera USB. Cada um pode ser trocado por outro, de qualquer loja." },
     { title: "O software", body: "Cada linha é pública, sob a licença Apache 2.0. Você pode rodar, ler, modificar e ficar com as suas modificações." },
     { title: "O gerenciamento", body: "O painel de controle roda em um computador seu. Não há portal de fornecedor em que fazer login, nem conta do Croom." },
-    { title: "As chaves", body: "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a senha do broker MQTT, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala. Elas não são enviadas a nós: não existe para onde enviar." },
+    { title: "As chaves", body: "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a senha do broker MQTT, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala. Elas não são enviadas a nós: não existe para onde enviar." },
     { title: "O interruptor", body: "Não há licença para renovar. Uma sala não pede permissão a ninguém para começar uma reunião." },
   ],
   dependTitle: "De quem uma sala depende",
@@ -63,7 +63,7 @@ const COPY: SovereigntyCopy = {
   othersLead: "Sendo honestos, a sala é sua, e uma chamada só é sua em um servidor Jitsi Meet que é seu. Isto é o que uma sala Croom ainda precisa de outros.",
   others: [
     { title: "A reunião em si", body: "Uma chamada do Zoom roda nos servidores do Zoom, e uma chamada do Google Meet, nos do Google. O Croom entra nelas e não as substitui. Uma sala também entra no Jitsi Meet em um servidor que você indica: hospede você mesmo esse servidor, e a chamada roda nas suas próprias máquinas. Essa entrada é testada com um simulador e com um servidor auto-hospedado em contêineres, ainda não em uma sala de verdade." },
-    { title: "A agenda", body: "Uma sala lê o Google Agenda ou o Microsoft 365. Ela também funciona sem agenda: entre com um link ou um ID de reunião." },
+    { title: "A agenda", body: "Uma sala lê o Google Agenda, o Microsoft 365 ou uma agenda em um servidor seu que fale CalDAV, como o Nextcloud: aí a agenda também fica nas suas máquinas. Isso é testado com um simulador e com Radicale e Nextcloud em contêineres, ainda não em uma sala de verdade. Ela também funciona sem agenda: entre com um link ou um ID de reunião." },
     { title: "As regras dos serviços de reunião", body: "Para entrar no Zoom, uma sala precisa das chaves de um app do Meeting SDK do Zoom. O Zoom revisa esse app antes que ele possa entrar em reuniões organizadas por outras contas." },
     { title: "Serviços de IA, se você escolher um hospedado", body: "As notas de reunião podem rodar com um modelo na sua própria rede, e então nada sai dela. Um provedor hospedado recebe o som ou as palavras de cada reunião em que é usado." },
     { title: "Atualizações", body: "Uma sala procura no GitHub uma versão mais nova do Croom. Se o GitHub estiver inacessível, a sala continua rodando a versão que tem." },
@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Ele não envia nada a quem o faz", body: "Não há servidores do Croom, conta nem telemetria nossa. A página de privacidade diz, linha por linha, com quem uma sala fala." },
     { title: "Nada muda até você decidir", body: "Uma sala instala uma nova versão só quando alguém toca em Update. O computador da sala e o Raspberry Pi da mesa voltam sozinhos para a versão anterior se a nova não iniciar." },
   ],
-  fitLimits: "Sendo honestos sobre o que ainda não está feito: o Croom não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real. As páginas dele ficam abertas na sua rede local, em HTTP simples, a não ser para uma tela que confia na autoridade certificadora da própria sala, e as atualizações vêm do GitHub. Uma agenda no seu próprio servidor, BigBlueButton e La Suite Meet, e atualizações de um espelho seu estão nos próximos passos.",
+  fitLimits: "Sendo honestos sobre o que ainda não está feito: o Croom não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real. As páginas dele ficam abertas na sua rede local, em HTTP simples, a não ser para uma tela que confia na autoridade certificadora da própria sala, e as atualizações vêm do GitHub. BigBlueButton, La Suite Meet e atualizações de um espelho seu estão nos próximos passos.",
   whatIfTitle: "Se algo der errado",
   whatIf: [
     { q: "A conexão com a internet cai", a: "As páginas da própria sala vêm do computador da sala, na sua rede, então a tela da mesa e a placa da porta continuam abrindo. Uma chamada do Zoom ou do Google Meet precisa da internet, porque esses serviços ficam na internet." },

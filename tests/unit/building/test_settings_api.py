@@ -52,7 +52,7 @@ def test_the_password_file_is_a_kind_of_key_saved_as_mqtt_credentials():
     assert summary("mqtt", {"password": PASSWORD}) == "Password for the MQTT broker"
     with pytest.raises(CredentialError, match="not the MQTT broker's password"):
         summary("mqtt", {"speech_key": "x"})
-    with pytest.raises(CredentialError, match="This is an MQTT broker password, not a Google service-account key"):
+    with pytest.raises(CredentialError, match="This is a CalDAV password, not a Google service-account key"):   # the same {"password"} file
         summary("google", {"password": PASSWORD})
 
 

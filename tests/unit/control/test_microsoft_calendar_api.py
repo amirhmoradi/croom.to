@@ -129,7 +129,7 @@ async def test_the_calendar_page_offers_the_calendar_and_each_calendars_settings
     assert fields["calendar.microsoft_tenant_id"]["when"] == {"path": "calendar.providers", "value": "microsoft"}
     # the booking hours are for either calendar the room books in, and not for a room with none
     assert fields["calendar.booking_start"]["when"] == fields["calendar.booking_end"]["when"] == {
-        "path": "calendar.providers", "values": ["google", "microsoft"]}
+        "path": "calendar.providers", "values": ["google", "microsoft", "caldav"]}
     assert fields["calendar.microsoft_credentials_path"]["kind"] == "credential"
 
 

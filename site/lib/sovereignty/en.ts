@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "The hardware", body: "A Raspberry Pi or a PC that you bought, a TV and a USB camera. Each can be replaced by another, from any shop." },
     { title: "The software", body: "Every line is public, under the Apache 2.0 license. You may run it, read it, change it and keep your changes." },
     { title: "The management", body: "The dashboard runs on a computer of your own. There is no vendor portal to sign in to, and no Croom account." },
-    { title: "The keys", body: "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device. They are not sent to us: there is nowhere to send them." },
+    { title: "The keys", body: "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device. They are not sent to us: there is nowhere to send them." },
     { title: "The switch", body: "There is no license to renew. A room asks nobody's permission to start a meeting." },
   ],
   dependTitle: "Who a room depends on",
@@ -63,7 +63,7 @@ const COPY: SovereigntyCopy = {
   othersLead: "To be honest, the room is yours, and a call is yours only on a Jitsi Meet server of your own. This is what a Croom room still needs from others.",
   others: [
     { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them and does not replace them. A room also joins Jitsi Meet on a server you name: host that server yourself, and the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room." },
-    { title: "The calendar", body: "A room reads Google Calendar or Microsoft 365. It also runs with no calendar: join with a link or a meeting ID." },
+    { title: "The calendar", body: "A room reads Google Calendar, Microsoft 365, or a calendar on a server of your own that speaks CalDAV, such as Nextcloud: then the calendar stays on your machines too. That is tested against a stand-in and against Radicale and Nextcloud in containers, not yet in a real room. It also runs with no calendar: join with a link or a meeting ID." },
     { title: "The meeting services' rules", body: "To join Zoom, a room needs the keys of a Zoom Meeting SDK app. Zoom reviews that app before it may join meetings hosted by other accounts." },
     { title: "AI services, if you choose a hosted one", body: "Meeting notes can run on a model on your own network, and then nothing leaves it. A hosted provider receives the sound or the words of each meeting it is used for." },
     { title: "Updates", body: "A room looks for a newer version of Croom on GitHub. If GitHub cannot be reached, the room keeps running the version it has." },
@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry of ours. The privacy page lists what a room talks to, line by line." },
     { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
   ],
-  fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. A calendar on your own server, BigBlueButton and La Suite Meet, and updates from a mirror of your own are on the roadmap.",
+  fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. BigBlueButton, La Suite Meet and updates from a mirror of your own are on the roadmap.",
   whatIfTitle: "If something goes wrong",
   whatIf: [
     { q: "The internet connection drops", a: "The room's own pages come from the room computer, on your network, so the table screen and the door sign still open. A Zoom or Google Meet call needs the internet, because those services are on the internet." },

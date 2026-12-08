@@ -1170,7 +1170,7 @@
     text.append(title);
     // A booking made at the room's screens says when it has not reached Google yet, or what it is double-booked with (spec 2026-10-25).
     const about = ev.joinable ? platformName(ev.meeting_platform) : ev.clash ? T("calendar.double_booked", "Double-booked with {title}", { title: ev.clash })
-      : ev.pending ? T("calendar.not_in_yet", "Not in {calendar} yet", { calendar: calendarName() }) : "";
+      : ev.pending ? notInYet() : "";
     if (about) {
       const platform = document.createElement("p");
       platform.className = "platform";
@@ -1404,6 +1404,10 @@
   const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
   const READ_ONLY_NOTE = "Book this room in Outlook: booking here is not set up.";
   const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : T("calendar.google", "Google Calendar"));
+  // A calendar on the organization's own CalDAV server has no name people know: its sentences are its own (spec 2026-12-07 CalDAV)
+  const ownServer = () => !!(model.status && model.status.calendar && model.status.calendar.provider === "caldav");
+  const notInYet = () => (ownServer() ? T("calendar.not_in_calendar_yet", "Not in the calendar yet")
+    : T("calendar.not_in_yet", "Not in {calendar} yet", { calendar: calendarName() }));
   let askEnd = null;   // the End now that has had its first tap: { key, until }
   let lastRevision = null;   // calendar.booking.revision as the last render saw it: a change at either screen reads today's bookings again
 
@@ -1516,7 +1520,8 @@
       el("kicker").textContent = T("status.in_use", "In use");
       el("headline").textContent = T("room.title_until", "{title} until {time}", { title: ongoing.title, time: fmtTime(new Date(ongoing.end_time)) });
       el("detail").textContent = ongoing.clash ? T("calendar.double_booked", "Double-booked with {title}", { title: ongoing.clash })
-        : ongoing.pending ? T("room.booked_here_pending", "Booked here; not in {calendar} yet.", { calendar: calendarName() }) : "";
+        : ongoing.pending ? (ownServer() ? T("room.booked_here_pending_calendar", "Booked here; not in the calendar yet.")
+          : T("room.booked_here_pending", "Booked here; not in {calendar} yet.", { calendar: calendarName() })) : "";
       return bookingSpecs(cal, ongoing).concat(laptopSpecs(cal, ongoing));
     }
 

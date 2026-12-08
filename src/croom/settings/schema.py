@@ -127,9 +127,11 @@ AUTOMATIC = (("auto", "Automatic"),)   # the devices' choice before the room's o
 URL = r"https?://[^\s/$.?#][^\s]*"
 NO_SPACES = r"\S+"
 # The room's calendar (spec 2026-11-29). "" is no calendar: the room works with pasted links only.
-CALENDARS = (("google", "Google Calendar"), ("microsoft", "Microsoft 365"), ("", "No calendar"))
+CALENDARS = (("google", "Google Calendar"), ("microsoft", "Microsoft 365"), ("caldav", "Your own server (CalDAV)"), ("", "No calendar"))
 GOOGLE, MICROSOFT = ("calendar.providers", "google"), ("calendar.providers", "microsoft")
-BOOKABLE = ("calendar.providers", ("google", "microsoft"))   # the calendars the room's screens can book in
+CALDAV = ("calendar.providers", "caldav")   # a calendar on the organization's own server (spec 2026-12-07 CalDAV)
+BOOKABLE = ("calendar.providers", ("google", "microsoft", "caldav"))   # the calendars the room's screens can book in
+HTTPS_URL = r"https://[^\s/@?#]+(/\S*)?"   # a CalDAV address: https only (the password goes with every request), no user in it
 # A tenant's or an application's ID as Entra shows it (a tenant may also be named by its domain)
 GUID = r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
 TENANT = GUID + r"|[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+"
@@ -203,6 +205,12 @@ SCHEMA: List[Setting] = [
             pattern_words="the room mailbox's address, such as room@example.com",
             help="The room's own mailbox in Exchange Online: its calendar is the one the room reads"),
     Setting("calendar.microsoft_credentials_path", "Client secret", "calendar", "credential", max_length=4096, when=MICROSOFT),
+    Setting("calendar.caldav_url", "Calendar address", "calendar", "text", max_length=2048, pattern=HTTPS_URL, when=CALDAV,
+            pattern_words="an https:// address, such as https://cloud.example.org",
+            help="The room's calendar's own address, or the server's: the room then finds the account's calendar, when it has one"),
+    Setting("calendar.caldav_username", "User name", "calendar", "text", max_length=254, pattern=r"[^:\s][^:]*", when=CALDAV,
+            pattern_words="a user name with no colon", help="The room's own account on the calendar server"),
+    Setting("calendar.caldav_credentials_path", "Password", "calendar", "credential", max_length=4096, when=CALDAV),
     Setting("calendar.booking_start", "Bookings from", "calendar", "time", step=15, live=True, when=BOOKABLE,
             help="The first start time the door sign and the room page offer"),
     Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True, when=BOOKABLE,
