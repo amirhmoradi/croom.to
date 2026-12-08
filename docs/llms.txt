@@ -12,7 +12,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 - The TV is part of the room: Croom finds the TV on the network, turns it on before a meeting, and gives the table a remote and a touchpad.
 - A camera that fits everyone in: Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered.
 - Settings without a terminal: Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN.
-- Updates that undo themselves: A room updates from the table, and goes back by itself if it does not come back healthy.
+- Updates that undo themselves: A room updates from the table. The room computer and the table Pi go back by themselves to the version before if the new one does not start.
 - A laptop is welcome: For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table.
 - Meeting notes, when you want them: A summary, the decisions and the action items of a meeting in the room, or of a call on your own Jitsi Meet server, from the AI service you choose. Tested against stand-ins only.
 
@@ -117,7 +117,7 @@ To be honest, the room is yours, and a call is yours only on a Jitsi Meet server
 - The internet connection drops: The room's own pages come from the room computer, on your network, so the table screen and the door sign still open. A Zoom or Google Meet call needs the internet, because those services are on the internet.
 - The dashboard is down: Rooms join meetings without it. The dashboard shows the rooms; it does not run them.
 - A Raspberry Pi fails: Buy another one, or use a PC, and install the room again from its config file and its keys.
-- An update goes wrong: A room goes back by itself to the version it ran before, if it does not come back healthy.
+- An update goes wrong: The room computer and the table Pi go back by themselves to the version they ran before, if the new one does not start.
 - A meeting service changes its price or its terms: The room is not that service's product. It joins Zoom, Google Meet and Jitsi Meet on a server you name, and you can stop using any of them without replacing the room.
 - The Croom project stops: Nothing in a room calls us, so nothing stops. You keep the software, and the right to change it.
 
@@ -150,7 +150,7 @@ To be honest, the room is yours, and a call is yours only on a Jitsi Meet server
 - [Hardware for a Croom room: what you need to buy | Croom](https://croom.to/en/hardware): What a Croom room needs: a Raspberry Pi or a PC, a camera and a TV. What one room takes, what several rooms add, and which TVs the table can control.
 - [Why Croom exists | Croom](https://croom.to/en/why): A meeting room should work for any meeting, on hardware you own. Why Croom runs on a Raspberry Pi, in the open, and what it does not do yet.
 - [Privacy and security: what a Croom room talks to | Croom](https://croom.to/en/privacy): This website sets no cookies and has no analytics. A Croom room has no cloud behind it. What a room talks to, and what to know about your network.
-- [Roadmap: what's coming to Croom](https://croom.to/en/roadmap): What is next for Croom, the open-source meeting room on a Raspberry Pi: checks on real hardware, AI help with the provider you choose, and Webex.
+- [Roadmap: what's coming to Croom](https://croom.to/en/roadmap): What is next for Croom, the open-source meeting room on a Raspberry Pi: checks on real hardware, calendars and calls on your own servers, and AI help.
 - [Contact the Croom project | Croom](https://croom.to/en/contact): Write to the people who maintain Croom: questions, hardware notes, partnerships and contributions. Or open an issue on GitHub.
 
 ## Guides

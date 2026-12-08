@@ -74,8 +74,8 @@ const COPY: SovereigntyCopy = {
   fit: [
     { title: "Every line can be audited", body: "The code is public, under the Apache 2.0 license. Your security team can read all of it, build it from source and keep the version it reviewed." },
     { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines." },
-    { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry. The privacy page lists what a room talks to, line by line." },
-    { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update, and goes back by itself to the version before if the new one does not start." },
+    { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry of ours. The privacy page lists what a room talks to, line by line." },
+    { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
   ],
   fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub unless you name a mirror of your own. Updating from a mirror is tested against a stand-in and Forgejo in a container, not in a real organization, and commits are not signature-checked yet. A calendar on your own server, BigBlueButton and La Suite Meet are on the roadmap.",
   whatIfTitle: "If something goes wrong",
@@ -83,7 +83,7 @@ const COPY: SovereigntyCopy = {
     { q: "The internet connection drops", a: "The room's own pages come from the room computer, on your network, so the table screen and the door sign still open. A Zoom or Google Meet call needs the internet, because those services are on the internet." },
     { q: "The dashboard is down", a: "Rooms join meetings without it. The dashboard shows the rooms; it does not run them." },
     { q: "A Raspberry Pi fails", a: "Buy another one, or use a PC, and install the room again from its config file and its keys." },
-    { q: "An update goes wrong", a: "A room goes back by itself to the version it ran before, if it does not come back healthy." },
+    { q: "An update goes wrong", a: "The room computer and the table Pi go back by themselves to the version they ran before, if the new one does not start." },
     { q: "A meeting service changes its price or its terms", a: "The room is not that service's product. It joins Zoom, Google Meet and Jitsi Meet on a server you name, and you can stop using any of them without replacing the room." },
     { q: "The Croom project stops", a: "Nothing in a room calls us, so nothing stops. You keep the software, and the right to change it." },
   ],
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Does Croom send data to its makers?",
-      a: "No. There are no Croom servers, no account and no telemetry. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub, or the mirror you name, for updates, and to the speech service and the language model you chose, if you switch Meeting notes on. And to the mail relay you name, when someone at the table asks for the notes to be mailed.",
+      a: "No. There are no Croom servers, no account and no telemetry of ours. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub, or the mirror you name, for updates, and to the speech service and the language model you chose, if you switch Meeting notes on. And to the mail relay you name, when someone at the table asks for the notes to be mailed.",
     },
     {
       q: "Is Croom suited to regulated sectors and confidential work?",

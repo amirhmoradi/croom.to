@@ -121,7 +121,7 @@ export const SITE_EN = {
       { title: "The TV is part of the room", body: "Croom finds the TV on the network, turns it on before a meeting, and gives the table a remote and a touchpad." },
       { title: "A camera that fits everyone in", body: "Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered." },
       { title: "Settings without a terminal", body: "Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN." },
-      { title: "Updates that undo themselves", body: "A room updates from the table, and goes back by itself if it does not come back healthy." },
+      { title: "Updates that undo themselves", body: "A room updates from the table. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
       { title: "A laptop is welcome", body: "For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table." },
       { title: "Meeting notes, when you want them", body: "A summary, the decisions and the action items of a meeting in the room, or of a call on your own Jitsi Meet server, from the AI service you choose. Tested against stand-ins only." },
     ],

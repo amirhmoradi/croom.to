@@ -203,8 +203,8 @@ def test_the_packages_asked_about_are_the_ones_installed_and_none_is_a_raspberry
     update, simulated, installed = pc.asked()
     packages = simulated.removeprefix("apt-get install --simulate --no-install-recommends ").split()
     assert installed == "apt-get install -y --no-install-recommends " + " ".join(packages)
-    for needed in ("python3-venv", "python3-dev", "gcc", "libc6-dev", "git", "lightdm", "labwc", "xwayland", "kanshi", "pipewire-pulse",
-                   "wireplumber", "pipewire-bin", "libpulse0", "v4l-utils"):
+    for needed in ("python3-venv", "python3-dev", "gcc", "libc6-dev", "git", "lightdm", "labwc", "xwayland", "kanshi", "wlr-randr",
+                   "pipewire-pulse", "wireplumber", "pipewire-bin", "libpulse0", "v4l-utils"):
         assert needed in packages or (needed == "pipewire-pulse" and "pipewire-audio" in packages), needed
     # A PC's meeting browser is Playwright's own, so no system Chromium (a snap on Ubuntu); and nothing a PC's archive lacks
     for absent in ("chromium", "chromium-browser", "libcamera-apps", "cec-utils", "pulseaudio", "python3-pyside6.qtcore", "network-manager"):
@@ -271,7 +271,9 @@ def test_the_desktop_starts_kanshi_then_parks_the_pointer_with_a_us_layout_and_t
     result = pc.run("ID=debian; set_up_pc_desktop; set_up_pc_desktop")           # twice: every line is there once
     assert result.returncode == 0, result.stderr
     autostart = (pc.root / "labwc" / "autostart").read_text().splitlines()
-    assert autostart == ["kanshi &", "/opt/croom/venv/bin/python -m croom.tv.park_pointer &"]
+    # The watch that has kanshi put the TV's mode back after the TV is switched off and on comes after the line that starts kanshi
+    assert autostart == ["kanshi &", "/opt/croom/venv/bin/python -m croom.tv.park_pointer &",
+                         "/opt/croom/venv/bin/python -m croom.tv.keep_screen_mode &"]
     assert (pc.root / "labwc" / "environment").read_text() == "XKB_DEFAULT_LAYOUT=us\n"
     assert "mode 1920x1080@60.000" in (pc.root / "kanshi" / "config").read_text()
     assert (pc.root / "lightdm" / "50-croom.conf").is_file()
@@ -412,6 +414,7 @@ def test_a_raspberry_pis_packages_keyboard_file_and_completion_words_are_unchang
     for package in ('"$CHROMIUM_PKG"', "pulseaudio", "libpulse0", "v4l-utils", "libcamera-apps", "cec-utils", "python3-pyside6.qtcore"):
         assert package in body, package
     assert "PC_PACKAGES" not in body and "--no-install-recommends" not in body
+    assert "wlr-randr" not in body                     # Raspberry Pi OS with the desktop has it: the watch says so and stops where not
     assert 'usermod -a -G video,audio,input,dialout,gpio "$CROOM_USER"' in text.split("create_user() {", 1)[1].split("\n}", 1)[0]
     result = pc.run("ROOM_COMPUTER=pi; set_keyboard_layout")
     assert result.returncode == 0, result.stderr
