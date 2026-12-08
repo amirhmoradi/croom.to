@@ -154,7 +154,7 @@ spaces, and each is cut to 300 characters. The meeting's error is taken only whi
   the `user_preferences.access_token` permission, which the customer role may not have: the administrator gives it to the rooms'
   account (or to a role made for it), then signs in as that account once to make the token. A token never has more rights than its
   user (Zammad says so; a GLPI key acts as its user). **Check** says when the account can do more: a GLPI profile whose interface is
-  the central one, a Zammad user with `ticket.agent` or `admin`. It is a warning, not a refusal.
+  the central one, a Zammad user with `ticket.agent` or `admin` (replaced by section 7, "As run": Zammad's `users/me` names no permissions, so the warning goes by the role names Agent and Admin only). It is a warning, not a refusal.
 - **The key file.** `helpdesk-credentials.json`, a new `Kind` in `croom.settings.credentials`: `{"helpdesk_token": …}` for GLPI's
   remote access key, Zammad's token or the webhook's bearer token, with `"glpi_app_token"` beside it when GLPI needs one, or
   `{"helpdesk_mail_password": …}` for the relay. Names of their own, so the file is not mistaken for another kind's (CalDAV's and the
@@ -316,14 +316,14 @@ translated screens; right to left in Arabic and Persian.
 - **Mail into a helpdesk**, if the run allows it: a mail server in a container (GreenMail, SMTP and IMAP), the room's mail to it, and
   GLPI's receiver turning it into a ticket. Otherwise the mail is tested against the stand-in relay only, and the reference says so.
 - The script is kept in `scripts/` so the run can be repeated; it is not run in CI (two databases and a search engine are too heavy
-  for every push). Containers, volumes and images are removed afterwards.
+  for every push). Containers and volumes are removed afterwards. As run, the images (about 8.1 GB) are kept until the owner decides; `experiments/helpdesks/README.md` gives the line that removes them: `docker image rm glpi/glpi:12.0.3 glpi/glpi:11.0.14 mariadb:11.4 ghcr.io/zammad/zammad:7.3.1-0033 elasticsearch:9.5.7 postgres:17.12-alpine redis:8.12.1-alpine memcached:1.6.46-alpine`.
 
 **As run, on 2026-12-08** (`experiments/helpdesks/`: `up.sh` and `real_send.py`, kept there with the other runs against real servers
 rather than in `scripts/`). GLPI 12.0.3 and 11.0.14 from `glpi/glpi` with MariaDB 11.4, and Zammad 7.3.1 from the images of
 `zammad-docker-compose` (PostgreSQL 17, Elasticsearch 9.5.7, Redis, memcached), in containers on a development machine, over plain
 HTTP on the loopback address. The rooms' accounts and their keys were made through each helpdesk's API, as an administrator would;
 the room's own `Sender` ran **Check** and sent a report of the tests' room of stand-ins, with a note holding accents, quotes, `<`, `>`
-and `&`; the tickets were read back as the administrator. Every check passed once the room named GLPI's requester.
+and `&`; the tickets were read back as the administrator. 81 checks, all 81 passed on the second run (`real_send.py`); the first failed on the requester.
 
 - **GLPI** (both versions alike). The API is off in a new GLPI; GLPI's own console switched it on, with login by credentials and by
   external token. GLPI's own API client takes 127.0.0.1 alone: from any other computer every call is `ERROR_NOT_ALLOWED_IP` until an
@@ -333,12 +333,12 @@ and `&`; the tickets were read back as the administrator. Every check passed onc
   and the category set. **Found: GLPI's API gave the ticket no requester** (`glpi_tickets_users` empty, only the writer set): GLPI's
   form fills in the default requester, its API does not. The room now asks `initSession` for the session
   (`get_full_session=true`, under 4 KB for a Self-Service account) and names `glpiID` as `_users_id_requester`; the second run read
-  the rooms' account back as the requester. `killSession` ends the session (a call with the same token is then 401). Refusals: no
+  the rooms' account back as the requester. The room reads up to 1 MiB of the session; past that it takes the session token from the answer's start, and a 200 with no token it can find signs in again without the session: either way the ticket names no requester, and the session is ended (tested against the stand-in, with sessions past 64 KiB and past 1 MiB). `killSession` ends the session (a call with the same token is then 401). Refusals: no
   App-Token and a wrong one (400), a wrong key (401), login with a key switched off (400), each in the room's words, not tried again;
   `ERROR_RIGHT_MISSING` comes at 403 (the stand-in said 401; it now says 403). **Check** named Self-Service (helpdesk interface), and
   warned for a Super-Admin's key. The Self-Service account was refused another user's ticket and the list of users (403), and listed
   only its own tickets. It **can** link its ticket to a computer with `items_id`; the room does not send one (the asset tag is in the
-  text), and whether it should is left open.
+  text). Recommended: not yet; the asset tag is in the ticket's text, and finding the computer needs a search the Self-Service profile may not be allowed (not tried).
 - **Zammad**. A plain customer is refused a token (403); a role "Croom rooms" with `user_preferences.access_token` alone, given to
   the account beside Customer, lets it make one, with `ticket.customer`, through `POST /api/v1/user_access_token` (what the profile's
   **Token Access** page calls). **Check** named the roles; `users/me?expand=true` gives role names and no permissions, so the warning
@@ -346,7 +346,7 @@ and `&`; the tickets were read back as the administrator. Every check passed onc
   customer, one article from the Customer, of type web, not internal, in plain text, with `croom-report.json` equal to the report; the
   number the room was told is the ticket's number. A wrong token 401 and a group that does not exist 422 ("No lookup value found for
   'group'"), each refused and not tried again. The customer's token was refused another customer's ticket and user (403), and listed
-  only its own tickets and itself. The `Bearer` form of the token is taken too.
+  only its own tickets and itself. The `Bearer` form of the token is taken too. **Check**'s warning stays by role name (an account whose agent role has another name is not warned of); probing what the token can do is a later task.
 - None of the things planted in the room was in a ticket, an article or the attachment.
 - **Not run:** a mail into a helpdesk's mail receiver (the mail stays tested against the stand-in relay), HTTPS, and anything outside
   the loopback address. Elasticsearch refuses every shard on a disk past its 95% watermark, and Zammad's setup then waits forever:

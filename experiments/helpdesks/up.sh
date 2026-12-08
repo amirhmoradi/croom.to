@@ -4,7 +4,7 @@
 # only: GLPI 12 http://127.0.0.1:19181, GLPI 11 http://127.0.0.1:19182, Zammad http://127.0.0.1:19183. real_send.py then makes the
 # rooms' accounts and their keys through each helpdesk's API, sends a report through the room's own code and reads the tickets back.
 #
-#   up.sh up     start both (images pulled once: about 4 GB; GLPI installs itself in a few minutes, Zammad too), then:
+#   up.sh up     start both (images pulled once: about 8.1 GB; GLPI installs itself in a few minutes, Zammad too), then:
 #                GLPI: the API, login with credentials and login with an external token switched on (Setup, General, API, by
 #                GLPI's own console), the administrator "glpi" given a password made here, and the API client "full access from
 #                localhost" widened to the Docker gateway this machine's requests come from (real_send.py narrows it back);

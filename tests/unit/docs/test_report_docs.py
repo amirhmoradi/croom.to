@@ -12,7 +12,7 @@ from croom.report.limits import AGAIN_AFTER_S, INTERVAL_S, KEPT, PER_DAY
 from croom.control.report import HELPER_WAIT_S
 from croom.notes.mail import TIMEOUT_S as MAIL_TIMEOUT_S
 from croom.report.room import ANSWER_S
-from croom.report.send import ATTACHMENT
+from croom.report.send import ATTACHMENT, SESSION_MAX
 from croom.settings.credentials import KINDS
 from croom.settings.schema import BY_PATH, GROUPS
 
@@ -51,6 +51,10 @@ def test_the_run_against_glpi_and_zammad_is_the_experiments_and_the_codes():
     assert "the rooms' account its requester" in text and "with the account itself as requester" in text
     send = (REPO / "src" / "croom" / "report" / "send.py").read_text(encoding="utf-8")
     assert "initSession/?get_full_session=true" in send and '"_users_id_requester"' in send
+    assert SESSION_MAX == 1024 * 1024 and "it reads up to 1 MiB of it" in text
+    # Zammad's Check goes by role names alone (send.py's _check_zammad): the copy says what it misses
+    assert ("**Check** warns when one of the account's roles is named Agent or Admin: Zammad's `users/me` names no permissions, so a "
+            "role of another name with an agent's or an administrator's permissions is not caught") in text
     assert "a plain customer refused a token until given `user_preferences.access_token`" in text
     assert "| **An organization's real helpdesk or mail relay, GLPI or Zammad over HTTPS" in SECTION
     row = next(line for line in README.splitlines() if line.startswith("| **Report a problem** |"))
