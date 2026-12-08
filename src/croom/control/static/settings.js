@@ -91,10 +91,11 @@
     const headers = form ? {} : { "Content-Type": "application/json" };
     const token = heldToken();
     if (token) headers[UNLOCK_HEADER] = token;
+    const sent = Date.now();                // the agent counts a token's minutes from when it checks the request, at its start
     const response = await fetch(path, Object.assign({}, options || {}, { headers: headers }));
     let data = {};
     try { data = await response.json(); } catch (e) { data = {}; }
-    return { status: response.status, ok: response.ok, data: data };
+    return { status: response.status, ok: response.ok, data: data, token: token, sent: sent };
   }
 
   // What the Settings pages ask the agent through: the body of the answer, or an Error in the agent's words, with the answer's `status`
@@ -109,14 +110,22 @@
       throw error;
     }
     if (!answer.ok) {
-      used();   // the token was good, and that request used it
+      usedBy(answer);   // the token was good, and that request used it
       const error = new Error(answer.data.error || "Request failed (" + answer.status + ")");
       error.status = answer.status;
       error.data = answer.data;   // a form's refusals by setting are in data.errors
       throw error;
     }
-    used();
+    usedBy(answer);
     return answer.data;
+  }
+  // A request counts the 5 minutes again from when it was sent, as the agent does, and only for the token it was sent with: a long one
+  // (the meeting notes' Check) can come back minutes later, or after the page has locked and been unlocked again with another token,
+  // which that request did not use.
+  function usedBy(answer) {
+    if (!answer.token || answer.token !== heldToken()) return;
+    deadline = Math.max(deadline, answer.sent + UNLOCK_MS);
+    showTimeLeft();
   }
   const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body || {}) });
   const upload = (path, form) => api(path, { method: "POST", body: form });

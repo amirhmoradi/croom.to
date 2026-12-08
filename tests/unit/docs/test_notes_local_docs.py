@@ -9,6 +9,7 @@ from pathlib import Path
 
 import yaml
 
+from croom.core.config import NotesConfig
 from croom.notes import check
 from croom.notes.providers import OPENAI_COMPATIBLE
 from croom.notes.providers.base import DEFAULT_TIMEOUT_S, status_error, timeout_error, unreachable_error
@@ -90,8 +91,11 @@ def test_the_settings_in_the_readme_are_the_settings_labels_and_the_compose_file
 
 
 def test_the_limit_and_the_quoted_check_lines_are_the_rooms():
+    # 2026-12-08: the speech service keeps 180 seconds a piece; the language model has a limit of its own, from the 681 s run here
     assert DEFAULT_TIMEOUT_S == check.CHECK_TIMEOUT_S == 180
-    assert "The room gives each request to a service 180 seconds" in README_FLAT
+    assert "The room gives the speech service 180 seconds for each ten-minute piece of sound" in README_FLAT
+    assert f"**{BY_PATH['notes.text_timeout_seconds'].label}** in Settings, {NotesConfig().text_timeout_seconds} by default" in README_FLAT
+    assert "read an hour's words in 681 seconds, which is why its limit is 1200 seconds and no longer 180" in README_FLAT
     assert f"\"A text as long as an hour's meeting: {timeout_error(check.CHECK_TIMEOUT_S)}\"" in README_FLAT
     assert '"With times for each piece of text"' in README_FLAT and "With times for each piece of text" in Path(check.__file__).read_text()
     assert str(unreachable_error()).split(":")[0] in README_FLAT

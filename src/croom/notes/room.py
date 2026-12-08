@@ -531,7 +531,8 @@ class RoomNotes:
                 journal.info(f"Of {round(cutter.recorded_s)} seconds recorded, {round(cutter.sent_s)} were sent to the speech service "
                              f"once the silence was cut out (the cutting took {cutter.took_s:.1f} seconds)")
             words = merged(*heard)
-            text = provider_class(config.text_kind)(config.text_address, config.text_model, keys.get("text"))
+            text = provider_class(config.text_kind)(config.text_address, config.text_model, keys.get("text"),
+                                                    config.text_timeout_seconds)    # the speech service keeps 180 seconds a piece
             notes = await write(words, text, tries)
             delete_at = self._clock() + max(1, min(168, int(config.keep_hours))) * 3600
             content = {"notes": notes, "words": [{k: w[k] for k in ("at", "where", "text")} for w in words] if config.keep_words else [],

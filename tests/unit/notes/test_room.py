@@ -274,3 +274,27 @@ async def test_one_meeting_at_a_time(tmp_path, services):
 
 def test_the_stand_in_hears_the_sentence_the_recording_says():
     assert SENTENCE.startswith("This is the room checking its speech service.")
+
+
+async def test_the_words_are_given_the_language_model_time_limit_and_each_piece_of_sound_180_seconds(tmp_path, services, monkeypatch):
+    from croom.notes import room as room_module
+
+    given = []
+    real = room_module.provider_class
+
+    def recording(kind):
+        made = real(kind)
+
+        class Recording(made):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                given.append(self.timeout_s)
+        return Recording
+
+    monkeypatch.setattr(room_module, "provider_class", recording)
+    room = Room(tmp_path, services, text_timeout_seconds=2400)
+    await room.notes.start()
+    room.clock.now += 60
+    await room.notes.stop(True)
+    await room.notes.written()
+    assert room.notes.state == "written" and given[-2:] == [180, 2400]
