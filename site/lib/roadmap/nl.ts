@@ -3,7 +3,7 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "Gecontroleerd op echte hardware",
-    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket en de image voor de SD-kaart zijn alleen getest in containers of met nabootsingen. Dat geldt ook voor HTTPS op de pagina's van de ruimte, de schermen van de ruimte in andere talen, deelnemen aan Microsoft Teams en vergadernotities. Deelnemen aan Jitsi Meet, en hoe een ruimte een Jitsi Meet-gesprek laat weten dat ze notities maakt, zijn ook geprobeerd met een server in containers. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi, geen enkele ruimte heeft aan een echte Teams-vergadering deelgenomen, en geen enkele ruimte heeft notities gemaakt met een echte microfoon. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
+    body: "De snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda en het reserveren daarin, het systeempakket en de image voor de SD-kaart zijn alleen getest in containers of met nabootsingen. Dat geldt ook voor HTTPS op de pagina's van de ruimte, de schermen van de ruimte in andere talen, deelnemen aan Microsoft Teams, Jitsi Meet en BigBlueButton, vergadernotities, agenda's op je eigen server (CalDAV), de toestand van de ruimte voor gebouwsystemen (MQTT), updates van een mirror en de cijfers en meldingen van het dashboard. Een deel is ook geprobeerd met echte servers in containers: Jitsi Meet, en hoe een ruimte een Jitsi Meet-gesprek laat weten dat ze notities maakt; CalDAV met Radicale en Nextcloud; MQTT met Mosquitto en Home Assistant; een mirror op Forgejo; de cijfers en meldingen met Prometheus, Grafana en ntfy; en de diensten van de vergadernotities op een eigen computer. BigBlueButton is alleen getest met een nabootsing. De image voor de SD-kaart is nog nooit gestart op een Raspberry Pi, geen enkele ruimte heeft aan een echte Teams- of BigBlueButton-vergadering deelgenomen, en geen enkele ruimte heeft notities gemaakt met een echte microfoon. De volgende stap is om elk ervan te bevestigen in een echte ruimte.",
   },
   "zoom-outside-hosts": {
     title: "Zoom-vergaderingen van andere accounts, gecontroleerd met een echte vergadering",
@@ -17,33 +17,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS voor de app van het deurbord",
     body: "De pagina's van de ruimte kunnen over HTTPS worden aangeboden, en een tafelscherm kan zo worden ingericht dat het dat gebruikt. De app voor het deurbord praat nog over gewoon HTTP met de ruimte.",
   },
-  "caldav-calendars": {
-    title: "Agenda's op je eigen server",
-    body: "Een ruimte leest vandaag Google Agenda of Microsoft 365. Hierna: een agenda op een server die je zelf beheert, via CalDAV, zoals Nextcloud, SOGo of Radicale, met reserveren vanaf de tafel en het deurbord, net als bij de andere twee.",
-  },
-  "notes-on-your-network": {
-    title: "Vergadernotities op je eigen netwerk, klaar om te draaien",
-    body: "Vergadernotities kunnen al een spraakdienst en een taalmodel op je eigen machines gebruiken. Hierna: een handleiding en een kant-en-klare opzet om beide op één computer van jezelf te starten, zodat niets wat er in een vergadering wordt gezegd je netwerk verlaat.",
-  },
-  "bigbluebutton": {
-    title: "BigBlueButton",
-    body: "Deelnemen aan BigBlueButton-vergaderingen op een server die je opgeeft, vanuit de ruimte zelf, net als bij Jitsi Meet. Een gesprek op een server van jezelf draait op je eigen machines.",
-  },
   "la-suite-meet": {
     title: "La Suite Meet",
     body: "Deelnemen aan gesprekken op La Suite Meet, de opensource-videodienst die de Franse staat voor zijn ambtenaren heeft gebouwd, op een server die je zelf host of een die je opgeeft.",
-  },
-  "building-systems": {
-    title: "De toestand van de ruimte voor je gebouwsystemen",
-    body: "Of de ruimte gereserveerd is, in gebruik is, en hoeveel mensen erin zitten, via MQTT gestuurd naar Home Assistant of een ander gebouwsysteem, zodat licht, verwarming en zonwering kunnen meegaan. Alleen die feiten, nooit een beeld of een geluid.",
-  },
-  "fleet-alerts": {
-    title: "Meldingen en monitoring voor de ruimtes",
-    body: "Het dashboard toont hoe elke ruimte ervoor staat. Hierna: dezelfde cijfers voor Prometheus en Grafana, en een melding naar een chat of een telefoon, via een webhook, als een ruimte offline gaat.",
-  },
-  "updates-from-your-mirror": {
-    title: "Updates uit een bron die je zelf beheert",
-    body: "Een ruimte installeert een nieuwe versie alleen als iemand op Update drukt, en haalt die van GitHub. Hierna: updates van een mirror op je eigen netwerk, en een versie die je zelf kiest, voor ruimtes die het internet niet mogen bereiken.",
   },
   "webex": {
     title: "Webex",
@@ -71,7 +47,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "notes-to-your-tools": {
     title: "Vergadernotities naar je eigen tools",
-    body: "Vandaag worden de notities in de ruimte bewaard en kunnen ze worden gemaild naar wie de vergadering organiseert. Een idee: ze sturen naar Nextcloud, La Suite Docs, Outline of een chatruimte die je kiest, aan tafel genoemd voordat iemand begint.",
+    body: "Vandaag worden de notities in de ruimte bewaard en kunnen ze worden gemaild naar wie de vergadering organiseert. Hierna: ze sturen naar Nextcloud, La Suite Docs, Outline of een chatruimte die je kiest, aan tafel genoemd voordat iemand begint.",
   },
   "report-a-problem": {
     title: "Een probleem melden vanaf de tafel",
@@ -90,7 +66,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Mis je iets? Open een issue op GitHub. Ideeën zijn welkom in elke taal.",
   meta: {
     title: "Roadmap: wat er aankomt voor Croom",
-    description: "Wat er komt voor Croom, de opensource-vergaderruimte op een Raspberry Pi: controles op echte hardware, agenda's en gesprekken op eigen servers, en AI-hulp.",
+    description: "Wat er komt voor Croom, de opensource-vergaderruimte op een Raspberry Pi: controles op echte hardware, gesprekken op eigen servers, ondertekende releases en AI.",
   },
 };
 
