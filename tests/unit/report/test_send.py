@@ -18,7 +18,7 @@ from croom.report.build import body, build, subject
 from croom.report.send import ATTACHMENT, Sender
 from tests.unit.notes.smtp_stand_in import PASSWORD, USER, Relay, certificates
 from tests.unit.report.room_facts import SECRETS, facts
-from tests.unit.report.stand_in import APP_TOKEN, GLPI_KEY, HOOK_TOKEN, ZAMMAD_TOKEN, Glpi, Hook, Zammad
+from tests.unit.report.stand_in import ACCOUNT, APP_TOKEN, GLPI_KEY, HOOK_TOKEN, ZAMMAD_TOKEN, Glpi, Hook, Zammad
 
 ON_NETWORK, OUTSIDE = ("192.168.1.25",), ("203.0.113.5",)
 
@@ -50,12 +50,24 @@ async def test_glpi_signs_in_with_the_key_opens_the_ticket_and_ends_its_session(
         outcome = await Sender().send(report, config("glpi", glpi.url, glpi_urgency=4, glpi_category=12), {"token": GLPI_KEY})
         assert outcome.sent and outcome.ticket == "1234"
         ticket = glpi.tickets[0]
-        assert ticket == {"name": subject(report), "content": ticket["content"], "type": 1, "urgency": 4, "itilcategories_id": 12}
+        assert ticket == {"name": subject(report), "content": ticket["content"], "type": 1, "urgency": 4, "itilcategories_id": 12,
+                          "_users_id_requester": ACCOUNT}
         assert html.unescape(ticket["content"].replace("<br>", "\n")) == body(report).rstrip("\n")
         assert glpi.killed == ["session-1"] and not glpi.sessions
-        assert [(m, p) for m, p, _, _ in glpi.requests] == [("GET", "/apirest.php/initSession/"), ("POST", "/apirest.php/Ticket/"),
-                                                           ("GET", "/apirest.php/killSession/")]
+        assert [(m, p) for m, p, _, _ in glpi.requests] == [("GET", "/apirest.php/initSession/?get_full_session=true"),
+                                                           ("POST", "/apirest.php/Ticket/"), ("GET", "/apirest.php/killSession/")]
         assert_nothing_planted(glpi.bodies().replace(GLPI_KEY, ""))
+    finally:
+        await glpi.close()
+
+
+async def test_glpi_names_the_rooms_account_as_requester_and_sends_without_one_when_the_session_does_not_say(report):
+    # GLPI 12.0.3 and 11.0.14 in containers gave a ticket opened through the API no requester at all: the room names its account,
+    # from the glpiID of the session it asked initSession for. A session that does not say it still opens the ticket, with none.
+    glpi = await started(Glpi({"no_session"}))
+    try:
+        outcome = await Sender().send(report, config("glpi", glpi.url), {"token": GLPI_KEY})
+        assert outcome.sent and "_users_id_requester" not in glpi.tickets[0]
     finally:
         await glpi.close()
 

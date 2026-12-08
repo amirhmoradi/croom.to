@@ -4,7 +4,9 @@ Settings' Check of each (section 3.10), which opens no ticket.
 
 - **glpi**: GLPI's legacy REST API (apirest.php), with the remote access key of the rooms' account (`Authorization: user_token`) and
   the App-Token when its API client has one: initSession, POST Ticket (name, content as HTML, type 1 incident, urgency, the category
-  when Settings names one), then killSession, also after a failure. The ticket's number is its id.
+  when Settings names one, and the rooms' account as its requester, from the session's glpiID: GLPI's API, unlike its form, names no
+  requester by itself, as GLPI 12.0.3 and 11.0.14 showed in containers), then killSession, also after a failure. The ticket's number
+  is its id.
 - **zammad**: POST /api/v1/tickets with the rooms' account's token (`Authorization: Token token=`): the title, the group, and a first
   article of type web from the Customer, not internal, in plain text, with croom-report.json attached. The ticket's number is its number.
 - **mail**: a plain-text mail to the helpdesk's address, with croom-report.json attached, through the relay Settings names, by the
@@ -232,12 +234,18 @@ class Sender:
         return headers
 
     async def _glpi_session(self, session: aiohttp.ClientSession, base: str, keys: Dict[str, str],
-                            host: str) -> Tuple[Optional[str], Optional[Outcome]]:
-        async with session.get(f"{base}/initSession/", headers=self._glpi_headers(keys), allow_redirects=False) as response:
+                            host: str) -> Tuple[Optional[str], int, Optional[Outcome]]:
+        """(the session token, the account's id or 0 when the session does not say it, a refusal or None). The session is asked for
+        (get_full_session) for the account's id alone: GLPI's API gives a ticket no requester unless the input names one."""
+        async with session.get(f"{base}/initSession/?get_full_session=true", headers=self._glpi_headers(keys),
+                               allow_redirects=False) as response:
             answer = await self._json(response)
             if response.status == 200 and isinstance(answer, dict) and isinstance(answer.get("session_token"), str):
-                return answer["session_token"], None
-            return None, self._glpi_failure(response.status, answer, host)
+                found = answer.get("session")
+                account = found.get("glpiID") if isinstance(found, dict) else None
+                account = account if isinstance(account, int) and not isinstance(account, bool) and account > 0 else 0
+                return answer["session_token"], account, None
+            return None, 0, self._glpi_failure(response.status, answer, host)
 
     def _glpi_failure(self, status: int, answer: Any, host: str) -> Outcome:
         if isinstance(answer, list) and answer and isinstance(answer[0], str) and answer[0] in GLPI_WORDS and 400 <= status < 500:
@@ -253,13 +261,15 @@ class Sender:
 
     async def _glpi(self, session, report, config, keys, host) -> Outcome:
         base = config.url.rstrip("/")
-        token, refused = await self._glpi_session(session, base, keys, host)
+        token, account, refused = await self._glpi_session(session, base, keys, host)
         if refused is not None:
             return refused
         try:
             ticket: Dict[str, Any] = {"name": subject(report), "content": glpi_content(report), "type": 1, "urgency": int(config.glpi_urgency)}
             if config.glpi_category:
                 ticket["itilcategories_id"] = int(config.glpi_category)
+            if account:
+                ticket["_users_id_requester"] = account
             async with session.post(f"{base}/Ticket/", headers=self._glpi_headers(keys, token), json={"input": ticket},
                                     allow_redirects=False) as response:
                 answer = await self._json(response)
@@ -352,7 +362,7 @@ class Sender:
 
     async def _check_glpi(self, session, config, keys, host, out) -> int:
         base = config.url.rstrip("/")
-        token, refused = await self._glpi_session(session, base, keys, host)
+        token, _, refused = await self._glpi_session(session, base, keys, host)
         if refused is not None:
             print(refused.words + ".", file=out)
             return 1
