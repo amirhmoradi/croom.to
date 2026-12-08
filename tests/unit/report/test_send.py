@@ -72,6 +72,45 @@ async def test_glpi_names_the_rooms_account_as_requester_and_sends_without_one_w
         await glpi.close()
 
 
+async def test_a_glpi_session_past_64_kib_still_signs_in_names_the_requester_and_is_ended(report):
+    # A central profile over many entities has a far larger session than a Self-Service account's 4 KB: read up to 1 MiB of it
+    glpi = await started(Glpi({"huge_session"}, interface="central"))
+    try:
+        outcome = await Sender().send(report, config("glpi", glpi.url), {"token": GLPI_KEY})
+        assert outcome.sent and glpi.tickets[0]["_users_id_requester"] == ACCOUNT
+        assert glpi.killed == ["session-1"] and not glpi.sessions
+        out = io.StringIO()
+        assert await Sender().check(config("glpi", glpi.url), {"token": GLPI_KEY}, out) == 0
+        assert "central interface" in out.getvalue() and not glpi.sessions
+    finally:
+        await glpi.close()
+
+
+async def test_a_glpi_session_past_1_mib_opens_the_ticket_without_a_requester_and_is_ended(report):
+    # Past 1 MiB the room takes the session token from the answer's start, names no requester, and ends that session
+    glpi = await started(Glpi({"giant_session"}))
+    try:
+        outcome = await Sender().send(report, config("glpi", glpi.url), {"token": GLPI_KEY})
+        assert outcome.sent and "_users_id_requester" not in glpi.tickets[0]
+        assert glpi.killed == ["session-1"] and not glpi.sessions
+        assert [p for m, p, _, _ in glpi.requests if "initSession" in p] == ["/apirest.php/initSession/?get_full_session=true"]
+    finally:
+        await glpi.close()
+
+
+async def test_a_glpi_session_answer_the_room_cannot_read_falls_back_to_a_plain_session(report):
+    # A 200 with no session token the room can find: sign in again without asking for the session, as before the requester was named
+    glpi = await started(Glpi({"unreadable_session"}))
+    try:
+        outcome = await Sender().send(report, config("glpi", glpi.url), {"token": GLPI_KEY})
+        assert outcome.sent and "_users_id_requester" not in glpi.tickets[0]
+        assert [p for m, p, _, _ in glpi.requests] == ["/apirest.php/initSession/?get_full_session=true", "/apirest.php/initSession/",
+                                                       "/apirest.php/Ticket/", "/apirest.php/killSession/"]
+        assert glpi.killed == ["session-2"]
+    finally:
+        await glpi.close()
+
+
 async def test_glpi_without_a_category_leaves_it_to_glpis_rules_and_sends_the_app_token(report):
     glpi = await started(Glpi(app_token=APP_TOKEN))
     try:

@@ -7,7 +7,8 @@ the documents quoted in the spec's section 2 say, from the request shapes quoted
   those did, it gives a ticket no requester unless the input names one (`_users_id_requester`): GLPI's form fills in the default
   requester, its API does not. `initSession/?get_full_session=true` adds the session, with the account's id in `glpiID` (`ACCOUNT`).
   `misbehave`: "token_login_off", "no_right", "add_fails", "multi" (a 207), "busy" (500 at the ticket), "redirect" (302 at
-  initSession), "no_session" (initSession gives no session even when asked).
+  initSession), "no_session" (initSession gives no session even when asked), "huge_session" (a session past 64 KiB, as a central
+  profile over many entities may have), "giant_session" (past 1 MiB), "unreadable_session" (a 200 that is not JSON, past 1 MiB).
 - `Zammad`: POST /api/v1/tickets with `Authorization: Token token=<token>` or `Bearer <token>`, answered 201 {"id", "number"};
   GET /api/v1/users/me; `misbehave`: "no_group" (422), "bearer_only" (only the Bearer form taken), "agent" (users/me an agent's).
 - `Hook`: a webhook that keeps what it is sent; `status` is what it answers, and "redirect" answers 302.
@@ -108,9 +109,15 @@ class Glpi(StandIn):
         token = f"session-{len(self.sessions) + 1}"
         self.sessions.add(token)
         if request.query.get("get_full_session") == "true" and "no_session" not in self.misbehave:
+            if "unreadable_session" in self.misbehave:       # a 200 the room cannot read, with no token in sight
+                return web.Response(text="<html>" + "x" * (1200 * 1024) + "</html>", content_type="text/html")
             profile = {"id": 1, "name": "Self-Service", "interface": self.interface}
-            return web.json_response({"session_token": token, "session": {"glpiID": ACCOUNT, "glpiname": "croom-rooms",
-                                                                          "glpiactiveprofile": profile}})
+            session: Dict[str, Any] = {"glpiID": ACCOUNT, "glpiname": "croom-rooms", "glpiactiveprofile": profile}
+            if "huge_session" in self.misbehave:             # a central profile over many entities: past 64 KiB
+                session["glpiactiveentities"] = list(range(30000))
+            if "giant_session" in self.misbehave:            # past what the room reads of it: 1 MiB
+                session["glpiactiveentities"] = list(range(250000))
+            return web.json_response({"session_token": token, "session": session})
         return web.json_response({"session_token": token})
 
     def _session_refused(self, request) -> Optional[web.Response]:
