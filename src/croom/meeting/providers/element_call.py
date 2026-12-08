@@ -406,7 +406,10 @@ class ElementCallProvider(MeetingProvider):
                                                "left in the browser and read again at the next start or join")
                     await self._sign_out_kept(page)
                 if self._display.parked:
-                    await self._display.show_idle()
+                    try:
+                        await self._display.show_idle()
+                    except Exception as e:  # noqa: BLE001 - the storage is cleared all the same
+                        logger.warning(f"Could not give the TV its screensaver back after the Element Call sign-out: {first_line(e)}")
             await self._clear_storage(page, cleared)
         except asyncio.CancelledError:
             raise
@@ -448,15 +451,7 @@ class ElementCallProvider(MeetingProvider):
             await route.fulfill(status=200, content_type="text/html", body=BLANK)
         await page.route(address, blank)
         try:
-            # the failed load goes on to Chromium's error page, which would cut short the next one: let it land first
-            for _ in range(2):
-                try:
-                    await asyncio.wait_for(page.goto("about:blank"), timeout=self.PAGE_CALL_TIMEOUT_S)
-                    break
-                except asyncio.TimeoutError:
-                    raise
-                except Exception:  # noqa: BLE001 - interrupted by the error page: once more
-                    await asyncio.sleep(0.1)
+            await self._settle(page)
             await asyncio.wait_for(page.goto(address, wait_until="domcontentloaded"), timeout=self.PAGE_CALL_TIMEOUT_S)
             return await asyncio.wait_for(page.evaluate(READ_SESSION), timeout=self.PAGE_CALL_TIMEOUT_S)
         finally:
@@ -464,6 +459,18 @@ class ElementCallProvider(MeetingProvider):
                 await page.unroute(address, blank)
             except Exception:  # noqa: BLE001 - the page may be gone
                 pass
+
+    async def _settle(self, page) -> None:
+        """After a load that failed: Chromium goes on to its error page, which cuts short the next load (the screensaver's too, found
+        against the real stack): the page on about:blank, once that has landed."""
+        for _ in range(3):
+            try:
+                await asyncio.wait_for(page.goto("about:blank"), timeout=self.PAGE_CALL_TIMEOUT_S)
+                return
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 - interrupted by the error page: once more
+                await asyncio.sleep(0.2)
 
     # ------------------------------------------------------------------
     # The sessions kept until their homeserver ends them (task T-014)
@@ -520,6 +527,7 @@ class ElementCallProvider(MeetingProvider):
                 raise
             except Exception:  # noqa: BLE001
                 reached = False
+                await self._settle(page)
             for one in mine:
                 if reached:
                     try:

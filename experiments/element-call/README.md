@@ -7,8 +7,9 @@ A throwaway self-hosted Element Call stack for checking the room's Element Call 
   certificate authority made for the run. Every port is on the loopback address only. Synapse takes `synapse-extra.yaml`, and
   Element Call takes `config.json`. It makes two accounts with random passwords and keeps them in the run's folder.
 - `real_checks.py` checks the homeserver's answers the provider reads, the media server's authorization service, and the
-  provider's own steps on the call server's page. It prints one line a check, PASS or FAIL, and never a password, a token or
-  an answer.
+  provider's own steps on the call server's page; then it stops Synapse, and then the front, to check what the room keeps of
+  a session it could not sign out at its start, and that the next start signs it out. It prints one line a check, PASS or FAIL,
+  and never a password, a token or an answer.
 
 ```sh
 sh experiments/element-call/up.sh up
