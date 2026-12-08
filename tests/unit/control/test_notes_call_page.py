@@ -190,3 +190,107 @@ def test_the_notes_page_marks_the_words_of_the_call(browser, tmp_path):  # noqa:
             assert marks == ["00:00:00 · In the room", "00:00:04 · On the call"] and fits(page)
         finally:
             page.close()
+
+
+# Spec 2026-12-08 (notes from Jitsi's transcription): the words of a call from its Jitsi server's own transcription
+
+class TranscribedJitsi(FakeJitsi):
+    """A call whose Jitsi server says it transcribes it, and the lines of that transcription."""
+
+    def __init__(self):
+        super().__init__()
+        self.sink = None
+
+    def notes_transcribed(self):
+        return True
+
+    def notes_person(self, endpoint):
+        return {"abc123": (False, "Anna Schmidt")}.get(endpoint)
+
+    async def notes_lines(self, sink):
+        self.sink = sink
+        return True
+
+
+@pytest.mark.parametrize("lang, first", [
+    ("en", "The words come from meet.example.org's own transcription, which is running in this call: the room records nothing."),
+    ("fr", "Les paroles viennent de la transcription propre à meet.example.org"),
+    ("ar", "تأتي الكلمات من النسخ النصي الخاص بـ meet.example.org"),
+])
+def test_in_a_transcribed_call_the_card_says_the_words_come_from_the_server_and_nothing_is_recorded(browser, tmp_path, lang, first):  # noqa: F811
+    with ServicesThread() as services:
+        room = call_room(tmp_path, services)
+        room.notes._config().jitsi_transcripts = True
+        room.server.language = lang
+        with room:
+            page = room.page(browser)
+            try:
+                page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
+                join_by_id(page)
+                meeting = room.server.meeting
+                meeting.jitsi_domains = [SERVER]
+                meeting.active_provider = jitsi = TranscribedJitsi()
+                meeting.current_meeting.platform = "jitsi"
+                page.wait_for_function("!document.getElementById('open-notes').hidden", timeout=10000)
+                page.click("#open-notes")
+                page.wait_for_function("document.body.dataset.view === 'notes'", timeout=5000)
+                page.wait_for_function("document.querySelectorAll('#notes-lines li').length > 3", timeout=5000)
+                shown = lines(page)
+                assert shown[0].startswith(first) and fits(page)
+                if lang == "en":
+                    assert shown[1] == "Where that server sends the sound is set on the server; the room cannot see it."
+                    assert not any(line.startswith("The sound goes to") for line in shown)
+                page.locator("#notes-actions button").first.click()                 # Start taking notes
+                page.wait_for_function("!document.getElementById('notes-code').hidden", timeout=5000)
+                assert room.fake.calls == [] and jitsi.told[0][0] is True and fits(page)
+                if lang == "en":
+                    page.wait_for_function("document.querySelector('#notes-headline').textContent === "
+                                           "'The room is taking notes of this meeting'", timeout=5000)
+                    assert "The words come from meet.example.org's own transcription." in lines(page)
+            finally:
+                page.close()
+
+
+def test_a_card_that_said_nothing_is_recorded_shows_the_recording_before_anything_starts(browser, tmp_path):  # noqa: F811
+    with ServicesThread() as services:
+        room = call_room(tmp_path, services)
+        room.notes._config().jitsi_transcripts = True
+        with room:
+            page = room.page(browser)
+            try:
+                page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
+                join_by_id(page)
+                meeting = room.server.meeting
+                meeting.jitsi_domains = [SERVER]
+                meeting.active_provider = jitsi = TranscribedJitsi()
+                meeting.current_meeting.platform = "jitsi"
+                page.wait_for_function("!document.getElementById('open-notes').hidden", timeout=10000)
+                page.click("#open-notes")
+                page.wait_for_function("document.querySelectorAll('#notes-lines li').length > 3", timeout=5000)
+                assert lines(page)[0].endswith("the room records nothing.")
+                jitsi.notes_transcribed = lambda: False             # the server stopped transcribing before the tap
+                page.locator("#notes-actions button", has_text="Start taking notes").click()
+                page.wait_for_function("document.getElementById('notes-message').textContent !== ''", timeout=5000)
+                assert page.locator("#notes-message").inner_text() == ("How the room would take these notes changed since the card "
+                                                                       "opened, so nothing started: read the card again.")
+                assert lines(page)[0] == "The room will listen to this meeting: to the people here and to the people on the call."
+                assert room.fake.calls == [] and jitsi.told == [] and page.locator("#notes-code").is_hidden() and fits(page)
+            finally:
+                page.close()
+
+
+def test_the_notes_page_names_the_server_and_the_people_of_the_call(browser, tmp_path):  # noqa: F811
+    with ServicesThread() as services, call_room(tmp_path, services) as room:
+        link_id, key = new_link()
+        words = [{"at": "00:00:00", "where": "In the room", "text": "Shall we ship on Friday?"},
+                 {"at": "00:00:04", "where": "On the call", "who": "Anna Schmidt", "text": "Yes, Friday works for us."}]
+        room.notes.store.save(link_id, key, {"notes": "Ship on Friday.", "words": words, "written_at": "", "minutes": 1,
+                                             "transcribed_by": SERVER}, time.time() + 3600)
+        page = room.page(browser, path=f"/notes/{link_id}/{key}")
+        try:
+            assert page.locator("#notes .caution").inner_text() == (
+                "Written by a language model from the transcription made by meet.example.org. Check it against what you remember.")
+            marks = page.locator("#words .at").all_inner_texts()
+            assert marks == ["00:00:00 · In the room", "00:00:04 · On the call, Anna Schmidt"] and fits(page)
+        finally:
+            page.close()

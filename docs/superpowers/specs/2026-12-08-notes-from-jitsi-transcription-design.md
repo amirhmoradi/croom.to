@@ -1,8 +1,6 @@
 # Meeting notes from the Jitsi server's own transcription
 
-**Date:** 2026-12-08. **Status:** phase 1 of roadmap item T-203, approved by the owner as an item on 2026-12-08: this spec only, written
-before any code. **Nothing is built with it.** No setting, page or document changes with it, and no page may say any of it until
-the phase that makes it true has landed. Building waits for a second go-ahead, and for the owner's answers to section 3.
+**Date:** 2026-12-08. **Status:** roadmap item T-203. Phase 1, this spec, was written before any code; the owner accepted every recommendation of section 3 on 2026-12-08 ("all recommended"), and phase 2 builds it, test-first, from the plan `docs/superpowers/plans/2026-12-08-notes-from-jitsi-transcription.md`. What was built and what it was tested against is said in `docs/reference.md`, "Words from your Jitsi server's own transcription". The container run of section 5, item 6, was not done in phase 2 (section 6): everything below that waits on it is still unseen.
 **Builds on:** `2026-11-30-ai-in-the-room-design.md` (Meeting notes; section 4.3 on Jitsi, section 4.4 "Where the server has its own
 transcriber, way B gives names and the server's own notice, and is the better second step", decisions 1 to 6, and phase 3, notes of
 a call on the organization's own Jitsi Meet server, plan `docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md`) and
@@ -143,9 +141,22 @@ otherwise.
 2026; the handbook says the same). Its lines reach the page through the same `transcriptionChunkReceived` event, with a name. The
 room would take them the same way, but this spec plans no test of Jigasi.
 
-## 3. Decisions for the owner
+## 3. Decided by the owner on 2026-12-08
 
-Each has the options and what I recommend. Nothing is built until they are answered.
+The owner answered "all recommended" on 2026-12-08: each decision below is the recommended choice, and that is what
+phase 2 builds. The options and the reasons are kept as they were put.
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | Names on the call's lines | (b): "On the call, Anna Schmidt", the display name Jitsi shows everyone, read from the roster by the line's id; the notes page and the model told that a name is the one typed in the call and not checked |
+| 2 | Who turns the server's transcription on | (a): the room takes the lines only of a transcription already running |
+| 3 | When the server is not transcribing | (a): the room records the call itself, as phase 3 does, and the card says which way before anyone taps |
+| 4 | The switch | **Take a call's words from your Jitsi server's transcription** (`notes.jitsi_transcripts`), off by default |
+| 5 | What the room says about the server's provider | the card names the server as the place the words come from; the setting's help and the reference say the room cannot see where that server sends the sound; no tick claiming it stays inside |
+| 6 | The speech service | still required in the first build |
+| 7 | When no line arrives | (a): no final line within 3 minutes of the confirmed telling stops the take and writes nothing, the name goes back and the chat is told, and the card offers the recording for the rest of the call |
+
+As put to the owner:
 
 1. **Names on the call's lines.** The AI note's section 1 says "No names for who spoke: only "in the room" and "on the call"",
    because the room could not know, and the reference promises the same today: "Names of who spoke are never given: only "In the
@@ -200,7 +211,7 @@ Each has the options and what I recommend. Nothing is built until they are answe
    reason given. Three minutes is a starting value, to be checked against the line delay the container run measures. A silence
    later in a take, once lines have come, is not acted on: the notes are written from what came.
 
-## 4. How it would work, with the recommendations
+## 4. How it works, as decided
 
 1. **Which calls.** Unchanged: `call_refusal` (`src/croom/notes/call.py`) still allows only a Jitsi call on a server on both lists,
    by the meeting frame's real origin.
@@ -290,6 +301,10 @@ Everything below the room is a stand-in unless said otherwise; every document wi
 - What each provider keeps of the sound: that is the Jitsi server's administrator's choice and the provider's terms.
 - Whether the browser's echo cancellation keeps the far end out of the room's stream in a real room (section 4, point 6).
 - Nothing was run for this spec: no server, no proxy, no browser, no room.
+- **Phase 2 did not do the container run of section 5, item 6.** The build was tested against the Jitsi stand-in only (Chromium on
+  this workstation hangs on a call's camera request, and the run was left). So whether the `stable-11509` images carry the bridge
+  path, how long a line takes, whether 3 minutes suits a real server and whether a server without `sendBack=true` still says the
+  call is transcribed all stay unseen, as `docs/reference.md` says ("Never against a Jitsi server that transcribes").
 
 ## 7. What changes in the documents when it lands
 

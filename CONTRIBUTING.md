@@ -184,7 +184,12 @@ nothing; its `postrm` deletes folders as root, so it is only ever run in a conta
 Beside it: `package.yml` builds the room installer's `.deb` and installs, upgrades, removes and purges it in containers
 (when a change touches the package or the installer, on demand, and on a tag `v*`, where it attaches the file to a draft
 release); `image.yml` builds the SD card image from Raspberry Pi's own and inspects it (when a change touches `image/`, on
-demand, and on a tag `v*`), without starting it; `site.yml` tests, builds and publishes the website; CodeQL scans the Python, the JavaScript and TypeScript,
+demand, and on a tag `v*`), without starting it; both also write the bills of materials of what they build (CycloneDX), and
+on a tag their release jobs, in the `release` environment that waits for the owner's approval, sign every file with Sigstore
+and verify each signature before they attach it (`docs/reference.md`, "Check a release"); `door-sign.yml` builds the door
+sign's release APK and its bill of materials (when a change touches the app, and on a tag `door-sign-*`, where it signs the APK
+with the Android key and with Sigstore); `sigstore-trusted-root.yml` proposes, every week, the Sigstore trusted root the room's
+software carries; `site.yml` tests, builds and publishes the website; CodeQL scans the Python, the JavaScript and TypeScript,
 and the Java; a dependency review runs on pull requests; Dependabot proposes updates.
 
 The configured style tools (`black`, and ruff's wider rule set in `pyproject.toml`) are not enforced: much of the code
