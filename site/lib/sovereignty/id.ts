@@ -3,7 +3,7 @@
 // the date in lib/sovereignty/data.ts, with the same hedges as the English.
 // What is said of Croom is the reference's, with its limits: a Zoom or Google
 // Meet call still runs on Zoom's or Google's servers, and only a call on a Jitsi
-// Meet server you host runs on your own machines (a join not yet tried in a real room).
+// Meet or BigBlueButton server you host runs on your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -60,7 +60,7 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Yang masih bergantung pada pihak lain",
-  othersLead: "Terus terang, ruangannya milik Anda, dan panggilan hanya menjadi milik Anda di server Jitsi Meet milik Anda sendiri. Inilah yang masih diperlukan ruangan Croom dari pihak lain.",
+  othersLead: "Terus terang, ruangannya milik Anda, dan panggilan hanya menjadi milik Anda di server Jitsi Meet atau BigBlueButton milik Anda sendiri. Inilah yang masih diperlukan ruangan Croom dari pihak lain.",
   others: [
     { title: "Rapat itu sendiri", body: "Panggilan Zoom berjalan di server Zoom, dan panggilan Google Meet di server Google. Croom bergabung ke sana dan tidak menggantikannya. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan: jika server itu Anda hosting sendiri, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Ruangan juga bergabung ke BigBlueButton di server yang Anda tentukan dengan cara yang sama; ini baru diuji dengan simulasi, belum pernah dengan server sungguhan." },
     { title: "Kalender", body: "Ruangan membaca Google Calendar, Microsoft 365, atau kalender di server Anda sendiri yang berbicara CalDAV, seperti Nextcloud: dengan begitu kalendernya juga tetap di mesin Anda sendiri. Ini diuji dengan simulasi dan dengan Radicale dan Nextcloud di container, belum di ruangan sungguhan. Ruangan juga berjalan tanpa kalender: bergabunglah dengan tautan atau ID rapat." },
@@ -92,15 +92,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "Apa arti kedaulatan digital bagi sebuah ruang rapat?",
-      a: "Bahwa ruangan itu berada di bawah kendali Anda: berjalan di perangkat keras milik Anda, di jaringan Anda, dengan perangkat lunak yang bisa Anda baca, dan tidak ada vendor yang bisa mematikannya atau memutuskan kapan ruangan itu sudah terlalu tua. Croom dibuat seperti itu. Panggilan tetap berjalan di layanan rapat yang Anda ikuti. Di server Jitsi Meet milik Anda sendiri, layanan itu juga milik Anda.",
+      a: "Bahwa ruangan itu berada di bawah kendali Anda: berjalan di perangkat keras milik Anda, di jaringan Anda, dengan perangkat lunak yang bisa Anda baca, dan tidak ada vendor yang bisa mematikannya atau memutuskan kapan ruangan itu sudah terlalu tua. Croom dibuat seperti itu. Panggilan tetap berjalan di layanan rapat yang Anda ikuti. Di server Jitsi Meet atau BigBlueButton milik Anda sendiri, layanan itu juga milik Anda.",
     },
     {
       q: "Apakah Croom menjaga rapat saya tetap di lingkungan internal?",
-      a: "Hanya jika rapatnya berjalan di server Jitsi Meet yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya. Catatan rapat, jika Anda mengaktifkannya, mengikuti layanan yang Anda pilih: dengan model di jaringan Anda sendiri, catatan rapat juga tetap di lingkungan internal. Salinan catatan yang dikirim lewat email ke penyelenggara pemesanan pergi ke mana pun kotak suratnya berada.",
+      a: "Hanya jika rapatnya berjalan di server Jitsi Meet atau BigBlueButton yang Anda hosting sendiri. Panggilan Zoom berjalan di server Zoom dan panggilan Google Meet di server Google, apa pun yang dipakai untuk bergabung. Ruangan juga bergabung ke Jitsi Meet di server yang Anda tentukan, dan jika server itu milik Anda, panggilannya berjalan di mesin Anda sendiri. Cara bergabung ini diuji dengan simulasi dan dengan server yang dihosting sendiri di container, belum di ruangan sungguhan. Begitu juga BigBlueButton di server milik Anda, yang cara bergabungnya hanya diuji dengan simulasi. Dalam semua kasus itu, ruangannya sendiri tetap di lingkungan internal: perangkat lunaknya, kuncinya, pengaturannya, dan dasbornya. Catatan rapat, jika Anda mengaktifkannya, mengikuti layanan yang Anda pilih: dengan model di jaringan Anda sendiri, catatan rapat juga tetap di lingkungan internal. Salinan catatan yang dikirim lewat email ke penyelenggara pemesanan pergi ke mana pun kotak suratnya berada.",
     },
     {
       q: "Apakah ruangan Croom berfungsi tanpa internet?",
-      a: "Halamannya sendiri ya, di jaringan Anda: layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet tidak, karena layanan-layanan itu ada di internet. Panggilan di server Jitsi Meet di jaringan Anda sendiri belum dicoba tanpa internet.",
+      a: "Halamannya sendiri ya, di jaringan Anda: layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet tidak, karena layanan-layanan itu ada di internet. Panggilan di server Jitsi Meet atau BigBlueButton di jaringan Anda sendiri belum dicoba tanpa internet.",
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
