@@ -2,7 +2,7 @@
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
 // reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
-// or Google's servers, and only a call on a Jitsi Meet, BigBlueButton or La Suite Meet server you host runs on
+// or Google's servers, and only a call on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server you host runs on
 // your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
@@ -60,9 +60,9 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "What still depends on someone else",
-  othersLead: "To be honest, the room is yours, and a call is yours only on a Jitsi Meet, BigBlueButton or La Suite Meet server of your own. This is what a Croom room still needs from others.",
+  othersLead: "To be honest, the room is yours, and a call is yours only on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server of your own. This is what a Croom room still needs from others.",
   others: [
-    { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them and does not replace them. A room also joins Jitsi Meet on a server you name: host that server yourself, and the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. It also joins BigBlueButton on servers you name, in the same way; that join is tested against a stand-in only, never against a real server. It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server." },
+    { title: "The meeting itself", body: "A Zoom call runs on Zoom's servers, and a Google Meet call on Google's. Croom joins them and does not replace them. A room also joins Jitsi Meet on a server you name: host that server yourself, and the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. It also joins BigBlueButton on servers you name, in the same way; that join is tested against a stand-in only, never against a real server. It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server. It also joins Nextcloud Talk on servers you name, in the same way, as a guest; that join is tested against a stand-in, and against a real server in containers up to starting the call, never in a call on a real server. Unless your server names another, Talk's page uses Nextcloud GmbH's STUN server, which sees the room's public address." },
     { title: "The calendar", body: "A room reads Google Calendar, Microsoft 365, or a calendar on a server of your own that speaks CalDAV, such as Nextcloud: then the calendar stays on your machines too. That is tested against a stand-in and against Radicale and Nextcloud in containers, not yet in a real room. It also runs with no calendar: join with a link or a meeting ID." },
     { title: "The meeting services' rules", body: "To join Zoom, a room needs the keys of a Zoom Meeting SDK app. Zoom reviews that app before it may join meetings hosted by other accounts." },
     { title: "AI services, if you choose a hosted one", body: "Meeting notes can run on a model on your own network, and then nothing leaves it. A hosted provider receives the sound or the words of each meeting it is used for." },
@@ -73,7 +73,7 @@ const COPY: SovereigntyCopy = {
   fitLead: "Public administrations, healthcare, finance, law firms and research labs often cannot let a meeting room depend on a vendor's cloud, or run software nobody may read. That is where Croom fits best.",
   fit: [
     { title: "Every line can be audited", body: "The code is public, under the Apache 2.0 license. Your security team can read all of it, build it from source and keep the version it reviewed." },
-    { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines. A call on a BigBlueButton or La Suite Meet server of yours stays on your machines too, without notes." },
+    { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines. A call on a BigBlueButton, La Suite Meet or Nextcloud Talk server of yours stays on your machines too, without notes." },
     { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry of ours. The privacy page lists what a room talks to, line by line." },
     { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
   ],
@@ -92,15 +92,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "What does digital sovereignty mean for a meeting room?",
-      a: "That the room is under your control: it runs on hardware you own, on your network, with software you can read, and no vendor can switch it off or decide when it is too old. Croom is built that way. A call still runs on the meeting service you join. On a Jitsi Meet, BigBlueButton or La Suite Meet server of your own, that service is yours too.",
+      a: "That the room is under your control: it runs on hardware you own, on your network, with software you can read, and no vendor can switch it off or decide when it is too old. Croom is built that way. A call still runs on the meeting service you join. On a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server of your own, that service is yours too.",
     },
     {
       q: "Does Croom keep my meetings in-house?",
-      a: "Only when the meeting runs on a Jitsi Meet, BigBlueButton or La Suite Meet server that you host. A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them. A room also joins Jitsi Meet on a server you name, and when that server is yours the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only. In every case the room itself stays in-house: its software, its keys, its settings and its dashboard. Meeting notes, if you switch them on, follow the services you choose: with a model on your own network they stay in-house too. A copy of the notes mailed to a booking's organizer goes wherever that mailbox is.",
+      a: "Only when the meeting runs on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server that you host. A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them. A room also joins Jitsi Meet on a server you name, and when that server is yours the call runs on your own machines. That join is tested against a stand-in and a self-hosted server in containers, not yet in a real room. The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only. And for Nextcloud Talk on a server of yours, a join tested against a stand-in and, up to starting the call, against a real server in containers. In every case the room itself stays in-house: its software, its keys, its settings and its dashboard. Meeting notes, if you switch them on, follow the services you choose: with a model on your own network they stay in-house too. A copy of the notes mailed to a booking's organizer goes wherever that mailbox is.",
     },
     {
       q: "Does a Croom room work without the internet?",
-      a: "Its own pages do, on your network: the table screen and the door sign still open. A Zoom or Google Meet call does not, because those services are on the internet. A call on a Jitsi Meet, BigBlueButton or La Suite Meet server on your own network has not been tried without the internet.",
+      a: "Its own pages do, on your network: the table screen and the door sign still open. A Zoom or Google Meet call does not, because those services are on the internet. A call on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server on your own network has not been tried without the internet.",
     },
     {
       q: "Does Croom send data to its makers?",

@@ -66,22 +66,22 @@ describe("sovereignty", () => {
   });
 
   // The page may not promise more than the product does: a Zoom or Google Meet call is not in-house, a call is in-house
-  // only on a Jitsi Meet, BigBlueButton or La Suite Meet server the organization hosts, and no such join was tried in a real room. The page says all three.
+  // only on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server the organization hosts, and no such join was tried in a real room. The page says all three.
   test("English: the limits are on the page", () => {
     const c = SOVEREIGNTY_COPY.en;
-    expect(c.othersLead).toBe("To be honest, the room is yours, and a call is yours only on a Jitsi Meet, BigBlueButton or La Suite Meet server of your own. This is what a Croom room still needs from others.");
+    expect(c.othersLead).toBe("To be honest, the room is yours, and a call is yours only on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server of your own. This is what a Croom room still needs from others.");
     const others = c.others.map((t) => t.body).join(" ");
     for (const words of ["A Zoom call runs on Zoom's servers, and a Google Meet call on Google's", "host that server yourself, and the call runs on your own machines",
       "tested against a stand-in and a self-hosted server in containers, not yet in a real room",
       "no company behind it and no support line", "Zoom reviews that app"]) expect(others).toContain(words);
     const inHouse = c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a;
-    expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet, BigBlueButton or La Suite Meet server that you host.");
+    expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server that you host.");
     expect(inHouse).toContain("The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only.");
     expect(inHouse).toContain("A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them");
     expect(inHouse).toContain("not yet in a real room");
     expect(c.whatIf[0].a).toContain("A Zoom or Google Meet call needs the internet");
     expect(c.faq.find((f) => f.q === "Does a Croom room work without the internet?")!.a).toContain(
-      "A call on a Jitsi Meet, BigBlueButton or La Suite Meet server on your own network has not been tried without the internet"
+      "A call on a Jitsi Meet, BigBlueButton, La Suite Meet or Nextcloud Talk server on your own network has not been tried without the internet"
     );
     // No language is left saying less: the lead, the meeting itself, the what-if on terms, three answers, the keys and the call
     // kept on your machines for confidential work each name Jitsi Meet.
@@ -91,6 +91,16 @@ describe("sovereignty", () => {
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("BigBlueButton")).length, lang).toBe(6);
     // La Suite Meet, in the same six places, now that it is built (tested against a stand-in), and no longer on the roadmap.
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("La Suite Meet")).length, lang).toBe(6);
+    // Nextcloud Talk, in the same six places (tested against a stand-in, and a real server in containers up to starting the call),
+    // with the STUN server of Nextcloud GmbH its page uses unless the organization's server names another.
+    for (const lang of LANG_CODES) {
+      expect(texts(lang).filter((t) => t.includes("Nextcloud Talk")).length, lang).toBe(6);
+      expect(SOVEREIGNTY_COPY[lang].others.filter((t) => t.body.includes("Nextcloud Talk") && t.body.includes("Nextcloud GmbH")).length, lang).toBe(1);
+      expect(SOVEREIGNTY_COPY[lang].fitLimits, lang).not.toContain("Nextcloud Talk");
+    }
+    expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
+      "that join is tested against a stand-in, and against a real server in containers up to starting the call, never in a call on a real server."
+    );
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."
     );
