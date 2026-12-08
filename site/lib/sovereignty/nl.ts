@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "De hardware", body: "Een Raspberry Pi of een pc die je zelf hebt gekocht, een tv en een USB-camera. Elk ervan kun je vervangen door een andere, uit welke winkel ook." },
     { title: "De software", body: "Elke regel is openbaar, onder de Apache 2.0-licentie. Je mag de software draaien, lezen, aanpassen en je aanpassingen houden." },
     { title: "Het beheer", body: "Het dashboard draait op een computer van jezelf. Er is geen portaal van een leverancier om je bij aan te melden, en geen Croom-account." },
-    { title: "De sleutels", body: "De sleutel van de agenda, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
+    { title: "De sleutels", body: "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord van de MQTT-broker, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
     { title: "De schakelaar", body: "Er is geen licentie om te verlengen. Een ruimte vraagt niemand om toestemming om een vergadering te beginnen." },
   ],
   dependTitle: "Van wie een ruimte afhangt",
@@ -63,10 +63,10 @@ const COPY: SovereigntyCopy = {
   othersLead: "Eerlijk is eerlijk: de ruimte is van jou, en een gesprek is dat alleen op een Jitsi Meet-server van jezelf. Dit heeft een Croom-ruimte nog van anderen nodig.",
   others: [
     { title: "De vergadering zelf", body: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google. Croom neemt eraan deel en vervangt ze niet. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft: host je die server zelf, dan draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. Zo neemt ze ook deel aan BigBlueButton op servers die je opgeeft; dat is alleen getest met een nabootsing, nooit met een echte server." },
-    { title: "De agenda", body: "Een ruimte leest Google Agenda of Microsoft 365. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
+    { title: "De agenda", body: "Een ruimte leest Google Agenda, Microsoft 365 of een agenda op een eigen server die CalDAV spreekt, zoals Nextcloud: dan blijft ook de agenda op je eigen machines. Dat is getest met een nabootsing en met Radicale en Nextcloud in containers, nog niet in een echte ruimte. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
     { title: "De regels van de vergaderdiensten", body: "Om deel te nemen aan Zoom heeft een ruimte de sleutels van een Zoom Meeting SDK-app nodig. Zoom beoordeelt die app voordat ze mag deelnemen aan vergaderingen die door andere accounts worden gehost." },
     { title: "AI-diensten, als je een gehoste kiest", body: "Vergadernotities kunnen draaien op een model op je eigen netwerk, en dan verlaat niets dat netwerk. Een gehoste aanbieder ontvangt het geluid of de woorden van elke vergadering waarvoor hij wordt gebruikt." },
-    { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Is GitHub niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
+    { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Met root-toegang tot de computer van de ruimte kun je in plaats daarvan een eigen git-mirror opgeven, en ruimtes op een versie vasthouden; het deurbord haalt zijn app dan uit een lijst met releases die je zelf aanbiedt, of krijgt geen updates. Een update heeft nog steeds de Python-pakketindex en de downloadserver van Playwright nodig, of eigen mirrors daarvan. Is de bron van de updates niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
     { title: "Jij", body: "Croom is een jong project, zonder bedrijf erachter en zonder helpdesk. Je installeert en onderhoudt de ruimte zelf, of je vraagt het aan iemand die dat kan." },
   ],
   fitTitle: "Voor organisaties die dingen vertrouwelijk moeten houden",
@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Het stuurt niets naar zijn makers", body: "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. De privacypagina somt regel voor regel op waar een ruimte mee praat." },
     { title: "Niets verandert voordat jij het zegt", body: "Een ruimte installeert een nieuwe versie alleen als iemand op Update drukt. De computer van de ruimte en de Raspberry Pi op tafel keren vanzelf terug naar de vorige versie als de nieuwe niet start." },
   ],
-  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub. Een agenda op je eigen server, La Suite Meet, en updates van een eigen mirror staan op de roadmap.",
+  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub, tenzij je een eigen mirror opgeeft. Updaten vanaf een mirror is getest met een nabootsing en met Forgejo in een container, niet in een echte organisatie, en de handtekening van commits wordt nog niet gecontroleerd. La Suite Meet staat op de roadmap.",
   whatIfTitle: "Als er iets misgaat",
   whatIf: [
     { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een Zoom- of Google Meet-gesprek is internet nodig, want die diensten staan op internet." },
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Stuurt Croom gegevens naar zijn makers?",
-      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen.",
+      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub, of de mirror die je opgeeft, voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen.",
     },
     {
       q: "Is Croom geschikt voor gereguleerde sectoren en vertrouwelijk werk?",

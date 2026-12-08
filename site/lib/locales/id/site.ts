@@ -350,12 +350,14 @@ export const SITE_ID: SiteCopy = {
           "Google, untuk kalender ruangan dan untuk Google Meet.",
           "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Server BigBlueButton, hanya jika Anda menentukannya: ruangan memuat halaman rapat dari server-server itu, dan tidak dari server lain. Baru diuji dengan simulasi.",
+          "Server kalender Anda sendiri (CalDAV), hanya jika ruangan membaca kalendernya di sana.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
           "Layanan pengenalan suara dan model bahasa yang Anda pilih, hanya selama ruangan membuat catatan, dan saat seseorang menekan Check di Settings. Catatan rapat mati secara bawaan, dan hanya diuji dengan simulasi layanan tersebut.",
           "Relay email yang Anda tentukan, hanya saat seseorang di meja meminta catatan rapat dikirim lewat email ke penyelenggara pemesanan. Pengiriman catatan lewat email mati secara bawaan, dan hanya diuji dengan simulasi server email.",
-          "Dasbor Anda sendiri, jika Anda menjalankannya.",
-          "GitHub, untuk mencari versi Croom yang lebih baru.",
+          "Broker MQTT yang Anda tentukan, hanya jika Anda menyalakan sistem gedung: apakah ruangan sedang dipesan dan dipakai, berapa orang di dalamnya selama penghitungan menyala, dan kapan pemesanan berikutnya dimulai (judulnya hanya jika Anda mengizinkan). Tidak pernah gambar atau suara. Mati secara bawaan, dan diuji dengan simulasi broker, serta sekali dengan Mosquitto dan Home Assistant di dalam kontainer.",
+          "Dasbor Anda sendiri, jika Anda menjalankannya. Dasbor tidak meneruskan apa pun, kecuali Anda memberinya webhook untuk peringatan: lalu dasbor mengirim ke webhook itu nama ruangan, dan kapan ruangan itu offline atau kembali.",
+          "GitHub, atau mirror yang Anda tentukan, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
         ],
       },
@@ -381,7 +383,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kunci",
         paras: [
-          "Kunci kalender, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+          "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi broker MQTT, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
         ],
       },
       {

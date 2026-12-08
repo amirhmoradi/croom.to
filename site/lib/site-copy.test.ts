@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { ACKNOWLEDGEMENTS_URL, AUTHOR, CREDITS, REPO_URL } from "./brand";
 import { INQUIRY_TYPES } from "./contact";
 import { SITE_COPY } from "./site-copy";
+import { SOVEREIGNTY_COPY } from "./sovereignty";
 import { LANG_CODES } from "./site-meta";
 import { TV_BRANDS } from "./tv-brands";
 import { WORKS, WORKS_STATUSES } from "./works";
@@ -29,6 +30,22 @@ const MAIL_PASSWORD: Record<string, string> = {
   es: "la contraseña del relé de correo", pt: "a senha do relay de e-mail", nl: "het wachtwoord van de mailrelay",
   ja: "メール中継サーバーのパスワード", zh: "邮件中继服务器的密码", ar: "كلمة مرور مُرحِّل البريد", fa: "گذرواژهٔ رلهٔ ایمیل",
   id: "kata sandi relay email",
+};
+
+/** The password of a calendar on your own server (CalDAV), as each language's privacy page and sovereignty page name it. */
+const CALDAV_PASSWORD: Record<string, string> = {
+  en: "the password of your own calendar server", fr: "le mot de passe de votre propre serveur d’agenda",
+  de: "das Passwort deines eigenen Kalenderservers", es: "la contraseña de tu propio servidor de calendario",
+  pt: "a senha do seu próprio servidor de agenda", nl: "het wachtwoord van je eigen agendaserver", ja: "自前のカレンダーサーバーのパスワード",
+  zh: "您自己日历服务器的密码", ar: "كلمة مرور خادم التقويم الخاص بك", fa: "گذرواژهٔ سرور تقویم خودتان", id: "kata sandi server kalender Anda sendiri",
+};
+
+/** The MQTT broker's password (building systems, spec 2026-12-07), as each language's privacy page and sovereignty page name it. */
+const MQTT_PASSWORD: Record<string, string> = {
+  en: "the MQTT broker's password", fr: "le mot de passe du broker MQTT", de: "das Passwort des MQTT-Brokers",
+  es: "la contraseña del bróker MQTT", pt: "a senha do broker MQTT", nl: "het wachtwoord van de MQTT-broker",
+  ja: "MQTT ブローカーのパスワード", zh: "MQTT 代理服务器的密码", ar: "كلمة مرور وسيط MQTT", fa: "گذرواژهٔ کارگزار MQTT",
+  id: "kata sandi broker MQTT",
 };
 
 /** Every text of a dictionary, functions left out. */
@@ -286,6 +303,21 @@ describe("pages", () => {
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
   });
 
+  // docs/reference.md, "Metrics and alerts from the dashboard": the dashboard sends a webhook you set a room's name and when it went
+  // offline or came back. The item that names the dashboard says so, in every language, just before GitHub's.
+  test("privacy: the dashboard's item names the webhook for alerts, and what it is sent", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const github = items.findIndex((i) => i.includes("GitHub"));
+      expect(github, l).toBeGreaterThan(0);
+      expect(items[github - 1], l).toMatch(/webhook/i);
+    }
+    const items = texts(SITE_COPY.en.privacy);
+    expect(items).toContain(
+      "Your own dashboard, if you run one. It sends nothing on, unless you give it a webhook for alerts: then it sends that webhook a room's name, and when the room went offline or came back.",
+    );
+  });
+
   // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
   // Microsoft. A list that names Microsoft for the calendar and leaves Teams out would hide it.
   test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
@@ -304,6 +336,20 @@ describe("pages", () => {
     const all = texts(en).join(" ");
     expect(all).toContain("no telemetry of ours");
     expect(all).not.toContain("no telemetry.");
+  });
+
+  // docs/reference.md, "Read a calendar on your own server (CalDAV)": the room talks to that server, and keeps its password.
+  test("privacy: a calendar on your own server (CalDAV) is a place a room talks to, and its password a key it keeps", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      expect(items.filter((i) => i.includes("(CalDAV)") || i.includes("（CalDAV）")).length, l).toBe(1);
+      const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes(NOTES_KEYS[l])) ?? "";
+      expect(keys, l).toContain(CALDAV_PASSWORD[l]);
+      expect(SOVEREIGNTY_COPY[l].own.map((t) => t.body).join(" "), l).toContain(CALDAV_PASSWORD[l]);
+    }
+    const en = texts(SITE_COPY.en.privacy);
+    expect(en).toContain("Your own calendar server (CalDAV), only if the room reads its calendar there.");
+    expect(en.find((t) => t.includes("pairing key"))).toContain("The calendar key or the password of your own calendar server, the Zoom keys");
   });
 
   test("privacy (English): the camera is the meeting's, and Auto framing and the people count look at it too; every key is named", () => {
@@ -350,6 +396,24 @@ describe("pages", () => {
       const keys = all.find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the meeting notes services' keys`).toContain(NOTES_KEYS[l]);
       expect(keys, `${l}: and the mail relay's password`).toContain(MAIL_PASSWORD[l]);
+    }
+  });
+
+  test("privacy: the MQTT broker of building systems, after the mail relay, what it is sent, and its password among the keys", () => {
+    // docs/reference.md, "The room's state for building systems (MQTT)": off by default, never a picture or a sound
+    expect(texts(SITE_COPY.en.privacy)).toContain(
+      "The MQTT broker you name, only if you switch on building systems: whether the room is booked and in use, how many people are in it while they are counted, and when its next booking starts (its title only if you allow it). Never a picture or a sound. It is off by default, and has been tested against a stand-in broker, and once against Mosquitto and Home Assistant in containers."
+    );
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const broker = items.findIndex((i) => i.includes("MQTT"));
+      expect(broker, `${l}: the broker is listed`).toBeGreaterThan(0);
+      for (const word of ["Mosquitto", "Home Assistant"]) expect(items[broker], `${l}: ${word}`).toContain(word);
+      const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
+      expect(keys, `${l}: the keys name the MQTT broker's password`).toContain(MQTT_PASSWORD[l]);
+      expect(keys.indexOf(MQTT_PASSWORD[l]), `${l}: after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
+      // and the sovereignty page's "The keys" says it too
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MAIL_PASSWORD[l]) && t.body.includes(MQTT_PASSWORD[l])), l).toBe(true);
     }
   });
 

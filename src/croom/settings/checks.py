@@ -21,6 +21,9 @@ What each one looks at:
 - **https**: the room's own HTTPS listener (spec 2026-11-29): one real connection to it on the loopback, as a screen that trusts the
   room's authority and no other, and then what the certificate names, until when it and the authority last, and the authority's
   fingerprint. No key is part of what it says.
+- **building**: where the running building systems' MQTT publisher stands (croom.building.publisher, spec 2026-12-07): the broker,
+  connected since when and with which TLS version, or why not, and the topics it publishes. It opens no connection of its own, and
+  the broker's password is never part of what it says.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
@@ -45,6 +48,7 @@ logger = logging.getLogger(__name__)
 CHECK_TIMEOUT_S = 60.0
 ALREADY_RUNNING = "Already running"
 NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https")
+NAMES += ("building",)       # building systems over MQTT (spec 2026-12-07)
 HTTPS_CONNECT_S = 5.0             # the HTTPS check's own connection, to the room device itself
 AUTHORITY_WARN_DAYS = 90          # the check does not pass once the authority has this little left: someone must make a new one
 
@@ -61,8 +65,10 @@ class Checks:
     or None, why it does not, whether Settings is kept to it)."""
 
     def __init__(self, load_config: Callable[[], Config], tv=None, laptop=None, meeting=None, calendar_provider=None, zoom_api=None,
-                 tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None, https=None, now=None):
+                 tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None, https=None, now=None,
+                 building: Optional[Callable[[], Any]] = None):
         self._https = https
+        self._building = building or (lambda: None)     # gives the running MQTT publisher, or None
         self._now = now or (lambda: datetime.now(timezone.utc))
         self._load_config = load_config
         self._tv, self._laptop, self._meeting = tv, laptop, meeting
@@ -75,6 +81,7 @@ class Checks:
             "calendar": self._calendar, "tv": self._tv_check, "laptop": self._laptop_check, "google": self._google, "zoom": self._zoom,
             "dashboard": self._dashboard_check, "https": self._https_check,
         }
+        self._runs["building"] = self._building_check
 
     def running(self, name: str) -> bool:
         return name in self._running
@@ -239,6 +246,40 @@ class Checks:
               "Settings answers plain HTTP too (Security: Settings over HTTPS only).", file=out)
         print("A screen is protected only when it opens the HTTPS address and trusts this authority.", file=out)
         return code
+
+
+    async def _building_check(self, out: TextIO) -> int:
+        """Building systems over MQTT (spec 2026-12-07): what the running publisher knows. It opens no connection of its own."""
+        service = self._building()
+        if service is None:
+            config = self._load_config().building
+            if config.enabled and config.broker_host:
+                print("Building systems over MQTT are on in the settings, but the room software has not started them yet: restart "
+                      "the room software (Restart now, on the AI & dashboard page).", file=out)
+            else:
+                print("Building systems over MQTT are off, or have no broker (the AI & dashboard page): the room sends its state to "
+                      "no broker.", file=out)
+            return 1
+        status = service.status()
+        print(f"MQTT broker: {status['broker']}, port {status['port']}" + (f" ({status['where']})" if status.get("where") else ""),
+              file=out)
+        if status["user"]:
+            print("Signed in with the user name in Settings and " + ("its password." if status["password"] else
+                  "no password: save one in Settings if the broker asks for it."), file=out)
+        else:
+            print("No user name: the room connects without signing in.", file=out)
+        if not status["connected"]:
+            print(status["problem"] or "Not connected yet: the room keeps trying.", file=out)
+            print("The room tries again after 5 seconds, then waits twice as long each time, up to a minute.", file=out)
+            return 1
+        since = status.get("since")
+        when = f" since {time.strftime('%H:%M', time.localtime(since))}" if since else ""
+        if status["tls"]:
+            print(f"Connected{when}, with {status['tls']}: the broker's certificate and name were verified.", file=out)
+        else:
+            print(f"Connected{when}, with no encryption: the room's state crosses your network in the clear.", file=out)
+        print(f"The room is {status['room']} to Home Assistant. It publishes, retained: {', '.join(status['topics'])}.", file=out)
+        return 0
 
 
 def _platforms(meeting: Any) -> Optional[list]:

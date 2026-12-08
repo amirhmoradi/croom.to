@@ -8,6 +8,9 @@ For a room whose calendar is a Microsoft 365 room mailbox (specs 2026-11-29) it 
 bookings, and tries the same write: it says that the room's screens can book, or, when the application may only read the
 mailbox, that the room reads it and people book in Outlook, with what to grant. Reading only is a way to run a Microsoft 365
 room, not a failure: exit 0 when the calendar is read.
+
+For a room whose calendar is on a CalDAV server (spec 2026-12-07 CalDAV) it proves the sign-in (and the certificate), finds the
+calendar, lists the same bookings and tries the same write, as for Google: exit 0 when both are so.
 """
 
 import sys
@@ -16,10 +19,11 @@ from typing import Any, Callable, Optional, TextIO
 
 from croom.calendar.bookings import RoomBookings
 from croom.calendar.providers.base import CalendarEvent, CalendarWriteRefused, MeetingPlatform
+from croom.calendar.providers.caldav import CalDAVCalendarProvider, CalDAVError
 from croom.calendar.providers.google import GoogleCalendarProvider
 from croom.calendar.providers.microsoft import GraphError, MicrosoftCalendarProvider
-from croom.calendar.service import (MICROSOFT_GRANT, bookings_dir, google_not_configured_reason, microsoft_not_configured_reason,
-                                    service_account_email)
+from croom.calendar.service import (MICROSOFT_GRANT, bookings_dir, caldav_not_configured_reason, google_not_configured_reason,
+                                    microsoft_not_configured_reason, service_account_email)
 from croom.core.config import Config
 
 DAYS_AHEAD = 7
@@ -80,6 +84,8 @@ async def check_calendar(
     provider_name = calendar.providers[0] if calendar.providers else None
     if provider_name == "microsoft":
         return await check_microsoft_calendar(config, out, provider_factory)
+    if provider_name == "caldav":
+        return await check_caldav_calendar(config, out, provider_factory)
     if provider_name != "google":
         print("No Google Calendar configured: set calendar.providers to [google] in the config.", file=out)
         return 1
@@ -178,6 +184,51 @@ async def check_microsoft_calendar(
         return 1
     print("Bookings: the door sign and the room page can book this calendar.", file=out)
     report_room_bookings(config, out, "microsoft", "Outlook")
+    return 0
+
+
+async def check_caldav_calendar(
+    config: Config,
+    out: TextIO = sys.stdout,
+    provider_factory: Optional[Callable[[], Any]] = None,
+) -> int:
+    """The check for a room whose calendar is on a CalDAV server (spec 2026-12-07 CalDAV): the account signs in, the calendar is found
+    and read, the next bookings are listed, and a write is tried (a quarter hour on January 1, 2000, deleted at once). Exit 0 when the
+    calendar is read and the room can book in it, as for Google."""
+    calendar = config.calendar
+    reason = caldav_not_configured_reason(calendar)
+    if reason:
+        print(f"CalDAV calendar not configured: {reason}", file=out)
+        return 1
+    provider = (provider_factory or CalDAVCalendarProvider)()
+    provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
+    provider.joins_teams = _joins_teams(config)
+    url, username = calendar.caldav_url.strip(), calendar.caldav_username.strip()
+    if not await provider.authenticate({"url": url, "username": username, "password_file": calendar.caldav_credentials_path}):
+        print(f"Could not sign in to the calendar server: {provider.problem}", file=out)
+        return 1
+    print(f"Calendar server: signed in as {username}", file=out)
+    try:
+        info = await provider.get_calendar(url)
+        print(f"Calendar: {info['name']} ({info.get('url') or info['id']})", file=out)
+        await print_bookings(provider, url, out)
+    except LookupError:
+        print(provider.unreadable_words(url) + ".", file=out)
+        return 1
+    except CalDAVError as e:
+        print(f"The calendar could not be read: {e}.", file=out)
+        return 1
+    try:
+        await provider.check_booking(url)
+    except CalendarWriteRefused:
+        print(f"Bookings: {username} may only read this calendar, so the door sign and the room page cannot book it. On the server, "
+              "give the room's account write access to it.", file=out)
+        return 1
+    except CalDAVError as e:
+        print(f"Bookings: whether the room can book could not be tried: {e}.", file=out)
+        return 1
+    print("Bookings: the door sign and the room page can book this calendar.", file=out)
+    report_room_bookings(config, out, "caldav", "the calendar")
     return 0
 
 

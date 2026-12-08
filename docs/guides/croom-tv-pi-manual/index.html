@@ -51,7 +51,7 @@
 <!-- 01 -->
 <section class="section new-page">
   <div class="section-head"><p class="kicker">Section 01 · Overview</p><h2>The TV Pi runs the room; every other device is a window onto it</h2></div>
-  <p class="lede">One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, or a Microsoft 365 room mailbox), joins Google Meet and Zoom, and Jitsi Meet on a server the room names, when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If <span class="chip">croom</span> stops, both screens say they can't reach the room.</p>
+  <p class="lede">One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, a Microsoft 365 room mailbox, or a calendar on your own server over CalDAV), joins Google Meet and Zoom, and Jitsi Meet on a server the room names, when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If <span class="chip">croom</span> stops, both screens say they can't reach the room.</p>
 
   <div class="diagram">
     <div class="node"><p class="kicker">On the table</p><h3>Touch Pi</h3><p>Shows the room page <span class="ui">/</span>: Join, bookings, Options, Settings, touchpad.</p></div>
@@ -87,7 +87,7 @@
     <tbody>
       <tr><td>tv</td><td>Pairs with and controls the TV over the network; wakes it and switches its input before every join. Always registered.</td></tr>
       <tr><td>meeting</td><td>Owns the TV's Chromium (screensaver page <span class="chip">/tv</span> between calls) and the Google Meet, Zoom and Jitsi Meet providers.</td></tr>
-      <tr><td>calendar</td><td>Reads the room's calendar every 15 seconds (Google Calendar, or a Microsoft 365 room mailbox) and keeps the bookings made at the room's screens.</td></tr>
+      <tr><td>calendar</td><td>Reads the room's calendar every 15 seconds (Google Calendar, a Microsoft 365 room mailbox, or a calendar on your own server over CalDAV) and keeps the bookings made at the room's screens.</td></tr>
       <tr><td>devices</td><td>Camera pan, tilt, zoom and presets; speaker volume; microphone level.</td></tr>
       <tr><td>laptop</td><td>Laptop mode, only when <span class="chip">laptop.enabled</span> is true.</td></tr>
       <tr><td>control</td><td>The web server on 8080: room page, door sign, TV page, API, Settings, device check-in.</td></tr>
@@ -157,7 +157,7 @@
   <h3 class="sub">Network</h3>
   <ul>
     <li><strong>In:</strong> TCP 8080 from the touch Pi, door sign and laptops on the LAN, and TCP 8443 for the same pages over HTTPS; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.</li>
-    <li><strong>Out:</strong> the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, and ESPN for door sign scores. The full list is in Section 13.</li>
+    <li><strong>Out:</strong> the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, ESPN for door sign scores, and the MQTT broker of building systems when they are switched on. The full list is in Section 13.</li>
     <li><strong>Never to the other screens.</strong> The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.</li>
   </ul>
   </div>
@@ -219,6 +219,7 @@ rm ~/google-service-account.json ~/zoom-credentials.json
       <tr><td><strong>--enable-ui</strong></td><td>Enables the first prototype's Qt touch UI. Not used in Croom rooms.</td></tr>
       <tr><td><strong>--no-service</strong></td><td>Installs everything and creates no systemd service: nothing starts the room at boot, and the installer ends with the two commands that start it by hand. Not with <strong>--enable-ui</strong>.</td></tr>
       <tr><td><strong>CROOM_REPO=…</strong></td><td>Environment variable overriding the pip source (default <span class="chip">git+https://github.com/amirhmoradi/croom.to.git</span>, branch main). Builds a release named <span class="chip">local-&lt;epoch&gt;</span>.</td></tr>
+      <tr><td><strong>CROOM_UPDATE_SOURCE=…</strong></td><td>An <span class="chip">https://</span> git mirror the room installs and updates from, instead of GitHub, with <span class="chip">CROOM_UPDATE_BRANCH</span> (default main), <span class="chip">CROOM_UPDATE_HOLD</span> (a tag or commit to hold the room at), <span class="chip">CROOM_UPDATE_DOOR_SIGN</span> (<span class="chip">github</span>, <span class="chip">none</span> or the address of a list of door sign releases) and <span class="chip">CROOM_UPDATE_BROWSER_DOWNLOAD_HOST</span> (a mirror of Playwright's downloads). The first release is built from the mirror and named by its commit; its own helper writes <span class="chip">/etc/croom/update-source.json</span> before the switch. When it refuses, the install stops: a release this run built is removed, the running one is kept. Refused together with a <span class="chip">CROOM_REPO</span> that names another source.</td></tr>
     </tbody>
   </table>
   <div class="callout"><p class="kicker">Good to know</p><p>The installer must run under <span class="chip">sudo</span> from the desktop user: <span class="chip">$SUDO_USER</span> becomes the service user. Run as root without sudo, it needs <span class="chip">--user NAME</span> for the room's account; otherwise it stops. The finishing text prints the exact <span class="chip">--check-calendar</span>, <span class="chip">--check-zoom</span> and <span class="chip">--sign-in-meet</span> commands for this Pi.</p></div>
@@ -316,11 +317,12 @@ sudo reboot</pre>
       <tr><td>meeting.dialogs.acknowledge</td><td>9 phrases</td><td>Meetings</td><td>One-button notices the room presses at once.</td></tr>
       <tr><td>meeting.dialogs.ask_everything</td><td>false</td><td>Meetings</td><td>Every dialog waits for a tap on the table.</td></tr>
       <tr><td>meeting.controls.reactions</td><td>Thumbs Up, Clap, Heart, Joy, Open Mouth, Tada</td><td>Meetings</td><td><span class="chip">[]</span> hides Reactions.</td></tr>
-      <tr><td>calendar.providers</td><td>room files [google]</td><td>Calendar</td><td><span class="chip">google</span>, <span class="chip">microsoft</span>, or empty for no calendar. Only the first is used.</td></tr>
+      <tr><td>calendar.providers</td><td>room files [google]</td><td>Calendar</td><td><span class="chip">google</span>, <span class="chip">microsoft</span>, <span class="chip">caldav</span>, or empty for no calendar. Only the first is used.</td></tr>
       <tr><td>calendar.google_credentials_path</td><td>""</td><td>Calendar</td><td><span class="chip">/etc/croom/google-service-account.json</span></td></tr>
       <tr><td>calendar.google_calendar_id</td><td>""</td><td>Calendar</td><td><span class="chip">c_…@resource.calendar.google.com</span></td></tr>
       <tr><td>calendar.sync_interval_seconds</td><td>15</td><td>—</td><td>How often the room reads its calendar: a meeting the room is added to shows within this. An unedited 60 (the old default) is read as 15.</td></tr>
       <tr><td>calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path</td><td>""</td><td>Calendar</td><td>A Microsoft 365 room mailbox: read, and booked in when the application may write to it (Section 05). The secret's file is <span class="chip">/etc/croom/microsoft-credentials.json</span>.</td></tr>
+      <tr><td>calendar.caldav_url, caldav_username, caldav_credentials_path</td><td>""</td><td>Calendar</td><td>A calendar on your own server (CalDAV): read, and booked in when the room's account may write to it (Section 05). The address is <span class="chip">https://</span> only. The password's file is <span class="chip">/etc/croom/caldav-credentials.json</span>.</td></tr>
       <tr><td>calendar.booking_start, booking_end</td><td>08:00, 18:00</td><td>Calendar (live)</td><td>On the quarter hour; end after start.</td></tr>
       <tr><td>control.enabled, host, port</td><td>true, 0.0.0.0, 8080</td><td>Refused</td><td>Settings refuses to change them.</td></tr>
       <tr><td>control.https_port</td><td>8443</td><td>By hand</td><td>The same pages over HTTPS; 0 turns it off. No page of Settings offers it.</td></tr>
@@ -340,6 +342,7 @@ sudo reboot</pre>
       <tr><td>ai.*</td><td>false in room files</td><td>—</td><td>From the first prototype. Nothing reads it, and no Settings page shows it.</td></tr>
       <tr><td>dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds</td><td>true, "", "", 30</td><td>AI &amp; dashboard</td><td>URL <span class="chip">http://&lt;dashboard&gt;:3001</span>. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With <span class="chip">enabled: false</span> or no URL the room reports to no dashboard.</td></tr>
       <tr><td>notes.enabled, speech_kind, speech_address, speech_model, text_kind, text_address, text_model, language, allow_outside, keep_hours, keep_words, credentials_path, jitsi_servers</td><td>false, openai_compatible, "", "", openai_compatible, "", "", any, false, 24, true, "", []</td><td>AI &amp; dashboard</td><td>Meeting notes' services: off, no address and no model unless typed, 24 hours, the words kept. An address outside the network must be https:// and is refused until allow_outside is on. Check sends a recording that ships with the room and fixed texts. jitsi_servers: the Jitsi Meet servers your organization runs, whose calls a room may take notes of, each also in meeting.jitsi_domains; empty, no call allows notes. Verified against stand-ins only.</td></tr>
+      <tr><td>building.enabled, broker_host, broker_port, security, user, credentials_path, discovery_prefix, send_title</td><td>false, "", 8883, tls, "", "", homeassistant, false</td><td>AI &amp; dashboard</td><td>The room's state for building systems over MQTT: off, no broker unless typed. TLS always, except <span class="chip">none</span> for a broker on this network. send_title: whether the next booking's title is sent too. credentials_path is /etc/croom/mqtt-credentials.json once a password is saved. Applied at a restart. Verified against a stand-in broker, and once against Mosquitto and Home Assistant in containers.</td></tr>
       <tr><td>data_dir</td><td>""</td><td>—</td><td>Overrides <span class="chip">/var/lib/croom</span>.</td></tr>
     </tbody>
   </table>
@@ -353,8 +356,10 @@ sudo reboot</pre>
       <tr><td>/etc/croom/zoom-credentials.json</td><td>Zoom SDK pair, plus the server-to-server values and room user.</td><td>Installer <span class="chip">--zoom-credentials</span>, or <span class="ui">Settings › Meetings</span>: upload, USB or Type the keys.</td><td><span class="chip">croom --check-zoom</span>; <span class="ui">Check › Zoom keys</span></td></tr>
       <tr><td>/etc/croom/teams-credentials.json</td><td>The Azure Communication Services connection string Teams needs, <span class="chip">{"connection_string": "endpoint=…;accesskey=…"}</span>.</td><td><span class="ui">Settings › Meetings</span>: Teams key, Upload or From USB stick. No installer option.</td><td><span class="ui">Settings › Meetings</span> says "Key for &lt;resource&gt;"</td></tr>
       <tr><td>/etc/croom/notes-credentials.json</td><td>The meeting notes services' keys, <span class="chip">{"speech_key": "…", "text_key": "…"}</span>, either alone.</td><td><span class="ui">Settings › AI &amp; dashboard</span>: Keys of the services, Type the keys, Upload or From USB stick. No installer option.</td><td><span class="ui">Settings › AI &amp; dashboard</span> says which services have a key; Check the services</td></tr>
+      <tr><td>/etc/croom/mqtt-credentials.json</td><td>The password of the room's user on the MQTT broker of building systems, <span class="chip">{"password": "…"}</span>.</td><td><span class="ui">Settings › AI &amp; dashboard</span>: Type the password, Upload or From USB stick. No installer option.</td><td><span class="ui">Check › Building systems</span></td></tr>
       <tr><td>/var/lib/croom/teams-library/2.0.0/</td><td>Microsoft's calling library for Teams, not part of Croom.</td><td><span class="ui">Settings › Meetings</span>: Teams calling library, Download from npm (accepts Microsoft's licence terms).</td><td><span class="ui">Settings › Meetings</span> says whether it is on the room</td></tr>
       <tr><td>/etc/croom/microsoft-credentials.json</td><td>The Microsoft 365 app's client secret, <span class="chip">{"client_secret": "…"}</span>.</td><td><span class="ui">Settings › Calendar</span>: Type the secret, Upload or From USB stick. No installer option.</td><td><span class="chip">croom --check-calendar</span>; <span class="ui">Check › Calendar</span></td></tr>
+      <tr><td>/etc/croom/caldav-credentials.json</td><td>The password of the room's account on a CalDAV server (on Nextcloud, an app password), <span class="chip">{"password": "…"}</span>.</td><td><span class="ui">Settings › Calendar</span>: Type the password, Upload or From USB stick. No installer option.</td><td><span class="chip">croom --check-calendar</span>; <span class="ui">Check › Calendar</span></td></tr>
       <tr><td>Google session</td><td>Cookies in <span class="chip">/var/lib/croom/meet-profile</span>.</td><td><span class="ui">Sign in to Google</span>, or <span class="chip">croom --sign-in-meet</span>.</td><td><span class="ui">Check › Google sign-in</span></td></tr>
       <tr><td>TV keys</td><td><span class="chip">tv-client-key</span> or <span class="chip">tv-&lt;hash&gt;-key</span> in the data folder, one per brand and address.</td><td>Pairing from the table.</td><td><span class="chip">croom --check-tv</span>; <span class="ui">Check › TV</span></td></tr>
       <tr><td>Settings PIN</td><td><span class="chip">settings-pin.json</span> (scrypt hash).</td><td>First Settings open.</td><td>—</td></tr>
@@ -375,7 +380,7 @@ sudo reboot</pre>
     <thead><tr><th>Page</th><th>What it changes on the TV Pi</th></tr></thead>
     <tbody>
       <tr><td>Room</td><td>Name, location, company, the Pi's own time zone, and the language of the room's screens.</td></tr>
-      <tr><td>Calendar</td><td>Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live).</td></tr>
+      <tr><td>Calendar</td><td>Which calendar: Google Calendar, Microsoft 365, your own server (CalDAV) or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For CalDAV: calendar address, user name, password (Type the password, Upload, From USB stick). For each of them: booking hours (live).</td></tr>
       <tr><td>Meetings</td><td>Platforms (Zoom, Google Meet, Jitsi Meet, Microsoft Teams and BigBlueButton), the Jitsi Meet servers and the Jitsi server key, the BigBlueButton servers, the Teams key and the Teams calling library (Download from npm), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and <span class="ui">Sign in to Google</span>.</td></tr>
       <tr><td>Devices</td><td>Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live).</td></tr>
       <tr><td>TV</td><td>Opens <span class="ui">Options › TV</span>: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input).</td></tr>
@@ -467,7 +472,9 @@ sudo reboot</pre>
   <div class="callout"><p class="kicker">Good to know</p><p>With the placeholder calendar address or a missing key, the screens still accept bookings, but they stay "Not in Google Calendar yet" forever. A calendar shared read-only does the same, with "The room's calendar does not take bookings from Croom: share it with the service account with Make changes to events."</p></div>
 
   <h3 class="sub">A Microsoft 365 room mailbox instead</h3>
-  <p><span class="ui">Settings › Calendar</span> offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and <span class="ui">Join now</span> joins the ones with a Zoom or Google Meet link, a link on one of the room's Jitsi Meet servers, or a Teams meeting when the room joins Teams. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role <span class="chip">Application Calendars.ReadWrite</span> on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as <span class="chip">/etc/croom/microsoft-credentials.json</span> (mode 600). <span class="chip">croom --check-calendar</span> signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in <span class="chip">microsoft/</span> under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (<span class="chip">docs/reference.md</span>, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.</p>
+  <p><span class="ui">Settings › Calendar</span> offers Google Calendar, Microsoft 365, your own server (CalDAV) or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and <span class="ui">Join now</span> joins the ones with a Zoom or Google Meet link, a link on one of the room's Jitsi Meet servers, or a Teams meeting when the room joins Teams. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role <span class="chip">Application Calendars.ReadWrite</span> on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as <span class="chip">/etc/croom/microsoft-credentials.json</span> (mode 600). <span class="chip">croom --check-calendar</span> signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in <span class="chip">microsoft/</span> under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (<span class="chip">docs/reference.md</span>, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.</p>
+  <h3 class="sub">A calendar on your own server (CalDAV) instead</h3>
+  <p>With <span class="ui">Your own server (CalDAV)</span> chosen, the page takes the calendar's address (or the server's, and the room finds the account's calendar), the room's user name on the server, and its password (on Nextcloud, an app password), which is saved as <span class="chip">/etc/croom/caldav-credentials.json</span> (mode 600). The room speaks <span class="chip">https://</span> only and checks the server's certificate against the room computer's own authorities. The screens show the calendar's bookings and <span class="ui">Join now</span> joins them as for the other calendars; Use now, Book room, Cancel and End now write to the calendar when the room's account may, and the bookings are kept in <span class="chip">caldav/</span> under the data directory. <span class="chip">croom --check-calendar</span> signs in, names the calendar and its address, lists the bookings and says whether the room's screens book. The steps are in the reference (<span class="chip">docs/reference.md</span>, Read a calendar on your own server (CalDAV)). Tested against a stand-in and Radicale and Nextcloud in containers, not in a real room; SOGo, Baïkal, Open-Xchange and Zimbra are not tried.</p>
 </section>
 
 <!-- 06 -->
@@ -719,7 +726,7 @@ sudo systemctl start croom</pre>
 
   <h3 class="sub">Updating the TV Pi</h3>
   <ol class="steps">
-    <li>Open <span class="ui">Settings › Software</span>. The TV Pi's card shows its version, the newest commit of main on GitHub, and the changes between them.</li>
+    <li>Open <span class="ui">Settings › Software</span>. The TV Pi's card shows its version, the newest commit of main on GitHub (or of the branch of a mirror root named), and the changes between them.</li>
     <li>Tap <span class="ui">Update</span>. The card shows each step as it runs.</li>
     <li>Wait. If a meeting is on, the switch waits for it to end, up to 30 minutes, then goes ahead.</li>
   </ol>
@@ -728,7 +735,7 @@ sudo systemctl start croom</pre>
   <table class="plain">
     <thead><tr><th>Step</th><th>What the helper does</th></tr></thead>
     <tbody>
-      <tr><td><strong>Build</strong></td><td>New venv in <span class="chip">/opt/croom/releases/&lt;commit&gt;</span>, <span class="chip">pip install git+https://github.com/amirhmoradi/croom.to.git@&lt;commit&gt;</span> (40-minute limit), Playwright's Chromium, an import check, <span class="chip">python -m croom.admin --check</span>.</td></tr>
+      <tr><td><strong>Build</strong></td><td>New venv in <span class="chip">/opt/croom/releases/&lt;commit&gt;</span>, <span class="chip">pip install git+https://github.com/amirhmoradi/croom.to.git@&lt;commit&gt;</span> (or <span class="chip">git+&lt;mirror&gt;@&lt;commit&gt;</span>; 40-minute limit), Playwright's Chromium, an import check, <span class="chip">python -m croom.admin --check</span>.</td></tr>
       <tr><td><strong>Switch</strong></td><td>Moves the <span class="chip">/opt/croom/venv</span> link in one step, restarts croom, restarts the helper on the new release.</td></tr>
       <tr><td><strong>Watch</strong></td><td>3 minutes. No answer: link back, restart on the old release.</td></tr>
       <tr><td><strong>Keep</strong></td><td>Two releases: the running one and the previous one.</td></tr>
@@ -736,11 +743,12 @@ sudo systemctl start croom</pre>
   </table>
   </div>
   <ul>
-    <li><strong>Refused</strong> for a commit not on main, during a meeting, a restart or a Wi-Fi change, and while a saved config waits ("Restart now first, then update"). Joins are refused while it runs: "The room is updating: it restarts in a few minutes".</li>
+    <li><strong>Refused</strong> for a commit not on main (or the mirror's branch) or, with a hold, not the held version, during a meeting, a restart or a Wi-Fi change, and while a saved config waits ("Restart now first, then update"). Joins are refused while it runs: "The room is updating: it restarts in a few minutes".</li>
     <li><strong>A cut-off build never touches the running release.</strong> Unfinished folders are swept at the helper's next start.</li>
     <li><strong>Switch back to</strong> offers the previous release, only if its helper starts.</li>
     <li><strong>Update all</strong> queues the touch Pi and door sign first and the TV Pi last. The pages on the touch Pi, the TV and the door sign reload themselves when the TV Pi comes back with other page files (<code>page</code> in <code>/api/status</code>).</li>
     <li><strong>GitHub</strong> is asked without an account (60 requests an hour per address), cached 10 minutes; "Can't check for updates right now" when it doesn't answer.</li>
+    <li><strong>A mirror of your own, and a version held.</strong> Root names them over SSH: <span class="chip">sudo /opt/croom/venv/bin/python -m croom.admin --update-source https://git.example.org/it/croom.to.git --branch stable --hold v2.4.0</span> (<span class="chip">--update-source show</span> shows it, <span class="chip">--update-source github</span> goes back to GitHub and main). They are kept in <span class="chip">/etc/croom/update-source.json</span> (root, 644); the card says "Updates from git.example.org, stable (set over SSH)" and Settings cannot change it. With a hold the card says "Held at v2.4.0 (abc1234)" and offers that version only (<span class="ui">Move to v2.4.0</span> when it is older than the running one); <span class="ui">Switch back to</span> a release from before mirrors says it updates from GitHub again. The room reads the mirror from its own partial clone, <span class="chip">/var/lib/croom/update-source.git</span>, and the helper from another, <span class="chip">/var/lib/croom-admin/source.git</span>. While the room's user keeps passwordless sudo, the file protects nothing. The whole of it, with the door sign's list of releases, is in the reference (<span class="chip">docs/reference.md</span>, Updates from a mirror of your own).</li>
   </ul>
   <div class="callout dark"><p class="kicker">Updates don't re-run the installer</p><p>An update from Settings › Software replaces only the Python release. Unit files, udev rules, sudoers, apt packages, the keyboard layout and the TV's screen mode (1920x1080 at 60 Hz) are refreshed only by an installer run. When a release changes any of those, or the card says "This TV Pi can't update itself until its installer has been run once more", run the installer by hand:</p>
 <pre style="margin-top:6px">cd ~/croom.to &amp;&amp; git pull &amp;&amp; sudo bash installer/install.sh &amp;&amp; sudo reboot   <span class="c"># keeps config and keys</span></pre></div>
@@ -802,7 +810,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
     <tbody>
       <tr><td>croom -c CONFIG</td><td>Runs the agent, as the unit does.</td><td>The desktop session</td><td>1 on failure</td></tr>
       <tr><td>-v, --debug</td><td>INFO or DEBUG logging.</td><td>—</td><td>—</td></tr>
-      <tr><td>--check-calendar</td><td>Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings, tests writing and says whether the room's screens book (a room that only reads still exits 0).</td><td>Network; readable key</td><td>0 ok, 1 not</td></tr>
+      <tr><td>--check-calendar</td><td>Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings, tests writing and says whether the room's screens book (a room that only reads still exits 0). For a CalDAV room: signs in, names the calendar and its address, lists the bookings and says whether the room's screens book (a room whose account may only read the calendar exits 1).</td><td>Network; readable key</td><td>0 ok, 1 not</td></tr>
       <tr><td>--check-zoom</td><td>Validates the credentials, mints a signature, gets a token and the room's ZAK.</td><td>Network</td><td>0 ok (also with no room user), 1 not</td></tr>
       <tr><td>--check-tv</td><td>Looks at the configured TV through a new connection (never wakes, pairs or switches), or lists TVs found.</td><td>Service user (key is 600)</td><td>0 answered, 1 not</td></tr>
       <tr><td>--check-laptop</td><td>Shows the pin, the GPIO chip and where the MeetUp is.</td><td>Service stopped</td><td>0 pin usable, 1 not</td></tr>
@@ -868,8 +876,12 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>Update failed during a build step</td><td>pip, GitHub or the network.</td><td>Read the card's lines and <span class="chip">journalctl -u croom-admin</span>; try again.</td></tr>
       <tr><td>"The update was cut off before it was finished"</td><td>Power cut or helper restart mid-build.</td><td>Nothing changed; update again.</td></tr>
       <tr><td>"This TV Pi can't update itself until its installer has been run once more"</td><td>The release needs installer changes.</td><td>Run the installer by hand (Section 10).</td></tr>
-      <tr><td>"Can't check for updates right now"</td><td>api.github.com unreachable, or 60 requests an hour used.</td><td>Check the network to GitHub; try later.</td></tr>
+      <tr><td>"Can't check for updates right now"</td><td>api.github.com unreachable, or 60 requests an hour used; with a mirror, the mirror unreachable.</td><td>Check the network to GitHub; try later.</td></tr>
       <tr><td>"Restart now first, then update"</td><td>A saved change waits for a restart.</td><td>Tap Restart now, then Update.</td></tr>
+      <tr><td>"The update source in /etc/croom/update-source.json is not root's: fix it over SSH"</td><td>The file is not root's, or others can write it. Nothing is updated, not even from GitHub.</td><td><span class="chip">sudo chown root:root /etc/croom/update-source.json &amp;&amp; sudo chmod 644 /etc/croom/update-source.json</span></td></tr>
+      <tr><td>"/etc/croom is not root's alone, so the update source can't be trusted: fix it over SSH"</td><td><span class="chip">/etc/croom</span> is not owned by root, or others can write it.</td><td><span class="chip">sudo chown root /etc/croom &amp;&amp; sudo chmod go-w /etc/croom</span></td></tr>
+      <tr><td>"That version is from before updates from a mirror: it would update from GitHub again"</td><td>The update or the hold names a commit older than updates from a mirror.</td><td>Hold, or update to, a newer version.</td></tr>
+      <tr><td>"The version this room is held at, v2.4.0, is not on stable of git.example.org"</td><td>The held tag or commit is not on the mirror's branch.</td><td>Push the tag to that branch, or change the hold with <span class="chip">--update-source</span>.</td></tr>
       <tr><td>Join refused: "The room is updating: it restarts in a few minutes"</td><td>An update is running.</td><td>Wait.</td></tr>
     </tbody>
   </table>
@@ -961,6 +973,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>Google: "Key creation is not allowed"</td><td>Organisation policy.</td><td>Turn off "Disable service account key creation" for the project.</td></tr>
       <tr><td>"Microsoft 365 calendar not configured: …" / "Could not sign in to Microsoft 365: …"</td><td>A missing or wrong tenant ID, client ID, room mailbox or client secret.</td><td>Put them right in Settings › Calendar; restart; run Check › Calendar. The steps are in the reference.</td></tr>
       <tr><td>"Book this room in Outlook: booking here is not set up."</td><td>The room's application may only read its Microsoft 365 room mailbox.</td><td>Book the room in Outlook, or give the application the permission to write (the reference, "Read a Microsoft 365 room calendar", step 5): the room then books by itself.</td></tr>
+      <tr><td>"CalDAV calendar not configured: …" / "Could not sign in to the calendar server: …"</td><td>A missing calendar address, user name or password; a wrong password; a server certificate the room computer does not trust.</td><td>Put them right in Settings › Calendar (for a certificate from your organization's own authority, add the authority to the room computer); restart; run Check › Calendar. The steps are in the reference.</td></tr>
     </tbody>
   </table>
 
@@ -990,8 +1003,10 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>/etc/croom/google-service-account.json</td><td>room user, 600</td><td>Google service-account key</td></tr>
       <tr><td>/etc/croom/zoom-credentials.json</td><td>room user, 600</td><td>Zoom keys</td></tr>
       <tr><td>/etc/croom/microsoft-credentials.json</td><td>room user, 600</td><td>Microsoft 365 client secret, only for a Microsoft 365 calendar</td></tr>
+      <tr><td>/etc/croom/caldav-credentials.json</td><td>room user, 600</td><td>CalDAV password, only for a CalDAV calendar</td></tr>
       <tr><td>/etc/croom/teams-credentials.json</td><td>room user, 600</td><td>Azure Communication Services key, only for a room that joins Teams</td></tr>
       <tr><td>/etc/croom/notes-credentials.json</td><td>room user, 600</td><td>The meeting notes services' keys, only for services that ask for one</td></tr>
+      <tr><td>/etc/croom/mqtt-credentials.json</td><td>room user, 600</td><td>MQTT broker password, only for building systems</td></tr>
       <tr><td>/opt/croom/venv</td><td>link</td><td>Points at <span class="chip">releases/&lt;commit&gt;/venv</span>, the running release; two kept</td></tr>
       <tr><td>/opt/croom/releases/&lt;commit&gt;/</td><td>root</td><td>A release: its venv and <span class="chip">VERSION</span></td></tr>
       <tr><td>/opt/croom/VERSION</td><td>root, 644</td><td>Running release's commit</td></tr>
@@ -1010,6 +1025,9 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>…/door-sign/, meet-capture-*.zip</td><td></td><td>Door sign APKs (two newest); Meet captures (three newest)</td></tr>
       <tr><td>…/sign-pictures/</td><td>room user, files 600</td><td>The room's own photographs for the door sign, twelve at most: <span class="chip">own-&lt;16 hex&gt;.jpg</span> and its <span class="chip">-small.jpg</span>, each made by the room from an upload. One deleted by hand is gone from the room at its next start</td></tr>
       <tr><td>/var/lib/croom-admin/admin-state.json</td><td>root, 600</td><td>Helper's record: restarts, updates, previous release, Wi-Fi changes</td></tr>
+      <tr><td>/etc/croom/update-source.json</td><td>root, 644</td><td>Where updates come from: a mirror, its branch, a hold, the door sign's releases. Only when root named one</td></tr>
+      <tr><td>/var/lib/croom-admin/source.git/</td><td>root (in a 700 folder)</td><td>The helper's partial clone of the mirror</td></tr>
+      <tr><td>/var/lib/croom/update-source.git/</td><td>room user</td><td>The room's partial clone of the mirror, for Settings › Software</td></tr>
       <tr><td>/run/croom-admin.sock</td><td>root:group, 660</td><td>Helper socket</td></tr>
       <tr><td>/etc/systemd/system/croom*.service</td><td>root</td><td>Units</td></tr>
       <tr><td>/etc/sudoers.d/croom</td><td>root, 440</td><td><span class="chip">systemctl start|restart croom</span> for the desktop user</td></tr>
@@ -1036,11 +1054,16 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>Out, TV</td><td>LG 3000/3001; Samsung 8002 (and 8001); Sony 80; Roku 8060; Fire TV 5555; Google TV 6466, 6467</td><td>TV control</td></tr>
       <tr><td>Out, HTTPS</td><td>www.googleapis.com, oauth2.googleapis.com</td><td>Google Calendar API</td></tr>
       <tr><td>Out, HTTPS</td><td>login.microsoftonline.com, graph.microsoft.com</td><td>Microsoft 365 calendar, only when it is the room's calendar</td></tr>
+      <tr><td>Out, HTTPS</td><td>your CalDAV server</td><td>A calendar on your own server, only when it is the room's calendar</td></tr>
       <tr><td>Out, HTTPS</td><td>meet.google.com, accounts.google.com, meet.googleapis.com</td><td>Google Meet; Meet participants API (only with <span class="chip">meeting.meet_api_domain</span>)</td></tr>
       <tr><td>Out, HTTPS</td><td>zoom.us, api.zoom.us, source.zoom.us</td><td>Zoom tokens, the room's ZAK, the SDK 6.5.0 scripts</td></tr>
-      <tr><td>Out, HTTPS</td><td>api.github.com, github.com</td><td>Update check and builds; door sign releases</td></tr>
+      <tr><td>Out, HTTPS</td><td>api.github.com, github.com</td><td>Update check and builds; door sign releases (not with a mirror)</td></tr>
+      <tr><td>Out, HTTPS</td><td>the mirror named in /etc/croom/update-source.json</td><td>Update check and builds, instead of GitHub</td></tr>
+      <tr><td>Out, HTTPS</td><td>pypi.org and files.pythonhosted.org, or the index named in /etc/pip.conf</td><td>Python packages, when a release is built</td></tr>
+      <tr><td>Out, HTTPS</td><td>Playwright's download host, or the mirror named with --browser-download-host</td><td>The meeting browser, when a release is built</td></tr>
       <tr><td>Out, HTTP</td><td>&lt;dashboard&gt;:3001</td><td>Dashboard enrolment, then a WebSocket authenticated with the room's device key</td></tr>
       <tr><td>Out, HTTPS</td><td>site.api.espn.com</td><td>Door sign scores, only while a school is on</td></tr>
+      <tr><td>Out, MQTT</td><td>&lt;broker&gt;:8883 (TLS) or the port set</td><td>Building systems, only when switched on</td></tr>
     </tbody>
   </table>
 

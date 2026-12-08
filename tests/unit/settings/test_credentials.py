@@ -32,7 +32,7 @@ def test_zoom_summaries():
     ("google", dict(GOOGLE_KEY, private_key=""), "This Google key has no private_key: download a new key for the service account"),
     ("zoom", {"sdk_client_id": "REPLACE_ME", "sdk_client_secret": "x"}, "These Zoom credentials have no sdk_client_id (or it is still REPLACE)"),
     ("google", [1, 2], "This is not a JSON file: a key file is the .json file the console downloads"),
-    ("calendar", GOOGLE_KEY, "The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams key or the meeting notes services' keys"),
+    ("calendar", GOOGLE_KEY, "The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams key, the meeting notes services' keys, a CalDAV password or the MQTT broker's password"),
 ])
 def test_a_key_that_is_not_what_it_is_saved_as_is_refused_naming_what_it_is(kind, data, words):
     with pytest.raises(CredentialError, match="^" + words.replace("(", r"\(").replace(")", r"\)") + "$"):

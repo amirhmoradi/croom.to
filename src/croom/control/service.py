@@ -57,7 +57,7 @@ from croom.notes.room import NO_ORGANIZER as NOTES_NO_ORGANIZER
 from croom.notes.room import NotesRefused, RoomNotes
 from croom.notes.store import NotesStore
 from croom.notes.store import well_formed as notes_link_well_formed
-from croom.settings.apk import ApkError, ApkStore
+from croom.settings.apk import DOOR_SIGN_OFF, ApkError, ApkStore
 from croom.settings.checkin import (APK_KINDS, COMMIT_KINDS, DEVICE_ID_HEADER, KINDS, SIGN_CAMERA_USER, TOKEN_HEADER, CheckinError,
                                    Registry)
 from croom.settings.checks import CheckBusy, Checks
@@ -66,6 +66,8 @@ from croom.settings.credentials import MAX_KEY_FILE, CredentialError, Credential
 from croom.settings.devices import find_devices as find_room_devices
 from croom.settings.devices import find_usb_cameras, offer, offer_usb_camera
 from croom.settings.github import CANT_CHECK, GitHub, GitHubError, is_commit
+from croom.settings.update_source import UpdateSourceError, normalized
+from croom.settings.updates import BEFORE_FEATURE, PolicyError, UpdatePolicy
 from croom.settings.pin import UNLOCK_SECONDS, PinError, PinLocked, PinStore
 from croom.settings.schema import BY_PATH, SettingError
 from croom.settings.sign_pictures import KEY as OWN_PICTURE
@@ -360,7 +362,9 @@ class ControlService(Service):
         dashboard: the dashboard client (croom.dashboard.client.DashboardClient), which Settings › Check › Dashboard asks where the
             room stands with the dashboard; None in a room whose dashboard is off.
         github: what Settings › Software asks GitHub (croom.settings.github.GitHub: the newest version and the changes); None asks
-            nothing and says "Can't check for updates right now" (from_config makes the real one).
+            nothing and says "Can't check for updates right now" (from_config makes the real one). The config's update_source_dir
+            (/etc/croom from from_config) names where update-source.json may choose another source, branch or hold instead
+            (croom.settings.updates, spec 2026-12-07 updates from a mirror); a named source is cloned in data_dir/update-source.git.
         registry: the devices that check in (croom.settings.checkin.Registry: the touch Pi's agent, the door sign); None opens the
             config's devices_file, devices.json beside settings_file when the config names none (from_config: the data directory), or
             keeps it in memory when the config names neither.
@@ -488,6 +492,10 @@ class ControlService(Service):
         self._notes: Optional[RoomNotes] = notes
         self._find_devices = find_devices or find_room_devices
         self._github = github
+        source_dir = self.config.get("update_source_dir")
+        source_clone = Path(self.config["data_dir"]) / "update-source.git" if self.config.get("data_dir") else None
+        self._updates: Optional[UpdatePolicy] = (UpdatePolicy(github, Path(source_dir) if source_dir else None, source_clone)
+                                                 if github is not None else None)
         if registry is None:
             devices_file = self.config.get("devices_file") or (
                 Path(self.config["settings_file"]).parent / "devices.json" if self.config.get("settings_file") else None)
@@ -496,7 +504,7 @@ class ControlService(Service):
         if apks is None and github is not None:
             apk_dir = self.config.get("apk_dir") or (
                 Path(self.config["settings_file"]).parent / "door-sign" if self.config.get("settings_file") else None)
-            apks = ApkStore(github, Path(apk_dir)) if apk_dir else None
+            apks = ApkStore(github, Path(apk_dir), mode=self._door_sign_mode) if apk_dir else None
         self._apks = apks
         # Where Settings › Check's capture of Google Meet goes (the data directory), and whether one runs now
         capture_dir = self.config.get("capture_dir") or (
@@ -505,9 +513,11 @@ class ControlService(Service):
         self._capturing = False
         self._last_capture: Optional[Dict[str, Any]] = None
         self._arm = CaptureArm(meeting, self._armed_capture) if meeting is not None else None
+        self.building = None      # the building systems' MQTT publisher, set by the agent when it runs (for Settings › Check)
         self._checks = checks if checks is not None else Checks(
             self._editor.config, tv=tv, laptop=laptop, meeting=meeting, discover=discover, dashboard=dashboard,
-            https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only))
+            https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only),
+            building=lambda: self.building)
         # The settings the room applies at once (spec 2026-10-29, section 4): the rest wait for a restart
         self._editor.on_change(("calendar.booking_start", "calendar.booking_end"), self._apply_booking_hours)
         self._editor.on_change(("control.camera_presets",), self._apply_preset_names)
@@ -592,6 +602,7 @@ class ControlService(Service):
                 "notes_dir": str(data_dir / "notes"),   # Meeting notes, one encrypted file per meeting (croom.notes.store)
                 "data_dir": str(data_dir),   # where the room keeps Microsoft's calling library for Teams, once downloaded
                 "config_file": CONFIG_PATHS[0],
+                "update_source_dir": "/etc/croom",   # update-source.json, root's: where updates come from (spec 2026-12-07)
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
                 "laptop_unavailable": header_problem(),
             },
@@ -716,7 +727,9 @@ class ControlService(Service):
         app.router.add_get("/api/settings/credentials", self._handle_credentials)
         app.router.add_post("/api/settings/credentials/zoom/typed", self._handle_zoom_typed)
         app.router.add_post("/api/settings/credentials/microsoft/typed", self._handle_microsoft_typed)
+        app.router.add_post("/api/settings/credentials/caldav/typed", self._handle_caldav_typed)
         app.router.add_post("/api/settings/credentials/notes/typed", self._handle_notes_typed)
+        app.router.add_post("/api/settings/credentials/mqtt/typed", self._handle_mqtt_typed)
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
         app.router.add_get("/api/settings/usb-files", self._handle_usb_files)
@@ -1587,6 +1600,28 @@ class ControlService(Service):
         mic = self._mic()
         return mic.state() if mic is not None else dict(self.NO_DEVICES, level=0, device_level=0, device=None)
 
+    def building_facts(self) -> Dict[str, Any]:
+        """What the room tells building systems over MQTT (spec 2026-12-07 building systems, croom.building.publisher), from the state
+        /api/status draws from: whether a booking is under way, whether the room is in use (a call joined or joining, the laptop on the
+        room's camera and microphone, or someone counted at the last look), whether people are counted and how many, and today's next
+        booking's start and title (the publisher sends the title only when Settings allows it)."""
+        events = list(self._calendar.events) if self._calendar is not None else []
+        booked = any(e.is_happening_now() for e in events)     # with a link or without: a booking of the room is under way
+        now = datetime.now(timezone.utc)
+        upcoming = next((e for e in self._today_events() if e.start_time > now), None)
+        occupancy = self._occupancy_status()
+        counting = bool(occupancy.get("enabled"))
+        count = occupancy.get("count") if counting else None
+        seen = isinstance(count, int) and not isinstance(count, bool) and count > 0
+        return {
+            "booked": booked,
+            "in_use": self._meeting_state() in IN_PROGRESS_STATES or bool(self._laptop_refusal()) or seen,
+            "counting": counting,
+            "people": count,
+            "next_start": upcoming.start_time.astimezone().isoformat(timespec="seconds") if upcoming is not None else None,
+            "next_title": getattr(upcoming, "title", None) if upcoming is not None else None,
+        }
+
     def _occupancy_status(self) -> Dict[str, Any]:
         """The people in the room as last counted (devices/occupancy.py); {"enabled": False} in a room that does not count them."""
         occupancy = getattr(self._devices, "occupancy", None)
@@ -2433,6 +2468,17 @@ class ControlService(Service):
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_microsoft(data.get("secret")))
 
+    async def _handle_caldav_typed(self, request: web.Request) -> web.Response:
+        """{"password"}: the password of the room's account on its CalDAV server typed at the page, saved as the CalDAV credentials
+        file (spec 2026-12-07 CalDAV). It is never logged, and never read back."""
+        refused = self._settings_refusal(request, post=True)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None:
+            return self._error_response("Send a JSON object", 400)
+        return await self._credential_answer(self._credentials.save_typed_caldav(data.get("password")))
+
     def _teams_library_dir(self) -> Optional[Path]:
         folder = self.config.get("data_dir")
         return Path(folder) if folder else None
@@ -2539,6 +2585,17 @@ class ControlService(Service):
         return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key"),
                                                                                      data.get("mail_password")))
 
+    async def _handle_mqtt_typed(self, request: web.Request) -> web.Response:
+        """{"password"}: the MQTT broker's password typed at the page (spec 2026-12-07 building systems), saved as its key file. It is
+        never logged, and never read back."""
+        refused = self._settings_refusal(request, post=True)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None:
+            return self._error_response("Send a JSON object", 400)
+        return await self._credential_answer(self._credentials.save_typed_mqtt(data.get("password")))
+
     async def _handle_notes_check(self, request: web.Request) -> web.Response:
         """Check the meeting notes services as Settings has them saved: a recording that ships with the room to the speech service,
         fixed texts to the language model (croom.notes.check). {"ok", "enabled", "services": [{"service", "title", "ok", "where",
@@ -2643,7 +2700,8 @@ class ControlService(Service):
             return None
         try:
             calendar = self._editor.config().calendar
-            own = {(calendar.google_calendar_id or "").strip().lower(), (calendar.microsoft_room_mailbox or "").strip().lower()}
+            own = {(calendar.google_calendar_id or "").strip().lower(), (calendar.microsoft_room_mailbox or "").strip().lower(),
+                   (calendar.caldav_username or "").strip().lower()}
         except (SettingError, AttributeError):
             own = set()
         lowered = organizer.lower()
@@ -2972,11 +3030,39 @@ class ControlService(Service):
                 continue
             if card["kind"] not in COMMIT_KINDS:
                 continue
-            if self._github is None:
+            if self._updates is None:
                 card.update(newest=None, running=None, changes=None, more=0, up_to_date=None, error=CANT_CHECK)
             else:
-                card.update(await asyncio.to_thread(self._github.summary, card["version"] or None))
+                told = card.get("source")    # what the agent said of its source, before the summary puts the TV Pi's there
+                card.update(await asyncio.to_thread(self._updates.summary, card["version"] or None))
+                elsewhere = self._touch_source_differs(dict(card, source=told))
+                if elsewhere:
+                    card["source_differs"] = elsewhere
         return cards
+
+    def _door_sign_mode(self) -> str:
+        """Where the door sign's releases come from: "github", "none" or a manifest's URL (the update source file's door_sign)."""
+        if self._updates is None:
+            return "github"
+        try:
+            return self._updates.source().door_sign_mode
+        except UpdateSourceError:
+            return "none"
+
+    def _touch_source_differs(self, card: Dict[str, Any]) -> Optional[str]:
+        """The words for a touch Pi whose agent updates from another source or branch than the TV Pi's (an agent that says nothing
+        updates from GitHub and main); None when they are the same. The whole URL is compared, normalized."""
+        try:
+            source = self._updates.source()
+        except UpdateSourceError:
+            return None
+        told = card.get("source") if isinstance(card.get("source"), dict) else {}
+        url = told.get("url") if isinstance(told.get("url"), str) and told.get("url") else "https://github.com/amirhmoradi/croom.to.git"
+        branch = told.get("branch") if isinstance(told.get("branch"), str) and told.get("branch") else "main"
+        if normalized(url) == normalized(source.url) and branch == source.branch:
+            return None
+        return (f"The touch Pi updates from {normalized(url)}, {branch}; the TV Pi from {normalized(source.url)}, {source.branch}: "
+                "run install-kiosk.sh on it with KIOSK_REPO_URL")
 
     async def _tv_software(self) -> Dict[str, Any]:
         if self._without_helper() is not None:
@@ -2991,10 +3077,12 @@ class ControlService(Service):
         card: Dict[str, Any] = {"available": True, "version": version.get("version", "unknown"), "installed": version.get("installed"),
                                 "previous": version.get("previous"),
                                 "update": {key: value for key, value in update.items() if key != "ok"}}
-        if self._github is None:
+        if version.get("previous_from_github"):
+            card["previous_from_github"] = True    # switching back would bring the room back to GitHub and main
+        if self._updates is None:
             card.update(newest=None, running=None, changes=None, more=0, up_to_date=None, error=CANT_CHECK)
         else:
-            card.update(await asyncio.to_thread(self._github.summary, card["version"]))
+            card.update(await asyncio.to_thread(self._updates.summary, card["version"]))
         return card
 
     async def _software_body(self, request: web.Request) -> Tuple[Optional[Dict[str, Any]], Optional[web.Response]]:
@@ -3093,11 +3181,32 @@ class ControlService(Service):
         if device != "tv":
             if "version_code" in data:
                 return self._error_response("A touch Pi is updated to a commit of main, not to a door sign release", 400)
+            refusal = await asyncio.to_thread(self._touch_refusal, self._registry.get(device), commit)
+            if refusal:
+                return self._error_response(refusal, 409)
             return self._queue(device, "update", {"updating": True}, commit=commit)
         response = await self._admin_answer("update", {"updating": True}, commit=commit)
         if response.status == 200:
             logger.info(f"Update of the TV Pi to {commit} asked for from Settings")
         return response
+
+    def _touch_refusal(self, card: Dict[str, Any], commit: str) -> Optional[str]:
+        """Why a touch Pi may not be given `commit` (spec 2026-12-07, 3.5 and 3.6): its agent updates from another source or branch, or,
+        on a branch other than main, the commit is from before updates from a mirror (its agent would fetch main). None otherwise."""
+        if self._updates is None:
+            return None
+        differs = self._touch_source_differs(card)
+        if differs:
+            return differs
+        try:
+            source = self._updates.source()
+            if source.branch != "main" and not self._updates.has_feature(commit):
+                return BEFORE_FEATURE
+        except (UpdateSourceError, PolicyError) as e:
+            return str(e)
+        except GitHubError:
+            return CANT_CHECK
+        return None
 
     async def _handle_software_rollback(self, request: web.Request) -> web.Response:
         """{"device": "tv"}: switch back to the version kept before the running one, watched as an update is."""
@@ -3137,16 +3246,22 @@ class ControlService(Service):
         refusal = self._laptop_refusal()
         if refusal:
             return self._error_response(refusal, 409)
-        if self._github is None:
+        if self._updates is None:
             return self._error_response(CANT_CHECK, 503)
         try:
-            commit = (await asyncio.to_thread(self._github.newest))["commit"]
+            commit = await asyncio.to_thread(self._updates.target)    # the held version, or the newest of the branch
+        except PolicyError as e:
+            return self._error_response(str(e), 409)
         except GitHubError:
             return self._error_response(CANT_CHECK, 503)
         updating: List[str] = []
         errors: List[str] = []
         for device in self._registry.devices():
             if device["kind"] not in COMMIT_KINDS or device["version"] == commit or device["job"] is not None:
+                continue
+            refusal = await asyncio.to_thread(self._touch_refusal, device, commit)
+            if refusal:
+                errors.append(refusal)
                 continue
             try:
                 self._registry.queue(device["id"], "update", {"commit": commit})
@@ -3175,7 +3290,7 @@ class ControlService(Service):
         summary = await asyncio.to_thread(self._apks.summary, None)
         newest = summary["newest"]
         if summary["error"] or newest is None:
-            if summary["error"]:
+            if summary["error"] and summary["error"] != DOOR_SIGN_OFF:    # with no source for them, the signs are left as they are
                 errors.append(summary["error"])
             return
         for device in signs:

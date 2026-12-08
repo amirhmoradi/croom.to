@@ -128,9 +128,11 @@ AUTOMATIC = (("auto", "Automatic"),)   # the devices' choice before the room's o
 URL = r"https?://[^\s/$.?#][^\s]*"
 NO_SPACES = r"\S+"
 # The room's calendar (spec 2026-11-29). "" is no calendar: the room works with pasted links only.
-CALENDARS = (("google", "Google Calendar"), ("microsoft", "Microsoft 365"), ("", "No calendar"))
+CALENDARS = (("google", "Google Calendar"), ("microsoft", "Microsoft 365"), ("caldav", "Your own server (CalDAV)"), ("", "No calendar"))
 GOOGLE, MICROSOFT = ("calendar.providers", "google"), ("calendar.providers", "microsoft")
-BOOKABLE = ("calendar.providers", ("google", "microsoft"))   # the calendars the room's screens can book in
+CALDAV = ("calendar.providers", "caldav")   # a calendar on the organization's own server (spec 2026-12-07 CalDAV)
+BOOKABLE = ("calendar.providers", ("google", "microsoft", "caldav"))   # the calendars the room's screens can book in
+HTTPS_URL = r"https://[^\s/@?#]+(/\S*)?"   # a CalDAV address: https only (the password goes with every request), no user in it
 # A tenant's or an application's ID as Entra shows it (a tenant may also be named by its domain)
 GUID = r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
 TENANT = GUID + r"|[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+"
@@ -160,6 +162,17 @@ NOTES_ADDRESSES = ("notes.speech_address", "notes.text_address")
 MAIL_HOST = r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\[?[0-9A-Fa-f:.]+\]?"
 MAIL_SECURITY = (("starttls", "STARTTLS, required and verified (usually port 587)"), ("tls", "TLS from the first byte (usually port 465)"),
                  ("none", "No encryption: only for a relay on this network"))
+# Building systems over MQTT (spec 2026-12-07, croom.building.publisher): the room's state sent to a broker the organization names
+BUILDING = "building"
+BUILDING_WORDS = ("When you switch it on, the room publishes a few facts to an MQTT broker your organization names, and Home Assistant "
+                  "finds them by its MQTT discovery: whether the room is booked now, whether it is in use, the number of people while "
+                  "Count the people in the room is on, and when today's next booking starts. Never a picture, a sound or a person's "
+                  "name; the next booking's title only if you allow it below. The room sends, and takes nothing from the broker. "
+                  "Verified against a stand-in broker, and once against Mosquitto and Home Assistant in containers. Applies after a "
+                  "restart.")
+GROUPS[BUILDING] = ("Building systems (MQTT)", BUILDING_WORDS)
+BUILDING_SECURITY = (("tls", "TLS, verified (usually port 8883)"), ("none", "No encryption: only for a broker on this network"))
+TOPIC_PREFIX = r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*"
 ON_NETWORK_HTTP = ("An address on your network may be http://, and what is sent then crosses your network unencrypted; one outside it "
                    "must be https:// and needs Allow services outside this network")
 
@@ -193,6 +206,12 @@ SCHEMA: List[Setting] = [
             pattern_words="the room mailbox's address, such as room@example.com",
             help="The room's own mailbox in Exchange Online: its calendar is the one the room reads"),
     Setting("calendar.microsoft_credentials_path", "Client secret", "calendar", "credential", max_length=4096, when=MICROSOFT),
+    Setting("calendar.caldav_url", "Calendar address", "calendar", "text", max_length=2048, pattern=HTTPS_URL, when=CALDAV,
+            pattern_words="an https:// address, such as https://cloud.example.org",
+            help="The room's calendar's own address, or the server's: the room then finds the account's calendar, when it has one"),
+    Setting("calendar.caldav_username", "User name", "calendar", "text", max_length=254, pattern=r"[^:\s][^:]*", when=CALDAV,
+            pattern_words="a user name with no colon", help="The room's own account on the calendar server"),
+    Setting("calendar.caldav_credentials_path", "Password", "calendar", "credential", max_length=4096, when=CALDAV),
     Setting("calendar.booking_start", "Bookings from", "calendar", "time", step=15, live=True, when=BOOKABLE,
             help="The first start time the door sign and the room page offer"),
     Setting("calendar.booking_end", "Bookings until", "calendar", "time", step=15, live=True, when=BOOKABLE,
@@ -345,6 +364,26 @@ SCHEMA: List[Setting] = [
             help="Blank when the relay takes mail from the room without a sign-in. The password goes with the keys of the services"),
     Setting("notes.mail_from", "Sender's address", "ai", "text", max_length=254, pattern=MAILBOX, pattern_words="an address such as "
             "rooms@example.org", group=NOTES, live=True, help="The address the mail comes from"),
+    # Building systems over MQTT (spec 2026-12-07): read when the room software starts
+    Setting("building.enabled", "Send the room's state to an MQTT broker", "ai", "switch", group=BUILDING,
+            help="Off until you switch it on: until then no connection is opened and nothing is sent"),
+    Setting("building.broker_host", "MQTT broker", "ai", "text", max_length=253, pattern=MAIL_HOST,
+            pattern_words="a host name or an address, such as mqtt.example.org, without mqtts://", group=BUILDING,
+            help="The broker the room publishes to, such as Home Assistant's Mosquitto add-on or your building system's"),
+    Setting("building.broker_port", "MQTT broker port", "ai", "number", range=(1, 65535), integer=True, group=BUILDING,
+            help="8883 for TLS, often 1883 for a broker on your network with no encryption"),
+    Setting("building.security", "How the broker is reached", "ai", "choice", choices=BUILDING_SECURITY, group=BUILDING,
+            help="The broker's certificate and name are always checked against the room computer's trusted authorities. No "
+                 "encryption only for a broker on your network: the room's state then crosses your network in the clear"),
+    Setting("building.user", "MQTT user name", "ai", "text", max_length=200, group=BUILDING,
+            help="Blank when the broker takes the room without a sign-in"),
+    Setting("building.credentials_path", "MQTT password", "ai", "credential", max_length=4096, group=BUILDING,
+            help="The password of the user name above, kept on the room computer and never shown again"),
+    Setting("building.discovery_prefix", "Home Assistant discovery prefix", "ai", "text", max_length=100, pattern=TOPIC_PREFIX,
+            pattern_words="topic levels of letters, digits, - and _, such as homeassistant", group=BUILDING,
+            help="Where Home Assistant looks for new devices: homeassistant unless you changed it there"),
+    Setting("building.send_title", "Send the next booking's title", "ai", "switch", group=BUILDING,
+            help="Off: the next booking's start is sent, never its title. On: its title too, which can name a person or a project"),
 ]
 
 BY_PATH: Dict[str, Setting] = {s.path: s for s in SCHEMA}
@@ -578,6 +617,13 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
         problem = mail_problem(host, get_path(data, "notes.mail_security", "starttls") or "starttls", allow_outside)
         if problem:
             errors["notes.mail_host"] = problem
+    broker = get_path(data, "building.broker_host", None)
+    if "building.broker_host" not in errors and isinstance(broker, str) and broker.strip():
+        from croom.building.where import text_problem as broker_problem
+
+        problem = broker_problem(broker, get_path(data, "building.security", "tls") or "tls")
+        if problem:
+            errors["building.broker_host"] = problem
     if "notes.jitsi_servers" not in errors:
         problem = _notes_servers_problem(get_path(data, "notes.jitsi_servers", None), get_path(data, "meeting.jitsi_domains", None))
         if problem:

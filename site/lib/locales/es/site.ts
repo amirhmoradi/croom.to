@@ -349,12 +349,14 @@ export const SITE_ES: SiteCopy = {
           "Google, para el calendario de la sala y para Google Meet.",
           "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
           "Servidores de BigBlueButton, solo si los indicas: la sala carga las páginas de la reunión de esos servidores, y de ningún otro. Probado solo con una simulación.",
+          "Tu propio servidor de calendario (CalDAV), solo si la sala lee allí su calendario.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
           "El servicio de voz a texto y el modelo de lenguaje que elegiste, solo mientras una sala toma notas, y cuando alguien pulsa Check en Settings. Las notas de reunión vienen desactivadas, y solo se han probado con simulaciones de esos servicios.",
           "El relé de correo que indiques, solo cuando una persona en la mesa pide enviar las notas de una reunión al organizador de la reserva. El envío de las notas por correo viene desactivado, y solo se ha probado con la simulación de un servidor de correo.",
-          "Tu propio panel de control, si tienes uno.",
-          "GitHub, para buscar una versión más reciente de Croom.",
+          "El bróker MQTT que indiques, solo si activas los sistemas del edificio: si la sala está reservada y en uso, cuántas personas hay en ella mientras se cuentan, y cuándo empieza su próxima reserva (su título solo si lo permites). Nunca una imagen ni un sonido. Viene desactivado, y se ha probado con la simulación de un bróker, y una vez con Mosquitto y Home Assistant en contenedores.",
+          "Tu propio panel de control, si tienes uno. No reenvía nada, salvo que le des un webhook para avisos: entonces envía a ese webhook el nombre de una sala, y cuándo se desconectó o volvió.",
+          "GitHub, o el espejo que indiques, para buscar una versión más reciente de Croom.",
           "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
         ],
       },
@@ -380,7 +382,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la contraseña del bróker MQTT, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {

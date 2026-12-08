@@ -78,6 +78,34 @@
         },
         "adminPassword": {
           "type": "string"
+        },
+        "metricsToken": {
+          "type": "string"
+        },
+        "alertWebhookUrl": {
+          "type": "string"
+        },
+        "alertWebhookToken": {
+          "type": "string"
+        }
+      }
+    },
+    "alerts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "webhookFormat": {
+          "enum": [
+            "json",
+            "ntfy",
+            "matrix",
+            "slack-compatible"
+          ]
+        },
+        "offlineMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
         }
       }
     },

@@ -60,6 +60,20 @@
     return "Version " + short(commit) + (when ? ", " + when : "");
   }
 
+  // A held version (spec 2026-12-07 updates from a mirror): what a card says of it instead of "Newest"; "" without a hold
+  function heldWords(card) {
+    if (!card.held || !card.held.commit) return "";
+    const name = card.held.name.length === 40 ? short(card.held.name) : card.held.name;
+    if (card.up_to_date) return "Up to date (held at " + name + ")";
+    return "Held at " + name + " (" + card.held.short + ")" + (card.older ? ": older than the version it runs" : "");
+  }
+
+  // Where updates come from, under the cards, when it is not GitHub and main with no hold; set by root over SSH only
+  function sourceWords(source) {
+    if (!source || (source.github && source.branch === "main" && !source.hold)) return "";
+    return "Updates from " + source.where + ", " + source.branch + (source.hold ? ", held at " + source.hold : "") + " (set over SSH)";
+  }
+
   function drawSoftware(host) {
     let gone = false;
     let timer = null;
@@ -77,13 +91,15 @@
     tv.dataset.device = "tv";
     tv.hidden = true;
     const others = make("div", "software-devices");   // the touch Pi's and the door sign's cards
+    const source = make("p", "note software-source");  // where updates come from, when it is not GitHub and main
+    source.hidden = true;
     const stopped = make("div", "software-stopped");   // the page has stopped reading: the device it waits for has been away 10 minutes
     const stoppedWords = make("p", "note");
     const checkAgain = button("Check again", "quiet software-again", "refresh-cw");
     stopped.append(stoppedWords, checkAgain);
     stopped.hidden = true;
     checkAgain.addEventListener("click", () => { stopped.hidden = true; read(); });
-    root.append(loading, bar, stopped, tv, others);
+    root.append(loading, bar, stopped, tv, others, source);
     host.append(root);
 
     // --- the TV Pi's card: built once, filled at each reading
@@ -119,6 +135,10 @@
     function fill(answer) {
       card = answer.tv || {};
       tv.hidden = false;
+      const from = card.source || ((answer.devices || []).find((d) => d.source && d.source.where) || {}).source;
+      source.textContent = sourceWords(from);
+      source.title = from && source.textContent ? from.command + " … (root only, in " + from.file + ")" : "";
+      source.hidden = !source.textContent;
       tv.classList.toggle("unavailable", !card.available);
       if (!card.available) {
         version.textContent = card.error || NOT_AVAILABLE;
@@ -136,9 +156,13 @@
       // The newest and the changes between
       changes.replaceChildren();
       if (card.error) newest.textContent = card.error;
+      else if (heldWords(card)) newest.textContent = heldWords(card);
       else if (card.up_to_date) newest.textContent = "Up to date";
       else if (card.newest) newest.textContent = "Newest: " + short(card.newest.commit) + (day(card.newest.date) ? ", " + day(card.newest.date) : "");
       else newest.textContent = "";
+      if (card.off_branch && card.source) {
+        newest.textContent += (newest.textContent ? ". " : "") + "The version this TV Pi runs is not on " + card.source.branch + " of " + card.source.where;
+      }
       newest.classList.toggle("software-current", Boolean(card.up_to_date));
       if (card.changes && card.changes.length && !card.up_to_date) {
         for (const change of card.changes) {
@@ -154,8 +178,11 @@
       // Update: to the newest, when there is a newer one and nothing is under way
       update.hidden = !(card.newest && !card.up_to_date) || busy;
       update.dataset.commit = card.newest ? card.newest.commit : "";
+      P.labelWithIcon(update, card.older && card.held ? "Move to " + card.held.name : "Update", "refresh-cw");
       back.hidden = !card.previous || busy;
-      P.labelWithIcon(back, "Switch back to " + short(card.previous), "return");
+      // A release from before updates from a mirror would update from GitHub again: said before the button is pressed
+      P.labelWithIcon(back, "Switch back to " + short(card.previous) + (card.previous_from_github ? " (updates from GitHub)" : ""), "return");
+      back.title = card.previous_from_github ? "Switching back to " + short(card.previous) + " updates from GitHub again" : "";
       // What came of the last update, and its lines while it works (and when it did not work)
       notice.hidden = true;
       notice.classList.remove("ok");
@@ -360,5 +387,5 @@
   // The other devices' Software cards: draw(box, answer, again) at each reading of the page (see the top of this file)
   S.softwareCard = (draw) => { cards.push(draw); };
   // What those cards say as the TV Pi's does
-  S.softwareWords = { short: short, day: day, versionWords: versionWords, UNDER_WAY: UNDER_WAY };
+  S.softwareWords = { short: short, day: day, versionWords: versionWords, heldWords: heldWords, UNDER_WAY: UNDER_WAY };
 })();

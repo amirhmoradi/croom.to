@@ -1,0 +1,15 @@
+# One scrape job for a Croom dashboard, to add under scrape_configs in your prometheus.yml.
+# The dashboard serves /metrics only when METRICS_TOKEN is set in its .env (32 characters or more).
+# Put the same token, alone, in the file named by credentials_file, readable by Prometheus only:
+#   openssl rand -hex 32 | tee /etc/prometheus/croom-metrics-token     # then METRICS_TOKEN=<the same> in .env
+# The token is the only guard of /metrics: scrape over a network you trust, or over HTTPS through your proxy.
+scrape_configs:
+  - job_name: croom-dashboard
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/croom-metrics-token
+    static_configs:
+      - targets: ["dashboard.example.com:3001"]

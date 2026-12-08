@@ -243,6 +243,11 @@ class CalendarConfig:
     microsoft_client_id: str = ""
     microsoft_room_mailbox: str = ""
     microsoft_credentials_path: str = ""
+    # A calendar on the organization's own CalDAV server (spec 2026-12-07 CalDAV): the calendar's address or the server's (https://),
+    # the room's user name there, and the file that holds its password (/etc/croom/caldav-credentials.json on a room device)
+    caldav_url: str = ""
+    caldav_username: str = ""
+    caldav_credentials_path: str = ""
 
     def __post_init__(self):
         # Every room's config.yaml has the old default, 60, written out (the installer and Settings write the whole section). Read
@@ -321,6 +326,39 @@ class NotesConfig:
         for name in ("mail_host", "mail_user", "mail_from"):
             value = getattr(self, name)
             setattr(self, name, value.strip() if isinstance(value, str) else "")
+
+
+@dataclass
+class BuildingConfig:
+    """The room's state for building systems over MQTT (spec 2026-12-07 building systems): off until switched on, and nothing is sent
+    until then. The broker's password is in credentials_path (/etc/croom/mqtt-credentials.json on a room device), never in this file."""
+    enabled: bool = False
+    broker_host: str = ""           # a host name or an address, no scheme
+    broker_port: int = 8883
+    security: str = "tls"           # "tls" (verified), or "none" (only for a broker on this network)
+    user: str = ""                  # blank: no sign-in
+    credentials_path: str = ""
+    discovery_prefix: str = "homeassistant"
+    send_title: bool = False        # the next booking's title: off, so that no title leaves the room unless chosen
+
+    def __post_init__(self):
+        self.enabled = _flag(self.enabled, False, "building.enabled")
+        self.send_title = _flag(self.send_title, False, "building.send_title")
+        try:
+            port = int(self.broker_port)
+        except (TypeError, ValueError):
+            port = 0
+        if not 1 <= port <= 65535:
+            logger.warning(f"building.broker_port should be a port from 1 to 65535, not {self.broker_port!r}: using 8883")
+            port = 8883
+        self.broker_port = port
+        if self.security not in ("tls", "none"):
+            logger.warning(f"building.security should be tls or none, not {self.security!r}: using tls")
+            self.security = "tls"
+        for name in ("broker_host", "user", "credentials_path", "discovery_prefix"):
+            value = getattr(self, name)
+            setattr(self, name, value.strip() if isinstance(value, str) else "")
+        self.discovery_prefix = self.discovery_prefix.strip("/") or "homeassistant"
 
 
 @dataclass
@@ -431,6 +469,7 @@ class Config:
     calendar: CalendarConfig = field(default_factory=CalendarConfig)
     ai: AIConfig = field(default_factory=AIConfig)
     notes: NotesConfig = field(default_factory=NotesConfig)
+    building: BuildingConfig = field(default_factory=BuildingConfig)   # building systems over MQTT (spec 2026-12-07)
     audio: AudioConfig = field(default_factory=AudioConfig)
     video: VideoConfig = field(default_factory=VideoConfig)
     display: DisplayConfig = field(default_factory=DisplayConfig)
@@ -468,6 +507,8 @@ class Config:
                               ("control", ControlConfig), ("updates", UpdateConfig), ("security", SecurityConfig)):
             if data.get(name) is not None:
                 setattr(config, name, section(**data[name]))
+        if data.get("building") is not None:      # building systems over MQTT (spec 2026-12-07)
+            config.building = BuildingConfig(**data["building"])
 
         return config
 
@@ -511,6 +552,9 @@ class Config:
                 "microsoft_client_id": self.calendar.microsoft_client_id,
                 "microsoft_room_mailbox": self.calendar.microsoft_room_mailbox,
                 "microsoft_credentials_path": self.calendar.microsoft_credentials_path,
+                "caldav_url": self.calendar.caldav_url,
+                "caldav_username": self.calendar.caldav_username,
+                "caldav_credentials_path": self.calendar.caldav_credentials_path,
             },
             "ai": {
                 "enabled": self.ai.enabled,
@@ -538,6 +582,16 @@ class Config:
                 "keep_words": self.notes.keep_words,
                 "credentials_path": self.notes.credentials_path,
                 "jitsi_servers": list(self.notes.jitsi_servers),
+            },
+            "building": {
+                "enabled": self.building.enabled,
+                "broker_host": self.building.broker_host,
+                "broker_port": self.building.broker_port,
+                "security": self.building.security,
+                "user": self.building.user,
+                "credentials_path": self.building.credentials_path,
+                "discovery_prefix": self.building.discovery_prefix,
+                "send_title": self.building.send_title,
             },
             "audio": {
                 "backend": self.audio.backend,

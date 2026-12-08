@@ -351,12 +351,14 @@ export const SITE_DE: SiteCopy = {
           "Google, für den Kalender des Raums und für Google Meet.",
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "BigBlueButton-Servern, nur wenn du welche angibst: Der Raum lädt die Seiten eines Meetings von diesen Servern und von keinem anderen. Nur an einer Simulation getestet.",
+          "Dein eigener Kalenderserver (CalDAV), nur wenn der Raum dort seinen Kalender liest.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
           "Dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, nur während ein Raum Notizen macht, und wenn jemand in „Settings“ auf „Check“ tippt. Besprechungsnotizen sind standardmäßig aus und nur an Simulationen dieser Dienste getestet.",
           "Dem Mail-Relay, das du angibst, nur wenn jemand am Tisch darum bittet, die Notizen einer Besprechung per E-Mail an die Person zu schicken, die die Buchung organisiert hat. Das Senden der Notizen per E-Mail ist standardmäßig aus und nur an einer Simulation eines Mailservers getestet.",
-          "Deinem eigenen Dashboard, falls du eines betreibst.",
-          "GitHub, um nach einer neueren Version von Croom zu suchen.",
+          "Dem MQTT-Broker, den du angibst, nur wenn du die Gebäudesysteme einschaltest: ob der Raum gebucht und belegt ist, wie viele Personen darin sind, solange sie gezählt werden, und wann seine nächste Buchung beginnt (ihr Titel nur, wenn du es erlaubst). Nie ein Bild oder ein Ton. Das ist standardmäßig aus und an einer Simulation eines Brokers getestet, und einmal mit Mosquitto und Home Assistant in Containern.",
+          "Deinem eigenen Dashboard, falls du eines betreibst. Es gibt nichts weiter, außer du gibst ihm einen Webhook für Warnungen: Dann schickt es diesem Webhook den Namen eines Raums und wann der Raum offline ging oder zurückkam.",
+          "GitHub oder der Mirror, den du angibst, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
         ],
       },
@@ -382,7 +384,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel oder das Passwort deines eigenen Kalenderservers, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, das Passwort des MQTT-Brokers, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {
