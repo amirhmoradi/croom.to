@@ -91,6 +91,17 @@ def test_the_spec_records_the_owners_answers_and_their_steps():
     decided = SPEC[SPEC.index("## 11. Decided by the owner on 2026-12-08"):]
     for needle in ("**Keyless**", "**CycloneDX only**", "**sigstore-python on the room**", "**The dashboard image stays unpublished**",
                    "**Immutable releases**", "### The owner's steps (repository settings)", "Enable release immutability",
-                   "Allow GitHub Actions to create and approve pull requests", "### What phase 2 built"):
+                   "opens an issue", "### What phase 2 built"):
         assert needle in decided, needle
     assert "## 11. Decisions the owner makes" not in SPEC
+    steps = decided[decided.index("### The owner's steps (repository settings)"):]
+    assert "4. **General › Releases › Enable release immutability.**" in steps and "\n5. " not in steps
+    assert '"Allow GitHub Actions to create and approve pull requests" stays off' in steps  # it would let every workflow approve
+
+
+def test_reference_says_which_key_is_kept_and_where():
+    who = flat(REFERENCE[REFERENCE.index("**Who signs.**"):])[:1500]
+    assert "No key is kept anywhere" not in REFERENCE
+    assert "No key signs the Sigstore signatures" in who
+    assert "the door sign's Android key, kept in the `release` environment's secrets" in who
+    assert "refreshed by a weekly workflow that proposes a new one in an issue" in who

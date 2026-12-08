@@ -466,15 +466,16 @@ not check signatures yet**: it still installs commits of its branch, as
 | `croom-<version>.release.json` | The release statement: the repository, the tag, the commit, and the SHA-256 of the room's, the package's and the dashboard's bills of materials. It is written for a room to read before it installs a version, which no room does yet. |
 | `door-sign-<versionCode>.cdx.json` | The door sign app: the libraries of its release build, and the people model with its SHA-256. |
 
-**Who signs.** No key is kept anywhere: each signature is made by a release job of this repository (`package.yml`,
+**Who signs.** No key signs the Sigstore signatures, and none is kept for them: each is made by a release job of this repository (`package.yml`,
 `image.yml` or `door-sign.yml`) running on the tag, with a certificate that Sigstore issues for a few minutes against that
 run's GitHub identity. The job waits in the GitHub environment `release` until the project's owner approves the run, and
 refuses to sign when that environment asks for no reviewer. Before it attaches anything it verifies each signature twice,
 with Sigstore's trusted root of the day and with the one the release's own commit carries
-(`src/croom/admin/sigstore-trusted-root.json`, refreshed by a weekly pull request), and checks that the certificate names
+(`src/croom/admin/sigstore-trusted-root.json`, refreshed by a weekly workflow that proposes a new one in an issue), and checks that the certificate names
 the repository, the workflow, the tag, the commit, the environment `release` and one of GitHub's own runners. The door
 sign's APK is built by the workflow with no key; only its release job, after the approval, signs it with the door sign's
-Android key, then keyless.
+Android key, kept in the `release` environment's secrets and given to that job alone, then keyless. That Android key is
+the only key the releases use.
 
 **Check a file** with cosign 3, the version the workflows sign with (whether older versions read these bundles was not
 tried). The package, for example:

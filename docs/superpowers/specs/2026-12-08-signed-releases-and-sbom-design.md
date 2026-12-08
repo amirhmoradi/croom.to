@@ -137,7 +137,8 @@ sigstore-python takes `--offline` or a full `--trust-config` file ("Offline veri
 **Proposed: the trusted root travels inside the room's software, never from the mirror.** A room builds a version from its commit
 (pip installs `git+<source>@<commit>`), so a file only a workflow wrote would never reach it: the trusted root is a file in the
 repository (`src/croom/admin/sigstore-trusted-root.json`, in the package data). A scheduled workflow fetches the current one through
-Sigstore's TUF repository (the runner is online, and its TUF client checks the chain) and opens a pull request when it changed; the
+Sigstore's TUF repository (the runner is online, and its TUF client checks the chain) and, when it changed, pushes it to a branch and
+opens an issue that links it (the owner opens the pull request, so its checks run as on any other); the
 release job verifies its own bundles against the committed file and attaches nothing that fails. So the version a room runs carries the
 trusted root of its day, and the room verifies the next version with it. A mirror or a site with no route out never supplies one, so a
 hostile mirror cannot swap it.
@@ -422,7 +423,9 @@ Plan: `../plans/2026-12-08-signed-releases.md`.
   signed with the Android key in the release job alone, then keyless): two approvals for a `v*` tag, one for a `door-sign-*` tag.
 - `src/croom/admin/sigstore-trusted-root.json` in the package data (it holds the keys of Rekor v1's log and of a Rekor v2 log,
   `log2025-1.rekor.sigstore.dev`; which of the two the release jobs' signatures land in is seen at the first release, unknown 6),
-  and `sigstore-trusted-root.yml`, which proposes a new one every week.
+  and `sigstore-trusted-root.yml`, which proposes a new one every week: it pushes the branch `sigstore-trusted-root` and opens an issue
+  (or comments the open one) linking it, with no right on pull requests. It opens no pull request itself, since that needs the
+  setting that lets every workflow's token approve pull requests; the owner opens it, and its checks run.
 
 Tried: the scripts' tests; the image's tests in a Debian 13 container; sigstore-python 4.6.0 verifying a real keyless bundle
 (cosign's own v3.1.6 release, Rekor v1) against the committed trusted root in a container with no network. Not tried: a signature
@@ -439,5 +442,6 @@ None of these is made by a workflow or by an agent through GitHub's API.
 3. **The `release` environment's secrets** for the door sign: `DOOR_SIGN_KEYSTORE_BASE64` (the `.jks` file, `base64 -w0`),
    `DOOR_SIGN_KEYSTORE_PASSWORD`, `DOOR_SIGN_KEY_ALIAS`, `DOOR_SIGN_KEY_PASSWORD`.
 4. **General › Releases › Enable release immutability.**
-5. **Actions › General › Workflow permissions: "Allow GitHub Actions to create and approve pull requests"**, for the trusted root's
-   weekly pull request (3.6). A pull request a workflow opens starts no checks of its own: close and reopen it to run them.
+
+"Allow GitHub Actions to create and approve pull requests" stays off: it would let every workflow's token approve pull requests
+across the repository. The weekly trusted root refresh needs no such right.

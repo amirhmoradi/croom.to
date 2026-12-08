@@ -10,12 +10,12 @@ no room code.
 **Architecture:** two standard-library scripts the workflows call, `.github/scripts/sbom.py` (the CycloneDX files) and
 `.github/scripts/release.py` (the gate, the certificate check, the release statement, the trusted root, the door sign's tag), and
 one shell script, `.github/scripts/sign_release_files.sh`, that each release job runs to sign and verify. The trusted root a room
-will verify with is a file of the package, `src/croom/admin/sigstore-trusted-root.json`, refreshed by a weekly pull request.
+will verify with is a file of the package, `src/croom/admin/sigstore-trusted-root.json`, refreshed by a weekly workflow that pushes a branch and opens an issue.
 
 ## Global constraints
 
 - Repository settings are the owner's (the `release` environment and its reviewer, the tag rules, the Android key's secrets,
-  immutable releases, Actions opening pull requests): no workflow and no agent makes them. A release job refuses to sign when the
+  immutable releases): no workflow and no agent makes them. A release job refuses to sign when the
   environment asks for no reviewer, since GitHub creates a missing environment with no protection.
 - Only the release job of each workflow may ask for an identity token (`id-token: write`), and only on a tag.
 - The door sign's Android key reaches the door sign's release job alone, never a Gradle run.
