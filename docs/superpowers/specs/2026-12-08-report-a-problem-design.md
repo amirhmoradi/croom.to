@@ -1,7 +1,7 @@
 # Report a problem from the table
 
 **Date:** 2026-12-08. **Status:** roadmap item, approved by the owner as an item on 2026-12-08; this spec was written before any code.
-The owner decided its five questions on 2026-12-08 (section 8), and it is built. **Builds on:** `2026-11-29-room-devices-on-dashboard-design.md` (what the room knows of its table
+The owner decided its five questions on 2026-12-08 (section 8), and it is built, tested against stand-ins; the by-hand runs against GLPI and Zammad in containers (section 7) are not done yet. **Builds on:** `2026-11-29-room-devices-on-dashboard-design.md` (what the room knows of its table
 screen and door signs, and the rule that it is sent field by field), `2026-10-29-room-settings-design.md` (settings, key files,
 **Check**), `2026-11-30-ai-in-the-room-design.md` (the rule of "on this network" and the mail relay the notes use),
 `2026-11-29-room-screens-languages-design.md` (the room's eleven languages) and `2026-12-07-dashboard-metrics-and-alerts-design.md`
@@ -243,9 +243,11 @@ says so. Each failure in words that say what to change.
 
 ## 4. What is built, in phase 2
 
-`src/croom/report/` (`build.py` the report, `send.py` the four ways, `limits.py`), its routes in `croom.control.service`, `report.js`
-and its view in the room page with the catalogs' words, the settings, the key kind and the check. The mail transport of
-`croom.notes.mail` is moved where both can use it, unchanged. No new third-party package: `aiohttp` (already used) and the standard
+`src/croom/report/` (`build.py` the report, `send.py` the four ways, `limits.py`, `room.py` the kept reports and their tries, `keys.py`
+the key file, `log.py` the log's two numbers), its routes in `croom.control.report` beside `croom.control.service`, `report.js` and its
+view in the room page with the catalogs' words, the settings, the key kind and the check. The mail transport of `croom.notes.mail` is
+imported from where it is, unchanged (as built: moving it would have changed the notes' imports for nothing; it needs the standard
+library, the notes' network rule and the catalogs of `croom.notes.call`, and pulls in nothing of the recorder). No new third-party package: `aiohttp` (already used) and the standard
 library. No change to the installers, the table Pi's agent, the door sign app or the dashboard.
 
 Documents, in the same PR: `docs/reference.md` (a section, the settings and key file rows, the verification row, the specs row); the

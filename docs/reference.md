@@ -25,6 +25,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services): what your organization sets up and pays, links, the lobby, what the table offers
   - [Meeting notes](#meeting-notes): notes of a meeting held in the room, or of a call on a Jitsi Meet server your organization runs, by a speech service and a language model of your choosing; off until you switch it on, verified against stand-ins only
   - [The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt): booked, in use, the people count and the next booking, sent to a broker you name, for Home Assistant; off until you switch it on
+  - [Report a problem from the table](#report-a-problem-from-the-table): a ticket in your own helpdesk (GLPI, Zammad, mail or a webhook) with the room's state, from a button at the table; off until you switch it on, tested against stand-ins only
 - **Run a room**
   - [Configure a room](#configure-a-room): every section of `config.yaml`, and the room's files
   - [Settings on the table screen](#settings-on-the-table-screen): [the PIN](#the-pin), [the pages](#the-pages),
@@ -1768,6 +1769,128 @@ why not, and the topics it publishes; it opens no connection of its own, and nev
 | Eclipse Mosquitto and Home Assistant | Tried once by hand, outside the tests, in containers on a development machine (2026-12-07): the room software's client connected to Mosquitto 2.1.4 with TLS 1.3 and a password, and Home Assistant 2026.12.1 found the device and its entities, showed their states, an unknown for `None`, unavailable once the room stopped, and took the title away when it was turned off. |
 | **A building's real broker or building management system, a Raspberry Pi** | **Never.** |
 
+## Report a problem from the table
+
+A person at the table can tell IT that something is wrong: **Report a problem** opens a ticket in your organization's own helpdesk
+(GLPI, Zammad, a mail address or a webhook), sent by the room itself, with what the room knows of its own state, so IT does not have
+to ask. **Off until you switch it on: until then the table shows no button and nothing is sent.** The room sends only when a person at
+the table presses **Send**, and when someone presses **Check** in **Settings**; nothing goes through the dashboard, and the Croom
+project receives nothing. **Tested against stand-ins for GLPI's and Zammad's APIs, a stand-in mail relay and a stand-in webhook,
+written for the tests; never against a real GLPI or Zammad, an organization's real helpdesk or mail relay, in a real room, or on a
+Raspberry Pi.**
+
+### At the table
+
+**Report a problem** is an item of **Options**, and a second button under a failed join's error, while it is on. Three steps:
+
+1. **What is wrong?** Nine large buttons: Sound, Camera, TV, Joining or in a call, Bookings, Door sign, Table screen, Laptop mode
+   (only in a room with Laptop mode) and Something else.
+2. **A note**, optional: one field the on-screen keyboard types into, 500 characters at most; **Skip** or **Next**.
+3. **Send**, under two sentences that say what goes with the report: "Sent with it: the room's name, place and address on the
+   network, its software, what it is doing now, its table screen and door signs, and the problems it has noted. Never a picture or a
+   sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error."
+
+The answer: "Sent. Ticket 1234." (the helpdesk's number; "Sent." for mail or a webhook, which give none); "Not sent yet: the room
+tries again for an hour." when the helpdesk could not be reached; "Reported 4 minutes ago (ticket 1234)." when a report was sent less
+than 10 minutes before; "Not sent: the helpdesk refused it. Tell IT." when the helpdesk refused it. The page goes back to where it
+was after 10 seconds, or at a tap. The steps and their answers are in the room's language, like the everyday screens
+([The room's language](#the-rooms-language)); the ticket is in English.
+
+### What is sent, and nothing else
+
+The ticket's title is "Croom: Sound problem in Lab" (the category's word, or "Croom: problem in Lab" for Something else), and its body
+says, in plain English text:
+
+- **The category and the note**, the person's own words, cut to 500 characters.
+- **The room**: its name, its location, the **Asset tag of the room computer** when you set one, and the room page's address on the
+  network.
+- **Its software**: the Croom version, the commit the room computer runs, when it was installed and the commit before it, the last
+  update's state and time, whether it is a Raspberry Pi or a PC, and the operating system's name.
+- **Now**: whether a call is under way, joining or failed and on which platform, never its title, link, meeting ID or people; the
+  calendar's kind, whether it is reached and since when it is not; the TV (set up, paired, answering, on, a refused key); the speaker,
+  microphone and camera the room uses, by their names; Laptop mode (who has the camera); the dashboard's connection; whether HTTPS is
+  on; whether building systems are connected; whether Meeting notes are offered.
+- **Its table screens and door signs**, as the dashboard is told of them: kind, name, joined or waiting, online, when seen, version,
+  what it cannot do and its last update's state; never a device's token, address, job or photograph.
+- **The problems it has noted**: each part's own problem (the failed join's error, the calendar's and the bookings', the TV's, Laptop
+  mode's, the dashboard's, HTTPS's, building systems', a key file that cannot be used), newest first, ten at most, each one line of 300
+  characters at most, with links replaced by `<link>`, mail addresses by `<address>`, and today's bookings' titles and organizers by
+  `<booking>`.
+- **The log**: how many warnings and errors the room software wrote in the last 24 hours, two numbers and never a line of it, and where
+  to read it (`journalctl -u croom`, or **Settings**, then **Logs**).
+
+The same report goes as a JSON file, `croom-report.json`: attached to the Zammad ticket and the mail, and as the webhook's body.
+Never a picture or a sound, the camera's or a door sign's; nothing said, shown or named in a meeting (its title, chat, participants,
+dialogs); notes; the people count; a booking's title or organizer; a key, a PIN or a password; a Wi-Fi name.
+
+### The helpdesks
+
+| Way | What the room does | The room's account |
+|---|---|---|
+| **GLPI** | Its legacy REST API, `apirest.php`: `initSession` with the account's remote access key (`Authorization: user_token`) and GLPI's App-Token when GLPI asks for one, `POST Ticket` (an incident, at **GLPI urgency**, in **GLPI category** when it is not 0), then `killSession`, also after a failure. | A Self-Service account of its own, with a remote access key, and **Enable login with external token** on in GLPI's API settings. **Check** warns when the account's profile has GLPI's central interface: it can do more than open tickets. |
+| **Zammad** | `POST /api/v1/tickets` with the account's token (`Authorization: Token token=`), in the **Zammad group**, the article from the customer, with the JSON attached. | A customer account of its own with a personal access token (token access on in Zammad). **Check** warns when the account is an agent or an administrator. |
+| **Mail** | A mail to **Helpdesk's mail address**, from **Sender's address**, through **Mail relay**, as the meeting notes' mail goes: STARTTLS (never sent without it when it is chosen), implicit TLS, or no encryption on this network only; the JSON attached. Many helpdesks turn such a mail into a ticket (GLPI's and Zammad's mail receivers among them). | The relay's user name and password, when it asks for them. |
+| **Webhook** | `POST` to the address of `{"event": "problem_report", "report": {...}, "text": "..."}`, with `Authorization: Bearer` and the token when one is saved; any 2xx answer is taken as sent. | Whatever the receiver asks; the room never follows a redirect. |
+
+**The key** is in `/etc/croom/helpdesk-credentials.json`, mode 600, the room's user's, saved by the root helper from **Settings**
+(**Type the keys**, **Upload** or **From USB stick**) as the room's other keys are: `{"helpdesk_token": "...", "glpi_app_token":
+"...", "helpdesk_mail_password": "..."}`, each optional (the token is GLPI's remote access key, Zammad's token or the webhook's bearer
+token). It is never in `config.yaml`, never written to the journal and never sent back to a page. A field left blank in **Type the
+keys** keeps what the room has. Anyone who can read the room computer's files can use the key: give the room an account that can only
+open tickets.
+
+### On this network, or outside it
+
+The helpdesk and the relay follow the meeting notes' rule ([On this network, or outside it](#on-this-network-or-outside-it)): an
+address outside this network is refused while **Allow services outside this network** is off, and one outside it must be `https://`
+(the relay: TLS). The room judges the name again when it sends, by what it resolves to then.
+
+### Sending, the tries again, and the limits
+
+The room sends at once and answers the table within 12 seconds. **A report the helpdesk could not take** (unreachable, no answer, a
+429 or a 5xx) is kept in memory and tried again 1, 5, 15 and 60 minutes after the first try, then dropped with a line in the log;
+three are kept at most (a fourth drops the oldest), and a restart of the room software drops them, with a line in the log. **A
+refusal** (a wrong key, a missing right, a 4xx, a redirect) is not tried again: the table says so, and the journal says why. **A
+retry can open a second ticket** when the helpdesk made the first one and its answer was lost: neither GLPI's legacy API nor Zammad's
+takes a key that would make a repeat harmless.
+
+The room page is open to anyone on the local network over plain HTTP, so anyone there can press **Send**: **one report in 10 minutes
+and 12 in 24 hours per room**, and the note cut to 500 characters. That bounds what a person on the network can do to the helpdesk
+to 12 tickets a day per room, each with the room's real state.
+
+### What you set up
+
+**Settings**, then **AI & dashboard**, a group **Report a problem**. The room reads the settings when it sends, so a change applies
+at once.
+
+| Setting | Config (`helpdesk:`) | What it is |
+|---|---|---|
+| **Report a problem** | `enabled` (`false`) | Off until you switch it on. |
+| **Helpdesk** | `kind` (`glpi`) | `glpi`, `zammad`, `mail` or `webhook`; the page shows the chosen one's settings. |
+| **Helpdesk address** | `url` | GLPI's `apirest.php` address, Zammad's address, or the webhook's. |
+| **Allow services outside this network** | `allow_outside` (`false`) | As above. |
+| **GLPI urgency**, **GLPI category** | `glpi_urgency` (3), `glpi_category` (0) | 1 (very low) to 5 (very high); a category's ID, or 0 to leave it to GLPI's rules. |
+| **Zammad group** | `zammad_group` (`Users`) | The group the ticket goes to. |
+| **Helpdesk's mail address**, **Mail relay**, **Mail relay port**, **How the relay is reached**, **Mail relay user name**, **Sender's address** | `mail_to`, `mail_host`, `mail_port` (587), `mail_security` (`starttls`), `mail_user`, `mail_from` | For a mail. |
+| **Asset tag of the room computer** | `asset_tag` | In the report, for IT's inventory. |
+| **Helpdesk key** | `credentials_path` | The key file above. |
+
+**Check**, then **Report a problem** opens no ticket: for GLPI, `initSession`, `getActiveProfile` (the profile's name and interface)
+and `killSession`; for Zammad, `GET /api/v1/users/me` (the account's roles); for mail, a connection and a sign-in to the relay, and no
+mail; for a webhook, a `POST` of `{"event": "check"}` with nothing of the room. Each failure says what to change, and the key is never
+part of what it says.
+
+### What was verified of Report a problem, and how
+
+| What | How |
+|---|---|
+| The report, field by field; nothing planted in the room (a meeting title, a Zoom link with its passcode, a Jitsi link, an organizer's address, a booking title in a calendar problem, a people count, a device token, a Wi-Fi name and password, a camera picture, a sign's photo, notes, log lines) in the GLPI body, the Zammad request, the mail's parts or the webhook's JSON | Tests on a room made of stand-ins (`tests/unit/report/`). |
+| GLPI, Zammad and the webhook: the requests, each refusal to its words, a 207, a 5xx tried again, a redirect refused, **Check** and its warnings | Against stand-ins written for the tests from GLPI's and Zammad's documents (`tests/unit/report/stand_in.py`). |
+| Mail: STARTTLS required, the attachment, a busy relay tried again, **Check**'s sign-in | Against the meeting notes' stand-in relay. |
+| The limits and the tries again | On a clock of the tests' own. |
+| The table's steps, in English and in the ten languages, at 1280 by 800 with the keyboard open | Browser tests (`tests/unit/control/test_report_page.py`). |
+| **A real GLPI or Zammad, an organization's real helpdesk or mail relay, a real room, a Raspberry Pi** | **Never.** |
+
 ## Configure a room
 
 `deploy/rooms/` holds one config per room with placeholders, and its README
@@ -1794,6 +1917,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `ai` | `enabled`, `backend` and a switch per feature | From the first prototype. Nothing in the room software acts on it, and no page of **Settings** shows it: the settings on **AI & dashboard** are `control.camera_auto_framing`, `control.occupancy` and `control.release_empty_minutes`, above, and the `notes` section, below. |
 | `notes` | `enabled`, `speech_kind`, `speech_address`, `speech_model`, `text_kind`, `text_address`, `text_model`, `language`, `allow_outside`, `keep_hours`, `keep_words`, `credentials_path`, `jitsi_servers`, `cut_silence`, `mail_enabled`, `mail_host`, `mail_port`, `mail_security`, `mail_user`, `mail_from`, `text_timeout_seconds` | Meeting notes ([Meeting notes](#meeting-notes)): **Settings**, then **AI & dashboard**, **Meeting notes**, applied at once. Off (`enabled: false`), no address and no model unless you type them, `language: any`, `allow_outside: false`, `keep_hours: 24` (1 to 168), `keep_words: true`; `credentials_path` is `/etc/croom/notes-credentials.json` once a key is saved there. `cut_silence: true`; `mail_enabled: false`, `mail_port: 587`, `mail_security: starttls`, no relay and no sender unless you type them; `text_timeout_seconds: 1200` (60 to 3600). An address outside this network is refused while `allow_outside` is off, and one outside it must be `https://`. On, with both services set, the table offers **Take notes** for a meeting in the room with no call, and in a Jitsi Meet call on a server under `jitsi_servers` (each also under `meeting.jitsi_domains`; empty, no call allows notes). |
 | `building` | `enabled`, `broker_host`, `broker_port`, `security`, `user`, `credentials_path`, `discovery_prefix`, `send_title` | The room's state for building systems over MQTT ([The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt)): **Settings**, then **AI & dashboard**, **Building systems (MQTT)**, applied at a restart. Off (`enabled: false`), no broker unless you type one, `broker_port: 8883`, `security: tls`, `discovery_prefix: homeassistant`, `send_title: false`; `credentials_path` is `/etc/croom/mqtt-credentials.json` once a password is saved there. |
+| `helpdesk` | `enabled`, `kind`, `url`, `allow_outside`, `glpi_urgency`, `glpi_category`, `zammad_group`, `mail_to`, `mail_host`, `mail_port`, `mail_security`, `mail_user`, `mail_from`, `asset_tag`, `credentials_path` | Report a problem from the table ([Report a problem from the table](#report-a-problem-from-the-table)): **Settings**, then **AI & dashboard**, **Report a problem**, applied at once. Off (`enabled: false`), `kind: glpi`, no address unless you type one, `allow_outside: false`, `glpi_urgency: 3` (1 to 5), `glpi_category: 0` (none), `zammad_group: Users`, `mail_port: 587`, `mail_security: starttls` (or `tls`, or `none` on this network only), no relay, recipient or sender unless you type them, no asset tag; `credentials_path` is `/etc/croom/helpdesk-credentials.json` once a key is saved there. |
 | `dashboard` | `enabled`, `url`, `enrollment_token`, `heartbeat_interval_seconds` | A room with `enabled: false`, or with no `url`, reports to no dashboard and works the same. The token comes from the dashboard's Provisioning page and works once: the room exchanges it for its own device key, which it keeps with its id in `dashboard-state.json` under the data directory, mode 600, never in the config and never in the log. A new token is needed only to enrol again: a reinstalled room, one removed from the dashboard, or one enrolled before device keys. |
 | Room settings files (not in the config file) | `settings-pin.json`, `devices.json`, `door-sign/`, `sign-pictures/` | Under the data directory: the Settings PIN, hashed (scrypt with a random salt), mode 600; the table Pis and door signs that joined the room or were refused, with their tokens hashed, mode 600; the door sign releases the TV Pi downloaded, the two newest; and the room's own photographs for the door sign, twelve at most. The root helper keeps its own record (restarts, updates, Wi-Fi changes, the release kept before) in `/var/lib/croom-admin`, root's alone. |
 
@@ -1808,7 +1932,7 @@ config names another.
 | Path | What it is |
 |---|---|
 | `/etc/croom/config.yaml` | The room's config (owner the room's user, mode 640), with `config.yaml.1` to `.5`, the five versions before, and `config.yaml.good`, the one the room last started with. |
-| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json`, `teams-credentials.json`, `notes-credentials.json`, `caldav-credentials.json`, `mqtt-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret, the key of a Jitsi Meet server that asks for a token, the Azure Communication Services key Teams needs, the meeting notes services' keys, the password of the room's account on a CalDAV server and the MQTT broker's password, each readable by the room's user only (mode 600). |
+| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json`, `teams-credentials.json`, `notes-credentials.json`, `caldav-credentials.json`, `mqtt-credentials.json`, `helpdesk-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret, the key of a Jitsi Meet server that asks for a token, the Azure Communication Services key Teams needs, the meeting notes services' keys, the password of the room's account on a CalDAV server, the MQTT broker's password and the helpdesk's key of Report a problem, each readable by the room's user only (mode 600). |
 | `/var/lib/croom/teams-library/2.0.0/` | Microsoft's calling library for Teams (`sdk.bundle.js`, its `LICENSE`), downloaded from npm when **Settings** asks; not part of Croom. |
 | `/opt/croom/releases/<commit>/venv`, `/opt/croom/venv` | The room software's releases (root's, the two newest) and the link to the running one. `/opt/croom/browsers` holds the meeting browser. |
 | `/var/lib/croom/first-run` | The mark of a room on its first run ([A room's first run](#a-rooms-first-run)). |
@@ -1871,9 +1995,9 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
 | **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says why there is no switch, in place of all that. |
 | **Door sign pictures** | The room's own photographs for the door sign: **Add pictures** (from a laptop or a phone; the table screen shows the pictures and says where to add them from), a tap on a picture to put it on the sign, and **Remove** (a second tap). See [Your own photographs on the door sign](#your-own-photographs-on-the-door-sign). |
-| **AI & dashboard** | **Auto framing**, **Count the people in the room** and **Release a booking nobody came to after (minutes)** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); the dashboard on or off, its address and the enrollment token ([Rooms and the dashboard](#rooms-and-the-dashboard)); the group **Meeting notes**, which says what **Take notes** does at the table and that it is verified against stand-in services only: its settings, **Keys of the services** (upload, USB stick or **Type the keys**) and, under the form, **Check the services** ([Meeting notes](#meeting-notes)); the group **Building systems (MQTT)**, off until switched on: the broker, how it is reached, the user name, **MQTT password** (upload, USB stick or **Type the password**), the discovery prefix and **Send the next booking's title** ([The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt)). The config's `ai:` section, from the first prototype, is on no page: nothing acts on it. |
+| **AI & dashboard** | **Auto framing**, **Count the people in the room** and **Release a booking nobody came to after (minutes)** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); the dashboard on or off, its address and the enrollment token ([Rooms and the dashboard](#rooms-and-the-dashboard)); the group **Meeting notes**, which says what **Take notes** does at the table and that it is verified against stand-in services only: its settings, **Keys of the services** (upload, USB stick or **Type the keys**) and, under the form, **Check the services** ([Meeting notes](#meeting-notes)); the group **Building systems (MQTT)**, off until switched on: the broker, how it is reached, the user name, **MQTT password** (upload, USB stick or **Type the password**), the discovery prefix and **Send the next booking's title** ([The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt)); the group **Report a problem**, off until switched on: the helpdesk, its address, its own settings, **Helpdesk key** (upload, USB stick or **Type the keys**) and the room computer's asset tag ([Report a problem from the table](#report-a-problem-from-the-table)). The config's `ai:` section, from the first prototype, is on no page: nothing acts on it. |
 | **Network** | A card per device (TV Pi, each table Pi and door sign that joined): Wi-Fi or Ethernet, the network, the signal, the address; **Change Wi-Fi** (a list to pick from, **Look again**, **Hidden network**, a password field, **Join**) and **Forget** for a saved network. |
-| **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard**, **HTTPS** and **Building systems**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own. **HTTPS** has none either: it opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. **Building systems** has none either: it says where the room's MQTT publisher stands, from what it knows, and opens no connection). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
+| **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard**, **HTTPS**, **Building systems** and **Report a problem**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own. **HTTPS** has none either: it opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. **Building systems** has none either: it says where the room's MQTT publisher stands, from what it knows, and opens no connection. **Report a problem** has none either: it reaches the helpdesk as a report would and opens no ticket). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
 | **Logs** | The room software's log (`journalctl -u croom`, read by the root helper), newest first, 200 lines at a time with **Load more**; **All** or **Warnings and errors**. Under systemd the agent now gives each line its level, which the filter needs; lines written before this release stay at info in the journal, though the page still shows the level their text says. The installer keeps the journal across restarts (`/etc/systemd/journald.conf.d/90-croom.conf`, at most 200 MB: Raspberry Pi OS keeps it in memory only); a TV Pi installed before that keeps it once someone runs `sudo bash installer/install.sh` again, or the lines in that file are written by hand and `sudo systemctl restart systemd-journald` run. During a Zoom call, what Zoom's page prints as errors and warnings is written too, each line once (`croom.meeting.zoom_page`, whether or not the agent runs with `-v`). |
 | **Software** | A card per device: its version, the newest on GitHub (or on the mirror root named), the changes between, **Update**, **Reboot** (a second tap) and, for the TV Pi, **Restart room software** and **Switch back to** the version before; **Update all**; **Devices waiting to join**, with **Allow** and **Refuse**. |
 | **Security** | Change the PIN. Under it, **HTTPS**: where it is, whether this screen is on it, the authority's fingerprint, **Make a new authority** and **Settings over HTTPS only** ([HTTPS on the room's pages](#https-on-the-rooms-pages)). |
@@ -2465,6 +2589,9 @@ What follows the room's language:
   **Join now**, **Use now**, **Book room**, **End now**, **Laptop**), the booking steps, the meeting screen with its controls, its dock
   and the camera's quick controls, and the **Upcoming meetings**, **Participants**, **Chat** and **Host** screens.
 
+**Report a problem** is in the room's language too: its item of **Options**, its button under a failed join's error, its steps and its
+answers; the ticket it opens is in English.
+
 What stays in English in this release: the `/trust` page, **Options** and the screens behind it (Camera framing, Mic level, Screensaver, Door sign, the TV
 remote and the touchpad, Key click), **Settings** and its PIN, **Get started**, **Magnify**'s own screen and the on-screen keyboard,
 whose letters are Latin (a name typed at the table for a booking is typed in Latin letters; a phone or a laptop types any script, and
@@ -3037,7 +3164,7 @@ the plan holds the how, step by step with the code.
 | Element Call (Matrix) on servers the organization names: a design only, written before any code and waiting for the owner's decisions (a guest the call's page registers, or a room account in a key file; every host the TV reaches on the room's list, so a call on another organization's media server is not joined); nothing of it is built | [spec](../docs/superpowers/specs/2026-12-08-element-call-design.md) | — |
 | Signed releases and a bill of materials: a design, written on 2026-12-08 and not built. It proposes Sigstore signatures made by the release workflow (or with a key the owner holds), a CycloneDX bill of materials for each release file, and a mode in which a room installs only signed versions, checked on the room with no call to Sigstore; nothing is signed yet | [spec](../docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md) | — |
 | Meeting notes sent to the organization's own tools, **proposed and not built**: one destination named in **Settings**, a WebDAV folder (Nextcloud, with a file drop the room can add to and not read) or a webhook signed by Standard Webhooks; named on the table's card and ticked for each meeting; text only, after the notes are written, never the link and never sound; the tries of the mail; Matrix, Mattermost, Outline, BookStack and La Suite Docs later; Nextcloud's answers tried by hand in a container | [spec](../docs/superpowers/specs/2026-12-08-notes-to-your-tools-design.md) | — |
-| Report a problem from the table: a design written before any code, **not built yet**. A button on the room page would open a ticket in the organization's own helpdesk (GLPI, Zammad, a mail address or a webhook), sent by the room itself, with its software, its devices and the problems it has noted, and no line of its log. Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error; off by default | [spec](../docs/superpowers/specs/2026-12-08-report-a-problem-design.md) | — |
+| Report a problem from the table: a button on the room page opens a ticket in the organization's own helpdesk (GLPI, Zammad, a mail address or a webhook), sent by the room itself, with its software, its devices and the problems it has noted, and no line of its log. Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error; off by default. Tested against stand-ins only | [spec](../docs/superpowers/specs/2026-12-08-report-a-problem-design.md) | — |
 | Nextcloud Talk calls, joined as a guest by a conversation's public link on servers the room lists: a design written before the code and not built yet; its facts read from Talk's sources and documentation and checked against Nextcloud 35 with Talk 25 in a container | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
 
 ### Decisions worth knowing before changing things
@@ -3108,6 +3235,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | Notes of a meeting in the room | Tested against stand-in services and a stand-in for `pw-record`, with the table's card, the TV's badge and the notes page in Chromium. No real microphone, no real room, no real hosted provider, no Raspberry Pi. |
 | Notes of a call on your own Jitsi Meet server | Tested against the Jitsi stand-in, stand-ins for `pw-record` (both streams) and the services, with the meeting screen in Chromium. The name and the chat message were tried against a self-hosted Jitsi Meet in containers, with a second browser as the other person. Nothing recorded from a real call, no real speaker or microphone, no real room. | [Notes of a call on your own Jitsi Meet server](#notes-of-a-call-on-your-own-jitsi-meet-server) |
 | The room's state for building systems over MQTT | Tested against a stand-in broker; tried once by hand against Eclipse Mosquitto and Home Assistant in containers. Never against a building's real broker or system, or on a Raspberry Pi. | [The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt) |
+| Report a problem from the table | Tested against stand-ins for GLPI's and Zammad's APIs, a stand-in mail relay and a stand-in webhook. Never against a real GLPI or Zammad, an organization's real helpdesk or mail relay, in a real room, or on a Raspberry Pi. | [Report a problem from the table](#report-a-problem-from-the-table) |
 | Webex, the first prototype's AI modules and Qt touch UI | Not supported. The code is from the first prototype and is untested. | [Known limitations](#known-limitations) |
 
 ### Known limitations

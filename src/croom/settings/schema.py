@@ -428,7 +428,7 @@ SCHEMA: List[Setting] = [
             when=HELPDESK_GLPI, help="The ID of an ITIL category, as GLPI shows it; 0 leaves it to GLPI's rules"),
     Setting("helpdesk.zammad_group", "Zammad group", "ai", "text", max_length=160, required=True, group=HELPDESK, live=True,
             when=HELPDESK_ZAMMAD, help="The group the ticket is filed in, as Zammad names it"),
-    Setting("helpdesk.mail_to", "Helpdesk's address", "ai", "text", max_length=254, pattern=MAILBOX,
+    Setting("helpdesk.mail_to", "Helpdesk's mail address", "ai", "text", max_length=254, pattern=MAILBOX,
             pattern_words="an address such as helpdesk@example.org", group=HELPDESK, live=True, when=HELPDESK_MAIL,
             help="The mailbox your helpdesk reads and turns into tickets"),
     Setting("helpdesk.mail_host", "Mail relay", "ai", "text", max_length=253, pattern=MAIL_HOST,
