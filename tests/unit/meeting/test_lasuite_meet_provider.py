@@ -305,6 +305,30 @@ class TestWaiting:
         finally:
             await shutdown(provider)
 
+    async def test_a_call_drawn_while_livekit_still_connects_is_not_the_call(self):
+        """Seen on a real La Suite Meet 1.39.0 with LiveKit stopped: the page draws the call, Leave enabled and both toggles disabled,
+        under LiveKit's "Connecting" toast, for most of a minute before it gives up. The room was never in that call."""
+        provider = await provider_for(LsmStub(SERVER, connectFails=True, connectMs=2500))
+        states = []
+        provider.add_state_callback(states.append)
+        try:
+            with pytest.raises(RuntimeError, match=r"could not reach the call's media server \(LiveKit\)"):
+                await join(provider)
+            assert MeetingState.CONNECTED not in states
+        finally:
+            await shutdown(provider)
+
+    async def test_toggles_disabled_while_livekit_connects_are_not_a_host_s_doing(self, caplog):
+        provider = await provider_for(LsmStub(SERVER, connectMs=1500))
+        try:
+            with caplog.at_level("WARNING"):
+                info = await join(provider, mic_on=True, camera_on=True)
+            assert info.controls["mute"]["available"] is True and info.controls["camera"]["available"] is True
+            assert not info.is_muted and info.is_camera_on
+            assert "does not let participants use theirs" not in caplog.text
+        finally:
+            await shutdown(provider)
+
 
 class TestTheControls:
     async def test_mute_and_unmute_press_the_page_s_toggle_and_answer_what_it_shows(self):
@@ -395,6 +419,27 @@ class TestTheEnd:
             await join(provider)
             await hand(provider, "idle()")
             await until(lambda: provider.state == MeetingState.IDLE)
+        finally:
+            await shutdown(provider)
+
+    async def test_livekit_reconnecting_is_still_the_call(self):
+        provider = await provider_for()
+        try:
+            await join(provider)
+            await hand(provider, "reconnect(2500)")      # longer than LOST_READS readings
+            await asyncio.sleep(3.2)
+            assert provider.state == MeetingState.CONNECTED and not provider.current_meeting.error_message
+        finally:
+            await shutdown(provider)
+
+    async def test_a_reconnection_that_never_ends_is_a_lost_connection(self):
+        provider = await provider_for()
+        provider.RECONNECT_S = 2
+        try:
+            await join(provider)
+            await hand(provider, "reconnect()")
+            await until(lambda: provider.state == MeetingState.ERROR, 6)
+            assert provider.current_meeting.error_message == "The TV lost its connection to the La Suite Meet call on meet.example.test"
         finally:
             await shutdown(provider)
 

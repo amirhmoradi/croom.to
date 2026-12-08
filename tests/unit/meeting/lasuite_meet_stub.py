@@ -25,12 +25,16 @@ How the page behaves is set per test in LsmStub.page (embedded in the page when 
   `silentLogin=false` (or even then, with alwaysSignIn: a build that does not read it).
 - micLocked, cameraLocked: a host keeps participants' microphones or cameras off: the call's toggle is disabled.
 - ignore: toggles whose press changes nothing ("mic", "camera", "hand").
-- connectFails: LiveKit is never reached: the page goes to /feedback with `connectionFailed`.
+- connectMs: how long LiveKit takes to connect once the room is let in. Meanwhile the call is drawn as La Suite Meet's page draws it
+  (seen on a real La Suite Meet 1.39.0, 2026-12-08): the control bar with both toggles disabled (no permissions yet), LiveKit's own
+  connection toast (`.lk-toast-connection-state`, "Disconnected" with Leave disabled, then "Connecting" with Leave enabled).
+- connectFails: LiveKit is never reached: after connectMs of that drawing, the page goes to /feedback with `connectionFailed`.
 - pollMs: how often the page asks request-entry (3 seconds in La Suite Meet).
 - lang: the page's language whatever the origin's storage says (a build that does not take the room's choice).
 
 window.__lsmCalls logs every press the page saw, as LsmStub.pressed() does after the page has gone; window.__lsm is the test's hand on
-the call: remove, deleteRoom, lose, duplicate, idle, goTo, lockMic. LsmStub.loads records, for each load of the room's page, the keys
+the call: remove, deleteRoom, lose, duplicate, idle, goTo, lockMic, reconnect(ms) (LiveKit's "Reconnecting" toast for that long,
+or for good without ms). LsmStub.loads records, for each load of the room's page, the keys
 of the origin's local storage and its cookies, as the page found them.
 """
 
@@ -49,7 +53,7 @@ ROOM_JS = r"""
 (function () {
   "use strict";
   const B = Object.assign({ silentLogin: false, micLocked: false, cameraLocked: false, ignore: [], connectFails: false, pollMs: 3000,
-                            stepMs: 60 }, window.LSM_BEHAVIOUR || {});
+                            stepMs: 60, connectMs: 150 }, window.LSM_BEHAVIOUR || {});
   window.__lsmCalls = [];
   const code = location.pathname.replace(/\//g, "");
   const english = B.lang ? B.lang === "en" : localStorage.getItem("i18nextLng") === "en";
@@ -142,9 +146,28 @@ ROOM_JS = r"""
     later(poll, B.pollMs);
   }
 
+  function connectionToast(words) {
+    // LiveKit's ConnectionStateToast (@livekit/components-react), in English whatever the page's language
+    let t = document.querySelector(".lk-toast-connection-state");
+    if (!words) { if (t) t.remove(); return; }
+    if (!t) { t = html('<div class="lk-toast lk-toast-connection-state"></div>'); root.appendChild(t); }
+    t.textContent = words;
+  }
   function conference() {
+    // The call is drawn at once, while LiveKit connects: both toggles disabled, Leave disabled until LiveKit is "Connecting"
     root.innerHTML = "";
-    if (B.connectFails) { later(() => feedback("connectionFailed"), 300); return; }
+    const connecting = html('<div id="control-bar"></div>');
+    connecting.appendChild(toggle("mic", "room", true));
+    connecting.appendChild(toggle("camera", "room", true));
+    const leaving = button("leave", W.leave, () => feedback(undefined), 'data-attr="controls-leave" disabled');
+    connecting.appendChild(leaving);
+    root.appendChild(connecting);
+    connectionToast("Disconnected");
+    later(() => { leaving.disabled = false; connectionToast("Connecting"); }, Math.min(50, B.connectMs / 3));
+    later(() => { if (location.pathname !== "/feedback") (B.connectFails ? feedback("connectionFailed") : connected()); }, B.connectMs);
+  }
+  function connected() {
+    root.innerHTML = "";
     const bar = html('<div id="control-bar"></div>');
     const mic = toggle("mic", "room", state.micLocked);
     bar.appendChild(mic);
@@ -168,6 +191,7 @@ ROOM_JS = r"""
       goTo: (url) => location.assign(url),
       lockMic: () => { if (choices.audioEnabled) { choices.audioEnabled = false; saveChoices(); }
                        const fresh = toggle("mic", "room", true); mic.replaceWith(fresh); },
+      reconnect: (ms) => { connectionToast("Reconnecting"); if (ms) later(() => connectionToast(""), ms); },
     };
   }
 
