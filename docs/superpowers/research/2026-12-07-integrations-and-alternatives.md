@@ -20,6 +20,8 @@ transcripts as planned, with polling today.
 Removing it is a separate decision for the owner, like the rest of the first prototype's code (`AGENTS.md`: do not fix it in
 passing).
 
+The prototype's code was removed on 2026-12-08 (#94).
+
 ## 2. Vexa today
 
 From its README and release pages, read 2026-12-07:
