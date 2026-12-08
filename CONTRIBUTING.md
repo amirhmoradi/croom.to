@@ -35,7 +35,7 @@ croom.to/
 │   │   ├── admin/              # The root helper: config, restarts, updates, Wi-Fi
 │   │   ├── laptop/, scores/    # Laptop mode; the door sign's football scores
 │   │   ├── dashboard/client.py # The room's connection to the dashboard
-│   │   └── ...                 # ai/, security/, provisioning/, monitoring/, installer/, integrations/, ui/:
+│   │   └── ...                 # ai/, security/, provisioning/, monitoring/, installer/, ui/:
 │   │                           # first-prototype code that nothing uses
 │   ├── croom-ui/               # The first prototype's Qt touch UI: not used
 │   └── croom-dashboard/        # The fleet dashboard
