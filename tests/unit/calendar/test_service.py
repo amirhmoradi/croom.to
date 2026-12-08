@@ -347,6 +347,7 @@ class TestCalendarServiceAsService:
             "bigbluebutton_domains": [],
             "lasuite_meet_domains": [],
             "nextcloud_talk_domains": [],
+            "element_call_domains": [],
             "provider": "google",
             "joins_teams": False,    # the room does not join Teams unless it names it (spec 2026-11-29 Teams)
             "credentials": {"service_account_file": "/etc/croom/google-sa.json"},

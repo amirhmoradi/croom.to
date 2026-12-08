@@ -218,6 +218,12 @@ class MeetingConfig:
     # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): the hosts of the organization's own Nextcloud servers, read as the Jitsi list is. A
     # link is a Talk conversation only on one of these, and a page of the call that leaves them ends the join; empty until named.
     nextcloud_talk_domains: List[str] = field(default_factory=list)
+    # Element Call (spec 2026-12-08 Element Call): every host the TV's page reaches for a call, read as the Jitsi list is: the call server,
+    # the homeserver its config.json names, the media server and its authorization service. A link is an Element Call call only on one of
+    # these; while the room has the call it refuses the TV's requests to any other host and ends the join when the page goes to one
+    # (a server's redirect loads that one page first); empty until named.
+    element_call_domains: List[str] = field(default_factory=list)
+    element_call_credentials_path: str = ""  # /etc/croom/element-call-credentials.json on a room device: the room's Matrix account
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -233,6 +239,8 @@ class MeetingConfig:
                                                    "meeting.lasuite_meet_domains")
         self.nextcloud_talk_domains = _jitsi_domains(_listed(self.nextcloud_talk_domains, [], "meeting.nextcloud_talk_domains"),
                                                      "meeting.nextcloud_talk_domains")
+        self.element_call_domains = _jitsi_domains(_listed(self.element_call_domains, [], "meeting.element_call_domains"),
+                                                   "meeting.element_call_domains")
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -631,6 +639,8 @@ class Config:
                 "bigbluebutton_domains": list(self.meeting.bigbluebutton_domains),
                 "lasuite_meet_domains": list(self.meeting.lasuite_meet_domains),
                 "nextcloud_talk_domains": list(self.meeting.nextcloud_talk_domains),
+                "element_call_domains": list(self.meeting.element_call_domains),
+                "element_call_credentials_path": self.meeting.element_call_credentials_path,
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},

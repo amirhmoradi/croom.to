@@ -95,6 +95,21 @@ const MQTT_PASSWORD: Record<string, string> = {
   id: "kata sandi broker MQTT",
 };
 
+/** The password of the room's Matrix account for Element Call, as each language's privacy page and sovereignty page name it. */
+const MATRIX_PASSWORD: Record<string, string> = {
+  en: "the password of the room's Matrix account for Element Call",
+  fr: "le mot de passe du compte Matrix de la salle pour Element Call",
+  de: "das Passwort des Matrix-Kontos des Raums für Element Call",
+  es: "la contraseña de la cuenta de Matrix de la sala para Element Call",
+  pt: "a senha da conta Matrix da sala para o Element Call",
+  nl: "het wachtwoord van het Matrix-account van de ruimte voor Element Call",
+  id: "kata sandi akun Matrix ruangan untuk Element Call",
+  ja: "Element Call 用の会議室の Matrix アカウントのパスワード",
+  zh: "会议室用于 Element Call 的 Matrix 账号的密码",
+  ar: "كلمة مرور حساب Matrix الخاص بالغرفة لـ Element Call",
+  fa: "گذرواژهٔ حساب Matrix اتاق برای Element Call",
+};
+
 /** The helpdesk's key of Report a problem (spec 2026-12-08), as each language's privacy page and sovereignty page name it. */
 const HELPDESK_KEY: Record<string, string> = {
   en: "the helpdesk's key for Report a problem", fr: "la clé du support pour Signaler un problème",
@@ -212,7 +227,7 @@ describe("home page", () => {
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
     // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
-    for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
+    for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
     expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
     expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
@@ -224,6 +239,7 @@ describe("home page", () => {
     expect(items("en").join(" ")).toContain(
       "the room loads a call's pages from those servers, and a page that leaves them ends the join (a redirect from the server loads first)"
     );
+    expect(note("Element Call")).toStartWith("Tested against a stand-in, and its servers' answers in containers.");
     expect(note("Your own calendar server (CalDAV)")).toContain("Tried against Radicale and Nextcloud in containers. Not yet in a real room.");
     expect(note("Building systems")).toContain("Mosquitto and Home Assistant in containers");
     expect(note("Prometheus")).toContain("never with a fleet of real rooms");
@@ -391,6 +407,24 @@ describe("pages", () => {
     );
   });
 
+  // Element Call: the room signs in as its own Matrix account on servers you name, and its call goes to the media server those
+  // servers name. Listed right after La Suite Meet, in every language, with what it was tested against.
+  test("privacy: Element Call servers are a place a room talks to, after La Suite Meet and Nextcloud Talk, with what they were tested against", () => {
+    const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
+    const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
+    expect(item).toBe(
+      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests to any other host in those calls, and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
+    );
+    expect(item).toContain("Tested against a stand-in");
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const element = items.filter((i) => i.includes("Element Call"));
+      expect(element.length, l).toBe(1);
+      expect(element[0], l).toContain("Matrix");
+      expect(items[items.indexOf(element[0]) - 1], l).toMatch(/Nextcloud/);
+    }
+  });
+
   // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
   // Microsoft. A list that names Microsoft for the calendar and leaves Teams out would hide it.
   test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
@@ -497,6 +531,10 @@ describe("pages", () => {
       const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the MQTT broker's password`).toContain(MQTT_PASSWORD[l]);
       expect(keys.indexOf(MQTT_PASSWORD[l]), `${l}: after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
+      // the password of the room's Matrix account for Element Call, right after the MQTT broker's
+      expect(keys, `${l}: the keys name the Matrix account's password`).toContain(MATRIX_PASSWORD[l]);
+      expect(keys.indexOf(MATRIX_PASSWORD[l]), `${l}: after the MQTT broker's password`).toBeGreaterThan(keys.indexOf(MQTT_PASSWORD[l]));
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MQTT_PASSWORD[l]) && t.body.includes(MATRIX_PASSWORD[l])), l).toBe(true);
       // and the sovereignty page's "The keys" says it too
       expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MAIL_PASSWORD[l]) && t.body.includes(MQTT_PASSWORD[l])), l).toBe(true);
     }

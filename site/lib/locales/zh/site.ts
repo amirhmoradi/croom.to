@@ -132,6 +132,7 @@ export const SITE_ZH: SiteCopy = {
             { name: "BigBlueButton，在您指定的服务器上", note: "仅用模拟程序测试过。尚未连接真实的服务器，也未在真实的会议室里试过。" },
             { name: "La Suite Meet，在您指定的服务器上", note: "仅用模拟程序测试过。尚未在真实服务器上的会议里试过，也未在真实的会议室里试过。" },
             { name: "Nextcloud Talk，在您指定的服务器上", note: "用模拟程序测试过，并在容器中的真实服务器上试到发起通话为止。尚未在真实服务器上的通话里试过，也未在真实的会议室里试过。" },
+            { name: "Element Call，在您指定的服务器上", note: "用模拟程序测试过，其服务器的应答在容器中验证过。尚未在真实服务器上的会议里试过，也未在真实的会议室里试过。" },
             { name: "Microsoft Teams", note: "通过 Azure Communication Services 加入，由您的组织开通并付费。仅用模拟程序测试过，从未在真实的会议中试过。" },
             { name: "Webex", note: "请使用 Laptop mode。" },
           ],
@@ -359,6 +360,7 @@ export const SITE_ZH: SiteCopy = {
           "BigBlueButton 服务器：仅当您指定了时才会访问。会议室从这些服务器加载会议页面，不从其他任何服务器加载。只用模拟程序测试过。",
           "La Suite Meet 服务器：仅当您指定了时才会访问。会议室从这些服务器加载会议页面，不从其他任何服务器加载；会议的声音和画面发往会议指定的 LiveKit 服务器。只用模拟程序测试过。",
           "Nextcloud 服务器：仅当您为 Talk 指定了时才会访问。会议室从这些服务器加载通话页面，页面一旦离开这些服务器即结束加入（服务器自身的重定向会先加载）；通话页面还会连接 Nextcloud 服务器指定的信令、STUN 和 TURN 服务器（默认是 Nextcloud GmbH 的 stun.nextcloud.com），并在聊天中分享位置时加载 OpenStreetMap 的地图图块。用模拟程序测试过，并在容器中的真实服务器上试到发起通话为止。",
+          "Element Call 服务器：仅当您指定了时才会访问。会议室以自己的 Matrix 账号登录这些服务器，在这些会议中拒绝电视发往其他任何主机的请求，会议页面转到其他主机时即结束加入；会议的声音和画面发往这些服务器指定的媒体服务器。用模拟程序测试过，这些服务器的应答在容器中验证过。",
           "您自己的日历服务器（CalDAV）：仅当会议室从那里读取日历时才会访问。",
           "Microsoft：仅当会议室读取 Microsoft 365 日历时才会访问。",
           "Microsoft 的 Azure Communication Services：仅当您打开加入 Teams 会议的功能时才会访问，使用您的组织自己的密钥。Microsoft 的通话库在会议室的页面中运行会议，它会自行把使用数据发送给 Microsoft。",
@@ -394,7 +396,7 @@ export const SITE_ZH: SiteCopy = {
       {
         title: "密钥",
         paras: [
-          "日历密钥或您自己日历服务器的密码、Zoom 密钥、用于 Teams 的 Azure Communication Services 密钥、要求密钥的 Jitsi Meet 服务器的密钥、会议纪要服务的密钥和邮件中继服务器的密码、纪要可发送到的文件夹或 Webhook 的密码或密钥、MQTT 代理服务器的密码、报告问题所用的服务台密钥、电视的配对密钥、会议室自己的管理面板密钥，以及会议室自己用于 HTTPS 的证书颁发机构的密钥，都留在会议室主机上，只有会议室自己的用户可以读取。它们不会发给我们，因为根本没有地方可发。",
+          "日历密钥或您自己日历服务器的密码、Zoom 密钥、用于 Teams 的 Azure Communication Services 密钥、要求密钥的 Jitsi Meet 服务器的密钥、会议纪要服务的密钥和邮件中继服务器的密码、纪要可发送到的文件夹或 Webhook 的密码或密钥、MQTT 代理服务器的密码、会议室用于 Element Call 的 Matrix 账号的密码、报告问题所用的服务台密钥、电视的配对密钥、会议室自己的管理面板密钥，以及会议室自己用于 HTTPS 的证书颁发机构的密钥，都留在会议室主机上，只有会议室自己的用户可以读取。它们不会发给我们，因为根本没有地方可发。",
         ],
       },
       {

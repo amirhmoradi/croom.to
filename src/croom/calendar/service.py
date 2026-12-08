@@ -150,6 +150,7 @@ class CalendarService(Service):
                 - bigbluebutton_domains: the room's BigBlueButton servers, likewise (spec 2026-12-07)
                 - lasuite_meet_domains: the room's La Suite Meet servers, likewise (spec 2026-12-08)
                 - nextcloud_talk_domains: the room's Nextcloud Talk servers, likewise (spec 2026-12-08 Nextcloud Talk)
+                - element_call_domains: the room's Element Call servers, likewise (spec 2026-12-08 Element Call)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -238,6 +239,8 @@ class CalendarService(Service):
             # and its Nextcloud Talk servers, when it joins Talk (spec 2026-12-08 Nextcloud Talk)
             "nextcloud_talk_domains": (list(config.meeting.nextcloud_talk_domains) if "nextcloud_talk" in config.meeting.platforms
                                        else []),
+            # and its Element Call servers, when it joins Element Call (spec 2026-12-08 Element Call)
+            "element_call_domains": list(config.meeting.element_call_domains) if "element_call" in config.meeting.platforms else [],
             "provider": provider,
             # Whether the room joins Teams (spec 2026-11-29 Teams): a Microsoft 365 booking's Teams meeting is then its link
             "joins_teams": "teams" in config.meeting.platforms,
@@ -446,6 +449,7 @@ class CalendarService(Service):
             self._provider.bigbluebutton_domains = tuple(self.config.get('bigbluebutton_domains') or ())
             self._provider.lasuite_meet_domains = tuple(self.config.get('lasuite_meet_domains') or ())
             self._provider.nextcloud_talk_domains = tuple(self.config.get('nextcloud_talk_domains') or ())
+            self._provider.element_call_domains = tuple(self.config.get('element_call_domains') or ())
             self._provider.joins_teams = bool(self.config.get('joins_teams'))
 
             # Authenticate

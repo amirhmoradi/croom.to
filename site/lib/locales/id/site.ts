@@ -137,6 +137,7 @@ export const SITE_ID: SiteCopy = {
             { name: "BigBlueButton, di server yang Anda tentukan", note: "Hanya diuji dengan simulasi. Belum dengan server sungguhan atau di ruangan sungguhan." },
             { name: "La Suite Meet, di server yang Anda tentukan", note: "Hanya diuji dengan simulasi. Belum dalam panggilan di server sungguhan atau di ruangan sungguhan." },
             { name: "Nextcloud Talk, di server yang Anda tentukan", note: "Diuji dengan simulasi, dan dengan server sungguhan dalam kontainer sampai memulai panggilan. Belum dalam panggilan di server sungguhan atau di ruangan sungguhan." },
+            { name: "Element Call, di server yang Anda tentukan", note: "Diuji dengan simulasi, dan jawaban server-servernya di container. Belum dalam panggilan di server sungguhan atau di ruangan sungguhan." },
             { name: "Microsoft Teams", note: "Lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri. Diuji dengan simulasi, belum pernah di rapat sungguhan." },
             { name: "Webex", note: "Gunakan Laptop mode." },
           ],
@@ -364,6 +365,7 @@ export const SITE_ID: SiteCopy = {
           "Server BigBlueButton, hanya jika Anda menentukannya: ruangan memuat halaman rapat dari server-server itu, dan tidak dari server lain. Baru diuji dengan simulasi.",
           "Server La Suite Meet, hanya jika Anda menentukannya: ruangan memuat halaman panggilan dari server-server itu, dan tidak dari server lain; suara dan gambar panggilan dikirim ke server LiveKit yang disebut panggilan itu. Baru diuji dengan simulasi.",
           "Server Nextcloud, hanya jika Anda menentukannya untuk Talk: ruangan memuat halaman panggilan dari server-server itu, dan halaman yang keluar darinya mengakhiri panggilan (pengalihan dari server dimuat lebih dulu); halaman panggilan juga menghubungi server sinyal, STUN, dan TURN yang disebut server Nextcloud (secara bawaan stun.nextcloud.com milik Nextcloud GmbH), serta ubin peta OpenStreetMap saat lokasi dibagikan di obrolan. Diuji dengan simulasi, dan dengan server sungguhan dalam kontainer sampai memulai panggilan.",
+          "Server Element Call, hanya jika Anda menentukannya: ruangan masuk ke sana dengan akun Matrix miliknya sendiri, menolak permintaan TV ke host lain mana pun selama panggilan itu, dan menghentikan bergabungnya jika halaman panggilan berpindah ke host semacam itu; suara dan gambar panggilan dikirim ke server media yang disebut server-server itu. Diuji dengan simulasi, dan jawaban server-server itu di container.",
           "Server kalender Anda sendiri (CalDAV), hanya jika ruangan membaca kalendernya di sana.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
@@ -399,7 +401,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kunci",
         paras: [
-          "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi atau rahasia folder atau webhook tujuan pengiriman catatan, kata sandi broker MQTT, kunci helpdesk untuk Laporkan masalah, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+          "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi atau rahasia folder atau webhook tujuan pengiriman catatan, kata sandi broker MQTT, kata sandi akun Matrix ruangan untuk Element Call, kunci helpdesk untuk Laporkan masalah, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
         ],
       },
       {

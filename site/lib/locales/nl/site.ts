@@ -139,6 +139,7 @@ export const SITE_NL: SiteCopy = {
             { name: "BigBlueButton, op servers die je opgeeft", note: "Alleen getest met een nabootsing. Nog niet met een echte server of in een echte ruimte." },
             { name: "La Suite Meet, op servers die je opgeeft", note: "Alleen getest met een nabootsing. Nog niet in een gesprek op een echte server of in een echte ruimte." },
             { name: "Nextcloud Talk, op servers die je opgeeft", note: "Getest met een nabootsing, en met een echte server in containers tot het starten van het gesprek. Nog niet in een gesprek op een echte server of in een echte ruimte." },
+            { name: "Element Call, op servers die je opgeeft", note: "Getest met een nabootsing, en de antwoorden van de servers ervan in containers. Nog niet in een gesprek op een echte server of in een echte ruimte." },
             { name: "Microsoft Teams", note: "Via Azure Communication Services, dat je organisatie zelf inricht en betaalt. Getest met een nabootsing, nooit in een echte vergadering." },
             { name: "Webex", note: "Gebruik Laptop mode." },
           ],
@@ -366,6 +367,7 @@ export const SITE_NL: SiteCopy = {
           "BigBlueButton-servers, alleen als je ze opgeeft: de ruimte laadt de pagina's van een vergadering van die servers, en van geen andere. Alleen getest met een nabootsing.",
           "La Suite Meet-servers, alleen als je ze opgeeft: de ruimte laadt de pagina's van een gesprek van die servers, en van geen andere; geluid en beeld van het gesprek gaan naar de LiveKit-server die het noemt. Alleen getest met een nabootsing.",
           "Nextcloud-servers, alleen als je ze opgeeft voor Talk: de ruimte laadt de pagina's van een gesprek van die servers, en een pagina die ze verlaat beëindigt de deelname (een doorverwijzing van de server laadt eerst); de pagina van het gesprek bereikt ook de signalerings-, STUN- en TURN-servers die de Nextcloud-server noemt (standaard stun.nextcloud.com van Nextcloud GmbH), en de kaarttegels van OpenStreetMap wanneer in de chat een locatie wordt gedeeld. Getest met een nabootsing, en met een echte server in containers tot het starten van het gesprek.",
+          "Element Call-servers, alleen als je ze opgeeft: de ruimte meldt zich daar aan met haar eigen Matrix-account, weigert in die gesprekken de verzoeken van de tv aan elke andere host, en stopt de deelname als de pagina van het gesprek naar zo'n host gaat; geluid en beeld van het gesprek gaan naar de mediaserver die die servers noemen. Getest met een nabootsing, en de antwoorden van die servers in containers.",
           "Je eigen agendaserver (CalDAV), alleen als de ruimte daar haar agenda leest.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
@@ -401,7 +403,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Sleutels",
         paras: [
-          "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord of geheim van de map of webhook waar de notities naartoe mogen, het wachtwoord van de MQTT-broker, de sleutel van de helpdesk voor Een probleem melden, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
+          "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord of geheim van de map of webhook waar de notities naartoe mogen, het wachtwoord van de MQTT-broker, het wachtwoord van het Matrix-account van de ruimte voor Element Call, de sleutel van de helpdesk voor Een probleem melden, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
         ],
       },
       {

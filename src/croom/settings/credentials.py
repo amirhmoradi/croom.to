@@ -4,7 +4,8 @@ SDK keys, uploaded from a laptop, read from a USB stick plugged into the TV Pi, 
 mailbox has a third (spec 2026-11-29): the app registration's client secret, typed, or as a file {"client_secret": "..."}; it is kept out
 of config.yaml like the others. The meeting notes services' keys (spec 2026-11-30 AI in the room) are kept the same way, typed or as a
 file {"speech_key": "...", "text_key": "..."}. A room whose calendar is on a CalDAV server (spec 2026-12-07 CalDAV) has the
-password of its account there, typed, or as a file {"password": "..."}.
+password of its account there, typed, or as a file {"password": "..."}. A room that joins Element Call has its Matrix account (spec 2026-12-08 Element
+Call), as a file {"homeserver": "...", "user": "...", "password": "..."}: it has a password too, so the upload slot decides the kind.
 A room that reports problems to a helpdesk (spec 2026-12-08 report a problem) has the helpdesk's key, typed, or as a file
 {"helpdesk_token": "...", "glpi_app_token": "...", "helpdesk_mail_password": "..."}.
 
@@ -25,6 +26,7 @@ from typing import Any, Dict, Optional
 
 from croom.admin.client import AdminError
 from croom.building import keys as mqtt_keys
+from croom.meeting import element_call_auth
 from croom.meeting.jitsi_auth import problem_with as jitsi_problem
 from croom.meeting.teams_auth import problem_with as teams_problem
 from croom.meeting.teams_auth import summary as teams_summary
@@ -42,11 +44,14 @@ MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 creden
 CALDAV_PASSWORD = "password"         # the one value of the CalDAV credentials file (croom.calendar.providers.caldav reads it)
 # CalDAV's and the MQTT broker's key files are both {"password": "..."}: the shape alone cannot tell them apart
 PASSWORD_FILE = "a password file (CalDAV or the MQTT broker's)"
+# Element Call's room account has a password as well, beside the homeserver and the user that tell it apart
+ELEMENT_CALL_ACCOUNT = "an Element Call room account"
 MAX_PASSWORD = 1024                  # a typed CalDAV password
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 ANY_KEY = ("The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams "
-           "key, the meeting notes services' keys, a CalDAV password, the MQTT broker's password or a helpdesk key")
+           "key, the meeting notes services' keys, a CalDAV password, the MQTT broker's password, an Element Call room account or a "
+           "helpdesk key")
 
 
 @dataclass(frozen=True)
@@ -73,6 +78,9 @@ KINDS: Dict[str, Kind] = {
     "caldav": Kind("caldav", "calendar.caldav_credentials_path", "calendar", "caldav-credentials.json", "CalDAV password"),
     # The MQTT broker's password, for building systems (spec 2026-12-07): {"password": "..."}
     "mqtt": Kind("mqtt", "building.credentials_path", "ai", "mqtt-credentials.json", "MQTT broker password"),
+    # The room's Matrix account, for Element Call (spec 2026-12-08 Element Call): {"homeserver", "user", "password"}
+    "element_call": Kind("element_call", "meeting.element_call_credentials_path", "meetings", "element-call-credentials.json",
+                         "Element Call room account"),
 }
 # The helpdesk's key, for Report a problem (spec 2026-12-08): {"helpdesk_token", "glpi_app_token"} or {"helpdesk_mail_password"}
 KINDS["helpdesk"] = Kind("helpdesk", "helpdesk.credentials_path", "ai", "helpdesk-credentials.json", "Helpdesk key")
@@ -111,6 +119,8 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a Teams key"
     if any(key in data for key in notes_keys.FIELDS):
         return "a meeting notes key file"
+    if "homeserver" in data and "user" in data:
+        return ELEMENT_CALL_ACCOUNT
     if CALDAV_PASSWORD in data:
         return PASSWORD_FILE
     if any(key in data for key in helpdesk_keys.FIELDS):
@@ -226,9 +236,20 @@ def _mqtt_summary(data: Dict[str, Any]) -> str:
     return mqtt_keys.summary(data)
 
 
+def _element_call_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != ELEMENT_CALL_ACCOUNT:
+        raise CredentialError(f"This is {what}, not an Element Call room account: it needs homeserver, user and password")
+    problem = element_call_auth.problem_with(data)
+    if problem:
+        raise CredentialError(f"This is not an Element Call room account: {problem}")
+    return element_call_auth.summary(data)
+
+
 _SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "jitsi": _jitsi_summary,
               "teams": _teams_summary, "notes": _notes_summary, "caldav": _caldav_summary}
 _SUMMARIES["mqtt"] = _mqtt_summary
+_SUMMARIES["element_call"] = _element_call_summary
 
 
 def _helpdesk_summary(data: Dict[str, Any]) -> str:

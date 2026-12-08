@@ -1,0 +1,2 @@
+{"default_server_config": {"m.homeserver": {"base_url": "https://matrix.localhost:18443", "server_name": "matrix.localhost"}},
+ "ssla": "https://element.io/legal/element-software-and-services-license-agreement"}

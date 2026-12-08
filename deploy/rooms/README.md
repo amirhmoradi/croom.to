@@ -61,6 +61,12 @@ that asks for a token needs a file, `jitsi-credentials.json`, made from `jitsi-c
 **Settings**, then **Meetings** (the installer has no option for it). The reference's "Join Jitsi Meet on a server of your own"
 has the rest; it is tested against a stand-in and a self-hosted server in containers, and not yet in a real room.
 
+A room joins Element Call on your organization's own servers when its config names them (`element_call` among
+`meeting.platforms`, and the call server, the homeserver and the media server's host under `meeting.element_call_domains`) and
+it has its own Matrix account, `element-call-credentials.json`, made from `element-call-credentials.example.json` and uploaded
+in **Settings**, then **Meetings** (the installer has no option for it). The reference's "Join Element Call on a server of your
+own" has the rest; it is tested against a stand-in, and its servers' answers in containers, never in a real call or room.
+
 A room joins Microsoft Teams when its config names `teams` among `meeting.platforms` and it has the organization's Azure
 Communication Services key, `teams-credentials.json`, made from `teams-credentials.example.json` and uploaded in **Settings**,
 then **Meetings**, where Microsoft's calling library is downloaded too (the installer has no option for either). The reference's

@@ -136,6 +136,7 @@ export const SITE_ES: SiteCopy = {
             { name: "BigBlueButton, en servidores que tú indiques", note: "Probado solo con una simulación. Todavía no con un servidor real ni en una sala real." },
             { name: "La Suite Meet, en servidores que tú indiques", note: "Probado solo con una simulación. Todavía no en una llamada en un servidor real ni en una sala real." },
             { name: "Nextcloud Talk, en servidores que tú indiques", note: "Probado con una simulación, y con un servidor real en contenedores hasta iniciar la llamada. Todavía no en una llamada en un servidor real ni en una sala real." },
+            { name: "Element Call, en servidores que tú indiques", note: "Probado con una simulación, y las respuestas de sus servidores en contenedores. Todavía no en una llamada en un servidor real ni en una sala real." },
             { name: "Microsoft Teams", note: "A través de Azure Communication Services, que tu organización configura y paga. Probado con una simulación, nunca en una reunión real." },
             { name: "Webex", note: "Usa Laptop mode." },
           ],
@@ -363,6 +364,7 @@ export const SITE_ES: SiteCopy = {
           "Servidores de BigBlueButton, solo si los indicas: la sala carga las páginas de la reunión de esos servidores, y de ningún otro. Probado solo con una simulación.",
           "Servidores de La Suite Meet, solo si los indicas: la sala carga las páginas de la llamada de esos servidores, y de ningún otro; el sonido y la imagen de la llamada van al servidor LiveKit que ella indica. Probado solo con una simulación.",
           "Servidores Nextcloud, solo si los indicas para Talk: la sala carga las páginas de la llamada de esos servidores, y una página que sale de ellos termina la unión (una redirección del servidor se carga antes); la página de la llamada también contacta con los servidores de señalización, STUN y TURN que indica el servidor Nextcloud (por defecto stun.nextcloud.com, de Nextcloud GmbH), y con los mosaicos de mapa de OpenStreetMap cuando se comparte una ubicación en el chat. Probado con una simulación, y con un servidor real en contenedores hasta iniciar la llamada.",
+          "Servidores de Element Call, solo si los indicas: la sala inicia sesión allí con su propia cuenta de Matrix, rechaza las peticiones del televisor a cualquier otro host en esas llamadas, y termina la unión cuando la página de la llamada pasa a uno de ellos; el sonido y la imagen de la llamada van al servidor de medios que esos servidores indican. Probado con una simulación, y las respuestas de esos servidores en contenedores.",
           "Tu propio servidor de calendario (CalDAV), solo si la sala lee allí su calendario.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
@@ -398,7 +400,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la contraseña o el secreto de la carpeta o el webhook al que pueden enviarse las notas, la contraseña del bróker MQTT, la clave del servicio de asistencia para Informar de un problema, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la contraseña o el secreto de la carpeta o el webhook al que pueden enviarse las notas, la contraseña del bróker MQTT, la contraseña de la cuenta de Matrix de la sala para Element Call, la clave del servicio de asistencia para Informar de un problema, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {

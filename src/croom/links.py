@@ -9,7 +9,7 @@ A meeting link is recognised by the host it names, never by a name found somewhe
 import re
 from typing import Optional, Tuple
 from urllib.parse import urlsplit
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, parse_qsl, quote, urlencode
 
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 
@@ -391,3 +391,108 @@ def link_nextcloud_talk(url: str, domains) -> Optional[NextcloudTalkLink]:
 def link_is_nextcloud_talk(url: str, domains) -> bool:
     """True when the link is to a conversation on one of the room's Nextcloud Talk servers."""
     return link_nextcloud_talk(url, domains) is not None
+
+
+# --- Element Call (spec 2026-12-08 Element Call): a self-hosted server has any name too, so a link is Element Call's only when its host
+# is on the room's list (read by jitsi_domain, as the other lists are) and it names a call in the standalone app's form: /room/, then
+# the call's name in the fragment and its parameters (the room's ID, the call's key, the homeservers to go through), in the fragment or,
+# as older versions wrote them, in the query (Element Call's src/UrlParams.ts reads the fragment first). Not a widget's address, not the
+# deprecated /<name> form (unencrypted, shared by everyone who types the name), and not a Matrix room's link (matrix.to, Element Web).
+
+_EC_NAME = re.compile(r"^[^\s/?#&]{1,200}$")
+_EC_ROOM_ID = re.compile(r"^![^\s/?#&]{1,255}$")
+# The parameters of the link the room keeps; every other one (display, analytics, a widget's) is dropped, and the room adds its own
+_EC_KEPT = ("roomId", "password", "viaServers")
+# The room's own: the page's language (English here; the provider asks for the room's when Element Call has it, ElementCallLink.url_in),
+# and no way from the call to the app's home page (spec, decision 6)
+_EC_OWN = (("lang", "en"), ("confineToRoom", "true"))
+_EC_LANG = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
+
+
+class ElementCallLink:
+    """A link to an Element Call call on one of the room's servers: the server (the list's entry), the Matrix room's ID ("" for an
+    alias alone), the call's name ("" when the link has none), whether it carries the call's key, the address the room opens (the key
+    in its fragment, with the room's own parameters), the page without the key (`page`) and the words the journal writes (`journal`).
+    Neither its repr nor its journal words hold the key."""
+
+    __slots__ = ("server", "room_id", "name", "keyed", "url", "page", "journal")
+
+    def __init__(self, server: str, room_id: str, name: str, keyed: bool, url: str, page: str):
+        self.server, self.room_id, self.name, self.keyed, self.url, self.page = server, room_id, name, keyed, url, page
+        self.journal = f"{name or room_id} on {server}"
+
+    def __repr__(self) -> str:
+        return f"ElementCallLink({self.server!r}, {self.name or self.room_id!r}, keyed={self.keyed})"
+
+    def url_in(self, lang: str) -> str:
+        """The address the room opens, with the page in the language `lang` names (a language tag such as fr or zh-Hans); English for
+        anything else."""
+        if not lang or not _EC_LANG.match(lang) or lang == "en":
+            return self.url
+        return self.url.replace("lang=en&confineToRoom=true", f"lang={lang}&confineToRoom=true")
+
+
+def link_element_call(url: str, domains) -> Optional[ElementCallLink]:
+    """
+    The Element Call call a link names on one of the room's servers, else None.
+
+    The link's host (and port) must equal an entry of the list: a subdomain of a listed name is another server, and so is a listed
+    name found in a link's path, its query or before an @. Its path must be /room/ and it must name a call: a name in the fragment, a
+    room's ID (`roomId`, which starts with "!"), or both. The call's key (`password`) and the homeservers to go through (`viaServers`)
+    are kept, all in the fragment, which never goes to a server; the link's other parameters are dropped, and the room's own (English,
+    confined to the call) added.
+    """
+    text = (url or "").strip()
+    if not text or any(ch.isspace() for ch in text):
+        return None
+    if not _SCHEME.match(text):
+        text = "//" + text
+    try:
+        parts = urlsplit(text)
+        host = _ascii_host(parts.hostname or "")
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme not in ("", "http", "https") or not host or parts.username is not None or parts.password is not None:
+        return None
+    server = host if port in (None, 443) else f"{host}:{port}"
+    if server not in jitsi_domains(domains) or parts.path not in ("/room", "/room/"):
+        return None
+    fragment = parts.fragment
+    route, _, fragment_query = fragment.partition("?")
+    params = parse_qsl(fragment_query, keep_blank_values=True) + parse_qsl(parts.query, keep_blank_values=True)
+    names = {key for key, _ in params}
+    if "widgetId" in names or "parentUrl" in names:
+        return None
+    name = route.lstrip("#").lstrip("/")
+    if name and not _EC_NAME.match(name):
+        return None
+    kept = []
+    for key in _EC_KEPT:
+        values = [value for k, value in params if k == key]
+        if key != "viaServers":
+            values = values[:1]          # the fragment's wins, as Element Call reads it
+        kept += [(key, value) for value in values if value]
+    room_id = next((value for key, value in kept if key == "roomId"), "")
+    if room_id and not _EC_ROOM_ID.match(room_id):
+        return None
+    if not name and not room_id:
+        return None
+    keyed = any(key == "password" for key, _ in kept)
+
+    def address(pairs) -> str:
+        query = urlencode(pairs, quote_via=quote, safe="!:")
+        return f"https://{server}/room/#" + (f"/{name}" if name else "") + (f"?{query}" if query else "")
+    page = address([(key, value) for key, value in kept if key != "password"])
+    return ElementCallLink(server, room_id, name, keyed, address(kept + list(_EC_OWN)), page)
+
+
+def link_is_element_call(url: str, domains) -> bool:
+    """True when the link is to a call on one of the room's Element Call servers."""
+    return link_element_call(url, domains) is not None
+
+
+def element_call_journal(url: str, domains) -> str:
+    """A link as the journal may write it: an Element Call call by its name and server (its key never), any other link as it is."""
+    found = link_element_call(url, domains)
+    return found.journal if found is not None else str(url)

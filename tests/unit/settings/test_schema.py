@@ -491,13 +491,13 @@ def test_every_meeting_platform_the_room_builds_is_accepted_and_only_the_support
     assert validate("meeting.platforms", DEFAULT_PLATFORMS) == DEFAULT_PLATFORMS
     entry = BY_PATH["meeting.platforms"].describe()
     assert [c["value"] for c in entry["choices"]] == ["zoom", "google_meet", "jitsi", "teams", "bigbluebutton", "lasuite_meet",
-                                                           "nextcloud_talk"]
+                                                           "nextcloud_talk", "element_call"]
     assert entry["kept"] == [{"value": "webex", "label": "Webex (not supported)"}]
     assert tuple(c["value"] for c in entry["kept"]) == UNSUPPORTED_PLATFORMS
     assert sorted(DEFAULT_PLATFORMS) == sorted(c["value"] for c in entry["choices"] if c["value"] not in ("jitsi", "teams", "bigbluebutton", "lasuite_meet",
-                                                                                                                          "nextcloud_talk"))
+                                                                                                                          "nextcloud_talk", "element_call"))
     assert set(get_all_providers()) == {c["value"] for c in entry["choices"] + entry["kept"]}
-    assert entry["max_items"] == 8 and "It does not join Webex" in entry["help"]
+    assert entry["max_items"] == 9 and "It does not join Webex" in entry["help"]
     assert "Jitsi Meet needs a server named below" in entry["help"]
     assert config_errors({"meeting": {"platforms": ["zoom", "teams"]}}) == {}
     assert "kept" not in BY_PATH["meeting.controls.reactions"].describe()
