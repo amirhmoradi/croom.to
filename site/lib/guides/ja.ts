@@ -130,7 +130,7 @@ export const GUIDES_JA: Guide[] = [
       },
       {
         q: "Microsoft Teams や Webex に参加できますか？",
-        a: "Webex には、まだ参加できません。Teams には、組織が Azure Communication Services を用意した場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際のミーティングでは試していません。会議室が参加できるのは Zoom と Google Meet です。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode で会議室のカメラとテレビをテーブルのノートパソコンに貸し出せます。",
+        a: "Webex には参加できません。Teams には、組織が Azure Communication Services を用意した場合に参加します。これは模擬のライブラリを相手にテストしただけで、実際のミーティングでは試していません。会議室が参加できるのは Zoom と Google Meet です。それ以外の通話では、専用の USB 切替器を取り付けた会議室なら、Laptop mode で会議室のカメラとテレビをテーブルのノートパソコンに貸し出せます。",
       },
     ],
     updated: "2026-11-29",

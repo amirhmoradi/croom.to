@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-29 (research and verification run on 2026-11-30). **Status:** approved by the owner as a roadmap item ("Microsoft
 Teams and Webex"); written before the code.
+**Update 2026-12-08:** the owner decided that Webex is not planned, so section 9's "next step" will not be taken: the only way
+in is through Cisco's own developer platform, behind a paid Webex account the project does not have.
 **Builds on:** `2026-09-25-zoom-meeting-sdk-design.md` (a page of the room's own, a bridge, one-time join parameters),
 `2026-11-29-jitsi-meet-design.md` (the newest platform: links recognised by rule, a key kept like the other keys, a page with a
 strict content security policy, controls that answer from the vendor's events, a stand-in for tests),

@@ -35,7 +35,6 @@ const ITEMS: { id: RoadmapId; status: RoadmapStatus }[] = [
   { id: "signed-releases", status: "next" },
   { id: "notes-to-your-tools", status: "next" },
   { id: "report-a-problem", status: "next" },
-  { id: "webex", status: "idea" },
   { id: "settings-in-more-languages", status: "idea" },
 ];
 

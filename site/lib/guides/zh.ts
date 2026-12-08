@@ -130,7 +130,7 @@ export const GUIDES_ZH: Guide[] = [
       },
       {
         q: "它能加入 Microsoft Teams 或 Webex 吗？",
-        a: "Webex 暂时不能。Teams 可以，前提是您的组织开通了 Azure Communication Services；这一点仅用模拟程序测试过，从未在真实的会议中试过。会议室可以加入 Zoom 和 Google Meet。对于其他会议，在装有相应 USB 切换器的会议室里，Laptop mode（笔记本模式）可以把会议室的摄像头和电视借给桌上的笔记本电脑。",
+        a: "Webex 不能。Teams 可以，前提是您的组织开通了 Azure Communication Services；这一点仅用模拟程序测试过，从未在真实的会议中试过。会议室可以加入 Zoom 和 Google Meet。对于其他会议，在装有相应 USB 切换器的会议室里，Laptop mode（笔记本模式）可以把会议室的摄像头和电视借给桌上的笔记本电脑。",
       },
     ],
     updated: "2026-11-29",
