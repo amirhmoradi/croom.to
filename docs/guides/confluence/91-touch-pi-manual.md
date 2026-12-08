@@ -10,7 +10,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 
 - **Touch Pi** (on the table): Chromium kiosk shows **/?keyboard=1**; **croom-kiosk-agent** checks in and runs jobs.
 - **TV Pi · croom** (behind the TV): Serves the page, runs the call, calendar, camera, sound and TV, queues jobs.
-- **Calendar and GitHub** (outside): The room calendar, Google's or Microsoft 365's; versions of **main**. The touch Pi fetches GitHub itself only during an update.
+- **Calendar and GitHub** (outside): The room calendar, Google's or Microsoft 365's; versions of **main**. The touch Pi fetches GitHub (or the mirror its installer named) itself only during an update.
 - Link: HTTP :8080 page, APIs, touchpad, check-in
 - Link: HTTPS calendar, versions
 
@@ -57,7 +57,7 @@ The table screen is where people join calls, book the room, run the meeting and 
 | Peer | How | When |
 | --- | --- | --- |
 | TV Pi | HTTP and WebSocket to `http://<TV Pi>:8080`, or HTTPS to `https://<TV Pi>:8443` when it was set up with that address | Always: the page, every API, the touchpad link `/ws/pointer`, and the agent's check-in every 5 s. |
-| GitHub | HTTPS 443, `git fetch` of `amirhmoradi/croom.to` | Only during an update. |
+| GitHub, or the mirror in `KIOSK_REPO_URL` | HTTPS 443, `git fetch` of `amirhmoradi/croom.to` or the mirror | Only during an update. |
 | Apt mirrors | HTTP/HTTPS | During install, and during an update if a package is missing. |
 | Calendar, TV, door sign, dashboard | None directly | The TV Pi talks to all of them; the touch Pi asks the TV Pi. |
 
@@ -385,7 +385,7 @@ sudo systemctl restart croom-kiosk-agent
 | Job | What the touch Pi does | What the card reports |
 | --- | --- | --- |
 | Reboot | `sync`, then `systemctl reboot` | Rebooting, then Rebooted at the first check-in after |
-| Update | Fetches the newest commit of main, sets it up, reboots onto it on trial | Fetching main from GitHub, Getting…, Setting up…, Restarting on…, Updated to … |
+| Update | Fetches the newest commit of its branch (main, or `KIOSK_BRANCH`), sets it up, reboots onto it on trial | Fetching main from GitHub (or Fetching <branch> from <host>), Getting…, Setting up…, Restarting on…, Updated to … |
 | Wi-Fi scan | Lists up to 30 networks | Looking for networks |
 | Wi-Fi connect | Joins with a 90-second safety net | Joining a network, then Joined … |
 | Wi-Fi forget | Removes a saved network | Forgot … |
@@ -396,10 +396,10 @@ sudo systemctl restart croom-kiosk-agent
 
 ### How an update runs
 
-Versions are commits of `main` on GitHub `amirhmoradi/croom.to`. The TV Pi checks the newest every 10 minutes; if it can't, the card says "Can't check for updates right now". Updating the touch Pi changes only its launcher, agent and Wi-Fi code. **The screens it shows come from the TV Pi**, so updating the TV Pi is what changes them.
+Versions are commits of `main` on GitHub `amirhmoradi/croom.to`. A touch Pi installed with `KIOSK_REPO_URL` (an `https://` address with no user or password) and `KIOSK_BRANCH` takes the commits of that branch of that mirror instead: its source is its own, the TV Pi never tells it where to fetch from, and the TV Pi's card says so when the two differ. The TV Pi checks the newest every 10 minutes; if it can't, the card says "Can't check for updates right now". Updating the touch Pi changes only its launcher, agent and Wi-Fi code. **The screens it shows come from the TV Pi**, so updating the TV Pi is what changes them.
 
 1. Tap **Update** on the Touch Pi card, or **Update all** (touch Pis and door signs first, the TV Pi last). The card shows "Fetching main from GitHub".
-2. The agent fetches main itself and checks the commit is on it. It does not trust the TV Pi for this.
+2. The agent fetches its branch itself and checks the commit is on it. It does not trust the TV Pi for this.
 3. It builds the new release beside the old one ("Getting …"), runs the new release's installer ("Setting up …"), then reboots ("Restarting on …").
 4. After the reboot the old agent starts the new one on trial and waits up to **5 minutes** for it to check in.
 5. It checks in: the card says "Updated to …" and the new release becomes the good one.
@@ -612,8 +612,10 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | "Version unknown", or "This touch Pi was not set up for updates: run install-kiosk.sh on it once more" | The agent runs from a clone, or its release links are wrong. | Pull, re-run the installer, reboot. |
-| "Can't reach GitHub (…)" | No HTTPS from the touch Pi to github.com. | Fix outbound HTTPS or DNS, then retry. The running version is untouched. |
-| "That version is not on main on GitHub" | The commit is not on main. | Tap **Check again**, then **Update**. |
+| "Can't reach GitHub (…)", or "Can't reach git.example.org (…)" with a mirror | No HTTPS from the touch Pi to github.com, or to the mirror. | Fix outbound HTTPS or DNS, then retry. The running version is untouched. |
+| "That version is not on main on GitHub", or "That version is not on stable of git.example.org" | The commit is not on the branch. | Tap **Check again**, then **Update**. |
+| "This touch Pi's update source is not an https:// address: run install-kiosk.sh on it once more" | Its clone's origin, set by an older installer, is not an https:// address. | Run install-kiosk.sh again, with `KIOSK_REPO_URL` set to an https:// address if it is not GitHub. |
+| "The touch Pi updates from …; the TV Pi from …: run install-kiosk.sh on it with KIOSK_REPO_URL" (on its card) | The touch Pi and the TV Pi update from different sources or branches. | Run install-kiosk.sh on the touch Pi again with `KIOSK_REPO_URL` and `KIOSK_BRANCH` set to the TV Pi's. |
 | "The update to X did not happen: its kiosk setup did not finish (…)" | The new release's installer failed (apt, disk space). | The Pi stays on the old version. Read the agent journal, fix, retry. |
 | "The update to X was undone: the touch Pi did not check in with it within 5 minutes" | No network after the reboot, or a fault in the new release. | Check the network and TV Pi; retry. Report the commit if it repeats. |
 | "The update to X was undone: … after 3 starts" | Power cuts or crashes during the trial. | Steady the power; retry. |
@@ -706,7 +708,7 @@ From the touch Pi (or a laptop on its network), run `curl http://<TV Pi>:8080/ap
 
 ### Installer environment overrides
 
-For tests and unusual setups: `KIOSK_URL`, `KIOSK_USER`, `KIOSK_HOME`, `BIN_DIR`, `SKIP_PACKAGES`, `SKIP_RASPI_CONFIG`, `SKIP_AGENT`, `KIOSK_SOURCE`, `KIOSK_REPO_URL`, `AGENT_DIR`, `AGENT_STATE`, `AGENT_PYTHON`, `UNIT_DIR`, `RELEASE_OWNER`; and, for the tests of a PC's checks, `MODEL_FILE`, `OS_RELEASE_FILE`, `SYSTEMD_RUN_DIR`, `LIGHTDM_CONF_DIR`, `DISPLAY_MANAGER_FILE` and `DISPLAY_MANAGER_UNIT`. The agent sets `KIOSK_FROM_AGENT` itself during an update.
+For tests and unusual setups: `KIOSK_URL`, `KIOSK_USER`, `KIOSK_HOME`, `BIN_DIR`, `SKIP_PACKAGES`, `SKIP_RASPI_CONFIG`, `SKIP_AGENT`, `KIOSK_SOURCE`, `KIOSK_REPO_URL`, `AGENT_DIR`, `AGENT_STATE`, `AGENT_PYTHON`, `UNIT_DIR`, `RELEASE_OWNER`; and, for the tests of a PC's checks, `MODEL_FILE`, `OS_RELEASE_FILE`, `SYSTEMD_RUN_DIR`, `LIGHTDM_CONF_DIR`, `DISPLAY_MANAGER_FILE` and `DISPLAY_MANAGER_UNIT`. The agent sets `KIOSK_FROM_AGENT` itself during an update. `KIOSK_REPO_URL` (an `https://` address with no user, password, query or fragment) and `KIOSK_BRANCH` (default main) name a mirror of the organization's own that the agent updates from; install-kiosk.sh refuses anything else.
 
 ### Source map
 
