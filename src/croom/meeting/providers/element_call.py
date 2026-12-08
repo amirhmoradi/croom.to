@@ -504,6 +504,11 @@ class ElementCallProvider(MeetingProvider):
             if session is None:
                 return
             if not homeserver:
+                # with guest join on: the room's own account's session is kept under its homeserver, as with guest join off
+                account = read_account(self._credentials_path)
+                if account is not None and account["homeserver"] in self._servers and session.get("user_id") == account["user"]:
+                    homeserver = account["homeserver"]
+            if not homeserver:
                 raise RuntimeError("the call server could not be reached, and with it the homeserver its config.json names") from None
             self._keep(homeserver, session, CALL_SERVER_DOWN)
             return

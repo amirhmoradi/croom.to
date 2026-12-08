@@ -460,6 +460,28 @@ class TestASessionNotSignedOut:
         finally:
             await display.stop()
 
+    @pytest.mark.parametrize("down", [{SERVER}, {SERVER, HOMESERVER}])
+    async def test_with_guest_join_on_the_account_s_session_is_kept_as_with_it_off_when_the_call_server_is_down(self, tmp_path, down):
+        """Guest join on reads each homeserver from its config.json; with the call server down there is none, and a session of the
+        room's own account is kept under the account's homeserver all the same (signed out at once when that homeserver answers)."""
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub)
+        try:
+            stub.down = down
+            provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=account_file(tmp_path, stub), display=display,
+                                           kept_path=kept_file(tmp_path), guest=True)
+            await provider.initialize()
+            await provider._sweep_task
+            if HOMESERVER in down:
+                assert stub.logouts == [] and [(s["homeserver"], s["user_id"]) for s in kept(tmp_path)] == [
+                    (HOMESERVER, "@room-1:example.test")]
+            else:
+                assert stub.logouts == ["syt_crash"] and kept(tmp_path) == []
+            stub.down = set()
+            assert await storage_of(page) == []                    # cleared: the token is ended or in the file
+        finally:
+            await display.stop()
+
     async def test_both_down_at_start_the_session_is_signed_out_before_the_next_join(self, tmp_path):
         stub = EcStub(pollMs=100)
         display, page = await crashed(tmp_path, stub)
