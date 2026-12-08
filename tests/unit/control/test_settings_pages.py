@@ -574,3 +574,35 @@ def test_an_answer_sent_with_an_old_token_does_not_count_the_new_tokens_minutes_
         page.clock.run_for(61_000)
         page.wait_for_function("document.body.dataset.view === 'settings-pin'", timeout=5000)
         page.close()
+
+
+def test_the_ai_page_has_building_systems_off_and_the_brokers_password_is_typed_never_shown(browser, tmp_path):  # noqa: F811
+    """Building systems over MQTT (spec 2026-12-07): the group on the AI & dashboard page, off; the broker's password offered as Upload,
+    From USB stick or Type the password; Save the password posts it to its own route, clears the field and shows what was saved."""
+    admin = helper(tmp_path)
+    with PageServer(admin=admin, config_file=admin.config) as server:
+        page = unlocked_page(browser, server)
+        errors, posted = [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: posted.append(r.url.split("/", 3)[3]) if r.method == "POST" else None)
+        open_settings_page(page, "ai")
+        group = page.locator(".setting-group[data-group='building']")
+        assert group.locator(".setting-group-title").inner_text() == "Building systems (MQTT)"
+        assert page.locator("#setting-building-enabled").get_attribute("aria-checked") == "false"
+        key = row(page, "building.credentials_path")
+        assert key.locator(".credential-summary").inner_text() == "Not set"
+        assert [b.inner_text() for b in key.locator(".credential-actions .button").all()] == [
+            "Upload", "From USB stick", "Type the password"]
+        key.locator(".credential-type").click()
+        field = key.locator(".credential-secret")
+        assert field.get_attribute("type") == "password" and field.get_attribute("aria-label") == "MQTT broker password"
+        field.fill("correct horse battery staple")
+        key.locator(".credential-save-typed").click()
+        page.wait_for_function("document.querySelector(\".setting-row[data-path='building.credentials_path'] .credential-summary\")"
+                               ".textContent.startsWith('Password for the MQTT broker')", timeout=8000)
+        assert key.locator(".credential-summary").inner_text() == f"Password for the MQTT broker, saved {today_in_words()}"
+        assert "api/settings/credentials/mqtt/typed" in posted
+        assert field.input_value() == ""
+        assert "correct horse" not in page.content() and "correct horse" not in admin.config.read_text()
+        assert errors == [] and fits(page)
+        page.close()

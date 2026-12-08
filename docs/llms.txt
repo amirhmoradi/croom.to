@@ -102,7 +102,7 @@ List prices in US dollars, read on 2026-11-29 on each seller's public pages (htt
 - The hardware: A Raspberry Pi or a PC that you bought, a TV and a USB camera. Each can be replaced by another, from any shop.
 - The software: Every line is public, under the Apache 2.0 license. You may run it, read it, change it and keep your changes.
 - The management: The dashboard runs on a computer of your own. There is no vendor portal to sign in to, and no Croom account.
-- The keys: The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device. They are not sent to us: there is nowhere to send them.
+- The keys: The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device. They are not sent to us: there is nowhere to send them.
 - The switch: There is no license to renew. A room asks nobody's permission to start a meeting.
 
 To be honest, the room is yours, and a call is yours only on a Jitsi Meet server of your own. This is what a Croom room still needs from others.
