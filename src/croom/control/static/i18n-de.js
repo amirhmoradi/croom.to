@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "de", "words": {
   "meeting.connecting": "Der Bildschirm des Raums verbindet sich.",
   "meeting.couldnt_join": "Beitritt fehlgeschlagen",
   "meeting.couldnt_join_detail": "Der Bildschirm des Raums konnte nicht beitreten. Versuch es noch mal oder tritt über einen anderen Link bei.",
+  "meeting.greenlight_recording": "Dieser Greenlight-Raum darf aufgezeichnet werden, und seine Seite bittet jede Person um Zustimmung: Der Raum stimmt nicht für die Menschen darin zu. Sein Besitzer kann „Allow room to be recorded“ in den Einstellungen des Raums ausschalten",
   "meeting.couldnt_join_label": "Beitritt fehlgeschlagen: {label}",
   "meeting.deny": "Ablehnen",
   "meeting.dismiss": "Schließen",

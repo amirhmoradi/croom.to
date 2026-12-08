@@ -109,7 +109,9 @@ JoinMeeting.java`), and BigBlueButton's own browser tests (`bigbluebutton-tests/
    makes each new room with recording allowed (its rooms configuration's `record` is `default_enabled`, since a data migration of
    2023), so its join page asks each person to tick "I acknowledge that this session may be recorded" in every room whose owner
    has not turned **Allow room to be recorded** off. The decision is unchanged, and so the room joins a Greenlight room only once
-   its owner has turned that off; whether to tick Greenlight's acknowledgement (which says the session *may* be recorded, unlike
+   its owner has turned that off, and says so in its own words, in the table's language (nothing is recorded yet, and it is
+   Greenlight that asks): "This Greenlight room may be recorded, and its page asks each person to agree: the room does not agree
+   for the people in it. Its owner can turn off Allow room to be recorded in the room's settings"; whether to tick Greenlight's acknowledgement (which says the session *may* be recorded, unlike
    BigBlueButton's question, which comes when it *is*) is a question for the owner (section 8).
 10. **The table's controls are the ones the page confirms** (section 5). A tap presses BigBlueButton's own button, and the table
     changes only once the page shows the other state (**Unmute** becomes **Mute** when the client draws `muteMicButton`); a press

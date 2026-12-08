@@ -1177,7 +1177,9 @@ The room presses BigBlueButton's own buttons on the TV, by the names BigBlueButt
   ask, and it asks only once the recording runs: at the join, or when a moderator starts it, and the room then leaves.
   **Greenlight 3 makes each new room with recording allowed**, and its join page then asks each person to tick that the session
   may be recorded: the room does not tick it, so **it joins a Greenlight room only when the room's owner has turned off Allow
-  room to be recorded** in the room's settings.
+  room to be recorded** in the room's settings. The table says so, in the room's language: "This Greenlight room may be
+  recorded, and its page asks each person to agree: the room does not agree for the people in it. Its owner can turn off Allow
+  room to be recorded in the room's settings". Settings says it too, beside the servers.
 - **A room only signed-in users may join** is refused in words; the room does not sign in to Greenlight.
 
 When the room is not let in, for any reason, the TV goes back to its screensaver and the table says why.

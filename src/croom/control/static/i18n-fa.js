@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "fa", "words": {
   "meeting.connecting": "نمایشگر اتاق در حال اتصال است.",
   "meeting.couldnt_join": "پیوستن ناموفق بود",
   "meeting.couldnt_join_detail": "نمایشگر اتاق نتوانست وارد جلسه شود. دوباره امتحان کنید، یا با لینک دیگری وارد شوید.",
+  "meeting.greenlight_recording": "این اتاق Greenlight ممکن است ضبط شود و صفحهٔ آن از هر نفر می‌خواهد موافقت کند: اتاق به جای افراد حاضر در آن موافقت نمی‌کند. مالک آن می‌تواند «Allow room to be recorded» را در تنظیمات اتاق خاموش کند",
   "meeting.couldnt_join_label": "پیوستن به {label} ناموفق بود",
   "meeting.deny": "رد کردن",
   "meeting.dismiss": "بستن",

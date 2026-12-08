@@ -82,6 +82,12 @@ def test_greenlight_s_recording_default_is_said_where_the_recording_question_is(
     # Greenlight 3 makes each new room with recording allowed, and its join page then asks each person to agree (seen on 3.9, T-016)
     assert "**Greenlight 3 makes each new room with recording allowed**" in SECTION_FLAT
     assert "it joins a Greenlight room only when the room's owner has turned off Allow room to be recorded" in SECTION_FLAT
+    # and the table and Settings say so: Greenlight's room only allows recording, and it is Greenlight that asks (T-016 review)
+    from croom.meeting.providers.bigbluebutton import GREENLIGHT_RECORDING
+    assert f'The table says so, in the room\'s language: "{GREENLIGHT_RECORDING}". Settings says it too' in SECTION_FLAT
+    assert BY_PATH["meeting.bigbluebutton_domains"].help.endswith(
+        "A Greenlight room is joined only once its owner turns off Allow room to be recorded (Greenlight asks each person to agree, "
+        "and the room does not)")
 
 
 def test_the_microphone_s_spacing_is_the_provider_s():
@@ -109,7 +115,7 @@ def test_no_copy_claims_that_no_page_off_the_list_loads():
     # the guard watches the page's address, not what the page asks for: said, never promised
     assert "The room watches the page's address only: what the page itself asks for" in SECTION_FLAT
     help_text = BY_PATH["meeting.bigbluebutton_domains"].help
-    assert help_text.endswith("and a page of the meeting that leaves them ends the join")
+    assert "and a page of the meeting that leaves them ends the join." in help_text
     for text in [FLAT, readme_flat, help_text] + manuals:
         for claim in ("loads no page", "opens no page", "no page of the meeting on any other", "page off the list never loaded"):
             assert claim not in text, claim

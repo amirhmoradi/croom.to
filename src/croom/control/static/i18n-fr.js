@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "fr", "words": {
   "meeting.connecting": "L’écran de la salle se connecte.",
   "meeting.couldnt_join": "Impossible de rejoindre",
   "meeting.couldnt_join_detail": "L’écran de la salle n’a pas pu rejoindre la réunion. Réessayez, ou rejoignez-la avec un autre lien.",
+  "meeting.greenlight_recording": "Cette salle Greenlight peut être enregistrée, et sa page demande à chaque personne d’y consentir : la salle ne consent pas à la place des personnes présentes. Son propriétaire peut désactiver « Allow room to be recorded » dans les paramètres de la salle",
   "meeting.couldnt_join_label": "Impossible de rejoindre {label}",
   "meeting.deny": "Refuser",
   "meeting.dismiss": "Fermer",

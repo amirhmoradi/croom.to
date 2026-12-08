@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "ja", "words": {
   "meeting.connecting": "会議室の画面が接続しています。",
   "meeting.couldnt_join": "参加できませんでした",
   "meeting.couldnt_join_detail": "会議室の画面が参加できませんでした。もう一度試すか、別のリンクから参加してください。",
+  "meeting.greenlight_recording": "この Greenlight のルームは録画されることがあり、そのページは一人ひとりに同意を求めます。会議室は、その場にいる人に代わって同意しません。ルームの所有者は、ルームの設定で「Allow room to be recorded」をオフにできます",
   "meeting.couldnt_join_label": "{label}に参加できませんでした",
   "meeting.deny": "拒否",
   "meeting.dismiss": "閉じる",

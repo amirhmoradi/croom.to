@@ -247,7 +247,8 @@ SCHEMA: List[Setting] = [
             pattern_words="a server's name such as bbb.example.org, without https:// and without a room's address",
             help="Your organization's own BigBlueButton servers, one a line: Greenlight's and the server its meetings run on, with the "
                  "port if one has it. A link is joined as a BigBlueButton meeting only on one of these, and a page of the meeting "
-                 "that leaves them ends the join"),
+                 "that leaves them ends the join. A Greenlight room is joined only once its owner turns off Allow room to be recorded "
+                 "(Greenlight asks each person to agree, and the room does not)"),
     Setting("meeting.lasuite_meet_domains", "La Suite Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as visio.example.org, without https:// and without a meeting's code",
             help="Your organization's own La Suite Meet servers, one a line, with the port if one has it: the host in the call links. "
