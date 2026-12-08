@@ -25,7 +25,7 @@ What it answers, as Element Call's own sources say (read 2026-12-08, main at 470
     page's language.
 - The homeserver: `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
   or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know, or
-  EcStub.logout_status), `GET /_matrix/client/versions`, with the CORS headers a homeserver sends (the page is on another origin).
+  EcStub.logout_status, or no answer at all with EcStub.logout_hangs), `GET /_matrix/client/versions`, with the CORS headers a homeserver sends (the page is on another origin).
 - A server named in EcStub.down cannot be reached: each of its requests fails as a refused connection.
 
 How the page behaves is set per test in EcStub.page (embedded in the page when it is served): `ignore` (switches whose press changes
@@ -280,6 +280,8 @@ class EcStub:
         self.logouts: List[str] = []              # the tokens ended
         self.logout_status: Optional[int] = None  # what the homeserver answers every sign-out, when set (the token stays)
         self.down: Set[str] = set()               # the servers that cannot be reached
+        self.logout_hangs = False                 # the homeserver never answers a sign-out (its request held, unanswered)
+        self.held: List[Any] = []                 # the requests held so
         self.loads: List[Dict[str, Any]] = []     # what each page of the app found in the origin's storage
         self.language_files: List[str] = []       # the languages whose file the page asked for
 
@@ -373,6 +375,9 @@ class EcStub:
             return
         if path == "/_matrix/client/v3/logout" and request.method == "POST":
             token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
+            if self.logout_hangs:
+                self.held.append(route)
+                return
             if self.logout_status is not None:
                 await self._json(route, self.logout_status, {"errcode": "M_UNKNOWN", "error": "Stand-in"}, cors=True)
                 return

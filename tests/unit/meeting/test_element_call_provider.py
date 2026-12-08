@@ -508,6 +508,49 @@ class TestASessionNotSignedOut:
         finally:
             await shutdown(provider)
 
+    async def test_a_homeserver_that_never_answers_holds_the_join_one_wait_and_every_session_stays_kept(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(ElementCallProvider, "PAGE_CALL_TIMEOUT_S", 2)
+        from croom.meeting import element_call_kept
+        element_call_kept.write(kept_file(tmp_path), [
+            element_call_kept.entry(HOMESERVER, {"user_id": "@room-1:example.test", "device_id": f"D{n}", "access_token": f"syt_k{n}"},
+                                    "the homeserver could not be reached") for n in range(5)])
+        stub = EcStub(pollMs=100)
+        stub.logout_hangs = True
+        provider = await provider_for(tmp_path, stub)     # its start sweep waits once too
+        try:
+            stub.requests.clear()
+            loop = asyncio.get_running_loop()
+            began = loop.time()
+            await join(provider)
+            took = loop.time() - began
+            assert provider.state == MeetingState.CONNECTED
+            # one sign-out asked, one wait, then the join went on (without the bound: five waits of 2 s before the sign-in)
+            assert stub.requests.count(f"https://{HOMESERVER}/_matrix/client/v3/logout") == 1
+            assert took < 2 * provider.PAGE_CALL_TIMEOUT_S + 3
+            sessions = kept(tmp_path)
+            assert sorted(s["access_token"] for s in sessions) == [f"syt_k{n}" for n in range(5)]
+            # the first was asked (at the start, and again at the join) and did not answer; the others were not asked
+            assert [s["reason"] for s in sessions] == ["the homeserver did not answer"] + ["the homeserver could not be reached"] * 4
+        finally:
+            stub.logout_hangs = False
+            await shutdown(provider)
+
+    async def test_the_storage_is_cleared_at_start_even_when_the_screensaver_cannot_be_given_back(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub)
+        try:
+            async def broken():
+                raise RuntimeError("the screensaver's page did not load")
+            display.show_idle = broken
+            await started(tmp_path, stub, display)
+            assert stub.logouts == ["syt_crash"] and kept(tmp_path) == []
+            assert ("Could not give the TV its screensaver back after the Element Call sign-out: the screensaver's page did not load"
+                    in caplog.text)
+            assert await storage_of(page) == []
+        finally:
+            await display.stop()
+
     async def test_a_session_kept_for_a_homeserver_no_longer_listed_is_left_alone(self, tmp_path):
         from croom.meeting import element_call_kept
         element_call_kept.write(kept_file(tmp_path), [element_call_kept.entry("matrix.gone.test", {"user_id": "@room:gone.test",

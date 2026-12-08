@@ -514,39 +514,56 @@ class ElementCallProvider(MeetingProvider):
     async def _sign_out_kept(self, page) -> bool:
         """The kept sessions whose homeserver is on the room's list, ended from a page of the homeserver itself; a session ended is
         forgotten, one that is not keeps the latest reason. A homeserver no longer listed is not reached: its sessions stay, said on
-        the Check page. Whether the page was sent anywhere."""
+        the Check page. All of it waits at most one page call's limit (PAGE_CALL_TIMEOUT_S), so a homeserver that never answers
+        holds a join that long and no longer: at the first wait that runs out, the sessions not tried yet stay kept as they were.
+        Whether the page was sent anywhere."""
         kept = self._kept()
         if not kept:
             return False
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + self.PAGE_CALL_TIMEOUT_S
         changed = False
         for homeserver in dict.fromkeys(one["homeserver"] for one in kept if one["homeserver"] in self._servers):
+            left = deadline - loop.time()
+            if left <= 0:
+                break
             mine = [one for one in kept if one["homeserver"] == homeserver]
+            changed = True
             try:
                 await asyncio.wait_for(page.goto(f"https://{homeserver}/_matrix/client/versions", wait_until="domcontentloaded"),
-                                       timeout=self.PAGE_CALL_TIMEOUT_S)
-                reached = True
+                                       timeout=left)
+                reached = "yes"
             except asyncio.CancelledError:
                 raise
+            except asyncio.TimeoutError:
+                reached = "no answer"
+                await self._settle(page)
             except Exception:  # noqa: BLE001
-                reached = False
+                reached = "unreachable"
                 await self._settle(page)
             for one in mine:
-                if reached:
+                if reached != "yes":
+                    answer = reached
+                else:
+                    left = deadline - loop.time()
+                    if left <= 0:
+                        break                      # the rest stay kept as they were, for the next try
                     try:
-                        answer = await asyncio.wait_for(page.evaluate(SIGN_OUT, one["access_token"]), timeout=self.PAGE_CALL_TIMEOUT_S)
+                        answer = await asyncio.wait_for(page.evaluate(SIGN_OUT, one["access_token"]), timeout=left)
                     except asyncio.TimeoutError:
                         answer = "no answer"
-                else:
-                    answer = "unreachable"
                 if answer == "ended":
                     kept.remove(one)
                     logger.info(f"Signed out the Matrix session of {one['user_id'] or 'the room'} on {homeserver} that the room had "
                                 f"kept since {one['since']}")
-                else:
-                    one["reason"] = not_ended(str(answer))
-                    logger.warning(f"Still could not sign out the Matrix session of {one['user_id'] or 'the room'} on {homeserver} "
-                                   f"({one['reason']}): the room tries again when it starts and before each Element Call join")
-                changed = True
+                    continue
+                one["reason"] = not_ended(str(answer))
+                logger.warning(f"Still could not sign out the Matrix session of {one['user_id'] or 'the room'} on {homeserver} "
+                               f"({one['reason']}): the room tries again when it starts and before each Element Call join")
+                if answer == "no answer":
+                    break                          # a homeserver that does not answer is not asked again now
+            if loop.time() >= deadline:
+                break
         if changed:
             self._save_kept(kept)
         return changed
