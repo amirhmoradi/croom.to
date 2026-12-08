@@ -3,8 +3,12 @@ the documents quoted in the spec's section 2 say, from the request shapes quoted
 
 - `Glpi`: the legacy REST API (apirest.php): initSession with `Authorization: user_token <key>` (and an App-Token when `app_token` is
   set), POST Ticket/ with `Session-Token` and {"input": {...}}, answered 201 {"id"}, getActiveProfile, killSession; its errors are
-  ["ERROR_...", "words"] pairs. `misbehave`: "token_login_off", "no_right", "add_fails", "multi" (a 207), "busy" (500 at the ticket),
-  "redirect" (302 at initSession).
+  ["ERROR_...", "words"] pairs, at the HTTP statuses GLPI 12.0.3 and 11.0.14 answered in containers (experiments/helpdesks/). As
+  those did, it gives a ticket no requester unless the input names one (`_users_id_requester`): GLPI's form fills in the default
+  requester, its API does not. `initSession/?get_full_session=true` adds the session, with the account's id in `glpiID` (`ACCOUNT`).
+  `misbehave`: "token_login_off", "no_right", "add_fails", "multi" (a 207), "busy" (500 at the ticket), "redirect" (302 at
+  initSession), "no_session" (initSession gives no session even when asked), "huge_session" (a session past 64 KiB, as a central
+  profile over many entities may have), "giant_session" (past 1 MiB), "unreadable_session" (a 200 that is not JSON, past 1 MiB).
 - `Zammad`: POST /api/v1/tickets with `Authorization: Token token=<token>` or `Bearer <token>`, answered 201 {"id", "number"};
   GET /api/v1/users/me; `misbehave`: "no_group" (422), "bearer_only" (only the Bearer form taken), "agent" (users/me an agent's).
 - `Hook`: a webhook that keeps what it is sent; `status` is what it answers, and "redirect" answers 302.
@@ -18,6 +22,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from aiohttp import web
 
 GLPI_KEY, APP_TOKEN, ZAMMAD_TOKEN, HOOK_TOKEN = "glpi-key-5f2a", "app-token-77", "zammad-token-9c", "hook-token-31"
+ACCOUNT = 7    # the rooms' account's id in the GLPI stand-in
 
 
 class StandIn:
@@ -103,6 +108,16 @@ class Glpi(StandIn):
             return self.error("ERROR_GLPI_LOGIN_USER_TOKEN", "parameter user_token seems invalid", 401)
         token = f"session-{len(self.sessions) + 1}"
         self.sessions.add(token)
+        if request.query.get("get_full_session") == "true" and "no_session" not in self.misbehave:
+            if "unreadable_session" in self.misbehave:       # a 200 the room cannot read, with no token in sight
+                return web.Response(text="<html>" + "x" * (1200 * 1024) + "</html>", content_type="text/html")
+            profile = {"id": 1, "name": "Self-Service", "interface": self.interface}
+            session: Dict[str, Any] = {"glpiID": ACCOUNT, "glpiname": "croom-rooms", "glpiactiveprofile": profile}
+            if "huge_session" in self.misbehave:             # a central profile over many entities: past 64 KiB
+                session["glpiactiveentities"] = list(range(30000))
+            if "giant_session" in self.misbehave:            # past what the room reads of it: 1 MiB
+                session["glpiactiveentities"] = list(range(250000))
+            return web.json_response({"session_token": token, "session": session})
         return web.json_response({"session_token": token})
 
     def _session_refused(self, request) -> Optional[web.Response]:
@@ -120,7 +135,7 @@ class Glpi(StandIn):
         if "busy" in self.misbehave:
             return web.Response(status=500, text="Internal Server Error")
         if "no_right" in self.misbehave:
-            return self.error("ERROR_RIGHT_MISSING", "You don't have permission to perform this action.", 401)
+            return self.error("ERROR_RIGHT_MISSING", "You don't have permission to perform this action.", 403)
         data = json.loads(await request.text())
         if "add_fails" in self.misbehave:
             return self.error("ERROR_GLPI_ADD", "Failed to add item")

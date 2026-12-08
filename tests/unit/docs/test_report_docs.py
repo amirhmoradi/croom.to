@@ -12,7 +12,7 @@ from croom.report.limits import AGAIN_AFTER_S, INTERVAL_S, KEPT, PER_DAY
 from croom.control.report import HELPER_WAIT_S
 from croom.notes.mail import TIMEOUT_S as MAIL_TIMEOUT_S
 from croom.report.room import ANSWER_S
-from croom.report.send import ATTACHMENT
+from croom.report.send import ATTACHMENT, SESSION_MAX
 from croom.settings.credentials import KINDS
 from croom.settings.schema import BY_PATH, GROUPS
 
@@ -31,9 +31,35 @@ def flat(text):
 def test_the_section_says_off_by_default_and_how_far_it_is_verified():
     assert "**Off until you switch it on: until then the table shows no button and nothing is sent.**" in SECTION
     assert flat("**Tested against stand-ins for GLPI's and Zammad's APIs, a stand-in mail relay and a stand-in webhook, written for the "
-                "tests; never against a real GLPI or Zammad, an organization's real helpdesk or mail relay, in a real room, or on a "
-                "Raspberry Pi.**") in flat(SECTION)
-    assert "| Report a problem from the table | Tested against stand-ins for GLPI's and Zammad's APIs" in REFERENCE
+                "tests, and once by hand against GLPI 12.0.3, GLPI 11.0.14 and Zammad 7.3.1 in containers on a development machine; "
+                "never against an organization's real helpdesk or mail relay, in a real room, or on a Raspberry Pi.**") in flat(SECTION)
+    assert ("| Report a problem from the table | Tested against stand-ins for GLPI's and Zammad's APIs, a stand-in mail relay and a "
+            "stand-in webhook, and once by hand against GLPI 12.0.3, GLPI 11.0.14 and Zammad 7.3.1 in containers. Never against an "
+            "organization's real helpdesk") in REFERENCE
+
+
+def test_the_run_against_glpi_and_zammad_is_the_experiments_and_the_codes():
+    # The versions said are the images the run used, and what it found is what the room now does (experiments/helpdesks/)
+    folder = REPO / "experiments" / "helpdesks"
+    for name in ("README.md", "up.sh", "glpi.yml", "zammad.yml", "zammad_admin.rb", "real_send.py"):
+        assert (folder / name).is_file(), name
+    glpi, zammad = (folder / "glpi.yml").read_text(encoding="utf-8"), (folder / "zammad.yml").read_text(encoding="utf-8")
+    assert "image: glpi/glpi:12.0.3" in glpi and "image: glpi/glpi:11.0.14" in glpi
+    assert "image: ghcr.io/zammad/zammad:7.3.1-" in zammad
+    text = flat(SECTION)
+    assert "Run once by hand on 2026-12-08 (`experiments/helpdesks/`)" in text
+    assert "the rooms' account its requester" in text and "with the account itself as requester" in text
+    send = (REPO / "src" / "croom" / "report" / "send.py").read_text(encoding="utf-8")
+    assert "initSession/?get_full_session=true" in send and '"_users_id_requester"' in send
+    assert SESSION_MAX == 1024 * 1024 and "it reads up to 1 MiB of it" in text
+    # Zammad's Check goes by role names alone (send.py's _check_zammad): the copy says what it misses
+    assert ("**Check** warns when one of the account's roles is named Agent or Admin: Zammad's `users/me` names no permissions, so a "
+            "role of another name with an agent's or an administrator's permissions is not caught") in text
+    assert "a plain customer refused a token until given `user_preferences.access_token`" in text
+    assert "| **An organization's real helpdesk or mail relay, GLPI or Zammad over HTTPS" in SECTION
+    row = next(line for line in README.splitlines() if line.startswith("| **Report a problem** |"))
+    assert "once by hand against GLPI 12.0.3, GLPI 11.0.14 and Zammad 7.3.1 in containers" in row
+    assert "never against an organization's real helpdesk or in a real room" in row
     assert "[Report a problem from the table](#report-a-problem-from-the-table)" in REFERENCE
     assert "**not built yet**. A button on the room page would open a ticket" not in REFERENCE
 
