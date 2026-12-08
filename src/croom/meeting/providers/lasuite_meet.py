@@ -34,6 +34,11 @@ NO_SUCH_MEETING = "There is no meeting {code} on {server}, and that server lets 
 DELETED = "The meeting {code} on {server} was deleted"
 REMOVED = "A host removed the room from the call"
 OFF_LIST = "The call went on to {host}, which is not one of the room's La Suite Meet servers: add it in Settings, Meetings"
+SIGN_IN = ("La Suite Meet on {server} asked the room to sign in (ProConnect or another identity provider), and the room joins only as "
+           "a guest")
+# Every sign-in starts at the listed server's own /api/v1.0/authenticate/ (frontend features/auth/utils/authUrl.ts), which sends the
+# browser on to the identity provider: the guard refuses it there, so the TV never reaches a sign-in page (spec, decision 5)
+SIGN_IN_PATH = re.compile(r"^(/api/v[0-9.]+)?/authenticate(/|$)")
 NO_MEDIA = "The TV could not reach the call's media server (LiveKit) for the La Suite Meet call on {server}"
 LOST = "The TV lost its connection to the La Suite Meet call on {server}"
 # Why La Suite Meet's page ended the room's part (history.state.reason on /feedback, frontend routes/Feedback.tsx): LiveKit's
@@ -241,7 +246,7 @@ class LaSuiteMeetProvider(MeetingProvider):
             top = False
         if top:
             listed, _ = self._listed(request.url)
-            if not listed:
+            if not listed or self._signs_in(request.url):
                 self._left_for = request.url
                 await route.abort("blockedbyclient")
                 return
@@ -349,8 +354,18 @@ class LaSuiteMeetProvider(MeetingProvider):
                 except Exception:  # noqa: BLE001
                     pass
 
+    @staticmethod
+    def _signs_in(url: str) -> bool:
+        """Whether an address is a server's own sign-in, which the room, a guest, never opens."""
+        try:
+            return bool(SIGN_IN_PATH.match(urlsplit(url).path))
+        except ValueError:
+            return False
+
     def _left_words(self) -> str:
-        _, host = self._listed(self._left_for)
+        listed, host = self._listed(self._left_for)
+        if listed and self._signs_in(self._left_for):
+            return SIGN_IN.format(server=host or self._server)
         return OFF_LIST.format(host=host or "another server")
 
     def _ended_words(self, reading: Dict[str, Any]) -> Optional[str]:
@@ -369,7 +384,7 @@ class LaSuiteMeetProvider(MeetingProvider):
         if reading is None:
             return
         listed, _ = self._listed(str(reading.get("url") or ""))
-        if not listed:
+        if not listed or self._signs_in(str(reading.get("url") or "")):
             # The guard refuses every page off the list; a page that is on one all the same ends the join as the guard's refusal does
             self._left_for = str(reading["url"])
             raise RuntimeError(self._left_words())
@@ -748,4 +763,4 @@ class LaSuiteMeetProvider(MeetingProvider):
         return await self._read() or {}
 
 
-__all__ = ["LaSuiteMeetProvider", "NOT_A_LSM_LINK", "lsm_controls"]
+__all__ = ["LaSuiteMeetProvider", "NOT_A_LSM_LINK", "SIGN_IN", "lsm_controls"]

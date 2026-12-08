@@ -197,8 +197,8 @@ cloud, or run software nobody may read. That is where Croom fits best:
 What is not done yet, said plainly: Croom holds no certification, has had no independent security audit and has not been tried
 on real hardware; its pages are open on your local network as described above; updates come from GitHub unless you name a
 mirror of your own, and commits are not signature-checked yet; and a call on Zoom, Google Meet or Teams runs on those companies'
-servers. A calendar on your own server (CalDAV) and La Suite Meet are on the
-[roadmap](https://croom.to/en/roadmap/), with the reasons in [a research note](docs/superpowers/research/2026-12-07-integrations-and-alternatives.md).
+servers. What may come next is on the [roadmap](https://croom.to/en/roadmap/), with the reasons in
+[a research note](docs/superpowers/research/2026-12-07-integrations-and-alternatives.md).
 
 [SECURITY.md](SECURITY.md) has the full list of what Croom protects and what it does not yet. Found a security problem? Please tell the maintainers privately, through a [GitHub security advisory](https://github.com/amirhmoradi/croom.to/security/advisories/new), before opening a public issue.
 

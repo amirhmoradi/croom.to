@@ -78,8 +78,10 @@ Read on 2026-12-08 from the repository, release 1.39.0 (2026-11-29) and `main` a
    in **Settings**, then **Meetings**), read as the Jitsi and BigBlueButton lists are: a host, with a port when it has one, matched
    exactly. The name follows `meeting.jitsi_domains` and `meeting.bigbluebutton_domains`; `lasuite` is one word, as in the project's
    own names (`lasuite/meet-backend`, `@gouvfr-lasuite`). **While the room joins and is in the meeting, the TV loads no page on a
-   host that is not on the list** (the guard of BigBlueButton's spec, decision 2): a sign-in sent to an identity provider, or a page
-   that goes on to another host, ends the join, naming the host. The list is empty by default. **The LiveKit server is not a page**:
+   host that is not on the list** (the guard of BigBlueButton's spec, decision 2): a page that goes on to another host ends the
+   join, naming the host. Nor does it open the listed server's own sign-in (`/api/v1.0/authenticate/`, where every sign-in starts,
+   frontend `features/auth/utils/authUrl.ts`): that ends the join with words of its own, that the room joins only as a guest, and
+   never "add it in Settings", since listing an identity provider would let the TV sign in. The list is empty by default. **The LiveKit server is not a page**:
    the TV reaches it, as La Suite Meet's page asks, and the documents name it as a host the TV talks to.
 3. **The links the room joins:** `https://<server>/<code>`, the code in the route's form; the room opens it in lower case with
    hyphens, over `https`, with `?silentLogin=false`, and drops the link's own query and fragment. *Not joined:* any other path on a

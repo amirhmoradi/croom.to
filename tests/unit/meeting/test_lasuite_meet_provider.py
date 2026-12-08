@@ -13,7 +13,7 @@ playwright = pytest.importorskip("playwright.async_api")
 from croom.core.config import Config  # noqa: E402
 from croom.meeting.providers import build_provider  # noqa: E402
 from croom.meeting.providers.base import MeetingControlError, MeetingState  # noqa: E402
-from croom.meeting.providers.lasuite_meet import NOT_A_LSM_LINK, LaSuiteMeetProvider  # noqa: E402
+from croom.meeting.providers.lasuite_meet import NOT_A_LSM_LINK, SIGN_IN, LaSuiteMeetProvider  # noqa: E402
 from tests.unit.meeting.lasuite_meet_stub import LsmStub  # noqa: E402
 
 SERVER = "meet.example.test"
@@ -185,12 +185,13 @@ class TestOnlyTheListedServers:
         finally:
             await shutdown(provider)
 
-    async def test_a_page_sent_to_a_sign_in_off_the_list_is_never_loaded_and_the_host_is_named(self):
+    async def test_a_page_sent_to_sign_in_is_refused_at_the_server_s_own_sign_in_and_the_room_stays_a_guest(self):
         provider = await provider_for(LsmStub(SERVER, silentLogin=True, alwaysSignIn=True))
         try:
-            with pytest.raises(RuntimeError, match="went on to auth.example.test, which is not one of the room's La Suite Meet servers"):
+            with pytest.raises(RuntimeError) as raised:
                 await join(provider)
-            assert not any("auth.example.test" in url for url in provider._test_stub.requests)
+            assert str(raised.value) == SIGN_IN.format(server=SERVER) and "add it" not in str(raised.value)
+            assert not any("auth.example.test" in url or "/authenticate" in url for url in provider._test_stub.requests)
             assert provider.state == MeetingState.ERROR
         finally:
             await shutdown(provider)

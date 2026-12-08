@@ -8,7 +8,7 @@ import yaml
 
 from croom.core.config import DEFAULT_PLATFORMS, Config
 from croom.links import link_lasuite_meet
-from croom.meeting.providers.lasuite_meet import (NO_MEDIA, NO_SUCH_MEETING, NOBODY_LET_IN, NOT_LET_IN, OFF_LIST, REMOVED,
+from croom.meeting.providers.lasuite_meet import (NO_MEDIA, NO_SUCH_MEETING, NOBODY_LET_IN, NOT_LET_IN, OFF_LIST, REMOVED, SIGN_IN,
                                                   LaSuiteMeetProvider)
 from croom.settings.schema import BY_PATH
 
@@ -47,7 +47,7 @@ def test_the_links_it_names_are_the_links_the_room_joins_and_does_not():
 
 
 def test_the_table_s_words_are_the_provider_s():
-    for words in (NOT_LET_IN, NOBODY_LET_IN.format(minutes=5), REMOVED, OFF_LIST.format(host="id.example.org"),
+    for words in (NOT_LET_IN, NOBODY_LET_IN.format(minutes=5), REMOVED, OFF_LIST.format(host="visio2.example.org"), SIGN_IN.format(server="visio.example.org"),
                   NO_SUCH_MEETING.format(code="abc-defg-hij", server="visio.example.org"), NO_MEDIA.format(server="visio.example.org"),
                   "La Suite Meet did not unmute the microphone",
                   "La Suite Meet's microphone button is disabled: the call's host does not let participants use theirs"):
@@ -71,6 +71,15 @@ def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
     assert (REPO / "tests" / "unit" / "meeting" / "lasuite_meet_stub.py").exists()
     spec = (REPO / "docs" / "superpowers" / "specs" / "2026-12-08-la-suite-meet-design.md").read_text(encoding="utf-8")
     assert "What was not run: the real provider joining through La Suite Meet's page." in spec
+
+
+def test_a_call_for_signed_in_people_is_the_waiting_room_and_a_sign_in_is_never_something_to_list():
+    """Any guest may ask to come into a trusted or restricted call (backend core/services/lobby.py), and the room never signs in."""
+    assert "is joined through the waiting room, as any guest's is" in SECTION_FLAT
+    assert "with nothing to add in Settings" in SECTION_FLAT and "add it" not in SIGN_IN
+    for text in (FLAT, " ".join(README.split())):
+        assert "sends the page to the server's sign-in" not in text and "a call only signed-in people may join is not joined" not in text
+    assert "La Suite Meet are on the" not in " ".join(README.split())
 
 
 def test_no_notes_are_claimed_of_a_la_suite_meet_call():
