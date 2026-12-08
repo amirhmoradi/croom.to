@@ -72,6 +72,8 @@ def test_the_waits_are_the_provider_s():
     assert NextcloudTalkProvider.LOBBY_TIMEOUT_S == 300 and "for five minutes" in SECTION_FLAT
     assert NextcloudTalkProvider.CONFIRM_S == 5 and "A press that changes nothing within five seconds" in SECTION_FLAT
     assert NextcloudTalkProvider.BUTTON_WAIT_S == 20 and "does not appear within 20 seconds" in SECTION_FLAT
+    assert NextcloudTalkProvider.PAGE_REFRESH_S == 30 and "20 seconds after the 30 that Talk's page may take to show it" in SECTION_FLAT
+    assert "up to 30 seconds later without Talk's high-performance backend" in SECTION_FLAT
 
 
 def test_the_room_page_says_what_each_wait_waits_for_as_the_reference_does():
@@ -96,7 +98,9 @@ def test_the_places_a_room_talks_to_are_named_wherever_they_are_listed():
 
 def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
     assert "**Where this stands:** it is tested against a stand-in for a Nextcloud Talk server" in SECTION_FLAT
-    assert "never in a call on a real server or in a real room" in README_FLAT.split("| **Nextcloud Talk, on a server you name** |", 1)[1].split("\n", 1)[0]
+    talk_row = README_FLAT.split("| **Nextcloud Talk, on a server you name** |", 1)[1].split("\n", 1)[0]
+    assert "in calls on a real Nextcloud in containers, with a made-up camera and microphone and nobody else in them; never in a real room" in talk_row
+    assert "in calls on a real server in containers" in REFERENCE and "where the room joined calls with a made-up camera and microphone" in SECTION_FLAT
     assert "| Nextcloud Talk, on servers you name | Tested against a stand-in for a Nextcloud Talk server" in FLAT
     assert (REPO / "tests" / "unit" / "meeting" / "nextcloud_talk_stub.py").exists()
     assert (REPO / "experiments" / "nextcloud-talk" / "real_join.py").exists()
@@ -128,7 +132,7 @@ def test_no_copy_of_talk_claims_that_no_page_off_the_list_loads():
         assert "a page of those calls that leaves them ends the join (a redirect from the server loads first)" in manual
 
 
-def test_the_lobby_line_is_said_as_a_real_server_showed_it():
-    """On Talk 25 the table said the line for a call not yet started while it waited in a lobby (spec, section 8)."""
-    assert ('On a real Nextcloud 35 with Talk 25 the table said "Waiting for the meeting to start." while it waited there'
-            in SECTION_FLAT)
+def test_the_lobby_line_is_the_host_s_as_a_real_server_showed_it():
+    """A real Talk 25 gave the host's line once the room read its own participant's state, not Talk's defaults (spec, section 8)."""
+    assert 'A conversation with a lobby**: the table says "Waiting for the host to let the room in.", for five minutes' in SECTION_FLAT
+    assert 'the table said "Waiting for the meeting to start." while it waited there' not in SECTION_FLAT

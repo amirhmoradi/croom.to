@@ -23,7 +23,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own): name the server, links, passwords and lobbies, a server that asks for a token
   - [Join BigBlueButton on a server of your own](#join-bigbluebutton-on-a-server-of-your-own): name the servers, Greenlight rooms and signed links, waiting, what the table offers; tested against a stand-in only
   - [Join La Suite Meet on a server of your own](#join-la-suite-meet-on-a-server-of-your-own): name the servers, a call's link, waiting for a host, what the table offers; tested against a stand-in only
-  - [Join Nextcloud Talk on a server of your own](#join-nextcloud-talk-on-a-server-of-your-own): name the servers, a conversation's link and its password, the lobby, what the table offers; tested against a stand-in, and as far as Start call against a real server in containers
+  - [Join Nextcloud Talk on a server of your own](#join-nextcloud-talk-on-a-server-of-your-own): name the servers, a conversation's link and its password, the lobby, what the table offers; tested against a stand-in, and in calls on a real server in containers
   - [Join Element Call on a server of your own](#join-element-call-on-a-server-of-your-own): name the servers, the room's Matrix account, a call's link, waiting to be let in, what the table offers; tested against a stand-in, and its servers' answers in containers
   - [Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services): what your organization sets up and pays, links, the lobby, what the table offers
   - [Meeting notes](#meeting-notes): notes of a meeting held in the room, or of a call on a Jitsi Meet server your organization runs, by a speech service and a language model of your choosing; off until you switch it on, verified against stand-ins only
@@ -1461,7 +1461,7 @@ one of the room's Nextcloud Talk servers, and from a link typed at the table. Th
 sound and video go through the servers that Nextcloud names.
 
 **Where this stands:** it is tested against a stand-in for a Nextcloud Talk server, and against a real Nextcloud with Talk in
-containers as far as pressing **Start call**: the room has never been in a call on a real Talk server, and never run in a real
+containers, where the room joined calls with a made-up camera and microphone and nobody else in them; it has never run in a real
 room, with a camera, a microphone and a TV. [What was verified of Nextcloud Talk, and how](#what-was-verified-of-nextcloud-talk-and-how) says
 exactly what.
 
@@ -1530,14 +1530,17 @@ page's own guest session.
 - **A conversation with no call yet**: the room starts it, when Talk lets guests start a call.
 - **A conversation whose moderator does not let guests start a call**: the table says "Waiting for the meeting to start.", for five
   minutes, until someone starts it.
-- **A conversation with a lobby**: the room waits, for five minutes, until a moderator lifts the lobby or lets the room through.
-  On a real Nextcloud 35 with Talk 25 the table said "Waiting for the meeting to start." while it waited there; against the
-  stand-in it says "Waiting for the host to let the room in.". Nobody doing so ends the join with "Nobody let the room in within 5 minutes".
+- **A conversation with a lobby**: the table says "Waiting for the host to let the room in.", for five minutes, until a moderator
+  lifts the lobby or lets the room through. Talk's page shows it at its next look at the conversation, up to 30 seconds later
+  without Talk's high-performance backend, and the room goes in then. Nobody doing so ends the join with "Nobody let the room in
+  within 5 minutes". A moderator who removes the room from the conversation while it waits ends the join with the words for a
+  removal.
 - **A call that may be recorded, on a server that asks each person to agree**: the room does not agree on behalf of the people in
   the room, and the join ends with "This call may be recorded, and Nextcloud Talk asks each person to agree: the room does not
   agree for the people in it".
 - **A button that is not there**: Talk's page changes from one version to the next, and when a button the room needs does not
-  appear within 20 seconds, the join ends naming it ("The room did not find Talk's Start call button: this Talk version may have
+  appear within 20 seconds (once a lobby is lifted or a call started, 20 seconds after the 30 that Talk's page may take to show
+  it), the join ends naming it ("The room did not find Talk's Start call button: this Talk version may have
   changed it").
 
 When the room is not let in, for any reason, the TV goes back to its screensaver and the table says why.
@@ -1572,16 +1575,19 @@ room out of the call") and the same guest session opened a second time elsewhere
   lobby lifted and nobody lifting it, a call the room may not start, the recording question, a page in another language, a button
   that is not there, a page off the list never loaded, each control and a press that changes nothing, leaving, the call ending,
   being removed, being taken out of the call, the same guest session opened twice.
-- **A real Nextcloud 35.0.3 with Talk 25.0.8 in containers**, once, on the development machine
-  (`experiments/nextcloud-talk/`, the spec, section 8), with the real provider in a headless Chromium: a conversation closed to
+- **A real Nextcloud 35.0.3 with Talk 25.0.8 in containers**, on the development machine (`experiments/nextcloud-talk/`, the
+  spec, section 8), with the real provider in Chromium with a made-up camera and microphone, on a virtual screen (headless
+  Chromium there never answers a page that asks for a camera, as Talk's lobby and device check do). A conversation closed to
   guests ended at Nextcloud's sign-in page and the join ended in words; the password page came in English on a server that forces
-  German; no password, then a wrong one posted in the page's own form, were each said; at a conversation with a lobby the room
-  waited (the table said it was waiting for the meeting to start, not for a host, and why was not found), and once the lobby was
-  lifted it typed its name in Talk's name dialog and pressed **Start call**. The headless browser on that machine then stopped
-  answering, for a reason not found, so the device check, the call, the controls and leaving were not seen
-  on a real server.
-- **Never verified:** being in a call on a real Talk server; a real room with a camera, a microphone and a TV; whether people hear
-  and see each other; a Raspberry Pi's Chromium, and how many people a Pi can hold in a call without Talk's high-performance
+  German; no password, then a wrong one posted in the page's own form, were each said; at a conversation with a lobby the table
+  said "Waiting for the host to let the room in.", and once the moderator lifted the lobby the room went in, about 20 seconds
+  later, when Talk's page showed it; removed by the moderator while it waited, the join ended with the words for a removal. The
+  right password, the name, **Start call** and Talk's device check brought the room into the call, muted as asked; **Unmute** and
+  **Turn camera off** were pressed and confirmed on Talk's page, and **Leave** took the room out of the call. A first run, with
+  headless Chromium, had shown the line for a call not yet started in the lobby: the room read Talk's answer to a page that had
+  not joined the conversation yet, which the room now leaves aside.
+- **Never verified:** a call with another person in it on a real Talk server, and there the call ending, being removed during a
+  call or taken out of one; a real room with a camera, a microphone and a TV; whether people hear and see each other; a Raspberry Pi's Chromium, and how many people a Pi can hold in a call without Talk's high-performance
   backend; Talk's high-performance backend; Talk 22 or another Nextcloud version; a server behind a real certificate on the
   internet; a TURN server; `stun.nextcloud.com` from a room.
 
@@ -3679,7 +3685,7 @@ the plan holds the how, step by step with the code.
 | Element Call (Matrix) on servers the organization names: a link is an Element Call call only when its host is on the room's list (`meeting.element_call_domains`, **Settings**, then **Meetings**); the room drives Element Call's own page on the TV, signed in as its own Matrix account from a key file (decided by the owner on 2026-12-08: a guest join comes later), signs out and clears the browser's storage after each meeting, reads the views that end a join by the keys of Element Call's language file (so the page is in the room's language when Element Call has it), refuses the TV's requests to any host off the list and ends the join when the call's page goes to one, so a call on another organization's media server is joined only when its hosts are listed; the microphone, the camera and leaving at the table. Tested against a stand-in, and its servers' answers against a real Element Call, Synapse and LiveKit in containers | [spec](../docs/superpowers/specs/2026-12-08-element-call-design.md) | — |
 | Report a problem from the table: a button on the room page opens a ticket in the organization's own helpdesk (GLPI, Zammad, a mail address or a webhook), sent by the room itself, with its software, its devices and the problems it has noted, and no line of its log. Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error; off by default. Tested against stand-ins only | [spec](../docs/superpowers/specs/2026-12-08-report-a-problem-design.md) | — |
 | Meeting notes sent to the organization's own tools, decided by the owner on 2026-12-08 and built: one destination named in **Settings**, a WebDAV folder (Nextcloud, with a file drop the room can add to and not read) or a webhook signed by Standard Webhooks; named on the table's card and ticked for each meeting; text only, once the notes are written, never the link and never sound; the tries of the mail; **Send a test**. Tested against stand-ins, and run once against Nextcloud 35 and a Standard Webhooks receiver in containers; never in a real room. Matrix, Mattermost, Outline, BookStack and La Suite Docs later | [spec](../docs/superpowers/specs/2026-12-08-notes-to-your-tools-design.md) | [plan](../docs/superpowers/plans/2026-12-08-notes-to-your-tools.md) |
-| Nextcloud Talk on servers the organization names: a link is a Talk call only when its host is on the room's list (`meeting.nextcloud_talk_domains`, **Settings**, then **Meetings**) and its path is a conversation's; the room drives Talk's own page on the TV as a guest, with the origin's data cleared before and after, asks for the page in English to read its buttons, ends the join when a page leaves the listed servers (a server's redirect, to its sign-in or another host, loads first), reads where the conversation stands from Talk's documented API; the conversation's password at the table, the lobby and a call not yet started as the waiting room; the microphone, the camera and leaving at the table. Tested against a stand-in; a real Talk 25 in containers as far as **Start call** | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
+| Nextcloud Talk on servers the organization names: a link is a Talk call only when its host is on the room's list (`meeting.nextcloud_talk_domains`, **Settings**, then **Meetings**) and its path is a conversation's; the room drives Talk's own page on the TV as a guest, with the origin's data cleared before and after, asks for the page in English to read its buttons, ends the join when a page leaves the listed servers (a server's redirect, to its sign-in or another host, loads first), reads where the conversation stands from Talk's documented API; the conversation's password at the table, the lobby and a call not yet started as the waiting room; the microphone, the camera and leaving at the table. Tested against a stand-in; in calls on a real Talk 25 in containers | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
 | Signed releases and a bill of materials: decided by the owner on 2026-12-08 (keyless Sigstore signatures, CycloneDX). Its phase 2 is built: every release file signed by its release job in the `release` environment, which waits for the owner and refuses to sign without a reviewer; each signature verified against the trusted root a room carries; bills of materials for the package, the room's libraries, the dashboard, the image and the door sign; the door sign's APK built and signed in Actions. Nothing has been signed by a real release yet. Phase 3, a room that installs signed versions only, is not built | [spec](../docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md) | [plan](../docs/superpowers/plans/2026-12-08-signed-releases.md) |
 
 ### Decisions worth knowing before changing things
@@ -3737,7 +3743,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | Jitsi Meet, on a server you name | Tested against a stand-in for a Jitsi Meet server, and tried against a self-hosted server in containers with a headless browser. Never in a real room with a camera, a microphone and a TV. | [What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how) |
 | BigBlueButton, on servers you name | Tested against a stand-in for a BigBlueButton server and its Greenlight only. Never against a real server, never in a real room. | [What was verified of BigBlueButton, and how](#what-was-verified-of-bigbluebutton-and-how) |
 | La Suite Meet, on servers you name | Tested against a stand-in for a La Suite Meet server only. A real La Suite Meet in containers answered a join and a waiting room as the room reads them; the room never joined its page there. Never in a real room. | [What was verified of La Suite Meet, and how](#what-was-verified-of-la-suite-meet-and-how) |
-| Nextcloud Talk, on servers you name | Tested against a stand-in for a Nextcloud Talk server. A real Nextcloud with Talk 25 in containers was joined as far as **Start call**: its sign-in for a closed conversation, its password page and its lobby, as the room reads them; the room was never in a call there. Never in a real room. | [What was verified of Nextcloud Talk, and how](#what-was-verified-of-nextcloud-talk-and-how) |
+| Nextcloud Talk, on servers you name | Tested against a stand-in for a Nextcloud Talk server. On a real Nextcloud with Talk 25 in containers the room read its sign-in for a closed conversation, its password page and its lobby, and joined calls there with a made-up camera and microphone, nobody else in them. Never in a real room. | [What was verified of Nextcloud Talk, and how](#what-was-verified-of-nextcloud-talk-and-how) |
 | Element Call, on servers you name | Tested against a stand-in for Element Call and its homeserver. A real Element Call, Synapse and LiveKit in containers answered the room's sign-in, sign-out and server checks; Element Call's own page never ran there, so the room never joined a real call. Never in a real room. | [What was verified of Element Call, and how](#what-was-verified-of-element-call-and-how) |
 | Microsoft Teams, through Azure Communication Services | Tested against a stand-in for Microsoft's calling library; the room's page run against the real library with nothing off the machine reachable. Never in a real Teams meeting, with a real Azure resource, or on a Raspberry Pi. | [What was verified of Teams, and how](#what-was-verified-of-teams-and-how) |
 | The dashboard: device keys, enrolment, the database upgrade, acknowledged commands | Verified with the real backend, a real PostgreSQL and the real room client on one machine. Not yet between a dashboard Pi and a room's Pis. | [Rooms and the dashboard](#rooms-and-the-dashboard) |
