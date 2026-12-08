@@ -159,11 +159,15 @@ What follows, said plainly:
 | | sigstore-python (proposed) | the `cosign` binary | our own code |
 |---|---|---|---|
 | What | the `sigstore` package, 4.6.0 (2026-11-22), Python 3.11 or newer, as the room's own floor | Sigstore's Go command | X.509, certificate transparency, Merkle proofs and checkpoints written here |
-| New on the room | the package and its dependencies: `cryptography >= 47` (the room asks for 38.0.3 or newer today), `pydantic`, `tuf`, `securesystemslib`, `rfc3161-client`, `rfc8785`, `pyjwt`, `id`, `rich`, `urllib3`, `platformdirs`, `sigstore-models`, `sigstore-rekor-types` (its `pyproject.toml` on `main`) | Debian 13 has cosign 2.5.0; Debian 12 (Raspberry Pi OS Bookworm's base) and Ubuntu 24.04 have none (Debian's madison, Launchpad): so a pinned download in the installer, in a Pi's steps and a PC's | nothing |
+| New on the room | the package and its 13 direct dependencies: `cryptography >= 47` (the room asks for 38.0.3 or newer today), `pydantic`, `tuf`, `securesystemslib`, `rfc3161-client`, `rfc8785`, `pyjwt`, `id`, `rich`, `urllib3`, `platformdirs`, `sigstore-models`, `sigstore-rekor-types` (its `pyproject.toml` on `main`). Their own dependencies come on top (`pydantic-core`, `annotated-types`, `markdown-it-py`, `pygments` and others): the whole tree is counted in phase 2, with unknown 3 | Debian 13 has cosign 2.5.0; Debian 12 (Raspberry Pi OS Bookworm's base) and Ubuntu 24.04 have none (Debian's madison, Launchpad): so a pinned download in the installer, in a Pi's steps and a PC's | nothing |
 | Risk | a large dependency tree in the helper's venv | an installer change on both machines; a version per system | security-critical parsing that nobody has reviewed: refused |
 
 **Proposed: sigstore-python, as a library, in the TV Pi's room software**, verifying with a trust configuration built from the shipped
-trusted root, so that no call leaves the room. A new third-party package needs the owner's yes (question 4). Whether its compiled
+trusted root, so that no call leaves the room. **The room builds its verifier from the committed file only**
+(`src/croom/admin/sigstore-trusted-root.json`, 3.6): never with sigstore-python's offline mode and never with its default production
+trust. Its offline guide says that `--offline` falls back to the latest cached trust root or, when there is none, to the trust root baked
+into sigstore-python itself, so a cache in a user's home folder or the root baked into the package could stand in for the file the release
+carries; the phase 2 tests hold that neither is read. A new third-party package needs the owner's yes (question 4). Whether its compiled
 dependencies have wheels for arm64 on Python 3.11 and 3.13, and its size in a venv on a Pi, were not checked.
 
 **The table Pi** is the hard case. Its agent is standard-library Python run from `/opt/croom-kiosk`, and since T-107 it checks a commit
@@ -257,7 +261,19 @@ for every update policy: Settings shows it and cannot change it.
 
 - **Off** (the default until signed releases exist): everything as today.
 - **Required:** **Update** offers only tags on the branch whose release statement verifies (3.3); "Newest" is the newest such tag, and a
-  hold must name one. Before it builds, the helper fetches the statement and its bundle, verifies them with the trusted root of the
+  hold must name one.
+- **Where the list of tags comes from.** T-107's clones fetch no tags (`--no-tags --single-branch`) and take a tag only by its name, so
+  the candidates come from elsewhere: from GitHub, the releases API the TV Pi already reads for the door sign (published releases whose
+  tag is `v*` and that carry a release statement); from a mirror, `git ls-remote --tags <source> 'refs/tags/v*'`, one request that
+  fetches no objects. The list is only a hint. Candidates are sorted by version, newest first; each one is fetched by name as T-107 does
+  (`+refs/tags/<tag>:refs/tags/<tag>`), checked to be on the branch, and offered only once its statement has verified. A check fetches at
+  most 5 statements and their bundles, newest first, and stops at the first that verifies; its answer is kept 10 minutes like the other
+  update answers, and a statement that verified once for a tag and commit is kept on disk, so it is not fetched again.
+- **The table Pi, until question 9 is answered.** Since T-107 the table Pi checks its commit itself, and it cannot check a signature
+  (3.7). With **Required** on the TV Pi, the TV Pi offers the table Pi only a commit whose statement the TV Pi verified, and sends no
+  other: the PIN holder can no longer move it to an unsigned commit. But the table Pi's agent would take any commit on its own branch
+  from a TV Pi someone took over, so its card says so: "This touch Pi does not check signatures itself: it takes the versions the TV Pi
+  checked". Before it builds, the helper fetches the statement and its bundle, verifies them with the trusted root of the
   version it runs, and checks the commit; any failure refuses the update and builds nothing. Planned words: "v2.4.0 is not signed by
   the Croom project: this room installs signed versions only"; "Can't check the signature of v2.4.0: its signature files were not found
   at git.example.org"; "The signature of v2.4.0 does not match its commit: not installed"; "v2.6.0 is signed with keys this room does not
@@ -277,7 +293,20 @@ for every update policy: Settings shows it and cannot change it.
   not"; the package's and the image's sections name the new files; `android/door-sign/README.md` its signing step. The privacy page and
   README change only if a room reaches a new host, which phase 2 does not: Sigstore's services are reached by the workflow, never by a room.
 
-Phase 3 is the room's check (section 7, and the APK in section 5), after the owner's answers.
+Phase 3 is the room's check (section 7, and the APK in section 5), after the owner's answers. It makes the TV Pi reach places it may
+not reach today: the organization's signatures folder, and `github.com/amirhmoradi/croom.to/releases/download/` on a room with no door
+sign. So phase 3 changes, together with the code:
+
+- README "Privacy and security, plainly" (the hosts a room talks to);
+- the privacy page, in its 11 languages (the `privacy` block of `site/lib/locales/<lang>/site.ts`, with its needles in
+  `site/lib/site-copy.test.ts`);
+- the TV Pi manual (`docs/guides/confluence/92-tv-pi-manual.md`, its HTML and its PDF): its outbound hosts, the new file
+  `src/croom/admin/sigstore-trusted-root.json`, the new fields of `update-source.json`, the flags `--signed`, `--signatures` and
+  `--trusted-root`, and the installer variables that match them, `CROOM_UPDATE_SIGNED` and `CROOM_UPDATE_SIGNATURES` (beside
+  `CROOM_UPDATE_SOURCE` in its table of installer options);
+- the touch Pi manual, for the card's sentence on the table Pi above, and the door sign manual, if the TV Pi checks the APK's bundle;
+- `docs/reference.md`: "Updates from a mirror of your own" (the setting, its words, the sentence "Commits are not signature-checked"
+  changed to say when they are) and its row in "What is verified, and what is not".
 
 ## 9. Threat model
 
@@ -348,15 +377,23 @@ Looked up on 2026-12-08, from the projects' own pages unless said otherwise; not
 ## 11. Decisions the owner makes
 
 1. **Keyless (proposed) or a key the owner holds** (3.1).
-2. **The `release` environment with the owner as required reviewer**, and a tag rule for `v*` (3.4).
+2. **The `release` environment with the owner as required reviewer**, and a tag rule for `v*` (3.4). Recommended: yes to both; without
+   them a signature exists before the owner has looked.
 3. **CycloneDX only (proposed)**, or SPDX too (4.1).
-4. **The verifier on the room: sigstore-python (proposed, a new third-party package and its dependencies)**, or the `cosign` binary
-   downloaded by the installer (3.7).
-5. **An SBOM the room writes of itself** (4.2): later, or never.
-6. **The door sign's APK built in Actions** with the Android key as a secret, or built and signed by hand (section 5).
-7. **Publish the dashboard image**, or keep it unpublished (section 6).
-8. **Immutable releases** turned on for the repository, so a published release's files and tag cannot change.
-9. **The table Pi**: a venv with sigstore-python, SSH-signed tags, or unchecked (3.7).
+4. **The verifier on the room: sigstore-python (proposed, a new third-party package, 13 direct dependencies and theirs; the whole count
+   is given here once phase 2 has made it)**, or the `cosign` binary downloaded by the installer (3.7).
+5. **An SBOM the room writes of itself** (4.2): later, or never. Recommended: later, as a task of its own, since it adds words to the
+   Software page.
+6. **The door sign's APK built in Actions** with the Android key as a secret, or built and signed by hand (section 5). Recommended:
+   built in Actions, in the `release` environment, so that its signature says how it was built; with an owner-held key (question 1),
+   built and signed by hand instead.
+7. **Publish the dashboard image**, or keep it unpublished (section 6). Recommended: keep it unpublished, with its SBOM and digest in
+   the release; publishing is a change of its own to the chart's and Compose file's documents.
+8. **Immutable releases** turned on for the repository, so a published release's files and tag cannot change. Recommended: yes, once
+   unknown 8 is settled (that the draft, signed and attached, can still be published).
+9. **The table Pi**: a venv with sigstore-python, SSH-signed tags, or unchecked (3.7). Recommended: with keyless signing, a venv of its
+   own with sigstore-python, made by `install-kiosk.sh`, so that it checks its commit itself as it has since T-107; with an owner-held
+   key, SSH-signed tags. Until then it takes only what the TV Pi checked, and its card says so (section 7).
 10. **The carrier for mirrors**: an HTTPS folder named by root (proposed), or a git ref the mirror copies (3.5).
 11. **Required stays off by default** until the first signed release exists; whether a room on GitHub should ever turn it on by itself
-   (section 7).
+   (section 7). Recommended: off by default, and never on by itself: root turns it on, because it changes which versions a room takes.
