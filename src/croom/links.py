@@ -322,6 +322,77 @@ def link_is_lasuite_meet(url: str, domains) -> bool:
     return link_lasuite_meet(url, domains) is not None
 
 
+# --- Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): a Nextcloud server has any name too, so a link is a Talk conversation's only when
+# its host is on the room's list (read by jitsi_domain, as the other lists are) and its path is a conversation's public link
+
+# /call/<token>, a route at the root of Nextcloud's web address, or /index.php/call/<token> where its addresses keep index.php, under
+# the path Nextcloud is installed at, if any; the token as Talk's route takes it (lib/Controller/PageController.php: [a-z0-9]{4,30})
+_TALK_CALL = re.compile(r"^(?P<root>(?:/[A-Za-z0-9._~-]+)*?)(?P<index>/index\.php)?/call/(?P<token>[a-z0-9]{4,30})/?$")
+# A personal invitation sent to one address, joined as that person (decision 4): not a link the room joins
+_TALK_PERSONAL = ("email", "access")
+
+
+class NextcloudTalkLink:
+    """A link to a Talk conversation on one of the room's Nextcloud servers: the server (the list's entry), the path Nextcloud is
+    installed under ("" at the root), whether its addresses keep index.php, the conversation's token, and the address the room opens
+    (https, the token, the page asked in English)."""
+
+    __slots__ = ("server", "root", "index_php", "token", "url")
+
+    def __init__(self, server: str, root: str, index_php: bool, token: str, url: str):
+        self.server, self.root, self.index_php, self.token, self.url = server, root, index_php, token, url
+
+    @property
+    def base(self) -> str:
+        """Nextcloud's own address on the server, under which its OCS API answers (never under index.php)."""
+        return f"https://{self.server}{self.root}"
+
+    def __repr__(self) -> str:
+        return f"NextcloudTalkLink({self.server!r}, {self.token!r})"
+
+
+def link_nextcloud_talk(url: str, domains) -> Optional[NextcloudTalkLink]:
+    """
+    The Talk conversation a link names on one of the room's Nextcloud servers, else None.
+
+    The link's host (and port) must equal an entry of the list: a subdomain of a listed name is another server, and so is a listed
+    name found in a link's path, its query or before an @. The path must be a conversation's public link; the link's own query and
+    fragment are dropped, and a personal invitation (email= or access= in the query) is not joined. The room opens the conversation
+    with ?forceLanguage=en, so that Nextcloud draws Talk's page in English whatever the browser's or the server's language (spec,
+    decision 2).
+    """
+    text = (url or "").strip()
+    if not text or any(ch.isspace() for ch in text):
+        return None
+    if not _SCHEME.match(text):
+        text = "//" + text
+    try:
+        parts = urlsplit(text)
+        host = _ascii_host(parts.hostname or "")
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme not in ("", "http", "https") or not host or parts.username is not None or parts.password is not None:
+        return None
+    server = host if port in (None, 443) else f"{host}:{port}"
+    if server not in jitsi_domains(domains):
+        return None
+    call = _TALK_CALL.match(parts.path)
+    if not call:
+        return None
+    query = parse_qs(parts.query, keep_blank_values=True)
+    if any(key in query for key in _TALK_PERSONAL):
+        return None
+    root, index_php, token = call.group("root"), bool(call.group("index")), call.group("token")
+    page = f"https://{server}{root}{'/index.php' if index_php else ''}/call/{token}?forceLanguage=en"
+    return NextcloudTalkLink(server, root, index_php, token, page)
+
+
+def link_is_nextcloud_talk(url: str, domains) -> bool:
+    """True when the link is to a conversation on one of the room's Nextcloud Talk servers."""
+    return link_nextcloud_talk(url, domains) is not None
+
+
 # --- Element Call (spec 2026-12-08 Element Call): a self-hosted server has any name too, so a link is Element Call's only when its host
 # is on the room's list (read by jitsi_domain, as the other lists are) and it names a call in the standalone app's form: /room/, then
 # the call's name in the fragment and its parameters (the room's ID, the call's key, the homeservers to go through), in the fragment or,

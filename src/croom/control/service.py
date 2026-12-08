@@ -41,6 +41,7 @@ from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, 
 from croom.core.logs import logged
 from croom.links import (element_call_journal, link_is_bigbluebutton, link_is_element_call, link_is_jitsi, link_is_lasuite_meet,
                          link_teams_meeting, teams_refusal)
+from croom.links import link_is_nextcloud_talk
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
@@ -111,6 +112,8 @@ JITSI_PASSWORD_MAX = 64
 BAD_JITSI_PASSWORD = f"A Jitsi Meet password is one line of up to {JITSI_PASSWORD_MAX} characters"
 # A BigBlueButton room's access code (Greenlight's) is read the same way (spec 2026-12-07)
 BAD_BBB_CODE = f"A BigBlueButton access code is one line of up to {JITSI_PASSWORD_MAX} characters"
+# A Nextcloud Talk conversation's password likewise (spec 2026-12-08 Nextcloud Talk, decision 8)
+BAD_TALK_PASSWORD = f"A Nextcloud Talk password is one line of up to {JITSI_PASSWORD_MAX} characters"
 IN_PROGRESS_STATES = {"joining", "in_lobby", "connected", "leaving"}
 # A join while the root helper's update is under way (croom.admin.update.UNDER_WAY): its restart would cut the meeting off.
 UPDATING = "The room is updating: it restarts in a few minutes"
@@ -985,6 +988,10 @@ class ControlService(Service):
         for platform, domains in PLATFORM_HOSTS.items():
             if any(host == domain or host.endswith("." + domain) for domain in domains):
                 return platform if platform in self._meeting.get_available_platforms() else None
+        # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): by the room's own list, and only a conversation's public link; asked before
+        # Jitsi, since on a host both lists name a conversation's link has a Jitsi meeting's shape too, and is Talk's (decision 3)
+        if link_is_nextcloud_talk(normalize_link(url), getattr(self._meeting, "nextcloud_talk_domains", None) or ()):
+            return "nextcloud_talk" if "nextcloud_talk" in self._meeting.get_available_platforms() else None
         # Jitsi Meet (spec 2026-11-29): a self-hosted server has any name, so a link is Jitsi's only on a server the room's list
         # names, and a link to any other host stays unsupported
         if link_is_jitsi(normalize_link(url), getattr(self._meeting, "jitsi_domains", None) or ()):
@@ -4112,6 +4119,11 @@ class ControlService(Service):
                 return self._error_response(BAD_BBB_CODE, 400)
         elif platform == "lasuite_meet":
             passcode = None   # La Suite Meet has no passcode: one typed with its link is not used (spec 2026-12-08)
+        elif platform == "nextcloud_talk":
+            try:
+                passcode = normalize_jitsi_password(data.get("passcode"))
+            except ValueError:
+                return self._error_response(BAD_TALK_PASSWORD, 400)
         elif platform == "element_call":
             passcode = None   # an Element Call call's key travels in its link: one typed with it is not used (spec 2026-12-08 Element Call)
         elif bad_passcode:

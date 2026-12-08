@@ -215,6 +215,9 @@ class MeetingConfig:
     # La Suite Meet (spec 2026-12-08): the hosts of the organization's own servers, read as the Jitsi list is. A link is a La Suite Meet
     # call only on one of these, and the TV loads no page of the call on any other; empty until named.
     lasuite_meet_domains: List[str] = field(default_factory=list)
+    # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): the hosts of the organization's own Nextcloud servers, read as the Jitsi list is. A
+    # link is a Talk conversation only on one of these, and a page of the call that leaves them ends the join; empty until named.
+    nextcloud_talk_domains: List[str] = field(default_factory=list)
     # Element Call (spec 2026-12-08 Element Call): every host the TV's page reaches for a call, read as the Jitsi list is: the call server,
     # the homeserver its config.json names, the media server and its authorization service. A link is an Element Call call only on one of
     # these; while the room has the call it refuses the TV's requests to any other host and ends the join when the page goes to one
@@ -234,6 +237,8 @@ class MeetingConfig:
                                                     "meeting.bigbluebutton_domains")
         self.lasuite_meet_domains = _jitsi_domains(_listed(self.lasuite_meet_domains, [], "meeting.lasuite_meet_domains"),
                                                    "meeting.lasuite_meet_domains")
+        self.nextcloud_talk_domains = _jitsi_domains(_listed(self.nextcloud_talk_domains, [], "meeting.nextcloud_talk_domains"),
+                                                     "meeting.nextcloud_talk_domains")
         self.element_call_domains = _jitsi_domains(_listed(self.element_call_domains, [], "meeting.element_call_domains"),
                                                    "meeting.element_call_domains")
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
@@ -633,6 +638,7 @@ class Config:
                 "jitsi_credentials_path": self.meeting.jitsi_credentials_path,
                 "bigbluebutton_domains": list(self.meeting.bigbluebutton_domains),
                 "lasuite_meet_domains": list(self.meeting.lasuite_meet_domains),
+                "nextcloud_talk_domains": list(self.meeting.nextcloud_talk_domains),
                 "element_call_domains": list(self.meeting.element_call_domains),
                 "element_call_credentials_path": self.meeting.element_call_credentials_path,
                 "kiosk": self.meeting.kiosk,

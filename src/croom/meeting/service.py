@@ -82,6 +82,11 @@ class MeetingService(Service):
         return list(self.config.meeting.lasuite_meet_domains)
 
     @property
+    def nextcloud_talk_domains(self) -> List[str]:
+        """The room's Nextcloud Talk servers (spec 2026-12-08 Nextcloud Talk): a link is a Talk conversation only on one of these."""
+        return list(self.config.meeting.nextcloud_talk_domains)
+
+    @property
     def element_call_domains(self) -> List[str]:
         """The room's Element Call servers (spec 2026-12-08 Element Call): a link is an Element Call call only on one of these."""
         return list(self.config.meeting.element_call_domains)
@@ -317,8 +322,9 @@ class MeetingService(Service):
         platform = detect_platform(meeting_url)
 
         if not platform:
-            # Try each provider
-            for name, provider in self._providers.items():
+            # Try each provider: Nextcloud Talk's first, since a conversation's link (/call/<token>) on a host the Jitsi list also names
+            # has a Jitsi meeting's shape too, and is Talk's (spec 2026-12-08 Nextcloud Talk, decision 3)
+            for name, provider in sorted(self._providers.items(), key=lambda item: item[0] != "nextcloud_talk"):
                 if provider.can_handle_url(meeting_url):
                     platform = name
                     break

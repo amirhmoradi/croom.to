@@ -227,10 +227,18 @@ describe("home page", () => {
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
     // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
-    for (const word of ["BigBlueButton", "La Suite Meet", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
+    for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
     expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
     expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
+    expect(note("Nextcloud Talk")).toBe("Tested against a stand-in, and against a real server in containers up to starting the call. Not yet in a call on a real server or in a real room.");
+    // Nextcloud Talk's privacy item, once in each language, never says no page off the list loads: a redirect from the server does,
+    // and the room ends the join.
+    const items = (l: (typeof LANG_CODES)[number]) => SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+    for (const l of LANG_CODES) expect(items(l).filter((t) => t.includes("Nextcloud") && t.includes("STUN")).length, l).toBe(1);
+    expect(items("en").join(" ")).toContain(
+      "the room loads a call's pages from those servers, and a page that leaves them ends the join (a redirect from the server loads first)"
+    );
     expect(note("Element Call")).toStartWith("Tested against a stand-in, and its servers' answers in containers.");
     expect(note("Your own calendar server (CalDAV)")).toContain("Tried against Radicale and Nextcloud in containers. Not yet in a real room.");
     expect(note("Building systems")).toContain("Mosquitto and Home Assistant in containers");
@@ -401,7 +409,7 @@ describe("pages", () => {
 
   // Element Call: the room signs in as its own Matrix account on servers you name, and its call goes to the media server those
   // servers name. Listed right after La Suite Meet, in every language, with what it was tested against.
-  test("privacy: Element Call servers are a place a room talks to, after La Suite Meet, with what they were tested against", () => {
+  test("privacy: Element Call servers are a place a room talks to, after La Suite Meet and Nextcloud Talk, with what they were tested against", () => {
     const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
     const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
     expect(item).toBe(
@@ -413,7 +421,7 @@ describe("pages", () => {
       const element = items.filter((i) => i.includes("Element Call"));
       expect(element.length, l).toBe(1);
       expect(element[0], l).toContain("Matrix");
-      expect(items[items.indexOf(element[0]) - 1], l).toMatch(/La[ -]Suite[ -]Meet/);
+      expect(items[items.indexOf(element[0]) - 1], l).toMatch(/Nextcloud/);
     }
   });
 

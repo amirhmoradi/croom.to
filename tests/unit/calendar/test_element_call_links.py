@@ -49,7 +49,7 @@ class TestALinkInAnInvitation:
 
     def test_the_other_platforms_links_come_first_then_la_suite_meet_and_element_call(self):
         text = f"{EC} or {LSM} or {ZOOM} or again {EC}"
-        assert extract_meeting_urls(text, (), (), ("visio.example.org",), SERVERS) == [ZOOM, LSM, EC]
+        assert extract_meeting_urls(text, (), (), ("visio.example.org",), element_call_domains=SERVERS) == [ZOOM, LSM, EC]
 
     def test_no_passcode_is_read_from_an_invitation_for_an_element_call_link(self):
         assert invitation_passcode(EC, MeetingPlatform.ELEMENT_CALL, "Password: 4821", "Passcode 4821") is None

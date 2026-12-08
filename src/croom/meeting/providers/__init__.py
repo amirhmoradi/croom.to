@@ -12,6 +12,7 @@ from croom.meeting.providers.bigbluebutton import BigBlueButtonProvider
 from croom.meeting.providers.google_meet import GoogleMeetProvider
 from croom.meeting.providers.jitsi import JitsiProvider
 from croom.meeting.providers.lasuite_meet import LaSuiteMeetProvider
+from croom.meeting.providers.nextcloud_talk import NextcloudTalkProvider
 from croom.meeting.providers.element_call import ElementCallProvider
 from croom.meeting.providers.teams import TeamsProvider
 from croom.meeting.providers.zoom import ZoomProvider
@@ -25,7 +26,8 @@ def get_provider(platform: str) -> type:
     Get provider class for platform name.
 
     Args:
-        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi', 'bigbluebutton', 'lasuite_meet', 'element_call')
+        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi', 'bigbluebutton', 'lasuite_meet',
+                  'nextcloud_talk', 'element_call')
 
     Returns:
         Provider class
@@ -65,6 +67,9 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
     if platform == "lasuite_meet":
         # La Suite Meet on the room's own servers (spec 2026-12-08): its links too are known by the room's list
         return LaSuiteMeetProvider.from_config(config, display)
+    if platform == "nextcloud_talk":
+        # Nextcloud Talk on the room's own servers (spec 2026-12-08 Nextcloud Talk): its links too are known by the room's list
+        return NextcloudTalkProvider.from_config(config, display)
     if platform == "element_call":
         # Element Call on the room's own servers, with the room's Matrix account (spec 2026-12-08 Element Call)
         return ElementCallProvider.from_config(config, display)
@@ -85,6 +90,7 @@ def get_all_providers() -> dict:
         "jitsi": JitsiProvider,
         "bigbluebutton": BigBlueButtonProvider,
         "lasuite_meet": LaSuiteMeetProvider,
+        "nextcloud_talk": NextcloudTalkProvider,
         "element_call": ElementCallProvider,
     }
 
@@ -97,6 +103,7 @@ __all__ = [
     "GoogleMeetProvider",
     "JitsiProvider",
     "LaSuiteMeetProvider",
+    "NextcloudTalkProvider",
     "ElementCallProvider",
     "TeamsProvider",
     "ZoomProvider",

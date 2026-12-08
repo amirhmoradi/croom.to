@@ -59,6 +59,7 @@ def _refusal(error) -> bool:
 
 def choose_meeting_url(conference_url: Optional[str], typed_url: Optional[str], jitsi_domains: Sequence[str] = (),
                        bigbluebutton_domains: Sequence[str] = (), lasuite_meet_domains: Sequence[str] = (),
+                       nextcloud_talk_domains: Sequence[str] = (),
                        element_call_domains: Sequence[str] = ()) -> Optional[str]:
     """
     The link a booking should join.
@@ -67,11 +68,12 @@ def choose_meeting_url(conference_url: Optional[str], typed_url: Optional[str], 
     (Workspace adds one to every event by default) and someone typed a link for
     another platform into the location or description: that typed link wins. A
     link on one of the room's Jitsi Meet servers (jitsi_domains), BigBlueButton servers (bigbluebutton_domains) or La Suite Meet servers
-    (lasuite_meet_domains) or Element Call servers (element_call_domains) is such a link.
+    (lasuite_meet_domains) or Nextcloud Talk servers (nextcloud_talk_domains) or Element Call servers (element_call_domains) is such a link.
     """
     if conference_url and typed_url:
         conference_is_meet = detect_meeting_platform(conference_url) == MeetingPlatform.GOOGLE_MEET
         typed_is_other = detect_meeting_platform(typed_url, jitsi_domains, bigbluebutton_domains, lasuite_meet_domains,
+                                                 nextcloud_talk_domains,
                                                  element_call_domains) not in (MeetingPlatform.GOOGLE_MEET, MeetingPlatform.UNKNOWN)
         return typed_url if conference_is_meet and typed_is_other else conference_url
     return conference_url or typed_url
@@ -341,11 +343,12 @@ class GoogleCalendarProvider(CalendarProvider):
             jitsi = self.jitsi_domains   # the room's own Jitsi Meet servers: a link on one of them is a meeting link (spec 2026-11-29)
             bbb = self.bigbluebutton_domains   # and its BigBlueButton servers (spec 2026-12-07)
             lsm = self.lasuite_meet_domains    # and its La Suite Meet servers (spec 2026-12-08)
+            talk = self.nextcloud_talk_domains   # and its Nextcloud Talk servers (spec 2026-12-08 Nextcloud Talk)
             ec = self.element_call_domains     # and its Element Call servers (spec 2026-12-08 Element Call)
-            typed_url = (extract_meeting_url(item.get('location', ''), jitsi, bbb, lsm, ec)
-                         or extract_meeting_url(item.get('description', ''), jitsi, bbb, lsm, ec))
-            meeting_url = choose_meeting_url(conference_url, typed_url, jitsi, bbb, lsm, ec)
-            meeting_platform = detect_meeting_platform(meeting_url, jitsi, bbb, lsm, ec) if meeting_url else MeetingPlatform.UNKNOWN
+            typed_url = (extract_meeting_url(item.get('location', ''), jitsi, bbb, lsm, talk, ec)
+                         or extract_meeting_url(item.get('description', ''), jitsi, bbb, lsm, talk, ec))
+            meeting_url = choose_meeting_url(conference_url, typed_url, jitsi, bbb, lsm, talk, ec)
+            meeting_platform = detect_meeting_platform(meeting_url, jitsi, bbb, lsm, talk, ec) if meeting_url else MeetingPlatform.UNKNOWN
 
             # Get organizer
             organizer = item.get('organizer', {}).get('email', '')
