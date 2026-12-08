@@ -211,6 +211,8 @@ class TestASignedLink:
 
     @pytest.mark.parametrize("key, words", [
         ("invalidMeetingIdentifier", "The meeting is not running on bbb.example.test"),
+        # what BigBlueButton 4.0.2 answers for a meeting that was never created as well as one that was ended (seen on a real server)
+        ("meetingForciblyEnded", "The meeting is not running on bbb.example.test: it has not been started yet, or it has ended"),
         ("checksumError", "did not accept this join link's signature"),
         ("maxParticipantsReached", "The meeting is full"),
         ("somethingNew", r"refused the join \(somethingNew\)"),
@@ -282,6 +284,22 @@ class TestOnlyTheListedServers:
             assert "went on to elsewhere.example.test, which is not one of the room's BigBlueButton servers" in (
                 provider.current_meeting.error_message)
             assert any("elsewhere" in url for url in provider._test_stub.requests)      # it did load: what the documents say
+        finally:
+            await shutdown(provider)
+
+    async def test_a_refused_join_redirected_off_the_list_by_bbb_web_is_said_without_the_link(self):
+        """bbb-web sends a refused join to the link's errorRedirectUrl with errors= (an HTTP redirect, which the guard does not see);
+        a page there that answers with an error and no page (403, as on the real server) makes the TV's navigation fail. The room says
+        the refusal from its key, and never repeats the signed link in its words."""
+        stub = BbbStub(SERVER)
+        stub.join_error = "meetingForciblyEnded"
+        stub.error_redirect = "https://elsewhere.example.test/sorry"
+        provider = await provider_for(stub)
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                await join(provider, SIGNED)
+            assert str(raised.value) == "The meeting is not running on bbb.example.test: it has not been started yet, or it has ended"
+            assert provider.state == MeetingState.ERROR and "checksum" not in provider.current_meeting.error_message
         finally:
             await shutdown(provider)
 

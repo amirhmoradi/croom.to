@@ -15,7 +15,7 @@ import json
 import logging
 import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from croom.core.config import Config
 from croom.links import BigBlueButtonLink, jitsi_domain, jitsi_domains, link_bigbluebutton
@@ -64,7 +64,8 @@ JOIN_ERRORS = {
     "invalidMeetingIdentifier": "The meeting is not running on {server}: it has not been started yet, or it has ended",
     "maxParticipantsReached": "The meeting is full",
     "guestDeniedAccess": NOT_LET_IN,
-    "meetingForciblyEnded": "The meeting was ended",
+    # BigBlueButton 4.0.2 answers this for a meeting that was never created as well as for one that was ended (seen on a real server)
+    "meetingForciblyEnded": "The meeting is not running on {server}: it has not been started yet, or it has ended",
     "mismatchCreateTimeParam": "This join link is for an earlier meeting of that name: ask for a new link",
 }
 
@@ -175,6 +176,7 @@ class BigBlueButtonProvider(MeetingProvider):
         self._page = None
         self._guarded = None          # the page the guard is on
         self._left_for = ""           # an address the guard refused, while joining or in the meeting
+        self._redirected_to = ""      # where a server last redirected the TV's page (_on_response)
         self._join_task: Optional[asyncio.Task] = None
         self._watcher: Optional[asyncio.Task] = None
         self._muted = False
@@ -273,11 +275,25 @@ class BigBlueButtonProvider(MeetingProvider):
                 return
         await route.fallback()
 
+    def _on_response(self, response) -> None:
+        """Where a server's redirect of the TV's page goes (the guard sees only a navigation's first address): kept, so that a page
+        there that does not load (an error with nothing to show) is still said by where it went. It does not stop that page loading."""
+        try:
+            request = response.request
+            if not (300 <= response.status < 400 and request.is_navigation_request() and request.frame.parent_frame is None):
+                return
+            location = response.headers.get("location") or ""
+        except Exception:  # noqa: BLE001 - a response with no frame (a worker's) is no page
+            return
+        if location:
+            self._redirected_to = urljoin(response.url, location)
+
     async def _guard_on(self) -> None:
         if self._guarded is self._page:
             return
         await self._guard_off()
         await self._page.route("**/*", self._guard)
+        self._page.on("response", self._on_response)
         self._guarded = self._page
 
     async def _guard_off(self) -> None:
@@ -285,6 +301,7 @@ class BigBlueButtonProvider(MeetingProvider):
         if page is None:
             return
         try:
+            page.remove_listener("response", self._on_response)
             await page.unroute("**/*", self._guard)
         except Exception:  # noqa: BLE001 - the page may already be gone
             pass
@@ -442,12 +459,20 @@ class BigBlueButtonProvider(MeetingProvider):
 
     async def _goto(self, url: str) -> None:
         """Send the TV's page to a page of the meeting; one the guard refuses is said in words."""
+        self._redirected_to = ""
         try:
             await self._page.goto(url, wait_until="commit")
         except Exception as e:  # noqa: BLE001
+            went = self._redirected_to
+            if not self._left_for and went and (not self._listed(went)[0] or self._ending(went) is not None):
+                # A server's redirect (bbb-web sends a refused join to the link's errorRedirectUrl) to a page that did not load: said
+                # by where it went, as the page would have been
+                self._left_for = went
             if self._left_for:
                 raise RuntimeError(self._left_words()) from e
-            raise RuntimeError(f"The BigBlueButton server {self._server} could not be reached ({str(e).splitlines()[0][:120]})") from e
+            # Playwright's words end with " at <address>": the address (a signed link) is not repeated to the table or the journal
+            why = (str(e).splitlines() or [type(e).__name__])[0].split(" at http", 1)[0]
+            raise RuntimeError(f"The BigBlueButton server {self._server} could not be reached ({why[:120]})") from e
 
     def _wait(self, why: str) -> None:
         """The lobby state, and what it waits for ("start", "host"), for the table to say."""

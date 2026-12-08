@@ -241,6 +241,7 @@ class BbbStub:
         self.signed_in_only = False
         self.recording_consent = False         # Greenlight asks each person to agree to a recording
         self.join_error: Optional[str] = None  # an errors= key bbb-web answers a join with
+        self.error_redirect: Optional[str] = None  # the join's errorRedirectUrl: bbb-web's refusal goes there by an HTTP redirect
         self.logout_url = f"https://{server}/logout"
         self.client: Dict[str, Any] = dict(client)
         self.requests: List[str] = []          # every address the browser asked for
@@ -289,9 +290,17 @@ class BbbStub:
         if path.startswith(f"{root}/api/v1/meetings/") and path.endswith("/status.json"):
             await self._status(route, path[len(f"{root}/api/v1/meetings/"):-len("/status.json")])
             return
+        if self.error_redirect and url.startswith(self.error_redirect):
+            # the page a refused join was sent to answers with an error and nothing to show, as the real one did
+            await route.fulfill(status=403, body="")
+            return
         if path.endswith("/api/join"):
             if self.join_error:
                 errors = json.dumps([{"key": self.join_error, "message": "A message from bbb-web"}])
+                if self.error_redirect:
+                    # bbb-web's own HTTP redirect to the link's errorRedirectUrl, which the guard does not see
+                    await route.fulfill(status=302, headers={"Location": f"{self.error_redirect}?errors={quote(errors)}"}, body="")
+                    return
                 await self._redirect(route, f"{self.logout_url}?errors={quote(errors)}")
                 return
             self.joined_as.append((query.get("fullName") or [""])[0])
