@@ -623,6 +623,12 @@ class BigBlueButtonProvider(MeetingProvider):
                 if ending is not None:
                     await self._meeting_gone(ending[1] if ending[0] else None)
                     return
+                if not self._listed(str(reading.get("url") or ""))[0]:
+                    # A page off the list the guard did not see (a server's redirect: the guard sees a navigation's first address
+                    # only) has loaded: the meeting ends as the guard's refusal ends it, naming the host
+                    self._left_for = str(reading.get("url") or "")
+                    await self._meeting_gone(self._left_words())
+                    return
                 if reading.get("ended"):
                     words = self._ended_words(reading)
                     logger.info("The BigBlueButton meeting ended" if words is None else words)
