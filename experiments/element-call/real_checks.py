@@ -20,8 +20,9 @@ the standard error).
     sh experiments/element-call/up.sh down images
 
 What it cannot show: Element Call's page drawing itself (in a headless Chromium on a machine with no camera, the page's
-navigator.mediaDevices.enumerateDevices() may never answer, and Element Call waits on it as it starts), a real camera or
-microphone, a TV, sound between two rooms, a Raspberry Pi's browser, a server on the internet behind a real certificate.
+navigator.mediaDevices.enumerateDevices() may never answer, and Element Call waits on it as it starts: real_join.py runs the page
+under a virtual X display), a real camera or microphone, a TV, sound between two rooms, a Raspberry Pi's browser, a server on the
+internet behind a real certificate.
 """
 import asyncio
 import json

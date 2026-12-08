@@ -260,13 +260,14 @@ SCHEMA: List[Setting] = [
     Setting("meeting.element_call_domains", "Element Call servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as call.example.org, without https:// and without a call's name",
             help="Every server the TV reaches for your organization's Element Call calls, one a line, with the port if one has it: the "
-                 "call server, the homeserver its config.json names, and the media server (SFU) and its authorization service. A link "
+                 "call server, the homeserver its config.json names, the server name it names when that is another host (Element Call's page "
+                 "asks it for /.well-known/matrix/client), and the media server (SFU) and its authorization service. A link "
                  "is joined as an Element Call call only on one of these; in the call the room refuses the TV's requests addressed to any other "
                  "server (a listed server can still redirect one there), and ends the join when the call's page goes to one"),
     # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
             help="What the other people in a Zoom, Jitsi Meet, La Suite Meet, Nextcloud Talk or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "
-                 "see the room as; blank uses the room's name. "
+                 "see the room as; blank uses the room's name. So do the others in an Element Call call the room joins as a guest. "
                  "In Google Meet the room has its Google account's name"),
     Setting("meeting.camera_default_on", "Camera on at join", "meetings", "switch"),
     Setting("meeting.mic_default_on", "Microphone on at join", "meetings", "switch"),
@@ -289,7 +290,8 @@ SCHEMA: List[Setting] = [
             help="Where the room's account is not on the call server's homeserver, or the room has none, Element Call's page registers "
                  "a new account on that homeserver for each call, under the room's name, which the room signs out of afterwards and "
                  "never removes. The homeserver must let anyone register without an email or a captcha. Before each such join, a person "
-                 "at the table accepts the server's licence agreement"),
+                 "at the table accepts the server's licence agreement. Element Call's page also accepts the homeserver's own terms of "
+                 "service, when it asks for them, without showing them; the table shows only the call server's licence agreement"),
     Setting("meeting.teams_credentials_path", "Teams key", "meetings", "credential", max_length=4096,
             help="Your organization's Azure Communication Services resource: a file with the connection string its Keys page shows. "
                  "Microsoft's calling library is downloaded here too"),

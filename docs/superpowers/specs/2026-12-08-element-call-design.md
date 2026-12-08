@@ -373,10 +373,15 @@ loopback address (`call.localhost`, `matrix.localhost`, `rtc.localhost`). What i
   (`RoomPage.tsx`, `useLoadGroupCall.ts`), so on this Synapse all three end in **Something went wrong**: the table now says the room
   could not open the call, and to check the link, the invitation and a ban.
 
-What was not run: Element Call's own page. In that machine's headless Chromium (the headless shell, and full Chromium in its new
-headless mode, with and without made-up devices), `navigator.mediaDevices.enumerateDevices()` never answers, and Element Call calls
-it as it starts, so its page never drew. The sign-in through its page, the lobby, the join, the controls against a second browser,
-leaving and removal were not tried against the real thing; they are tested against the stand-in only.
+What was not run then: Element Call's own page. In that machine's headless Chromium (the headless shell, and full Chromium in its
+new headless mode, with and without made-up devices), `navigator.mediaDevices.enumerateDevices()` never answers, and Element Call
+calls it as it starts, so its page never drew. It was run later (2026-12-08, task T-012, `real_join.py`): in a headed Chromium on a
+virtual X display (`xvfb-run`) with Chromium's made-up camera and microphone the list answers and the page draws, and the real
+provider signed in through Element Call's own page, passed its lobby, was in the call (the homeserver showed the room's account in
+it, the media server a participant), muted and turned the camera off by the page's own buttons, left, and was signed out with the
+storage cleared; the room was alone in the call. That run found one host more that a room must list: the server name `config.json`
+names, which the page asks for `/.well-known/matrix/client` (the room ended the join there until it was listed). Still not tried
+against the real thing: the controls against a second browser, removal, a knock let in, and anyone else in the call.
 
 Two faults the stack found in the provider, fixed: a timeout's empty message made the journal line itself fail the join, and a
 CDP session's detach on a page whose code hangs never returned.
@@ -430,11 +435,17 @@ for a sign-in, with `passwordlessUser` true and the random password beside the t
    `config.json` is the same: an agreement changed in between is shown again. Nothing is kept, so every guest join asks. The TV
    never opens the agreement (its host is usually off the list); the table shows its address. A card on a page that did not start
    the join has no link to send back, and shows only **Dismiss**. No join starts without a person: the room joins only from **Join
-   now** and a typed link.
+   now** and a typed link. That is what the table does, not what the room enforces: the address travels in the join's request
+   (`agreement`), and anything else that starts joins through the room's API on the local network could send it too. The card's
+   sentence is the table's own, in its language, with the address as the server names it. Element Call's page also accepts the
+   homeserver's own terms of service (`m.login.terms`) for the guest, without showing them; the table shows only the call server's
+   licence agreement.
 6. **Session, sign-out and storage: way (b)'s.** The session is ended on the homeserver after every meeting, however it ended, and
    the browser's storage for the call server and the homeserver is cleared, before each join too; a session the homeserver did not
    end is kept in the room's data folder and signed out later (task T-014). At start, with guest join on, a session a crash left is
-   ended at the homeserver its call server's `config.json` names (with guest join off, at the account's homeserver, as before). **The
+   ended at the homeserver its call server's `config.json` names (with guest join off, at the account's homeserver, as before); when
+   that call server cannot be reached, a session of the room's own account is kept under the account's homeserver, as with guest
+   join off, and a guest's is left in the browser for the next start or join. **The
    account stays**: Element Call has no way for a guest to leave its account, and the room does not remove it, so each guest join
    leaves one account on the homeserver, signed out. The documents say so.
 7. **Tested against the stand-in**: `config.json` with and without `ssla`; the call's page that registers with `displayName=` (an
@@ -446,8 +457,10 @@ for a sign-in, with `passwordlessUser` true and the random password beside the t
    names and giving the TV back; with registration open (`up.sh guest on`), flows the page passes alone, the registration as
    Element Call's page makes it (200, a session) and the display name; the guest's session ended by the provider after a meeting
    and at the start after a crash (the homeserver read from `config.json`), and the storage cleared. Element Call's own page still
-   does not run there (section 11), so the provider reading the page's own `/register` answers, and the guest's join through it,
-   are tested against the stand-in only.
+   did not run there in a headless Chromium (section 11). It did under `xvfb-run` (`real_join.py`, 21 checks with the account's
+   join): the first guest join stopped on the agreement, the second was registered by Element Call's own page under the room's
+   name (the provider reading the page's own `/register` answers), was in the call, left, and its session was ended, its account
+   left on the homeserver and the storage cleared. The room was alone in the call, with a made-up camera and microphone.
 
 *Open for the owner, not built:* deactivating each guest's account at the end (`/account/deactivate`, with the random password
 the page keeps), so that none piles up on the homeserver. Recommended: a follow-up task, because it is one more request with the

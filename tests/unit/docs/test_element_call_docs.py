@@ -14,6 +14,7 @@ from croom.meeting import element_call_auth
 from croom.meeting.providers.element_call import (AGREEMENT, BANNED, GUEST_NEEDS, GUEST_REFUSED, HOMESERVER_OFF_LIST, LOST, NOBODY_LET_IN,
                                                   NOT_FOUND, NOT_LET_IN, NOT_OPENED, NOT_OPENED_GUEST, OFF_LIST, OTHER_HOMESERVER, PRIVATE,
                                                   PRIVATE_GUEST, REMOVED, SIGN_IN_REFUSED, STEPS, ElementCallProvider)
+from croom.meeting.providers.element_call import NEEDED as NEEDED_PATTERN
 from croom.settings.credentials import KINDS
 from croom.settings.schema import BY_PATH
 
@@ -25,6 +26,7 @@ SECTION_FLAT = " ".join(SECTION.split())
 README = (REPO / "README.md").read_text(encoding="utf-8")
 README_FLAT = " ".join(README.split())
 APP = (REPO / "src" / "croom" / "control" / "static" / "app.js").read_text(encoding="utf-8")
+LANGUAGES = ("fr", "de", "es", "pt", "nl", "ja", "zh", "ar", "fa", "id")
 SPEC = (REPO / "docs" / "superpowers" / "specs" / "2026-12-08-element-call-design.md").read_text(encoding="utf-8")
 
 
@@ -99,16 +101,53 @@ def test_the_room_page_says_what_a_waiting_room_waits_for_as_the_reference_does(
 
 
 def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
-    assert "**Where this stands:** it is tested against a stand-in for Element Call and its homeserver." in SECTION_FLAT
-    assert "Element Call's own page never ran there, so the room has never joined a real Element Call call" in SECTION_FLAT
-    assert "**Not run there: Element Call's own page.**" in SECTION_FLAT
-    assert "Tested against a stand-in, and its servers' answers in containers; never in a real call or a real room" in README_FLAT
-    assert ("| Element Call, on servers you name | Tested against a stand-in for Element Call and its homeserver. A real Element Call, "
-            "Synapse and LiveKit in containers answered the room's sign-in, sign-out and server checks, and a guest's registration and "
-            "sign-out; Element Call's own page never ran "
-            "there, so the room never joined a real call.") in FLAT
+    """Joined once through Element Call's own page under xvfb-run (real_join.py), alone in the call with a made-up camera and microphone:
+    said so wherever how far it is verified is said, and never more (task T-012)."""
+    assert ("**Where this stands:** it is tested against a stand-in for Element Call and its homeserver, and the room joined a call once in "
+            "a real Element Call, Synapse and media server in containers, through Element Call's own page, as its account and as a guest: "
+            "alone in the call, with Chromium's made-up camera and microphone") in SECTION_FLAT
+    assert "It has never been in a call with anyone else, and never run in a real room" in SECTION_FLAT
+    assert "**Element Call's own page, in the same containers**, once, in a Chromium with a window on a virtual screen (`xvfb-run`)" in SECTION_FLAT
+    assert "Nobody else was in the call, so nobody heard or saw the room" in SECTION_FLAT and "(`real_join.py`, 21 checks)" in SECTION_FLAT
+    assert "**Never verified:** a call with anyone else in it, as the room's account or as a guest" in SECTION_FLAT
+    assert ("Tested against a stand-in, and joined once through Element Call's own page in containers, alone in the call with a made-up "
+            "camera and microphone; never in a call with anyone else or a real room") in README_FLAT
+    assert ("| Element Call, on servers you name | Tested against a stand-in for Element Call and its homeserver. Joined once in a real "
+            "Element Call, Synapse and LiveKit in containers, through Element Call's own page, as the room's account and as a guest: alone "
+            "in the call, with a made-up camera and microphone. Never in a call with anyone else, never in a real room.") in FLAT
+    for text in (FLAT, README_FLAT):
+        assert "never ran there" not in text and "Not run there: Element Call" not in text and "its servers' answers" not in text
     assert (REPO / "tests" / "unit" / "meeting" / "element_call_stub.py").exists()
-    assert "What was not run: Element Call's own page" in " ".join(SPEC.split())
+    spec = " ".join(SPEC.split())
+    assert "What was not run then: Element Call's own page." in spec and "It was run later (2026-12-08, task T-012, `real_join.py`)" in spec
+
+
+def test_the_server_name_element_call_s_page_asks_is_a_host_to_list():
+    """Found by the real join: Element Call's page asks the server name config.json names for /.well-known/matrix/client, and the
+    room ends the join there until it is listed."""
+    assert ("the server name it names when that is another host (`example.org`: Element Call's page asks it for "
+            "`/.well-known/matrix/client`, and the room ends the join there until it is listed)") in SECTION_FLAT
+    assert "the server name it names when that is another host" in BY_PATH["meeting.element_call_domains"].help
+    assert NEEDED_PATTERN.match("/.well-known/matrix/client")   # a request the call needs: off the list, it ends the join
+
+
+def test_the_agreement_the_table_shows_and_what_else_is_accepted():
+    """The card's sentence is the table's, in its language; the homeserver's own terms are accepted unseen; and the agreement's address
+    is a field of the join's request, which anything on the local network that starts joins could send."""
+    for lang in LANGUAGES:
+        words = (REPO / "src/croom/control/static" / f"i18n-{lang}.js").read_text(encoding="utf-8")
+        assert '"meeting.agreement_detail"' in words and "{address}" in words.split('"meeting.agreement_detail"', 1)[1].split("\n", 1)[0], lang
+    assert "Joining as a guest accepts this server's Software and Services License Agreement: {address}" in APP
+    terms = ("Element Call's page also accepts the homeserver's own terms of service**, when the homeserver asks for them "
+             "(`m.login.terms`), without showing them; the table shows only the call server's licence agreement.")
+    assert terms in SECTION_FLAT
+    assert ("Element Call's page also accepts the homeserver's own terms of service, when it asks for them, without showing them; the table "
+            "shows only the call server's licence agreement") in BY_PATH["meeting.element_call_guest"].help
+    assert ("The address travels in the join's request (`agreement`): the table's card sends it, and anything else that starts joins through "
+            "the room's API on the local network could send it too.") in SECTION_FLAT
+    spec = " ".join(SPEC.split())
+    assert "anything else that starts joins through the room's API on the local network could send it too" in spec
+    assert "homeserver's own terms of service (`m.login.terms`) for the guest, without showing them" in spec
 
 
 def test_a_guest_join_is_said_as_the_provider_does_it():
@@ -140,9 +179,9 @@ def test_no_notes_are_claimed_of_an_element_call_call():
 
 
 def test_the_readme_names_the_servers_the_room_talks_to():
-    assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver and the media "
-            "server), signed in as the room's own Matrix account, or, with guest join on, as a guest Element Call's page registers on the "
-            "homeserver under the room's name; the room refuses the TV's requests addressed to any other host in those "
+    assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver, its server "
+            "name when that is another host, and the media server), signed in as the room's own Matrix account, or, with guest join on, as a guest Element Call's page registers on the "
+            "homeserver under the room's name (a new account for each call, signed out after it and never removed); the room refuses the TV's requests addressed to any other host in those "
             "calls (a listed server can still redirect one there), and ends the join when the call's page goes to one.") in README_FLAT
     assert "the password of the room's Matrix account for Element Call" in README_FLAT
     for text in (FLAT, README_FLAT):
@@ -151,14 +190,17 @@ def test_the_readme_names_the_servers_the_room_talks_to():
 
 def test_the_stack_in_containers_can_be_run_again_and_prints_no_secret():
     folder = REPO / "experiments/element-call"
-    for name in ("up.sh", "real_checks.py", "front.conf", "synapse-extra.yaml", "config.json", "README.md"):
+    for name in ("up.sh", "real_checks.py", "real_join.py", "front.conf", "synapse-extra.yaml", "config.json", "README.md"):
         assert (folder / name).is_file(), name
     assert "`experiments/element-call/`" in FLAT
-    checks = (folder / "real_checks.py").read_text(encoding="utf-8")
-    # one line a check: the only prints are the check's own words and the count
-    assert [line.strip() for line in checks.splitlines() if "print(" in line] == [
-        'print(("PASS " if ok else "FAIL ") + what, flush=True)',
-        'print(f"{len(failed)} check(s) failed" if failed else "All checks passed", flush=True)']
+    for script in ("real_checks.py", "real_join.py"):
+        checks = (folder / script).read_text(encoding="utf-8")
+        # one line a check: the only prints to the standard output are the check's own words and the count
+        assert [line.strip() for line in checks.splitlines() if "print(" in line and "sys.stderr" not in line] == [
+            'print(("PASS " if ok else "FAIL ") + what, flush=True)',
+            'print(f"{len(failed)} check(s) failed" if failed else "All checks passed", flush=True)'], script
+    join = (folder / "real_join.py").read_text(encoding="utf-8")
+    assert "headless=False" in join and "--use-fake-device-for-media-stream" in join and "ElementCallProvider(" in join
     up = (folder / "up.sh").read_text(encoding="utf-8")
     assert "echo \"$room\"" not in up and "echo \"$member\"" not in up and "@SECRET@" in (folder / "synapse-extra.yaml").read_text()
     # the releases the reference names are the ones the stack runs

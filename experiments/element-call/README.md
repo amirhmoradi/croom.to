@@ -14,14 +14,18 @@ A throwaway self-hosted Element Call stack for checking the room's Element Call 
   agreement read from the real `config.json`, then, with `up.sh guest on` (which it runs, and `up.sh guest off` after), the
   registration as Element Call's page makes it, the guest's display name, and the guest's session ended after a meeting and after
   a crash.
+- `real_join.py` joins a call through Element Call's own page, as the room's account and then as a guest, with the real
+  provider and the room's TV display, in a headed Chromium with Chromium's made-up camera and microphone. It needs a virtual X
+  display: in a headless Chromium on a machine with no camera, the page waits forever on
+  `navigator.mediaDevices.enumerateDevices()` and never draws. The room is alone in the call.
 
 ```sh
 sh experiments/element-call/up.sh up
 PYTHONPATH=src python experiments/element-call/real_checks.py
 PYTHONPATH=src python experiments/element-call/real_checks.py guest
+PYTHONPATH=src xvfb-run -a -s "-screen 0 1280x800x24" python experiments/element-call/real_join.py
 sh experiments/element-call/up.sh down images
 ```
 
-What it cannot show: Element Call's page drawing itself (in a headless Chromium on a machine with no camera, the page may wait
-forever on `navigator.mediaDevices.enumerateDevices()`), a real camera or microphone, a TV, sound between two rooms, a Raspberry
-Pi's browser, or a server on the internet behind a real certificate.
+What it cannot show: a real camera or microphone, a TV, anyone else in the call, sound and picture between two rooms, a
+Raspberry Pi's browser, or a server on the internet behind a real certificate.
