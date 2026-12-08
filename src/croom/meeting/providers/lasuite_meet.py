@@ -508,14 +508,21 @@ class LaSuiteMeetProvider(MeetingProvider):
         call; the waiting room extends the wait (spec, decisions 7 to 9)."""
         deadline = time.monotonic() + self.CONNECT_TIMEOUT_S
         submitted = False
+        let_in = False
         name = ((display_name or "").strip() or self._room_name)[:self.NAME_MAX]
         while True:
             reading = await self._read()
             self._check(reading)
             for kind, status, body in await self._next_answers():
-                if self._answered(kind, status, body) == "wait" and self._state != MeetingState.IN_LOBBY:
+                answer = self._answered(kind, status, body)
+                if answer == "wait" and self._state != MeetingState.IN_LOBBY:
                     self._wait()
                     deadline = time.monotonic() + self.LOBBY_TIMEOUT_S
+                elif answer == "in" and self._state == MeetingState.IN_LOBBY and not let_in:
+                    # Let in from the waiting room: the room has the connect time from now to reach the call, however late in the
+                    # wait the host answered
+                    let_in = True
+                    deadline = time.monotonic() + self.CONNECT_TIMEOUT_S
             if reading is not None:
                 if reading.get("inCall"):
                     if self._current_meeting is not None:
@@ -528,7 +535,7 @@ class LaSuiteMeetProvider(MeetingProvider):
                     if lang and reading.get("submitReady") and await self._fill_join_screen(reading, name, mic_on, camera_on):
                         submitted = True
             if time.monotonic() >= deadline:
-                if self._state == MeetingState.IN_LOBBY:
+                if self._state == MeetingState.IN_LOBBY and not let_in:
                     raise RuntimeError(NOBODY_LET_IN.format(minutes=self.LOBBY_TIMEOUT_S // 60))
                 raise RuntimeError(f"La Suite Meet on {self._server} did not open the call within {self.CONNECT_TIMEOUT_S} seconds")
             await asyncio.sleep(self.POLL_S)

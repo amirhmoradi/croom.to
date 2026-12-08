@@ -276,6 +276,23 @@ class TestWaiting:
         finally:
             await shutdown(provider)
 
+    async def test_let_in_just_before_the_wait_ends_the_room_still_has_its_time_to_connect(self):
+        """A host who lets the room in near the end of the wait: the room then has the connect time to reach the call, and is never
+        told that nobody let it in (keeper's review of T-017)."""
+        stub = self.stub()
+        stub.page["connectMs"] = 1500
+        provider = await provider_for(stub)
+        provider.LOBBY_TIMEOUT_S = 2
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            await asyncio.sleep(1.2)
+            stub.admit()
+            await asyncio.wait_for(task, 15)
+            assert provider.state == MeetingState.CONNECTED
+        finally:
+            await shutdown(provider)
+
     async def test_an_unused_code_on_a_server_that_does_not_open_one_for_guests_is_said(self):
         stub = LsmStub(SERVER, pollMs=100)
         stub.allow_unregistered = False

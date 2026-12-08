@@ -177,10 +177,14 @@ class Host:
             await self.call_page.goto("about:blank")
 
     async def sees(self, name):
-        """What the host's own page shows of the room: whether its name is on the page, and how many videos are playing."""
+        """What the host's own page shows of the room: whether its name is on the page, and how many videos of other participants are
+        playing (a tile LiveKit's components mark data-lk-local-participant="false"; the host's own camera view is not counted)."""
         return await self.call_page.evaluate("""(name) => ({
           named: document.body.innerText.includes(name),
-          videos: Array.from(document.querySelectorAll('video')).filter((v) => v.videoWidth > 0 && !v.paused).length,
+          videos: Array.from(document.querySelectorAll('video')).filter((v) => {
+            const tile = v.closest('[data-lk-local-participant]');
+            return tile && tile.getAttribute('data-lk-local-participant') === 'false' && v.videoWidth > 0 && !v.paused;
+          }).length,
         })""", name)
 
     async def waiting(self, room_id):
