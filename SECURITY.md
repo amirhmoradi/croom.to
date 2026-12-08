@@ -65,7 +65,9 @@ install it; they are design choices or work not yet done, not secrets:
   stand-ins only (the mail against a stand-in mail server), and the telling of a call against a self-hosted Jitsi Meet in
   containers ([docs/reference.md](docs/reference.md#meeting-notes)).
 - **Software updates** install a commit of this repository's `main` branch after asking GitHub's public API whether
-  that commit is on `main`. Commits are not signed.
+  that commit is on `main`. Commits are not signed. The files of a tagged release are signed by its release workflow, once
+  the owner approves the run ([docs/reference.md](docs/reference.md#check-a-release)); no release has been signed yet, and a
+  room checks no signature.
 - **A room proves itself to the dashboard with its own key**, handed out once when it enrols and kept by the dashboard
   only as a hash (SHA-256). Over plain HTTP the key, like the token before it, can be read by someone who can watch
   the network between the room and the dashboard.

@@ -403,6 +403,31 @@ The owner accepted every recommendation and every proposed choice ("all recommen
 10. **The carrier for mirrors: an HTTPS folder named by root** (3.5), in phase 3.
 11. **Required stays off by default, and never turns on by itself** (section 7), in phase 3: root turns it on.
 
+### What phase 2 built
+
+Plan: `../plans/2026-12-08-signed-releases.md`.
+
+- `.github/scripts/sbom.py` writes the CycloneDX files with the standard library: the package's (its fields, every file with its
+  SHA-256, its Depends by name), the image's (read from the packed image by `image/build-image.sh --sbom`: its os-release, the
+  packages its dpkg status says are installed, the files added; so unknown 7 no longer matters: Syft does not read the image), the
+  browser Playwright downloads, and the union of the lists the CycloneDX tools write (cyclonedx-py on four platforms, cyclonedx-npm
+  on the dashboard's two lock files, Syft on the dashboard's image, the Gradle plugin on the door sign), each component once with
+  the inputs it was found in.
+- `.github/scripts/release.py`: the gate (3.4, decision 2), the certificate check (3.3), the release statement (3.2), the choice of
+  Sigstore's public trusted root among what `gh attestation trusted-root` prints (3.6), the door sign's tag against `versionCode`.
+- `.github/scripts/sign_release_files.sh`, run by each release job: `cosign sign-blob --bundle`, then `cosign verify-blob` against
+  the identity, the repository and the commit, with today's trusted root and again with the committed one, then the certificate
+  check. Nothing is attached when any of them fails.
+- `package.yml` (package, room, dashboard, release statement), `image.yml` (image) and `door-sign.yml` (APK built with no key,
+  signed with the Android key in the release job alone, then keyless): two approvals for a `v*` tag, one for a `door-sign-*` tag.
+- `src/croom/admin/sigstore-trusted-root.json` in the package data (it holds the keys of Rekor v1's log and of a Rekor v2 log,
+  `log2025-1.rekor.sigstore.dev`; which of the two the release jobs' signatures land in is seen at the first release, unknown 6),
+  and `sigstore-trusted-root.yml`, which proposes a new one every week.
+
+Tried: the scripts' tests; the image's tests in a Debian 13 container; sigstore-python 4.6.0 verifying a real keyless bundle
+(cosign's own v3.1.6 release, Rekor v1) against the committed trusted root in a container with no network. Not tried: a signature
+by a release job, which needs a tag and the owner's approval; unknowns 1, 2, 4, 5 and 8 stay open.
+
 ### The owner's steps (repository settings)
 
 None of these is made by a workflow or by an agent through GitHub's API.
