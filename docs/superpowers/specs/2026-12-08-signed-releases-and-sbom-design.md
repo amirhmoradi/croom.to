@@ -403,6 +403,13 @@ The owner accepted every recommendation and every proposed choice ("all recommen
    TV Pi checked, and its card says so (section 7).
 10. **The carrier for mirrors: an HTTPS folder named by root** (3.5), in phase 3.
 11. **Required stays off by default, and never turns on by itself** (section 7), in phase 3: root turns it on.
+12. **The door sign's release certificate is pinned in the repository** (decided once phase 2 was built). The SHA-256 of the Android
+    release key's certificate is a reviewed file, `android/door-sign/release-certificate.sha256`, and the door sign's release job refuses
+    to sign while that file holds no fingerprint, and refuses to sign keyless or attach anything when `apksigner verify --print-certs`
+    names another certificate (or two, or none it can read). So a swapped `DOOR_SIGN_*` secret cannot change the key the releases are
+    signed with without a reviewed commit; the panels would refuse such an APK anyway (Android installs an update only with the same
+    key), but the TV Pi would offer it. The fingerprint was not known when this was built: the file holds the placeholder line
+    `PLACEHOLDER-NO-FINGERPRINT-YET` until the owner commits it (step 5 below).
 
 ### What phase 2 built
 
@@ -431,7 +438,7 @@ Tried: the scripts' tests; the image's tests in a Debian 13 container; sigstore-
 (cosign's own v3.1.6 release, Rekor v1) against the committed trusted root in a container with no network. Not tried: a signature
 by a release job, which needs a tag and the owner's approval; unknowns 1, 2, 4, 5 and 8 stay open.
 
-### The owner's steps (repository settings)
+### The owner's steps (repository settings, and one commit)
 
 None of these is made by a workflow or by an agent through GitHub's API.
 
@@ -442,6 +449,15 @@ None of these is made by a workflow or by an agent through GitHub's API.
 3. **The `release` environment's secrets** for the door sign: `DOOR_SIGN_KEYSTORE_BASE64` (the `.jks` file, `base64 -w0`),
    `DOOR_SIGN_KEYSTORE_PASSWORD`, `DOOR_SIGN_KEY_ALIAS`, `DOOR_SIGN_KEY_PASSWORD`.
 4. **General › Releases › Enable release immutability.**
+5. **The door sign's certificate, in a reviewed commit** (decision 12), before the first `door-sign-*` tag. Where the key is, run
+
+   ```bash
+   keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'
+   ```
+
+   and put the line it prints in place of the line `PLACEHOLDER-NO-FINGERPRINT-YET` in `android/door-sign/release-certificate.sha256`
+   (colons and capitals may stay), then merge it through a pull request. Until then the door sign's release job refuses before it
+   reads the key; `v*` tags do not need it.
 
 "Allow GitHub Actions to create and approve pull requests" stays off: it would let every workflow's token approve pull requests
 across the repository. The weekly trusted root refresh needs no such right.
