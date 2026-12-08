@@ -63,6 +63,22 @@ const MAIL_PASSWORD: Record<string, string> = {
   id: "kata sandi relay email",
 };
 
+/** The notes destination's password or secret (spec 2026-12-08, notes to your own tools), as each language's privacy page and
+ * sovereignty page name it, right after the mail relay's password. */
+const SEND_SECRET: Record<string, string> = {
+  en: "the password or secret of the folder or webhook the notes may be sent to",
+  fr: "le mot de passe ou le secret du dossier ou du webhook où les notes peuvent être envoyées",
+  de: "das Passwort oder Geheimnis des Ordners oder Webhooks, an den die Notizen gehen dürfen",
+  es: "la contraseña o el secreto de la carpeta o el webhook al que pueden enviarse las notas",
+  pt: "a senha ou o segredo da pasta ou do webhook para onde as notas podem ser enviadas",
+  nl: "het wachtwoord of geheim van de map of webhook waar de notities naartoe mogen",
+  ja: "メモの送り先のフォルダーまたは Webhook のパスワードやシークレット",
+  zh: "纪要可发送到的文件夹或 Webhook 的密码或密钥",
+  ar: "كلمة مرور أو سرّ المجلد أو الـ Webhook الذي قد تُرسل إليه الملاحظات",
+  fa: "گذرواژه یا کلید مخفی پوشه یا Webhookی که ممکن است یادداشت‌ها به آن فرستاده شوند",
+  id: "kata sandi atau rahasia folder atau webhook tujuan pengiriman catatan",
+};
+
 /** The password of a calendar on your own server (CalDAV), as each language's privacy page and sovereignty page name it. */
 const CALDAV_PASSWORD: Record<string, string> = {
   en: "the password of your own calendar server", fr: "le mot de passe de votre propre serveur d’agenda",
@@ -77,6 +93,15 @@ const MQTT_PASSWORD: Record<string, string> = {
   es: "la contraseña del bróker MQTT", pt: "a senha do broker MQTT", nl: "het wachtwoord van de MQTT-broker",
   ja: "MQTT ブローカーのパスワード", zh: "MQTT 代理服务器的密码", ar: "كلمة مرور وسيط MQTT", fa: "گذرواژهٔ کارگزار MQTT",
   id: "kata sandi broker MQTT",
+};
+
+/** The helpdesk's key of Report a problem (spec 2026-12-08), as each language's privacy page and sovereignty page name it. */
+const HELPDESK_KEY: Record<string, string> = {
+  en: "the helpdesk's key for Report a problem", fr: "la clé du support pour Signaler un problème",
+  de: "der Schlüssel des Helpdesks für Problem melden", es: "la clave del servicio de asistencia para Informar de un problema",
+  pt: "a chave do suporte para Relatar um problema", nl: "de sleutel van de helpdesk voor Een probleem melden",
+  ja: "問題の報告に使うヘルプデスクの鍵", zh: "报告问题所用的服务台密钥", ar: "مفتاح مكتب الدعم الخاص بالإبلاغ عن مشكلة",
+  fa: "کلید میز کمک برای گزارش مشکل", id: "kunci helpdesk untuk Laporkan masalah",
 };
 
 /** Every text of a dictionary, functions left out. */
@@ -412,10 +437,12 @@ describe("pages", () => {
     for (const words of [
       "The camera and the microphone are used by the meeting, in the meeting's own page. Croom does not record or transcribe a meeting unless Meeting notes is switched on in the room's Settings and a person in the room then starts it for that one meeting.",
       "Meeting notes is off until you switch it on. While a room takes notes, its TV and its table screen say so, and in a call the room tells the other people in its name and in the chat. It takes notes of a call only on a Jitsi Meet server you run, never of a Zoom, Google Meet or Teams call. The room then sends the sound of that meeting to the speech service you chose, and its words to the language model you chose, and to nobody else. If both run on your own network, nothing leaves it. If you chose a hosted service, that service receives the sound or the words and keeps them under its own terms, and the table screen names it before anyone starts. In a call that your Jitsi Meet server transcribes itself, and if you switch that on too, the room sends no sound: it takes the server's own lines, each with the name the person typed in the call. Where the server sends the sound is set on the server, not by the room, and the transcription service it uses may be outside your network.",
-      "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard. If a person at the table asks for it, the notes are also mailed to the booking's organizer: that copy is the organizer's, and the room cannot delete it.",
+      "The sound is deleted as soon as it has been turned into words. The words and the notes stay on the room computer for 24 hours, unless you set another time, and can be read only with the link the table screen showed during the meeting. Then they are deleted. None of it is sent to us, and none of it to your dashboard. If a person at the table asks for it, the notes are also mailed to the booking's organizer: that copy is the organizer's, and the room cannot delete it. If they tick it, the notes are also sent to the folder or webhook you named: that copy is your organization's, and the room cannot delete it either.",
       "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
       // Phase 4: the mail relay, only when a person asks for the notes to be mailed; its password among the keys
       "The mail relay you name, only when a person at the table asks for a meeting's notes to be mailed to the booking's organizer. Mailing the notes is off by default, and has been tested against a stand-in mail server only.",
+      // Spec 2026-12-08: the folder or webhook, only when ticked (the copy there is the organization's, in the paragraph above)
+      "The folder or webhook you name for meeting notes, only when a person at the table ticks it: the notes' text, never their link and never a sound. It is off by default, and has been tested against stand-ins, and once against Nextcloud and a webhook receiver in containers.",
     ])
       expect(privacy).toContain(words);
     expect(privacy.join(" ")).not.toContain("does not record, transcribe or send anything anywhere");
@@ -440,6 +467,12 @@ describe("pages", () => {
       const keys = all.find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the meeting notes services' keys`).toContain(NOTES_KEYS[l]);
       expect(keys, `${l}: and the mail relay's password`).toContain(MAIL_PASSWORD[l]);
+      expect(SEND_SECRET[l], `${l}: the destination's secret is worded`).toBeTruthy();
+      expect(keys.indexOf(SEND_SECRET[l]), `${l}: the destination's secret, right after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(SEND_SECRET[l])), `${l}: and on the sovereignty page`).toBe(true);
+      // the folder or webhook is listed among what a room talks to, as Nextcloud
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      expect(items.some((i) => i.includes("Nextcloud")), `${l}: the destination is listed`).toBe(true);
     }
   });
 
@@ -458,6 +491,24 @@ describe("pages", () => {
       expect(keys.indexOf(MQTT_PASSWORD[l]), `${l}: after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
       // and the sovereignty page's "The keys" says it too
       expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MAIL_PASSWORD[l]) && t.body.includes(MQTT_PASSWORD[l])), l).toBe(true);
+    }
+  });
+
+  test("privacy: the helpdesk of Report a problem, after the MQTT broker, only when Send is pressed, and its key among the keys", () => {
+    // docs/reference.md, "Report a problem from the table": off by default, sent only at Send, tested against stand-ins only
+    expect(texts(SITE_COPY.en.privacy)).toContain(
+      "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, the problems it has noted, the asset tag you gave it, its time zone, how many warnings and errors its log counted in the last day (never a line of it), and the person's note, if they write one. Never a picture or a sound, and nothing said, shown or named in a meeting. Check, in Settings, also reaches the helpdesk, and sends nothing of the room's state. It is off by default, and has been tested against stand-ins only."
+    );
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const broker = items.findIndex((i) => i.includes("MQTT"));
+      const helpdesk = items.findIndex((i) => i.includes("GLPI"));
+      expect(helpdesk, `${l}: the helpdesk is listed, right after the broker`).toBe(broker + 1);
+      for (const word of ["GLPI", "Zammad", "webhook"]) expect(items[helpdesk].toLowerCase(), `${l}: ${word}`).toContain(word.toLowerCase());
+      const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
+      expect(keys, `${l}: the keys name the helpdesk's key`).toContain(HELPDESK_KEY[l]);
+      expect(keys.indexOf(HELPDESK_KEY[l]), `${l}: after the MQTT broker's password`).toBeGreaterThan(keys.indexOf(MQTT_PASSWORD[l]));
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MQTT_PASSWORD[l]) && t.body.includes(HELPDESK_KEY[l])), l).toBe(true);
     }
   });
 

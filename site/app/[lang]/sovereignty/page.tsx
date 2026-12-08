@@ -41,7 +41,7 @@ export default async function SovereigntyPage({ params }: Props) {
 
       <section aria-labelledby="own" className="mt-10">
         <h2 id="own" className={h2}>{c.ownTitle}</h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-5 breakout grid gap-3 sm:grid-cols-2">
           {c.own.map((item, i) => {
             const Icon = OWN_ICONS[i] ?? ShieldIcon;
             return (
@@ -60,7 +60,7 @@ export default async function SovereigntyPage({ params }: Props) {
       <section aria-labelledby="depend" className="mt-14">
         <h2 id="depend" className={h2}>{c.dependTitle}</h2>
         <p className="mt-2 text-lg text-ink-2 text-pretty">{c.dependLead}</p>
-        <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-sheet">
+        <div className="mt-5 breakout overflow-hidden rounded-2xl border border-line bg-sheet">
           <table className="w-full border-collapse text-start text-base" data-sovereignty="depend">
             <thead className="hidden bg-ink/5 text-sm sm:table-header-group">
               <tr>
@@ -118,7 +118,7 @@ export default async function SovereigntyPage({ params }: Props) {
 
       <section aria-labelledby="what-if" className="mt-14">
         <h2 id="what-if" className={h2}>{c.whatIfTitle}</h2>
-        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+        <dl className="mt-5 breakout grid gap-3 sm:grid-cols-2">
           {c.whatIf.map((item) => (
             <div key={item.q} className="rounded-2xl border border-link/30 bg-link/5 p-5">
               <dt className="font-semibold text-pretty">{item.q}</dt>
@@ -131,7 +131,7 @@ export default async function SovereigntyPage({ params }: Props) {
       <section aria-labelledby="confidential" className="mt-14">
         <h2 id="confidential" className={h2}>{c.fitTitle}</h2>
         <p className="mt-2 text-lg text-ink-2 text-pretty">{c.fitLead}</p>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-5 breakout grid gap-3 sm:grid-cols-2">
           {c.fit.map((item) => (
             <li key={item.title} className="rounded-2xl border border-line bg-sheet p-5">
               <h3 className="font-semibold">{item.title}</h3>

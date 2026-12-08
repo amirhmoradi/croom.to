@@ -63,9 +63,11 @@ def test_the_group_and_every_document_say_which_meetings_and_verified_against_st
     assert ("Meeting notes are taken of a meeting held in the room with no call, and of a call on a Jitsi Meet server the organization "
             "runs (told in the room's name and in the chat before anything is recorded), never of a Zoom, Google Meet or Teams call; "
             "the silence is cut out on the room computer before the sound is sent, and the notes may also be mailed to the booking's "
-            "organizer when the person at the table ticks it; verified against stand-in services, a stand-in for `pw-record` and a "
-            "stand-in mail server, and the telling of a call against a self-hosted Jitsi Meet in containers, never with a real microphone "
-            "in a real room, a real mail relay or a Raspberry Pi.") in agents
+            "organizer, and sent to a WebDAV folder or signed webhook the organization names, when the person at the table ticks it; "
+            "verified against stand-in services, a stand-in for `pw-record`, a stand-in mail server and a stand-in WebDAV server and "
+            "receiver, the destinations once against Nextcloud and a webhook receiver in containers, and the telling of a call against a "
+            "self-hosted Jitsi Meet in containers, never with a real microphone in a real room, a real mail relay, a real organization's "
+            "Nextcloud or a Raspberry Pi.") in agents
     # Phase 4: the mail, wherever it is said, against a stand-in mail server only, and a copy the room cannot delete
     assert "verified against a stand-in mail server only" in SECTION_FLAT and "**A real mail relay or mailbox** | **Never.**" in SECTION_FLAT
     assert "a mail is a copy the room cannot delete, it never holds the notes' link" in SECURITY
@@ -73,6 +75,15 @@ def test_the_group_and_every_document_say_which_meetings_and_verified_against_st
     assert "a stand-in mail server only" in " ".join((REPO / "README.md").read_text(encoding="utf-8").split())
     readme = " ".join((REPO / "README.md").read_text(encoding="utf-8").split())
     assert "No Zoom, Google Meet or Teams call allows notes." in readme
+    # The notes sent to your own tools (spec 2026-12-08), wherever it is said: tested against stand-ins and Nextcloud in a container
+    assert "**A real organization's Nextcloud or WebDAV server, a webhook receiver in production** | **Never.**" in SECTION_FLAT
+    assert "a copy there is your organization's, the room cannot delete it, and it never holds the notes' link or any sound" in SECURITY
+    assert "is reached only over HTTPS whose certificate is verified, at the address the room judged" in SECURITY
+    assert "the password or secret of the folder or webhook they may be sent to" in SECURITY
+    assert "and their text to the folder or webhook you named" in readme
+    assert "never in a real room, never with a real hosted provider, a real mail relay or a real organization's Nextcloud" in readme
+    assert ("sent to a folder or a webhook your organization names, tested against stand-ins and against Nextcloud in a container"
+            in SECTION_FLAT)
 
 
 def test_notes_of_a_call_are_the_codes():

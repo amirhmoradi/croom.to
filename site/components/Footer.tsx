@@ -19,7 +19,7 @@ import { Flag, Logo, ShieldIcon } from "@/components/icons";
  * site (origin only, see AuthorLink).
  * `width` follows the page's container.
  */
-export default function Footer({ width = "max-w-7xl" }: { width?: string }) {
+export default function Footer({ width = "max-w-page" }: { width?: string }) {
   const { lang, t } = useLang();
   const f = t.footer;
   const link = "text-link underline underline-offset-2 hover:no-underline";

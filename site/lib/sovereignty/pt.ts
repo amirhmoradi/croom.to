@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "O hardware", body: "Um Raspberry Pi ou um PC que você comprou, uma TV e uma câmera USB. Cada um pode ser trocado por outro, de qualquer loja." },
     { title: "O software", body: "Cada linha é pública, sob a licença Apache 2.0. Você pode rodar, ler, modificar e ficar com as suas modificações." },
     { title: "O gerenciamento", body: "O painel de controle roda em um computador seu. Não há portal de fornecedor em que fazer login, nem conta do Croom." },
-    { title: "As chaves", body: "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a senha do broker MQTT, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala. Elas não são enviadas a nós: não existe para onde enviar." },
+    { title: "As chaves", body: "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a senha ou o segredo da pasta ou do webhook para onde as notas podem ser enviadas, a senha do broker MQTT, a chave do suporte para Relatar um problema, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala. Elas não são enviadas a nós: não existe para onde enviar." },
     { title: "O interruptor", body: "Não há licença para renovar. Uma sala não pede permissão a ninguém para começar uma reunião." },
   ],
   dependTitle: "De quem uma sala depende",
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "O Croom envia dados a quem o faz?",
-      a: "Não. Não há servidores do Croom, conta nem telemetria nossa. Uma sala fala com os serviços de reunião, com a agenda dela, com o seu próprio painel de controle e com o GitHub, ou o espelho que você indicar, para as atualizações, e também com o serviço de transcrição de fala e o modelo de linguagem que você escolheu, se você ativar as notas de reunião. E com o relay de e-mail que você indicar, quando alguém na mesa pede que as notas sejam enviadas por e-mail.",
+      a: "Não. Não há servidores do Croom, conta nem telemetria nossa. Uma sala fala com os serviços de reunião, com a agenda dela, com o seu próprio painel de controle e com o GitHub, ou o espelho que você indicar, para as atualizações, e também com o serviço de transcrição de fala e o modelo de linguagem que você escolheu, se você ativar as notas de reunião. E com o relay de e-mail que você indicar, quando alguém na mesa pede que as notas sejam enviadas por e-mail, e com a pasta ou o webhook que você indicar, quando alguém pede que sejam enviadas para lá.",
     },
     {
       q: "O Croom serve para setores regulados e trabalho confidencial?",

@@ -318,6 +318,12 @@ class NotesConfig:
     # 2026-12-08: the time each request to the language model is given, and Check's hour-long text (croom.notes.check); the speech
     # service keeps 180 seconds a piece. Long enough for a model on a processor with no graphics card to read an hour's words.
     text_timeout_seconds: int = 1200
+    # 2026-12-08: the notes also sent to one destination the organization names, ticked for each meeting at the table
+    # (croom.notes.destination, spec 2026-12-08 notes to your tools). Its password or secret is the key file's send_secret, never here.
+    send_kind: str = "off"          # "off", "webdav" (a WebDAV folder, Nextcloud) or "webhook" (signed by Standard Webhooks)
+    send_address: str = ""          # the folder's or the webhook's http(s):// address
+    send_user: str = ""             # WebDAV only: anonymous for a file drop (the default there), the account's name otherwise
+    send_name: str = ""             # what the table calls it, up to 60 characters
 
     def __post_init__(self):
         limit = self.text_timeout_seconds
@@ -345,6 +351,14 @@ class NotesConfig:
         for name in ("mail_host", "mail_user", "mail_from"):
             value = getattr(self, name)
             setattr(self, name, value.strip() if isinstance(value, str) else "")
+        if self.send_kind not in ("off", "webdav", "webhook"):
+            logger.warning(f"notes.send_kind should be off, webdav or webhook, not {self.send_kind!r}: using off")
+            self.send_kind = "off"
+        for name in ("send_address", "send_user"):
+            value = getattr(self, name)
+            setattr(self, name, value.strip() if isinstance(value, str) else "")
+        name = self.send_name if isinstance(self.send_name, str) else ""
+        self.send_name = " ".join("".join(ch for ch in name if ord(ch) >= 32 and ord(ch) != 127).split())[:60]
 
 
 @dataclass
@@ -378,6 +392,56 @@ class BuildingConfig:
             value = getattr(self, name)
             setattr(self, name, value.strip() if isinstance(value, str) else "")
         self.discovery_prefix = self.discovery_prefix.strip("/") or "homeassistant"
+
+
+@dataclass
+class HelpdeskConfig:
+    """Report a problem from the table (spec 2026-12-08 report a problem): off until switched on. A person at the table presses Report
+    a problem, and the room opens a ticket in the organization's own helpdesk (GLPI, Zammad), mails it, or posts it to a webhook, with
+    the room's state attached (croom.report). The key (GLPI's remote access key and App-Token, Zammad's token, the webhook's bearer
+    token or the mail relay's password) is in credentials_path (/etc/croom/helpdesk-credentials.json on a room device), never in this
+    file. The room reads these settings each time it sends, so a change applies at once."""
+    enabled: bool = False
+    kind: str = "glpi"              # "glpi", "zammad", "mail" or "webhook"
+    url: str = ""                   # GLPI's apirest.php address, Zammad's address, or the webhook
+    allow_outside: bool = False     # Allow services outside this network: a helpdesk outside it is refused until this is on
+    glpi_urgency: int = 3           # 1 (very low) to 5 (very high)
+    glpi_category: int = 0          # a GLPI ITIL category's id; 0 is none
+    zammad_group: str = "Users"
+    mail_to: str = ""               # the helpdesk's address
+    mail_host: str = ""             # the relay: a host name or an address, no scheme
+    mail_port: int = 587
+    mail_security: str = "starttls"  # "starttls" (required and verified), "tls" (from the first byte), "none" (on this network only)
+    mail_user: str = ""             # blank: no sign-in
+    mail_from: str = ""             # the sender's address
+    asset_tag: str = ""             # the room computer's asset tag (Snipe-IT's, or any asset register's): it goes in every report
+    credentials_path: str = ""
+
+    KINDS = ("glpi", "zammad", "mail", "webhook")
+
+    def __post_init__(self):
+        self.enabled = _flag(self.enabled, False, "helpdesk.enabled")
+        self.allow_outside = _flag(self.allow_outside, False, "helpdesk.allow_outside")
+        if self.kind not in self.KINDS:
+            logger.warning(f"helpdesk.kind should be glpi, zammad, mail or webhook, not {self.kind!r}: using glpi")
+            self.kind = "glpi"
+        for name, low, high, default in (("glpi_urgency", 1, 5, 3), ("glpi_category", 0, 2 ** 31 - 1, 0), ("mail_port", 1, 65535, 587)):
+            value = getattr(self, name)
+            try:
+                number = int(value) if not isinstance(value, bool) else None
+            except (TypeError, ValueError):
+                number = None
+            if number is None or not low <= number <= high:
+                logger.warning(f"helpdesk.{name} should be a whole number from {low} to {high}, not {value!r}: using {default}")
+                number = default
+            setattr(self, name, number)
+        if self.mail_security not in ("starttls", "tls", "none"):
+            logger.warning(f"helpdesk.mail_security should be starttls, tls or none, not {self.mail_security!r}: using starttls")
+            self.mail_security = "starttls"
+        for name in ("url", "zammad_group", "mail_to", "mail_host", "mail_user", "mail_from", "asset_tag", "credentials_path"):
+            value = getattr(self, name)
+            setattr(self, name, value.strip() if isinstance(value, str) else "")
+        self.zammad_group = self.zammad_group or "Users"
 
 
 @dataclass
@@ -489,6 +553,7 @@ class Config:
     ai: AIConfig = field(default_factory=AIConfig)
     notes: NotesConfig = field(default_factory=NotesConfig)
     building: BuildingConfig = field(default_factory=BuildingConfig)   # building systems over MQTT (spec 2026-12-07)
+    helpdesk: HelpdeskConfig = field(default_factory=HelpdeskConfig)   # report a problem from the table (spec 2026-12-08)
     audio: AudioConfig = field(default_factory=AudioConfig)
     video: VideoConfig = field(default_factory=VideoConfig)
     display: DisplayConfig = field(default_factory=DisplayConfig)
@@ -528,6 +593,8 @@ class Config:
                 setattr(config, name, section(**data[name]))
         if data.get("building") is not None:      # building systems over MQTT (spec 2026-12-07)
             config.building = BuildingConfig(**data["building"])
+        if data.get("helpdesk") is not None:      # report a problem from the table (spec 2026-12-08)
+            config.helpdesk = HelpdeskConfig(**data["helpdesk"])
 
         return config
 
@@ -612,6 +679,23 @@ class Config:
                 "credentials_path": self.building.credentials_path,
                 "discovery_prefix": self.building.discovery_prefix,
                 "send_title": self.building.send_title,
+            },
+            "helpdesk": {
+                "enabled": self.helpdesk.enabled,
+                "kind": self.helpdesk.kind,
+                "url": self.helpdesk.url,
+                "allow_outside": self.helpdesk.allow_outside,
+                "glpi_urgency": self.helpdesk.glpi_urgency,
+                "glpi_category": self.helpdesk.glpi_category,
+                "zammad_group": self.helpdesk.zammad_group,
+                "mail_to": self.helpdesk.mail_to,
+                "mail_host": self.helpdesk.mail_host,
+                "mail_port": self.helpdesk.mail_port,
+                "mail_security": self.helpdesk.mail_security,
+                "mail_user": self.helpdesk.mail_user,
+                "mail_from": self.helpdesk.mail_from,
+                "asset_tag": self.helpdesk.asset_tag,
+                "credentials_path": self.helpdesk.credentials_path,
             },
             "audio": {
                 "backend": self.audio.backend,

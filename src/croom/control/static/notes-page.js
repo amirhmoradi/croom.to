@@ -113,6 +113,40 @@
     }
   }
 
+  // 2026-12-08: what became of the copy sent to the destination Settings names, when one was asked for
+  function drawSend(send) {
+    const line = el("send");
+    line.hidden = !send;
+    if (!send) return;
+    if (send.state === "sending") {
+      line.textContent = T("notes_page.send_sending", "The notes are being sent to {host}.", { host: send.host });
+    } else if (send.state === "sent") {
+      line.textContent = T("notes_page.send_sent", "A copy was sent to {host}. The room cannot delete that copy.", { host: send.host });
+    } else {
+      line.textContent = T("notes_page.send_failed", "The notes could not be sent to {host}. They are still here until they are deleted.", { host: send.host })
+        + I18N.gap + sendWhy(send.code);
+    }
+  }
+
+  // 2026-12-08: why the notes did not reach their destination (croom.notes.destination's codes, grouped)
+  function sendWhy(code) {
+    switch (code) {
+      case "unreachable": case "dropped": case "temporary": case "send_not_found":
+        return T("notes.send_why.reach", "The destination could not be reached, or asked the room to try again later.");
+      case "certificate": case "tls":
+        return T("notes.send_why.tls", "The destination could not be reached over an encrypted connection the room could verify, so nothing was sent.");
+      case "secret_refused": case "no_secret": case "send_no_secret":
+        return T("notes.send_why.secret", "The destination refused the room's password or secret, or the room has none: check it in Settings.");
+      case "no_folder": return T("notes.send_why.folder", "The folder does not exist: make it, or check the address in Settings.");
+      case "no_room": case "too_large": return T("notes.send_why.full", "The destination has no room left, or the notes are too large for it.");
+      case "gone": return T("notes.send_why.gone", "The destination says this webhook is gone.");
+      case "names_taken": return T("notes.send_why.names", "Every name the room tried is taken in the folder.");
+      case "send_outside": case "send_clear": return T("notes.send_why.outside", "The destination is outside this network, and Settings do not allow it to be reached this way.");
+      case "answer": return T("notes.send_why.answer", "The destination answered in a way the room does not send to.");
+      default: return T("notes.mail_why.error", "The room had a problem of its own: its log says what.");
+    }
+  }
+
   function mailWhy(code) {
     switch (code) {
       case "unreachable": case "dropped": case "temporary": case "relay_not_found":
@@ -160,6 +194,7 @@
       el("delete-at").textContent = T("notes_page.deleted_at", "They are deleted from the room computer on {day} at {time}.", { day: fmtDay(at), time: fmtTime(at) });
     }
     drawMail(data.mail);
+    drawSend(data.send);
     drawNotes(data.notes);
     drawSilent(data.silent || []);
     drawWords(data.words || []);

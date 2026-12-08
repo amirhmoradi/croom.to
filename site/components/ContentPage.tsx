@@ -18,8 +18,11 @@ export default function ContentPage({
   return (
     <LangProvider forcedLang={lang}>
       <SiteNav current={current} links={links} />
-      <main className="mx-auto w-full max-w-3xl flex-1 pb-4 pt-6 sm:pt-10">{children}</main>
-      <Footer width="max-w-7xl" />
+      {/* A container the width of the body's content box, without a scrollbar: `breakout` measures from it. */}
+      <div className="@container flex w-full flex-1 flex-col">
+        <main className="mx-auto w-full max-w-reading flex-1 pb-4 pt-6 sm:pt-10">{children}</main>
+      </div>
+      <Footer width="max-w-page" />
     </LangProvider>
   );
 }

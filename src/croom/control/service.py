@@ -33,6 +33,7 @@ from croom.control.authority import der as certificate_der
 from croom.control.https import LOOK_S as HTTPS_LOOK_S
 from croom.control.https import HttpsProblem, RoomHttps
 from croom.control.qr import matrix as qr_matrix
+from croom.control.report import RoomReport
 from croom.control.capture_arm import CaptureArm
 from croom.control.settings import SettingsStore
 from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
@@ -49,6 +50,7 @@ from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CA
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
 from croom.notes import keys as notes_keys
+from croom.notes import destination as notes_send
 from croom.notes import mail as notes_mail
 from croom.notes import network as notes_network
 from croom.notes.call import Call as NotesCall
@@ -60,6 +62,7 @@ from croom.notes.store import well_formed as notes_link_well_formed
 from croom.settings.apk import DOOR_SIGN_OFF, ApkError, ApkStore
 from croom.settings.checkin import (APK_KINDS, COMMIT_KINDS, DEVICE_ID_HEADER, KINDS, SIGN_CAMERA_USER, TOKEN_HEADER, CheckinError,
                                    Registry)
+from croom.report.log import LogCount
 from croom.settings.checks import CheckBusy, Checks
 from croom.settings.config_edit import ConfigEditor
 from croom.settings.credentials import MAX_KEY_FILE, CredentialError, Credentials
@@ -127,7 +130,7 @@ NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "no
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
                "notes.credentials_path", "notes.jitsi_servers", "notes.cut_silence", "notes.mail_enabled", "notes.mail_host",
                "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from", "notes.text_timeout_seconds",
-               "notes.jitsi_transcripts")
+               "notes.send_kind", "notes.send_address", "notes.send_user", "notes.send_name", "notes.jitsi_transcripts")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -378,6 +381,9 @@ class ControlService(Service):
         addresses: where a person finds the room page, for the TV's first-run screen: called with the port and the address the page
             listens on, it answers {"url", "name_url"} (croom.control.addresses.room_addresses, which asks the system, unless a test
             stands in for it).
+        report: what makes Report a problem's reporter (spec 2026-12-08) from the settings' reader and the facts' gatherer, as
+            croom.report.room.Reporter(config, gather) does: a test's own; None makes the room's, which reads the helpdesk settings as saved. log_count: the counting handler on the room's log (croom.report.log.LogCount) whose two
+            numbers go in a report; None counts nothing (from_config installs the room's).
         https: the room's authority and certificate (croom.control.https.RoomHttps); None opens the config's https_dir when the config
             has an https_port (from_config: the data directory's https/, and control.https_port unless it is 0), and otherwise the
             room has no HTTPS. The config's https_port is the port of the second listener, which serves this same application over
@@ -421,6 +427,8 @@ class ControlService(Service):
         https=None,
         notes_resolver=None,
         notes=None,
+        report=None,
+        log_count=None,
     ):
         super().__init__("control")
         self.config = config or {}
@@ -515,6 +523,7 @@ class ControlService(Service):
         self._last_capture: Optional[Dict[str, Any]] = None
         self._arm = CaptureArm(meeting, self._armed_capture) if meeting is not None else None
         self.building = None      # the building systems' MQTT publisher, set by the agent when it runs (for Settings › Check)
+        self._dashboard = dashboard   # where the room stands with the dashboard, for Report a problem (spec 2026-12-08)
         self._checks = checks if checks is not None else Checks(
             self._editor.config, tv=tv, laptop=laptop, meeting=meeting, discover=discover, dashboard=dashboard,
             https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only),
@@ -527,6 +536,8 @@ class ControlService(Service):
         self._editor.on_change(("control.door_sign_camera_password",), self._apply_sign_camera_password)
         self._editor.on_change(("control.door_sign_camera_sound",), self._apply_sign_camera_sound)
         self._editor.on_change(("control.door_sign_camera_people",), self._apply_sign_camera_people)
+        # Report a problem from the table (spec 2026-12-08): off until Settings names a helpdesk
+        self._report = RoomReport(self, reporter=report, log_count=log_count)
 
         # The room's first run (docs/quick-start.md): on while the installer's mark is in the data directory
         first_run_file = self.config.get("first_run_file")
@@ -619,6 +630,7 @@ class ControlService(Service):
             github=github if github is not None else GitHub(),
             mouse=mouse,
             dashboard=dashboard,
+            log_count=LogCount().install(),     # the room log's warnings and errors, counted for Report a problem (spec 2026-12-08)
         )
 
     @property
@@ -773,6 +785,8 @@ class ControlService(Service):
         app.router.add_post("/api/notes/pause", self._handle_notes_pause)
         app.router.add_post("/api/notes/stop", self._handle_notes_stop)
         app.router.add_get("/notes/{link_id}/{key}", self._handle_notes_page)
+        app.router.add_post("/api/report", self._report.handle_report)       # Report a problem (spec 2026-12-08), croom.control.report
+        app.router.add_post("/api/settings/credentials/helpdesk/typed", self._report.handle_typed_key)
         app.router.add_post("/notes/{link_id}/{key}/delete", self._handle_notes_delete)
         if self._static_dir.is_dir():
             app.router.add_static("/static/", self._static_dir)
@@ -865,6 +879,7 @@ class ControlService(Service):
         self._running = False
         if self._notes is not None:
             await self._notes.end()         # notes being taken are thrown away, and the recording folder is emptied
+        await self._report.stop()           # the reports kept for another try are dropped, with a line in the log
         if self._https_task is not None:
             self._https_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -1108,6 +1123,9 @@ class ControlService(Service):
         notes = self._notes.status() if self._notes is not None else None
         if notes is not None:
             status["notes"] = notes     # whether notes are being taken, and paused, and nothing else; no key in a room that offers none
+        report = self._report.status()
+        if report is not None:
+            status["report"] = report   # Report a problem (spec 2026-12-08): on, and the last report; no key while it is off
         return status
 
     def _scores_status(self) -> List[Dict[str, Any]]:
@@ -2534,7 +2552,7 @@ class ControlService(Service):
         address), as {path: words}, for a save of AI & dashboard that changes an address or the switch. The address's text is the
         schema's to judge; a name that resolves to nothing now is left to Check, which says so."""
         if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside", "notes.mail_host",
-                                                "notes.mail_security")):
+                                                "notes.mail_security", "notes.send_address")):
             return {}
         try:
             values = {**self._editor.values("ai"), **changes}
@@ -2575,11 +2593,25 @@ class ControlService(Service):
                 refused = notes_mail.refusal(destination, security, allow)
                 if refused:
                     errors["notes.mail_host"] = refused.words
+        # 2026-12-08: the notes' destination, by the same rule (croom.notes.destination)
+        send = notes_send.parse(values.get("notes.send_address"))
+        if send is not None and notes_network.by_text(send.host) is None and any(
+                path in changes for path in ("notes.send_address", "notes.allow_outside")):
+            try:
+                destination = await asyncio.wait_for(asyncio.to_thread(notes_send.place, send, self._notes_resolver),
+                                                     self.NOTES_NAME_WAIT_S)
+            except asyncio.TimeoutError:
+                destination = None
+            if destination is not None and destination.on_network is False:
+                refused = notes_send.refusal(destination, allow)
+                if refused:
+                    errors["notes.send_address"] = refused.words
         return errors
 
     async def _handle_notes_typed(self, request: web.Request) -> web.Response:
-        """{"speech_key", "text_key"}: the meeting notes services' keys typed at the page, saved as their key file (a field left blank
-        keeps the room's key for that service). They are never logged, and never read back."""
+        """{"speech_key", "text_key", "mail_password", "send_secret"}: the meeting notes services' keys, the mail relay's password and the
+        notes destination's password or secret typed at the page, saved as their key file (a field left blank keeps the room's). They are
+        never logged, and never read back."""
         refused = self._settings_refusal(request, post=True)
         if refused is not None:
             return refused
@@ -2587,7 +2619,7 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key"),
-                                                                                     data.get("mail_password")))
+                                                                                     data.get("mail_password"), data.get("send_secret")))
 
     async def _handle_mqtt_typed(self, request: web.Request) -> web.Response:
         """{"password"}: the MQTT broker's password typed at the page (spec 2026-12-07 building systems), saved as its key file. It is
@@ -2751,10 +2783,11 @@ class ControlService(Service):
             mail_to = self._booking_organizer()
             if mail_to is None:
                 return web.json_response({"error": NOTES_NO_ORGANIZER, "code": "mail_no_organizer", "host": ""}, status=409)
+        send = isinstance(data, dict) and data.get("send") is True     # 2026-12-08: ticked at the table; the place is Settings'
         # spec 2026-12-08: the way the card showed for the call ("lines" or "recording"), held at the start (409 way_changed)
         way = data.get("way") if isinstance(data, dict) and data.get("way") in ("lines", "recording") else None
         try:
-            await self._notes.start(self._notes_call(), mail_to, way)
+            await self._notes.start(self._notes_call(), mail_to, send, way)
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))
@@ -2810,7 +2843,7 @@ class ControlService(Service):
         data: Dict[str, Any] = {"state": kind, "room": self._room_name}
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
-                        silent=content.get("silent") or [], mail=content.get("mail"),
+                        silent=content.get("silent") or [], mail=content.get("mail"), send=content.get("send"),
                         transcribed_by=content.get("transcribed_by") or "",   # spec 2026-12-08: the Jitsi server the words came from
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))

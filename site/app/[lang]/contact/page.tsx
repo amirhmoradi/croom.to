@@ -39,7 +39,7 @@ export default async function ContactPage({ params }: Props) {
         <h2 id="other-ways" className="text-2xl font-bold tracking-tight">
           {c.otherTitle}
         </h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-5 breakout grid gap-4 sm:grid-cols-2">
           {other.map(({ href, title, body, Icon }) => (
             <li key={href}>
               <a

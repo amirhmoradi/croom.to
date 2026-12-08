@@ -27,6 +27,7 @@
                     "meeting.teams_credentials_path": "teams", "notes.credentials_path": "notes",
                     "calendar.caldav_credentials_path": "caldav" };
   KIND_OF["building.credentials_path"] = "mqtt";   // building systems over MQTT (spec 2026-12-07): the broker's password
+  KIND_OF["helpdesk.credentials_path"] = "helpdesk";   // Report a problem (spec 2026-12-08): the helpdesk's token, GLPI's App-Token, the relay's password
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";
@@ -160,8 +161,13 @@
       mailField.classList.add("credential-mail-password");
       mailField.maxLength = 512;
       mailField.setAttribute("aria-label", "Mail relay password");
+      // 2026-12-08: the notes destination's password or secret (spec 2026-12-08 notes to your tools)
+      const sendField = keyInput("Notes destination password or secret (blank keeps it)", "password");
+      sendField.classList.add("credential-send-secret");
+      sendField.maxLength = 512;
+      sendField.setAttribute("aria-label", "Notes destination password or secret");
       const saveKeys = button("Save the keys", "primary credential-save-typed");
-      typed.append(speechField, textField, mailField, saveKeys);
+      typed.append(speechField, textField, mailField, sendField, saveKeys);
       typedButton.addEventListener("click", () => {
         typed.hidden = !typed.hidden;
         usbList.hidden = true;
@@ -169,10 +175,11 @@
       });
       saveKeys.addEventListener("click", () => {
         send(() => S.post("/api/settings/credentials/notes/typed", { speech_key: speechField.value, text_key: textField.value,
-                                                                     mail_password: mailField.value }), () => {
+                                                                     mail_password: mailField.value, send_secret: sendField.value }), () => {
           speechField.value = "";
           textField.value = "";
           mailField.value = "";
+          sendField.value = "";
         });
       });
     }
@@ -193,6 +200,39 @@
       });
       savePassword.addEventListener("click", () => {
         send(() => S.post("/api/settings/credentials/mqtt/typed", { password: passwordField.value }), () => { passwordField.value = ""; });
+      });
+    }
+    // Report a problem (spec 2026-12-08): the helpdesk's token (GLPI's remote access key, Zammad's token or the webhook's bearer),
+    // GLPI's App-Token when GLPI asks for one, and the mail relay's password; a field left blank keeps what the room has
+    if (kind === "helpdesk") {
+      typedButton = button("Type the keys", "quiet credential-type");
+      actions.append(typedButton);
+      const tokenField = keyInput("Helpdesk token (blank keeps it)", "password");
+      tokenField.classList.add("credential-key");
+      tokenField.maxLength = 512;
+      tokenField.setAttribute("aria-label", "Helpdesk token");
+      const appField = keyInput("GLPI App-Token, if GLPI asks for one (blank keeps it)", "password");
+      appField.classList.add("credential-secret");
+      appField.maxLength = 512;
+      appField.setAttribute("aria-label", "GLPI App-Token");
+      const mailField = keyInput("Mail relay password (blank keeps it)", "password");
+      mailField.classList.add("credential-mail-password");
+      mailField.maxLength = 512;
+      mailField.setAttribute("aria-label", "Mail relay password");
+      const saveKeys = button("Save the keys", "primary credential-save-typed");
+      typed.append(tokenField, appField, mailField, saveKeys);
+      typedButton.addEventListener("click", () => {
+        typed.hidden = !typed.hidden;
+        usbList.hidden = true;
+        if (!typed.hidden) tokenField.focus();
+      });
+      saveKeys.addEventListener("click", () => {
+        send(() => S.post("/api/settings/credentials/helpdesk/typed", { token: tokenField.value, app_token: appField.value,
+                                                                        mail_password: mailField.value }), () => {
+          tokenField.value = "";
+          appField.value = "";
+          mailField.value = "";
+        });
       });
     }
     const message = make("p", "setting-error credential-message");
