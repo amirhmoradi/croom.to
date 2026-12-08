@@ -504,15 +504,16 @@
     box.append(title, help, run, result);
     function show(outcome, at) {
       result.classList.remove("ok", "failed");
-      if (outcome.error) {
+      const when = () => make("p", "notes-service-line notes-check-when", "This check finished at " + clockTime(at) + ", while this page was closed");
+      if (outcome.error) {                                   // kept or not, a failure says when it came, as an answer does
         result.classList.add("failed");
-        result.replaceChildren(make("p", "notes-check-verdict", outcome.error.message));
+        result.replaceChildren(make("p", "notes-check-verdict", outcome.error.message), ...(at ? [when()] : []));
         return;
       }
       const answer = outcome.answer;
       result.classList.add(answer.ok ? "ok" : "failed");
       const parts = [make("p", "notes-check-verdict", answer.ok ? "Both services answered" : "Not every service passed")];
-      if (at) parts.push(make("p", "notes-service-line notes-check-when", "This check finished at " + clockTime(at) + ", while this page was closed"));
+      if (at) parts.push(when());
       if (!answer.enabled) parts.push(make("p", "notes-service-line", "Meeting notes is off: the services were checked all the same"));
       for (const service of answer.services || []) {
         const part = make("div", "notes-service" + (service.ok ? " ok" : " failed"));

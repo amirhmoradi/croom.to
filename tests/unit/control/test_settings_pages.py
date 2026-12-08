@@ -487,3 +487,90 @@ def test_a_check_that_outlasts_the_unlocked_minutes_is_shown_when_the_page_is_op
         assert page.locator(".notes-check-result").inner_text() == ""
         assert errors == []
         page.close()
+
+
+def test_a_kept_check_that_failed_is_shown_with_the_time_it_finished_too(browser, tmp_path):  # noqa: F811
+    # A failure kept while the page was closed (here a 409 from another screen's Check) must not read as current
+    from tests.unit.control.test_settings_page import enter, wait_title
+
+    admin = helper(tmp_path)
+    with PageServer(admin=admin, config_file=admin.config) as server:
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        held = []
+        page.route("**/api/settings/notes/check", lambda route: held.append(route))
+        open_settings_page(page, "ai")
+        page.click(".notes-check")
+        page.wait_for_function("document.querySelector('.notes-check-result').textContent.startsWith('Checking')", timeout=5000)
+        page.click("#settings-lock")
+        wait_title(page, "Enter the PIN")
+        assert len(held) == 1
+        held[0].fulfill(status=409, content_type="application/json",
+                        body=json.dumps({"error": "A check of the meeting notes services is running: wait for its answer"}))
+        page.wait_for_timeout(500)
+        enter(page, "2468")
+        page.wait_for_function("document.body.dataset.view === 'settings'", timeout=5000)
+        open_settings_page(page, "ai")
+        page.wait_for_function("document.querySelector('.notes-check-verdict') !== null", timeout=5000)
+        assert page.locator(".notes-check-verdict").inner_text() == (
+            "A check of the meeting notes services is running: wait for its answer")
+        assert page.locator(".notes-check-when").inner_text().startswith("This check finished at ")
+        assert page.locator(".notes-check-result").get_attribute("class") == "notes-check-result failed"
+        assert errors == []
+        page.close()
+
+
+def slow_check(services, admin):
+    services.key = None
+    services.misbehave["completions"] = "slow_long"
+    services.delay = 2.0
+    admin.config.write_text(CONFIG + f"notes:\n  speech_address: {services.openai_address}\n  speech_model: whisper-1\n"
+                                     f"  text_address: {services.openai_address}\n  text_model: llama3.3\n")
+
+
+def check_answered(page, services):
+    """Waits, in real time, until the stand-in has answered the long text and the page has had the answer."""
+    for _ in range(100):
+        if len(services.requests) == 3:
+            break
+        page.wait_for_timeout(100)
+    page.wait_for_timeout(int(services.delay * 1000) + 1500)
+
+
+def test_a_long_check_counts_the_unlocked_minutes_from_when_it_was_sent_as_the_agent_does(browser, tmp_path):  # noqa: F811
+    from tests.unit.notes.stand_in import ServicesThread
+
+    admin = helper(tmp_path)
+    with ServicesThread() as services, PageServer(admin=admin, config_file=admin.config) as server:
+        slow_check(services, admin)
+        page = unlocked_page(browser, server, stopped=True)
+        open_settings_page(page, "ai")
+        page.click(".notes-check")
+        page.clock.run_for(4 * 60_000)                        # the page's clock: 4 minutes of the Check, the agent's minutes too
+        check_answered(page, services)
+        page.wait_for_function("document.querySelector('.notes-check-verdict') !== null", timeout=5000)
+        page.clock.run_for(1500)
+        assert page.locator("#settings-time").inner_text() == "Locks in 1 min"   # not 5: the agent counts from the request
+        page.close()
+
+
+def test_an_answer_sent_with_an_old_token_does_not_count_the_new_tokens_minutes_again(browser, tmp_path):  # noqa: F811
+    from tests.unit.control.test_settings_page import enter, wait_title
+    from tests.unit.notes.stand_in import ServicesThread
+
+    admin = helper(tmp_path)
+    with ServicesThread() as services, PageServer(admin=admin, config_file=admin.config) as server:
+        slow_check(services, admin)
+        page = unlocked_page(browser, server, stopped=True)
+        open_settings_page(page, "ai")
+        page.click(".notes-check")
+        page.click("#settings-lock")
+        wait_title(page, "Enter the PIN")
+        enter(page, "2468")                                   # a new token, counted from now
+        page.wait_for_function("document.body.dataset.view === 'settings'", timeout=5000)
+        page.clock.run_for(4 * 60_000)
+        check_answered(page, services)                        # the old token's answer comes in
+        page.clock.run_for(61_000)
+        page.wait_for_function("document.body.dataset.view === 'settings-pin'", timeout=5000)
+        page.close()

@@ -48,8 +48,10 @@ smaller Qwen3 1.7B, faster, wrote both in English and got the Persian one's days
   **Not tried**: the workstation this was written on has no graphics card.
 - **With no graphics card** (`--profile cpu`): read [the times](#measured-on-this-workstation) first. The room gives the
   speech service 180 seconds for each ten-minute piece of sound, and the language model **Language model time limit
-  (seconds)** in Settings, 1200 by default, for the whole meeting's words. On this workstation's processor both fit: the
-  language model read an hour's words in 681 seconds, which is why its limit is 1200 seconds and no longer 180.
+  (seconds)** in Settings, 1200 by default, for the whole meeting's words. On this workstation's processor the speech fits, and
+  the language model read an hour's words in 681 seconds, which is why its limit is 1200 seconds and no longer 180. That was
+  Check's hour-long text, with a reply of two words: how long it takes to write the notes after an hour's words was not
+  measured.
 - Memory: on the CPU profile, about 0.6 GB for the speech service and 8.3 GB for the language model with its context of
   40,960 tokens.
 
@@ -110,10 +112,11 @@ workstation, the room's own Check code (`croom.notes.check.check`, what the butt
   request.
 
 Given the time (the same Check code with only its limit raised, outside the room), the language model read the hour-long text
-whole, 12,465 tokens, gave back both code words, and took 681 seconds (that run was given 1500 seconds). That run is why the room now gives the language model a time limit of
-its own, **Language model time limit (seconds)**, 1200 by default, for the notes and for Check's hour-long text: on this
-processor the CPU profile then gives the room words it can use and a language model that reads an hour's words whole within
-the limit. Check was not run again through the button with the new limit. How long the GPU profile takes was not measured.
+whole, 12,465 tokens, gave back both code words, and took 681 seconds (that run was given 1500 seconds). That run is why
+the room now gives the language model a time limit of its own, **Language model time limit (seconds)**, 1200 by default, for
+the notes and for Check's hour-long text: on this processor the CPU profile then gives the room words it can use and a
+language model that reads an hour's words whole within the limit. Writing the notes after them was not measured, and Check
+was not run again through the button with the new limit. How long the GPU profile takes was not measured.
 
 One more thing was seen, and is not something to rely on: the room's notes writing sends the same words again after a request
 runs out of time, and llama.cpp's server kept what it had read of them before. With Qwen3 1.7B, the same hour-long text sent a
@@ -205,7 +208,8 @@ a short text passed over `https://` with that authority trusted, and failed with
   sends it. Tried: with no key or a wrong one, the room says "The service refused the room's key (401)". whisper.cpp's server
   takes no key.
 - **One meeting at a time.** The language model takes one request at a time (`--parallel 1`); a second room waits, and its
-  wait counts in its time limit (**Language model time limit (seconds)**, 1200 by default). A request that runs out of time is tried again, as the reference says, for up to an hour.
+  wait counts in its time limit (**Language model time limit (seconds)**, 1200 by default). A request that runs out of time
+  is tried again, as the reference says, for up to an hour.
 - **Not tried:** the GPU profile, a real room, a real microphone, speech by a person, Ollama, and several rooms at once.
 - **No updates by itself.** The images and the models are pinned. For newer ones, change the digests and the model variables,
   then `docker compose --profile cpu pull` and `up -d`.
