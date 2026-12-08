@@ -254,8 +254,8 @@ def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_na
         page.on("pageerror", lambda e: errors.append(str(e)))
         draw_form(page, "meetings")
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet", "Element Call",
-                                             "Nextcloud Talk", "Webex (not supported)"]
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet", "Nextcloud Talk",
+                                             "Element Call", "Webex (not supported)"]
         assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "false", "false", "false", "false", "false",
                                                                             "false", "true"]
         assert fits(page)
