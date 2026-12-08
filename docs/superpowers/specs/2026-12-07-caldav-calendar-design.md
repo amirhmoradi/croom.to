@@ -119,7 +119,7 @@ is the fallback.
 | `STATUS:CANCELLED` | Left out, as a cancelled Google booking is. |
 | `ATTENDEE` whose address is the room's user name, with `PARTSTAT=DECLINED` | Left out, as a booking the room declined. |
 | `ORGANIZER`, `ATTENDEE` | The organizer's address and the guests, as for the other calendars. |
-| `CONFERENCE` (RFC 7986), `X-GOOGLE-CONFERENCE`, `X-MICROSOFT-SKYPETEAMSMEETINGURL`, `URL`, `LOCATION`, `DESCRIPTION` | Where its meeting link is looked for, in that order, by host through `croom.links`: the first Zoom, Google Meet or room Jitsi Meet link wins, a Teams link when the room joins Teams, as for Microsoft 365. A Zoom passcode is read from the location and the description. |
+| `CONFERENCE` (RFC 7986), `X-GOOGLE-CONFERENCE`, `X-MICROSOFT-SKYPETEAMSMEETINGURL`, `URL`, `LOCATION`, `DESCRIPTION` | Where its meeting link is looked for, in that order, by host through `croom.links`: the first Zoom or Google Meet link, or link on one of the room's Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or Element Call servers, wins, a Teams link when the room joins Teams, as for Microsoft 365. A Zoom passcode is read from the location and the description. |
 | `X-CROOM-BOOKING` | The room's own id for a booking made at its screens (3.8). |
 
 ### 3.8 Booking

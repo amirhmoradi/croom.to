@@ -211,7 +211,9 @@ The same parts as BigBlueButton, in the same places:
 - **The provider** (`croom.meeting.providers.element_call.ElementCallProvider`, platform `element_call`, "Element Call"): opens
   the link, signs in (or, with way (a), not built yet, lets the page register), knocks when asked, sets the microphone and camera in the lobby, joins (90 seconds
   to be in the call; five minutes waiting), reads the page every second, keeps the control model and leaves. A guard on the TV's
-  page refuses every request to a host off the list while the provider has the page.
+  page refuses every request addressed to a host off the list while the provider has the page (corrected 2026-12-08, T-009: the
+  guard sees a request's first address only, so a request a listed server redirects elsewhere is followed, and a page it
+  redirects elsewhere loads before the room reads it and ends the join).
 - **The key** (way (b)): a key file kind `element_call` in `croom.settings.credentials`, with the shape of decision 5.
 - **The control service**: an Element Call link on a listed server is an `element_call` link (`_platform_for`); no passcode card
   (a call's key travels in its link). **Settings**: **Element Call** among the **Platforms**, **Element Call servers**, and for way
