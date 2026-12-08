@@ -167,7 +167,7 @@ def image_sbom(image, version, status_text, os_release_text, added):
     if not packages:
         raise Refused("the image's dpkg status names no installed package: it was not read from the image")
     system = os_release(os_release_text)
-    namespace, release = system.get("ID", "debian"), system.get("VERSION_ID", "")
+    namespace, release = system.get("ID", "linux"), system.get("VERSION_ID", "")      # os-release(5): ID defaults to "linux"
     main = {"type": "file", "bom-ref": f"image:{image.name}", "name": image.name, "version": version,
             "hashes": sha256_hash(sha256_of(image))}
     os_ref = f"os:{namespace}-{release}"
