@@ -16,7 +16,8 @@ already knows its software version, its table screen and door signs and how they
 
 So: a **Report a problem** button on the room page. The person says what is wrong, in two taps, adds a note if they want, and the
 room opens a ticket in the organization's own helpdesk, with the room's state attached. **Off by default**: the button appears only
-in a room where an administrator has named a helpdesk. **A picture or a sound is never sent**, and nothing of a meeting is.
+in a room where an administrator has named a helpdesk. **A picture or a sound is never sent**, and nothing said, shown or named in a meeting (its title, link,
+people, chat): only whether a call is under way, on which platform, and its error, cleaned (section 3.4).
 
 Out of scope: reading a ticket back (its answers, its status) on the table; a ticket opened by the room on its own, without a person
 asking (the dashboard's alerts already say when a room goes offline); Snipe-IT (section 3.3); the dashboard.
@@ -55,8 +56,8 @@ Sources are in section 9. The newest releases that day: GLPI 12.0.3 and 11.0.14 
   `content_type` `text/plain` or `text/html`). An article may carry `attachments`: `[{"filename", "data" (base64), "mime-type"}]`.
   `customer_id` names another user only with `ticket.agent`; without it the token's own user is the customer.
 - Sign-in by HTTP token, `Authorization: Token token=<token>` (or `Bearer <token>`); basic authentication is discouraged. A user
-  makes a token in their profile under **Token Access**, and "generated tokens will never have more permissions than the user that
-  generated them". A third-party guide says token access must be switched on under **Settings**, **System**, **API**; Zammad's own
+  makes a token in their profile under **Token Access**, and only with the `user_preferences.access_token` permission ("Generated
+  tokens will never have more permissions than the user that generated them", on the same permissions page). A third-party guide says token access must be switched on under **Settings**, **System**, **API**; Zammad's own
   page for that setting was not found, so the build confirms it in the container run (section 7).
 - Zammad also makes tickets from mail: an email channel's account watches a mailbox and files each mail into a group.
 
@@ -108,7 +109,7 @@ One way at a time, so the person at the table gets one answer and the helpdesk g
 Not in the first build. It has no tickets, and recording a maintenance is not asking for help: a maintenance needs a supplier and a
 type that the person at the table does not know. What a Snipe-IT user needs is to find the room computer's record from the ticket:
 `helpdesk.asset_tag` is typed in **Settings** and goes into every report. Linking the GLPI ticket to the room's GLPI computer
-(`items_id`) is left for the container run to show whether an account that may only open tickets can link an item (section 8).
+(`items_id`) is left for the container run to show whether an account that may only open tickets can link an item (section 7).
 
 ### 3.4 What is attached, exactly
 
@@ -121,7 +122,7 @@ state the room page and Settings already draw from. Nothing else goes in.
 | The room | its name, its location, `helpdesk.asset_tag`, the room page's address (as the TV shows it) | `room.*`, the config, the addresses the TV shows |
 | Software | Croom's version; the room computer's commit, when it was installed and the one before (the root helper's `version` job); the last update's state and time (not its words); Raspberry Pi or PC; the operating system's name and version (`PRETTY_NAME` of `/etc/os-release`) | `croom.__version__`, `_tv_software`, the platform |
 | Now | the meeting's state (idle, joining, in a call, error) and its platform's name; the calendar's kind, whether it is reached and since when not; whether the TV answers and is on; whether a speaker, a microphone and a camera are found, by their device names; Laptop mode's state where there is one; the dashboard's connection state; HTTPS on or off; the MQTT connection's state where building systems are on; whether meeting notes are offered (yes or no only) | `/api/status`'s blocks and `DashboardClient.status()` |
-| Devices | each table screen and door sign, with exactly the fields of `room_devices` (kind, name, joined or waiting, checking in, seconds since last seen, version, what it cannot do, an update under way or failed), and how many were refused | `croom.dashboard.devices.room_devices`, the same function |
+| Devices | each table screen and door sign, with every field of `room_devices`'s entries: `id` (the id the device made for itself, a name and not a secret), `kind`, `name`, `state` (joined or waiting), `online`, `seenSecondsAgo`, `version` and `versionName`, `cannot` (what it cannot do), `update` (under way or failed); and the payload's `refused` (how many were refused) and `more` (how many were left out to keep the list within its bounds) | `croom.dashboard.devices.room_devices`, the same function |
 | Problems the room has noted | at most 10, newest first: which part (meeting, calendar, booking, TV, laptop, dashboard, HTTPS, building systems, a key file), its words (section 3.4.1) and how long ago, where the part keeps when | The `problem` and `error` fields the parts keep already |
 | The log | how many warnings and how many errors the room's software logged in the last 24 hours: two numbers | A counting handler on the room's log; no line of the log |
 
@@ -147,7 +148,9 @@ spaces, and each is cut to 300 characters. The meeting's error is taken only whi
 ### 3.5 The helpdesk's account, and its key
 
 - The organization makes **one account for its rooms** (or one per room), with the least it can do: in GLPI the **Self-Service**
-  profile (opens tickets and follows its own), in Zammad a **customer** (`ticket.customer`). A token never has more rights than its
+  profile (opens tickets and follows its own), in Zammad a **customer** (`ticket.customer`). A Zammad user makes a token only with
+  the `user_preferences.access_token` permission, which the customer role may not have: the administrator gives it to the rooms'
+  account (or to a role made for it), then signs in as that account once to make the token. A token never has more rights than its
   user (Zammad says so; a GLPI key acts as its user). **Check** says when the account can do more: a GLPI profile whose interface is
   the central one, a Zammad user with `ticket.agent` or `admin`. It is a warning, not a refusal.
 - **The key file.** `helpdesk-credentials.json`, a new `Kind` in `croom.settings.credentials`: `{"helpdesk_token": …}` for GLPI's
@@ -159,7 +162,7 @@ spaces, and each is cut to 300 characters. The meeting's error is taken only whi
   room's user**, because the room's software reads it to send the report. It is not readable by any other user; it is not
   root-only. On a Raspberry Pi set up with passwordless `sudo`, the room's user can become root anyway, so a root-only file would
   protect nothing there. A truly root-only key would mean the root helper sends the ticket itself, which puts a network client
-  talking to an outside server inside the root process: we recommend against it (section 8, question 3).
+  talking to an outside server inside the root process: we recommend against it.
 
 ### 3.6 Where the helpdesk may be
 
@@ -171,7 +174,7 @@ service outside the organization's network. The room judges the name again just 
 ### 3.7 What the helpdesk receives
 
 The words of the ticket are in **English** in every room: the categories, the labels, the subject. The note is as the person typed
-it. A helpdesk's rules can then match one subject from every room, whatever the room's language (section 8, question 4).
+it. A helpdesk's rules can then match one subject from every room, whatever the room's language (section 8, question 3).
 
 - **Subject:** `Croom: <category> problem in <room>` (`Croom: problem in <room>` for **Something else**).
 - **Body:** plain text, a heading per part of section 3.4, one line per field, and at the end where to read the log.
@@ -194,14 +197,17 @@ it. A helpdesk's rules can then match one subject from every room, whatever the 
   sign, Table screen, Laptop mode (only in a room with Laptop mode; otherwise the grid has eight), Something else.
 - **Step 2, a note:** optional, one field with the on-screen keyboard, 500 characters, as the booking's name field is typed; **Skip**
   and **Next**.
-- **Step 3, send:** what goes with the report in one sentence ("Sent with it: the room's name and place, its software, its table
-  screen and door signs, and the problems it has noted. Never a picture, a sound or anything of a meeting."), then **Send** and
-  **Cancel**.
+- **Step 3, send:** what goes with the report, in two sentences ("Sent with it: the room's name, place and address on the network,
+  its software, what it is doing now, its table screen and door signs, and the problems it has noted. Never a picture or a sound,
+  and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error."),
+  then **Send** and **Cancel**.
 - **The answer:** "Sent. Ticket 1234." (the helpdesk's number, or "Sent." when mail or a webhook gives none); "Not sent yet: the room
   tries again for an hour." when the helpdesk could not be reached; "Reported 4 minutes ago (ticket 1234)." when the room refuses a
   second report too soon. The page goes back to where it was after 10 seconds, or at a tap.
 - **Every step fits 1280 by 800 without scrolling**, the keyboard open included, in all eleven languages (the page tests measure it,
-  AGENTS.md rule 6). German and French are a third longer: the category words are chosen short and may wrap to two lines.
+  AGENTS.md rule 6). So do the two screens that gain a button: the **Options** view, with its seventh item beside the keyboard
+  picker, and the meeting screen showing a failed join with its second button. German and French are a third longer: the category
+  words are chosen short and may wrap to two lines.
 - **The words are in the room's eleven languages**, by key with the English inline (`T("report.sound", "Sound")`), in each
   `static/i18n-<lang>.js`, in the vocabulary each language already uses for the room's screens; the catalogs' test finds a missing
   one. Refusals travel as a code beside their English words (`too_soon`, `retrying`, `refused`, `off`) and the page words the code. The
@@ -285,7 +291,8 @@ room's user.
 - The rule of section 3.6 with the notes' resolver stand-in.
 
 **The table** (browser tests, `-n 4` in CI): the button only when on, from **Options** and from a failed join; the three steps and
-each answer; every step fits 1280 by 800 without scrolling in all eleven languages, the keyboard open; no English word left on the
+each answer; every step fits 1280 by 800 without scrolling in all eleven languages, the keyboard open, and so do the **Options** view
+with its seven items and the keyboard picker, and the meeting screen with a failed join and its second button; no English word left on the
 translated screens; right to left in Arabic and Persian.
 
 **By hand, in containers, once before the PR, recorded in the reference** with the versions used (as the CalDAV and alerts runs were):
@@ -295,8 +302,8 @@ translated screens; right to left in Arabic and Persian.
   the real sender driven by a script; then, as an administrator, the ticket read back through the API: its title, its content as
   GLPI shows it, its requester the rooms' account. Also: whether that account can link the ticket to a computer (`items_id`), and that
   it cannot read another user's ticket.
-- **Zammad** 7.3, from `zammad-docker-compose`: token access switched on (confirming where the setting is), a customer account with
-  a token, the ticket and its attachment read back as an agent, the article's sender `Customer`; whether the customer's token can
+- **Zammad** 7.3, from `zammad-docker-compose`: token access switched on (confirming where the setting is); whether a plain
+  customer has **Token Access**, and what giving it `user_preferences.access_token` takes; a customer account with a token, the ticket and its attachment read back as an agent, the article's sender `Customer`; whether the customer's token can
   read anything beyond its own tickets (`/api/v1/users`, another customer's ticket): it must not.
 - **Mail into a helpdesk**, if the run allows it: a mail server in a container (GreenMail, SMTP and IMAP), the room's mail to it, and
   GLPI's receiver turning it into a ticket. Otherwise the mail is tested against the stand-in relay only, and the reference says so.
@@ -308,16 +315,19 @@ translated screens; right to left in Arabic and Persian.
 ## 8. Open questions for the owner
 
 1. **The dashboard as a relay, later.** This spec sends from the room only (section 3.1). Should a fleet be able to keep one helpdesk
-   key on the dashboard and have rooms relay through it, as a second way?
-2. **Snipe-IT.** Only its asset tag goes in the ticket. Is recording a maintenance in Snipe-IT wanted at all?
-3. **"Root-only" key file.** The brief asked for credentials in root-only files. The room's keys are mode 600 and owned by the room's
-   user, because the room's software reads them (section 3.5). Keeping the key root-only means the root helper sends the ticket
-   itself. We recommend keeping the key as every other key is kept.
-4. **The ticket's language.** English in every room, so that one helpdesk rule matches every room. Or the room's own language?
-5. **A person's address.** The ticket's requester is the rooms' account; the person at the table is not asked for a name or an
-   address, so IT cannot answer them through the helpdesk. Should step 2 offer an optional address?
-6. **One mail relay.** The notes have their relay settings (`notes.mail_*`); the report has its own here. Should a room have one relay
-   for both, which means moving the notes' settings?
+   key on the dashboard and have rooms relay through it, as a second way? We recommend not now: it is a new message, a second path to
+   build and test, and a report that crosses the network to the dashboard over plain HTTP. Revisit it when a fleet asks for one key.
+2. **Snipe-IT.** Only its asset tag goes in the ticket. Is recording a maintenance in Snipe-IT wanted at all? We recommend no: the tag
+   finds the asset's record from the ticket, and a maintenance needs a supplier and a type the person at the table cannot know.
+3. **The ticket's language.** English in every room, so that one helpdesk rule matches every room. Or the room's own language? We
+   recommend English, as section 3.7 chooses: the reader is IT, and the person's note keeps their own words.
+4. **A person's address.** The ticket's requester is the rooms' account; the person at the table is not asked for a name or an
+   address, so IT cannot answer them through the helpdesk. Should step 2 offer an optional address? We recommend not in the first
+   build: the room's screens ask no one for personal details today, an address typed on a shared screen is easily wrong, and a person
+   who wants an answer can put one in the note.
+5. **One mail relay.** The notes have their relay settings (`notes.mail_*`); the report has its own here. Should a room have one relay
+   for both, which means moving the notes' settings? We recommend two sets for now: moving the notes' keys would change configs
+   already saved, and the code that sends is shared either way (section 4).
 
 ## 9. Sources (read 2026-12-08)
 
