@@ -6,9 +6,14 @@ ends it; the room tries again when it starts and before each Element Call join. 
 
     <data folder>/element-call-sign-out.json, mode 600, the room's user's:
     {"sessions": [{"homeserver": "matrix.example.org", "user_id": "@room:example.org", "device_id": "ABCDEF",
-                   "access_token": "...", "since": "2026-12-08T09:15:00+00:00", "reason": "the homeserver could not be reached"}]}
+                   "access_token": "...", "since": "2026-12-08T09:15:00+00:00", "reason": "the homeserver could not be reached",
+                   "password": ""}]}
 
-The token is written here and nowhere else: never in a log line, an error or an answer to a page (`waiting` gives everything but it).
+A guest's session (spec section 13, task T-015) also keeps the random password Element Call's page gave the guest (`password`, empty
+for the room's own account), so that the room deactivates the guest's account when the homeserver answers.
+
+The token and the password are written here and nowhere else: never in a log line, an error or an answer to a page (`waiting` gives
+everything but them, and says whether a session is a guest's).
 Standard library only.
 """
 
@@ -22,7 +27,7 @@ from typing import Any, Dict, List, Optional
 FILE_NAME = "element-call-sign-out.json"
 MAX_BYTES = 256 * 1024
 MAX_SESSIONS = 32          # a homeserver down for weeks while the room joins every hour still fits
-FIELDS = ("homeserver", "user_id", "device_id", "access_token", "since", "reason")
+FIELDS = ("homeserver", "user_id", "device_id", "access_token", "since", "reason", "password")
 
 
 def path_in(data_dir: Any) -> str:
@@ -75,12 +80,14 @@ def write(path: str, sessions: List[Dict[str, str]]) -> None:
 
 
 def entry(homeserver: str, session: Dict[str, Any], reason: str, now: Optional[datetime] = None) -> Dict[str, str]:
-    """A session read from Element Call's storage ({user_id, device_id, access_token}), as it is kept."""
+    """A session read from Element Call's storage ({user_id, device_id, access_token, and a guest's password}), as it is kept."""
     return {"homeserver": homeserver, "user_id": str(session.get("user_id") or ""), "device_id": str(session.get("device_id") or ""),
             "access_token": str(session.get("access_token") or ""),
-            "since": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds"), "reason": reason}
+            "since": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds"), "reason": reason,
+            "password": str(session.get("password") or "")}
 
 
 def waiting(path: str) -> List[Dict[str, str]]:
-    """What may be said of the kept sessions: everything but the token."""
-    return [{key: value for key, value in kept.items() if key != "access_token"} for kept in read(path)]
+    """What may be said of the kept sessions: everything but the token and the password, and whether each is a guest's."""
+    return [dict({key: value for key, value in kept.items() if key not in ("access_token", "password")},
+                 guest="yes" if kept["password"] else "") for kept in read(path)]

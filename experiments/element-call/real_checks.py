@@ -33,6 +33,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from playwright.async_api import async_playwright
@@ -41,6 +42,7 @@ from croom.meeting.providers.element_call import (GUEST_REFUSED, HOMESERVER_OFF_
                                                   ElementCallProvider, steps_needed)
 
 D = os.environ.get("CROOM_EC_DIR") or os.path.join(os.environ.get("TMPDIR", "/tmp"), "croom-element-call-experiment")
+P = os.environ.get("CROOM_EC_NAME") or "croomec"      # the containers' prefix, as up.sh names them
 CALL, HOMESERVER, RTC = "call.localhost:18443", "matrix.localhost:18443", "rtc.localhost:18443"
 SERVERS = [CALL, HOMESERVER, RTC]
 ROOM = "@room-1:matrix.localhost"
@@ -292,12 +294,12 @@ async def main():
         # 6a. Synapse stopped: the front answers 502 for the homeserver
         left = await stored_session(display.page, secret)
         await display.show_idle()
-        docker("stop", "croomec-synapse")
+        docker("stop", f"{P}-synapse")
         await start_again()
         check("with Synapse stopped the session is kept in the room's data folder (one session, mode 600)",
               kept_count() == 1 and os.stat(kept_path).st_mode & 0o777 == 0o600)
         check("and the call server's storage is empty", await storage_empty(display.page))
-        docker("start", "croomec-synapse")
+        docker("start", f"{P}-synapse")
         synapse_up()
         check("Synapse back: the token still works, nothing ended it", alive(left))
         await display.show_idle()
@@ -308,10 +310,10 @@ async def main():
         # 6b. the front stopped: neither the call server nor the homeserver can be reached
         left = await stored_session(display.page, secret)
         await display.show_idle()
-        docker("stop", "croomec-front")
+        docker("stop", f"{P}-front")
         await start_again()
         check("with no server reachable the session is read from the storage all the same and kept", kept_count() == 1)
-        docker("start", "croomec-front")
+        docker("start", f"{P}-front")
         front_up()
         check("and the call server's storage is empty", await storage_empty(display.page))
         check("the front back: the token still works", alive(left))
@@ -348,6 +350,16 @@ def register_as_element_call(name):
     if status == 200:
         api("PUT", f"/_matrix/client/v3/profile/{data.get('user_id')}/displayname", token, {"displayname": name})
     return status, flows, token, data.get("user_id"), password
+
+
+def deactivated(user):
+    """Whether the guest's account is deactivated (spec section 13), from Synapse's admin API (the second account is the homeserver's
+    administrator). Synapse answers a deactivated account's own password with 403 M_FORBIDDEN, as a wrong one: not a proof."""
+    with open(os.path.join(D, "accounts.json"), encoding="utf-8") as f:
+        accounts = json.load(f)
+    admin = sign_in(accounts["member"]["user"], accounts["member"]["password"])[1].get("access_token")
+    status, data = api("GET", f"/_synapse/admin/v2/users/{urllib.parse.quote(user)}", admin)
+    return status == 200 and data.get("deactivated") is True and data.get("erased") is False
 
 
 async def guest_main():
@@ -396,6 +408,7 @@ async def guest_main():
         await provider._guard_on()
         await provider._end_session()
         check("after a meeting the guest's session is ended on the homeserver (401 after)", not alive(token))
+        check("and its account deactivated, not erased (Synapse's admin API)", deactivated(user))
         check("and the call server's storage, with the guest's random password, is empty", await storage_empty(provider._page))
         await provider.shutdown()
 
@@ -409,6 +422,7 @@ async def guest_main():
             await again._sweep_task
         check("a guest's session a crash left is ended at the start, at the homeserver config.json names (401 after)",
               status == 200 and not alive(token))
+        check("and its account deactivated at the start, not erased", deactivated(user))
         check("and the call server's storage is empty after the start", await storage_empty(display.page))
         await again.shutdown()
     finally:
