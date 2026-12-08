@@ -61,6 +61,18 @@ def webhook(cloud, **changes):
     return NotesConfig(send_kind="webhook", send_address=cloud.address(HOOK, "hooks.example.org"), send_name="our automation", **changes)
 
 
+def test_settings_judges_the_address_with_the_standard_library_alone():
+    """The root helper imports Settings' schema with the standard library only: the module's aiohttp is imported when it sends."""
+    import subprocess
+    import sys
+    script = ("import sys; sys.modules['aiohttp'] = None\n"
+              "from croom.settings.schema import config_errors\n"
+              "print(config_errors({'notes': {'send_address': 'http://203.0.113.5/x'}}).get('notes.send_address'))\n")
+    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert "must start with https://" in done.stdout
+
+
 class TestTheRule:
     def test_an_address_is_https_or_http_with_a_host_and_nothing_secret_in_it(self):
         assert parse("https://cloud.example.org/remote.php/dav/files/room/Notes/").host == "cloud.example.org"

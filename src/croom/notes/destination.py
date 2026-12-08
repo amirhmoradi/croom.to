@@ -42,9 +42,6 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import quote, urlsplit
 
-import aiohttp
-from aiohttp.abc import AbstractResolver
-
 from croom.notes import network
 from croom.notes.mail import _lookup, trusted
 
@@ -352,19 +349,20 @@ def trial_file_name(room: str, now: float) -> str:
 # --- Sending
 
 
-class _Pinned(AbstractResolver):
-    """Answers the address the room judged, and no other: the connection goes where the rule said it may."""
+def _pinned(address: str):
+    """An aiohttp resolver that answers the address the room judged, and no other: the connection goes where the rule said it may.
+    (aiohttp is imported here: Settings' schema, which the root helper imports with the standard library alone, uses this module.)"""
+    from aiohttp.abc import AbstractResolver
 
-    def __init__(self, address: str):
-        self._address = address
+    class Pinned(AbstractResolver):
+        async def resolve(self, host: str, port: int = 0, family: socket.AddressFamily = socket.AF_INET):
+            found = socket.AF_INET6 if ":" in address else socket.AF_INET
+            return [{"hostname": host, "host": address, "port": port, "family": found, "proto": 0, "flags": socket.AI_NUMERICHOST}]
 
-    async def resolve(self, host: str, port: int = 0, family: socket.AddressFamily = socket.AF_INET):
-        family = socket.AF_INET6 if ":" in self._address else socket.AF_INET
-        return [{"hostname": host, "host": self._address, "port": port, "family": family, "proto": 0,
-                 "flags": socket.AI_NUMERICHOST}]
+        async def close(self) -> None:
+            return None
 
-    async def close(self) -> None:
-        return None
+    return Pinned()
 
 
 class SendFailed(Exception):
@@ -486,7 +484,9 @@ class Sender:
         """One try, connected to `at`: the number of the file's name it was taken under (negative when a name taken after a lost
         answer is counted as the room's own); SendFailed otherwise."""
         context = self.context() if address.https else None
-        connector = aiohttp.TCPConnector(resolver=_Pinned(at), use_dns_cache=False, ssl=context if context is not None else False)
+        import aiohttp
+
+        connector = aiohttp.TCPConnector(resolver=_pinned(at), use_dns_cache=False, ssl=context if context is not None else False)
         timeout = aiohttp.ClientTimeout(total=self.timeout)
         host = address.host
         try:

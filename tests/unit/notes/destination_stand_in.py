@@ -47,6 +47,7 @@ class Destinations:
         self.requests: List[Dict[str, Any]] = []
         self.files: Dict[str, Dict[str, bytes]] = {ACCOUNT_FOLDER: {}, FILE_DROP: {}}
         self.hooks: List[Dict[str, Any]] = []
+        self.on_request = None
         self.port = 0
         self._runner = None
         app = web.Application()
@@ -73,6 +74,8 @@ class Destinations:
         return f"https://{host}:{self.port}{path}"
 
     async def _keep(self, request) -> bytes:
+        if self.on_request is not None:
+            self.on_request()                    # what the test looks at the moment a request arrives (the recording folder)
         body = await request.read()
         self.requests.append({"method": request.method, "path": request.path, "headers": dict(request.headers), "body": body})
         return body
