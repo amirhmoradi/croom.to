@@ -324,6 +324,27 @@
     </section>
   </section>
 
+  <!-- Report a problem (spec 2026-12-08, section 3.8): what is wrong, a note, Send, and the answer; report.js draws the steps. -->
+  <section class="view" data-view="report">
+    <button type="button" id="back-from-report" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="report-box" aria-live="polite">
+      <p id="report-kicker" class="kicker"></p>
+      <p id="report-headline" class="headline"></p>
+      <div id="report-grid" class="report-grid" role="group"></div>
+      <form id="report-note-form" class="report-note-form" hidden>
+        <label class="visually-hidden" for="report-note" data-i18n="report.note_label">A note for IT</label>
+        <input id="report-note" type="text" autocomplete="off" spellcheck="false" data-keyboard="report"
+               placeholder="A few words for IT, if you like" data-i18n-placeholder="report.note_placeholder">
+      </form>
+      <div id="report-words" class="report-words" hidden>
+        <p data-i18n="report.sent_with">Sent with it: the room's name, place and address on the network, its software, what it is doing now, its table screen and door signs, and the problems it has noted.</p>
+        <p data-i18n="report.never">Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error.</p>
+      </div>
+      <p id="report-message" class="message report-message" role="status"></p>
+      <div id="report-actions" class="actions"></div>
+    </section>
+  </section>
+
   <section class="view" data-view="upcoming">
     <button type="button" id="back-from-upcoming" class="button quiet back" data-i18n="common.back">Back</button>
     <section class="upcoming-box">
@@ -603,6 +624,7 @@
 <script src="/static/touchpad.js"></script>
 <script src="/static/magnify.js"></script>
 <script src="/static/notes.js"></script>
+<script src="/static/report.js"></script>
 <script src="/static/remote.js"></script>
 <script src="/static/settings.js"></script>
 <script src="/static/settings-form.js"></script>
