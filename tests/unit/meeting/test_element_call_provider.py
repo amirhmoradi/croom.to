@@ -289,6 +289,7 @@ class TestTheSession:
             assert len(stub.tokens) == 1
             await provider.leave_meeting()
             assert stub.tokens == set() and stub.logouts == ["syt_stub_1"]
+            assert stub.deactivated == [] and DEACTIVATE not in stub.requests      # the room's own account is never deactivated
             assert "leave" in stub.pressed()
             await provider._page.goto(f"https://{SERVER}/config.json")
             assert await provider._page.evaluate("Object.keys(localStorage).length") == 0
@@ -374,19 +375,30 @@ class TestTheSession:
 
 LEFT = """(token) => localStorage.setItem("matrix-auth-store", JSON.stringify({user_id: "@room-1:example.test", device_id: "OLD",
                                                                               access_token: token, passwordlessUser: false}))"""
+# a guest's session, as Element Call keeps one its page registered (src/auth/useInteractiveRegistration.ts): its random password beside it
+LEFT_GUEST = """([user, token, password]) => localStorage.setItem("matrix-auth-store", JSON.stringify({user_id: user,
+                 device_id: "GUESTOLD", access_token: token, passwordlessUser: true, tempPassword: password}))"""
+GUEST, GUEST_PASSWORD = "@guestleft:example.test", "pw-leftbehind"
+DEACTIVATE = "https://matrix.example.test/_matrix/client/v3/account/deactivate"
+LOGOUT = "https://matrix.example.test/_matrix/client/v3/logout"
 
 
-async def crashed(tmp_path, stub, token="syt_crash"):
+async def crashed(tmp_path, stub, token="syt_crash", guest=""):
     """A TV browser as a power cut in a call leaves it: the session in the call server's storage, alive on the homeserver, and the
-    screensaver back when the room software starts again."""
+    screensaver back when the room software starts again. With `guest`, the session is that guest's, as Element Call keeps it."""
     from croom.meeting.display import TvDisplay
     display = TvDisplay("about:blank", headless=True)
     await display.start()
     await stub.serve(display.context)
-    stub.tokens.add(token)
     page = await display.claim()
     await page.goto(f"https://{SERVER}/config.json")
-    await page.evaluate(LEFT, token)
+    if guest:
+        stub.add_guest(guest, token, GUEST_PASSWORD)
+        await page.evaluate(LEFT_GUEST, [guest, token, GUEST_PASSWORD])
+    else:
+        stub.tokens.add(token)
+        stub.owners[token] = stub.user
+        await page.evaluate(LEFT, token)
     await display.show_idle()
     stub.requests.clear()
     return display, page
@@ -864,7 +876,7 @@ class TestAsAGuest:
             assert "Joined Element Call on call.example.test as a guest" in caplog.text
             # the guest's session ends with the meeting, as the room account's does, and nothing of it stays in the browser
             await provider.leave_meeting()
-            assert stub.logouts == ["syt_guest_1"] and stub.tokens == set()
+            assert stub.deactivated == [{"user": stub.registered[0], "erase": False}] and stub.tokens == set()
             assert await storage_of(provider._page) == []
             assert "syt_guest_1" not in caplog.text and "pw-" not in caplog.text and KEY not in caplog.text
         finally:
@@ -961,6 +973,7 @@ class TestAsAGuest:
                 await join(provider, agreement=SSLA)
             assert str(raised.value) == words
             assert stub.tokens == set()                                  # the guest signed out all the same
+            assert stub.deactivated == [{"user": stub.registered[0], "erase": False}]     # and its account deactivated
         finally:
             await shutdown(provider)
 
@@ -984,19 +997,21 @@ class TestAsAGuest:
             assert [(s["homeserver"], s["access_token"]) for s in kept(tmp_path)] == [(HOMESERVER, "syt_guest_1")]
             stub.down = set()
             await join(provider, agreement=SSLA)
-            assert stub.logouts == ["syt_guest_1"] and kept(tmp_path) == [] and stub.tokens == {"syt_guest_2"}
+            assert [one["user"] for one in stub.deactivated] == [stub.registered[0]]
+            assert kept(tmp_path) == [] and stub.tokens == {"syt_guest_2"}
         finally:
             await shutdown(provider)
 
-    async def test_a_guest_session_a_crash_left_is_signed_out_at_the_homeserver_config_json_names(self, tmp_path):
+    async def test_a_guest_session_a_crash_left_is_ended_at_the_homeserver_config_json_names(self, tmp_path):
         stub = EcStub()
-        display, page = await crashed(tmp_path, stub, token="syt_guest_left")
+        display, page = await crashed(tmp_path, stub, token="syt_guest_left", guest=GUEST)
         try:
             provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=no_account(tmp_path), display=display,
                                            kept_path=kept_file(tmp_path), guest=True)
             await provider.initialize()
             await provider._sweep_task
-            assert stub.logouts == ["syt_guest_left"] and await storage_of(page) == []
+            assert stub.deactivated == [{"user": GUEST, "erase": False}] and "syt_guest_left" not in stub.tokens
+            assert await storage_of(page) == []
         finally:
             await display.stop()
 
@@ -1007,6 +1022,166 @@ class TestAsAGuest:
                 await join(provider, agreement=SSLA)
             assert provider._test_stub.requests == []
         finally:
+            await shutdown(provider)
+
+
+def deactivations(stub):
+    """The bodies of the deactivations the homeserver received."""
+    return [json.loads(body) for body in stub.bodies if '"erase"' in body]
+
+
+class TestTheGuestAccountDeactivated:
+    """A guest's account does not stay on the homeserver (spec 2026-12-08 Element Call, section 13): deactivated with the guest's own
+    session and its random password, `erase` false, before the sign-out and the storage's clearing, each time the room ends a guest's
+    session; kept with its password when the homeserver cannot be reached, and deactivated at the next start or join."""
+
+    async def test_after_the_meeting_the_account_is_deactivated_then_signed_out_then_the_storage_cleared(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True)
+        try:
+            stub = provider._test_stub
+            await join(provider, display_name="Room 1", agreement=SSLA)
+            user = stub.registered[0]
+            stub.requests.clear()
+            await provider.leave_meeting()
+            assert stub.deactivated == [{"user": user, "erase": False}] and stub.tokens == set()
+            # as Element Call's own page authenticates as its guest: m.login.password, an m.id.user identifier, the random password
+            body = deactivations(stub)[0]
+            assert body["auth"]["type"] == "m.login.password" and body["auth"]["identifier"] == {"type": "m.id.user", "user": user}
+            assert body["auth"]["password"] == stub.passwords[user] and body["erase"] is False
+            assert stub.requests.index(DEACTIVATE) < stub.requests.index(LOGOUT)    # the sign-out still sent, after
+            assert await storage_of(provider._page) == [] and kept(tmp_path) == []
+            assert f"Deactivated the guest account {user} on {HOMESERVER}" in caplog.text
+            assert stub.passwords[user] not in caplog.text and "syt_guest_1" not in caplog.text
+        finally:
+            await shutdown(provider)
+
+    async def test_a_session_of_the_room_s_own_account_is_never_deactivated_whatever_the_storage_says(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub, token="syt_own", guest=stub.user)   # marked as a guest's, but the account's user
+        try:
+            await started(tmp_path, stub, display)
+            assert stub.deactivated == [] and DEACTIVATE not in stub.requests and stub.logouts == ["syt_own"]
+            assert await storage_of(page) == []
+        finally:
+            await display.stop()
+
+    async def test_a_guest_session_a_crash_left_is_deactivated_at_start_with_guest_join_off_too(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub, token="syt_guest_left", guest=GUEST)
+        try:
+            await started(tmp_path, stub, display)                       # guest join off, the room's account on the same homeserver
+            assert stub.deactivated == [{"user": GUEST, "erase": False}] and kept(tmp_path) == []
+            assert await storage_of(page) == []
+        finally:
+            await display.stop()
+
+    async def test_the_homeserver_down_when_the_guest_leaves_keeps_it_with_its_password_and_the_next_join_deactivates_it(
+            self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True)
+        try:
+            stub = provider._test_stub
+            await join(provider, agreement=SSLA)
+            user = stub.registered[0]
+            stub.down = {HOMESERVER}
+            await provider.leave_meeting()
+            sessions = kept(tmp_path)
+            assert [(s["homeserver"], s["user_id"], s["access_token"], s["password"]) for s in sessions] == [
+                (HOMESERVER, user, "syt_guest_1", stub.passwords[user])]
+            assert (tmp_path / "element-call-sign-out.json").stat().st_mode & 0o777 == 0o600
+            assert stub.passwords[user] not in caplog.text and await storage_of(provider._page) == []
+            stub.down = set()
+            stub.requests.clear()
+            await join(provider, agreement=SSLA)
+            assert stub.deactivated == [{"user": user, "erase": False}] and kept(tmp_path) == []
+            assert stub.requests.index(DEACTIVATE) < next(i for i, url in enumerate(stub.requests) if url.endswith("/register"))
+            assert stub.tokens == {"syt_guest_2"} and provider.state == MeetingState.CONNECTED
+            assert stub.passwords[user] not in caplog.text
+        finally:
+            await shutdown(provider)
+
+    async def test_a_homeserver_that_answers_502_keeps_it_unsigned_out_and_the_next_start_deactivates_it(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub, token="syt_guest_left", guest=GUEST)
+        try:
+            stub.deactivate_status = 502
+            await started(tmp_path, stub, display)
+            assert [(s["access_token"], s["password"], s["reason"]) for s in kept(tmp_path)] == [
+                ("syt_guest_left", GUEST_PASSWORD, "the homeserver answered 502")]
+            assert LOGOUT not in stub.requests and "syt_guest_left" in stub.tokens      # nothing signed out: the token deactivates it
+            assert await storage_of(page) == []
+            stub.deactivate_status = None
+            await started(tmp_path, stub, display)
+            assert stub.deactivated == [{"user": GUEST, "erase": False}] and kept(tmp_path) == []
+        finally:
+            await display.stop()
+
+    async def test_a_homeserver_that_refuses_to_deactivate_signs_the_guest_out_and_keeps_nothing(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True)
+        try:
+            stub = provider._test_stub
+            await join(provider, agreement=SSLA)
+            user = stub.registered[0]
+            stub.deactivate_status = 403
+            await provider.leave_meeting()
+            assert stub.deactivated == [] and stub.logouts == ["syt_guest_1"] and kept(tmp_path) == []
+            assert (f"The homeserver {HOMESERVER} refused to deactivate the guest account {user} (it answered 403): it stays on the "
+                    "homeserver, signed out, and its administrator can deactivate it") in caplog.text
+        finally:
+            await shutdown(provider)
+
+    async def test_a_session_already_ended_cannot_deactivate_its_account_and_says_so(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub, token="syt_guest_left", guest=GUEST)
+        try:
+            stub.tokens.discard("syt_guest_left")                        # signed out by the homeserver's administrator
+            await started(tmp_path, stub, display)
+            assert stub.deactivated == [] and kept(tmp_path) == [] and await storage_of(page) == []
+            assert (f"The session of the guest account {GUEST} on {HOMESERVER} had already ended, so the room could not deactivate "
+                    "the account: unless its administrator has, it stays on the homeserver") in caplog.text
+        finally:
+            await display.stop()
+
+    async def test_a_guest_session_kept_before_passwords_were_kept_is_only_signed_out(self, tmp_path):
+        from croom.meeting import element_call_kept
+        stub = EcStub()
+        stub.add_guest(GUEST, "syt_old_guest", GUEST_PASSWORD)
+        element_call_kept.write(kept_file(tmp_path), [element_call_kept.entry(HOMESERVER, {"user_id": GUEST, "access_token": "syt_old_guest"},
+                                                                              "the homeserver could not be reached")])
+        display, page = await crashed(tmp_path, stub)
+        try:
+            await started(tmp_path, stub, display)
+            assert "syt_old_guest" in stub.logouts and stub.deactivated == [] and kept(tmp_path) == []
+        finally:
+            await display.stop()
+
+    async def test_a_deactivation_that_never_answers_holds_the_join_one_wait_and_every_guest_stays_kept(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(ElementCallProvider, "PAGE_CALL_TIMEOUT_S", 2)
+        from croom.meeting import element_call_kept
+        stub = EcStub(pollMs=100)
+        for n in range(3):
+            stub.add_guest(f"@g{n}:example.test", f"syt_g{n}", f"pw-{n}")
+        element_call_kept.write(kept_file(tmp_path), [
+            element_call_kept.entry(HOMESERVER, {"user_id": f"@g{n}:example.test", "access_token": f"syt_g{n}", "password": f"pw-{n}"},
+                                    "the homeserver could not be reached") for n in range(3)])
+        stub.deactivate_hangs = True
+        provider = await provider_for(tmp_path, stub)
+        try:
+            stub.requests.clear()
+            loop = asyncio.get_running_loop()
+            began = loop.time()
+            await join(provider)
+            assert provider.state == MeetingState.CONNECTED
+            assert stub.requests.count(DEACTIVATE) == 1 and LOGOUT not in stub.requests
+            assert loop.time() - began < 2 * provider.PAGE_CALL_TIMEOUT_S + 3
+            sessions = kept(tmp_path)
+            assert [(s["access_token"], s["password"]) for s in sessions] == [(f"syt_g{n}", f"pw-{n}") for n in range(3)]
+            assert [s["reason"] for s in sessions] == ["the homeserver did not answer"] + ["the homeserver could not be reached"] * 2
+        finally:
+            stub.deactivate_hangs = False
             await shutdown(provider)
 
 

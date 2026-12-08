@@ -25,7 +25,9 @@ it ended, and the storage of the call server and the homeserver is cleared; both
 (after a crash or a power cut), a session the storage still holds is ended on the account's homeserver from the call server's config.json,
 as after a meeting, and the storage is cleared. A session the homeserver did not end (it, or the call server, could not be reached) is
 taken out of the storage first and kept in the room's data folder, mode 600 (croom.meeting.element_call_kept), and the room tries again,
-from a page of the homeserver itself, when it starts and before each join (task T-014). The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
+from a page of the homeserver itself, when it starts and before each join (task T-014). A guest's session (passwordlessUser, with the
+random password Element Call's page keeps beside it) has its account deactivated first, with that session and that password, erase false,
+and never the room's own account (section 13, task T-015); a guest kept so keeps its password beside its token. The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
 an error. The call's link holds the call's key in its fragment: the journal names only the call and its server.
 """
 
@@ -250,45 +252,77 @@ PRESS = """(id) => {
   return true;
 }"""
 
-# The session left in the call server's storage, ended on its homeserver with its own token: the Client-Server API's logout, as
-# Element Call's own sign-out does. The token never leaves the page; the answer is only what happened.
-END_SESSION = """async (homeserver) => {
-  let session = null;
-  try { session = JSON.parse(localStorage.getItem("matrix-auth-store") || "null"); } catch (e) { session = null; }
-  if (!session || !session.access_token) return "none";
-  if (!homeserver) return "no homeserver";
+# A guest's account deactivated with its own session (spec section 13): the Client-Server API's deactivation, with User-Interactive
+# Authentication by the random password Element Call's page keeps beside a guest's session (tempPassword), as its own page authenticates
+# as that guest, and erase false. Only what happened comes back: deactivated; refused <status> (not tried again); gone (the session was
+# already ended); or status <5xx or 429> or unreachable (tried again later).
+DEACTIVATE = """async (base, token, user, password) => {
   try {
-    const answer = await fetch(homeserver.replace(/\\/+$/, "") + "/_matrix/client/v3/logout", {
-      method: "POST", headers: { Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: "{}" });
-    return answer.ok || answer.status === 401 ? "ended" : "status " + answer.status;
+    const answer = await fetch(base + "/_matrix/client/v3/account/deactivate", {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ erase: false,
+                             auth: { type: "m.login.password", identifier: { type: "m.id.user", user: user }, user: user, password: password } }) });
+    if (answer.ok) return "deactivated";
+    let code = "";
+    try { code = String((await answer.json()).errcode || ""); } catch (e) { code = ""; }
+    if (answer.status === 401 && code === "M_UNKNOWN_TOKEN") return "gone";
+    if (answer.status >= 500 || answer.status === 429) return "status " + answer.status;
+    return "refused " + answer.status;
   } catch (e) {
     return "unreachable";
   }
 }"""
+# The session ended at `base` with its own token, a guest's account deactivated first (never `never`, the room's own account): the
+# Client-Server API's logout, as Element Call's own sign-out does. A deactivated account's sessions are ended with it.
+ENDING = """
+  const account = (guest && user !== never) ? await deactivate(base, token, user, guest) : "";
+  if (account.startsWith("status ") || account === "unreachable") return { ended: account, account: account, user: user };
+  let ended = "";
+  try {
+    const answer = await fetch(base + "/_matrix/client/v3/logout", {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
+    ended = answer.ok || answer.status === 401 ? "ended" : "status " + answer.status;
+  } catch (e) {
+    ended = "unreachable";
+  }
+  return { ended: account === "deactivated" ? "ended" : ended, account: account, user: user };
+}"""
+
+# The session left in the call server's storage, ended on its homeserver (a guest's account deactivated first). The token and the
+# password never leave the page; the answer is only what happened.
+END_SESSION = """async ([homeserver, never]) => {
+  const deactivate = """ + DEACTIVATE + """;
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem("matrix-auth-store") || "null"); } catch (e) { session = null; }
+  if (!session || !session.access_token) return { ended: "none" };
+  if (!homeserver) return { ended: "no homeserver" };
+  const base = homeserver.replace(/\\/+$/, ""), token = String(session.access_token), user = String(session.user_id || "");
+  const guest = session.passwordlessUser === true && session.tempPassword && user ? String(session.tempPassword) : "";""" + ENDING
 
 # The session in the storage of the page's origin, with its token: read only to keep a session its homeserver did not end
 READ_SESSION = """() => {
   let session = null;
   try { session = JSON.parse(localStorage.getItem("matrix-auth-store") || "null"); } catch (e) { session = null; }
   if (!session || !session.access_token) return null;
-  return { user_id: String(session.user_id || ""), device_id: String(session.device_id || ""), access_token: String(session.access_token) };
+  return { user_id: String(session.user_id || ""), device_id: String(session.device_id || ""), access_token: String(session.access_token),
+           password: session.passwordlessUser === true ? String(session.tempPassword || "") : "" };
 }"""
 
-# A kept session's token ended on its homeserver, from a page of the homeserver itself (same origin); the answer is only what happened
-SIGN_OUT = """async (token) => {
-  try {
-    const answer = await fetch("/_matrix/client/v3/logout", {
-      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
-    return answer.ok || answer.status === 401 ? "ended" : "status " + answer.status;
-  } catch (e) {
-    return "unreachable";
-  }
-}"""
+# A kept session ended on its homeserver, from a page of the homeserver itself (same origin), a guest's account deactivated first
+# (with the password kept beside it); the answer is only what happened
+SIGN_OUT = """async ([token, user, guest, never]) => {
+  const deactivate = """ + DEACTIVATE + """;
+  const base = "";""" + ENDING
 # The call server's config.json, read from a page of its origin (none of Element Call's code runs on it)
 READ_CONFIG = ("async () => { try { const r = await fetch('/config.json', {cache: 'no-store'}); return r.ok ? await r.json() : null; } "
                "catch (e) { return null; } }")
 BLANK = "<!DOCTYPE html><html><head><title>Croom</title></head><body></body></html>"
 CALL_SERVER_DOWN = "the call server could not be reached"
+DEACTIVATED = "Deactivated the guest account {user} on {homeserver}"
+DEACTIVATE_REFUSED = ("The homeserver {homeserver} refused to deactivate the guest account {user} (it answered {status}): it stays on "
+                      "the homeserver, signed out, and its administrator can deactivate it")
+DEACTIVATE_GONE = ("The session of the guest account {user} on {homeserver} had already ended, so the room could not deactivate the "
+                   "account: unless its administrator has, it stays on the homeserver")
 
 
 def not_ended(answer: str) -> str:
@@ -298,6 +332,21 @@ def not_ended(answer: str) -> str:
     if answer == "no answer":
         return "the homeserver did not answer"
     return "the homeserver could not be reached"
+
+
+def account_said(homeserver: str, answer: Any) -> str:
+    """What END_SESSION's or SIGN_OUT's answer did to a guest's account, said in the journal (its user, never its password or token);
+    returns what it did to the session: ended, none, or why not (for not_ended)."""
+    if not isinstance(answer, dict):
+        return str(answer)
+    account, user = str(answer.get("account") or ""), str(answer.get("user") or "the guest")
+    if account == "deactivated":
+        logger.info(DEACTIVATED.format(user=user, homeserver=homeserver))
+    elif account.startswith("refused "):
+        logger.warning(DEACTIVATE_REFUSED.format(homeserver=homeserver, user=user, status=account.removeprefix("refused ")))
+    elif account == "gone":
+        logger.warning(DEACTIVATE_GONE.format(user=user, homeserver=homeserver))
+    return str(answer.get("ended") or "")
 
 
 def first_line(error: BaseException) -> str:
@@ -522,9 +571,11 @@ class ElementCallProvider(MeetingProvider):
                 return                     # no homeserver the room reaches: no session of the room's can be there
 
         try:
-            ended = await asyncio.wait_for(page.evaluate(END_SESSION, f"https://{homeserver}"), timeout=self.PAGE_CALL_TIMEOUT_S)
+            answer = await asyncio.wait_for(page.evaluate(END_SESSION, [f"https://{homeserver}", self._own_user()]),
+                                            timeout=self.PAGE_CALL_TIMEOUT_S)
         except asyncio.TimeoutError:
-            ended = "no answer"
+            answer = "no answer"
+        ended = account_said(homeserver, answer)
         if ended == "ended":
             logger.info(f"Signed out the Matrix session left on {homeserver}")
         if ended in ("ended", "none"):
@@ -583,11 +634,19 @@ class ElementCallProvider(MeetingProvider):
         self._kept_memory = list(sessions)
         return False
 
+    def _own_user(self) -> str:
+        """The room's own account's user, whose account is never deactivated."""
+        account = read_account(self._credentials_path)
+        return account["user"] if account is not None else ""
+
     def _keep(self, homeserver: str, session: Dict[str, Any], reason: str) -> None:
-        """A session its homeserver did not end, kept until it does. Its token is in the file and nowhere else."""
+        """A session its homeserver did not end, kept until it does, with a guest's password, so that its account is deactivated
+        then (spec section 13). The token and the password are in the file and nowhere else."""
         token = str(session.get("access_token") or "")
         if not token:
             return
+        if session.get("password") and session.get("user_id") == self._own_user():
+            session = {key: value for key, value in session.items() if key != "password"}
         kept = self._kept()
         earlier = next((one for one in kept if one["access_token"] == token), None)
         if earlier is not None:
@@ -595,7 +654,8 @@ class ElementCallProvider(MeetingProvider):
         else:
             kept.append(element_call_kept.entry(homeserver, session, reason))
         where = self._kept_path if self._save_kept(kept) else "memory"
-        logger.warning(f"Could not sign out the Matrix session of {session.get('user_id') or 'the room'} on {homeserver} ({reason}): "
+        guest = "deactivate the guest account and " if session.get("password") else ""
+        logger.warning(f"Could not {guest}sign out the Matrix session of {session.get('user_id') or 'the room'} on {homeserver} ({reason}): "
                        f"the room keeps it in {where}, readable only by the room's user, and tries again when it starts and before "
                        "each Element Call join (Settings, Check, Element Call)")
 
@@ -611,6 +671,7 @@ class ElementCallProvider(MeetingProvider):
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.PAGE_CALL_TIMEOUT_S
         changed = False
+        never = self._own_user()
         for homeserver in dict.fromkeys(one["homeserver"] for one in kept if one["homeserver"] in self._servers):
             left = deadline - loop.time()
             if left <= 0:
@@ -637,7 +698,8 @@ class ElementCallProvider(MeetingProvider):
                     if left <= 0:
                         break                      # the rest stay kept as they were, for the next try
                     try:
-                        answer = await asyncio.wait_for(page.evaluate(SIGN_OUT, one["access_token"]), timeout=left)
+                        answer = account_said(homeserver, await asyncio.wait_for(
+                            page.evaluate(SIGN_OUT, [one["access_token"], one["user_id"], one.get("password", ""), never]), timeout=left))
                     except asyncio.TimeoutError:
                         answer = "no answer"
                 if answer == "ended":
