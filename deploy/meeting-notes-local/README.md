@@ -32,16 +32,19 @@ in `compose.yaml`: a file that does not match stops the start, and the servers d
 
 Why these. Whisper's multilingual models and Qwen3 are published for all eleven languages of the room's screens (Arabic,
 Chinese, Dutch, English, French, German, Indonesian, Japanese, Persian, Portuguese, Spanish) and more: Whisper for 99
-languages, Qwen3 for 119. Whisper `small` is the largest Whisper model that answered a ten-minute piece within the room's
-limit on this workstation's processor; `large-v3-turbo` is better at languages and needs the graphics card. Qwen3 4B Instruct
+languages, Qwen3 for 119. Of the two Whisper models tried, only `small` answered a ten-minute piece within the room's limit
+on this workstation's processor; `large-v3-turbo`, published as the more accurate of the two, took far longer there, so the GPU
+profile takes it. Qwen3 4B Instruct
 2507 wrote the notes of a short French and a short Persian meeting in their own languages with the facts right, where the
 smaller Qwen3 1.7B, faster, wrote both in English and got the Persian one's days wrong ([Languages](#languages)).
 
 ## What the computer needs
 
 - Docker with Compose v2, and about 3 GB of disk for each profile's models, on top of the images.
-- **With a graphics card** (`--profile gpu`): an NVIDIA card with 8 GB or more, and the
+- **With a graphics card** (`--profile gpu`): an NVIDIA card and the
   [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+  How much memory the card needs was not measured: on the CPU profile the two services took 0.6 GB and 8.3 GB of the
+  computer's memory, so count on at least that much on the card, or set a smaller `TEXT_CONTEXT`.
   **Not tried**: the workstation this was written on has no graphics card.
 - **With no graphics card** (`--profile cpu`): read [the times](#measured-on-this-workstation) first. The room gives each
   request to a service 180 seconds: a ten-minute piece of sound to the speech service, and the whole meeting's words to the
@@ -111,23 +114,27 @@ profile takes was not measured.
 
 One more thing was seen, and is not something to rely on: the room's notes writing sends the same words again after a request
 runs out of time, and llama.cpp's server kept what it had read of them before. With Qwen3 1.7B, the same hour-long text sent a
-second time was answered in 86 seconds, since only 2,175 of its 12,470 tokens were left to read. Check's text changes every
-time (its code words are drawn at random), so Check never gains from it.
+second time was answered in 86 seconds, since only 2,175 of its 12,470 tokens were left to read. That was the same text sent
+twice by hand; it was not tried through the room's own writing. Check's text changes every time (its code words are drawn at
+random), so Check never gains from it.
 
 ## Measured on this workstation
 
 An Intel Core i7-8700 (6 cores, 12 threads), 62 GB of memory, no graphics card, Docker 29.6, on 2026-12-07 and 2026-12-08.
-**The machine was running other work at the same time** (a load average of 6 to 25 on its 12 threads), so a computer doing
+**The machine was running other work at the same time** (a load average of 6 to 25 on its 12 threads, read with `uptime` before and after each run), so a computer doing
 nothing else will be faster; by how much was not measured. The sound was read by synthesized voices (Flite's `slt` for
 English, eSpeak NG for the other languages), 16 kHz, one channel, as the room sends it. The times are those of the room's own
-request code (`croom.notes.providers.openai_compatible`), from sending to the answer.
+request code (`croom.notes.providers.openai_compatible`), from sending to the answer, except the one marked as sent with
+`curl`.
 
 | Speech, 6 threads | Check's 6.4 s sentence | One minute | Ten minutes |
 |---|---|---|---|
 | Whisper `small` (CPU profile) | 8.6 to 10.1 s | 19.7 s | 123.5 s |
-| Whisper `large-v3-turbo`, 5-bit (the GPU profile's, on the processor) | 58.5 s | 101 s | 647 s (946 s at 12 threads) |
+| Whisper `large-v3-turbo`, 5-bit (the GPU profile's, on the processor) | 58.5 s | 101 s | 647 s (946 s at 12 threads, sent with `curl`) |
 
-The room sends pieces of ten minutes at most: on this processor only `small` answers one within 180 seconds.
+The room sends pieces of ten minutes at most: on this processor only `small` answers one within 180 seconds. Once, the room did
+not read `large-v3-turbo`'s answer to the ten-minute recording as JSON, and took it as one piece of text with no times (the 647 s
+run); the same request sent again with `curl` gave a valid answer, and it was not seen again.
 
 | Language model, reading Check's hour-long text (about 12,500 tokens) | Reading speed | Within 180 seconds? |
 |---|---|---|
@@ -136,8 +143,9 @@ The room sends pieces of ten minutes at most: on this processor only `small` ans
 | Qwen3 4B Instruct 2507, 4-bit (both profiles) | 20 to 27 tokens a second | No: read whole, both code words, in 681 s |
 | Granite 4.0 H Tiny, 4-bit | 35 tokens a second | No: 6,191 tokens read at 178 s |
 
-Reading slows as the text grows. Writing is the smaller part: notes are a few hundred tokens, written here at 3 to 25 tokens a
-second (the slower after a long text).
+Reading slows as the text grows. Writing is the smaller part: notes are a few hundred tokens. llama.cpp's own timings here
+gave 1.8 tokens a second (Qwen3 4B) and 3.3 to 3.5 (Qwen3 1.7B) after the hour-long text, and 8.3 (Qwen3 4B) and 24.8 (Qwen3
+1.7B) after Check's short one. How long the notes of a real meeting take to write was not measured.
 
 ## Languages
 
