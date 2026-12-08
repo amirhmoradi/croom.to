@@ -30,7 +30,8 @@ device dialog ("Check devices", the toggles "Mute audio (M)" / "Unmute audio (M)
 consent box when the conversation asks for it, and its own Start call or Join call), and in the call the same toggles and **Leave call**.
 It keeps, in the origin's local storage as Talk does, `talk_showMediaSettings`, `talk_audioDisabled_<token>`,
 `talk_videoDisabled_<token>` and `talk_guestName`, and reads them back at the next load. It asks the room's state of the server every
-pollMs, as Talk's client asks for it, and goes to `<root>/apps/spreed/not-found` when the conversation is gone. It joins the
+pollMs, as Talk's client asks for it, goes to `<root>/apps/spreed/not-found` when the conversation is gone, and to the login page
+when the server answers it as no participant after it was one (removed: where a real Talk 25's page went, 2026-12-08). It joins the
 conversation joinMs after it loads, so the room's first readings are the defaults of a session that is no participant yet, as on Talk 25.
 
 How the page behaves is set per test in TalkStub.page: ignore (presses that change nothing: "mic", "camera", "leave"), renamed (a
@@ -224,6 +225,11 @@ TALK_JS = r"""
     const r = await api("v4/room/" + token);
     if (r.status === 404) { history.pushState({}, "", S.base + "/apps/spreed/not-found"); root.innerHTML = ""; return false; }
     if (r.status !== 200 || !r.data) return true;
+    if (state.room && state.room.attendeeId && !r.data.attendeeId) {
+      // removed: Talk 25's page went to the login page (a real run, 2026-12-08)
+      location.replace(`${S.base}/login?redirect_url=${S.base}/call/${token}`);
+      return false;
+    }
     state.room = r.data;
     render();
     return true;
