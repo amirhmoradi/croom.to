@@ -361,6 +361,7 @@ export const SITE_ES: SiteCopy = {
           "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
           "Servidores de BigBlueButton, solo si los indicas: la sala carga las páginas de la reunión de esos servidores, y de ningún otro. Probado solo con una simulación.",
           "Servidores de La Suite Meet, solo si los indicas: la sala carga las páginas de la llamada de esos servidores, y de ningún otro; el sonido y la imagen de la llamada van al servidor LiveKit que ella indica. Probado solo con una simulación.",
+          "Servidores de Element Call, solo si los indicas: la sala inicia sesión allí con su propia cuenta de Matrix, y el televisor no contacta con ningún otro host en esas llamadas; el sonido y la imagen de la llamada van al servidor de medios que esos servidores indican. Probado con una simulación, y las respuestas de esos servidores en contenedores.",
           "Tu propio servidor de calendario (CalDAV), solo si la sala lee allí su calendario.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",

@@ -357,6 +357,7 @@ export const SITE_FR: SiteCopy = {
           "Un serveur Jitsi Meet, uniquement si vous en indiquez un : la salle charge la page de la réunion depuis ce serveur, et depuis aucun autre.",
           "Des serveurs BigBlueButton, uniquement si vous en indiquez : la salle charge les pages de la réunion depuis ces serveurs, et depuis aucun autre. Testé sur un simulateur seulement.",
           "Des serveurs La Suite Meet, uniquement si vous en indiquez : la salle charge les pages de l’appel depuis ces serveurs, et depuis aucun autre ; le son et l’image de l’appel passent par le serveur LiveKit qu’il indique. Testé sur un simulateur seulement.",
+          "Des serveurs Element Call, uniquement si vous en indiquez : la salle s’y connecte avec son propre compte Matrix, et le téléviseur ne joint aucun autre hôte pendant ces appels ; le son et l’image de l’appel passent par le serveur de médias que ces serveurs indiquent. Testé sur un simulateur, et les réponses de ses serveurs dans des conteneurs.",
           "Votre propre serveur d’agenda (CalDAV), uniquement si la salle y lit son agenda.",
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
           "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",

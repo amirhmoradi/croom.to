@@ -364,6 +364,7 @@ export const SITE_EN = {
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
           "BigBlueButton servers, only if you name them: the room loads a meeting's pages from those servers, and from no other. Tested against a stand-in only.",
           "La Suite Meet servers, only if you name them: the room loads a call's pages from those servers, and from no other; the call's sound and video go to the LiveKit server it names. Tested against a stand-in only.",
+          "Element Call servers, only if you name them: the room signs in there as its own Matrix account, and the TV reaches no other host in those calls; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers.",
           "Your own calendar server (CalDAV), only if the room reads its calendar there.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",

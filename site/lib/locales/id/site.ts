@@ -362,6 +362,7 @@ export const SITE_ID: SiteCopy = {
           "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Server BigBlueButton, hanya jika Anda menentukannya: ruangan memuat halaman rapat dari server-server itu, dan tidak dari server lain. Baru diuji dengan simulasi.",
           "Server La Suite Meet, hanya jika Anda menentukannya: ruangan memuat halaman panggilan dari server-server itu, dan tidak dari server lain; suara dan gambar panggilan dikirim ke server LiveKit yang disebut panggilan itu. Baru diuji dengan simulasi.",
+          "Server Element Call, hanya jika Anda menentukannya: ruangan masuk ke sana dengan akun Matrix miliknya sendiri, dan TV tidak menghubungi host lain selama panggilan itu; suara dan gambar panggilan dikirim ke server media yang disebut server-server itu. Diuji dengan simulasi, dan jawaban server-server itu di container.",
           "Server kalender Anda sendiri (CalDAV), hanya jika ruangan membaca kalendernya di sana.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",

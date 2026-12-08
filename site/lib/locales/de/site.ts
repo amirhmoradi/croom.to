@@ -363,6 +363,7 @@ export const SITE_DE: SiteCopy = {
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "BigBlueButton-Servern, nur wenn du welche angibst: Der Raum lädt die Seiten eines Meetings von diesen Servern und von keinem anderen. Nur an einer Simulation getestet.",
           "La-Suite-Meet-Servern, nur wenn du welche angibst: Der Raum lädt die Seiten eines Meetings von diesen Servern und von keinem anderen; Ton und Bild des Meetings gehen an den LiveKit-Server, den es nennt. Nur an einer Simulation getestet.",
+          "Servern von Element Call, nur wenn du welche angibst: Der Raum meldet sich dort mit seinem eigenen Matrix-Konto an, und der Fernseher erreicht in diesen Meetings keinen anderen Host; Ton und Bild des Meetings gehen an den Medienserver, den diese Server nennen. An einer Simulation getestet, die Antworten dieser Server in Containern.",
           "Dein eigener Kalenderserver (CalDAV), nur wenn der Raum dort seinen Kalender liest.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",

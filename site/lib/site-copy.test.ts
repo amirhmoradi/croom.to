@@ -327,6 +327,24 @@ describe("pages", () => {
     );
   });
 
+  // Element Call: the room signs in as its own Matrix account on servers you name, and its call goes to the media server those
+  // servers name. Listed right after La Suite Meet, in every language, with what it was tested against.
+  test("privacy: Element Call servers are a place a room talks to, after La Suite Meet, with what they were tested against", () => {
+    const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
+    const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
+    expect(item).toBe(
+      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, and the TV reaches no other host in those calls; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
+    );
+    expect(item).toContain("Tested against a stand-in");
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const element = items.filter((i) => i.includes("Element Call"));
+      expect(element.length, l).toBe(1);
+      expect(element[0], l).toContain("Matrix");
+      expect(items[items.indexOf(element[0]) - 1], l).toMatch(/La[ -]Suite[ -]Meet/);
+    }
+  });
+
   // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
   // Microsoft. A list that names Microsoft for the calendar and leaves Teams out would hide it.
   test("privacy: where Microsoft is listed for the calendar, joining Teams and its library's usage data are listed too", () => {
