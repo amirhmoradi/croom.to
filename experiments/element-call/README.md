@@ -10,10 +10,15 @@ A throwaway self-hosted Element Call stack for checking the room's Element Call 
   provider's own steps on the call server's page; then it stops Synapse, and then the front, to check what the room keeps of
   a session it could not sign out at its start, and that the next start signs it out. It prints one line a check, PASS or FAIL,
   and never a password, a token or an answer.
+- `real_checks.py guest` checks the guest's way in (spec, section 12): the registration refused as `up` leaves it, the licence
+  agreement read from the real `config.json`, then, with `up.sh guest on` (which it runs, and `up.sh guest off` after), the
+  registration as Element Call's page makes it, the guest's display name, and the guest's session ended after a meeting and after
+  a crash.
 
 ```sh
 sh experiments/element-call/up.sh up
 PYTHONPATH=src python experiments/element-call/real_checks.py
+PYTHONPATH=src python experiments/element-call/real_checks.py guest
 sh experiments/element-call/up.sh down images
 ```
 

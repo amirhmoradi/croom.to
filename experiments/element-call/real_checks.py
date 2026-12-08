@@ -54,6 +54,12 @@ def check(what, ok):
         failed.append(what)
 
 
+def summary():
+    """The count, last; the exit status."""
+    print(f"{len(failed)} check(s) failed" if failed else "All checks passed", flush=True)
+    return 1 if failed else 0
+
+
 def _context():
     ctx = ssl.create_default_context(cafile=os.path.join(D, "certs", "ca.crt"))
     ctx.check_hostname = False   # the requests go to 127.0.0.1 with the server's name in Host
@@ -316,8 +322,7 @@ async def main():
         await display.stop()
         os.remove(path)
         os.rmdir(folder)
-    print(f"{len(failed)} check(s) failed" if failed else "All checks passed", flush=True)
-    return 1 if failed else 0
+    return summary()
 
 
 async def stored_guest(page, token, user, password):
@@ -410,8 +415,7 @@ async def guest_main():
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         await display.stop()
         os.rmdir(folder)
-    print(f"{len(failed)} check(s) failed" if failed else "All checks passed", flush=True)
-    return 1 if failed else 0
+    return summary()
 
 
 if __name__ == "__main__":

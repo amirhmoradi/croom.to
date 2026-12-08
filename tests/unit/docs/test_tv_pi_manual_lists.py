@@ -43,7 +43,8 @@ NOT_DESTINATIONS = {
     "127.0.0.1": "the room computer itself (the pages Zoom's SDK and Jitsi run in)",
     "schemas.xmlsoap.org": "the SOAP namespaces of a Sony TV's commands, never fetched",
     "www.npmjs.com": "the licence page of Microsoft's calling library, shown to a person; the room downloads from registry.npmjs.org",
-    "name.communication.azure.com": "the example in a refused Teams key's words; the resource's own host comes from the key",
+    "static.element.io": "Element Call's own licence agreement, shown to a person at the table before a guest join; the TV never opens it",
+    "name.communication.azure.com":"the example in a refused Teams key's words; the resource's own host comes from the key",
     "api.anthropic.com": "the example in the language model's help; the address is typed (notes.text_address)",
 }
 # A setting whose value is the address of a server the room connects to: a URL, a CalDAV address, a host (with its port) or a relay

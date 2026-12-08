@@ -11,8 +11,9 @@ import yaml
 from croom.core.config import DEFAULT_PLATFORMS, Config
 from croom.links import element_call_journal, link_element_call
 from croom.meeting import element_call_auth
-from croom.meeting.providers.element_call import (BANNED, HOMESERVER_OFF_LIST, LOST, NOBODY_LET_IN, NOT_FOUND, NOT_LET_IN, NOT_OPENED,
-                                                  OFF_LIST, OTHER_HOMESERVER, PRIVATE, REMOVED, SIGN_IN_REFUSED, ElementCallProvider)
+from croom.meeting.providers.element_call import (AGREEMENT, BANNED, GUEST_NEEDS, GUEST_REFUSED, HOMESERVER_OFF_LIST, LOST, NOBODY_LET_IN,
+                                                  NOT_FOUND, NOT_LET_IN, NOT_OPENED, NOT_OPENED_GUEST, OFF_LIST, OTHER_HOMESERVER, PRIVATE,
+                                                  PRIVATE_GUEST, REMOVED, SIGN_IN_REFUSED, STEPS, ElementCallProvider)
 from croom.settings.credentials import KINDS
 from croom.settings.schema import BY_PATH
 
@@ -34,8 +35,11 @@ def test_the_settings_are_named_as_the_page_names_them():
     for words in ("Under **Platforms**, turn on **Element Call**.", "Under **Element Call servers**, type each server the TV reaches in a call",
                   "Under **Element Call room account**, **Upload** the account's file from a laptop, or **From USB stick**."):
         assert words in SECTION_FLAT, words
-    assert ("the **Element Call servers** and the **Element Call room account** "
+    assert BY_PATH["meeting.element_call_guest"].label == "Element Call guest join"
+    assert "Only to join as a guest where the room has no account (below), turn on **Element Call guest join**." in SECTION_FLAT
+    assert ("the **Element Call servers**, the **Element Call room account** and **Element Call guest join** "
             "([Join Element Call on a server of your own](#join-element-call-on-a-server-of-your-own))") in FLAT
+    assert "`element_call_guest`, false by default" in FLAT and Config().meeting.element_call_guest is False
     assert 'element_call: "Element Call"' in APP
 
 
@@ -100,15 +104,31 @@ def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
     assert "**Not run there: Element Call's own page.**" in SECTION_FLAT
     assert "Tested against a stand-in, and its servers' answers in containers; never in a real call or a real room" in README_FLAT
     assert ("| Element Call, on servers you name | Tested against a stand-in for Element Call and its homeserver. A real Element Call, "
-            "Synapse and LiveKit in containers answered the room's sign-in, sign-out and server checks; Element Call's own page never ran "
+            "Synapse and LiveKit in containers answered the room's sign-in, sign-out and server checks, and a guest's registration and "
+            "sign-out; Element Call's own page never ran "
             "there, so the room never joined a real call.") in FLAT
     assert (REPO / "tests" / "unit" / "meeting" / "element_call_stub.py").exists()
     assert "What was not run: Element Call's own page" in " ".join(SPEC.split())
 
 
-def test_the_room_never_joins_as_a_guest_and_says_so():
-    assert "**the room joins as its own Matrix account**" in SECTION_FLAT and "a guest join (not built)" in SECTION_FLAT
-    assert "Name in meetings** is not used" in SECTION_FLAT
+def test_a_guest_join_is_said_as_the_provider_does_it():
+    """Way (a) (spec section 12): off by default, the account first, the homeserver's registration, the agreement a person accepts,
+    the room's name, an account left on the homeserver each time, and the guest's words."""
+    assert "**the room joins as its own Matrix account**" in SECTION_FLAT and "**as a guest**" in SECTION_FLAT
+    assert "Name in meetings** is not used (as a guest it is, above)" in SECTION_FLAT
+    assert "a guest join (not built)" not in FLAT and "no guest join yet" not in FLAT
+    guest = SECTION_FLAT.split("### Joining as a guest", 1)[1].split("###", 1)[0]
+    server, homeserver = "call.example.org", "matrix.example.org"
+    for words in (GUEST_REFUSED.format(homeserver=homeserver), GUEST_NEEDS.format(homeserver=homeserver, what="a captcha"),
+                  AGREEMENT.format(server=server, address="https://…"), PRIVATE_GUEST, NOT_OPENED_GUEST.format(server=server)):
+        assert f'"{words}"' in guest, words
+    for what in STEPS.values():
+        assert what in guest, what
+    for words in ("`enable_registration: true` with `enable_registration_without_verification: true`", "**Accept and join**",
+                  "Every guest join asks again", "**Each guest join leaves an account on the homeserver.**",
+                  "a sign-in that is refused never turns into a guest join", "offers only **Dismiss**"):
+        assert words in guest, words
+    assert '"Accept and join"' in APP and "meeting.accept_and_join" in APP
 
 
 def test_no_notes_are_claimed_of_an_element_call_call():
@@ -121,7 +141,8 @@ def test_no_notes_are_claimed_of_an_element_call_call():
 
 def test_the_readme_names_the_servers_the_room_talks_to():
     assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver and the media "
-            "server), signed in as the room's own Matrix account; the room refuses the TV's requests addressed to any other host in those "
+            "server), signed in as the room's own Matrix account, or, with guest join on, as a guest Element Call's page registers on the "
+            "homeserver under the room's name; the room refuses the TV's requests addressed to any other host in those "
             "calls (a listed server can still redirect one there), and ends the join when the call's page goes to one.") in README_FLAT
     assert "the password of the room's Matrix account for Element Call" in README_FLAT
     for text in (FLAT, README_FLAT):

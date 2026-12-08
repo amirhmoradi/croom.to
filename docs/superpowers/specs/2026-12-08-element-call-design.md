@@ -441,9 +441,13 @@ for a sign-in, with `passwordlessUser` true and the random password beside the t
    empty `/register` answered 401 with its flows, then 200 and a session); a 403; a captcha's flow; a token's flow; no answer; the
    **Join as guest** form; which way wins with an account on the same homeserver, on another one, and none; the agreement asked,
    accepted, and changed in between; the sign-out of a guest's session, and a guest session kept. The table's card is held by the
-   page's own tests. **In containers** (section 8), with Synapse's registration open: the registration as Element Call's page makes
-   it, the guest's logout, and with registration off the 403. Element Call's own page still does not run there (section 11), so
-   the guest's join through it is tested against the stand-in only.
+   page's own tests. **In containers** (section 8, run once on 2026-12-08: `real_checks.py guest`, ten checks passed, and the
+   first run's 24 again): with registration off, the 403; the real provider stopping on the agreement the real `config.json`
+   names and giving the TV back; with registration open (`up.sh guest on`), flows the page passes alone, the registration as
+   Element Call's page makes it (200, a session) and the display name; the guest's session ended by the provider after a meeting
+   and at the start after a crash (the homeserver read from `config.json`), and the storage cleared. Element Call's own page still
+   does not run there (section 11), so the provider reading the page's own `/register` answers, and the guest's join through it,
+   are tested against the stand-in only.
 
 *Open for the owner, not built:* deactivating each guest's account at the end (`/account/deactivate`, with the random password
 the page keeps), so that none piles up on the homeserver. Recommended: a follow-up task, because it is one more request with the
