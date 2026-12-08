@@ -19,6 +19,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "works", // Google Meet
     "standIn", // Jitsi Meet, on a server you name
     "standIn", // BigBlueButton, on servers you name
+    "standIn", // La Suite Meet, on servers you name
     "standIn", // Microsoft Teams, through Azure Communication Services
     "notYet", // Webex
   ],

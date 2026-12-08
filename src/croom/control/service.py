@@ -38,7 +38,7 @@ from croom.control.settings import SettingsStore
 from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
                                room_language)
 from croom.core.logs import logged
-from croom.links import link_is_bigbluebutton, link_is_jitsi, link_teams_meeting, teams_refusal
+from croom.links import link_is_bigbluebutton, link_is_jitsi, link_is_lasuite_meet, link_teams_meeting, teams_refusal
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
@@ -975,6 +975,9 @@ class ControlService(Service):
         # BigBlueButton (spec 2026-12-07): likewise by the room's own list, and only in a form the room joins
         if link_is_bigbluebutton(normalize_link(url), getattr(self._meeting, "bigbluebutton_domains", None) or ()):
             return "bigbluebutton" if "bigbluebutton" in self._meeting.get_available_platforms() else None
+        # La Suite Meet (spec 2026-12-08): likewise by the room's own list, and only a room code
+        if link_is_lasuite_meet(normalize_link(url), getattr(self._meeting, "lasuite_meet_domains", None) or ()):
+            return "lasuite_meet" if "lasuite_meet" in self._meeting.get_available_platforms() else None
         return None
 
     def _event_dict(self, event) -> Dict[str, Any]:
@@ -4066,6 +4069,8 @@ class ControlService(Service):
                 passcode = normalize_jitsi_password(data.get("passcode"))
             except ValueError:
                 return self._error_response(BAD_BBB_CODE, 400)
+        elif platform == "lasuite_meet":
+            passcode = None   # La Suite Meet has no passcode: one typed with its link is not used (spec 2026-12-08)
         elif bad_passcode:
             return self._error_response(bad_passcode, 400)
         if platform is None:

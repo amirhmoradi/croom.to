@@ -160,7 +160,8 @@
     ["pool", "Hamilton Pool"], ["star", "Texas star"], ["hills", "Hill Country"], ["stadium", "DKR stadium"], ["plain", "Plain"]];
   const SIGN_SCHOOLS = [["texas", "Texas"], ["michigan", "Michigan"], ["texas_am", "Texas A&M"], ["missouri", "Missouri"]];
 
-  const platformNames = { zoom: "Zoom", google_meet: "Google Meet", jitsi: "Jitsi Meet", teams: "Teams", webex: "Webex", bigbluebutton: "BigBlueButton" };
+  const platformNames = { zoom: "Zoom", google_meet: "Google Meet", jitsi: "Jitsi Meet", teams: "Teams", webex: "Webex", bigbluebutton: "BigBlueButton",
+    lasuite_meet: "La Suite Meet" };
   const platformName = (key) => platformNames[key] || key || "";
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "October 13, 2026"
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).

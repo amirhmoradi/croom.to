@@ -58,18 +58,19 @@ def _refusal(error) -> bool:
 
 
 def choose_meeting_url(conference_url: Optional[str], typed_url: Optional[str], jitsi_domains: Sequence[str] = (),
-                       bigbluebutton_domains: Sequence[str] = ()) -> Optional[str]:
+                       bigbluebutton_domains: Sequence[str] = (), lasuite_meet_domains: Sequence[str] = ()) -> Optional[str]:
     """
     The link a booking should join.
 
     The conference attached to the event wins, except when it is a Google Meet
     (Workspace adds one to every event by default) and someone typed a link for
     another platform into the location or description: that typed link wins. A
-    link on one of the room's Jitsi Meet servers (jitsi_domains) or BigBlueButton servers (bigbluebutton_domains) is such a link.
+    link on one of the room's Jitsi Meet servers (jitsi_domains), BigBlueButton servers (bigbluebutton_domains) or La Suite Meet servers
+    (lasuite_meet_domains) is such a link.
     """
     if conference_url and typed_url:
         conference_is_meet = detect_meeting_platform(conference_url) == MeetingPlatform.GOOGLE_MEET
-        typed_is_other = detect_meeting_platform(typed_url, jitsi_domains, bigbluebutton_domains) not in (MeetingPlatform.GOOGLE_MEET, MeetingPlatform.UNKNOWN)
+        typed_is_other = detect_meeting_platform(typed_url, jitsi_domains, bigbluebutton_domains, lasuite_meet_domains) not in (MeetingPlatform.GOOGLE_MEET, MeetingPlatform.UNKNOWN)
         return typed_url if conference_is_meet and typed_is_other else conference_url
     return conference_url or typed_url
 
@@ -337,10 +338,11 @@ class GoogleCalendarProvider(CalendarProvider):
                     break
             jitsi = self.jitsi_domains   # the room's own Jitsi Meet servers: a link on one of them is a meeting link (spec 2026-11-29)
             bbb = self.bigbluebutton_domains   # and its BigBlueButton servers (spec 2026-12-07)
-            typed_url = (extract_meeting_url(item.get('location', ''), jitsi, bbb)
-                         or extract_meeting_url(item.get('description', ''), jitsi, bbb))
-            meeting_url = choose_meeting_url(conference_url, typed_url, jitsi, bbb)
-            meeting_platform = detect_meeting_platform(meeting_url, jitsi, bbb) if meeting_url else MeetingPlatform.UNKNOWN
+            lsm = self.lasuite_meet_domains    # and its La Suite Meet servers (spec 2026-12-08)
+            typed_url = (extract_meeting_url(item.get('location', ''), jitsi, bbb, lsm)
+                         or extract_meeting_url(item.get('description', ''), jitsi, bbb, lsm))
+            meeting_url = choose_meeting_url(conference_url, typed_url, jitsi, bbb, lsm)
+            meeting_platform = detect_meeting_platform(meeting_url, jitsi, bbb, lsm) if meeting_url else MeetingPlatform.UNKNOWN
 
             # Get organizer
             organizer = item.get('organizer', {}).get('email', '')

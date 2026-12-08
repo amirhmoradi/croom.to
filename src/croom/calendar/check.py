@@ -34,6 +34,7 @@ LINK_WORDS = {
     MeetingPlatform.WEBEX: "Webex link",
     MeetingPlatform.JITSI: "Jitsi Meet link",
     MeetingPlatform.BIGBLUEBUTTON: "BigBlueButton link",
+    MeetingPlatform.LASUITE_MEET: "La Suite Meet link",
 }
 
 
@@ -47,6 +48,11 @@ NOT_JOINED = {
 def _bigbluebutton_domains(config: Config) -> tuple:
     """The room's BigBlueButton servers, when it joins BigBlueButton (spec 2026-12-07)."""
     return tuple(config.meeting.bigbluebutton_domains) if "bigbluebutton" in config.meeting.platforms else ()
+
+
+def _lasuite_meet_domains(config: Config) -> tuple:
+    """The room's La Suite Meet servers, when it joins La Suite Meet (spec 2026-12-08)."""
+    return tuple(config.meeting.lasuite_meet_domains) if "lasuite_meet" in config.meeting.platforms else ()
 
 
 def _jitsi_domains(config: Config) -> tuple:
@@ -97,6 +103,7 @@ async def check_calendar(
     provider = (provider_factory or GoogleCalendarProvider)()
     provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
     provider.bigbluebutton_domains = _bigbluebutton_domains(config)
+    provider.lasuite_meet_domains = _lasuite_meet_domains(config)
     if not await provider.authenticate({"service_account_file": calendar.google_credentials_path}):
         print(f"Could not sign in with {calendar.google_credentials_path}: the key file is not a "
               "service account key, or the project's Calendar API is not enabled.", file=out)
@@ -154,6 +161,7 @@ async def check_microsoft_calendar(
     provider = (provider_factory or MicrosoftCalendarProvider)()
     provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
     provider.bigbluebutton_domains = _bigbluebutton_domains(config)
+    provider.lasuite_meet_domains = _lasuite_meet_domains(config)
     provider.joins_teams = _joins_teams(config)   # the check reads a booking's Teams link as the room does
     client_id, mailbox = calendar.microsoft_client_id.strip(), calendar.microsoft_room_mailbox.strip()
     signed_in = await provider.authenticate({"tenant_id": calendar.microsoft_tenant_id.strip(), "client_id": client_id,

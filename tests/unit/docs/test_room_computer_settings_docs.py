@@ -90,14 +90,14 @@ def test_no_service_is_said_to_do_what_the_installer_does():
 def test_the_room_joins_zoom_and_google_meet_and_teams_and_jitsi_are_offered_but_no_default():
     assert sorted(DEFAULT_PLATFORMS) == ["google_meet", "zoom"] and UNSUPPORTED_PLATFORMS == ("webex",)
     setting = BY_PATH["meeting.platforms"]
-    assert [value for value, _ in setting.options()] == ["zoom", "google_meet", "jitsi", "teams", "bigbluebutton"]   # offered, and no default
+    assert [value for value, _ in setting.options()] == ["zoom", "google_meet", "jitsi", "teams", "bigbluebutton", "lasuite_meet"]   # offered, and no default
     assert [value for value, _ in setting.kept] == list(UNSUPPORTED_PLATFORMS)
     for sentence in (
         "replaced by the default list, `google_meet` and `zoom`, with a warning in the journal. Those two are the platforms a room joins "
         "unless its config names more: `jitsi` joins Jitsi Meet on the servers `jitsi_domains` names, and `teams` joins Teams",
         "no default names it (`teams` was in the default list until November 2026, with the first prototype's code; it is no default "
         "now either).",
-        "| **Meetings** | The platforms, Zoom, Google Meet, Jitsi Meet, Microsoft Teams and BigBlueButton (Webex is shown, marked **not supported**, "
+        "| **Meetings** | The platforms, Zoom, Google Meet, Jitsi Meet, Microsoft Teams, BigBlueButton and La Suite Meet (Webex is shown, marked **not supported**, "
         "only where the config file names it, so that it can be taken off)",
     ):
         assert sentence in FLAT, sentence
@@ -105,13 +105,15 @@ def test_the_room_joins_zoom_and_google_meet_and_teams_and_jitsi_are_offered_but
 
 def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
     for text in (MANUAL, MANUAL_COPY):
-        assert "Settings offers Zoom, Google Meet, Jitsi Meet, Microsoft Teams and BigBlueButton; jitsi joins meetings only on the servers meeting.jitsi_domains names" in text
+        assert "Settings offers Zoom, Google Meet, Jitsi Meet, Microsoft Teams, BigBlueButton and La Suite Meet; jitsi joins meetings only on the servers meeting.jitsi_domains names" in text
         assert "a link to any other server is never opened. Jitsi Meet is tested against a stand-in and a self-hosted server in containers, not yet in a real room." in text
         assert "it is tested against a stand-in, never in a real Teams meeting." in text
         assert "Webex is shown there, marked not supported, only where the config names it" in text
-        assert ("Platforms (Zoom, Google Meet, Jitsi Meet, Microsoft Teams and BigBlueButton), the Jitsi Meet servers and the Jitsi server key, "
-                "the BigBlueButton servers, the Teams key and the Teams calling library") in text
+        assert ("Platforms (Zoom, Google Meet, Jitsi Meet, Microsoft Teams, BigBlueButton and La Suite Meet), the Jitsi Meet servers and the Jitsi server key, "
+                "the BigBlueButton servers, the La Suite Meet servers, the Teams key and the Teams calling library") in text
         assert "bigbluebutton joins meetings only on the servers meeting.bigbluebutton_domains names" in text
+        assert "lasuite_meet joins calls only on the servers meeting.lasuite_meet_domains names" in text
+        assert "it is tested against a stand-in only, never in a call on a real server." in text
         assert "it is tested against a stand-in only, never against a real server." in text
         assert "The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper" in text
         assert "Name, location, company, the Pi's own time zone, and the language of the room's screens." in text
