@@ -250,6 +250,10 @@
   const scheduled = (cal) => !!(cal && (cal.connected || offlineSince(cal)));
   const READ_ONLY_NOTE = "Book this room in Outlook: booking here is not set up.";
   const calendarName = () => (model.status && model.status.calendar && model.status.calendar.provider === "microsoft" ? "Outlook" : T("calendar.google", "Google Calendar"));
+  // A calendar on the organization's own CalDAV server has no name people know: its sentences are its own (spec 2026-12-07 CalDAV)
+  const ownServer = () => !!(model.status && model.status.calendar && model.status.calendar.provider === "caldav");
+  const notInYet = () => (ownServer() ? T("calendar.not_in_calendar_yet", "Not in the calendar yet")
+    : T("calendar.not_in_yet", "Not in {calendar} yet", { calendar: calendarName() }));
 
   function render() {
     if (!model.status && !model.offline) return; // still loading: wait for the first status result
@@ -342,7 +346,7 @@
       title.textContent = ev.title;
       text.append(title);
       const about = platformNames[ev.meeting_platform] || (ev.clash ? T("calendar.double_booked", "Double-booked with {title}", { title: ev.clash })
-        : ev.pending ? T("calendar.not_in_yet", "Not in {calendar} yet", { calendar: calendarName() }) : "");
+        : ev.pending ? notInYet() : "");
       if (about) {
         const who = document.createElement("p");
         who.className = "who";

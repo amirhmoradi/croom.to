@@ -6,7 +6,7 @@
 
 *The TV Pi runs the room; every other device is a window onto it*
 
-One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, or a Microsoft 365 room mailbox), joins Google Meet and Zoom, and Jitsi Meet on a server the room names, when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If `croom` stops, both screens say they can't reach the room.
+One TV Pi per room. It owns the single browser page on the TV, reads the room's calendar (Google Calendar, a Microsoft 365 room mailbox, or a calendar on your own server over CalDAV), joins Google Meet and Zoom, and Jitsi Meet on a server the room names, when someone presses Join, controls the TV over the network, drives the camera and sound, and serves the pages the touch Pi and door sign show. If `croom` stops, both screens say they can't reach the room.
 
 - **Touch Pi** (on the table): Shows the room page **/**: Join, bookings, Options, Settings, touchpad.
 - **TV Pi · croom** (behind the TV): Meetings, calendar, TV control, camera, sound, Settings, updates.
@@ -40,7 +40,7 @@ systemd
 | --- | --- |
 | tv | Pairs with and controls the TV over the network; wakes it and switches its input before every join. Always registered. |
 | meeting | Owns the TV's Chromium (screensaver page `/tv` between calls) and the Google Meet, Zoom and Jitsi Meet providers. |
-| calendar | Reads the room's calendar every 15 seconds (Google Calendar, or a Microsoft 365 room mailbox) and keeps the bookings made at the room's screens. |
+| calendar | Reads the room's calendar every 15 seconds (Google Calendar, a Microsoft 365 room mailbox, or a calendar on your own server over CalDAV) and keeps the bookings made at the room's screens. |
 | devices | Camera pan, tilt, zoom and presets; speaker volume; microphone level. |
 | laptop | Laptop mode, only when `laptop.enabled` is true. |
 | control | The web server on 8080: room page, door sign, TV page, API, Settings, device check-in. |
@@ -276,11 +276,12 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | meeting.dialogs.acknowledge | 9 phrases | Meetings | One-button notices the room presses at once. |
 | meeting.dialogs.ask_everything | false | Meetings | Every dialog waits for a tap on the table. |
 | meeting.controls.reactions | Thumbs Up, Clap, Heart, Joy, Open Mouth, Tada | Meetings | `[]` hides Reactions. |
-| calendar.providers | room files [google] | Calendar | `google`, `microsoft`, or empty for no calendar. Only the first is used. |
+| calendar.providers | room files [google] | Calendar | `google`, `microsoft`, `caldav`, or empty for no calendar. Only the first is used. |
 | calendar.google_credentials_path | "" | Calendar | `/etc/croom/google-service-account.json` |
 | calendar.google_calendar_id | "" | Calendar | `c_…@resource.calendar.google.com` |
 | calendar.sync_interval_seconds | 15 | — | How often the room reads its calendar: a meeting the room is added to shows within this. An unedited 60 (the old default) is read as 15. |
 | calendar.microsoft_tenant_id, microsoft_client_id, microsoft_room_mailbox, microsoft_credentials_path | "" | Calendar | A Microsoft 365 room mailbox: read, and booked in when the application may write to it (Google Calendar and bookings). The secret's file is `/etc/croom/microsoft-credentials.json`. |
+| calendar.caldav_url, caldav_username, caldav_credentials_path | "" | Calendar | A calendar on your own server (CalDAV): read, and booked in when the room's account may write to it. The address is `https://` only. The password's file is `/etc/croom/caldav-credentials.json`. |
 | calendar.booking_start, booking_end | 08:00, 18:00 | Calendar (live) | On the quarter hour; end after start. |
 | control.enabled, host, port | true, 0.0.0.0, 8080 | Refused | Settings refuses to change them. |
 | control.https_port | 8443 | By hand | The same pages over HTTPS; 0 turns it off. No page of Settings offers it. |
@@ -316,6 +317,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…"}`, either alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
 | /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
 | /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
+| /etc/croom/caldav-credentials.json | The password of the room's account on a CalDAV server (on Nextcloud, an app password), `{"password": "…"}`. | **Settings › Calendar**: Type the password, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
 | Google session | Cookies in `/var/lib/croom/meet-profile`. | **Sign in to Google**, or `croom --sign-in-meet`. | **Check › Google sign-in** |
 | TV keys | `tv-client-key` or `tv-<hash>-key` in the data folder, one per brand and address. | Pairing from the table. | `croom --check-tv`; **Check › TV** |
 | Settings PIN | `settings-pin.json` (scrypt hash). | First Settings open. | — |
@@ -334,7 +336,7 @@ Keys saved from Settings are written to `/etc/croom` (mode 600), up to 64 KB, an
 | Page | What it changes on the TV Pi |
 | --- | --- |
 | Room | Name, location, company, the Pi's own time zone, and the language of the room's screens. |
-| Calendar | Which calendar: Google Calendar, Microsoft 365 or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For both: booking hours (live). |
+| Calendar | Which calendar: Google Calendar, Microsoft 365, your own server (CalDAV) or none. For Google: room calendar address, Google key (Upload, From USB stick). For Microsoft 365: tenant ID, client ID, room mailbox, client secret. For CalDAV: calendar address, user name, password (Type the password, Upload, From USB stick). For each of them: booking hours (live). |
 | Meetings | Platforms (Zoom, Google Meet, Jitsi Meet and Microsoft Teams), the Jitsi Meet servers and the Jitsi server key, the Teams key and the Teams calling library (Download from npm), camera and mic at join, kiosk, dialogs the room answers, reactions, Zoom SDK keys, Meet participants domain, Google sign-in folder and **Sign in to Google**. |
 | Devices | Speaker, microphone and camera (from what the Pi finds now, or Automatic), camera travel time, preset names (live); the door sign camera password, sound and people detection (live). |
 | TV | Opens **Options › TV**: remote, Find TVs, Pair, Forget TV, connection settings (MAC, the Pi's HDMI input, Laptop input). |
@@ -429,7 +431,11 @@ The check also writes and deletes a test event, "Croom booking check", dated 200
 
 ### A Microsoft 365 room mailbox instead
 
-**Settings › Calendar** offers Google Calendar, Microsoft 365 or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and **Join now** joins the ones with a Zoom or Google Meet link, a link on one of the room's Jitsi Meet servers, or a Teams meeting when the room joins Teams. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role `Application Calendars.ReadWrite` on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in `microsoft/` under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.
+**Settings › Calendar** offers Google Calendar, Microsoft 365, your own server (CalDAV) or no calendar. The screens show a Microsoft 365 room mailbox's bookings, and **Join now** joins the ones with a Zoom or Google Meet link, a link on one of the room's Jitsi Meet servers, or a Teams meeting when the room joins Teams. Use now, Book room, Cancel and End now write to the room mailbox when the room's application may (the role `Application Calendars.ReadWrite` on the room mailboxes, in Exchange Online): the room tries a write on January 1, 2000 when it first reads the calendar and every 10 minutes after, and books from the first that goes through, with no restart. Until then, and whenever a write is refused, it only reads, and the screens say "Book this room in Outlook: booking here is not set up." The page takes the tenant ID, the client ID, the room mailbox and the client secret, which is saved as `/etc/croom/microsoft-credentials.json` (mode 600). `croom --check-calendar` signs in, names the mailbox, lists the bookings, says whether the room's screens book, and exits 0 when the calendar is read. A room that only reads keeps the last read in memory only, so one that restarts while Microsoft is out of reach shows no bookings until it answers; a room that books keeps its day and its bookings in `microsoft/` under the data directory. The steps in Microsoft Entra and Exchange Online are in the reference (`docs/reference.md`, Read a Microsoft 365 room calendar). Reading and booking are verified against a stand-in for Microsoft Graph only, never against a real tenant.
+
+### A calendar on your own server (CalDAV) instead
+
+With **Your own server (CalDAV)** chosen, the page takes the calendar's address (or the server's, and the room finds the account's calendar), the room's user name on the server, and its password (on Nextcloud, an app password), which is saved as `/etc/croom/caldav-credentials.json` (mode 600). The room speaks `https://` only and checks the server's certificate against the room computer's own authorities. The screens show the calendar's bookings and **Join now** joins them as for the other calendars; Use now, Book room, Cancel and End now write to the calendar when the room's account may, and the bookings are kept in `caldav/` under the data directory. `croom --check-calendar` signs in, names the calendar and its address, lists the bookings and says whether the room's screens book. The steps are in the reference (`docs/reference.md`, Read a calendar on your own server (CalDAV)). Tested against a stand-in and Radicale and Nextcloud in containers, not in a real room; SOGo, Baïkal, Open-Xchange and Zimbra are not tried.
 
 ## Google Meet
 
@@ -783,7 +789,7 @@ Run `/opt/croom/venv/bin/croom` as the service user (`sudo -u pi …`), never as
 | --- | --- | --- | --- |
 | croom -c CONFIG | Runs the agent, as the unit does. | The desktop session | 1 on failure |
 | -v, --debug | INFO or DEBUG logging. | — | — |
-| --check-calendar | Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings, tests writing and says whether the room's screens book (a room that only reads still exits 0). | Network; readable key | 0 ok, 1 not |
+| --check-calendar | Signs in, opens the calendar, lists up to 10 bookings in 7 days, tests writing, reports queued and double-booked room bookings. For a Microsoft 365 room: signs in, names the room mailbox, lists the bookings, tests writing and says whether the room's screens book (a room that only reads still exits 0). For a CalDAV room: signs in, names the calendar and its address, lists the bookings and says whether the room's screens book (a room whose account may only read the calendar exits 1). | Network; readable key | 0 ok, 1 not |
 | --check-zoom | Validates the credentials, mints a signature, gets a token and the room's ZAK. | Network | 0 ok (also with no room user), 1 not |
 | --check-tv | Looks at the configured TV through a new connection (never wakes, pairs or switches), or lists TVs found. | Service user (key is 600) | 0 answered, 1 not |
 | --check-laptop | Shows the pin, the GPIO chip and where the MeetUp is. | Service stopped | 0 pin usable, 1 not |
@@ -930,6 +936,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Google: "Key creation is not allowed" | Organisation policy. | Turn off "Disable service account key creation" for the project. |
 | "Microsoft 365 calendar not configured: …" / "Could not sign in to Microsoft 365: …" | A missing or wrong tenant ID, client ID, room mailbox or client secret. | Put them right in Settings › Calendar; restart; run Check › Calendar. The steps are in the reference. |
 | "Book this room in Outlook: booking here is not set up." | The room's application may only read its Microsoft 365 room mailbox. | Book the room in Outlook, or give the application the permission to write (the reference, "Read a Microsoft 365 room calendar", step 5): the room then books by itself. |
+| "CalDAV calendar not configured: …" / "Could not sign in to the calendar server: …" | A missing calendar address, user name or password; a wrong password; a server certificate the room computer does not trust. | Put them right in Settings › Calendar (for a certificate from your organization's own authority, add the authority to the room computer); restart; run Check › Calendar. The steps are in the reference. |
 
 ### Laptop mode
 
@@ -954,6 +961,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/google-service-account.json | room user, 600 | Google service-account key |
 | /etc/croom/zoom-credentials.json | room user, 600 | Zoom keys |
 | /etc/croom/microsoft-credentials.json | room user, 600 | Microsoft 365 client secret, only for a Microsoft 365 calendar |
+| /etc/croom/caldav-credentials.json | room user, 600 | CalDAV password, only for a CalDAV calendar |
 | /etc/croom/teams-credentials.json | room user, 600 | Azure Communication Services key, only for a room that joins Teams |
 | /etc/croom/notes-credentials.json | room user, 600 | The meeting notes services' keys, only for services that ask for one |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
@@ -998,6 +1006,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Out, TV | LG 3000/3001; Samsung 8002 (and 8001); Sony 80; Roku 8060; Fire TV 5555; Google TV 6466, 6467 | TV control |
 | Out, HTTPS | www.googleapis.com, oauth2.googleapis.com | Google Calendar API |
 | Out, HTTPS | login.microsoftonline.com, graph.microsoft.com | Microsoft 365 calendar, only when it is the room's calendar |
+| Out, HTTPS | your CalDAV server | A calendar on your own server, only when it is the room's calendar |
 | Out, HTTPS | meet.google.com, accounts.google.com, meet.googleapis.com | Google Meet; Meet participants API (only with `meeting.meet_api_domain`) |
 | Out, HTTPS | zoom.us, api.zoom.us, source.zoom.us | Zoom tokens, the room's ZAK, the SDK 6.5.0 scripts |
 | Out, HTTPS | api.github.com, github.com | Update check and builds; door sign releases |

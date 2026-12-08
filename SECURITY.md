@@ -44,7 +44,7 @@ install it; they are design choices or work not yet done, not secrets:
   ([deploy/dashboard/single-sign-on.md](deploy/dashboard/single-sign-on.md)); it does not protect the room devices'
   own pages.
 - **Keys are files on the room device**, readable by the room's user only: the Google service-account key, the Zoom
-  credentials, the Microsoft 365 client secret, the Azure Communication Services key for Teams, the key of a Jitsi
+  credentials, the Microsoft 365 client secret, the password of the room's account on a CalDAV server, the Azure Communication Services key for Teams, the key of a Jitsi
   Meet server that asks for one, the meeting notes services' keys and the password of the mail relay that mails them, the TV's pairing key, the room's key for the dashboard
   and the key of its own HTTPS certificate authority. They are not encrypted on the disk: whoever has the SD card has
   them.

@@ -348,6 +348,7 @@ export const SITE_ES: SiteCopy = {
           "Zoom, para unirse a las reuniones de Zoom.",
           "Google, para el calendario de la sala y para Google Meet.",
           "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
+          "Tu propio servidor de calendario (CalDAV), solo si la sala lee allí su calendario.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
           "El servicio de voz a texto y el modelo de lenguaje que elegiste, solo mientras una sala toma notas, y cuando alguien pulsa Check en Settings. Las notas de reunión vienen desactivadas, y solo se han probado con simulaciones de esos servicios.",
@@ -379,7 +380,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {

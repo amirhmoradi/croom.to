@@ -108,6 +108,22 @@ describe("sovereignty", () => {
       expect(t.faq[3].a, lang).toContain(OURS[lang]);
     }
     for (const lang of LANG_CODES) for (const t of texts(lang)) expect(t, lang).not.toMatch(/militar|defen[cs]e|armed forces|weapon/i);
+    // A calendar on your own server (CalDAV) is built: named where the calendar and the keys are, with what it was tried against,
+    // and no longer on the roadmap, in every language.
+    expect(c.others.find((t) => t.title === "The calendar")!.body).toContain(
+      "a calendar on a server of your own that speaks CalDAV, such as Nextcloud: then the calendar stays on your machines too. That is tested against a stand-in and against Radicale and Nextcloud in containers, not yet in a real room."
+    );
+    expect(c.own.find((t) => t.title === "The keys")!.body).toContain("the password of your own calendar server");
+    expect(c.fitLimits).not.toContain("calendar");
+    expect(c.fitLimits).not.toContain("La Suite Meet, and");
+    for (const lang of LANG_CODES) {
+      const l = SOVEREIGNTY_COPY[lang];
+      expect(l.others.filter((t) => t.body.includes("CalDAV") && t.body.includes("Radicale") && t.body.includes("Nextcloud")).length, lang).toBe(1);
+      // the roadmap sentence, right after the one on updates from GitHub, now starts with BigBlueButton
+      const gap = l.fitLimits.indexOf("BigBlueButton") - l.fitLimits.lastIndexOf("GitHub") - "GitHub".length;
+      expect(gap, lang).toBeGreaterThan(0);
+      expect(gap, lang).toBeLessThan(15);
+    }
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");
   });
