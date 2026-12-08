@@ -132,15 +132,33 @@ def test_the_door_sign_app_lists_its_release_libraries_with_the_cyclonedx_plugin
 def test_the_trusted_root_refresh_only_proposes():
     document = workflow("sigstore-trusted-root.yml")
     job = document["jobs"]["refresh"]
-    assert job["permissions"] == {"contents": "write", "pull-requests": "write"}
-    assert "id-token" not in text("sigstore-trusted-root.yml")
+    # It pushes its own branch and tells the owner in an issue; the owner opens the pull request, which runs every check. It never
+    # opens one itself: that would need the setting that lets every workflow's token approve pull requests.
+    assert job["permissions"] == {"contents": "write", "issues": "write"}
+    assert "id-token" not in text("sigstore-trusted-root.yml") and "pull-requests" not in text("sigstore-trusted-root.yml")
     joined = "\n".join(steps_text(job))
     assert "gh attestation trusted-root" in joined and "release.py trusted-root" in joined
     assert job["env"]["FILE"] == TRUSTED_ROOT
     assert 'git commit -m' in joined and '-- \\"$FILE\\"' in joined                      # it commits that one file
-    assert "gh pr create --base main" in joined and "gh pr merge" not in joined
+    assert "gh issue create" in joined and "gh issue comment" in joined and "/compare/main...$BRANCH" in joined
+    assert "gh pr " not in joined
     assert "refs/heads/$BRANCH" in joined and job["env"]["BRANCH"] == "sigstore-trusted-root"
     assert document[True]["schedule"] and "workflow_dispatch" in document[True]
+
+
+def test_no_workflow_runs_a_fork_s_pull_request_with_the_repository_s_rights():
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        document = workflow(path.name)
+        triggers = document[True]
+        names = triggers if isinstance(triggers, (list, str)) else list(triggers)
+        assert "pull_request_target" not in names and "workflow_run" not in names, path.name
+        if "pull_request" not in names:
+            continue
+        for job_name, job in document["jobs"].items():
+            named = set(re.findall(r"secrets\.(\w+)", json.dumps(job))) - {"GITHUB_TOKEN"}
+            if named:                                                                    # only a job a pull request never runs
+                assert str(job.get("if", "")).startswith("github.ref_type == 'tag'"), (path.name, job_name)
+                assert job.get("environment") == "release", (path.name, job_name)
 
 
 def test_every_action_in_every_workflow_is_pinned_by_its_commit():
