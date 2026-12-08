@@ -18,8 +18,8 @@ export default function ContentPage({
   return (
     <LangProvider forcedLang={lang}>
       <SiteNav current={current} links={links} />
-      <main className="mx-auto w-full max-w-3xl flex-1 pb-4 pt-6 sm:pt-10">{children}</main>
-      <Footer width="max-w-7xl" />
+      <main className="mx-auto w-full max-w-reading flex-1 pb-4 pt-6 sm:pt-10">{children}</main>
+      <Footer width="max-w-page" />
     </LangProvider>
   );
 }

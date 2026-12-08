@@ -47,7 +47,7 @@ export default function SiteNav({
   ];
 
   return (
-    <header className="relative z-40 mx-auto w-full max-w-7xl">
+    <header className="relative z-40 mx-auto w-full max-w-page">
       <div className="relative">
         <div className="flex items-center justify-between gap-3 py-3 sm:py-4">
           <Link

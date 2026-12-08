@@ -25,7 +25,7 @@ export default function TvGrid({ copy }: { copy: SiteCopy }) {
     </td>
   );
   return (
-    <div>
+    <div className="breakout">
       <div className="overflow-hidden rounded-2xl border border-line bg-sheet">
         <table className="w-full border-collapse text-start text-base">
           <caption className="sr-only">{t.caption}</caption>

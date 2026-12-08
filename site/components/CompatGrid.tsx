@@ -53,7 +53,7 @@ export default function CompatGrid({ copy }: { copy: SiteCopy }) {
         <AlertIcon className="mt-0.5 h-5 w-5 shrink-0" />
         <span className="text-pretty">{w.network}</span>
       </p>
-      <p className="mx-auto mt-5 max-w-3xl text-center text-ink-2 text-pretty">{w.closing}</p>
+      <p className="mx-auto mt-5 max-w-reading text-center text-ink-2 text-pretty">{w.closing}</p>
     </>
   );
 }

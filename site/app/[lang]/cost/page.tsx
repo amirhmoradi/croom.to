@@ -83,7 +83,7 @@ export default async function CostPage({ params }: Props) {
       <section aria-labelledby="calculator" className="mt-10">
         <h2 id="calculator" className={h2}>{c.calc.title}</h2>
         <p className="mt-2 text-lg text-ink-2 text-pretty">{c.calc.lead}</p>
-        <div className="mt-5">
+        <div className="mt-5 breakout">
           <CostCalculator lang={lang} />
         </div>
         <ul className="mt-4 flex flex-col gap-1.5 text-sm text-ink-2">
@@ -99,7 +99,7 @@ export default async function CostPage({ params }: Props) {
       <section aria-labelledby="parts" className="mt-14">
         <h2 id="parts" className={h2}>{c.parts.title}</h2>
         <p className="mt-2 text-lg text-ink-2 text-pretty">{c.parts.lead}</p>
-        <div className="mt-5 flex flex-col gap-5">
+        <div className="mt-5 breakout flex flex-col gap-5">
           <Parts lang={lang} title={c.parts.full} parts={CROOM_PARTS.full} />
           <Parts lang={lang} title={c.parts.small} parts={CROOM_PARTS.small} />
           <Parts lang={lang} title={c.parts.licensed} parts={BAR_KIT} />

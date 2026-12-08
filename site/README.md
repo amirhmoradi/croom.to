@@ -49,6 +49,22 @@ CHROMIUM_EXE=/path/to/chrome bun run screenshot /tmp/shots   # full-page picture
 | `scripts/` | What runs after the build, and the tools that draw pictures. |
 | `public/` | Files copied as they are: icons, share images, screenshots, `CNAME`, `_headers`. |
 
+## Widths
+
+Three layout widths, set once in `app/globals.css`, all centered on the same line (inside them, a lead, a caption or a picture
+may be narrower: `max-w-2xl` for a lead, the device frames' own sizes):
+
+| Class | Width | For |
+|---|---|---|
+| `max-w-page` | 1280 px | The frame of every page: header, footer, the home page's bands. |
+| `max-w-wide` | 1024 px | Tables, card grids, the calculator, the home page's sections. |
+| `max-w-reading` | 768 px | Running text: about 75 characters of Lexend at 18 px, the upper end of a comfortable line. |
+
+A reading page (hardware, cost, sovereignty, a comparison…) keeps its text in the reading column. A table or a card grid in it
+takes the class `breakout`: it widens to 1024 px when the screen has room, centered on the column, so it lines up with the home
+page's sections, and stays as wide as the column on a phone. Put `breakout` only on a block whose parent spans the whole column,
+and never on a single column of text, which would make its lines too long.
+
 ## Pictures in place of text
 
 The site shows what it can instead of describing it. Each of these is a component with no text of its own: the
