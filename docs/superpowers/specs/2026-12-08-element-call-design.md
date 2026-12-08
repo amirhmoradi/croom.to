@@ -1,8 +1,9 @@
 # Element Call (Matrix), on servers the organization names
 
-**Date:** 2026-12-08. **Status:** phase 1 of a roadmap idea (Element Call, from the integrations research of 2026-12-06), which
-the owner approved for a design on 2026-12-08. This is the design, written before any code. Nothing of it is built, and building
-waits for a second go-ahead. Section 10 lists what the owner has to decide first.
+**Date:** 2026-12-08. **Status:** a roadmap idea (Element Call, from the integrations research of 2026-12-06), which the owner
+approved for a design on 2026-12-08. This is the design, written before any code. The owner decided every question of section 10
+on 2026-12-08, taking each recommendation and each decision of section 3 as proposed; building started the same day, with the room
+account (decision 5, way (b)) first.
 **Builds on:** `2026-11-29-jitsi-meet-design.md` (a self-hosted call service, a list of servers, the passcode card, the waits),
 `2026-12-07-bigbluebutton-design.md` (driving a self-hosted service's own page on the TV, every host on the list, the markers of
 the service's own browser tests; on its pull request, #93, when this was written), `2026-10-07-tv-screensaver-and-one-page-design.md`
@@ -110,7 +111,7 @@ What they say:
   Services License Agreement (SSLA)", linking `config.json`'s `ssla` (by default Element's own agreement); a join by
   `displayName=` never shows that page.
 
-## 3. Decisions, each with its reason (proposed, for the owner to confirm)
+## 3. Decisions, each with its reason (proposed; confirmed by the owner on 2026-12-08)
 
 1. **The room drives Element Call's own standalone page on the TV**, as it drives BigBlueButton's: the TV's one page goes to the
    call server's address, and the room reads and presses the markers of section 2. *Compared with being the widget's host:* the
@@ -291,18 +292,16 @@ in the call; a request off the list refused; leaving; removal. Then the containe
 - Whether the knock flow behaves as its source reads with Synapse's room summary, and what a call in `matrix_2_0` mode changes for
   the room, if anything.
 
-## 10. For the owner to decide before phase 2
+## 10. Decided by the owner on 2026-12-08
 
-1. **Who the room is**: (a) a guest the page registers, (b) a room account in a key file, or both (decision 5; the recommendation
-   is (b) first).
-2. **The licence agreement.** A guest's join with `displayName=` skips the page that says joining accepts the server's SSLA (by
-   default Element's own). Is the room joining as a guest acceptable without that page, or should the room show the agreement's
-   link on the table, or keep to way (b)? *Recommendation:* keep to way (b) until the owner has answered this; if (a) is built,
-   the table shows the agreement's link (`config.json`'s `ssla`) before a guest join, so a person accepts it, not the room.
-3. **A call on another organization's SFU** is refused (decision 2), which keeps "the call stays on your machines" true but turns
-   away federated calls started elsewhere. Keep that, or allow listing another organization's hosts as the way to accept them?
-   *Recommendation:* keep the refusal, with listing another organization's hosts as the one way to accept its calls: the
-   decision stays the organization's, made in **Settings**, and the refusal names the host to add.
-4. **The stack in containers** (section 8): run it in phase 2, before the documents claim anything beyond a stand-in?
-   *Recommendation:* yes. Section 7 finds it feasible with released images, and without it the documents can say only "tested
-   against a stand-in", for a service whose sources section 2 shows are still changing.
+The owner answered "all recommended": each recommendation below, and each decision of section 3 as it was proposed, is the decision.
+
+1. **Who the room is**: the room account in a key file, way (b), first; a guest the page registers, way (a), after it, for
+   organizations that already run a homeserver for guests. The first build makes way (b) only.
+2. **The licence agreement**: the room keeps to way (b), so no guest join skips the page that says joining accepts the server's
+   SSLA. When way (a) is built, the table shows the agreement's link (`config.json`'s `ssla`) before a guest join, so that a person
+   accepts it, not the room.
+3. **A call on another organization's SFU** stays refused (decision 2). Listing another organization's hosts in **Settings** is the
+   one way to accept its calls: the decision stays the organization's, and the refusal names the host to add.
+4. **The stack in containers** (section 8) is run in phase 2, before the documents claim anything beyond a stand-in, and the
+   documents say exactly what it checked.
