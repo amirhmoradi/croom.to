@@ -103,6 +103,7 @@ window.croomCatalog = {"lang": "id", "words": {
   "meeting.host_settings": "Pengaturan rapat",
   "meeting.in_lobby_detail": "Menunggu host mengizinkan ruangan masuk.",
   "meeting.waiting_start_detail": "Menunggu rapat dimulai.",
+  "meeting.accept_and_join": "Terima dan gabung",
   "meeting.join_again": "Gabung lagi",
   "meeting.joining_label": "Bergabung ke {label}",
   "meeting.joining_opening": "TV sedang membuka rapat. Ruangan menekan tombol gabung dengan sendirinya.",

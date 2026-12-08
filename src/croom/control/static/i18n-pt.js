@@ -103,6 +103,7 @@ window.croomCatalog = {"lang": "pt", "words": {
   "meeting.host_settings": "Configurações da reunião",
   "meeting.in_lobby_detail": "Aguardando o anfitrião deixar a sala entrar.",
   "meeting.waiting_start_detail": "Aguardando o início da reunião.",
+  "meeting.accept_and_join": "Aceitar e entrar",
   "meeting.join_again": "Entrar de novo",
   "meeting.joining_label": "Entrando em {label}",
   "meeting.joining_opening": "A TV está abrindo a reunião. A sala clica em Entrar sozinha.",

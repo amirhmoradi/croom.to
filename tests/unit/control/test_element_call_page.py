@@ -7,7 +7,7 @@ import pytest
 
 from croom.meeting.magnify import Magnifier
 from croom.meeting.providers.base import MeetingInfo, MeetingState
-from croom.meeting.providers.element_call import ec_controls
+from croom.meeting.providers.element_call import DEFAULT_SSLA, AgreementNeeded, ec_controls
 from tests.unit.control.test_page import PageServer, browser, fits, open_page, texts  # noqa: F401  (browser is a fixture)
 
 pytest.importorskip("playwright.sync_api")
@@ -66,4 +66,64 @@ def test_a_knock_says_the_room_waits_to_be_let_in(browser):
         page.wait_for_function("document.body.dataset.state === 'joining'", timeout=5000, polling=100)
         assert page.locator("#detail").inner_text() == "Waiting for the host to let the room in."
         assert fits(page)
+        page.close()
+
+
+SSLA = DEFAULT_SSLA                                                       # Element Call's own, the longest a card is likely to show
+PAGE = f"https://{SERVER}/room/#/standup?roomId=!abc123:example.org"     # the call's page as the status names it: never its key
+
+
+def a_room_that_joins_element_call_as_a_guest(server):
+    """The stub meeting refuses a join until the licence agreement comes with it, as the Element Call provider does for a guest join
+    (spec 2026-12-08 Element Call, section 12)."""
+    meeting = an_element_call_room(server)
+    meeting.agreements = []
+    join = meeting.join_meeting
+
+    async def join_or_ask(url, agreement=None, **how):
+        meeting.agreements.append(agreement)
+        if agreement != SSLA:
+            meeting.joins.append((url, how.get("display_name"), how.get("passcode")))
+            failure = AgreementNeeded(SERVER, SSLA)
+            meeting.current_meeting = MeetingInfo(platform="element_call", meeting_id="standup", meeting_url=PAGE,
+                                                  error_message=str(failure), agreement=SSLA)
+            meeting.set_state(MeetingState.ERROR)
+            raise failure
+        return await join(url, **how)
+
+    meeting.join_meeting = join_or_ask
+    return meeting
+
+
+def test_a_guest_join_shows_the_agreement_and_accept_and_join_sends_the_link_again_with_it(browser):
+    with PageServer() as server:
+        meeting = a_room_that_joins_element_call_as_a_guest(server)
+        page = open_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.fill("#link-input", LINK)
+        page.evaluate("document.querySelector('#link-form button[type=submit]').click()")
+        page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000, polling=100)
+        assert page.locator("#detail").inner_text() == str(AgreementNeeded(SERVER, SSLA))
+        assert SSLA in page.locator("#detail").inner_text()
+        assert texts(page, "#actions") == ["Dismiss", "Accept and join"]
+        assert fits(page)
+        page.evaluate("Array.from(document.querySelectorAll('#actions button')).find((b) => b.innerText.includes('Accept')).click()")
+        page.wait_for_function("document.body.dataset.state === 'meeting'", timeout=5000, polling=100)
+        # the link the person typed, with its key, and the agreement shown: never the status's page without the key
+        assert meeting.agreements == [None, SSLA]
+        assert [joined[0] for joined in meeting.joins] == [LINK, LINK]
+        assert errors == []
+        page.close()
+
+
+def test_a_card_on_a_page_that_did_not_start_the_join_offers_only_dismiss(browser):
+    with PageServer() as server:
+        meeting = an_element_call_room(server)
+        page = open_page(browser, server)
+        meeting.current_meeting = MeetingInfo(platform="element_call", meeting_id="standup", meeting_url=PAGE,
+                                              error_message=str(AgreementNeeded(SERVER, SSLA)), agreement=SSLA)
+        meeting.set_state(MeetingState.ERROR)
+        page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000, polling=100)
+        assert texts(page, "#actions") == ["Dismiss"]
         page.close()
