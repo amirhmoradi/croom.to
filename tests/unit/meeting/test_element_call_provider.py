@@ -45,6 +45,7 @@ async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=T
     await provider.initialize()
     if provider._sweep_task is not None:
         await provider._sweep_task         # the startup sweep, done before the test uses the TV
+        stub.requests.clear()
     provider._test_display, provider._test_stub = display, stub
     return provider
 
@@ -338,7 +339,7 @@ class TestTheSession:
 
     async def test_a_session_a_crash_left_is_signed_out_on_the_homeserver_when_the_provider_starts(self, tmp_path):
         """A power cut in a call leaves the session in the profile and alive on the homeserver: the next start ends it at the account's
-        homeserver with its own token, from a blank page of the call server's origin, then clears the storage."""
+        homeserver with its own token, from the call server's config.json, then clears the storage."""
         from croom.meeting.display import TvDisplay
         stub = EcStub()
         display = TvDisplay("about:blank", headless=True)
@@ -356,8 +357,8 @@ class TestTheSession:
             await provider.initialize()
             await provider._sweep_task
             assert stub.logouts == ["syt_crash"] and "syt_crash" not in stub.tokens
-            # read from a blank page the room served itself on the call server's origin: nothing was asked of the call server
-            assert not [url for url in stub.requests if url.startswith(f"https://{SERVER}/")]
+            # read from the call server's config.json, as after a meeting: nothing of Element Call's page ran
+            assert [url for url in stub.requests if url.startswith(f"https://{SERVER}/")] == [f"https://{SERVER}/config.json"]
             assert page.url == "about:blank"                       # the screensaver is back
             await page.goto(f"https://{SERVER}/config.json")
             assert await page.evaluate("Object.keys(localStorage).length") == 0

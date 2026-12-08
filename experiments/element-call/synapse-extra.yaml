@@ -1,0 +1,21 @@
+
+# Croom's Element Call experiment (docs/superpowers/specs/2026-12-08-element-call-design.md, section 8): appended to the
+# homeserver.yaml Synapse generates. Loopback only, removed with `up.sh down`. up.sh puts a random secret in place of @SECRET@.
+public_baseurl: https://matrix.localhost:18443/
+serve_server_wellknown: true
+registration_shared_secret: "@SECRET@"
+enable_registration: false
+experimental_features:
+  msc4143_enabled: true
+max_event_delay_duration: 24h
+rc_message:
+  per_second: 0.5
+  burst_count: 30
+rc_login:
+  address: {per_second: 10, burst_count: 50}
+  account: {per_second: 10, burst_count: 50}
+  failed_attempts: {per_second: 10, burst_count: 50}
+matrix_rtc:
+  transports:
+    - type: livekit
+      livekit_service_url: https://rtc.localhost:18443/livekit/jwt

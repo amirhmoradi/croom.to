@@ -17,8 +17,8 @@ addresses the media server gives, which a browser cannot filter by name.
 The Matrix session Element Call keeps in the browser's storage for the call server is ended on the homeserver (the Client-Server API's
 logout, with the session's own token, from the call's page, as Element Call's own sign-out does) at the end of every meeting, however
 it ended, and the storage of the call server and the homeserver is cleared; both happen again before each join. When the provider starts
-(after a crash or a power cut), a session the storage still holds is ended on the account's homeserver from a blank page of the call
-server's origin the room serves itself, and the storage is cleared. The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
+(after a crash or a power cut), a session the storage still holds is ended on the account's homeserver from the call server's config.json,
+as after a meeting, and the storage is cleared. The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
 an error. The call's link holds the call's key in its fragment: the journal names only the call and its server.
 """
 
@@ -118,11 +118,6 @@ NEEDED = re.compile(r"^/(_matrix/|\.well-known/matrix/|livekit/|sfu/get|get_toke
 LOGIN_ANSWER = re.compile(r"/_matrix/client/(r0|v3)/login/?$")
 ANALYTICS_OFF = "matrix-setting-opt-in-analytics"   # Element Call's src/settings/settings.ts: null is undecided, false is no
 SESSION = "matrix-auth-store"                       # Element Call's src/ClientContext.tsx: the session it keeps
-
-# The page the startup sweep reads a left session from: served by the room itself on the call server's origin, so that nothing is asked
-# of the server and the TV shows only black for a moment
-SWEEP_PATH = "/.croom-sign-out"
-SWEEP_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Croom</title></head><body style="background:#000"></body></html>'
 
 # The page's WebSockets, refused off the list. Playwright's WebSocket routes cannot be taken off a page again, so a script that runs
 # only on the room's listed hosts wraps the page's WebSocket and remembers the address it refused (window.__croomRefusedSocket)
@@ -344,8 +339,7 @@ class ElementCallProvider(MeetingProvider):
 
     async def _sweep(self) -> None:
         """A session a crash or a power cut left in the storage of a call server: ended on the account's homeserver with its own token,
-        from a blank page of that origin the room serves itself (nothing is asked of the call server), then the storage cleared and the
-        screensaver back. Only while the TV has no meeting: a join cancels this, and ends any session itself first."""
+        from each listed server's config.json as after a meeting, then the storage cleared and the screensaver back. Only while the TV has no meeting: a join cancels this, and ends any session itself first."""
         try:
             context = self._display.context
             pages = list(context.pages) if context is not None else []
@@ -356,7 +350,12 @@ class ElementCallProvider(MeetingProvider):
             if account is not None and account["homeserver"] in self._servers and self._display.parked:
                 async with self._session_lock:
                     for server in self._servers:
-                        await self._end_left_session(page, server, f"https://{account['homeserver']}")
+                        try:
+                            await self._end_left_session(page, server, f"https://{account['homeserver']}")
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as e:  # noqa: BLE001 - a server that is down holds nothing to end now
+                            logger.debug(f"No session ended on {server}: {first_line(e)}")
                 if self._display.parked:
                     await self._display.show_idle()
             await self._clear_storage(page, self._servers)
@@ -366,24 +365,15 @@ class ElementCallProvider(MeetingProvider):
             logger.warning(f"Could not end or clear what the browser keeps for the Element Call servers: {first_line(e)}")
 
     async def _end_left_session(self, page, server: str, homeserver_url: str) -> None:
-        address = f"https://{server}{SWEEP_PATH}"
-
-        async def blank(route) -> None:
-            await route.fulfill(status=200, content_type="text/html", body=SWEEP_HTML)
-        await page.route(address, blank)
-        try:
-            await asyncio.wait_for(page.goto(address, wait_until="domcontentloaded"), timeout=self.PAGE_CALL_TIMEOUT_S)
-            ended = await asyncio.wait_for(page.evaluate(END_SESSION, homeserver_url), timeout=self.PAGE_CALL_TIMEOUT_S)
-            if ended == "ended":
-                logger.info(f"Signed out the Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')}")
-            elif ended != "none":
-                logger.warning(f"The Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')} may not have "
-                               f"ended ({ended})")
-        finally:
-            try:
-                await page.unroute(address, blank)
-            except Exception:  # noqa: BLE001
-                pass
+        """From the server's config.json, as after a meeting: a page of the server's own (a page the room served itself would be in no
+        address space, and Chromium refuses its requests to a homeserver on the local network)."""
+        await asyncio.wait_for(page.goto(f"https://{server}/config.json", wait_until="domcontentloaded"), timeout=self.PAGE_CALL_TIMEOUT_S)
+        ended = await asyncio.wait_for(page.evaluate(END_SESSION, homeserver_url), timeout=self.PAGE_CALL_TIMEOUT_S)
+        if ended == "ended":
+            logger.info(f"Signed out the Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')}")
+        elif ended != "none":
+            logger.warning(f"The Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')} may not have "
+                           f"ended ({ended})")
 
     async def shutdown(self) -> None:
         await self._cancel_tasks()
