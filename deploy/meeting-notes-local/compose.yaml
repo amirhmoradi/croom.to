@@ -1,0 +1,119 @@
+# Croom meeting notes on your own network: a speech service and a language model on one computer of yours.
+# README.md beside this file says what the computer needs, how long it takes, and how to point the rooms at it.
+#
+#   docker compose --profile cpu up -d     # a computer with no graphics card
+#   docker compose --profile gpu up -d     # a computer with an NVIDIA card and the NVIDIA Container Toolkit (not tried)
+#
+# A one-shot service downloads the profile's two models into the `models` volume, checks their SHA-256 and exits; the servers
+# start only after it succeeds, and download nothing themselves. Every image is pinned by its digest.
+# Other models: set SPEECH_MODEL_FILE, SPEECH_MODEL_URL, SPEECH_MODEL_SHA256 (or the three TEXT_MODEL_ ones) in a .env file here.
+name: croom-notes
+
+x-fetch: &fetch
+  image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+  user: "0:0"                          # a fresh volume belongs to root
+  entrypoint: ["/bin/sh", "/fetch-models.sh"]
+  volumes:
+    - models:/models
+    - ./fetch-models.sh:/fetch-models.sh:ro
+  restart: "no"
+
+x-speech: &speech
+  # whisper.cpp's server (MIT): the room's OpenAI-style request on /v1/audio/transcriptions, the language found by the model
+  # unless the room names one. The image's entrypoint is `bash -c`, so the command is one string.
+  volumes:
+    - models:/models:ro
+  ports:
+    - "${SPEECH_PORT:-8000}:8080"
+  restart: unless-stopped
+
+x-text: &text
+  # llama.cpp's server (MIT): /v1/chat/completions, one request at a time, a context long enough for a three-hour meeting
+  volumes:
+    - models:/models:ro
+  ports:
+    - "${TEXT_PORT:-8080}:8080"
+  restart: unless-stopped
+
+x-gpu: &gpu
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+
+services:
+  # ---- profile cpu: whisper small, Qwen3 1.7B ----
+  models-cpu:
+    <<: *fetch
+    profiles: [cpu]
+    environment:
+      SPEECH_MODEL_FILE: ${SPEECH_MODEL_FILE:-ggml-small.bin}
+      SPEECH_MODEL_URL: ${SPEECH_MODEL_URL:-https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin}
+      SPEECH_MODEL_SHA256: ${SPEECH_MODEL_SHA256:-1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b}
+      TEXT_MODEL_FILE: ${TEXT_MODEL_FILE:-Qwen3-1.7B-Q4_K_M.gguf}
+      TEXT_MODEL_URL: ${TEXT_MODEL_URL:-https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf}
+      TEXT_MODEL_SHA256: ${TEXT_MODEL_SHA256:-d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5}
+
+  speech-cpu:
+    <<: *speech
+    profiles: [cpu]
+    image: ghcr.io/ggml-org/whisper.cpp:main@sha256:3035ceb84e41a5b80466faeb92fc154d3ed2325ccb6b17d1369bf5afbbe68597
+    command:
+      - >-
+        whisper-server --host 0.0.0.0 --port 8080 --model /models/${SPEECH_MODEL_FILE:-ggml-small.bin}
+        --language auto --threads ${THREADS:-6} --inference-path /v1/audio/transcriptions
+    depends_on:
+      models-cpu:
+        condition: service_completed_successfully
+
+  text-cpu:
+    <<: *text
+    profiles: [cpu]
+    image: ghcr.io/ggml-org/llama.cpp:server-b13043@sha256:fd349ea1bebb5b2eb1e31987260d955261d6c9f2d72bf7768d7922e76f0dcb1a
+    command: ["--model", "/models/${TEXT_MODEL_FILE:-Qwen3-1.7B-Q4_K_M.gguf}", "--alias", "${TEXT_MODEL_NAME:-notes}",
+              "--ctx-size", "${TEXT_CONTEXT:-40960}", "--parallel", "1", "--threads", "${THREADS:-6}",
+              "--jinja", "--chat-template-kwargs", "{\"enable_thinking\": false}", "--no-webui"]
+    depends_on:
+      models-cpu:
+        condition: service_completed_successfully
+
+  # ---- profile gpu: whisper large-v3-turbo, Qwen3 4B Instruct 2507 (not tried: no graphics card on the machine it was written on) ----
+  models-gpu:
+    <<: *fetch
+    profiles: [gpu]
+    environment:
+      SPEECH_MODEL_FILE: ${SPEECH_MODEL_FILE:-ggml-large-v3-turbo-q5_0.bin}
+      SPEECH_MODEL_URL: ${SPEECH_MODEL_URL:-https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin}
+      SPEECH_MODEL_SHA256: ${SPEECH_MODEL_SHA256:-394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2}
+      TEXT_MODEL_FILE: ${TEXT_MODEL_FILE:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
+      TEXT_MODEL_URL: ${TEXT_MODEL_URL:-https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
+      TEXT_MODEL_SHA256: ${TEXT_MODEL_SHA256:-3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597}
+
+  speech-gpu:
+    <<: [*speech, *gpu]
+    profiles: [gpu]
+    image: ghcr.io/ggml-org/whisper.cpp:main-cuda@sha256:ac15296fc2543ccb67b19ba41d4275a85e3e2e2801c17ade2060c747d14fcb05
+    command:
+      - >-
+        whisper-server --host 0.0.0.0 --port 8080 --model /models/${SPEECH_MODEL_FILE:-ggml-large-v3-turbo-q5_0.bin}
+        --language auto --inference-path /v1/audio/transcriptions
+    depends_on:
+      models-gpu:
+        condition: service_completed_successfully
+
+  text-gpu:
+    <<: [*text, *gpu]
+    profiles: [gpu]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13043@sha256:6bbf1bd33f7f5e12bbeb6d6f08c1df30367bb03727521bc222e286ee083eb5e3
+    command: ["--model", "/models/${TEXT_MODEL_FILE:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}", "--alias", "${TEXT_MODEL_NAME:-notes}",
+              "--ctx-size", "${TEXT_CONTEXT:-40960}", "--parallel", "1", "--n-gpu-layers", "999",
+              "--jinja", "--chat-template-kwargs", "{\"enable_thinking\": false}", "--no-webui"]
+    depends_on:
+      models-gpu:
+        condition: service_completed_successfully
+
+volumes:
+  models:
