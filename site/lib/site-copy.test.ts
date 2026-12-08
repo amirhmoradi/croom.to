@@ -578,9 +578,10 @@ describe("pages", () => {
   });
 
   test("privacy: the helpdesk of Report a problem, after the MQTT broker, only when Send is pressed, and its key among the keys", () => {
-    // docs/reference.md, "Report a problem from the table": off by default, sent only at Send, tested against stand-ins only
+    // docs/reference.md, "Report a problem from the table": off by default, sent only at Send, tested against stand-ins and once by
+    // hand against GLPI and Zammad in containers (experiments/helpdesks/), never against an organization's real helpdesk
     expect(texts(SITE_COPY.en.privacy)).toContain(
-      "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, the problems it has noted, the asset tag you gave it, its time zone, how many warnings and errors its log counted in the last day (never a line of it), and the person's note, if they write one. Never a picture or a sound, and nothing said, shown or named in a meeting. Check, in Settings, also reaches the helpdesk, and sends nothing of the room's state. It is off by default, and has been tested against stand-ins only."
+      "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, the problems it has noted, the asset tag you gave it, its time zone, how many warnings and errors its log counted in the last day (never a line of it), and the person's note, if they write one. Never a picture or a sound, and nothing said, shown or named in a meeting. Check, in Settings, also reaches the helpdesk, and sends nothing of the room's state. It is off by default; it has been tested against stand-ins, and once by hand against GLPI and Zammad in containers, never against an organization's real helpdesk."
     );
     for (const l of LANG_CODES) {
       const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
@@ -588,6 +589,8 @@ describe("pages", () => {
       const helpdesk = items.findIndex((i) => i.includes("GLPI"));
       expect(helpdesk, `${l}: the helpdesk is listed, right after the broker`).toBe(broker + 1);
       for (const word of ["GLPI", "Zammad", "webhook"]) expect(items[helpdesk].toLowerCase(), `${l}: ${word}`).toContain(word.toLowerCase());
+      // named twice: among the helpdesks it may be, and in how far it is verified (the run in containers)
+      for (const word of ["GLPI", "Zammad"]) expect(items[helpdesk].split(word).length - 1, `${l}: ${word} twice`).toBe(2);
       const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the helpdesk's key`).toContain(HELPDESK_KEY[l]);
       expect(keys.indexOf(HELPDESK_KEY[l]), `${l}: after the MQTT broker's password`).toBeGreaterThan(keys.indexOf(MQTT_PASSWORD[l]));
