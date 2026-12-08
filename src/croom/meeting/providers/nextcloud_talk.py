@@ -180,6 +180,7 @@ class NextcloudTalkProvider(MeetingProvider):
     PRESS_POLL_S = 0.25        # a press's new state looked for this often
     CONFIRM_S = 5              # a press shows its new state within this, or is a refusal
     BUTTON_WAIT_S = 20         # a button the room needs is on the page within this, or the join says which
+    PAGE_REFRESH_S = 30        # Talk's page refreshes the conversation this often without the high-performance backend (App.vue)
     PAGE_CALL_TIMEOUT_S = 10
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many page reads in a row without the call, and it is gone
@@ -532,6 +533,7 @@ class NextcloudTalkProvider(MeetingProvider):
         toggled = False              # the device dialog's toggles set
         pressed_at = {}              # when each button was pressed, by its name
         missing: Optional[float] = None   # since when no button the room could press has been on the page
+        catching_up = 0.0            # until when Talk's page may still show a wait the API says is over
         waiting = ""
         while True:
             reading = await self._read()
@@ -570,6 +572,8 @@ class NextcloudTalkProvider(MeetingProvider):
                             # let in, or the call started: the room presses its way in from here, with the time a join has
                             deadline = max(deadline, time.monotonic() + self.CONNECT_TIMEOUT_S)
                             pressed_at.clear()
+                            # the page learns it at its next refresh of the conversation (a real Talk 25: about 20 s after a lift)
+                            catching_up = time.monotonic() + self.PAGE_REFRESH_S
                         waiting = why
                         if why:
                             missing = None
@@ -600,8 +604,10 @@ class NextcloudTalkProvider(MeetingProvider):
                                 named = await self._rename(name)
                             if await self._press([START, JOIN]):
                                 pressed_at["call"] = now
-                    elif reading.get("leave") or lately("call") or lately("dialog"):
-                        missing = None             # the call's page is coming, or the room has just pressed its way towards it
+                    elif reading.get("leave") or lately("call") or lately("dialog") or now < catching_up:
+                        # the call's page is coming, the room has just pressed its way towards it, or Talk's page has not yet
+                        # refreshed the conversation since the room was let in
+                        missing = None
                     else:
                         # No button the room can press, none pressed lately, and Talk lets the room start or join the call
                         missing = missing if missing is not None else now
