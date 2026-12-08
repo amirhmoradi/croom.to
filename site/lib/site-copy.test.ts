@@ -438,7 +438,7 @@ describe("pages", () => {
   test("privacy: the helpdesk of Report a problem, after the MQTT broker, only when Send is pressed, and its key among the keys", () => {
     // docs/reference.md, "Report a problem from the table": off by default, sent only at Send, tested against stand-ins only
     expect(texts(SITE_COPY.en.privacy)).toContain(
-      "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, and the problems it has noted. Never a picture or a sound, and nothing said, shown or named in a meeting. It is off by default, and has been tested against stand-ins only."
+      "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, the problems it has noted, the asset tag you gave it, its time zone, how many warnings and errors its log counted in the last day (never a line of it), and the person's note, if they write one. Never a picture or a sound, and nothing said, shown or named in a meeting. Check, in Settings, also reaches the helpdesk, and sends nothing of the room's state. It is off by default, and has been tested against stand-ins only."
     );
     for (const l of LANG_CODES) {
       const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
