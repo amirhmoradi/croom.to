@@ -28,11 +28,14 @@
 /*
  * A table, a card grid or the calculator inside a reading page: wide when the
  * screen has room, centered on the text column; as wide as the column on a
- * phone. Only on a block whose parent spans the whole column.
+ * phone. Only on a block whose parent spans the whole column, and never on a
+ * box that also holds running text. 100cqw is the width of the container
+ * ContentPage puts around the column (the body's content box): unlike 100vw,
+ * it leaves out a desktop scrollbar, so the block keeps the page's 16 px gutter.
  */
 @utility breakout {
-  width: min(var(--container-wide), 100vw - 2rem);
-  margin-inline: calc((100% - min(var(--container-wide), 100vw - 2rem)) / 2);
+  width: min(var(--container-wide), 100cqw);
+  margin-inline: calc((100% - min(var(--container-wide), 100cqw)) / 2);
 }
 
 /*

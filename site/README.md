@@ -63,7 +63,8 @@ may be narrower: `max-w-2xl` for a lead, the device frames' own sizes):
 A reading page (hardware, cost, sovereignty, a comparison…) keeps its text in the reading column. A table or a card grid in it
 takes the class `breakout`: it widens to 1024 px when the screen has room, centered on the column, so it lines up with the home
 page's sections, and stays as wide as the column on a phone. Put `breakout` only on a block whose parent spans the whole column,
-and never on a single column of text, which would make its lines too long.
+and never on a box that holds running text or on a two-column table, whose lines would grow too long or whose columns would
+drift apart. It measures from the container `ContentPage` puts around the column, so a desktop scrollbar does not eat the gutter.
 
 ## Pictures in place of text
 
