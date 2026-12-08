@@ -480,10 +480,15 @@ class CalDAVCalendarProvider(CalendarProvider):
         try:
             location, description = event.text("LOCATION"), event.text("DESCRIPTION")
             conference = [p.value.strip() for name in LINK_PROPERTIES for p in event.all(name)]
-            # A Nextcloud Talk conversation that Nextcloud Calendar puts in the location is a link on the room's Talk servers
-            # (spec 2026-12-08 Nextcloud Talk)
+            # A link on one of the room's own servers, for every platform it names servers for, as the other calendars read it; a
+            # Nextcloud Talk conversation that Nextcloud Calendar puts in the location is one on its Talk servers (spec 2026-12-08
+            # Nextcloud Talk)
             meeting_url, platform = choose_link(None, *conference, location, description, jitsi_domains=self.jitsi_domains,
-                                                joins_teams=self.joins_teams, nextcloud_talk_domains=self.nextcloud_talk_domains)
+                                                joins_teams=self.joins_teams,
+                                                bigbluebutton_domains=self.bigbluebutton_domains,
+                                                lasuite_meet_domains=self.lasuite_meet_domains,
+                                                nextcloud_talk_domains=self.nextcloud_talk_domains,
+                                                element_call_domains=self.element_call_domains)
             private = event.text("CLASS").strip().upper() in ("PRIVATE", "CONFIDENTIAL")
             attendees, response = [], "accepted"
             me = self._username.lower()

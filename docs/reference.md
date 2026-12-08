@@ -824,8 +824,8 @@ CalDAV, the standard way to read and write a calendar on a server (RFC 4791). Th
 its calendar: the week from an hour back, every occurrence of a recurring meeting, checked every 15 seconds like the other calendars.
 
 **What a CalDAV room does.** It shows the calendar's bookings on the room page, the door sign and the TV; **Join now** joins a
-booking with a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet servers, and a Teams link when the room joins
-Teams. The link is looked for in the booking's conference properties (`CONFERENCE`, `X-GOOGLE-CONFERENCE`,
+booking with a Zoom or Google Meet link, or a link on one of the room's Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or
+Element Call servers, and a Teams link when the room joins Teams. The link is looked for in the booking's conference properties (`CONFERENCE`, `X-GOOGLE-CONFERENCE`,
 `X-MICROSOFT-SKYPETEAMSMEETINGURL`), its `URL`, its location and its description, and a Zoom passcode in the location and the
 description. A booking marked private (`CLASS:PRIVATE` or `CONFIDENTIAL`) is shown as "Private meeting". **Use now**, **Book room**,
 **Cancel**, **End now**, the booking Laptop mode makes and the release of a booking nobody came to work as for a Google room.
@@ -907,7 +907,8 @@ kept and sent when it does."
 ### What was tried, and how
 
 The tests run the real provider, the real bookings and the real calendar service against a stand-in CalDAV server over TLS
-(`tests/unit/calendar/test_caldav_provider.py`, `test_caldav_bookings.py`, and the iCalendar reader in `test_ical.py`). By hand, on
+(`tests/unit/calendar/test_caldav_provider.py`, `test_caldav_bookings.py`, a link on each platform's servers in
+`test_caldav_server_lists.py`, and the iCalendar reader in `test_ical.py`). By hand, on
 a development machine, against two servers in containers:
 
 - **Radicale** 3.9.3 (`tomsquest/docker-radicale`, with Radicale's own TLS and a certificate made for the trial).

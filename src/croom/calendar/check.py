@@ -226,6 +226,10 @@ async def check_caldav_calendar(
         return 1
     provider = (provider_factory or CalDAVCalendarProvider)()
     provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
+    provider.bigbluebutton_domains = _bigbluebutton_domains(config)
+    provider.lasuite_meet_domains = _lasuite_meet_domains(config)
+    provider.nextcloud_talk_domains = _nextcloud_talk_domains(config)
+    provider.element_call_domains = _element_call_domains(config)
     provider.joins_teams = _joins_teams(config)
     url, username = calendar.caldav_url.strip(), calendar.caldav_username.strip()
     if not await provider.authenticate({"url": url, "username": username, "password_file": calendar.caldav_credentials_path}):
