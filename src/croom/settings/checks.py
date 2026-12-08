@@ -32,6 +32,9 @@ What each one looks at:
   request, no tries, as Settings has it saved: a short file "Croom test, <room>, <date and time>.md" into the folder (which a file drop
   cannot remove afterwards), or a webhook of type meeting_notes.test with no notes, and what came back in the room's words. Never a
   word of a meeting, and never the password or secret.
+- **element_call**: Element Call's servers and room account as Settings has them, and each Matrix session of the room's account that
+  the room could not sign out yet (croom.meeting.element_call_kept: a server could not be reached), with since when and why, and
+  what to do. It opens no connection, and neither the password nor a session's token is part of what it says.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
@@ -59,6 +62,7 @@ NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https")
 NAMES += ("building",)       # building systems over MQTT (spec 2026-12-07)
 NAMES += ("helpdesk",)       # Report a problem (spec 2026-12-08)
 NAMES += ("notes_send",)     # Send a test to the meeting notes' destination (spec 2026-12-08 notes to your tools)
+NAMES += ("element_call",)   # Element Call's account and the sessions the room could not sign out yet (task T-014)
 HTTPS_CONNECT_S = 5.0             # the HTTPS check's own connection, to the room device itself
 AUTHORITY_WARN_DAYS = 90          # the check does not pass once the authority has this little left: someone must make a new one
 
@@ -96,6 +100,7 @@ class Checks:
         self._runs["helpdesk"] = self._helpdesk_check
         self._sender = sender                           # croom.notes.destination.Sender unless a test gives its own
         self._runs["notes_send"] = self._notes_send_check
+        self._runs["element_call"] = self._element_call_check
 
     def running(self, name: str) -> bool:
         return name in self._running
@@ -333,6 +338,56 @@ class Checks:
             print("A signed webhook of type meeting_notes.test, with no notes, was taken (a 2xx answer): the notes can be sent "
                   "there.", file=out)
         return 0
+
+    async def _element_call_check(self, out: TextIO) -> int:
+        """Element Call (task T-014): its servers and room account as Settings has them, and the Matrix sessions the room could not sign
+        out yet (croom.meeting.element_call_kept), each without its token. It opens no connection."""
+        from croom.links import jitsi_domains
+        from croom.meeting import element_call_kept
+        from croom.meeting.element_call_auth import read_account
+        config = self._load_config()
+        meeting = config.meeting
+        ok = True
+        if "element_call" not in (meeting.platforms or []):
+            print("Element Call is not one of the room's platforms (the Meetings page): the room joins no Element Call call.", file=out)
+            ok = False
+        servers = jitsi_domains(meeting.element_call_domains)
+        if servers:
+            print(f"Element Call servers: {', '.join(servers)}", file=out)
+        else:
+            print("No Element Call servers are named (Element Call servers, on the Meetings page).", file=out)
+            ok = False
+        account = await asyncio.to_thread(read_account, meeting.element_call_credentials_path)
+        if account is not None:
+            print(f"Room account {account['user']} on {account['homeserver']}", file=out)
+        else:
+            print("No Element Call room account the room can read: upload it on the Meetings page (Element Call room account).",
+                  file=out)
+            ok = False
+        try:
+            path = element_call_kept.path_in(config.resolve_data_dir())
+        except OSError as e:
+            print(f"The room's data folder cannot be used ({e}): the sessions the room could not sign out are kept in memory only.",
+                  file=out)
+            return 1
+        waiting = await asyncio.to_thread(element_call_kept.waiting, path)
+        if not waiting:
+            print("No Matrix session of the room's account is waiting to be signed out.", file=out)
+            return 0 if ok else 1
+        for one in waiting:
+            try:
+                since = datetime.fromisoformat(one["since"]).astimezone().strftime("%Y-%m-%d %H:%M")
+            except ValueError:
+                since = one["since"] or "an unknown time"
+            print(f"Not signed out yet: the Matrix session of {one['user_id'] or 'the room'} (device {one['device_id'] or 'unknown'}) "
+                  f"on {one['homeserver']}, kept since {since} ({one['reason'] or 'no reason kept'}).", file=out)
+        print("The room tries again when it starts and before each Element Call join. The homeserver's administrator can sign these "
+              "devices out now (in Synapse's admin API, or from any Matrix client signed in as the room's account); the room then "
+              "forgets them at its next try.", file=out)
+        for homeserver in dict.fromkeys(one["homeserver"] for one in waiting if one["homeserver"] not in servers):
+            print(f"{homeserver} is not one of the room's Element Call servers, so the room does not try it again: sign the device out "
+                  f"there, then delete {path}.", file=out)
+        return 1
 
 
 def _platforms(meeting: Any) -> Optional[list]:

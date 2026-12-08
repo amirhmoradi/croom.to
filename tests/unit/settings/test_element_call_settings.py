@@ -101,3 +101,64 @@ async def test_an_uploaded_account_is_saved_by_the_helper_and_never_in_the_confi
     response = await client.post("/api/settings/credentials/element_call", data=upload({"password": PASSWORD}), headers=unlocked)
     assert response.status == 400 and "not an Element Call room account" in (await response.json())["error"]
     assert config_of(admin)["meeting"] == {"element_call_credentials_path": str(saved)}
+
+
+# --- Settings › Check › Element Call (task T-014): the account, and the sessions the room could not sign out yet
+
+
+def ec_config(tmp_path, platform=True, account=True):
+    from croom.core.config import Config
+    config = Config()
+    config.data_dir = str(tmp_path / "data")
+    config.meeting.platforms = ["zoom", "element_call"] if platform else ["zoom"]
+    config.meeting.element_call_domains = ["call.example.org", "matrix.example.org"]
+    if account:
+        path = tmp_path / "element-call-credentials.json"
+        path.write_text(json.dumps(ACCOUNT))
+        config.meeting.element_call_credentials_path = str(path)
+    return config
+
+
+async def test_the_check_says_the_account_and_that_no_session_is_waiting(tmp_path):
+    from croom.settings.checks import NAMES, Checks
+    assert "element_call" in NAMES
+    config = ec_config(tmp_path)
+    answer = await Checks(lambda: config).run("element_call")
+    assert answer["ok"] is True
+    assert answer["text"].splitlines() == [
+        "Element Call servers: call.example.org, matrix.example.org",
+        "Room account @room-4:example.org on matrix.example.org",
+        "No Matrix session of the room's account is waiting to be signed out."]
+    assert PASSWORD not in answer["text"]
+
+
+async def test_the_check_says_each_session_waiting_and_never_its_token(tmp_path):
+    from croom.meeting import element_call_kept
+    from croom.settings.checks import Checks
+    config = ec_config(tmp_path)
+    (tmp_path / "data").mkdir()
+    element_call_kept.write(element_call_kept.path_in(tmp_path / "data"), [
+        element_call_kept.entry("matrix.example.org", {"user_id": "@room-4:example.org", "device_id": "OLDDEVICE",
+                                                       "access_token": "syt_secret_token"}, "the homeserver could not be reached"),
+        element_call_kept.entry("matrix.gone.org", {"user_id": "@room-4:gone.org", "device_id": "GONE", "access_token": "syt_gone"},
+                                "the homeserver answered 502")])
+    answer = await Checks(lambda: config).run("element_call")
+    text = answer["text"]
+    assert answer["ok"] is False and "syt_secret_token" not in text and "syt_gone" not in text
+    assert ("Not signed out yet: the Matrix session of @room-4:example.org (device OLDDEVICE) on matrix.example.org, kept since "
+            in text) and "(the homeserver could not be reached)." in text
+    assert "the Matrix session of @room-4:gone.org (device GONE) on matrix.gone.org" in text
+    assert ("The room tries again when it starts and before each Element Call join. The homeserver's administrator can sign these "
+            "devices out now (in Synapse's admin API, or from any Matrix client signed in as the room's account)") in text
+    assert ("matrix.gone.org is not one of the room's Element Call servers, so the room does not try it again: sign the device out "
+            "there, then delete " + element_call_kept.path_in(tmp_path / "data")) in text
+
+
+async def test_the_check_says_what_is_missing(tmp_path):
+    from croom.settings.checks import Checks
+    answer = await Checks(lambda: ec_config(tmp_path, platform=False, account=False)).run("element_call")
+    assert answer["ok"] is False
+    assert answer["text"].splitlines()[0] == ("Element Call is not one of the room's platforms (the Meetings page): the room joins no "
+                                              "Element Call call.")
+    assert ("No Element Call room account the room can read: upload it on the Meetings page (Element Call room account)."
+            in answer["text"])

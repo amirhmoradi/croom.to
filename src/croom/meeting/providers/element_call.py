@@ -20,7 +20,9 @@ The Matrix session Element Call keeps in the browser's storage for the call serv
 logout, with the session's own token, from the call's page, as Element Call's own sign-out does) at the end of every meeting, however
 it ended, and the storage of the call server and the homeserver is cleared; both happen again before each join. When the provider starts
 (after a crash or a power cut), a session the storage still holds is ended on the account's homeserver from the call server's config.json,
-as after a meeting, and the storage is cleared. The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
+as after a meeting, and the storage is cleared. A session the homeserver did not end (it, or the call server, could not be reached) is
+taken out of the storage first and kept in the room's data folder, mode 600 (croom.meeting.element_call_kept), and the room tries again,
+from a page of the homeserver itself, when it starts and before each join (task T-014). The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
 an error. The call's link holds the call's key in its fragment: the journal names only the call and its server.
 """
 
@@ -34,6 +36,7 @@ from urllib.parse import urlsplit
 
 from croom.core.config import Config
 from croom.links import ElementCallLink, jitsi_domain, jitsi_domains, link_element_call
+from croom.meeting import element_call_kept
 from croom.meeting.element_call_auth import read_account
 from croom.meeting.magnify import Magnifier
 from croom.meeting.providers.base import MeetingControlError, MeetingInfo, MeetingProvider, MeetingState
@@ -205,6 +208,36 @@ END_SESSION = """async (homeserver) => {
   }
 }"""
 
+# The session in the storage of the page's origin, with its token: read only to keep a session its homeserver did not end
+READ_SESSION = """() => {
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem("matrix-auth-store") || "null"); } catch (e) { session = null; }
+  if (!session || !session.access_token) return null;
+  return { user_id: String(session.user_id || ""), device_id: String(session.device_id || ""), access_token: String(session.access_token) };
+}"""
+
+# A kept session's token ended on its homeserver, from a page of the homeserver itself (same origin); the answer is only what happened
+SIGN_OUT = """async (token) => {
+  try {
+    const answer = await fetch("/_matrix/client/v3/logout", {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
+    return answer.ok || answer.status === 401 ? "ended" : "status " + answer.status;
+  } catch (e) {
+    return "unreachable";
+  }
+}"""
+BLANK = "<!DOCTYPE html><html><head><title>Croom</title></head><body></body></html>"
+CALL_SERVER_DOWN = "the call server could not be reached"
+
+
+def not_ended(answer: str) -> str:
+    """Why a session was not ended, from END_SESSION's or SIGN_OUT's answer."""
+    if answer.startswith("status "):
+        return f"the homeserver answered {answer.removeprefix('status ')}"
+    if answer == "no answer":
+        return "the homeserver did not answer"
+    return "the homeserver could not be reached"
+
 
 def first_line(error: BaseException) -> str:
     """An error's first line for the journal, at most 120 characters; its kind when it has no words (a timeout has none)."""
@@ -260,10 +293,13 @@ class ElementCallProvider(MeetingProvider):
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many reads in a row without the call, and it is gone
 
-    def __init__(self, servers: Sequence[str], credentials_path: str = "", display=None, language: str = "en"):
+    def __init__(self, servers: Sequence[str], credentials_path: str = "", display=None, language: str = "en", kept_path: str = ""):
         super().__init__()
         self._servers: List[str] = jitsi_domains(servers)
         self._credentials_path = credentials_path or ""
+        # The sessions the room could not sign out yet: in this file (mode 600), and in memory only when it cannot be written
+        self._kept_path = kept_path or ""
+        self._kept_memory: List[Dict[str, str]] = []
         # The page in the room's language when Element Call has it (spec, decision 6), its end views read by the keys of its language file
         self._language = EC_LANGUAGES.get(str(language or "en"), "en")
         self._strings: Dict[str, str] = {}      # a title the page may show -> its key, from the language files the page fetched
@@ -299,8 +335,14 @@ class ElementCallProvider(MeetingProvider):
         if not servers:
             logger.warning("meeting.platforms names element_call, but meeting.element_call_domains names no server: the room has no "
                            "Element Call call it can join. Name the servers in Settings, Meetings")
+        try:
+            kept_path = element_call_kept.path_in(config.resolve_data_dir())
+        except OSError as e:
+            logger.warning(f"No data folder for the Element Call sessions the room could not sign out yet ({e}): they are kept in "
+                           "memory until the room software stops")
+            kept_path = ""
         return cls(servers, credentials_path=config.meeting.element_call_credentials_path, display=display,
-                   language=config.room.language)
+                   language=config.room.language, kept_path=kept_path)
 
     def _reset_meeting(self) -> None:
         self._magnifier = Magnifier()
@@ -341,7 +383,9 @@ class ElementCallProvider(MeetingProvider):
 
     async def _sweep(self) -> None:
         """A session a crash or a power cut left in the storage of a call server: ended on the account's homeserver with its own token,
-        from each listed server's config.json as after a meeting, then the storage cleared and the screensaver back. Only while the TV has no meeting: a join cancels this, and ends any session itself first."""
+        from each listed server's config.json as after a meeting, or kept when it could not be (a server down); the sessions kept
+        earlier tried again; then the storage cleared and the screensaver back. Only while the TV has no meeting: a join cancels this,
+        and ends any session itself first."""
         try:
             context = self._display.context
             pages = list(context.pages) if context is not None else []
@@ -349,33 +393,182 @@ class ElementCallProvider(MeetingProvider):
                 return
             page = pages[0]
             account = read_account(self._credentials_path)
-            if account is not None and account["homeserver"] in self._servers and self._display.parked:
+            cleared = list(self._servers)
+            if self._display.parked:
+                moved = False       # whether the TV's page left the screensaver
                 async with self._session_lock:
-                    for server in self._servers:
-                        try:
-                            await self._end_left_session(page, server, f"https://{account['homeserver']}")
-                        except asyncio.CancelledError:
-                            raise
-                        except Exception as e:  # noqa: BLE001 - a server that is down holds nothing to end now
-                            logger.debug(f"No session ended on {server}: {first_line(e)}")
-                if self._display.parked:
-                    await self._display.show_idle()
-            await self._clear_storage(page, self._servers)
+                    if account is not None and account["homeserver"] in self._servers:
+                        moved = True
+                        for server in self._servers:
+                            try:
+                                await self._end_or_keep(page, server, account["homeserver"])
+                            except asyncio.CancelledError:
+                                raise
+                            except Exception as e:  # noqa: BLE001 - left in the browser: the next start or join reads it again
+                                cleared.remove(server)
+                                logger.warning(f"Could not read the session Element Call keeps for {server} ({first_line(e)}): it is "
+                                               "left in the browser and read again at the next start or join")
+                    moved = await self._sign_out_kept(page) or moved
+                if moved and self._display.parked:
+                    try:
+                        await self._display.show_idle()
+                    except Exception as e:  # noqa: BLE001 - the storage is cleared all the same
+                        logger.warning(f"Could not give the TV its screensaver back after the Element Call sign-out: {first_line(e)}")
+            await self._clear_storage(page, cleared)
         except asyncio.CancelledError:
             raise
         except Exception as e:  # noqa: BLE001 - the next join ends and clears it again
             logger.warning(f"Could not end or clear what the browser keeps for the Element Call servers: {first_line(e)}")
 
-    async def _end_left_session(self, page, server: str, homeserver_url: str) -> None:
-        """From the server's config.json, as after a meeting: a page of the server's own (a page the room served itself would be in no
-        address space, and Chromium refuses its requests to a homeserver on the local network)."""
-        await asyncio.wait_for(page.goto(f"https://{server}/config.json", wait_until="domcontentloaded"), timeout=self.PAGE_CALL_TIMEOUT_S)
-        ended = await asyncio.wait_for(page.evaluate(END_SESSION, homeserver_url), timeout=self.PAGE_CALL_TIMEOUT_S)
+    async def _end_or_keep(self, page, server: str, homeserver: str) -> None:
+        """The session the server's storage holds, ended on its homeserver with its own token, from the server's config.json (a page
+        the room served itself would be in no address space, and Chromium refuses its requests to a homeserver on the local network).
+        When the homeserver does not end it, or the server cannot be reached, it is taken out of the storage and kept, so the storage
+        may be cleared. Raises when the storage could not be read at all (it is then not to be cleared)."""
+        try:
+            await asyncio.wait_for(page.goto(f"https://{server}/config.json", wait_until="domcontentloaded"),
+                                   timeout=self.PAGE_CALL_TIMEOUT_S)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 - the server cannot be reached: its storage read from a page the room answers itself
+            session = await self._read_offline(page, server)
+            if session is not None:
+                self._keep(homeserver, session, CALL_SERVER_DOWN)
+            return
+        try:
+            ended = await asyncio.wait_for(page.evaluate(END_SESSION, f"https://{homeserver}"), timeout=self.PAGE_CALL_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            ended = "no answer"
         if ended == "ended":
-            logger.info(f"Signed out the Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')}")
-        elif ended != "none":
-            logger.warning(f"The Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')} may not have "
-                           f"ended ({ended})")
+            logger.info(f"Signed out the Matrix session left on {homeserver}")
+        if ended in ("ended", "none"):
+            return
+        session = await asyncio.wait_for(page.evaluate(READ_SESSION), timeout=self.PAGE_CALL_TIMEOUT_S)
+        if session is not None:
+            self._keep(homeserver, session, not_ended(str(ended)))
+
+    async def _read_offline(self, page, server: str) -> Optional[Dict[str, str]]:
+        """The session in the server's storage, read from a page of its origin that Playwright answers (no request leaves)."""
+        address = f"https://{server}/config.json"
+
+        async def blank(route) -> None:
+            await route.fulfill(status=200, content_type="text/html", body=BLANK)
+        await page.route(address, blank)
+        try:
+            await self._settle(page)
+            await asyncio.wait_for(page.goto(address, wait_until="domcontentloaded"), timeout=self.PAGE_CALL_TIMEOUT_S)
+            return await asyncio.wait_for(page.evaluate(READ_SESSION), timeout=self.PAGE_CALL_TIMEOUT_S)
+        finally:
+            try:
+                await page.unroute(address, blank)
+            except Exception:  # noqa: BLE001 - the page may be gone
+                pass
+
+    async def _settle(self, page) -> None:
+        """After a load that failed: Chromium goes on to its error page, which cuts short the next load (the screensaver's too, found
+        against the real stack): the page on about:blank, once that has landed."""
+        for _ in range(3):
+            try:
+                await asyncio.wait_for(page.goto("about:blank"), timeout=self.PAGE_CALL_TIMEOUT_S)
+                return
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 - interrupted by the error page: once more
+                await asyncio.sleep(0.2)
+
+    # ------------------------------------------------------------------
+    # The sessions kept until their homeserver ends them (task T-014)
+    # ------------------------------------------------------------------
+
+    def _kept(self) -> List[Dict[str, str]]:
+        sessions = element_call_kept.read(self._kept_path)
+        tokens = {kept["access_token"] for kept in sessions}
+        return sessions + [kept for kept in self._kept_memory if kept["access_token"] not in tokens]
+
+    def _save_kept(self, sessions: List[Dict[str, str]]) -> bool:
+        if self._kept_path:
+            try:
+                element_call_kept.write(self._kept_path, sessions)
+                self._kept_memory = []
+                return True
+            except OSError as e:
+                logger.warning(f"Could not save the Element Call sessions the room could not sign out yet to {self._kept_path} ({e}): "
+                               "they are kept in memory until the room software stops")
+        self._kept_memory = list(sessions)
+        return False
+
+    def _keep(self, homeserver: str, session: Dict[str, Any], reason: str) -> None:
+        """A session its homeserver did not end, kept until it does. Its token is in the file and nowhere else."""
+        token = str(session.get("access_token") or "")
+        if not token:
+            return
+        kept = self._kept()
+        earlier = next((one for one in kept if one["access_token"] == token), None)
+        if earlier is not None:
+            earlier["reason"] = reason
+        else:
+            kept.append(element_call_kept.entry(homeserver, session, reason))
+        where = self._kept_path if self._save_kept(kept) else "memory"
+        logger.warning(f"Could not sign out the Matrix session of {session.get('user_id') or 'the room'} on {homeserver} ({reason}): "
+                       f"the room keeps it in {where}, readable only by the room's user, and tries again when it starts and before "
+                       "each Element Call join (Settings, Check, Element Call)")
+
+    async def _sign_out_kept(self, page) -> bool:
+        """The kept sessions whose homeserver is on the room's list, ended from a page of the homeserver itself; a session ended is
+        forgotten, one that is not keeps the latest reason. A homeserver no longer listed is not reached: its sessions stay, said on
+        the Check page. All of it waits at most one page call's limit (PAGE_CALL_TIMEOUT_S), so a homeserver that never answers
+        holds a join that long and no longer: at the first wait that runs out, the sessions not tried yet stay kept as they were.
+        Whether the page was sent anywhere."""
+        kept = self._kept()
+        if not kept:
+            return False
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + self.PAGE_CALL_TIMEOUT_S
+        changed = False
+        for homeserver in dict.fromkeys(one["homeserver"] for one in kept if one["homeserver"] in self._servers):
+            left = deadline - loop.time()
+            if left <= 0:
+                break
+            mine = [one for one in kept if one["homeserver"] == homeserver]
+            changed = True
+            try:
+                await asyncio.wait_for(page.goto(f"https://{homeserver}/_matrix/client/versions", wait_until="domcontentloaded"),
+                                       timeout=left)
+                reached = "yes"
+            except asyncio.CancelledError:
+                raise
+            except asyncio.TimeoutError:
+                reached = "no answer"
+                await self._settle(page)
+            except Exception:  # noqa: BLE001
+                reached = "unreachable"
+                await self._settle(page)
+            for one in mine:
+                if reached != "yes":
+                    answer = reached
+                else:
+                    left = deadline - loop.time()
+                    if left <= 0:
+                        break                      # the rest stay kept as they were, for the next try
+                    try:
+                        answer = await asyncio.wait_for(page.evaluate(SIGN_OUT, one["access_token"]), timeout=left)
+                    except asyncio.TimeoutError:
+                        answer = "no answer"
+                if answer == "ended":
+                    kept.remove(one)
+                    logger.info(f"Signed out the Matrix session of {one['user_id'] or 'the room'} on {homeserver} that the room had "
+                                f"kept since {one['since']}")
+                    continue
+                one["reason"] = not_ended(str(answer))
+                logger.warning(f"Still could not sign out the Matrix session of {one['user_id'] or 'the room'} on {homeserver} "
+                               f"({one['reason']}): the room tries again when it starts and before each Element Call join")
+                if answer == "no answer":
+                    break                          # a homeserver that does not answer is not asked again now
+            if loop.time() >= deadline:
+                break
+        if changed:
+            self._save_kept(kept)
+        return changed
 
     async def shutdown(self) -> None:
         await self._cancel_tasks()
@@ -567,25 +760,26 @@ class ElementCallProvider(MeetingProvider):
                     pass
 
     async def _end_session(self) -> None:
-        """The session the call server's storage holds, ended on its homeserver with its own token, from a page of the call server that
-        runs nothing of Element Call (its config.json); then the storage of the call server and the homeserver cleared. The page may be
-        anywhere, or gone."""
+        """The sessions kept earlier tried again (task T-014); then the session the call server's storage holds, ended on its
+        homeserver with its own token, from a page of the call server that runs nothing of Element Call (its config.json), or kept when
+        it could not be; then the storage of the call server and the homeserver cleared. The page may be anywhere, or gone."""
         if not self._server or self._page is None:
             return
         async with self._session_lock:
             try:
-                await asyncio.wait_for(self._page.goto(f"https://{self._server}/config.json", wait_until="domcontentloaded"),
-                                       timeout=self.PAGE_CALL_TIMEOUT_S)
-                ended = await self._evaluate(END_SESSION, self._homeserver_url)
-                if ended not in ("none", "ended"):
-                    logger.warning(f"The room's Matrix session on {self._homeserver or self._server} may not have ended ({ended})")
-                elif ended == "ended":
-                    logger.info(f"Signed the room out of {self._homeserver or self._server}")
-            except Exception as e:  # noqa: BLE001 - the storage is cleared in any case
-                logger.warning(f"Could not end the room's Matrix session on {self._homeserver or self._server}: "
-                               f"{first_line(e)}")
+                await self._sign_out_kept(self._page)
+            except Exception as e:  # noqa: BLE001 - they stay kept
+                logger.warning(f"Could not try again to sign out the Matrix sessions the room keeps: {first_line(e)}")
+            clear = [s for s in (self._server, self._homeserver) if s]
+            if self._homeserver:
+                try:
+                    await self._end_or_keep(self._page, self._server, self._homeserver)
+                except Exception as e:  # noqa: BLE001 - left in the browser: the next start or join reads it again
+                    clear.remove(self._server)
+                    logger.warning(f"Could not end the room's Matrix session on {self._homeserver}, nor read it to keep it "
+                                   f"({first_line(e)}): it is left in the browser and read again at the next start or join")
             try:
-                await self._clear_storage(self._page, [s for s in (self._server, self._homeserver) if s])
+                await self._clear_storage(self._page, clear)
             except Exception as e:  # noqa: BLE001
                 logger.warning(f"Could not clear what the browser keeps for {self._server}: {e}")
 

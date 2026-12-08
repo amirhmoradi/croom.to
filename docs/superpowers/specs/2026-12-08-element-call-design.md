@@ -342,7 +342,12 @@ Both happen again before each join. When the provider starts, a session a crash 
 own token, from each listed server's config.json as after a meeting, then the storage is cleared and the screensaver comes back.
 Two lighter ways failed: CDP's `DOMStorage.getDOMStorageItems` needs a frame of that origin, and a blank page the room serves itself
 on that origin (a Playwright route) is in no address space, so Chromium refuses its requests to a homeserver on the loopback or the
-local network (found against the stack in containers). A room with no Google profile keeps the TV's browser in a temporary folder that the display deletes
+local network (found against the stack in containers). A session the homeserver did not end, because it or the call server could
+not be reached (task T-014, after the keeper's re-review), is read out of the storage (from the call server's config.json, or, when
+that server is down, from a page Playwright answers on its origin, which reads local storage well enough) and kept in
+`/var/lib/croom/element-call-sign-out.json`, mode 600, before the storage is cleared; the room tries again from a page of the
+homeserver itself (`/_matrix/client/versions`, so the logout is same-origin) when it starts and before each join, says it in a
+warning without the token, and lists it on Settings › Check › Element Call. A room with no Google profile keeps the TV's browser in a temporary folder that the display deletes
 at start: there a crash leaves the session alive on the homeserver with no copy on the room, and the homeserver's administrator signs
 it out. (Signing out every session of the account at each sign-in, `/logout/all`, would clear those too, but only when the account is
 this room's alone: offered to the owner, not built.) WebSockets off the list are refused by a
