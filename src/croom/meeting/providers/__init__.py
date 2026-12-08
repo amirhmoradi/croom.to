@@ -11,6 +11,7 @@ from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingSt
 from croom.meeting.providers.bigbluebutton import BigBlueButtonProvider
 from croom.meeting.providers.google_meet import GoogleMeetProvider
 from croom.meeting.providers.jitsi import JitsiProvider
+from croom.meeting.providers.lasuite_meet import LaSuiteMeetProvider
 from croom.meeting.providers.teams import TeamsProvider
 from croom.meeting.providers.zoom import ZoomProvider
 from croom.meeting.providers.webex import WebexProvider
@@ -23,7 +24,7 @@ def get_provider(platform: str) -> type:
     Get provider class for platform name.
 
     Args:
-        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi', 'bigbluebutton')
+        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi', 'bigbluebutton', 'lasuite_meet')
 
     Returns:
         Provider class
@@ -60,6 +61,9 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
     if platform == "bigbluebutton":
         # BigBlueButton on the room's own servers (spec 2026-12-07): its links too are known by the room's list
         return BigBlueButtonProvider.from_config(config, display)
+    if platform == "lasuite_meet":
+        # La Suite Meet on the room's own servers (spec 2026-12-08): its links too are known by the room's list
+        return LaSuiteMeetProvider.from_config(config, display)
     if platform == "teams":
         # Teams through the organization's Azure Communication Services resource (spec 2026-11-29 Teams)
         return TeamsProvider.from_config(config, display)
@@ -76,6 +80,7 @@ def get_all_providers() -> dict:
         "webex": WebexProvider,
         "jitsi": JitsiProvider,
         "bigbluebutton": BigBlueButtonProvider,
+        "lasuite_meet": LaSuiteMeetProvider,
     }
 
 
@@ -86,6 +91,7 @@ __all__ = [
     "BigBlueButtonProvider",
     "GoogleMeetProvider",
     "JitsiProvider",
+    "LaSuiteMeetProvider",
     "TeamsProvider",
     "ZoomProvider",
     "WebexProvider",
