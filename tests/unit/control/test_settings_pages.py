@@ -443,3 +443,47 @@ def test_the_services_keys_are_typed_and_check_says_what_each_service_answered_a
         assert KEY not in page.content() and KEY not in admin.config.read_text()
         assert errors == [] and fits(page)
         page.close()
+
+
+def test_a_check_that_outlasts_the_unlocked_minutes_is_shown_when_the_page_is_opened_again(browser, tmp_path):  # noqa: F811
+    # 2026-12-08: the long text is given the language model's time limit (20 minutes by default), longer than Settings stays unlocked
+    from tests.unit.control.test_settings_page import enter, wait_title
+    from tests.unit.notes.stand_in import ServicesThread
+
+    admin = helper(tmp_path)
+    with ServicesThread() as services, PageServer(admin=admin, config_file=admin.config) as server:
+        services.key = None                                   # servers on the room's network that ask for no key
+        services.misbehave["completions"] = "slow_long"
+        services.delay = 2.0
+        admin.config.write_text(CONFIG + f"notes:\n  speech_address: {services.openai_address}\n  speech_model: whisper-1\n"
+                                         f"  text_address: {services.openai_address}\n  text_model: llama3.3\n")
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        open_settings_page(page, "ai")
+        assert "if Settings locks meanwhile, the answer is shown here when you open this page again" in page.locator(
+            ".settings-after").inner_text()
+        page.click(".notes-check")
+        page.wait_for_function("document.querySelector('.notes-check-result').textContent.startsWith('Checking')", timeout=5000)
+        page.click("#settings-lock")                          # as the 5 minutes running out does, with the Check still going
+        wait_title(page, "Enter the PIN")
+        for _ in range(100):                                  # the long text sent
+            if len(services.requests) == 3:
+                break
+            page.wait_for_timeout(100)
+        page.wait_for_timeout(int(services.delay * 1000) + 1500)   # the long text answered after its delay, and back at the page
+        enter(page, "2468")
+        page.wait_for_function("document.body.dataset.view === 'settings'", timeout=5000)
+        open_settings_page(page, "ai")
+        page.wait_for_function("document.querySelector('.notes-check-verdict') !== null", timeout=5000)
+        assert page.locator(".notes-check-verdict").inner_text() == "Both services answered"
+        assert page.locator(".notes-check-when").inner_text().startswith("This check finished at ")
+        assert page.locator(".notes-check-when").inner_text().endswith(", while this page was closed")
+        text = page.locator(".notes-service[data-service='text']")
+        assert text.locator(".notes-service-line").nth(1).inner_text().startswith("Read a text as long as an hour's meeting whole")
+        assert not page.locator(".notes-check").is_disabled() and fits(page)
+        page.click("#back-from-settings")                     # shown once: the page opened again starts empty
+        open_settings_page(page, "ai")
+        assert page.locator(".notes-check-result").inner_text() == ""
+        assert errors == []
+        page.close()
