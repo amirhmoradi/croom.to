@@ -16,6 +16,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [A room's first run](#a-rooms-first-run): the quick start's room, the address on the TV, **Get started**
   - [Install from the package](#install-from-the-package): the installer as a `.deb`, and what `apt remove` does
   - [Start from the SD card image](#start-from-the-sd-card-image): a card that installs the room at its first start
+  - [Check a release](#check-a-release): the Sigstore signature beside each release file, and the bills of materials; no room checks them yet
   - [A PC as the room computer](#a-pc-as-the-room-computer)
   - [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar)
   - [Read a calendar on your own server (CalDAV)](#read-a-calendar-on-your-own-server-caldav): Nextcloud, Radicale and others; tried in containers, not in a real room
@@ -272,7 +273,9 @@ the project has published one, build it from a clone: `bash packaging/build-deb.
 `dist/croom_<version>_all.deb` (it needs `dpkg-deb` only, and installs nothing). The workflow
 `.github/workflows/package.yml` builds and checks the package on demand, on a tag `v*` and when a change touches it, keeps
 it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes. There is **no apt
-repository**: `apt upgrade` finds no newer package by itself.
+repository**: `apt upgrade` finds no newer package by itself. Beside the file a release carries its Sigstore signature,
+`croom_<version>_all.deb.sigstore.json`, and its bill of materials, `croom_<version>_all.cdx.json`
+([Check a release](#check-a-release)).
 
 **The package is the installer, not the room's software.** It carries `installer/install.sh` as it was at the commit the
 package was built from (`/usr/share/croom/installer/install.sh`, with that commit in `/usr/share/croom/COMMIT`) and the
@@ -360,7 +363,10 @@ Releases that carry it are tagged `v<version>` on GitHub. Until the project has 
 `bash image/build-image.sh` writes it to `dist/`. The build needs no root (it writes inside the image file with mtools
 and `debugfs`), downloads Raspberry Pi's image (1.4 GB) and checks its SHA-256, and needs about 10 GB of disk. The
 workflow `.github/workflows/image.yml` builds and inspects the image on demand, on a tag `v*` and when a change touches
-it, keeps it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes.
+it, keeps it as a workflow artifact, and on a tag attaches it to a draft release that the maintainer publishes. Beside the
+file a release carries its Sigstore signature and the image's bill of materials,
+`croom-<version>-for-raspberry-pi-arm64.cdx.json`: Raspberry Pi OS's installed packages and the five files added
+([Check a release](#check-a-release)).
 
 ### Write the card and start the room
 
@@ -441,6 +447,77 @@ and never reached Raspberry Pi OS. It showed nothing about the first start.
 card, that the installer finishes when a service runs it on a freshly started Raspberry Pi OS, and that the TV then
 shows the room's address: none of it has been seen. Nor has Raspberry Pi Imager's customisation with this image, or how
 long the first start takes.
+
+## Check a release
+
+Each release tagged `v<version>` carries, beside its files, a Sigstore signature for each one and bills of materials in
+CycloneDX 1.6 (JSON) that list what each is made of. The door sign's releases, `door-sign-<versionCode>`, carry the same
+for the APK. **No release has been signed yet**: the workflows were checked against stand-ins, and the first tag will make
+the first real signature ([What was verified of signed releases](#what-was-verified-of-signed-releases)). **A room does
+not check signatures yet**: it still installs commits of its branch, as
+[Updates from a mirror of your own](#updates-from-a-mirror-of-your-own) says.
+
+| File | What it is |
+|---|---|
+| `<file>.sigstore.json` | Beside every file below, and beside the package, the image and `app-release.apk`: Sigstore's bundle, which holds the certificate Sigstore's Fulcio issued to the release job's run, the signature, and the entry in Sigstore's public transparency log (Rekor). |
+| `croom_<version>_all.cdx.json` | The package: every file it installs, with its SHA-256, and the packages it depends on, by name only (apt chooses their versions on the machine). |
+| `croom-<version>-room.cdx.json` | The room's libraries as pip chose them for the tagged commit on the day of the release, on Python 3.11 and 3.13, amd64 and arm64 (each component says where it was found), and the browser Playwright downloads. A room that builds this version later may get newer libraries: its dependencies are version ranges. |
+| `croom-dashboard-<version>.cdx.json` | The dashboard's backend and web app libraries, from their lock files, and what is in the image CI built from the tag; that image's ID is in the file. No dashboard image is published, and a build of your own has another ID. |
+| `croom-<version>-for-raspberry-pi-arm64.cdx.json` | The SD card image: the packages its dpkg status says are installed, and the five files Croom adds. A package's address takes the system's name (`debian`): the dpkg status does not say whether a package came from Debian's archive or Raspberry Pi's. |
+| `croom-<version>.release.json` | The release statement: the repository, the tag, the commit, and the SHA-256 of the room's, the package's and the dashboard's bills of materials. It is written for a room to read before it installs a version, which no room does yet. |
+| `door-sign-<versionCode>.cdx.json` | The door sign app: the libraries of its release build, and the people model with its SHA-256. |
+
+**Who signs.** No key signs the Sigstore signatures, and none is kept for them: each is made by a release job of this repository (`package.yml`,
+`image.yml` or `door-sign.yml`) running on the tag, with a certificate that Sigstore issues for a few minutes against that
+run's GitHub identity. The job waits in the GitHub environment `release` until the project's owner approves the run, and
+refuses to sign when that environment asks for no reviewer. Before it attaches anything it verifies each signature twice,
+with Sigstore's trusted root of the day and with the one the release's own commit carries
+(`src/croom/admin/sigstore-trusted-root.json`, refreshed by a weekly workflow that proposes a new one in an issue), and checks that the certificate names
+the repository, the workflow, the tag, the commit, the environment `release` and one of GitHub's own runners. The door
+sign's APK is built by the workflow with no key; only its release job, after the approval, signs it with the door sign's
+Android key, kept in the `release` environment's secrets and given to that job alone, then keyless. That Android key is
+the only key the releases use.
+
+**Check a file** with cosign 3, the version the workflows sign with (whether older versions read these bundles was not
+tried). The package, for example:
+
+```bash
+cosign verify-blob croom_2.4.0_all.deb --bundle croom_2.4.0_all.deb.sigstore.json \
+    --certificate-identity https://github.com/amirhmoradi/croom.to/.github/workflows/package.yml@refs/tags/v2.4.0 \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The identity names the workflow that signed: `image.yml` for the image and its bill of materials,
+`door-sign.yml@refs/tags/door-sign-<versionCode>` for the door sign's files, `package.yml` for every other file. Without a
+route to Sigstore, add `--trusted-root sigstore-trusted-root.json`, a copy of `src/croom/admin/sigstore-trusted-root.json` at
+the release's tag. To also see that the run waited for the owner, check the certificate's environment and commit with the
+repository's own script (it needs Python's `cryptography`):
+
+```bash
+python3 .github/scripts/release.py check-cert croom_2.4.0_all.deb.sigstore.json \
+    --repository https://github.com/amirhmoradi/croom.to --workflow package.yml --tag v2.4.0 \
+    --commit <the tag's commit> --environment release
+```
+
+The design, and what comes next (a room that installs signed versions only, a bill of materials a room writes of itself):
+`docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md`.
+
+### What was verified of signed releases
+
+- **The scripts' own tests** (`tests/unit/release`): the package's bill of materials from a package the test builds; the
+  image's from a small image made for the test (`tests/unit/image/test_build_image.py`, which needs mtools); the joining of
+  the CycloneDX tools' lists from small documents of their shape; the check of a certificate against real certificates that
+  Sigstore issued to other projects' release runs (one in an environment `release`, one in none, one issued to a Google
+  account) and against certificates made for the test; the refusal to sign without a reviewer against GitHub's documented
+  answer; the signing script against a stand-in for cosign.
+- **The trusted root a release carries**: sigstore-python 4.6.0 verified a real keyless bundle (cosign's own release of
+  2026-11-25) against it, in a container with no network.
+- **The bills of materials, in CI**: the workflows make them on each pull request that touches them (the room's libraries
+  on four platforms, the dashboard's lock files and image, the image's packages, the door sign's libraries).
+- **Not verified:** a signature made by a release job, the gate's answer from GitHub, the door sign's Android signing in the
+  workflow, and attaching to a draft with immutable releases on: all of these run only on a tag after the owner's approval,
+  and the first release will be the first try. No room checks a signature.
+
 
 ## A PC as the room computer
 
@@ -2319,7 +2396,8 @@ names its own index (`index-url`) and, with a private authority,
 Playwright's download host for the meeting browser: `--browser-download-host` names a
 mirror of it (`PLAYWRIGHT_DOWNLOAD_HOST`). The table Pi's own setup may install system
 packages from the system's sources. Commits are not signature-checked: the room trusts
-what the mirror serves over HTTPS.
+what the mirror serves over HTTPS. Releases carry signatures ([Check a release](#check-a-release)),
+which a room does not check yet.
 
 **What was verified.** Against a stand-in HTTPS git server (git's own `http-backend`, smart
 and dumb) in the tests, and by hand against Forgejo 11 in a container (newest, titles,
@@ -3309,10 +3387,10 @@ the plan holds the how, step by step with the code.
 | The room's state for building systems over MQTT: booked, in use, the people count while it is counted and the next booking's start (its title only when allowed), retained at QoS 1 under `croom/<room id>/` with a last will, found by Home Assistant's MQTT discovery; a publish-only MQTT 3.1.1 client in the standard library; TLS always, or no encryption on this network only; the password as a key file; **Check**, then **Building systems**; off by default | [spec](../docs/superpowers/specs/2026-12-07-building-systems-mqtt-design.md) | — |
 | Meeting notes of a Jitsi call from the Jitsi server's own transcription, instead of the room recording the call: how a participant receives the server's lines (the IFrame API's `transcriptionChunkReceived`, each line from one person's microphone), what the server's administrator must enable, and the owner's decisions of 2026-12-08 (names typed in the call, only a transcription already running, the recording when there is none, off by default). Built, and tested against a stand-in for Jitsi's script and stand-in services only, never against a Jitsi server that transcribes | [spec](../docs/superpowers/specs/2026-12-08-notes-from-jitsi-transcription-design.md) | [plan](../docs/superpowers/plans/2026-12-08-notes-from-jitsi-transcription.md) |
 | Element Call (Matrix) on servers the organization names: a design only, written before any code and waiting for the owner's decisions (a guest the call's page registers, or a room account in a key file; every host the TV reaches on the room's list, so a call on another organization's media server is not joined); nothing of it is built | [spec](../docs/superpowers/specs/2026-12-08-element-call-design.md) | — |
-| Signed releases and a bill of materials: a design, written on 2026-12-08 and not built. It proposes Sigstore signatures made by the release workflow (or with a key the owner holds), a CycloneDX bill of materials for each release file, and a mode in which a room installs only signed versions, checked on the room with no call to Sigstore; nothing is signed yet | [spec](../docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md) | — |
 | Report a problem from the table: a button on the room page opens a ticket in the organization's own helpdesk (GLPI, Zammad, a mail address or a webhook), sent by the room itself, with its software, its devices and the problems it has noted, and no line of its log. Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error; off by default. Tested against stand-ins only | [spec](../docs/superpowers/specs/2026-12-08-report-a-problem-design.md) | — |
 | Nextcloud Talk calls, joined as a guest by a conversation's public link on servers the room lists: a design written before the code and not built yet; its facts read from Talk's sources and documentation and checked against Nextcloud 35 with Talk 25 in a container | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
 | Meeting notes sent to the organization's own tools, decided by the owner on 2026-12-08 and built: one destination named in **Settings**, a WebDAV folder (Nextcloud, with a file drop the room can add to and not read) or a webhook signed by Standard Webhooks; named on the table's card and ticked for each meeting; text only, once the notes are written, never the link and never sound; the tries of the mail; **Send a test**. Tested against stand-ins, and run once against Nextcloud 35 and a Standard Webhooks receiver in containers; never in a real room. Matrix, Mattermost, Outline, BookStack and La Suite Docs later | [spec](../docs/superpowers/specs/2026-12-08-notes-to-your-tools-design.md) | [plan](../docs/superpowers/plans/2026-12-08-notes-to-your-tools.md) |
+| Signed releases and a bill of materials: decided by the owner on 2026-12-08 (keyless Sigstore signatures, CycloneDX). Its phase 2 is built: every release file signed by its release job in the `release` environment, which waits for the owner and refuses to sign without a reviewer; each signature verified against the trusted root a room carries; bills of materials for the package, the room's libraries, the dashboard, the image and the door sign; the door sign's APK built and signed in Actions. Nothing has been signed by a real release yet. Phase 3, a room that installs signed versions only, is not built | [spec](../docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md) | [plan](../docs/superpowers/plans/2026-12-08-signed-releases.md) |
 
 ### Decisions worth knowing before changing things
 
@@ -3362,6 +3440,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | A PC as the room computer or the table screen | Verified in containers only (Debian 13 and Ubuntu 24.04). Never yet on real PC hardware. | [What was verified, and how](#what-was-verified-and-how) |
 | The SD card image for a Raspberry Pi | Built from Raspberry Pi's image, read back and compared with it. Two tries at an emulator did not reach Raspberry Pi OS. Never yet started on a Raspberry Pi. | [What was verified of the image](#what-was-verified-of-the-image) |
 | The package (`croom_<version>_all.deb`) and `croom-setup` | Installed, upgraded, removed and purged in containers (Debian 12 and 13, Ubuntu 24.04; x86-64 and arm64). Never yet on a Raspberry Pi or on real PC hardware. | [What was verified of the package](#what-was-verified-of-the-package) |
+| Signed releases and their bills of materials | The release jobs and their scripts are tested against a stand-in for cosign, GitHub's documented answers and real Sigstore certificates of other projects' runs; the bills of materials are made by the workflows on each pull request that touches them. No release has been signed yet, and no room checks a signature. | [Check a release](#check-a-release) |
 | A Microsoft 365 room calendar, read and booked in | Verified against a stand-in for Microsoft Graph only, never against a real tenant. | [Read a Microsoft 365 room calendar](#read-a-microsoft-365-room-calendar) |
 | A calendar on your own server (CalDAV), read and booked in | Tested against a stand-in and Radicale and Nextcloud in containers, not in a real room. SOGo, Baïkal, Open-Xchange and Zimbra not tried. | [What was tried, and how](#what-was-tried-and-how) |
 | Jitsi Meet, on a server you name | Tested against a stand-in for a Jitsi Meet server, and tried against a self-hosted server in containers with a headless browser. Never in a real room with a camera, a microphone and a TV. | [What was verified of Jitsi Meet, and how](#what-was-verified-of-jitsi-meet-and-how) |

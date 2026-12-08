@@ -4,13 +4,20 @@
 #   build    builds the croom package, then the image: Raspberry Pi OS as
 #            Raspberry Pi publishes it (its SHA-256 is checked), with the
 #            first-start files added; reads the packed image back and
-#            inspects it; keeps it as a workflow artifact
-#   release  on a tag v* only: attaches the image to the DRAFT release for
-#            the tag, beside the package (package.yml)
+#            inspects it; writes its bill of materials from the image itself
+#            (croom-<version>-for-raspberry-pi-arm64.cdx.json); keeps both as
+#            a workflow artifact
+#   release  on a tag v* only, in the `release` environment, after the owner
+#            approves the run: signs the image and its bill of materials
+#            keyless (Sigstore), verifies each signature, and attaches them to
+#            the DRAFT release for the tag, beside the package (package.yml)
+#
+# Signed releases and the bills of materials:
+# docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md.
 #
 # When it runs: on demand, on a tag v*, and on a pull request that touches the
-# image's files. Nothing here tags or publishes: the owner tags, reads the
-# draft release and publishes it.
+# image's files. Nothing here tags or publishes: the owner tags, approves the
+# release job, reads the draft release and publishes it.
 #
 # The build needs no root, no loop device and no emulator: it writes inside
 # the image file (mtools, debugfs). The image is built and inspected here. It
@@ -19,7 +26,8 @@
 # House rules, as in ci.yml: the workflow only reads the repository (the
 # release job alone may write, and only on a tag), actions are pinned by
 # commit SHA, checkout leaves no credentials behind, every job has a time
-# limit.
+# limit. Only the release job may ask GitHub for an identity token, which is
+# what a keyless signature is made with.
 
 name: Image
 
@@ -28,6 +36,8 @@ on:
     branches: [main]
     paths:
       - "image/**"
+      - ".github/scripts/sbom.py"
+      - ".github/scripts/sign_release_files.sh"
       - ".github/workflows/image.yml"
   push:
     tags: ["v*"]
@@ -83,6 +93,14 @@ jobs:
           bash image/build-image.sh --inspect dist/*.img.xz --work "$RUNNER_TEMP/inspect-work"
           rm -rf "$RUNNER_TEMP/inspect-work"
 
+      # What is in the image, read back from the packed file: the packages its
+      # dpkg status says are installed, and the files the build adds.
+      - name: The image's bill of materials
+        run: |
+          image=$(ls dist/*.img.xz)
+          bash image/build-image.sh --sbom "$image" --work "$RUNNER_TEMP/sbom-work" "${image%.img.xz}.cdx.json"
+          rm -rf "$RUNNER_TEMP/sbom-work"
+
       # GitHub refuses a release asset of 2 GiB or more.
       - name: The image fits a release
         run: |
@@ -99,35 +117,60 @@ jobs:
           compression-level: 0
 
   release:
-    # Only on a tag: the image and its SHA-256 go to the draft release for
-    # that tag. One at a time with package.yml's release job (the same
-    # concurrency group), so that both attach to one draft.
-    name: Attach to a draft release
+    # Only on a tag. The job waits in the `release` environment for the
+    # owner's approval, and refuses to sign if the environment asks for no
+    # reviewer; then the image and its bill of materials are signed, each
+    # signature verified, and the files go to the draft release for that tag.
+    # One at a time with package.yml's release job (the same concurrency
+    # group), so that both attach to one draft.
+    name: Sign and attach to a draft release
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    environment: release
     concurrency:
       group: release-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
       contents: write
+      id-token: write   # the keyless signature: Fulcio issues a certificate against this job's token
+      actions: read     # the gate reads the environment's protection rules
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
+      COMMIT: ${{ github.sha }}
+      WORKFLOW: image.yml
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse to sign unless the release environment waits for a reviewer
+        run: gh api "repos/$GH_REPO/environments/release" | python3 .github/scripts/release.py gate
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: croom-image
           path: dist
 
-      - name: Attach the image
+      # The installer's own pinned cosign (it checks the binary's SHA-256).
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign each file and verify it as a person would
         run: |
+          python3 -c "import cryptography" 2> /dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-cryptography; }
           cd dist && sha256sum --check ./*.sha256
+          bash ../.github/scripts/sign_release_files.sh ./*.img.xz ./*.cdx.json
+
+      - name: Attach the image and its signatures
+        run: |
+          cd dist
+          files=(./*.img.xz ./*.sha256 ./*.cdx.json ./*.sigstore.json)
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" ./*.img.xz ./*.sha256 --clobber
+            gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" ./*.img.xz ./*.sha256 --draft --verify-tag --title "Croom $TAG" \
-              --notes "Croom's SD card image for a Raspberry Pi 4 or 5: Raspberry Pi OS (64-bit, with the desktop) with a first start that installs the room. It was built and inspected, and has never yet been started on a Raspberry Pi. How to write the card, and what was checked: docs/reference.md, \"Start from the SD card image\". Raspberry Pi is a trademark of Raspberry Pi Ltd."
+            gh release create "$TAG" "${files[@]}" --draft --verify-tag --title "Croom $TAG" \
+              --notes "Croom's SD card image for a Raspberry Pi 4 or 5: Raspberry Pi OS (64-bit, with the desktop) with a first start that installs the room. It was built and inspected, and has never yet been started on a Raspberry Pi. How to write the card, and what was checked: docs/reference.md, \"Start from the SD card image\". Each file has a Sigstore signature beside it (.sigstore.json), made by this repository's release workflow, and the image's bill of materials is beside it (.cdx.json): how to check them is in docs/reference.md, \"Check a release\". Raspberry Pi is a trademark of Raspberry Pi Ltd."
           fi
