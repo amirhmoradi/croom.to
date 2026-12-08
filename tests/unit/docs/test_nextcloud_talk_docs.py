@@ -127,6 +127,8 @@ def test_no_copy_of_talk_claims_that_no_page_off_the_list_loads():
     assert "opens no page" not in talk_row and "a redirect from the server loads before the room ends it" in talk_row
     assert "Talk's default); a page of those calls that leaves them ends the join, though a redirect from the server loads first." in README_FLAT
     assert "loads no page" not in SECTION_FLAT and "not Nextcloud's sign-in" not in FLAT
+    spec = (REPO / "docs" / "superpowers" / "specs" / "2026-12-08-nextcloud-talk-design.md").read_text(encoding="utf-8")
+    assert "never loaded" not in " ".join(spec.split())
     assert "as it does there when a page asks for a camera" not in SECTION_FLAT
     for manual in MANUALS:
         assert "a page of those calls that leaves them ends the join (a redirect from the server loads first)" in manual

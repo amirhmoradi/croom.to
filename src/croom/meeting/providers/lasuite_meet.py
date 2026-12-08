@@ -7,8 +7,9 @@ and the waiting room by the answers La Suite Meet's own page gets from its backe
 the page, or is disabled, is not offered.
 
 A link is a La Suite Meet call only when its host is on the room's list (meeting.lasuite_meet_domains), and while the provider has the
-TV's page no page on any other host is loaded: a sign-in sent to an identity provider, or a page that goes on to another host, ends
-the join, naming it.
+TV's page a page on any other host ends the join or the call, naming it: a navigation the page starts there (a sign-in sent to an
+identity provider, another host) is refused, and one a server redirects there (the guard sees only a navigation's first address)
+loads, and is read and ended.
 """
 
 import asyncio

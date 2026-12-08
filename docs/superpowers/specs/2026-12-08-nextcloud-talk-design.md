@@ -129,8 +129,9 @@ Chromium (section 8).
 3. **A link is Talk's only when its host is on the room's list** (`meeting.nextcloud_talk_domains`, **Nextcloud Talk servers** in
    **Settings**, then **Meetings**), read as the Jitsi list is: a host, with a port when it has one, matched exactly; named so that
    the three lists read alike. The list is empty by default. **Every page the join goes through is on the list**: the room watches
-   every address the TV's page is sent to while it joins and while it is in the call, and a page on a host that is not listed is
-   never loaded; the join ends naming the host, as BigBlueButton's does. A link on a host on both the Jitsi and the Talk lists is
+   every address the TV's page is sent to while it joins and while it is in the call: a navigation the page starts to a host that
+   is not listed is refused, and one a server redirects there loads before the room reads it and ends the join, naming the host
+   (corrected 2026-12-08, T-009: the guard sees only a navigation's first address), as BigBlueButton's does. A link on a host on both the Jitsi and the Talk lists is
    Talk's when its path is a Talk call's (decision 4), and Jitsi's otherwise.
 4. **The links the room joins:** `https://<server>[/<path>]/call/<token>` and `…/index.php/call/<token>`, the token as Talk
    allows it; a link written with `http://` is joined over `https`; its query and fragment are dropped. *Not joined:* a link

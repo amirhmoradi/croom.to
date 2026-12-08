@@ -127,7 +127,8 @@ class TestSettings:
         assert {"value": "lasuite_meet", "label": "La Suite Meet"} in fields["meeting.platforms"]["choices"]
         servers = fields["meeting.lasuite_meet_domains"]
         assert (servers["label"], servers["kind"], servers["max_items"]) == ("La Suite Meet servers", "list", 8)
-        assert "no page of the call on any other server is opened" in servers["help"]
+        # A server's redirect loads before the room reads it: the help never says no page off the list is opened
+        assert "a page of the call that leaves them ends the join" in servers["help"] and "is opened" not in servers["help"]
         assert page["values"]["meeting.lasuite_meet_domains"] == [] and "lasuite_meet" not in page["values"]["meeting.platforms"]
 
     async def test_the_servers_are_saved_as_names_and_nothing_else_is_taken(self, client, admin, unlocked):
