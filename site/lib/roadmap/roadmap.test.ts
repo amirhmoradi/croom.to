@@ -46,10 +46,14 @@ describe("roadmap", () => {
 
   test("English: what is built is not promised again, and what is only tested says so", () => {
     const en = Object.fromEntries(ROADMAP.map((i) => [i.id, i.text.en]));
-    expect(en["real-hardware"].body).toContain("So are HTTPS on the room's pages, the room's screens in other languages, joining Microsoft Teams, Jitsi Meet and BigBlueButton, Meeting notes, calendars on your own server (CalDAV), the room's state for building systems (MQTT), updates from a mirror and the dashboard's metrics and alerts.");
-    expect(en["real-hardware"].body).toContain("CalDAV against Radicale and Nextcloud; MQTT against Mosquitto and Home Assistant; a mirror on Forgejo; the metrics and alerts with Prometheus, Grafana and ntfy;");
-    expect(en["real-hardware"].body).toContain("BigBlueButton was tested against a stand-in only.");
-    expect(en["real-hardware"].body).toContain("no room has been in a real Teams or BigBlueButton meeting, and no room has taken notes with a real microphone");
+    expect(en["real-hardware"].body).toContain("So are HTTPS on the room's pages, the room's screens in other languages, joining Microsoft Teams, Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk and Element Call, Meeting notes and where they are sent, calendars on your own server (CalDAV), the room's state for building systems (MQTT), reporting a problem, updates from a mirror and the dashboard's metrics and alerts.");
+    expect(en["real-hardware"].body).toContain("CalDAV against Radicale and Nextcloud; MQTT against Mosquitto and Home Assistant; a mirror on Forgejo; the metrics and alerts with Prometheus, Grafana and ntfy; a report of a problem sent to GLPI and Zammad; Meeting notes sent to Nextcloud and to a webhook receiver;");
+    // docs/reference.md: BigBlueButton, Nextcloud Talk and Element Call joined calls on real servers in containers; La Suite Meet's server only answered.
+    expect(en["real-hardware"].body).toContain("The room also joined real calls in containers, with a made-up camera and microphone: on BigBlueButton 4.0.2 with Greenlight 3.9, with a moderator in a second browser; on Nextcloud Talk, with nobody else in the call; and on Element Call, as its own account and as a guest, alone.");
+    expect(en["real-hardware"].body).toContain("but the room has not joined a call there yet.");
+    expect(en["real-hardware"].body).toContain("Teams was tested against a stand-in only.");
+    expect(en["real-hardware"].body).toContain("no room has been in a real Teams meeting or in a call where real people hear each other on any platform, and no room has taken notes with a real microphone");
+    expect(en["real-hardware"].body).not.toContain("BigBlueButton was tested against a stand-in only");
     expect(en["ai-with-your-provider"].title).toBe("More AI help in the room, with the provider you choose");
     expect(en["ai-with-your-provider"].body).toContain("Meeting notes are built");
     expect(en["ai-with-your-provider"].body).toContain("kept in the room or also mailed to the meeting's organizer. Next: live captions and translation.");
