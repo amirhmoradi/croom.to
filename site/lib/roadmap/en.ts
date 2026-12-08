@@ -25,10 +25,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "Joining calls on La Suite Meet, the open-source video service the French state built for its civil servants, on a server you host or one you name.",
   },
-  "webex": {
-    title: "Webex",
-    body: "Joining Webex meetings from the room itself. Today, Laptop mode covers those calls.",
-  },
   "settings-in-more-languages": {
     title: "Settings in more languages",
     body: "The door sign, the TV page and the table's everyday screens follow the room's language. Settings, and the messages the room software writes, are still in English.",

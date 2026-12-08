@@ -132,7 +132,7 @@ export const GUIDES_NL: Guide[] = [
       },
       {
         q: "Kan de ruimte deelnemen aan Microsoft Teams of Webex?",
-        a: "Aan Webex nog niet. Aan Teams wel, waar je organisatie Azure Communication Services inricht; getest met een nabootsing, nooit in een echte vergadering. De ruimte neemt deel aan Zoom en Google Meet. Voor andere gesprekken kan Laptop mode de camera en de tv van de ruimte uitlenen aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
+        a: "Aan Webex niet. Aan Teams wel, waar je organisatie Azure Communication Services inricht; getest met een nabootsing, nooit in een echte vergadering. De ruimte neemt deel aan Zoom en Google Meet. Voor andere gesprekken kan Laptop mode de camera en de tv van de ruimte uitlenen aan een laptop op tafel, in ruimtes die de bijbehorende USB-switch hebben.",
       },
     ],
     updated: "2026-11-29",

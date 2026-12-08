@@ -55,7 +55,7 @@ export const SITE_NL: SiteCopy = {
       works: "Heeft in echte ruimtes gedraaid.",
       partly: "Werkt, met een beperking.",
       standIn: "Getest in een container of met een nabootsing. Nog niet in het echt geprobeerd.",
-      notYet: "Niet gebouwd, of niet ondersteund.",
+      no: "Niet gebouwd, of niet ondersteund.",
     },
   },
   landing: {
@@ -319,7 +319,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Eerlijk is eerlijk: het is jong",
         paras: [
-          "Croom neemt nog niet deel aan Webex, en heeft nog nooit deelgenomen aan een echte Teams-vergadering: de deelname aan Teams is alleen getest met een nabootsing. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
+          "Croom neemt niet deel aan Webex, en heeft nog nooit deelgenomen aan een echte Teams-vergadering: de deelname aan Teams is alleen getest met een nabootsing. De pagina's van de ruimte vragen geen aanmelding, en HTTPS beschermt alleen een scherm dat de eigen autoriteit van de ruimte vertrouwt, dus ruimtes horen op een netwerk dat je vertrouwt.",
           "Het meeste van Croom is gebouwd en gebruikt in echte vergaderruimtes, op een Raspberry Pi. Dit project heeft het zelf nog niet op echte hardware geverifieerd. De nieuwere onderdelen zijn alleen getest in containers of met nabootsingen: de snelle start, een pc als computer van de ruimte, de bediening van de tv, de Microsoft 365-agenda, Jitsi Meet, deelnemen aan Microsoft Teams en de vergadernotities. Op de startpagina staat bij elk onderdeel aangegeven welke van de twee het is.",
         ],
       },

@@ -53,7 +53,7 @@ export const SITE_ID: SiteCopy = {
       works: "Sudah berjalan di ruangan sungguhan.",
       partly: "Berfungsi, dengan batasan.",
       standIn: "Diuji di container atau dengan simulasi. Belum dicoba pada yang sungguhan.",
-      notYet: "Belum dibuat, atau tidak didukung.",
+      no: "Belum dibuat, atau tidak didukung.",
     },
   },
   landing: {
@@ -317,7 +317,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Terus terang, Croom masih muda",
         paras: [
-          "Croom belum bisa bergabung ke Webex, dan belum pernah bergabung ke rapat Teams sungguhan: bergabung ke Teams hanya diuji dengan simulasi. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
+          "Croom tidak bergabung ke Webex, dan belum pernah bergabung ke rapat Teams sungguhan: bergabung ke Teams hanya diuji dengan simulasi. Halaman ruangan tidak meminta login, dan HTTPS hanya melindungi layar yang memercayai otoritas sertifikat milik ruangan itu sendiri, jadi ruangan sebaiknya berada di jaringan yang Anda percayai.",
           "Sebagian besar Croom dibuat dan dijalankan di ruang rapat sungguhan, di Raspberry Pi. Proyek ini sendiri belum memverifikasinya pada perangkat keras sungguhan. Bagian-bagian yang lebih baru hanya diuji di container atau dengan simulasi: langkah mulai cepat, PC sebagai komputer ruangan, kontrol TV, kalender Microsoft 365, Jitsi Meet, bergabung ke Microsoft Teams, dan catatan rapat. Beranda menandai mana yang mana.",
         ],
       },
