@@ -162,7 +162,7 @@
   const SIGN_SCHOOLS = [["texas", "Texas"], ["michigan", "Michigan"], ["texas_am", "Texas A&M"], ["missouri", "Missouri"]];
 
   const platformNames = { zoom: "Zoom", google_meet: "Google Meet", jitsi: "Jitsi Meet", teams: "Teams", webex: "Webex", bigbluebutton: "BigBlueButton",
-    lasuite_meet: "La Suite Meet" };
+    lasuite_meet: "La Suite Meet", nextcloud_talk: "Nextcloud Talk" };
   const platformName = (key) => platformNames[key] || key || "";
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "October 13, 2026"
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
@@ -253,9 +253,11 @@
   const linkInput = el("link-input");
   const passcodeInput = el("passcode-input");
   const ZOOM_DOMAINS = ["zoom.us", "zoomgov.com"];
-  // How the agent's reason starts when a join is refused over the passcode: Zoom's, a Jitsi Meet meeting's password and a BigBlueButton
-  // room's access code (a Jitsi or BigBlueButton link carries none, so the field comes only with this card)
-  const PASSCODE_ASKED = ["Zoom needs the meeting passcode", "Jitsi needs the meeting password", "BigBlueButton needs the room's access code"];
+  // How the agent's reason starts when a join is refused over the passcode: Zoom's, a Jitsi Meet meeting's password, a BigBlueButton
+  // room's access code and a Nextcloud Talk conversation's password (a Jitsi, BigBlueButton or Talk link carries none, so the field
+  // comes only with this card)
+  const PASSCODE_ASKED = ["Zoom needs the meeting passcode", "Jitsi needs the meeting password", "BigBlueButton needs the room's access code",
+    "Nextcloud Talk needs the conversation's password"];
 
   // A Zoom meeting ID: 9 to 11 digits, written in groups as an invitation prints it ("559 000 0559") or not. The digits, or "".
   function meetingId(text) {

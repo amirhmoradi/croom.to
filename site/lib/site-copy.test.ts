@@ -212,10 +212,18 @@ describe("home page", () => {
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
     // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
-    for (const word of ["BigBlueButton", "La Suite Meet", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
+    for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
     expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
     expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
+    expect(note("Nextcloud Talk")).toBe("Tested against a stand-in, and against a real server in containers up to starting the call. Not yet in a call on a real server or in a real room.");
+    // Nextcloud Talk's privacy item, once in each language, never says no page off the list loads: a redirect from the server does,
+    // and the room ends the join.
+    const items = (l: (typeof LANG_CODES)[number]) => SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+    for (const l of LANG_CODES) expect(items(l).filter((t) => t.includes("Nextcloud") && t.includes("STUN")).length, l).toBe(1);
+    expect(items("en").join(" ")).toContain(
+      "the room loads a call's pages from those servers, and a page that leaves them ends the join (a redirect from the server loads first)"
+    );
     expect(note("Your own calendar server (CalDAV)")).toContain("Tried against Radicale and Nextcloud in containers. Not yet in a real room.");
     expect(note("Building systems")).toContain("Mosquitto and Home Assistant in containers");
     expect(note("Prometheus")).toContain("never with a fleet of real rooms");
