@@ -769,6 +769,32 @@ class TestThePagesPolicy:
         finally:
             await shutdown(provider)
 
+    async def test_a_redirect_of_the_meeting_s_frame_to_another_host_is_refused_by_the_page_s_policy(self):
+        """The privacy page says the room loads the meeting page from the server it names "and from no other" (T-009): the room's page
+        sends frame-src for that server alone, and Chromium holds every navigation of the frame to it, a server's redirect included,
+        which the provider's own guard (a route) would not see."""
+        requests = []
+        provider = await provider_for(served=(SERVER, OTHER), requests=requests)
+        try:
+            await join(provider)
+
+            async def redirect(route):
+                await route.fulfill(status=302, headers={"Location": f"https://{OTHER}/WeeklyReview"}, body="")
+            await provider._test_display.context.route(f"https://{SERVER}/redirect-me", redirect)
+            blocked = await provider._page.evaluate("""(server) => new Promise((resolve) => {
+                const seen = [];
+                document.addEventListener("securitypolicyviolation", (e) => seen.push(e.violatedDirective.split(" ")[0] + " " + e.blockedURI));
+                const frame = document.createElement("iframe");
+                frame.src = "https://" + server + "/redirect-me";
+                document.body.appendChild(frame);
+                setTimeout(() => resolve(seen), 1500);
+              })""", SERVER)
+            # (Chromium names a frame it blocked by its origin alone)
+            assert blocked == [f"frame-src https://{OTHER}"]
+            assert not any(OTHER in url for url in requests)
+        finally:
+            await shutdown(provider)
+
 
 class TestSelection:
     def test_the_platform_is_built_from_the_config_with_the_room_s_servers(self, tmp_path):

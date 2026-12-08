@@ -210,17 +210,18 @@ class MeetingConfig:
     jitsi_domains: List[str] = field(default_factory=list)
     jitsi_credentials_path: str = ""  # /etc/croom/jitsi-credentials.json on a room device, for a server that asks for a token; blank joins as a guest
     # BigBlueButton (spec 2026-12-07): the hosts of the organization's own servers, Greenlight's and the client's, read as the Jitsi list is.
-    # A link is a BigBlueButton meeting only on one of these, and the TV loads no page of the meeting on any other; empty until named.
+    # A link is a BigBlueButton meeting only on one of these, and a page of the meeting that leaves them ends the join; empty until named.
     bigbluebutton_domains: List[str] = field(default_factory=list)
     # La Suite Meet (spec 2026-12-08): the hosts of the organization's own servers, read as the Jitsi list is. A link is a La Suite Meet
-    # call only on one of these, and the TV loads no page of the call on any other; empty until named.
+    # call only on one of these, and a page of the call that leaves them ends the join; empty until named.
     lasuite_meet_domains: List[str] = field(default_factory=list)
     # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): the hosts of the organization's own Nextcloud servers, read as the Jitsi list is. A
     # link is a Talk conversation only on one of these, and a page of the call that leaves them ends the join; empty until named.
     nextcloud_talk_domains: List[str] = field(default_factory=list)
     # Element Call (spec 2026-12-08 Element Call): every host the TV's page reaches for a call, read as the Jitsi list is: the call server,
     # the homeserver its config.json names, the media server and its authorization service. A link is an Element Call call only on one of
-    # these; while the room has the call it refuses the TV's requests to any other host and ends the join when the page goes to one
+    # these; while the room has the call it refuses the TV's requests addressed to any other host (not one a listed server redirects
+    # there: the route sees a request's first address only) and ends the join when the page goes to one
     # (a server's redirect loads that one page first); empty until named.
     element_call_domains: List[str] = field(default_factory=list)
     element_call_credentials_path: str = ""  # /etc/croom/element-call-credentials.json on a room device: the room's Matrix account

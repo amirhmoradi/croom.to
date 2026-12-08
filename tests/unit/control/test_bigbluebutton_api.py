@@ -164,7 +164,8 @@ class TestSettings:
         assert {"value": "bigbluebutton", "label": "BigBlueButton"} in fields["meeting.platforms"]["choices"]
         servers = fields["meeting.bigbluebutton_domains"]
         assert (servers["label"], servers["kind"], servers["max_items"]) == ("BigBlueButton servers", "list", 8)
-        assert "no page of the meeting on any other server is opened" in servers["help"]
+        # A server's redirect loads before the room reads it: the help never says no page off the list is opened
+        assert "a page of the meeting that leaves them ends the join" in servers["help"] and "is opened" not in servers["help"]
         assert page["values"]["meeting.bigbluebutton_domains"] == [] and "bigbluebutton" not in page["values"]["meeting.platforms"]
 
     async def test_the_servers_are_saved_as_names_and_nothing_else_is_taken(self, client, admin, unlocked):

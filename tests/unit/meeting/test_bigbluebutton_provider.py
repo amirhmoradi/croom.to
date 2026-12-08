@@ -270,6 +270,21 @@ class TestOnlyTheListedServers:
         finally:
             await shutdown(provider)
 
+    async def test_a_page_off_the_list_the_guard_did_not_see_ends_the_meeting_and_the_host_is_named(self):
+        """A server's redirect is a navigation the guard sees only by its first address: the page off the list loads, and the room ends
+        the meeting as soon as it reads where the page is (the guard is taken off here to stand for that redirect)."""
+        provider = await provider_for()
+        try:
+            await join(provider)
+            await provider._page.unroute("**/*", provider._guard)
+            await hand(provider, "goTo('https://elsewhere.example.test/signin')")
+            await until(lambda: provider.state == MeetingState.ERROR)
+            assert "went on to elsewhere.example.test, which is not one of the room's BigBlueButton servers" in (
+                provider.current_meeting.error_message)
+            assert any("elsewhere" in url for url in provider._test_stub.requests)      # it did load: what the documents say
+        finally:
+            await shutdown(provider)
+
     async def test_the_guard_comes_off_when_the_meeting_is_over(self):
         provider = await provider_for()
         try:
