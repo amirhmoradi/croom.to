@@ -350,7 +350,7 @@ export const SITE_PT: SiteCopy = {
           "O serviço de transcrição de fala e o modelo de linguagem que você escolheu, só enquanto uma sala faz anotações, e quando alguém toca em Check em Settings. As notas de reunião vêm desativadas por padrão e foram testadas só com simuladores desses serviços.",
           "O relay de e-mail que você indicar, só quando uma pessoa na mesa pede que as notas de uma reunião sejam enviadas ao organizador da reserva. O envio das notas por e-mail vem desativado por padrão e foi testado só com o simulador de um servidor de e-mail.",
           "O seu próprio painel de controle, se você tiver um. Ele não repassa nada, a não ser que você lhe dê um webhook para alertas: então envia a esse webhook o nome de uma sala, e quando ela ficou offline ou voltou.",
-          "O GitHub, para procurar uma versão mais nova do Croom.",
+          "O GitHub, ou o espelho que você indicar, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
         ],
       },
