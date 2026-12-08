@@ -2,7 +2,7 @@
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
 // reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
-// or Google's servers, and only a call on a Jitsi Meet server you host runs on
+// or Google's servers, and only a call on a Jitsi Meet or BigBlueButton server you host runs on
 // your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
@@ -60,7 +60,7 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Lo que sigue dependiendo de otros",
-  othersLead: "Siendo sinceros, la sala es tuya, y una llamada solo es tuya en un servidor de Jitsi Meet propio. Esto es lo que una sala Croom sigue necesitando de otros.",
+  othersLead: "Siendo sinceros, la sala es tuya, y una llamada solo es tuya en un servidor de Jitsi Meet o BigBlueButton propio. Esto es lo que una sala Croom sigue necesitando de otros.",
   others: [
     { title: "La reunión en sí", body: "Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google. Croom se une a ellas y no las sustituye. Una sala también se une a Jitsi Meet en un servidor que tú indiques: si alojas tú mismo ese servidor, la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. También se une a BigBlueButton en los servidores que tú indiques, del mismo modo; eso solo se ha probado con una simulación, nunca con un servidor real." },
     { title: "El calendario", body: "Una sala lee Google Calendar, Microsoft 365 o un calendario en un servidor propio que hable CalDAV, como Nextcloud: entonces el calendario también se queda en tus máquinas. Se ha probado con una simulación y con Radicale y Nextcloud en contenedores, todavía no en una sala real. También funciona sin calendario: únete con un enlace o con un ID de reunión." },
@@ -92,15 +92,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "¿Qué significa la soberanía digital en una sala de reuniones?",
-      a: "Que la sala está bajo tu control: funciona con hardware que es tuyo, en tu red, con software que puedes leer, y ningún proveedor puede apagarla ni decidir cuándo es demasiado vieja. Croom está hecho así. Una llamada sigue funcionando en el servicio de reuniones al que te unes. En un servidor de Jitsi Meet propio, ese servicio también es tuyo.",
+      a: "Que la sala está bajo tu control: funciona con hardware que es tuyo, en tu red, con software que puedes leer, y ningún proveedor puede apagarla ni decidir cuándo es demasiado vieja. Croom está hecho así. Una llamada sigue funcionando en el servicio de reuniones al que te unes. En un servidor de Jitsi Meet o BigBlueButton propio, ese servicio también es tuyo.",
     },
     {
       q: "¿Croom mantiene mis reuniones dentro de mi organización?",
-      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control. Las notas de reunión, si las activas, siguen a los servicios que elijas: con un modelo en tu propia red, también se quedan dentro. Una copia de las notas enviada por correo al organizador de una reserva va allí donde esté su buzón.",
+      a: "Solo cuando la reunión funciona en un servidor de Jitsi Meet o BigBlueButton que alojas tú. Una llamada de Zoom funciona en los servidores de Zoom, y una de Google Meet, en los de Google, se una a ellas lo que se una. Una sala también se une a Jitsi Meet en un servidor que tú indiques, y cuando ese servidor es tuyo la llamada funciona en tus propias máquinas. Unirse a Jitsi Meet se ha probado con una simulación y con un servidor autoalojado en contenedores, todavía no en una sala real. Lo mismo vale para BigBlueButton en un servidor tuyo, una unión probada solo con una simulación. En todos los casos, la sala en sí se queda dentro: su software, sus claves, sus ajustes y su panel de control. Las notas de reunión, si las activas, siguen a los servicios que elijas: con un modelo en tu propia red, también se quedan dentro. Una copia de las notas enviada por correo al organizador de una reserva va allí donde esté su buzón.",
     },
     {
       q: "¿Una sala Croom funciona sin internet?",
-      a: "Sus propias páginas sí, en tu red: la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada de Zoom o de Google Meet no, porque esos servicios están en internet. Una llamada en un servidor de Jitsi Meet que esté en tu propia red no se ha probado sin internet.",
+      a: "Sus propias páginas sí, en tu red: la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada de Zoom o de Google Meet no, porque esos servicios están en internet. Una llamada en un servidor de Jitsi Meet o BigBlueButton que esté en tu propia red no se ha probado sin internet.",
     },
     {
       q: "¿Croom envía datos a quienes lo hacen?",
