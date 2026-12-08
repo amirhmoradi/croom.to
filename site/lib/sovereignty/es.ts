@@ -83,7 +83,7 @@ const COPY: SovereigntyCopy = {
     { q: "Se cae la conexión a internet", a: "Las páginas propias de la sala salen del ordenador de la sala, en tu red, así que la pantalla de la mesa y el letrero de la puerta se siguen abriendo. Una llamada de Zoom o de Google Meet necesita internet, porque esos servicios están en internet." },
     { q: "El panel de control no funciona", a: "Las salas se unen a las reuniones sin él. El panel de control muestra las salas; no las hace funcionar." },
     { q: "Falla una Raspberry Pi", a: "Compra otra, o usa un PC, y vuelve a instalar la sala con su archivo de configuración y sus claves." },
-    { q: "Una actualización sale mal", a: "Una sala regresa por sí sola a la versión que tenía antes si no vuelve a arrancar en buen estado." },
+    { q: "Una actualización sale mal", a: "El ordenador de la sala y la Raspberry Pi de la mesa vuelven solos a la versión que tenían antes si la nueva no arranca." },
     { q: "Un servicio de reuniones cambia su precio o sus condiciones", a: "La sala no es un producto de ese servicio. Se une a Zoom, a Google Meet y a Jitsi Meet en un servidor que tú indiques, y puedes dejar de usar cualquiera de ellos sin cambiar de sala." },
     { q: "El proyecto Croom se detiene", a: "Nada en una sala se conecta con nosotros, así que nada se detiene. Te quedas con el software, y con el derecho a cambiarlo." },
   ],
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "¿Croom envía datos a quienes lo hacen?",
-      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión. Y con el relé de correo que indiques, cuando alguien en la mesa pide enviar las notas por correo.",
+      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría nuestra. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión. Y con el relé de correo que indiques, cuando alguien en la mesa pide enviar las notas por correo.",
     },
     {
       q: "¿Es Croom adecuado para sectores regulados y trabajo confidencial?",

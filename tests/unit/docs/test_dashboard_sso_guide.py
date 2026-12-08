@@ -76,12 +76,17 @@ def test_the_requests_that_skip_the_sign_in_are_the_rooms_and_no_others():
 
 
 def test_every_route_without_a_dashboard_sign_in_has_its_side_of_the_gate_in_the_guide():
-    # Three routes ask for no dashboard sign-in. A fourth appearing here means the guide must place it: exempt (a room's) or behind.
-    assert open_routes() == {("GET", "/health"), ("POST", "/api/auth/login"), ("POST", "/api/provisioning/enroll")}
+    # Four routes ask for no dashboard sign-in. A fifth appearing here means the guide must place it: exempt (a room's) or behind.
+    assert open_routes() == {("GET", "/health"), ("GET", "/metrics"), ("POST", "/api/auth/login"), ("POST", "/api/provisioning/enroll")}
     assert len(routes()) >= 15                                              # the parser still sees the routers
     behind = open_routes() - ROOM_REQUESTS
-    assert behind == {("GET", "/health"), ("POST", "/api/auth/login")}
-    assert "Everything else goes behind the sign-in: the web app, `/api/auth`, `/api/devices`, `/api/metrics`, the rest of `/api/provisioning`, and `/health`." in GUIDE
+    assert behind == {("GET", "/health"), ("GET", "/metrics"), ("POST", "/api/auth/login")}
+    assert ("Everything else goes behind the sign-in: the web app, `/api/auth`, `/api/devices`, `/api/metrics`, the rest of `/api/provisioning`, "
+            "`/health` and `/metrics`.") in GUIDE
+    # /metrics has a token of its own; a Prometheus on the dashboard's machine goes around the proxy, as Docker's check does
+    assert "`GET /metrics` answers only when `METRICS_TOKEN` is set, and only to a request that carries that token" in GUIDE
+    assert "app.get('/metrics', generalLimiter(), prometheus)" in APP
+    assert "sameToken(given, token)" in (BACKEND / "services" / "prometheus.ts").read_text(encoding="utf-8")
     for prefix in re.findall(r"app\.use\('(/api/[\w/-]+)'", APP):                # each mounted prefix is named in that sentence
         assert f"`{prefix}`" in GUIDE, prefix
     assert "Nothing of Croom asks `/health` through the proxy" in GUIDE

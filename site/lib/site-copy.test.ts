@@ -108,6 +108,15 @@ describe("home page", () => {
     }
   });
 
+  // docs/reference.md, "Software updates": the TV Pi and the table Pi go back by themselves; the door sign cannot.
+  test("home: the updates feature names the devices that undo an update, not the whole room", () => {
+    const updates = SITE_COPY.en.landing.features.find((f) => f.title === "Updates that undo themselves")!;
+    expect(updates.body).toContain("The room computer and the table Pi go back by themselves");
+    expect(updates.body).not.toContain("goes back by itself");
+    const i = SITE_COPY.en.landing.features.indexOf(updates);
+    for (const l of LANG_CODES) expect(SITE_COPY[l].landing.features[i].body, l).toContain("Pi");
+  });
+
   test("what works today: one row per state in every group, and every mark has a name and a meaning", () => {
     for (const l of LANG_CODES) {
       const c = SITE_COPY[l];
@@ -284,6 +293,21 @@ describe("pages", () => {
       expect(all).toContain(word);
     }
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
+  });
+
+  // docs/reference.md, "Metrics and alerts from the dashboard": the dashboard sends a webhook you set a room's name and when it went
+  // offline or came back. The item that names the dashboard says so, in every language, just before GitHub's.
+  test("privacy: the dashboard's item names the webhook for alerts, and what it is sent", () => {
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const github = items.findIndex((i) => i.includes("GitHub"));
+      expect(github, l).toBeGreaterThan(0);
+      expect(items[github - 1], l).toMatch(/webhook/i);
+    }
+    const items = texts(SITE_COPY.en.privacy);
+    expect(items).toContain(
+      "Your own dashboard, if you run one. It sends nothing on, unless you give it a webhook for alerts: then it sends that webhook a room's name, and when the room went offline or came back.",
+    );
   });
 
   // docs/reference.md, "What the room's page may load": Microsoft's calling library sends its own telemetry to
