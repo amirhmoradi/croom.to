@@ -1,7 +1,7 @@
 # Report a problem from the table
 
-**Date:** 2026-12-08. **Status:** roadmap item, approved by the owner as an item on 2026-12-08; this spec is written before any code.
-Building waits for a second go-ahead. **Builds on:** `2026-11-29-room-devices-on-dashboard-design.md` (what the room knows of its table
+**Date:** 2026-12-08. **Status:** roadmap item, approved by the owner as an item on 2026-12-08; this spec was written before any code.
+The owner decided its five questions on 2026-12-08 (section 8), and it is built. **Builds on:** `2026-11-29-room-devices-on-dashboard-design.md` (what the room knows of its table
 screen and door signs, and the rule that it is sent field by field), `2026-10-29-room-settings-design.md` (settings, key files,
 **Check**), `2026-11-30-ai-in-the-room-design.md` (the rule of "on this network" and the mail relay the notes use),
 `2026-11-29-room-screens-languages-design.md` (the room's eleven languages) and `2026-12-07-dashboard-metrics-and-alerts-design.md`
@@ -312,7 +312,20 @@ translated screens; right to left in Arabic and Persian.
 
 **Docs:** `tests/unit/docs` holds the reference's sentences, the README and privacy lines, the manuals' rows, and every link.
 
-## 8. Open questions for the owner
+## 8. Decided by the owner on 2026-12-08
+
+**The recommendation in each of the five.** The questions below are kept as they were put to him, so that the reasons stay beside
+the choices.
+
+| | Decided |
+|---|---|
+| 1 | No relay through the dashboard now: the room sends to the helpdesk itself. Revisit it when a fleet asks for one key. |
+| 2 | No maintenance in Snipe-IT: only `helpdesk.asset_tag` goes in the ticket. |
+| 3 | The ticket is in English in every room; the person's note keeps their own words. |
+| 4 | No address is asked for at the table in the first build; a person who wants an answer puts one in the note. |
+| 5 | Two sets of mail relay settings, the notes' (`notes.mail_*`) and the report's (`helpdesk.mail_*`); the code that sends is shared. |
+
+The questions as they were put:
 
 1. **The dashboard as a relay, later.** This spec sends from the room only (section 3.1). Should a fleet be able to keep one helpdesk
    key on the dashboard and have rooms relay through it, as a second way? We recommend not now: it is a new message, a second path to
