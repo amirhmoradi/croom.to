@@ -16,6 +16,7 @@ from croom.meeting.providers.base import MeetingControlError, MeetingState  # no
 from croom.meeting.providers.bigbluebutton import (  # noqa: E402
     CODE_ASKED,
     CODE_WRONG,
+    GREENLIGHT_RECORDING,
     NOT_A_BBB_LINK,
     ONLY_LISTEN,
     RECORDING_ASKED,
@@ -182,7 +183,11 @@ class TestAGreenlightRoom:
     @pytest.mark.parametrize("setup, words", [
         (lambda stub: setattr(stub, "signed_in_only", True), "lets only signed-in users join"),
         (lambda stub: setattr(stub, "rooms", set()), "There is no room abc-def-ghi on the BigBlueButton server bbb.example.test"),
-        (lambda stub: setattr(stub, "recording_consent", True), RECORDING_ASKED),
+        # Greenlight's room allows recording (its own default since 3.x) and its page asks each person to agree: nothing is recorded
+        # yet, Greenlight asks and not BigBlueButton, and its owner can turn it off (found by the real run, T-016)
+        (lambda stub: setattr(stub, "recording_consent", True), "^This Greenlight room may be recorded, and its page asks each person "
+         "to agree: the room does not agree for the people in it. Its owner can turn off Allow room to be recorded in the room's "
+         "settings$"),
     ])
     async def test_a_room_greenlight_will_not_let_the_room_into_is_said(self, setup, words):
         stub = BbbStub(SERVER)
@@ -206,6 +211,8 @@ class TestASignedLink:
             assert provider.state == MeetingState.CONNECTED
             assert stub.status_calls == [] and stub.joined_as == ["Ana's laptop"]   # the signature covers the name
             assert info.meeting_id == "m1"
+            # the room's status (open on the local network) shows where the meeting is, never the link's signature (T-016 review)
+            assert info.meeting_url == f"https://{SERVER}/bigbluebutton/api/join" and "checksum" not in info.meeting_url
         finally:
             await shutdown(provider)
 
@@ -537,3 +544,8 @@ class TestBuiltFromTheConfig:
         config = Config.from_dict({"meeting": {"platforms": ["bigbluebutton"]}})
         build_provider("bigbluebutton", config)
         assert "names no server" in caplog.text
+
+
+def test_greenlight_s_recording_words_are_not_the_client_s():
+    """A Greenlight room that allows recording is not a meeting being recorded: its words are its own (T-016 review)."""
+    assert GREENLIGHT_RECORDING != RECORDING_ASKED and "BigBlueButton asks" not in GREENLIGHT_RECORDING

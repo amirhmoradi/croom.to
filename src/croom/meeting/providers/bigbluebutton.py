@@ -32,6 +32,10 @@ CODE_WRONG = f"{CODE_ASKED}: the one that was typed is not it"
 ONLY_LISTEN = "The BigBlueButton server lets the room only listen, and nobody in the meeting would hear the room"
 RECORDING_ASKED = ("This meeting is recorded, and BigBlueButton asks each person to agree: the room does not agree for the people "
                    "in it")
+# A Greenlight room that allows recording (Greenlight 3's own default for a new room): nothing is recorded yet, and it is Greenlight's
+# join page that asks each person to agree. The room page says it in the table's language (meeting.greenlight_recording, app.js).
+GREENLIGHT_RECORDING = ("This Greenlight room may be recorded, and its page asks each person to agree: the room does not agree for "
+                        "the people in it. Its owner can turn off Allow room to be recorded in the room's settings")
 NOT_LET_IN = "The meeting's moderator did not let the room in"
 REMOVED = "A moderator removed the room from the meeting"
 OFF_LIST = "The meeting went on to {host}, which is not one of the room's BigBlueButton servers: add it in Settings, Meetings"
@@ -416,7 +420,7 @@ class BigBlueButtonProvider(MeetingProvider):
         self._muted, self._camera_on = not mic_on, camera_on
         self._reset_meeting()
         self._server, self._left_for = link.server, ""
-        self._current_meeting = MeetingInfo(platform=self.name, meeting_id=link.meeting, meeting_url=link.url,
+        self._current_meeting = MeetingInfo(platform=self.name, meeting_id=link.meeting, meeting_url=link.page,
                                             is_camera_on=camera_on, is_muted=not mic_on)
         self._set_state(MeetingState.JOINING)
         logger.info(f"Joining the BigBlueButton meeting {link.meeting} on {link.server} ({link.kind})")
@@ -520,7 +524,7 @@ class BigBlueButtonProvider(MeetingProvider):
         if isinstance(settings, dict) and str(settings.get("recording_consent")).lower() == "true":
             # Greenlight's page asks each person to tick that they agree to the recording; the room does not tick it for the people
             # in it (spec, decision 9)
-            raise RuntimeError(RECORDING_ASKED)
+            raise RuntimeError(GREENLIGHT_RECORDING)
         body: Dict[str, Any] = {"name": display_name}
         if passcode:
             body["access_code"] = passcode
