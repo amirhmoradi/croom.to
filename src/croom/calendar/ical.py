@@ -267,6 +267,8 @@ class RuleZone(tzinfo):
             offset_to = _offset(to.value)
             offset_from = _offset(frm.value) if frm is not None else offset_to
             rule = obs.get("RRULE")
+            if rule is not None and parse_rule(rule.value).unknown:
+                raise ICalError(f"the time zone {tzid[:60]!r} has a rule for its changes of the clocks that the room cannot read")
             rdates = [_naive(v) for p in obs.all("RDATE") for v in p.value.split(",") if v.strip()]
             self._observances.append((onset, offset_from, offset_to, rule.value if rule else None, rdates, obs.text("TZNAME")))
         if not self._observances:
@@ -280,10 +282,15 @@ class RuleZone(tzinfo):
             return self._cache[year]
         found: List[Tuple[datetime, timedelta, str]] = []
         window = (datetime(year - 1, 1, 1), datetime(year + 2, 1, 1))
-        for onset, _frm, to, rule, rdates, name in self._observances:
+        for onset, frm, to, rule, rdates, name in self._observances:
             moments = [onset] + rdates
             if rule:
-                moments += [m for m in expand_rule(onset, parse_rule(rule), window[0], window[1]).moments]
+                parsed = parse_rule(rule)
+                # A rule that was retired (a US zone's rule before 2007) ends at its UNTIL: in UTC, put on the wall clock it starts from
+                until = None
+                if parsed.until:
+                    until = _naive(parsed.until) + (frm if parsed.until.endswith("Z") else timedelta(0))
+                moments += [m for m in expand_rule(onset, parsed, window[0], window[1], until).moments]
             found += [(m, to, name) for m in moments if m < window[1]]
         found.sort(key=lambda t: t[0])
         self._cache[year] = found
@@ -455,8 +462,8 @@ def _month_days(year: int, month: int, rule: Rule, dtstart: datetime) -> List[in
 
 
 def _year_days(year: int, rule: Rule, dtstart: datetime) -> List[date]:
-    """A yearly rule's days: each month of BYMONTH (or DTSTART's) as a monthly rule would give them; BYDAY with no BYMONTH counts
-    the weekday through the year."""
+    """A yearly rule's days: each month of BYMONTH (every month with BYMONTHDAY, else DTSTART's) as a monthly rule would give them;
+    BYDAY with no BYMONTH and no BYMONTHDAY counts the weekday through the year."""
     if rule.byday and not rule.bymonth and not rule.bymonthday:
         found = set()
         all_days = [date(year, 1, 1) + timedelta(days=i) for i in range(366 if monthdays.isleap(year) else 365)]
@@ -467,7 +474,8 @@ def _year_days(year: int, rule: Rule, dtstart: datetime) -> List[date]:
             elif 1 <= abs(ordinal) <= len(matching):
                 found.add(matching[ordinal - 1] if ordinal > 0 else matching[ordinal])
         return sorted(found)
-    months = rule.bymonth or [dtstart.month]
+    # BYMONTHDAY with no BYMONTH is that day of every month (RFC 5545); otherwise DTSTART's month
+    months = rule.bymonth or (list(range(1, 13)) if rule.bymonthday else [dtstart.month])
     return [date(year, m, d) for m in sorted(months) if 1 <= m <= 12 for d in _month_days(year, m, rule, dtstart)]
 
 

@@ -72,6 +72,54 @@ def test_a_windows_zone_name_is_read_from_the_calendars_own_vtimezone():
     assert summer.start == datetime(2026, 4, 1, 7, tzinfo=UTC)       # +02:00 after it
 
 
+CUSTOM_EASTERN = """BEGIN:VTIMEZONE\r
+TZID:Custom Eastern\r
+BEGIN:STANDARD\r
+DTSTART:19671029T020000\r
+TZOFFSETFROM:-0400\r
+TZOFFSETTO:-0500\r
+RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10;UNTIL=20061029T060000Z\r
+END:STANDARD\r
+BEGIN:STANDARD\r
+DTSTART:20071104T020000\r
+TZOFFSETFROM:-0400\r
+TZOFFSETTO:-0500\r
+RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=11\r
+END:STANDARD\r
+BEGIN:DAYLIGHT\r
+DTSTART:19870405T020000\r
+TZOFFSETFROM:-0500\r
+TZOFFSETTO:-0400\r
+RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=4;UNTIL=20060402T070000Z\r
+END:DAYLIGHT\r
+BEGIN:DAYLIGHT\r
+DTSTART:20070311T020000\r
+TZOFFSETFROM:-0500\r
+TZOFFSETTO:-0400\r
+RRULE:FREQ=YEARLY;BYDAY=2SU;BYMONTH=3\r
+END:DAYLIGHT\r
+END:VTIMEZONE\r
+"""
+
+
+def test_a_retired_rule_of_a_vtimezone_ends_at_its_until():
+    """A US zone written with its rules before and after 2007: the old last-Sunday-of-October rule ended in 2006."""
+    text = cal("UID:e\r\nDTSTART;TZID=Custom Eastern:20261030T100000\r\nDTEND;TZID=Custom Eastern:20261030T110000",
+               "UID:w\r\nDTSTART;TZID=Custom Eastern:20261110T100000\r\nDTEND;TZID=Custom Eastern:20261110T110000",
+               extra=CUSTOM_EASTERN)
+    summer, winter = read(text, datetime(2026, 10, 1, tzinfo=UTC), datetime(2026, 12, 1, tzinfo=UTC)).occurrences
+    assert summer.start == datetime(2026, 10, 30, 14, tzinfo=UTC)    # still -04:00: the clocks go back on November 1 now
+    assert winter.start == datetime(2026, 11, 10, 15, tzinfo=UTC)
+
+
+def test_a_vtimezone_rule_the_room_cannot_read_leaves_the_event_out_and_names_the_zone():
+    zone = WINDOWS_ZONE.replace("TZID:W. Europe Standard Time", "TZID:Odd Zone").replace(
+        "BYDAY=-1SU;BYMONTH=10", "BYDAY=-1SU;BYMONTH=10;BYSETPOS=-1")
+    reading = read(cal("UID:o\r\nDTSTART;TZID=Odd Zone:20260320T090000\r\nDURATION:PT1H", extra=zone), *WINDOW)
+    assert reading.occurrences == []
+    assert any("Odd Zone" in why for why in reading.skipped)
+
+
 def test_an_unknown_zone_leaves_the_event_out_and_says_why_without_its_text():
     text = cal("UID:a\r\nSUMMARY:Secret plan\r\nDTSTART;TZID=Mars/Olympus:20260310T090000\r\nDURATION:PT1H",
                "UID:b\r\nDTSTART:20260310T090000Z\r\nDURATION:PT1H")
@@ -107,6 +155,16 @@ def test_monthly_by_ordinal_weekday_and_by_last_day_and_yearly_by_month():
     assert [o.start.date() for o in read(last_friday, *WINDOW).occurrences] == [date(2026, 3, 27), date(2026, 4, 24)]
     assert [o.start.date() for o in read(last_day, *WINDOW).occurrences] == [date(2026, 3, 31), date(2026, 4, 30)]
     assert [o.start.date() for o in read(yearly, *WINDOW).occurrences] == [date(2026, 3, 15), date(2026, 4, 15)]
+
+
+def test_yearly_by_month_day_with_no_month_is_that_day_of_every_month():
+    """RFC 5545: BYMONTHDAY in a yearly rule with no BYMONTH gives that day of every month of the year."""
+    fifteenth = cal("UID:y\r\nDTSTART:20260115T100000Z\r\nDURATION:PT1H\r\nRRULE:FREQ=YEARLY;BYMONTHDAY=15")
+    assert [o.start.date() for o in read(fifteenth, *WINDOW).occurrences] == [date(2026, 3, 15), date(2026, 4, 15)]
+    december = read(fifteenth, datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 31, tzinfo=UTC)).occurrences
+    assert [o.start.date() for o in december] == [date(2026, 12, 15)]
+    friday_13th = cal("UID:f\r\nDTSTART:20260213T100000Z\r\nDURATION:PT1H\r\nRRULE:FREQ=YEARLY;BYMONTHDAY=13;BYDAY=FR")
+    assert [o.start.date() for o in read(friday_13th, *WINDOW).occurrences] == [date(2026, 3, 13)]
 
 
 def test_daily_with_interval_until_and_a_series_from_long_ago():

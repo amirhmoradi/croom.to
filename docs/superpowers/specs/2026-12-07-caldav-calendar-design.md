@@ -78,7 +78,7 @@ Without it, the room expands what it understands and nothing else:
 
 - `FREQ` `DAILY`, `WEEKLY`, `MONTHLY` and `YEARLY`, with `INTERVAL`, `COUNT` and `UNTIL`;
 - `BYDAY` (weekdays for a weekly rule; weekdays with or without an ordinal, such as `2TU` or `-1FR`, for a monthly or a yearly
-  one), `BYMONTHDAY` (also negative) and `BYMONTH`;
+  one), `BYMONTHDAY` (also negative; in a yearly rule with no `BYMONTH`, that day of every month, as RFC 5545 says) and `BYMONTH`;
 - `EXDATE` and `RDATE` (dates and times), and overridden occurrences (a `VEVENT` with the same `UID` and a `RECURRENCE-ID`) in place
   of the occurrence they replace, a cancelled one taking it away.
 
@@ -93,9 +93,11 @@ event's own wall clock in its own time zone, so a weekly 9:00 meeting stays at 9
   the room computer's own midnights, as the Google provider keeps a day.
 - A `TZID` is looked up as an IANA name (`Europe/Paris`); then as the IANA name at the end of a longer one
   (`/mozilla.org/20050126_1/Europe/Paris`); then by the calendar's own `VTIMEZONE` of that `TZID`, whose `STANDARD` and `DAYLIGHT`
-  rules (`TZOFFSETTO`, a yearly `RRULE` with `BYMONTH` and `BYDAY`, or `RDATE`s) are applied as written. That is the zone Outlook
-  writes with a Windows name ("W. Europe Standard Time").
-- An event whose zone cannot be found any of those ways (a `TZID` with no `VTIMEZONE`, which RFC 5545 does not allow) is left out,
+  rules (`TZOFFSETTO`, a yearly `RRULE` with `BYMONTH` and `BYDAY`, or `RDATE`s) are applied as written, a rule's `UNTIL` included:
+  a US zone written with its rule before 2007 beside the current one changes its clocks by the current one alone. That is the zone
+  Outlook writes with a Windows name ("W. Europe Standard Time").
+- An event whose zone cannot be found any of those ways (a `TZID` with no `VTIMEZONE`, which RFC 5545 does not allow), or whose
+  `VTIMEZONE` has a rule with a part the room does not expand (3.4), is left out,
   with one line in the journal that names the zone and holds none of the event's text.
 
 ### 3.6 A reader of iCalendar from the standard library
