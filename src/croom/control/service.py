@@ -39,7 +39,7 @@ from croom.control.settings import SettingsStore
 from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
                                room_language)
 from croom.core.logs import logged
-from croom.links import (element_call_journal, link_is_bigbluebutton, link_is_element_call, link_is_jitsi, link_is_lasuite_meet,
+from croom.links import (join_journal, link_is_bigbluebutton, link_is_element_call, link_is_jitsi, link_is_lasuite_meet,
                          link_teams_meeting, teams_refusal)
 from croom.links import link_is_nextcloud_talk
 from croom.core.service import Service
@@ -4172,9 +4172,11 @@ class ControlService(Service):
         except asyncio.CancelledError:
             raise
         except Exception as e:
-            # an Element Call link holds the call's key: the journal names the call and its server only (spec 2026-12-08 Element Call)
-            logger.error(f"Join failed for {logged(element_call_journal(url, getattr(self._meeting, 'element_call_domains', None) or ()))}: "
-                         f"{logged(e)}")
+            # an Element Call link holds the call's key, and a signed BigBlueButton link its server's signature (a moderator's link gives
+            # a moderator's rights): the journal names the meeting and its server only (spec 2026-12-08 Element Call; T-016 review)
+            said = join_journal(url, getattr(self._meeting, "element_call_domains", None) or (),
+                                getattr(self._meeting, "bigbluebutton_domains", None) or ())
+            logger.error(f"Join failed for {logged(said)}: {logged(e)}")
             # A room that lacks what the platform needs is told so first: what the platform's page showed says little of it
             hint = await self._join_hint(url)
             self._last_error = f"{hint} {e}" if hint else str(e)
