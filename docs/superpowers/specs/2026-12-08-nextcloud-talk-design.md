@@ -114,10 +114,14 @@ Chromium (section 8).
    signaling modes, far beyond a platform. The cost is the one Meet's provider pays, and more: Talk keeps no marker stable, so a
    version that renames or moves a button breaks that control. The room offers a control only when its button is on the page, and
    the first real run (section 8) is on the oldest and the newest release line.
-2. **The page is asked in English.** The room opens the link with `forceLanguage=en`, which comes before the server's own forced
-   language, and sends `Accept-Language: en` with the join, so that the labels it reads are the ones above. On a Nextcloud older
-   than 31, or one whose page comes out in another language anyway, the labels are not found: the join ends with "This Nextcloud
-   server shows Talk in another language, and the room reads only its English page", never a guess.
+2. **The page is asked in English.** The room adds `forceLanguage=en` to every address it loads on the server: the link (whose own
+   query is dropped, decision 4), the password form it posts (decision 8), and any address the server sends the page on to within
+   the listed hosts. The parameter comes before the server's own forced language. The room also sends `Accept-Language: en` with
+   the join, so that the labels it reads are the ones above. When a button it needs is not found, the room reads the page's
+   `<html lang>` and tells two causes apart. On a page that is not `en` (a Nextcloud older than 31, or a page in another language
+   anyway) the join ends with "This Nextcloud server shows Talk in another language, and the room reads only its English page". On
+   an `en` page it ends with "The room did not find Talk's {button} button: this Talk version may have changed it", the cost
+   decision 1 accepts. The room never guesses.
 3. **A link is Talk's only when its host is on the room's list** (`meeting.nextcloud_talk_domains`, **Nextcloud Talk servers** in
    **Settings**, then **Meetings**), read as the Jitsi list is: a host, with a port when it has one, matched exactly; named so that
    the three lists read alike. The list is empty by default. **Every page the join goes through is on the list**: the room watches
@@ -133,8 +137,10 @@ Chromium (section 8).
 6. **The room joins as a guest, under its Name in meetings** (`meeting.display_name`, blank is the room's name). When Talk asks for
    a name, the room types it into the field and presses Enter; otherwise it renames itself with the documented call of section 2,
    from the page's session. A conversation not open to guests (the login page) ends the join with "This Talk conversation does not
-   let guests in, or does not exist: its moderator can allow guests in its settings". *Not built:* a room signed in to Nextcloud
-   (section 6).
+   let guests in, or does not exist: its moderator can allow guests in its settings". The room never tries that join again by
+   itself. Nextcloud counts each such attempt against the address it came from (brute-force protection, `talkRoomToken`), and, as
+   with a wrong password (decision 8), one room's retries would slow everyone behind the same address. Only **Join again** at the
+   table tries again. *Not built:* a room signed in to Nextcloud (section 6, section 9).
 7. **Starting and joining the call.** With a call going on, the room presses **Join call**. With none, and Talk letting the room
    start one, it presses **Start call**: the room arrived for the meeting, as a person would, and Talk tells the conversation's
    members that a call has started, as it does for anyone. With none and no right to start one, the room waits (decision 9). In
@@ -146,7 +152,7 @@ Chromium (section 8).
    same card again ("…: the one that was typed is not it"). The room makes no attempt by itself: Nextcloud slows repeated wrong
    attempts from one address, and a room that retried would slow everyone behind the same address.
 9. **Waiting.** A lobby (`lobbyState` `1`) and a conversation where the room may not start the call while none is going on are
-   both the lobby state, five minutes long, as for the other platforms, read from the API every five seconds. The table says which:
+   both the lobby state, five minutes long, as for the other platforms, read as section 4 says. The table says which:
    "Waiting for the host to let the room in." or "Waiting for the meeting to start.". Nobody letting the room in within five minutes
    ends the join with "Nobody let the room in within 5 minutes", even when the lobby's own time is later: the room arrived when the
    booking began. **When it is not let in**, for any reason, the room says why, closes the page, and the TV goes back to its
@@ -166,10 +172,21 @@ Chromium (section 8).
     dialog stays on the TV, where the **Touchpad** reaches it.
 14. **The room limits the pages, not the page's connections.** The list of decision 3 holds every page load; the connections the
     Talk page makes from inside (its signaling server, STUN and TURN) are the server's configuration, which the room neither sees
-    in advance nor limits. The documents name them: the Talk server, the signaling and TURN servers it names, and Nextcloud GmbH's
-    `stun.nextcloud.com` when the server keeps Talk's default, which then sees the room's public address.
-15. **Each join is a new guest.** After leaving, the room removes the server's cookies from the TV's browser, so that the next join
-    does not meet the last one's session (Talk's "Duplicate session") or its name.
+    in advance nor limits. The same holds for the images the page's own policy allows from OpenStreetMap's tile servers
+    (`*.tile.openstreetmap.org`). The page draws them as a map when someone shares a location in the chat and the chat is on the TV.
+    The room does not block them: they are a page's images, not a page load. The documents name all of these: the Talk server, the
+    signaling and TURN servers it names, Nextcloud GmbH's `stun.nextcloud.com` when the server keeps Talk's default (which then sees
+    the room's public address), and OpenStreetMap's tile servers when a location is shared in the chat.
+15. **Each join is a new guest, on a clean origin.** Cookies are not all Talk keeps. Its client keeps, in the origin's local storage
+    (`@nextcloud/browser-storage`, prefix `talk`): `showMediaSettings`, which once `false` skips the device dialog that decision 7
+    relies on (`src/stores/settings.ts`); `audioDisabled_<token>` and `videoDisabled_<token>`, which carry one meeting's mute into the
+    next (`MediaSettings.vue`); and the guest's name (`src/stores/guestName.ts`). So before each join and after leaving, the room
+    clears all of the server origin's data in the TV's browser (cookies, local and session storage, IndexedDB, cache storage),
+    through the browser's own call for an origin's data (DevTools `Storage.clearDataForOrigin`). Doing it before each join also
+    cleans after a call the room never left properly (a crash, a power cut). The TV's browser is one persistent context
+    (`croom.meeting.display`): on a room with a Google profile (`meeting.google_profile_dir`, `/var/lib/croom/meet-profile` on a
+    room device), Talk's data would otherwise outlive the meeting in that profile; on other rooms it is a throwaway folder
+    (`croom-tv-…` in the temporary folder), which lasts as long as the browser.
 
 ## 4. What would be built
 
@@ -185,9 +202,10 @@ take the room's Talk servers beside its Jitsi ones; the CalDAV, Google and Micro
 them.
 
 **The provider** (`croom.meeting.providers.nextcloud_talk.NextcloudTalkProvider`, platform `nextcloud_talk`, "Nextcloud Talk"):
-joins (90 seconds to be in the call; five minutes waiting), sets the microphone and the camera, reads the API and the page every
-second, keeps the control model and leaves. A guard on the TV's page refuses every page load on a host off the list while the
-provider has the page. `build_provider` makes it from the config.
+joins (90 seconds to be in the call; five minutes waiting), sets the microphone and the camera, keeps the control model and leaves.
+It reads the room API every five seconds while it waits (decision 9) and every five seconds in the call (decision 12's end, the
+recording). It reads the page every second, because the controls are known from the page (decision 11). A guard on the TV's page
+refuses every page load on a host off the list while the provider has the page. `build_provider` makes it from the config.
 
 **The control service:** a link on a listed server in a recognized form is a `nextcloud_talk` link (`_platform_for`); a password is
 any one line of up to 64 characters, as a Jitsi password. **Settings**: **Nextcloud Talk** among the **Platforms**, **Nextcloud Talk
@@ -197,8 +215,8 @@ No key file: a guest needs none.
 
 **The documents, with the code:** `docs/reference.md` (a section, and its rows in the Settings table and in "What is verified, and
 what is not"), the README's "Privacy and security, plainly" and the privacy page in eleven languages (a new place a room talks to:
-the listed Talk servers, the servers they name, `stun.nextcloud.com`), the sovereignty page, and the TV Pi manual's network section
-with its HTML and PDF.
+the listed Talk servers, the servers they name, `stun.nextcloud.com`, OpenStreetMap's tile servers), the sovereignty page, and the
+TV Pi manual's network section with its HTML and PDF.
 
 ## 5. The table's controls
 
@@ -218,8 +236,8 @@ Talk's documented participant and chat calls could give them later (section 6).
 
 ## 6. Not built
 
-A room signed in to Nextcloud, which could join conversations for invited people only (the room's CalDAV account could be that
-account: a decision for the owner, section 9); personal invitations by mail (`email=`, `access=`); **Participants** and **Chat** on
+A room signed in to Nextcloud, which could join conversations for invited people only (section 9, question 1, says how it would
+be kept and why it waits); personal invitations by mail (`email=`, `access=`); **Participants** and **Chat** on
 the table; sharing the room's screen; breakout rooms (Talk has none in conversations open to guests); recording; Talk's live
 transcription; meeting notes of a Talk call (`croom.notes.call` allows notes only of a Jitsi Meet call); the camera's live picture on
 the table during the call, and with it **Frame people**; federated conversations; dialling in by phone; **Start call silently**; a
@@ -261,18 +279,37 @@ call within six seconds, and the lobby's page could not be read at all (the page
 Headless Chromium on that machine is known to stall under load (it renders no frames), so neither says anything about Talk yet.
 
 **Not probed:** the device dialog, the controls in a call and their labels after a press, the lobby's page, the call ending, a
-removal, the high-performance backend, Talk 22. Those are the first real run's, in this order: **Start call** and the device
-dialog, on a machine whose headless Chromium renders; **Mute audio** and **Disable video** before and
+removal, the high-performance backend, Talk 22. Those are the first real run's, in this order: the password page and the page
+after it, both in English with `forceLanguage=en` on the form's post; **Start call** and the device dialog, on a machine whose
+headless Chromium renders; **Mute audio** and **Disable video** before and
 after a press; the hand; the lobby lifted by the moderator and the room removed by the moderator (what the room's API answers in
 each); the consent box with `recording_consent` set; the call ended for everyone; the same on Talk 22; then the same with the
 high-performance backend, whose signaling host is the one new connection.
 
 ## 9. Open questions for the owner
 
-1. **Guests only, or also a room signed in to Nextcloud?** As a guest the room joins only conversations open to guests; a Talk link
-   that Nextcloud Calendar puts in a booking may be a conversation for invited people, which a guest cannot join (decision 6). A
-   signed-in room (an app password, kept like the other keys) would join those too, and would be one more key on the room.
+1. **Guests only, or also a room signed in to Nextcloud?** As a guest the room joins only conversations open to guests. A Talk link
+   that Nextcloud Calendar puts in a booking may be for a conversation of invited people, which a guest cannot join (decision 6). A
+   signed-in room would join those too. It would hold one more key, kept as the room's keys are: a `Kind` in
+   `src/croom/settings/credentials.py` `KINDS`, saved by the root helper under `/etc/croom/`, mode 600, owned by the room's user
+   (`src/croom/admin/jobs.py` `_place`). Its `{"user", "password"}` shape would be told apart from the CalDAV and MQTT password files
+   by the upload slot, and named in `ANY_KEY` and `what_it_is`. The password would never go in an address, a log or a trace. Three
+   costs:
+   - **A Nextcloud app password is not scoped to Talk.** It opens the whole account: its files, its calendars, its contacts.
+     Reusing the CalDAV account would put the calendar account's whole session on the TV, so it should be an account of its own.
+   - **How the page would get its session is unknown.** Nextcloud's web login form checks only the account's own password
+     (`lib/private/Authentication/Login/UidLoginCommand.php`, `checkPasswordNoLogging`), not an app password. Whether a page loaded
+     with an app password in HTTP Basic authentication gets a usable web session was not checked.
+   - **The session would sit in the TV's browser.** That is the Google profile when the room has one (decision 15), and the
+     **Touchpad** reaches every page of it during the meeting. The room would sign out (`/logout`, then decision 15's clearing) at
+     each meeting's end.
+
+   *Recommended:* guests only for the first build. A signed-in room puts a whole Nextcloud account on a TV page that anyone at the
+   table can reach with the **Touchpad**.
 2. **Start the call, or wait for a person?** Decision 7 has the room start the call when none is going on and Talk lets it, which
-   makes Talk tell the conversation's members. The other choice is **Start call silently**, or waiting for someone else to start.
+   makes Talk tell the conversation's members. The other choices are **Start call silently**, or waiting for someone else to start.
+   *Recommended:* start the call (decision 7), as a person who arrives first would. Members expecting the meeting are told it has
+   begun, and a silent start would leave them waiting for a call that is already going on.
 3. **The English page.** Decision 2 asks Talk's page in English and refuses the join when it cannot get it. The other choice is to
-   read the labels in each of Croom's room languages, which multiplies what can break.
+   read the labels in each of Croom's room languages. *Recommended:* English only. Eleven sets of labels would multiply the breakage
+   decision 1 already accepts, and `forceLanguage=en` gets the English page on every supported Nextcloud (31 and later).
