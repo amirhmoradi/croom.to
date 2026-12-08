@@ -354,7 +354,7 @@ export const SITE_ES: SiteCopy = {
           "El servicio de voz a texto y el modelo de lenguaje que elegiste, solo mientras una sala toma notas, y cuando alguien pulsa Check en Settings. Las notas de reunión vienen desactivadas, y solo se han probado con simulaciones de esos servicios.",
           "El relé de correo que indiques, solo cuando una persona en la mesa pide enviar las notas de una reunión al organizador de la reserva. El envío de las notas por correo viene desactivado, y solo se ha probado con la simulación de un servidor de correo.",
           "Tu propio panel de control, si tienes uno. No reenvía nada, salvo que le des un webhook para avisos: entonces envía a ese webhook el nombre de una sala, y cuándo se desconectó o volvió.",
-          "GitHub, para buscar una versión más reciente de Croom.",
+          "GitHub, o el espejo que indiques, para buscar una versión más reciente de Croom.",
           "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
         ],
       },

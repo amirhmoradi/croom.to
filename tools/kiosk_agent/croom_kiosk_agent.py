@@ -10,7 +10,11 @@ does not know under "Devices waiting to join" until someone with the PIN taps Al
 
 - reboot: systemctl reboot (the result, "Rebooted", is told at the first check-in after it).
 - update {commit}: a commit of main. The agent checks it is one itself (it fetches main from GitHub into its own clone and asks git
-  whether the commit is in main's history) rather than taking the TV Pi's word; it puts that commit's files in a release folder of
+  whether the commit is in main's history) rather than taking the TV Pi's word. Its source is its own, never the TV Pi's word either
+  (spec 2026-12-07 updates from a mirror, 3.6): its clone's `origin` (install-kiosk.sh's KIOSK_REPO_URL) and config.json's `branch`
+  (KIOSK_BRANCH, main by default). At each update it checks that origin is an https:// address with no user or password, query or
+  fragment, and the branch a branch name, and fetches with GIT_ALLOW_PROTOCOL=https and GIT_TERMINAL_PROMPT=0; each check-in tells the
+  TV Pi where it updates from ({"url", "branch"}); it puts that commit's files in a release folder of
   their own beside the running one, points `current` at it, runs that release's kiosk setup (install-kiosk.sh, as the installer does),
   and reboots. The release that was running stays the `good` one, and systemd runs the agent from `good`: after the reboot it is the
   old, known-good agent that starts the new one (--trial) and waits up to 5 minutes for it to check in with the TV Pi. When it has, the
@@ -90,6 +94,8 @@ LONG_TIMEOUT_S = 15 * 60          # git fetch from GitHub, the kiosk setup (whic
 COMMIT = re.compile(r"[0-9a-f]{40}")
 JOB_ID = re.compile(r"[0-9a-f]{16}")
 MAIN = "refs/remotes/origin/main"
+GITHUB_URL = "https://github.com/amirhmoradi/croom.to.git"
+BRANCH_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]{0,99}")
 STATUS_EVERY_S = 30               # how often the check-in's Wi-Fi status is read from NetworkManager
 RESULT_FOR_S = 60                 # how long a scan's networks go with the check-ins after it (the TV Pi keeps them from the first)
 NM_CONNECTIONS = "/etc/NetworkManager/system-connections"
@@ -125,6 +131,56 @@ def run_command(args: List[str], env: Optional[Dict[str, str]] = None, timeout: 
     except OSError as e:
         return 127, f"{args[0]}: {e}"
     return done.returncode, done.stdout or ""
+
+
+def is_branch_name(value: Any) -> bool:
+    """A branch name by git's rules, narrowed (as croom.settings.update_source.is_ref_name)."""
+    if not isinstance(value, str) or not BRANCH_NAME.fullmatch(value):
+        return False
+    return not (".." in value or "//" in value or "/." in value or value.endswith(("/", ".lock", ".")))
+
+
+def is_source_url(url: Any) -> bool:
+    """An https:// address with a server and no user or password, query or fragment, at most 300 characters (spec 2026-12-07, 3.3)."""
+    if not isinstance(url, str) or not url.lower().startswith("https://") or len(url) > 300 or any(c.isspace() for c in url):
+        return False
+    parts = urllib.parse.urlsplit(url)
+    try:
+        parts.port
+    except ValueError:
+        return False
+    return bool(parts.hostname) and "@" not in parts.netloc and not parts.query and not parts.fragment and "?" not in url and "#" not in url
+
+
+def normalized_url(url: str) -> str:
+    """As croom.settings.update_source.normalized: two addresses of one repository compare equal."""
+    parts = urllib.parse.urlsplit(url.strip())
+    host = (parts.hostname or "").lower()
+    if parts.port is not None and parts.port != 443:
+        host = f"{host}:{parts.port}"
+    path = parts.path.rstrip("/")
+    if path.endswith(".git"):
+        path = path[: -len(".git")]
+    return f"{parts.scheme.lower()}://{host}{path.rstrip('/')}"
+
+
+def origin_url(repo: Path) -> Optional[str]:
+    """The `url` of the clone's [remote "origin"], read from its config file (no command run); None when there is none."""
+    try:
+        lines = (repo / "config").read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    inside = False
+    for line in lines:
+        text = line.strip()
+        if text.startswith("["):
+            inside = text.replace(" ", "").lower() == '[remote"origin"]'
+            continue
+        if inside and "=" in text:
+            key, _, value = text.partition("=")
+            if key.strip().lower() == "url":
+                return value.strip()
+    return None
 
 
 def room_context(url: str, authority: Optional[str]) -> Optional[ssl.SSLContext]:
@@ -340,6 +396,7 @@ class Agent:
         # An https:// room is checked against the room's own authority, which the installer kept (spec 2026-11-29): what the
         # agent's requests are given beside the address. Nothing for an http:// room, whose requests are as they always were.
         self.authority = str(self.config.get("authority") or "")
+        self.branch = self.config.get("branch") if isinstance(self.config.get("branch"), str) and self.config.get("branch") else "main"
         self._trust: Dict[str, str] = {"authority": self.authority} if self.url.startswith("https://") else {}
         self.identity: Dict[str, str] = {}
         self._lock = threading.Lock()
@@ -405,6 +462,9 @@ class Agent:
         """One check-in: the TV Pi's answer, or None when there was none to use."""
         body = {"id": self.identity["id"], "kind": KIND, "version": self.version, "name": self.host.hostname()[:64],
                 "network": self.network(), "job": self.report()}
+        origin = origin_url(self.paths.repo)
+        if origin and is_source_url(origin):
+            body["source"] = {"url": origin, "branch": self.branch}   # where it updates from, for the TV Pi to compare with its own
         target = urllib.parse.urljoin(self.url, "/api/devices/checkin")
         try:
             status, raw = self.host.post(target, json.dumps(body).encode("utf-8"), {TOKEN_HEADER: self.identity["token"]}, **self._trust)
@@ -603,14 +663,24 @@ class Agent:
         record = {"state": "building", "commit": commit, "from": running, "job": job_id, "at": now_iso(), "trials": 0}
         write_json(self.paths.update, record)
         try:
-            self.progress("Fetching main from GitHub")
+            origin = origin_url(self.paths.repo)
+            if origin is not None and not is_source_url(origin):
+                raise Failed("This touch Pi's update source is not an https:// address: run install-kiosk.sh on it once more")
+            if not is_branch_name(self.branch):
+                raise Failed("This touch Pi's update branch is not a branch name: run install-kiosk.sh on it once more")
+            github = origin is None or normalized_url(origin) == normalized_url(GITHUB_URL)
+            where = "GitHub" if github else (urllib.parse.urlsplit(origin).hostname or origin)
+            on = f"{self.branch} on GitHub" if github else f"{self.branch} of {where}"
+            tracking = MAIN if self.branch == "main" else f"refs/remotes/origin/{self.branch}"
+            self.progress(f"Fetching {self.branch} from {where}")
             code, out = self.host.run(["git", "-C", str(self.paths.repo), "fetch", "--quiet", "origin",
-                                       f"+refs/heads/main:{MAIN}"], timeout=LONG_TIMEOUT_S)
+                                       f"+refs/heads/{self.branch}:{tracking}"], timeout=LONG_TIMEOUT_S,
+                                      env=dict(os.environ, GIT_ALLOW_PROTOCOL="https", GIT_TERMINAL_PROMPT="0"))
             if code != 0:
-                raise Failed(f"Can't reach GitHub ({last_line(out) or code})")
-            code, _ = self.host.run(["git", "-C", str(self.paths.repo), "merge-base", "--is-ancestor", commit, MAIN])
-            if code != 0:
-                raise Failed("That version is not on main on GitHub")
+                raise Failed(f"Can't reach {where} ({last_line(out) or code})")
+            code, _ = self.host.run(["git", "-C", str(self.paths.repo), "merge-base", "--is-ancestor", commit, tracking])
+            if code != 0:      # after a fetch that worked, a commit the full clone lacks is not on the branch either
+                raise Failed(f"That version is not on {on}")
             if self.trusted(commit):
                 self.progress(f"{short(commit)} is on this touch Pi already")
             else:
