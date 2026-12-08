@@ -109,7 +109,7 @@ describe("sovereignty", () => {
     // sign-out, server checks) against a real Element Call, Synapse and LiveKit in containers; never in a call on a real server.
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Element Call")).length, lang).toBe(7);
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
-      "It also joins Element Call on servers you name, signed in as the room's own Matrix account; that join is tested against a stand-in, and its servers' answers in containers, never in a call on a real server."
+      "It also joins Element Call on servers you name, signed in as the room's own Matrix account, or as a guest its page registers there; that join is tested against a stand-in, and its servers' answers in containers, never in a call on a real server."
     );
     // Confidential work: the strengths are said with what is not done yet, and nothing names a sector it may not.
     expect(c.fitLimits).toContain("Croom holds no certification, has had no independent security audit and has not been tried on real hardware");
