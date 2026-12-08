@@ -681,16 +681,17 @@ source_commit() {
 }
 
 # The new release's own helper writes /etc/croom/update-source.json, after asking the source in its own clone (the hold on the branch,
-# a version that reads the file); when it refuses, the release is removed and the install stops before the switch
+# a version that reads the file); when it refuses, the install stops before the switch, and the release is removed only when this run
+# built it ("remove"): the release the room runs already ("keep") stays as it is
 set_update_source() {
-    local release="$INSTALL_DIR/releases/$1" args
+    local release="$INSTALL_DIR/releases/$1" built="$2" args
     args=(--update-source "$CROOM_UPDATE_SOURCE" --branch "$CROOM_UPDATE_BRANCH")
     [[ -z "$CROOM_UPDATE_HOLD" ]] || args+=(--hold "$CROOM_UPDATE_HOLD")
     [[ -z "$CROOM_UPDATE_DOOR_SIGN" ]] || args+=(--door-sign "$CROOM_UPDATE_DOOR_SIGN")
     [[ -z "$CROOM_UPDATE_BROWSER_DOWNLOAD_HOST" ]] || args+=(--browser-download-host "$CROOM_UPDATE_BROWSER_DOWNLOAD_HOST")
     make_admin_dir
     if ! "$release/venv/bin/python" -m croom.admin "${args[@]}"; then
-        rm -rf "$release"
+        [[ "$built" != "remove" ]] || rm -rf "$release"
         error "The update source was refused (above): nothing was switched"
     fi
 }
@@ -818,10 +819,10 @@ install_croom() {
     current=$(running_release)
     if [[ -n "$current" && "$current" == "$commit" ]]; then
         log "This device runs $commit already"
-        [[ -z "$CROOM_UPDATE_SOURCE" ]] || set_update_source "$commit"
+        [[ -z "$CROOM_UPDATE_SOURCE" ]] || set_update_source "$commit" keep
     else
         build_release "$commit"
-        [[ -z "$CROOM_UPDATE_SOURCE" ]] || set_update_source "$commit"
+        [[ -z "$CROOM_UPDATE_SOURCE" ]] || set_update_source "$commit" remove
         switch_release "$commit"
         if [[ -n "$current" ]]; then
             record_previous_release "$current"

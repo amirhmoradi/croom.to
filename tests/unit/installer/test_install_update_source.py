@@ -94,6 +94,19 @@ def test_when_the_release_refuses_the_source_the_release_goes_and_nothing_is_swi
     assert not (device.opt / "releases" / B).exists() and not (device.opt / "venv").exists()
 
 
+def test_a_refusal_on_the_release_the_room_runs_leaves_it_running(device):
+    """Re-run with CROOM_UPDATE_SOURCE on a room at the mirror's tip already: a refusal (a hold not on the branch, the mirror away a
+    moment) stops the install and never removes the release /opt/croom/venv points to."""
+    device.release(B)
+    (device.opt / "releases" / B / "venv" / "bin" / "python").write_text('#!/bin/bash\necho "release-python $*" >> "$CALLS"\nexit 1\n')
+    (device.opt / "releases" / B / "venv" / "bin" / "python").chmod(0o755)
+    (device.opt / "venv").symlink_to(f"releases/{B}/venv")
+    result = device.attempt(CROOM_UPDATE_SOURCE=MIRROR)
+    assert result.returncode != 0 and "The update source was refused" in result.stdout + result.stderr
+    assert (device.opt / "releases" / B / "venv").is_dir() and device.link() == f"releases/{B}/venv"
+    assert (device.opt / "venv").resolve() == (device.opt / "releases" / B / "venv").resolve()
+
+
 @pytest.mark.parametrize("variables, words", [
     ({"CROOM_UPDATE_SOURCE": "http://git.example.org/x.git"}, "CROOM_UPDATE_SOURCE must be an https:// address"),
     ({"CROOM_UPDATE_SOURCE": "https://u:p@git.example.org/x.git"}, "CROOM_UPDATE_SOURCE must be an https:// address"),

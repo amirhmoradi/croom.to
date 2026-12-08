@@ -511,7 +511,7 @@ def test_going_back_to_a_release_that_is_not_whole_stays_and_says_so(device):
 
 # --- the real git and tar
 
-def test_with_the_real_git_and_tar(tmp_path, monkeypatch):
+def test_with_the_real_git_and_tar(tmp_path, monkeypatch, request):
     """The commands as they are run, on a clone of a repository with a main of two commits and a commit that is not on main. The clone's
     origin is served over HTTPS by the stand-in mirror (the agent fetches from https:// only, spec 2026-12-07), its test authority
     given to git by GIT_SSL_CAINFO."""
@@ -521,6 +521,7 @@ def test_with_the_real_git_and_tar(tmp_path, monkeypatch):
         pytest.skip("git or tar not here")
     from tests.unit.settings.git_https_stand_in import GitMirror
     mirror = GitMirror(tmp_path / "mirror").__enter__()
+    request.addfinalizer(lambda: mirror.__exit__(None, None, None))   # the stand-in server is shut down even when an assertion fails
     bare = mirror.srv / "it" / "croom.to.git"
     bare.parent.mkdir(parents=True)
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(bare)], check=True)
@@ -573,4 +574,3 @@ def test_with_the_real_git_and_tar(tmp_path, monkeypatch):
     assert device.job()["words"] == f"Restarting on {second[:7]}", device.job()
     assert (device.paths.releases / second / "installer" / "install-kiosk.sh").read_text() == "# two\n"
     assert device.links() == (second, first) and played.setups == [second] and played.reboots == 1
-    mirror.__exit__(None, None, None)
