@@ -28,6 +28,7 @@ How the client behaves is set per test in BbbStub.client (embedded in the page w
 - onlyListen: the dialog offers Listen only and no Microphone. forceListen: the client joins the room listening only, no dialog.
 - startMuted: the microphone is off once the sound is joined. webcam: the camera may be shared; preview: its dialog asks first.
 - ignore: markers whose press changes nothing (a microphone a moderator will not let the room unmute, say).
+- micDebounceMs: a press of the microphone's button within this long of the one before changes nothing (500, as BigBlueButton 4.0's).
 - recording: the client asks each person to agree to a recording at the join.
 
 window.__bbbCalls logs every press the page saw (its marker's name), as BbbStub.pressed() does after the page has gone, and window.__bbb is the test's hand on the meeting: admit, deny,
@@ -51,7 +52,7 @@ CLIENT_JS = r"""
   "use strict";
   const B = Object.assign({ guest: false, admitAfterMs: null, version: "4.0", echo: "server", onlyListen: false, forceListen: false,
                             startMuted: true, webcam: true, preview: true, ignore: [], recording: false, logoutUrl: "/",
-                            stepMs: 80 }, window.BBB_BEHAVIOUR || {});
+                            stepMs: 80, micDebounceMs: 500 }, window.BBB_BEHAVIOUR || {});
   window.__bbbCalls = [];
   const state = { muted: B.startMuted, camera: false, hand: false, sound: "none" };
   const root = document.getElementById("app");
@@ -60,13 +61,23 @@ CLIENT_JS = r"""
   const marker = (name) => `[data-test="${name}"],[data-testid="${name}"]`;
   const remove = (name) => document.querySelectorAll(marker(name)).forEach((e) => e.remove());
   const ignored = (name) => B.ignore.indexOf(name) >= 0;
+  // BigBlueButton 4.0's microphone toggle is debounced (input-stream-live-selector/service.ts, TOGGLE_MUTE_DEBOUNCE_TIME 500, leading
+  // edge only): a press within half a second of the one before, taken or not, changes nothing. Seen on a real 4.0.2 server (T-016).
+  let lastMicPress = -Infinity;
+  const debounced = (name) => {
+    if (name !== "muteMicButton" && name !== "unmuteMicButton") return false;
+    const now = performance.now();
+    const dropped = now - lastMicPress < B.micDebounceMs;
+    lastMicPress = now;
+    return dropped;
+  };
 
   function button(name, words, onClick, tag) {
     const b = html(`<${tag || "button"} data-test="${name}">${words}</${tag || "button"}>`);
     b.addEventListener("click", () => {
       window.__bbbCalls.push(name);
       fetch("/__pressed/" + name).catch(() => {});   // and to the stand-in, which outlives the page
-      if (!ignored(name)) onClick(b);
+      if (!debounced(name) && !ignored(name)) onClick(b);
     });
     return b;
   }

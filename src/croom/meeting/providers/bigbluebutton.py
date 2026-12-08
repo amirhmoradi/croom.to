@@ -164,6 +164,7 @@ class BigBlueButtonProvider(MeetingProvider):
     PAGE_CALL_TIMEOUT_S = 10
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many reads in a row without the client, and the meeting is gone
+    MIC_SPACING_S = 0.7        # between two presses of the microphone's button (the client drops one within 500 ms)
 
     def __init__(self, servers: Sequence[str], room_name: str = "Conference Room", display=None):
         super().__init__()
@@ -178,6 +179,7 @@ class BigBlueButtonProvider(MeetingProvider):
         self._watcher: Optional[asyncio.Task] = None
         self._muted = False
         self._camera_on = True
+        self._mic_pressed = float("-inf")   # when the room last pressed the microphone's button (monotonic)
         self._server = ""
         self._reset_meeting()
 
@@ -737,6 +739,12 @@ class BigBlueButtonProvider(MeetingProvider):
         if current is None:
             raise MeetingControlError("BigBlueButton shows no microphone button")
         if current != muted:
+            # BigBlueButton 4.0's microphone button drops a press within half a second of the one before (its toggle is debounced,
+            # TOGGLE_MUTE_DEBOUNCE_TIME 500 ms, leading edge only; seen on a real 4.0.2 server): the room's presses are spaced
+            wait = self._mic_pressed + self.MIC_SPACING_S - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            self._mic_pressed = time.monotonic()
             await self._try_press("unmuteMicButton" if current else "muteMicButton")
             await self._confirm("muted", bool(muted), self.CONFIRM_S,
                                 "BigBlueButton did not mute the microphone" if muted

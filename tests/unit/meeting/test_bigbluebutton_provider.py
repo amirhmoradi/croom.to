@@ -381,6 +381,18 @@ class TestTheControls:
         finally:
             await shutdown(provider)
 
+    async def test_two_taps_in_a_row_both_reach_a_client_that_drops_a_second_press_within_half_a_second(self):
+        # BigBlueButton 4.0.2's microphone button drops a press that comes within 500 ms of the one before (seen on a real server):
+        # the room spaces its presses of that button
+        provider = await provider_for(BbbStub(SERVER, micDebounceMs=500))
+        try:
+            await join(provider, mic_on=False)
+            assert (await provider.control("mute"))["mute"]["on"] is True
+            assert (await provider.control("mute"))["mute"]["on"] is False
+            assert (await provider.control("mute"))["mute"]["on"] is True
+        finally:
+            await shutdown(provider)
+
     async def test_a_press_the_page_ignores_is_a_refusal_in_words(self):
         provider = await provider_for(BbbStub(SERVER, ignore=["unmuteMicButton"]))
         try:
