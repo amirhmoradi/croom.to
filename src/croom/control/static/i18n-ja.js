@@ -104,6 +104,7 @@ window.croomCatalog = {"lang": "ja", "words": {
   "meeting.in_lobby_detail": "ホストが会議室の参加を許可するのを待っています。",
   "meeting.waiting_start_detail": "会議が始まるのを待っています。",
   "meeting.accept_and_join": "同意して参加",
+  "meeting.agreement_detail": "ゲストとして参加すると、このサーバーのソフトウェアおよびサービス使用許諾契約に同意したことになります: {address}",
   "meeting.join_again": "もう一度参加",
   "meeting.joining_label": "{label}に参加しています",
   "meeting.joining_opening": "テレビがミーティングを開いています。会議室が自動で参加ボタンを押します。",

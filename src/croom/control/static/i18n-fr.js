@@ -104,6 +104,7 @@ window.croomCatalog = {"lang": "fr", "words": {
   "meeting.in_lobby_detail": "En attente que l’organisateur fasse entrer la salle.",
   "meeting.waiting_start_detail": "En attente du début de la réunion.",
   "meeting.accept_and_join": "Accepter et rejoindre",
+  "meeting.agreement_detail": "Rejoindre en invité accepte le contrat de licence des logiciels et services de ce serveur : {address}",
   "meeting.join_again": "Rejoindre à nouveau",
   "meeting.joining_label": "Connexion à {label}",
   "meeting.joining_opening": "Le téléviseur ouvre la réunion. La salle appuie d’elle-même sur Rejoindre.",

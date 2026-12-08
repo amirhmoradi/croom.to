@@ -1319,7 +1319,11 @@
       body.dataset.state = "error";
       el("kicker").textContent = T("meeting.couldnt_join", "Couldn't join");
       el("headline").textContent = T("meeting.couldnt_join_label", "Couldn't join {label}", { label: label });
-      el("detail").textContent = m.error || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
+      // The licence agreement a person accepts is said in the table's language, its address as the server names it (spec 2026-12-08
+      // Element Call, section 12): the provider's own words are English.
+      el("detail").textContent = m.agreement
+        ? T("meeting.agreement_detail", "Joining as a guest accepts this server's Software and Services License Agreement: {address}", { address: m.agreement })
+        : m.error || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
       specs = [{ label: T("meeting.dismiss", "Dismiss"), className: "quiet", icon: "x-circle", onClick: leave }];
       if (asking) specs.push({ label: T("meeting.join_again", "Join again"), className: "primary", icon: "video", onClick: joinAgain });
       // Only on the page that started the join: another has no link to send back (an Element Call link's key is not in the status).

@@ -104,6 +104,7 @@ window.croomCatalog = {"lang": "fa", "words": {
   "meeting.in_lobby_detail": "در انتظار اینکه میزبان اتاق را راه بدهد.",
   "meeting.waiting_start_detail": "در انتظار شروع جلسه.",
   "meeting.accept_and_join": "پذیرفتن و پیوستن",
+  "meeting.agreement_detail": "پیوستن به‌عنوان مهمان یعنی پذیرفتن توافق‌نامهٔ مجوز نرم‌افزار و خدمات این سرور: {address}",
   "meeting.join_again": "پیوستن دوباره",
   "meeting.joining_label": "در حال پیوستن به {label}",
   "meeting.joining_opening": "تلویزیون در حال باز کردن جلسه است. اتاق خودش دکمهٔ پیوستن را می‌زند.",

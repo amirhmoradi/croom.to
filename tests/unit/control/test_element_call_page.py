@@ -104,8 +104,8 @@ def test_a_guest_join_shows_the_agreement_and_accept_and_join_sends_the_link_aga
         page.fill("#link-input", LINK)
         page.evaluate("document.querySelector('#link-form button[type=submit]').click()")
         page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000, polling=100)
-        assert page.locator("#detail").inner_text() == str(AgreementNeeded(SERVER, SSLA))
-        assert SSLA in page.locator("#detail").inner_text()
+        # the sentence a person accepts is the table's, in its language, with the address the server names
+        assert page.locator("#detail").inner_text() == f"Joining as a guest accepts this server's Software and Services License Agreement: {SSLA}"
         assert texts(page, "#actions") == ["Dismiss", "Accept and join"]
         assert fits(page)
         page.evaluate("Array.from(document.querySelectorAll('#actions button')).find((b) => b.innerText.includes('Accept')).click()")
@@ -114,6 +114,23 @@ def test_a_guest_join_shows_the_agreement_and_accept_and_join_sends_the_link_aga
         assert meeting.agreements == [None, SSLA]
         assert [joined[0] for joined in meeting.joins] == [LINK, LINK]
         assert errors == []
+        page.close()
+
+
+def test_the_agreement_is_said_in_the_room_s_language(browser):
+    """A person cannot be said to accept what the table shows in a language they may not read: the card's sentence is the page's own,
+    in French here, and only the address is the server's."""
+    with PageServer(language="fr") as server:
+        meeting = a_room_that_joins_element_call_as_a_guest(server)
+        page = open_page(browser, server)
+        page.fill("#link-input", LINK)
+        page.evaluate("document.querySelector('#link-form button[type=submit]').click()")
+        page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000, polling=100)
+        assert page.locator("#detail").inner_text() == (
+            f"Rejoindre en invité accepte le contrat de licence des logiciels et services de ce serveur : {SSLA}")
+        assert texts(page, "#actions") == ["Fermer", "Accepter et rejoindre"]
+        assert fits(page)
+        assert meeting.agreements == [None]
         page.close()
 
 
@@ -126,4 +143,5 @@ def test_a_card_on_a_page_that_did_not_start_the_join_offers_only_dismiss(browse
         meeting.set_state(MeetingState.ERROR)
         page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000, polling=100)
         assert texts(page, "#actions") == ["Dismiss"]
+        assert SSLA in page.locator("#detail").inner_text()
         page.close()

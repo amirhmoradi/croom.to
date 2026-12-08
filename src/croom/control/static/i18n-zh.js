@@ -104,6 +104,7 @@ window.croomCatalog = {"lang": "zh", "words": {
   "meeting.in_lobby_detail": "正在等待主持人让会议室进入。",
   "meeting.waiting_start_detail": "正在等待会议开始。",
   "meeting.accept_and_join": "接受并加入",
+  "meeting.agreement_detail": "以访客身份加入即表示接受此服务器的软件和服务许可协议：{address}",
   "meeting.join_again": "重新加入",
   "meeting.joining_label": "正在加入 {label}",
   "meeting.joining_opening": "电视正在打开会议。会议室会自己按下加入。",
