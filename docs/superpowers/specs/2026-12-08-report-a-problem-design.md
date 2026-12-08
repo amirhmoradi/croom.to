@@ -1,7 +1,7 @@
 # Report a problem from the table
 
 **Date:** 2026-12-08. **Status:** roadmap item, approved by the owner as an item on 2026-12-08; this spec was written before any code.
-The owner decided its five questions on 2026-12-08 (section 8), and it is built, tested against stand-ins; the by-hand runs against GLPI and Zammad in containers (section 7) are not done yet. **Builds on:** `2026-11-29-room-devices-on-dashboard-design.md` (what the room knows of its table
+The owner decided its five questions on 2026-12-08 (section 8), and it is built, tested against stand-ins, and run once by hand against GLPI 12.0.3, GLPI 11.0.14 and Zammad 7.3.1 in containers (section 7, "As run"), which found that GLPI's API names no requester by itself: the room now names its account. **Builds on:** `2026-11-29-room-devices-on-dashboard-design.md` (what the room knows of its table
 screen and door signs, and the rule that it is sent field by field), `2026-10-29-room-settings-design.md` (settings, key files,
 **Check**), `2026-11-30-ai-in-the-room-design.md` (the rule of "on this network" and the mail relay the notes use),
 `2026-11-29-room-screens-languages-design.md` (the room's eleven languages) and `2026-12-07-dashboard-metrics-and-alerts-design.md`
@@ -58,7 +58,9 @@ Sources are in section 9. The newest releases that day: GLPI 12.0.3 and 11.0.14 
 - Sign-in by HTTP token, `Authorization: Token token=<token>` (or `Bearer <token>`); basic authentication is discouraged. A user
   makes a token in their profile under **Token Access**, and only with the `user_preferences.access_token` permission ("Generated
   tokens will never have more permissions than the user that generated them", on the same permissions page). A third-party guide says token access must be switched on under **Settings**, **System**, **API**; Zammad's own
-  page for that setting was not found, so the build confirms it in the container run (section 7).
+  page for that setting was not found, so the build confirms it in the container run (section 7). Confirmed there: the setting is
+  **API Token Access** (`api_token_access`, area `API::Base`), on in a new Zammad 7.3.1; and the Customer role has no
+  `user_preferences.access_token`.
 - Zammad also makes tickets from mail: an email channel's account watches a mailbox and files each mail into a group.
 
 **Snipe-IT** is an asset manager and has no tickets. Its API finds an asset by its tag (`GET /api/v1/hardware/bytag/{asset_tag}`)
@@ -315,6 +317,40 @@ translated screens; right to left in Arabic and Persian.
   GLPI's receiver turning it into a ticket. Otherwise the mail is tested against the stand-in relay only, and the reference says so.
 - The script is kept in `scripts/` so the run can be repeated; it is not run in CI (two databases and a search engine are too heavy
   for every push). Containers, volumes and images are removed afterwards.
+
+**As run, on 2026-12-08** (`experiments/helpdesks/`: `up.sh` and `real_send.py`, kept there with the other runs against real servers
+rather than in `scripts/`). GLPI 12.0.3 and 11.0.14 from `glpi/glpi` with MariaDB 11.4, and Zammad 7.3.1 from the images of
+`zammad-docker-compose` (PostgreSQL 17, Elasticsearch 9.5.7, Redis, memcached), in containers on a development machine, over plain
+HTTP on the loopback address. The rooms' accounts and their keys were made through each helpdesk's API, as an administrator would;
+the room's own `Sender` ran **Check** and sent a report of the tests' room of stand-ins, with a note holding accents, quotes, `<`, `>`
+and `&`; the tickets were read back as the administrator. Every check passed once the room named GLPI's requester.
+
+- **GLPI** (both versions alike). The API is off in a new GLPI; GLPI's own console switched it on, with login by credentials and by
+  external token. GLPI's own API client takes 127.0.0.1 alone: from any other computer every call is `ERROR_NOT_ALLOWED_IP` until an
+  administrator adds a client for its addresses (here one with an App-Token, set through the API; GLPI keeps App-Tokens and remote
+  access keys encrypted). A super-administrator may set the rooms' account's remote access key through the API. The ticket: its title,
+  its content stored as the room sent it and shown on GLPI's ticket page as written, one line per field; an incident at the urgency
+  and the category set. **Found: GLPI's API gave the ticket no requester** (`glpi_tickets_users` empty, only the writer set): GLPI's
+  form fills in the default requester, its API does not. The room now asks `initSession` for the session
+  (`get_full_session=true`, under 4 KB for a Self-Service account) and names `glpiID` as `_users_id_requester`; the second run read
+  the rooms' account back as the requester. `killSession` ends the session (a call with the same token is then 401). Refusals: no
+  App-Token and a wrong one (400), a wrong key (401), login with a key switched off (400), each in the room's words, not tried again;
+  `ERROR_RIGHT_MISSING` comes at 403 (the stand-in said 401; it now says 403). **Check** named Self-Service (helpdesk interface), and
+  warned for a Super-Admin's key. The Self-Service account was refused another user's ticket and the list of users (403), and listed
+  only its own tickets. It **can** link its ticket to a computer with `items_id`; the room does not send one (the asset tag is in the
+  text), and whether it should is left open.
+- **Zammad**. A plain customer is refused a token (403); a role "Croom rooms" with `user_preferences.access_token` alone, given to
+  the account beside Customer, lets it make one, with `ticket.customer`, through `POST /api/v1/user_access_token` (what the profile's
+  **Token Access** page calls). **Check** named the roles; `users/me?expand=true` gives role names and no permissions, so the warning
+  rests on the names Agent and Admin, and it fired for an administrator's token. The ticket: in the group, the rooms' account its
+  customer, one article from the Customer, of type web, not internal, in plain text, with `croom-report.json` equal to the report; the
+  number the room was told is the ticket's number. A wrong token 401 and a group that does not exist 422 ("No lookup value found for
+  'group'"), each refused and not tried again. The customer's token was refused another customer's ticket and user (403), and listed
+  only its own tickets and itself. The `Bearer` form of the token is taken too.
+- None of the things planted in the room was in a ticket, an article or the attachment.
+- **Not run:** a mail into a helpdesk's mail receiver (the mail stays tested against the stand-in relay), HTTPS, and anything outside
+  the loopback address. Elasticsearch refuses every shard on a disk past its 95% watermark, and Zammad's setup then waits forever:
+  `zammad.yml` turns the disk watermark off for this throwaway index.
 
 **Docs:** `tests/unit/docs` holds the reference's sentences, the README and privacy lines, the manuals' rows, and every link.
 
