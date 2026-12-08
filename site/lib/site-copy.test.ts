@@ -246,7 +246,7 @@ describe("home page", () => {
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
     expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
     expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
-    expect(note("Nextcloud Talk")).toBe("Tested against a stand-in, and against a real server in containers up to starting the call. Not yet in a call on a real server or in a real room.");
+    expect(note("Nextcloud Talk")).toBe("Tested against a stand-in, and in calls on a real server in containers, with a made-up camera and microphone and nobody else in them. Not yet in a real room.");
     // Nextcloud Talk's privacy item, once in each language, never says no page off the list loads: a redirect from the server does,
     // and the room ends the join.
     const items = (l: (typeof LANG_CODES)[number]) => SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));

@@ -180,6 +180,7 @@ class NextcloudTalkProvider(MeetingProvider):
     PRESS_POLL_S = 0.25        # a press's new state looked for this often
     CONFIRM_S = 5              # a press shows its new state within this, or is a refusal
     BUTTON_WAIT_S = 20         # a button the room needs is on the page within this, or the join says which
+    PAGE_REFRESH_S = 30        # Talk's page refreshes the conversation this often without the high-performance backend (App.vue)
     PAGE_CALL_TIMEOUT_S = 10
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many page reads in a row without the call, and it is gone
@@ -213,6 +214,7 @@ class NextcloudTalkProvider(MeetingProvider):
         self._magnifier = Magnifier()
         self._reading: Dict[str, Any] = {}
         self._room: Dict[str, Any] = {}
+        self._was_in = False          # the room API has answered for the room as a participant of the conversation
 
     @property
     def name(self) -> str:
@@ -384,9 +386,14 @@ class NextcloudTalkProvider(MeetingProvider):
         return int(answer.get("status") or 0), answer.get("data")
 
     async def _room_state(self) -> Tuple[int, Dict[str, Any]]:
-        """The room's state in the conversation (GET .../room/{token}): (status, its fields, or {})."""
+        """The room's state in the conversation (GET .../room/{token}): (status, its fields, or {}). A 200 for a session that is no
+        participant is (404, {}): Talk finds a public conversation for any session and answers one that has not joined it yet, or was
+        removed, with its defaults (no attendee, `lobbyState` 0, `canStartCall` false), which say nothing of the conversation."""
         status, data = await self._ocs(f"v4/room/{self._link.token}")
-        return status, data if isinstance(data, dict) else {}
+        room = data if isinstance(data, dict) else {}
+        if status == 200 and not int(room.get("attendeeId") or 0):
+            return 404, {}
+        return status, room
 
     async def _fresh_origin(self) -> None:
         """Everything the browser keeps for the server's origin, cleared (spec, decision 15): cookies, local and session storage,
@@ -409,7 +416,8 @@ class NextcloudTalkProvider(MeetingProvider):
 
     def _left_words(self) -> str:
         if self._login(self._left_for):
-            return NOT_FOR_GUESTS
+            # Talk 25's page goes to the login page when its guest is removed (a real run, 2026-12-08)
+            return REMOVED if self._was_in else NOT_FOR_GUESTS
         _, host = self._listed(self._left_for)
         return OFF_LIST.format(host=host or "another server")
 
@@ -527,6 +535,7 @@ class NextcloudTalkProvider(MeetingProvider):
         toggled = False              # the device dialog's toggles set
         pressed_at = {}              # when each button was pressed, by its name
         missing: Optional[float] = None   # since when no button the room could press has been on the page
+        catching_up = 0.0            # until when Talk's page may still show a wait the API says is over
         waiting = ""
         while True:
             reading = await self._read()
@@ -546,7 +555,7 @@ class NextcloudTalkProvider(MeetingProvider):
                     api_at = time.monotonic() + (self.API_S if waiting else self.API_JOINING_S)
                     if status == 200:
                         if not seen:
-                            seen = True
+                            seen = self._was_in = True
                             lang = str(reading.get("lang") or "")
                             if lang and not lang.startswith("en"):
                                 raise RuntimeError(NOT_ENGLISH)
@@ -565,6 +574,8 @@ class NextcloudTalkProvider(MeetingProvider):
                             # let in, or the call started: the room presses its way in from here, with the time a join has
                             deadline = max(deadline, time.monotonic() + self.CONNECT_TIMEOUT_S)
                             pressed_at.clear()
+                            # the page learns it at its next refresh of the conversation (a real Talk 25: about 20 s after a lift)
+                            catching_up = time.monotonic() + self.PAGE_REFRESH_S
                         waiting = why
                         if why:
                             missing = None
@@ -595,8 +606,10 @@ class NextcloudTalkProvider(MeetingProvider):
                                 named = await self._rename(name)
                             if await self._press([START, JOIN]):
                                 pressed_at["call"] = now
-                    elif reading.get("leave") or lately("call") or lately("dialog"):
-                        missing = None             # the call's page is coming, or the room has just pressed its way towards it
+                    elif reading.get("leave") or lately("call") or lately("dialog") or now < catching_up:
+                        # the call's page is coming, the room has just pressed its way towards it, or Talk's page has not yet
+                        # refreshed the conversation since the room was let in
+                        missing = None
                     else:
                         # No button the room can press, none pressed lately, and Talk lets the room start or join the call
                         missing = missing if missing is not None else now

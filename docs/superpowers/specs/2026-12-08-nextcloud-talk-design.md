@@ -73,7 +73,10 @@ Chromium (section 8).
   works for guests and answers `hasCall`, `canStartCall`, `lobbyState`, `lobbyTimer`, `hasPassword`, `participantFlags` (the
   session's own: `0` not in the call, `1` in it, `2` with sound, `4` with video), `callRecording` (`0` none, `1` video, `2` sound,
   `3` and `4` starting, `5` failed) and `recordingConsent` (`1`: consent is required before joining). `404` is a conversation the
-  guest cannot find (gone, no longer open to guests, or the guest removed).
+  guest cannot find (gone, or no longer open to guests). A session that is no participant of a public conversation, because its
+  page has not joined it yet or a moderator removed it, gets `200` with Talk's defaults instead: `attendeeId` `0`, `lobbyState`
+  `0`, `canStartCall` false, `permissions` `1` (*checked* on Talk 25.0.8, 2026-12-08). The room reads an answer without an
+  attendee as no answer before it is in the conversation, and as its removal after.
 - **A recording may need each person's consent.** The administrator chooses: never, always, or per conversation by its moderators.
   Then "it is possible to ask participants for consent to be recorded before joining the call … If they do not give consent, they
   will not be allowed to join the call" (user manual, 32); the device dialog shows "Give consent to the recording of this call".
@@ -167,9 +170,10 @@ Chromium (section 8).
     once the page shows the other state (**Unmute** becomes **Mute** when the button's label becomes **Mute audio**); a press that
     changes nothing within five seconds is a refusal in words ("Nextcloud Talk did not unmute the microphone"), never a guess.
 12. **The call's end is read from the API and the address**: the room's `participantFlags` falling to `0` (the call ended, or the
-    room was dropped from it), the room API's `404` (removed, the conversation deleted or closed to guests), or the page sent to
-    Talk's `/apps/spreed/not-found`, `/apps/spreed/forbidden` or `/apps/spreed/duplicate-session`, or to the login page. The room
-    says what it can tell, closes the page and goes back to its screensaver.
+    room was dropped from it), the room API's `404` or its answer without an attendee once the room was one (removed, the
+    conversation deleted or closed to guests), or the page sent to Talk's `/apps/spreed/not-found`, `/apps/spreed/forbidden` or
+    `/apps/spreed/duplicate-session`, or to the login page. The room says what it can tell, closes the page and goes back to its
+    screensaver.
 13. **No dialog of Talk comes to the table.** The room answers the name and the device dialogs as decisions 6 and 7 say; any other
     dialog stays on the TV, where the **Touchpad** reaches it.
 14. **The room limits the pages, not the page's connections.** The list of decision 3 holds every page load; the connections the
@@ -313,6 +317,34 @@ provider in the real `TvDisplay`, in a headless Chromium with a made-up camera a
   the probe; a second browser on the same machine afterwards did not answer either. So the device check, being in the call, the
   controls, the recording, leaving and the call ending were not seen on a real server, and the next real run, on a machine whose
   headless Chromium renders, should start there.
+
+**The second real run, later on 2026-12-08** (task T-011; the same containers and versions). Why the browser stopped: headless
+Chromium on the development machine never answers `enumerateDevices` or `getUserMedia`, made-up devices or not, and Talk's page
+asks for them in its lobby and at **Start call**; Chromium with a window, on a virtual screen (`xvfb-run`), answers them.
+`real_join.py` now runs it that way. What the runs showed, and what was changed in the room's code for it:
+
+- **The room API before the page joins.** Talk's page joins the conversation (`POST …/participants/active`) about a second after it
+  loads, before its name dialog. Until then, and again once a moderator removes the guest, `GET …/room/{token}` answers `200` with
+  Talk's defaults (`attendeeId` `0`, `actorType` empty, `lobbyState` `0`, `canStartCall` false, `permissions` `1`), not `404`;
+  `404` comes only once the conversation is deleted (checked with a guest's `curl`: defaults, then `lobbyState` `1` and
+  `permissions` `502` in a lobby, then defaults after the removal, then `404`). The room read the first defaults as a call not yet
+  started, which is the line the first run showed in the lobby, and never saw a removal from the API. It now reads an answer
+  without an attendee as no answer before it is in the conversation, and as its removal after (decision 12). The stand-in answers
+  the same way, and its page joins a moment after it loads.
+- **A lobby lifted.** Talk's page showed **Start call** about 20 seconds after the moderator lifted the lobby: without the
+  high-performance backend its client looks at the conversation again every 30 seconds (`App.vue`, `setInterval` of 30,000 ms).
+  The room called the button missing after 20 seconds; it now waits 30 seconds for Talk's page to catch up before it counts the 20.
+- **A removal while waiting.** Talk's page went to the login page once the moderator removed the guest, before the room's next
+  look at the API. A login page after the room was in the conversation is now said as a removal, not as a conversation closed to
+  guests.
+- With those changes, every step of `real_join.py` went as expected: the sign-in page of a closed conversation, the password page
+  without a password and with a wrong one, the lobby's line ("Waiting for the host to let the room in."), the lobby lifted and the
+  room in the call, removed while waiting, the right password and the call muted as asked, **Unmute** and **Turn camera off**
+  confirmed on Talk's page, **Leave** (the guest's `inCall` back to `0`), and a public conversation with the name dialog, **Start
+  call** and the device check.
+
+Still not seen on a real server: another person in the call (sound and picture), the call ending for everyone, being removed
+during a call or taken out of one, the recording and its consent, Talk 22, the high-performance backend.
 
 ## 9. Decided by the owner on 2026-12-08
 

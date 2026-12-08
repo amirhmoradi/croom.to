@@ -34,7 +34,8 @@ async def provider_for(stub=None, servers=(SERVER,)):
     await stub.serve(display.context, "elsewhere.example.test")
     provider = NextcloudTalkProvider(servers, room_name="Room 1", display=display)
     provider.POLL_S, provider.API_S, provider.API_JOINING_S, provider.PRESS_POLL_S = 0.05, 0.3, 0.1, 0.05
-    provider.CONFIRM_S, provider.BUTTON_WAIT_S, provider.LOST_READS = 1.5, 3, 5
+    # As on a TV (10 reads of 1 s against the API every 5 s), a page lost for LOST_READS outlasts one API_S: the API says why first
+    provider.CONFIRM_S, provider.BUTTON_WAIT_S, provider.LOST_READS = 1.5, 3, 10
     await provider.initialize()
     provider._test_display, provider._test_stub = display, stub
     return provider
@@ -287,11 +288,17 @@ class TestWaiting:
         stub = TalkStub(SERVER, pollMs=100)
         stub.conversations["abcd1234"]["lobby"] = 1
         provider = await provider_for(stub)
+        whys = []
+        wait = provider._wait
+        provider._wait = lambda why: (whys.append(why), wait(why))[1]
         try:
             task = asyncio.create_task(join(provider))
             await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
             assert provider.current_meeting.waiting == "host"
             assert "start" not in stub.pressed()
+            await asyncio.sleep(0.5)
+            # Talk's defaults for a session that has not joined yet (no lobby, nothing it may start) are never read as a wait
+            assert set(whys) == {"host"}, whys
             stub.lift_lobby()
             await task
             assert provider.state == MeetingState.CONNECTED and provider.current_meeting.waiting == ""
@@ -310,6 +317,39 @@ class TestWaiting:
             await task
             assert provider.state == MeetingState.CONNECTED
             assert "join" in stub.pressed() and "start" not in stub.pressed()
+        finally:
+            await shutdown(provider)
+
+    async def test_a_lobby_lifted_is_waited_for_on_the_page_until_talk_refreshes_it(self):
+        """Talk's page learns of a lifted lobby at its next refresh of the conversation, up to 30 s later without the high-performance
+        backend (a real Talk 25 took about 20 s): the room does not call the button missing before the page could show it."""
+        stub = TalkStub(SERVER, pollMs=100, refreshMs=6000)
+        stub.conversations["abcd1234"]["lobby"] = 1
+        provider = await provider_for(stub)
+        provider.PAGE_REFRESH_S = 8
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            stub.lift_lobby()
+            await asyncio.wait_for(task, 20)
+            assert provider.state == MeetingState.CONNECTED and "start" in stub.pressed()
+        finally:
+            await shutdown(provider)
+
+    async def test_removed_while_waiting_in_the_lobby_is_said(self):
+        """Talk answers a removed guest of a public conversation with 200 and its defaults, not 404 (lib/Manager.php getRoomForUserByToken,
+        lib/Service/RoomFormatter.php): the room reads that as removed, not as a lobby lifted."""
+        stub = TalkStub(SERVER, pollMs=100)
+        stub.conversations["abcd1234"]["lobby"] = 1
+        provider = await provider_for(stub)
+        provider.LOBBY_TIMEOUT_S = 4
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            stub.remove()
+            with pytest.raises(RuntimeError, match="^The room was removed from the Talk conversation"):
+                await task
+            assert stub.pressed() == []
         finally:
             await shutdown(provider)
 
