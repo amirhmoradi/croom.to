@@ -46,9 +46,12 @@ smaller Qwen3 1.7B, faster, wrote both in English and got the Persian one's days
   How much memory the card needs was not measured: on the CPU profile the two services took 0.6 GB and 8.3 GB of the
   computer's memory, so count on at least that much on the card, or set a smaller `TEXT_CONTEXT`.
   **Not tried**: the workstation this was written on has no graphics card.
-- **With no graphics card** (`--profile cpu`): read [the times](#measured-on-this-workstation) first. The room gives each
-  request to a service 180 seconds: a ten-minute piece of sound to the speech service, and the whole meeting's words to the
-  language model. On this workstation's processor, the speech fits; the words of an hour's meeting do not.
+- **With no graphics card** (`--profile cpu`): read [the times](#measured-on-this-workstation) first. The room gives the
+  speech service 180 seconds for each ten-minute piece of sound, and the language model **Language model time limit
+  (seconds)** in Settings, 1200 by default, for the whole meeting's words. On this workstation's processor the speech fits, and
+  the language model read an hour's words in 681 seconds, which is why its limit is 1200 seconds and no longer 180. That was
+  Check's hour-long text, with a reply of two words: how long it takes to write the notes after an hour's words was not
+  measured.
 - Memory: on the CPU profile, about 0.6 GB for the speech service and 8.3 GB for the language model with its context of
   40,960 tokens.
 
@@ -105,12 +108,15 @@ workstation, the room's own Check code (`croom.notes.check.check`, what the butt
 - Speech service, "127.0.0.1, on this network": "Answered in 8.9 s", the sentence word for word but "10" for "ten", and "With
   times for each piece of text". **Passed.**
 - Language model, "127.0.0.1, on this network": the short text "Answered in 2.7 s"; then "A text as long as an hour's
-  meeting: The service did not answer within 180 seconds". **Did not pass.**
+  meeting: The service did not answer within 180 seconds". **Did not pass**, with the 180 seconds the room then gave every
+  request.
 
 Given the time (the same Check code with only its limit raised, outside the room), the language model read the hour-long text
-whole, 12,465 tokens, gave back both code words, and took 681 seconds. So on this processor the CPU profile gives the
-room words it can use, and a language model that reads an hour's words correctly but too slowly for Check. How long the GPU
-profile takes was not measured.
+whole, 12,465 tokens, gave back both code words, and took 681 seconds (that run was given 1500 seconds). That run is why
+the room now gives the language model a time limit of its own, **Language model time limit (seconds)**, 1200 by default, for
+the notes and for Check's hour-long text: on this processor the CPU profile then gives the room words it can use and a
+language model that reads an hour's words whole within the limit. Writing the notes after them was not measured, and Check
+was not run again through the button with the new limit. How long the GPU profile takes was not measured.
 
 One more thing was seen, and is not something to rely on: the room's notes writing sends the same words again after a request
 runs out of time, and llama.cpp's server kept what it had read of them before. With Qwen3 1.7B, the same hour-long text sent a
@@ -134,14 +140,19 @@ request code (`croom.notes.providers.openai_compatible`), from sending to the an
 
 The room sends pieces of ten minutes at most: on this processor only `small` answers one within 180 seconds. Once, the room did
 not read `large-v3-turbo`'s answer to the ten-minute recording as JSON, and took it as one piece of text with no times (the 647 s
-run); the same request sent again with `curl` gave a valid answer, and it was not seen again.
+run); the same request sent again with `curl` gave a valid answer, and it was not seen again. The room now refuses such an
+answer ("The speech service's answer could not be read as a transcription") and tries the piece again, rather than taking its
+text for words.
 
-| Language model, reading Check's hour-long text (about 12,500 tokens) | Reading speed | Within 180 seconds? |
+| Language model, reading Check's hour-long text (about 12,500 tokens) | Reading speed | Within 180 seconds (the room's limit then)? |
 |---|---|---|
 | Qwen3 0.6B, 8-bit | 125 falling to 71 tokens a second | No: 10,240 tokens read at 143 s |
 | Qwen3 1.7B, 4-bit | 46 tokens a second on average | No: read whole, both code words, in 274 s |
 | Qwen3 4B Instruct 2507, 4-bit (both profiles) | 20 to 27 tokens a second | No: read whole, both code words, in 681 s |
 | Granite 4.0 H Tiny, 4-bit | 35 tokens a second | No: 6,191 tokens read at 178 s |
+
+Qwen3 1.7B and Qwen3 4B Instruct read it whole within the room's default limit for the language model, 1200 seconds; the
+other two were not given longer than 180.
 
 Reading slows as the text grows. Writing is the smaller part: notes are a few hundred tokens. llama.cpp's own timings here
 gave 1.8 tokens a second (Qwen3 4B) and 3.3 to 3.5 (Qwen3 1.7B) after the hour-long text, and 8.3 (Qwen3 4B) and 24.8 (Qwen3
@@ -197,7 +208,8 @@ a short text passed over `https://` with that authority trusted, and failed with
   sends it. Tried: with no key or a wrong one, the room says "The service refused the room's key (401)". whisper.cpp's server
   takes no key.
 - **One meeting at a time.** The language model takes one request at a time (`--parallel 1`); a second room waits, and its
-  wait counts in its 180 seconds. A request that runs out of time is tried again, as the reference says, for up to an hour.
+  wait counts in its time limit (**Language model time limit (seconds)**, 1200 by default). A request that runs out of time
+  is tried again, as the reference says, for up to an hour.
 - **Not tried:** the GPU profile, a real room, a real microphone, speech by a person, Ollama, and several rooms at once.
 - **No updates by itself.** The images and the models are pinned. For newer ones, change the digests and the model variables,
   then `docker compose --profile cpu pull` and `up -d`.

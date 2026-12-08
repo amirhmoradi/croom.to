@@ -126,7 +126,7 @@ ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options,
 NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "notes.speech_model", "notes.text_kind", "notes.text_address",
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
                "notes.credentials_path", "notes.jitsi_servers", "notes.cut_silence", "notes.mail_enabled", "notes.mail_host",
-               "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from")
+               "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from", "notes.text_timeout_seconds")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.

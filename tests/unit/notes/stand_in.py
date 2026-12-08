@@ -7,6 +7,7 @@ documents (and its Python package reads), and misbehaves on request. No real pro
     "401"         the key is refused, in the provider's own error shape (the body repeats part of the key, as OpenAI's does)
     "404", "429", "500"   that status, in the same shape
     "timeout"     the answer comes after `delay` seconds
+    "slow_long"   the answer to a long text (one with both code words) comes after `delay` seconds; a short one at once
     "refusal"     the model declines (OpenAI: message.refusal; Anthropic: stop_reason "refusal" with stop_details)
     "filtered"    OpenAI's finish_reason "content_filter"
     "cut"         the reply stops at the length limit (finish_reason "length", stop_reason "max_tokens")
@@ -18,6 +19,9 @@ documents (and its Python package reads), and misbehaves on request. No real pro
     "no_verbose"  verbose_json is refused with a 400, plain json answered
     "empty"       an empty reply, or a transcription with no words
     "redirect"    a 307 to the same path at `elsewhere` (another server: the room must never follow it)
+    "not_json"    a transcription answered with a body that is not JSON (the start of a verbose_json answer, cut off), as
+                  whisper.cpp's server once answered a ten-minute piece on a workstation's processor
+    "json_string" a transcription answered with a JSON string, not an object
 
 `key` is the key each service takes (None: a server that asks for none). Every request is kept in `requests`: (path, headers, body),
 the body as JSON or the multipart form's fields (the file as its size).
@@ -140,6 +144,11 @@ class Services:
         if not fields.get("file") or not fields.get("model"):
             return web.json_response({"error": {"message": "file and model are required"}}, status=400)
         text = "" if what == "empty" else heard(uploaded)
+        if what == "not_json":
+            return web.Response(text='{"task": "transcribe", "language": "english", "text": "' + text + '", "segments": [{"id": 0, ',
+                                content_type="application/json")
+        if what == "json_string":
+            return web.json_response(text)
         if fields.get("response_format") == "verbose_json":
             if what == "no_verbose":
                 return web.json_response({"error": {"message": "response_format verbose_json is not supported"}}, status=400)
@@ -161,6 +170,8 @@ class Services:
             return misbehaved
         what = self._what(request)
         text = "\n".join(m["content"] for m in body["messages"])
+        if what == "slow_long" and FIRST.search(text) and LAST.search(text):
+            await asyncio.sleep(self.delay)
         if what == "too_long" and tokens_of(text) > 4096:      # as llama.cpp's server answered in a container, with -c 4096
             return web.json_response({"error": {"code": 400, "message": f"request ({tokens_of(text)} tokens) exceeds the available "
                                                 "context size (4096 tokens), try increasing it", "type": "exceed_context_size_error",

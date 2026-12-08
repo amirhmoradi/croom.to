@@ -506,43 +506,72 @@
   }
 
   // --- AI & dashboard: Check the meeting notes services, under the form. The settings as they are saved, and the keys from their file.
+  // The long text may take as long as the language model's time limit (20 minutes by default), longer than Settings stays unlocked:
+  // the Check goes on, and an answer that comes while its page is closed is kept here and shown when the page is opened again.
   const NOTES_CHECKING = "Checking: the recording goes to the speech service, then two texts to the language model\u2026";
+  let notesRunning = null;   // the Check under way: a promise of {answer} or {error}
+  let notesUnseen = null;    // {outcome, at}: a Check that finished while its page was closed
+  const clockTime = (at) => String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0");
   function notesCheck(box, gone) {
     const title = make("p", "kicker", "Check the meeting notes services");
     const help = make("p", "note setting-help",
       "Sends a recording that ships with the room, a sentence read by a synthesized voice, to the speech service, and two fixed texts " +
-      "to the language model, one as long as an hour's meeting. Never the room's microphone. Uses the settings as they are saved.");
+      "to the language model, one as long as an hour's meeting. Never the room's microphone. Uses the settings as they are saved. " +
+      "A model on a computer with no graphics card can take many minutes: if Settings locks meanwhile, the answer is shown here when " +
+      "you open this page again.");
     const run = button("Check the services", "quiet notes-check");
     const result = make("div", "notes-check-result");
     result.setAttribute("role", "status");
     box.append(title, help, run, result);
-    run.addEventListener("click", async () => {
+    function show(outcome, at) {
+      result.classList.remove("ok", "failed");
+      const when = () => make("p", "notes-service-line notes-check-when", "This check finished at " + clockTime(at) + ", while this page was closed");
+      if (outcome.error) {                                   // kept or not, a failure says when it came, as an answer does
+        result.classList.add("failed");
+        result.replaceChildren(make("p", "notes-check-verdict", outcome.error.message), ...(at ? [when()] : []));
+        return;
+      }
+      const answer = outcome.answer;
+      result.classList.add(answer.ok ? "ok" : "failed");
+      const parts = [make("p", "notes-check-verdict", answer.ok ? "Both services answered" : "Not every service passed")];
+      if (at) parts.push(when());
+      if (!answer.enabled) parts.push(make("p", "notes-service-line", "Meeting notes is off: the services were checked all the same"));
+      for (const service of answer.services || []) {
+        const part = make("div", "notes-service" + (service.ok ? " ok" : " failed"));
+        part.dataset.service = service.service;
+        part.append(make("p", "notes-service-title", service.title + (service.ok ? ": answered" : ": did not pass")));
+        if (service.where) part.append(make("p", "notes-service-where", service.where));
+        for (const line of service.lines || []) part.append(make("p", "notes-service-line", line));
+        parts.push(part);
+      }
+      result.replaceChildren(...parts);
+    }
+    async function follow() {
       run.disabled = true;
       result.classList.remove("ok", "failed");
       result.replaceChildren(make("p", "note", NOTES_CHECKING));
-      try {
-        const answer = await S.post("/api/settings/notes/check", {});
-        if (gone()) return;
-        result.classList.add(answer.ok ? "ok" : "failed");
-        const parts = [make("p", "notes-check-verdict", answer.ok ? "Both services answered" : "Not every service passed")];
-        if (!answer.enabled) parts.push(make("p", "notes-service-line", "Meeting notes is off: the services were checked all the same"));
-        for (const service of answer.services || []) {
-          const part = make("div", "notes-service" + (service.ok ? " ok" : " failed"));
-          part.dataset.service = service.service;
-          part.append(make("p", "notes-service-title", service.title + (service.ok ? ": answered" : ": did not pass")));
-          if (service.where) part.append(make("p", "notes-service-where", service.where));
-          for (const line of service.lines || []) part.append(make("p", "notes-service-line", line));
-          parts.push(part);
-        }
-        result.replaceChildren(...parts);
-      } catch (e) {
-        if (gone() || e.locked) return;
-        result.classList.add("failed");
-        result.replaceChildren(make("p", "notes-check-verdict", e.message));
-      } finally {
-        run.disabled = false;
-      }
+      const outcome = await notesRunning;
+      run.disabled = false;
+      if (gone()) return;                                    // kept in notesUnseen for the next time the page is opened
+      if (notesUnseen && notesUnseen.outcome === outcome) notesUnseen = null;
+      if (!(outcome.error && outcome.error.locked)) show(outcome);
+    }
+    run.addEventListener("click", () => {
+      if (notesRunning) return;
+      const started = S.post("/api/settings/notes/check", {}).then((answer) => ({ answer: answer }), (error) => ({ error: error }));
+      notesRunning = started;
+      started.then((outcome) => {                            // before any page's follow(), which takes the outcome back when it shows it
+        notesRunning = null;
+        notesUnseen = outcome.error && outcome.error.locked ? null : { outcome: outcome, at: new Date() };
+      });
+      follow();
     });
+    if (notesRunning) follow();
+    else if (notesUnseen) {
+      const unseen = notesUnseen;
+      notesUnseen = null;
+      show(unseen.outcome, unseen.at);
+    }
   }
 
   S.define("calendar", (host) => S.form(host, "calendar"));

@@ -307,8 +307,18 @@ class NotesConfig:
     mail_security: str = "starttls"  # "starttls" (required and verified), "tls" (from the first byte), "none" (on this network only)
     mail_user: str = ""             # blank: no sign-in
     mail_from: str = ""             # the sender's address
+    # 2026-12-08: the time each request to the language model is given, and Check's hour-long text (croom.notes.check); the speech
+    # service keeps 180 seconds a piece. Long enough for a model on a processor with no graphics card to read an hour's words.
+    text_timeout_seconds: int = 1200
 
     def __post_init__(self):
+        limit = self.text_timeout_seconds
+        if isinstance(limit, str) and limit.strip().isdigit():
+            limit = int(limit)
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 60 <= limit <= 3600:
+            logger.warning(f"notes.text_timeout_seconds should be a whole number of seconds from 60 to 3600, not {limit!r}: using 1200")
+            limit = 1200
+        self.text_timeout_seconds = limit
         self.jitsi_servers = _jitsi_domains(_listed(self.jitsi_servers, [], "notes.jitsi_servers"), "notes.jitsi_servers")
         self.cut_silence = _flag(self.cut_silence, True, "notes.cut_silence")
         self.mail_enabled = _flag(self.mail_enabled, False, "notes.mail_enabled")

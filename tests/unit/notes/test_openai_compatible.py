@@ -127,3 +127,13 @@ async def test_a_proxy_from_the_environment_is_not_used(services, elsewhere, mon
         monkeypatch.delenv(name, raising=False)
     written = await speech(services).write("Answer briefly.", "In the room: hello.")
     assert written.text and elsewhere.requests == []
+
+
+@pytest.mark.parametrize("what", ["not_json", "json_string"])
+async def test_a_transcription_that_is_not_the_json_asked_for_is_refused_and_never_taken_for_words(services, what):
+    # Seen once from whisper.cpp's server on a workstation's processor (a ten-minute piece): its text must never become the transcript
+    services.misbehave["transcriptions"] = what
+    with pytest.raises(NotesError) as failed:
+        await speech(services).transcribe(WAV, None)
+    assert (failed.value.kind, str(failed.value)) == ("answer", "The speech service's answer could not be read as a transcription")
+    assert [fields["response_format"] for _, _, fields in services.requests] == ["verbose_json"]

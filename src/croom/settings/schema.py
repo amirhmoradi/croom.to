@@ -318,6 +318,12 @@ SCHEMA: List[Setting] = [
                  "Anthropic. " + ON_NETWORK_HTTP),
     Setting("notes.text_model", "Language model", "ai", "text", max_length=200, pattern=NO_SPACES, pattern_words="a name with no spaces",
             group=NOTES, live=True, help="The model's name as the service knows it: the room ships none"),
+    # 2026-12-08: the language model's own time limit (croom.notes.check, croom.notes.room); the speech service keeps 180 seconds
+    Setting("notes.text_timeout_seconds", "Language model time limit (seconds)", "ai", "number", range=(60, 3600), integer=True,
+            group=NOTES, live=True,
+            help="How long the room waits for the language model to answer, for the notes and for Check's hour-long text. A model on "
+                 "a computer with no graphics card can take ten minutes or more to read an hour's words; a hosted provider answers "
+                 "in seconds. Check says when it ran out"),
     Setting("notes.language", "Language of the meetings", "ai", "choice", choices=NOTES_LANGUAGES, group=NOTES, live=True,
             help="Told to the speech service; Any lets it find the language itself"),
     # Phase 4: the silence cut out on the room computer before the sound is sent (croom.notes.silence)

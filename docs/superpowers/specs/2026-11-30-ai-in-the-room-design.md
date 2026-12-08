@@ -12,6 +12,8 @@ self-hosted Jitsi Meet in containers; its departures say "Phase 3:".
 **Phase 4 (less sound sent, and the notes by mail to the booking's organizer) is built** (plan
 `docs/superpowers/plans/2026-12-01-meeting-notes-silence-and-mail.md`), tested against stand-ins only (a stand-in mail server, stand-in
 services, recordings of a synthesized voice); its departures say "Phase 4:".
+**A fix of 2026-12-08** gives the language model a time limit of its own, a setting, and refuses a transcription that is not the JSON
+asked for (section 7.3, "The time a request is given"); its departures say "2026-12-08:".
 **Builds on:** `2026-10-13-meeting-controls-and-dialogs-design.md` (the notice under a meeting's title, the dialog policy),
 `2026-11-22-magnify-recording-notice-and-state-tiles-design.md` (how a room answers "This meeting is being recorded"),
 `2026-10-08-sound-and-camera-controls-design.md` (sound through PipeWire), `2026-10-29-room-settings-design.md` (Settings behind
@@ -476,6 +478,26 @@ class Provider:                                   # one file in croom/notes/prov
   llama.cpp's server, tried in a container with a 4,096-token context, does not cut: it refuses the text with a 400 whose
   `type` is `exceed_context_size_error`, which the room says as "longer than the model's context: raise its context length"
   (OpenAI documents the code `context_length_exceeded` for the same).
+- **The time a request is given.** 2026-12-08: phase 1 gave every request 180 seconds. On a processor with no graphics card that is
+  too short for the language model to read an hour's words: run against the Compose file of `deploy/meeting-notes-local` on one
+  workstation (a six-core i7-8700, other work running beside it), every model tried, from 0.6 to 4 billion parameters, ran out of
+  time on Check's hour-long text, and Qwen3 4B Instruct, given the time, read it whole in 681 seconds (Qwen3 1.7B in 275). So the
+  language model's limit is a setting, **Language model time limit (seconds)** (`notes.text_timeout_seconds`, 1200, from 60 to
+  3600), used for every request the notes send it and for Check's hour-long text. A setting, not a limit worked out from the text's
+  length: a worked-out limit hides a speed the room assumes, and a slower server would then fail with nothing in Settings to change;
+  a setting is what Check can point to. 1200 is the 681 seconds with room to spare; a hosted provider answers in seconds, so the
+  long limit costs time only when a server hangs, and the writing tries again for an hour either way. No more than 3600: the writing
+  gives up an hour after its first failure. The speech service keeps 180 seconds for each piece of ten minutes: on the same
+  workstation whisper.cpp's `small` model turned a ten-minute piece into words in 124 seconds, and `large-v3-turbo` took 647, which
+  is why the Compose file's processor profile uses `small`. Check gives the speech service and the short text 180 seconds (a short
+  answer takes seconds, and a server that hangs is said sooner), and the long text the setting's limit; when that runs out it says
+  so and what to change: raise the limit, or use a faster server or a smaller model. A Check that takes longer than the 5 minutes
+  Settings stays unlocked keeps going, and its answer is shown when the page is opened again.
+- **A transcription that is not the JSON asked for is refused.** 2026-12-08: phase 1 took any answer that was not JSON as plain
+  words. The room asks for `verbose_json` or `json`, both JSON objects in OpenAI's documentation; once, on the same workstation,
+  whisper.cpp's server answered a ten-minute piece with something the room could not read as JSON (not seen again in a second run),
+  and the room would have put that text in the transcript. Now such an answer is a failure, "The speech service's answer could not
+  be read as a transcription", tried again as any failure that may pass.
 - **Adding a provider is a file**: a class with these four methods, a line in the list of names, a stand-in for its tests.
   Azure Speech, Google Speech, Deepgram and Bedrock are such files. Live captions will need a third sentence, a stream; it is
   deliberately not designed here.
@@ -806,7 +828,8 @@ and the needles in `tests/unit/docs` and the site's tests that hold today's sent
   added one: whisper.cpp's server takes OpenAI's request once its path is moved (tried in a container); llama.cpp's server
   refuses a text longer than its context rather than cutting it, and on a processor with no graphics card a model of 1.5 billion
   parameters did not read the hour's text within Check's 180 seconds, so how long a self-hosted model needs on a room's server
-  is to be seen.
+  is to be seen. 2026-12-08: on one workstation's processor a model of 4 billion parameters needed 681 seconds; the language
+  model's limit is now a setting (section 7.3). How long a room's own server needs is still its own to measure, with Check.
 - **The law.** Where the EU-US Data Privacy Framework stands today. Whether Germany's StGB §201 covers words turned to text
   with no sound kept. France's and the Netherlands' criminal law on recording was not read. The EU's own site refused
   automated reading: the GDPR's words are from the United Kingdom's copy of the original text, the AI Act's from the
