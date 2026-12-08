@@ -511,9 +511,11 @@ class ControlService(Service):
         self._capturing = False
         self._last_capture: Optional[Dict[str, Any]] = None
         self._arm = CaptureArm(meeting, self._armed_capture) if meeting is not None else None
+        self.building = None      # the building systems' MQTT publisher, set by the agent when it runs (for Settings › Check)
         self._checks = checks if checks is not None else Checks(
             self._editor.config, tv=tv, laptop=laptop, meeting=meeting, discover=discover, dashboard=dashboard,
-            https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only))
+            https=lambda: (self._https, self.https_bound_port, self._https_problem, self._settings_https_only),
+            building=lambda: self.building)
         # The settings the room applies at once (spec 2026-10-29, section 4): the rest wait for a restart
         self._editor.on_change(("calendar.booking_start", "calendar.booking_end"), self._apply_booking_hours)
         self._editor.on_change(("control.camera_presets",), self._apply_preset_names)
@@ -725,6 +727,7 @@ class ControlService(Service):
         app.router.add_post("/api/settings/credentials/microsoft/typed", self._handle_microsoft_typed)
         app.router.add_post("/api/settings/credentials/caldav/typed", self._handle_caldav_typed)
         app.router.add_post("/api/settings/credentials/notes/typed", self._handle_notes_typed)
+        app.router.add_post("/api/settings/credentials/mqtt/typed", self._handle_mqtt_typed)
         app.router.add_post("/api/settings/credentials/{kind}", self._handle_upload_credential)
         app.router.add_post("/api/settings/credentials/{kind}/usb", self._handle_usb_credential)
         app.router.add_get("/api/settings/usb-files", self._handle_usb_files)
@@ -1589,6 +1592,28 @@ class ControlService(Service):
     def _mic_state(self) -> Dict[str, Any]:
         mic = self._mic()
         return mic.state() if mic is not None else dict(self.NO_DEVICES, level=0, device_level=0, device=None)
+
+    def building_facts(self) -> Dict[str, Any]:
+        """What the room tells building systems over MQTT (spec 2026-12-07 building systems, croom.building.publisher), from the state
+        /api/status draws from: whether a booking is under way, whether the room is in use (a call joined or joining, the laptop on the
+        room's camera and microphone, or someone counted at the last look), whether people are counted and how many, and today's next
+        booking's start and title (the publisher sends the title only when Settings allows it)."""
+        events = list(self._calendar.events) if self._calendar is not None else []
+        booked = any(e.is_happening_now() for e in events)     # with a link or without: a booking of the room is under way
+        now = datetime.now(timezone.utc)
+        upcoming = next((e for e in self._today_events() if e.start_time > now), None)
+        occupancy = self._occupancy_status()
+        counting = bool(occupancy.get("enabled"))
+        count = occupancy.get("count") if counting else None
+        seen = isinstance(count, int) and not isinstance(count, bool) and count > 0
+        return {
+            "booked": booked,
+            "in_use": self._meeting_state() in IN_PROGRESS_STATES or bool(self._laptop_refusal()) or seen,
+            "counting": counting,
+            "people": count,
+            "next_start": upcoming.start_time.astimezone().isoformat(timespec="seconds") if upcoming is not None else None,
+            "next_title": getattr(upcoming, "title", None) if upcoming is not None else None,
+        }
 
     def _occupancy_status(self) -> Dict[str, Any]:
         """The people in the room as last counted (devices/occupancy.py); {"enabled": False} in a room that does not count them."""
@@ -2552,6 +2577,17 @@ class ControlService(Service):
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key"),
                                                                                      data.get("mail_password")))
+
+    async def _handle_mqtt_typed(self, request: web.Request) -> web.Response:
+        """{"password"}: the MQTT broker's password typed at the page (spec 2026-12-07 building systems), saved as its key file. It is
+        never logged, and never read back."""
+        refused = self._settings_refusal(request, post=True)
+        if refused is not None:
+            return refused
+        data = await self._read_object(request)
+        if data is None:
+            return self._error_response("Send a JSON object", 400)
+        return await self._credential_answer(self._credentials.save_typed_mqtt(data.get("password")))
 
     async def _handle_notes_check(self, request: web.Request) -> web.Response:
         """Check the meeting notes services as Settings has them saved: a recording that ships with the room to the speech service,

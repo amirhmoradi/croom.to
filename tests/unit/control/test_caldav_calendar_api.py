@@ -59,7 +59,7 @@ def test_the_password_is_a_kind_of_key_saved_beside_the_others():
     kind = KINDS["caldav"]
     assert (kind.setting, kind.page, kind.file_name, kind.label) == (
         "calendar.caldav_credentials_path", "calendar", "caldav-credentials.json", "CalDAV password")
-    assert summary("caldav", {"password": PASSWORD}) == "Password" and what_it_is({"password": "x"}) == "a CalDAV password"
+    assert summary("caldav", {"password": PASSWORD}) == "Password" and what_it_is({"password": "x"}) == "a password file (CalDAV or the MQTT broker's)"
     assert json.loads(typed_caldav(PASSWORD)) == {"password": PASSWORD}          # its spaces are its own
     with pytest.raises(CredentialError, match="^This is a Microsoft 365 client secret, not a CalDAV password$"):
         summary("caldav", {"client_secret": "abc"})

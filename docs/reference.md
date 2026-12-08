@@ -22,6 +22,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
   - [Join Jitsi Meet on a server of your own](#join-jitsi-meet-on-a-server-of-your-own): name the server, links, passwords and lobbies, a server that asks for a token
   - [Join Microsoft Teams through Azure Communication Services](#join-microsoft-teams-through-azure-communication-services): what your organization sets up and pays, links, the lobby, what the table offers
   - [Meeting notes](#meeting-notes): notes of a meeting held in the room, or of a call on a Jitsi Meet server your organization runs, by a speech service and a language model of your choosing; off until you switch it on, verified against stand-ins only
+  - [The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt): booked, in use, the people count and the next booking, sent to a broker you name, for Home Assistant; off until you switch it on
 - **Run a room**
   - [Configure a room](#configure-a-room): every section of `config.yaml`, and the room's files
   - [Settings on the table screen](#settings-on-the-table-screen): [the PIN](#the-pin), [the pages](#the-pages),
@@ -1457,6 +1458,87 @@ not tried.
 | **A real mail relay or mailbox** | **Never.** No mail left the test machine. |
 | **A real microphone, `pw-record` itself, a real room, `/run/user/<uid>` on a room computer** | **Never.** No test records a microphone. |
 
+## The room's state for building systems (MQTT)
+
+A building's own systems (Home Assistant, a building management system behind an MQTT broker) can learn from the room whether it is
+booked and in use, to drive the light, the heating or the air. When you switch it on, the room publishes a few facts to an MQTT
+broker your organization names, and Home Assistant finds them by itself through its MQTT discovery. **Off until you switch it on:
+until then no connection is opened and nothing is sent.** The room sends and subscribes to nothing, so nothing reaches the room
+from the broker. **Tested against a stand-in broker written for the tests, and once by hand against Eclipse Mosquitto and Home
+Assistant in containers; never against a building's real broker or system, and never on a Raspberry Pi.**
+
+### What is sent, and nothing else
+
+Under `croom/<room id>/`, each retained, at QoS 1:
+
+| Topic | Payload |
+|---|---|
+| `status` | `online`; `offline` as the connection's last will and when the room software stops |
+| `booked` | `ON` while a booking of the room's calendar is under way (with a meeting link or without), else `OFF` |
+| `in_use` | `ON` while a call is joined or joining, the laptop has the room's camera and microphone (Laptop mode), or **Count the people in the room** saw someone at its last look; else `OFF` |
+| `people` | The number counted at the last look, or `None` when it is not known; **only while Count the people in the room is on** |
+| `next_start` | The start of today's next booking, as `2026-12-07T14:00:00+01:00`, or `None` |
+| `next_title` | Its title, or `None`; **only while Send the next booking's title is on** (off by default) |
+
+Never a picture, a sound, a person's name (organizer, attendees, who booked), a meeting link, the room's address or the
+calendar's. The room's name is in the discovery messages, as the device's name. A fact that is off (the count, the title) is
+taken off the broker, its discovery message and its state replaced by empty retained messages, at each connection and when it is
+turned off. The room id is `croom_` and the first 12 hex digits of the SHA-256 of the room computer's `/etc/machine-id`: it stays
+the same when the room is renamed, and it is not the machine id itself.
+
+**Home Assistant** finds a device named as the room, with **Booked**, **In use** (an occupancy sensor), **People** (a measurement,
+in people), **Next booking** (a timestamp) and, while the title is on, **Next booking's title**. Their discovery messages are
+retained on `<prefix>/binary_sensor/croom_<id>/<fact>/config` and `<prefix>/sensor/croom_<id>/<fact>/config`, the prefix being
+`homeassistant` unless you changed it. When the room is gone the broker publishes its retained `offline`, and the entities show
+as unavailable rather than their last state. An entity you delete by hand in Home Assistant comes back at the room's next
+connection, since its discovery message is retained; to take the room away, switch it off and clear its topics on the broker
+(`mosquitto_pub -r -n -t <topic>` for each).
+
+### The broker, and how it is reached
+
+- **TLS** (`tls`, the default, usually port 8883): TLS 1.2 at least, the broker's certificate and its name checked against the
+  room computer's trusted authorities, with no way to skip it. A broker with a certificate of your organization's own authority
+  needs that authority in the room computer's trust store.
+- **No encryption** (`none`, often port 1883) only for a broker on this network, by the rule of
+  [On this network, or outside it](#on-this-network-or-outside-it): **Settings** refuses it for a broker whose address is outside
+  when it saves, and the room judges the broker's name again at each connection, by what it resolves to then, and connects to the
+  very address it judged. The room's state then crosses your network in the clear.
+- **A user name and password**, when the broker asks for them: **MQTT user name** in **Settings**, and the password in
+  `/etc/croom/mqtt-credentials.json`, mode 600, the room's user's, saved by the root helper from **Settings** (**Type the
+  password**, **Upload** or **From USB stick**) as the room's other keys are: `{"password": "..."}`. It is never in `config.yaml`,
+  never written to the journal and never sent back to a page.
+- **When the connection fails or drops**, the room tries again after 5 seconds, then waits twice as long each time, up to a minute;
+  a refusal by the broker is said once in the journal and in **Check**. The room keeps the connection alive every 60 seconds, and
+  ends it when the broker does not answer within 15. At each connection it sends `online`, every discovery message and every fact;
+  then it looks at its state every 5 seconds and sends what changed.
+
+### What you set up
+
+**Settings**, then **AI & dashboard**, a group **Building systems (MQTT)**. The settings apply when the room software restarts.
+
+| Setting | Config (`building:`) | What it is |
+|---|---|---|
+| **Send the room's state to an MQTT broker** | `enabled` (`false`) | Off until you switch it on. |
+| **MQTT broker**, **MQTT broker port** | `broker_host`, `broker_port` (8883) | A host name or an address, without `mqtts://`. |
+| **How the broker is reached** | `security` (`tls`) | `tls` or `none` (only for a broker on your network). |
+| **MQTT user name**, **MQTT password** | `user`, `credentials_path` | Blank user: no sign-in. The password is in the key file above. |
+| **Home Assistant discovery prefix** | `discovery_prefix` (`homeassistant`) | Where Home Assistant looks for new devices. |
+| **Send the next booking's title** | `send_title` (`false`) | Off: the next booking's start is sent, never its title. |
+
+The facts come from the room page's own state, the one `/api/status` draws from: a room whose room page is off sends nothing.
+**Check**, then **Building systems** says which broker, whether the room is connected, since when and with which TLS version, or
+why not, and the topics it publishes; it opens no connection of its own, and never says the password.
+
+### What was verified, and how
+
+| What | How |
+|---|---|
+| The client: CONNECT with its will, user name and password, QoS 1 and its PUBACK, the keep alive, a broker that refuses, never answers or drops the connection, a certificate that does not verify | Against a stand-in MQTT broker written for the tests, plain and with TLS under a test authority (`tests/unit/building/`). |
+| What is sent, and only that; the count and the title added and taken away; the reconnection and its waits; nothing while it is off | The same stand-in; the list of topics and payloads is held by `tests/unit/building/test_publisher.py`. |
+| **Settings**, the password file, **Check** and the facts | Tests of the schema, of the root helper's real jobs on a temporary folder, and of the room page's state. |
+| Eclipse Mosquitto and Home Assistant | Tried once by hand, outside the tests, in containers on a development machine (2026-12-07): the room software's client connected to Mosquitto 2.1.4 with TLS 1.3 and a password, and Home Assistant 2026.12.1 found the device and its entities, showed their states, an unknown for `None`, unavailable once the room stopped, and took the title away when it was turned off. |
+| **A building's real broker or building management system, a Raspberry Pi** | **Never.** |
+
 ## Configure a room
 
 `deploy/rooms/` holds one config per room with placeholders, and its README
@@ -1482,6 +1564,7 @@ value is checked first, the five versions before are kept as `config.yaml.1` to
 | `laptop` | `enabled`, `gpio_pin`, `active_low`, `press_ms`, `usb_id`, `switch_wait_s` | On a Raspberry Pi only (a PC has no GPIO header for the relay). Laptop mode: the room's Logitech MeetUp lent to a laptop at the table through an ATEN US234 USB switch whose remote button a relay on the pin presses (`enabled` is `false` by default; `gpio_pin` is 17, which is header pin 11; `active_low` is `false`, set it for a relay that closes on a low level; `press_ms` is how long the button is held, 200; `switch_wait_s` is how long a press is given to move the MeetUp, 10 seconds). Where the MeetUp is is read from the Pi's USB: `usb_id` is its vendor and product id, `046d:0866` by default (`lsusb` shows it). `croom --check-laptop -c /etc/croom/config.yaml` shows the pin, the GPIO chip and where the MeetUp is now, and with `--switch` moves it once; stop croom first, which holds the pin. From the table, **Settings**, then **Laptop switch** has **Test the switch**, which presses through the running service, moves the MeetUp over and back and says what it saw (refused in a meeting, and while the switch is off in the settings). The wiring is in `docs/superpowers/specs/2026-10-27-laptop-switch-design.md`. |
 | `ai` | `enabled`, `backend` and a switch per feature | From the first prototype. Nothing in the room software acts on it, and no page of **Settings** shows it: the settings on **AI & dashboard** are `control.camera_auto_framing`, `control.occupancy` and `control.release_empty_minutes`, above, and the `notes` section, below. |
 | `notes` | `enabled`, `speech_kind`, `speech_address`, `speech_model`, `text_kind`, `text_address`, `text_model`, `language`, `allow_outside`, `keep_hours`, `keep_words`, `credentials_path`, `jitsi_servers`, `cut_silence`, `mail_enabled`, `mail_host`, `mail_port`, `mail_security`, `mail_user`, `mail_from` | Meeting notes ([Meeting notes](#meeting-notes)): **Settings**, then **AI & dashboard**, **Meeting notes**, applied at once. Off (`enabled: false`), no address and no model unless you type them, `language: any`, `allow_outside: false`, `keep_hours: 24` (1 to 168), `keep_words: true`; `credentials_path` is `/etc/croom/notes-credentials.json` once a key is saved there. `cut_silence: true`; `mail_enabled: false`, `mail_port: 587`, `mail_security: starttls`, no relay and no sender unless you type them. An address outside this network is refused while `allow_outside` is off, and one outside it must be `https://`. On, with both services set, the table offers **Take notes** for a meeting in the room with no call, and in a Jitsi Meet call on a server under `jitsi_servers` (each also under `meeting.jitsi_domains`; empty, no call allows notes). |
+| `building` | `enabled`, `broker_host`, `broker_port`, `security`, `user`, `credentials_path`, `discovery_prefix`, `send_title` | The room's state for building systems over MQTT ([The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt)): **Settings**, then **AI & dashboard**, **Building systems (MQTT)**, applied at a restart. Off (`enabled: false`), no broker unless you type one, `broker_port: 8883`, `security: tls`, `discovery_prefix: homeassistant`, `send_title: false`; `credentials_path` is `/etc/croom/mqtt-credentials.json` once a password is saved there. |
 | `dashboard` | `enabled`, `url`, `enrollment_token`, `heartbeat_interval_seconds` | A room with `enabled: false`, or with no `url`, reports to no dashboard and works the same. The token comes from the dashboard's Provisioning page and works once: the room exchanges it for its own device key, which it keeps with its id in `dashboard-state.json` under the data directory, mode 600, never in the config and never in the log. A new token is needed only to enrol again: a reinstalled room, one removed from the dashboard, or one enrolled before device keys. |
 | Room settings files (not in the config file) | `settings-pin.json`, `devices.json`, `door-sign/`, `sign-pictures/` | Under the data directory: the Settings PIN, hashed (scrypt with a random salt), mode 600; the table Pis and door signs that joined the room or were refused, with their tokens hashed, mode 600; the door sign releases the TV Pi downloaded, the two newest; and the room's own photographs for the door sign, twelve at most. The root helper keeps its own record (restarts, updates, Wi-Fi changes, the release kept before) in `/var/lib/croom-admin`, root's alone. |
 
@@ -1496,7 +1579,7 @@ config names another.
 | Path | What it is |
 |---|---|
 | `/etc/croom/config.yaml` | The room's config (owner the room's user, mode 640), with `config.yaml.1` to `.5`, the five versions before, and `config.yaml.good`, the one the room last started with. |
-| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json`, `teams-credentials.json`, `notes-credentials.json`, `caldav-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret, the key of a Jitsi Meet server that asks for a token, the Azure Communication Services key Teams needs, the meeting notes services' keys and the password of the room's account on a CalDAV server, each readable by the room's user only (mode 600). |
+| `/etc/croom/google-service-account.json`, `zoom-credentials.json`, `microsoft-credentials.json`, `jitsi-credentials.json`, `teams-credentials.json`, `notes-credentials.json`, `caldav-credentials.json`, `mqtt-credentials.json` | The Google service-account key, the Zoom keys, the Microsoft 365 client secret, the key of a Jitsi Meet server that asks for a token, the Azure Communication Services key Teams needs, the meeting notes services' keys, the password of the room's account on a CalDAV server and the MQTT broker's password, each readable by the room's user only (mode 600). |
 | `/var/lib/croom/teams-library/2.0.0/` | Microsoft's calling library for Teams (`sdk.bundle.js`, its `LICENSE`), downloaded from npm when **Settings** asks; not part of Croom. |
 | `/opt/croom/releases/<commit>/venv`, `/opt/croom/venv` | The room software's releases (root's, the two newest) and the link to the running one. `/opt/croom/browsers` holds the meeting browser. |
 | `/var/lib/croom/first-run` | The mark of a room on its first run ([A room's first run](#a-rooms-first-run)). |
@@ -1559,9 +1642,9 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 | **TV** | Opens **Options**, then **TV**, as it is; its **Back** comes back to Settings. |
 | **Laptop switch** | Laptop mode on or off, the GPIO pin, the level it switches on, the press length, the camera's USB id and the wait for a move; **Test the switch**. On a room computer that is not a Raspberry Pi (a PC) the page says why there is no switch, in place of all that. |
 | **Door sign pictures** | The room's own photographs for the door sign: **Add pictures** (from a laptop or a phone; the table screen shows the pictures and says where to add them from), a tap on a picture to put it on the sign, and **Remove** (a second tap). See [Your own photographs on the door sign](#your-own-photographs-on-the-door-sign). |
-| **AI & dashboard** | **Auto framing**, **Count the people in the room** and **Release a booking nobody came to after (minutes)** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); the dashboard on or off, its address and the enrollment token ([Rooms and the dashboard](#rooms-and-the-dashboard)); the group **Meeting notes**, which says what **Take notes** does at the table and that it is verified against stand-in services only: its settings, **Keys of the services** (upload, USB stick or **Type the keys**) and, under the form, **Check the services** ([Meeting notes](#meeting-notes)). The config's `ai:` section, from the first prototype, is on no page: nothing acts on it. |
+| **AI & dashboard** | **Auto framing**, **Count the people in the room** and **Release a booking nobody came to after (minutes)** ([Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room)); the dashboard on or off, its address and the enrollment token ([Rooms and the dashboard](#rooms-and-the-dashboard)); the group **Meeting notes**, which says what **Take notes** does at the table and that it is verified against stand-in services only: its settings, **Keys of the services** (upload, USB stick or **Type the keys**) and, under the form, **Check the services** ([Meeting notes](#meeting-notes)); the group **Building systems (MQTT)**, off until switched on: the broker, how it is reached, the user name, **MQTT password** (upload, USB stick or **Type the password**), the discovery prefix and **Send the next booking's title** ([The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt)). The config's `ai:` section, from the first prototype, is on no page: nothing acts on it. |
 | **Network** | A card per device (TV Pi, each table Pi and door sign that joined): Wi-Fi or Ethernet, the network, the signal, the address; **Change Wi-Fi** (a list to pick from, **Look again**, **Hidden network**, a password field, **Join**) and **Forget** for a saved network. |
-| **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard** and **HTTPS**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own. **HTTPS** has none either: it opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
+| **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard**, **HTTPS** and **Building systems**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own. **HTTPS** has none either: it opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. **Building systems** has none either: it says where the room's MQTT publisher stands, from what it knows, and opens no connection). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
 | **Logs** | The room software's log (`journalctl -u croom`, read by the root helper), newest first, 200 lines at a time with **Load more**; **All** or **Warnings and errors**. Under systemd the agent now gives each line its level, which the filter needs; lines written before this release stay at info in the journal, though the page still shows the level their text says. The installer keeps the journal across restarts (`/etc/systemd/journald.conf.d/90-croom.conf`, at most 200 MB: Raspberry Pi OS keeps it in memory only); a TV Pi installed before that keeps it once someone runs `sudo bash installer/install.sh` again, or the lines in that file are written by hand and `sudo systemctl restart systemd-journald` run. During a Zoom call, what Zoom's page prints as errors and warnings is written too, each line once (`croom.meeting.zoom_page`, whether or not the agent runs with `-v`). |
 | **Software** | A card per device: its version, the newest on GitHub (or on the mirror root named), the changes between, **Update**, **Reboot** (a second tap) and, for the TV Pi, **Restart room software** and **Switch back to** the version before; **Update all**; **Devices waiting to join**, with **Allow** and **Refuse**. |
 | **Security** | Change the PIN. Under it, **HTTPS**: where it is, whether this screen is on it, the authority's fingerprint, **Make a new authority** and **Settings over HTTPS only** ([HTTPS on the room's pages](#https-on-the-rooms-pages)). |
@@ -2718,6 +2801,7 @@ the plan holds the how, step by step with the code.
 | AI in the room: a design note, decided by the owner on 2026-11-30. Its phase 1 is built: the services, and no microphone (the provider interface with an OpenAI-compatible file and an Anthropic file, the **Meeting notes** group in **Settings**, the services' key, **Check**, on this network or outside it). So is its phase 2: notes of a meeting in the room, with no call (**Take notes**, the TV's badge, the encrypted notes behind their link on the HTTPS port). So is its phase 3: notes of a call on a Jitsi Meet server the organization runs (the call told in the room's name and in the chat before anything is recorded, a second stream for what the speaker plays). So is its phase 4: the silence cut out on the room computer before the sound is sent (Silero VAD, which ships with the room), and the notes also mailed to the booking's organizer when the person at the table ticks it, through a relay the organization names. All four are tested against stand-ins only. Meeting notes as the first step (started by a person at the table for one meeting, said on the TV and to the call, off until switched on in **Settings**), which meetings a room may take notes of and what Zoom's, Google's and Jitsi's terms say, where the sound and the words go (a model on the organization's own network, or a hosted provider the table names), what is kept and for how long, one small interface for providers, what a meeting costs, and what is never to be built | [spec](../docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md) | [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-services.md), [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-silence-and-mail.md) |
 | Updates from a mirror of your own: root names an `https://` git mirror, a branch and a version to hold rooms at in `/etc/croom/update-source.json` (`python -m croom.admin --update-source`, or the installer's `CROOM_UPDATE_SOURCE`); the TV Pi reads it from a partial clone, the table Pi from its own `KIOSK_REPO_URL` and `KIOSK_BRANCH`, the door sign from the organization's list of releases or not at all | [spec](../docs/superpowers/specs/2026-12-07-updates-from-a-mirror-design.md) | built without a separate plan |
 | The dashboard's rooms for Prometheus and a message when a room goes offline: `GET /metrics` behind its own bearer token, seven gauges and no person's name, a Grafana board and a scrape example; a webhook in json, ntfy, Matrix or Slack-style after a room has been offline for some minutes and when it is back, debounced both ways and retried; the chart's optional Secret keys | [spec](../docs/superpowers/specs/2026-12-07-dashboard-metrics-and-alerts-design.md) | built without a separate plan |
+| The room's state for building systems over MQTT: booked, in use, the people count while it is counted and the next booking's start (its title only when allowed), retained at QoS 1 under `croom/<room id>/` with a last will, found by Home Assistant's MQTT discovery; a publish-only MQTT 3.1.1 client in the standard library; TLS always, or no encryption on this network only; the password as a key file; **Check**, then **Building systems**; off by default | [spec](../docs/superpowers/specs/2026-12-07-building-systems-mqtt-design.md) | — |
 
 ### Decisions worth knowing before changing things
 
@@ -2782,6 +2866,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | Meeting notes' services on a computer of your own (`deploy/meeting-notes-local`) | Run in containers on one workstation with no graphics card, not with a real room: **Check** passed for the speech service; the language model read the hour-long text whole but took longer than Check's 180 seconds. The graphics card profile was not tried. | [Both services on a computer of your own](#both-services-on-a-computer-of-your-own) |
 | Notes of a meeting in the room | Tested against stand-in services and a stand-in for `pw-record`, with the table's card, the TV's badge and the notes page in Chromium. No real microphone, no real room, no real hosted provider, no Raspberry Pi. |
 | Notes of a call on your own Jitsi Meet server | Tested against the Jitsi stand-in, stand-ins for `pw-record` (both streams) and the services, with the meeting screen in Chromium. The name and the chat message were tried against a self-hosted Jitsi Meet in containers, with a second browser as the other person. Nothing recorded from a real call, no real speaker or microphone, no real room. | [Notes of a call on your own Jitsi Meet server](#notes-of-a-call-on-your-own-jitsi-meet-server) |
+| The room's state for building systems over MQTT | Tested against a stand-in broker; tried once by hand against Eclipse Mosquitto and Home Assistant in containers. Never against a building's real broker or system, or on a Raspberry Pi. | [The room's state for building systems (MQTT)](#the-rooms-state-for-building-systems-mqtt) |
 | Webex, the first prototype's AI modules and Qt touch UI | Not supported. The code is from the first prototype and is untested. | [Known limitations](#known-limitations) |
 
 ### Known limitations

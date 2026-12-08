@@ -22,6 +22,7 @@ from datetime import datetime
 from typing import Any, Dict, Optional
 
 from croom.admin.client import AdminError
+from croom.building import keys as mqtt_keys
 from croom.meeting.jitsi_auth import problem_with as jitsi_problem
 from croom.meeting.teams_auth import problem_with as teams_problem
 from croom.meeting.teams_auth import summary as teams_summary
@@ -36,11 +37,13 @@ MAX_KEY_FILE = 64 * 1024          # a key file is a few KB
 MAX_TYPED = 200                   # a typed SDK key or secret
 MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 credentials file (croom.calendar.providers.microsoft reads it)
 CALDAV_PASSWORD = "password"         # the one value of the CalDAV credentials file (croom.calendar.providers.caldav reads it)
+# CalDAV's and the MQTT broker's key files are both {"password": "..."}: the shape alone cannot tell them apart
+PASSWORD_FILE = "a password file (CalDAV or the MQTT broker's)"
 MAX_PASSWORD = 1024                  # a typed CalDAV password
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 ANY_KEY = ("The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams "
-           "key, the meeting notes services' keys or a CalDAV password")
+           "key, the meeting notes services' keys, a CalDAV password or the MQTT broker's password")
 
 
 @dataclass(frozen=True)
@@ -65,6 +68,8 @@ KINDS: Dict[str, Kind] = {
     "notes": Kind("notes", "notes.credentials_path", "ai", "notes-credentials.json", "Meeting notes keys"),
     # The password of the room's account on a CalDAV server (spec 2026-12-07 CalDAV): {"password": "..."}
     "caldav": Kind("caldav", "calendar.caldav_credentials_path", "calendar", "caldav-credentials.json", "CalDAV password"),
+    # The MQTT broker's password, for building systems (spec 2026-12-07): {"password": "..."}
+    "mqtt": Kind("mqtt", "building.credentials_path", "ai", "mqtt-credentials.json", "MQTT broker password"),
 }
 
 
@@ -102,7 +107,7 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
     if any(key in data for key in notes_keys.FIELDS):
         return "a meeting notes key file"
     if CALDAV_PASSWORD in data:
-        return "a CalDAV password"
+        return PASSWORD_FILE
     return None
 
 
@@ -122,6 +127,8 @@ def _google_summary(data: Dict[str, Any]) -> str:
 def _zoom_summary(data: Dict[str, Any]) -> str:
     if data.get("type") == "service_account":
         raise CredentialError("This is a Google service-account key, not Zoom credentials")
+    if what_it_is(data) == PASSWORD_FILE:
+        raise CredentialError(f"This is {PASSWORD_FILE}, not Zoom credentials")
     for key in ZOOM_SDK_KEYS:
         if _blank(data, key):
             raise CredentialError(f"These Zoom credentials have no {key} (or it is still {ZOOM_PLACEHOLDER})")
@@ -196,14 +203,25 @@ def _caldav_password(value: Any) -> str:
 
 def _caldav_summary(data: Dict[str, Any]) -> str:
     what = what_it_is(data)
-    if what and what != "a CalDAV password":
+    if what and what != PASSWORD_FILE:
         raise CredentialError(f"This is {what}, not a CalDAV password")
     _caldav_password(data.get(CALDAV_PASSWORD))
     return "Password"
 
 
+def _mqtt_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != PASSWORD_FILE:
+        raise CredentialError(f"This is {what}, not the MQTT broker's password")
+    problem = mqtt_keys.problem_with(data)
+    if problem:
+        raise CredentialError(f"This is not an MQTT key file: {problem}")
+    return mqtt_keys.summary(data)
+
+
 _SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "jitsi": _jitsi_summary,
               "teams": _teams_summary, "notes": _notes_summary, "caldav": _caldav_summary}
+_SUMMARIES["mqtt"] = _mqtt_summary
 
 
 def summary(kind: str, data: Any) -> str:
@@ -378,6 +396,14 @@ class Credentials:
     async def save_typed_caldav(self, password: Any) -> Dict[str, Any]:
         """The password of the room's account on its CalDAV server, typed at the page, saved as the CalDAV credentials file."""
         return await self.save("caldav", typed_caldav(password))
+
+    async def save_typed_mqtt(self, password: Any) -> Dict[str, Any]:
+        """The MQTT broker's password typed at the page (spec 2026-12-07 building systems), saved as its key file."""
+        try:
+            content = mqtt_keys.typed(password)
+        except ValueError as e:
+            raise SettingError(str(e), {"password": str(e)}) from None
+        return await self.save("mqtt", content)
 
     async def save_typed_notes(self, speech: Any, text: Any, password: Any = None) -> Dict[str, Any]:
         """The meeting notes services' keys, and the mail relay's password (phase 4), typed at the page, saved as their key file; a

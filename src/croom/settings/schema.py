@@ -161,6 +161,17 @@ NOTES_ADDRESSES = ("notes.speech_address", "notes.text_address")
 MAIL_HOST = r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\[?[0-9A-Fa-f:.]+\]?"
 MAIL_SECURITY = (("starttls", "STARTTLS, required and verified (usually port 587)"), ("tls", "TLS from the first byte (usually port 465)"),
                  ("none", "No encryption: only for a relay on this network"))
+# Building systems over MQTT (spec 2026-12-07, croom.building.publisher): the room's state sent to a broker the organization names
+BUILDING = "building"
+BUILDING_WORDS = ("When you switch it on, the room publishes a few facts to an MQTT broker your organization names, and Home Assistant "
+                  "finds them by its MQTT discovery: whether the room is booked now, whether it is in use, the number of people while "
+                  "Count the people in the room is on, and when today's next booking starts. Never a picture, a sound or a person's "
+                  "name; the next booking's title only if you allow it below. The room sends, and takes nothing from the broker. "
+                  "Verified against a stand-in broker, and once against Mosquitto and Home Assistant in containers. Applies after a "
+                  "restart.")
+GROUPS[BUILDING] = ("Building systems (MQTT)", BUILDING_WORDS)
+BUILDING_SECURITY = (("tls", "TLS, verified (usually port 8883)"), ("none", "No encryption: only for a broker on this network"))
+TOPIC_PREFIX = r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*"
 ON_NETWORK_HTTP = ("An address on your network may be http://, and what is sent then crosses your network unencrypted; one outside it "
                    "must be https:// and needs Allow services outside this network")
 
@@ -346,6 +357,26 @@ SCHEMA: List[Setting] = [
             help="Blank when the relay takes mail from the room without a sign-in. The password goes with the keys of the services"),
     Setting("notes.mail_from", "Sender's address", "ai", "text", max_length=254, pattern=MAILBOX, pattern_words="an address such as "
             "rooms@example.org", group=NOTES, live=True, help="The address the mail comes from"),
+    # Building systems over MQTT (spec 2026-12-07): read when the room software starts
+    Setting("building.enabled", "Send the room's state to an MQTT broker", "ai", "switch", group=BUILDING,
+            help="Off until you switch it on: until then no connection is opened and nothing is sent"),
+    Setting("building.broker_host", "MQTT broker", "ai", "text", max_length=253, pattern=MAIL_HOST,
+            pattern_words="a host name or an address, such as mqtt.example.org, without mqtts://", group=BUILDING,
+            help="The broker the room publishes to, such as Home Assistant's Mosquitto add-on or your building system's"),
+    Setting("building.broker_port", "MQTT broker port", "ai", "number", range=(1, 65535), integer=True, group=BUILDING,
+            help="8883 for TLS, often 1883 for a broker on your network with no encryption"),
+    Setting("building.security", "How the broker is reached", "ai", "choice", choices=BUILDING_SECURITY, group=BUILDING,
+            help="The broker's certificate and name are always checked against the room computer's trusted authorities. No "
+                 "encryption only for a broker on your network: the room's state then crosses your network in the clear"),
+    Setting("building.user", "MQTT user name", "ai", "text", max_length=200, group=BUILDING,
+            help="Blank when the broker takes the room without a sign-in"),
+    Setting("building.credentials_path", "MQTT password", "ai", "credential", max_length=4096, group=BUILDING,
+            help="The password of the user name above, kept on the room computer and never shown again"),
+    Setting("building.discovery_prefix", "Home Assistant discovery prefix", "ai", "text", max_length=100, pattern=TOPIC_PREFIX,
+            pattern_words="topic levels of letters, digits, - and _, such as homeassistant", group=BUILDING,
+            help="Where Home Assistant looks for new devices: homeassistant unless you changed it there"),
+    Setting("building.send_title", "Send the next booking's title", "ai", "switch", group=BUILDING,
+            help="Off: the next booking's start is sent, never its title. On: its title too, which can name a person or a project"),
 ]
 
 BY_PATH: Dict[str, Setting] = {s.path: s for s in SCHEMA}
@@ -579,6 +610,13 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
         problem = mail_problem(host, get_path(data, "notes.mail_security", "starttls") or "starttls", allow_outside)
         if problem:
             errors["notes.mail_host"] = problem
+    broker = get_path(data, "building.broker_host", None)
+    if "building.broker_host" not in errors and isinstance(broker, str) and broker.strip():
+        from croom.building.where import text_problem as broker_problem
+
+        problem = broker_problem(broker, get_path(data, "building.security", "tls") or "tls")
+        if problem:
+            errors["building.broker_host"] = problem
     if "notes.jitsi_servers" not in errors:
         problem = _notes_servers_problem(get_path(data, "notes.jitsi_servers", None), get_path(data, "meeting.jitsi_domains", None))
         if problem:
