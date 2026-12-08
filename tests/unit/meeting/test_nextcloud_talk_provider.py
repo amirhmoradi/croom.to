@@ -287,11 +287,17 @@ class TestWaiting:
         stub = TalkStub(SERVER, pollMs=100)
         stub.conversations["abcd1234"]["lobby"] = 1
         provider = await provider_for(stub)
+        whys = []
+        wait = provider._wait
+        provider._wait = lambda why: (whys.append(why), wait(why))[1]
         try:
             task = asyncio.create_task(join(provider))
             await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
             assert provider.current_meeting.waiting == "host"
             assert "start" not in stub.pressed()
+            await asyncio.sleep(0.5)
+            # Talk's defaults for a session that has not joined yet (no lobby, nothing it may start) are never read as a wait
+            assert set(whys) == {"host"}, whys
             stub.lift_lobby()
             await task
             assert provider.state == MeetingState.CONNECTED and provider.current_meeting.waiting == ""
@@ -310,6 +316,23 @@ class TestWaiting:
             await task
             assert provider.state == MeetingState.CONNECTED
             assert "join" in stub.pressed() and "start" not in stub.pressed()
+        finally:
+            await shutdown(provider)
+
+    async def test_removed_while_waiting_in_the_lobby_is_said(self):
+        """Talk answers a removed guest of a public conversation with 200 and its defaults, not 404 (lib/Manager.php getRoomForUserByToken,
+        lib/Service/RoomFormatter.php): the room reads that as removed, not as a lobby lifted."""
+        stub = TalkStub(SERVER, pollMs=100)
+        stub.conversations["abcd1234"]["lobby"] = 1
+        provider = await provider_for(stub)
+        provider.LOBBY_TIMEOUT_S = 4
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            stub.remove()
+            with pytest.raises(RuntimeError, match="^The room was removed from the Talk conversation"):
+                await task
+            assert stub.pressed() == []
         finally:
             await shutdown(provider)
 

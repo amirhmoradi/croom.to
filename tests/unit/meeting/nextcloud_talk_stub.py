@@ -12,13 +12,14 @@ What it answers, as Talk's own sources say (read 2026-12-08, spreed v25.0.8 and 
   page that calls location.replace (Chromium does not follow a fulfilled redirect to a routed host). The page's language: the request's
   `forceLanguage`, then the server's `force_language`, then the browser's `Accept-Language`, then English (Factory::findLanguage); a
   server older than 31 (`TalkStub.old`) does not read `forceLanguage`.
-- `GET <root>/ocs/v2.php/apps/spreed/api/v4/room/<token>` with `OCS-APIRequest: true`: the room's state for the session (hasCall,
-  canStartCall, lobbyState, lobbyTimer, hasPassword, participantFlags, callRecording, recordingConsent), or 404 for a session that is
-  not in the conversation (removed, or the conversation gone); 412 without the header, as Nextcloud's CSRF check answers. The 404 is
-  this stand-in's choice: for a public conversation, Talk 25 answers 200 to a session that is not a participant (lib/Manager.php
-  getSingleRoom), with RoomFormatter's defaults (lobbyState 0, canStartCall false, hasCall false, permissions 1), which the provider
-  reads as a call not yet started; so a removed guest probably gets 200 too, and the provider's REMOVED from the API may not come on
-  a real server (spec, section 8; a task of its own, with a real run).
+- `GET <root>/ocs/v2.php/apps/spreed/api/v4/room/<token>` with `OCS-APIRequest: true`: the room's state for a participant's session
+  (attendeeId, actorType, hasCall, canStartCall, lobbyState, lobbyTimer, hasPassword, participantFlags, callRecording,
+  recordingConsent, permissions). As Talk 25 does, a public conversation is found for any session (lib/Manager.php
+  getRoomForUserByToken), and a session that is not a participant of it, because its page has not joined yet or a moderator removed
+  it, gets 200 with RoomFormatter's defaults: attendeeId 0, actorType "", lobbyState 0, canStartCall false, hasCall false,
+  permissions 1 (lib/Service/RoomFormatter.php). 404 only when the conversation is gone or not public; 412 without the header, as
+  Nextcloud's CSRF check answers. Checked against a real Talk 25.0.8 on 2026-12-08: defaults before the join, the participant's
+  state in a lobby after it, defaults again after a removal, 404 once the conversation was deleted.
 - `POST <root>/ocs/v2.php/apps/spreed/api/v1/guest/<token>/name` with `{displayName}`: renames the session's guest; 403 when the session
   is not a guest in the conversation.
 
@@ -29,11 +30,12 @@ device dialog ("Check devices", the toggles "Mute audio (M)" / "Unmute audio (M)
 consent box when the conversation asks for it, and its own Start call or Join call), and in the call the same toggles and **Leave call**.
 It keeps, in the origin's local storage as Talk does, `talk_showMediaSettings`, `talk_audioDisabled_<token>`,
 `talk_videoDisabled_<token>` and `talk_guestName`, and reads them back at the next load. It asks the room's state of the server every
-pollMs, as Talk's client asks for it, and goes to `<root>/apps/spreed/not-found` when the server no longer knows the session.
+pollMs, as Talk's client asks for it, and goes to `<root>/apps/spreed/not-found` when the conversation is gone. It joins the
+conversation joinMs after it loads, so the room's first readings are the defaults of a session that is no participant yet, as on Talk 25.
 
 How the page behaves is set per test in TalkStub.page: ignore (presses that change nothing: "mic", "camera", "leave"), renamed (a
 label changed by a Talk version: {"start": "Begin call"}), noMediaSettings (no device dialog: as a stored showMediaSettings false
-would), micLocked (the call's microphone button says "You are not allowed to enable audio"), stepMs, pollMs.
+would), micLocked (the call's microphone button says "You are not allowed to enable audio"), stepMs, pollMs, joinMs.
 
 window.__talkCalls logs every press the page saw, as TalkStub.pressed() does after the page has gone; window.__talk is the test's hand on
 the page: goTo, notFound, forbidden, duplicate. TalkStub.loads records, for each load of the client page, the keys of the origin's local
@@ -71,7 +73,7 @@ TALK_JS = r"""
 (function () {
   "use strict";
   const S = window.TALK_SERVER;
-  const B = Object.assign({ ignore: [], renamed: {}, noMediaSettings: false, micLocked: false, stepMs: 60, pollMs: 300 },
+  const B = Object.assign({ ignore: [], renamed: {}, noMediaSettings: false, micLocked: false, stepMs: 60, pollMs: 300, joinMs: 400 },
                           window.TALK_BEHAVIOUR || {});
   const token = S.token;
   window.__talkCalls = [];
@@ -232,6 +234,7 @@ TALK_JS = r"""
   };
 
   (async function start() {
+    await new Promise((done) => later(done, B.joinMs));   // Talk's client joins the conversation once it has loaded
     await inner("join-room");
     const poll = async () => { if (await refresh()) later(poll, B.pollMs); };
     poll();
@@ -402,14 +405,24 @@ class TalkStub:
             await self._json(route, 412, {"message": "CSRF check failed"})
             return
         token = found.group("token")
+        c = self.conversations.get(token)
         member = self._member(session, token)
-        if member is None:
+        if c is None or (member is None and not c["public"]):
             await self._json(route, 404, [])
             return
-        c = self.conversations[token]
+        if member is None:
+            # Talk finds a public conversation for any session, and a session that is no participant of it (not yet joined, or
+            # removed) gets RoomFormatter's defaults: no attendee, no lobby, no call, nothing it may start
+            await self._json(route, 200, {
+                "token": token, "type": 3, "name": "", "displayName": "", "participantType": 4, "actorType": "", "actorId": "",
+                "attendeeId": 0, "sessionId": "0", "hasCall": False, "canStartCall": False, "lobbyState": 0, "lobbyTimer": 0,
+                "hasPassword": bool(c["password"]), "participantFlags": 0, "callRecording": 0, "recordingConsent": c["consent"],
+                "permissions": 1})
+            return
         await self._json(route, 200, {
             "token": token, "type": 3, "name": "Weekly review", "displayName": "Weekly review", "participantType": 4,
-            "actorType": "guests", "hasCall": c["has_call"], "canStartCall": c["can_start"], "lobbyState": c["lobby"],
+            "actorType": "guests", "actorId": f"guest-{session}", "attendeeId": member["attendee"], "sessionId": f"talk-{session}",
+            "hasCall": c["has_call"], "canStartCall": c["can_start"], "lobbyState": c["lobby"],
             "lobbyTimer": 0, "hasPassword": bool(c["password"]), "participantFlags": member["flags"],
             "callRecording": c["recording"], "recordingConsent": c["consent"], "permissions": 502})
 
@@ -443,6 +456,7 @@ class TalkStub:
         if what == "join-room":
             if c["public"] and (not c["password"] or token in known["open"]):
                 known["in"].add(token)
+                known["attendee"] = 100 + len(self.sessions)
         elif what == "join-call":
             if token not in known["in"] or c["lobby"] or (not c["has_call"] and not c["can_start"]):
                 await route.fulfill(status=403, body="")
