@@ -4,7 +4,9 @@ Settings' Check of each (section 3.10), which opens no ticket.
 
 - **glpi**: GLPI's legacy REST API (apirest.php), with the remote access key of the rooms' account (`Authorization: user_token`) and
   the App-Token when its API client has one: initSession, POST Ticket (name, content as HTML, type 1 incident, urgency, the category
-  when Settings names one), then killSession, also after a failure. The ticket's number is its id.
+  when Settings names one, and the rooms' account as its requester, from the session's glpiID: GLPI's API, unlike its form, names no
+  requester by itself, as GLPI 12.0.3 and 11.0.14 showed in containers), then killSession, also after a failure. The ticket's number
+  is its id.
 - **zammad**: POST /api/v1/tickets with the rooms' account's token (`Authorization: Token token=`): the title, the group, and a first
   article of type web from the Customer, not internal, in plain text, with croom-report.json attached. The ticket's number is its number.
 - **mail**: a plain-text mail to the helpdesk's address, with croom-report.json attached, through the relay Settings names, by the
@@ -29,6 +31,7 @@ import base64
 import html
 import json
 import logging
+import re
 import smtplib
 import ssl
 from dataclasses import dataclass
@@ -47,6 +50,8 @@ logger = logging.getLogger(__name__)
 TIMEOUT_S = 10.0
 ATTACHMENT = "croom-report.json"
 MAX_ANSWER = 64 * 1024
+SESSION_MAX = 1024 * 1024    # what is read of GLPI's session (get_full_session), for the account's id
+_SESSION_TOKEN = re.compile(rb'\s*\{\s*"session_token"\s*:\s*"([A-Za-z0-9_-]{1,128})"')
 
 # Why a report was not sent, by code: the room's own words (the table words the codes in its language), and whether another try may
 # mend it
@@ -186,14 +191,27 @@ class Sender:
         return aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=self._timeout), connector=connector)
 
     @staticmethod
-    async def _json(response: aiohttp.ClientResponse) -> Any:
-        raw = await response.content.read(MAX_ANSWER + 1)
-        if len(raw) > MAX_ANSWER:
+    async def _read(response: aiohttp.ClientResponse, limit: int) -> bytes:
+        """The answer's body, up to limit + 1 bytes (one more says it is longer): read until it ends, as one read may give less."""
+        raw = b""
+        while len(raw) <= limit:
+            chunk = await response.content.read(limit + 1 - len(raw))
+            if not chunk:
+                break
+            raw += chunk
+        return raw
+
+    @staticmethod
+    def _parse(raw: bytes, limit: int) -> Any:
+        if len(raw) > limit:
             return None
         try:
             return json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
             return None
+
+    async def _json(self, response: aiohttp.ClientResponse) -> Any:
+        return self._parse(await self._read(response, MAX_ANSWER), MAX_ANSWER)
 
     # --- one try
 
@@ -232,12 +250,33 @@ class Sender:
         return headers
 
     async def _glpi_session(self, session: aiohttp.ClientSession, base: str, keys: Dict[str, str],
-                            host: str) -> Tuple[Optional[str], Optional[Outcome]]:
+                            host: str) -> Tuple[Optional[str], int, Optional[Outcome]]:
+        """(the session token, the account's id or 0 when the session does not say it, a refusal or None). The session is asked for
+        (get_full_session) for the account's id alone: GLPI's API gives a ticket no requester unless the input names one. A session
+        is about 4 KB for a Self-Service account, far more for a central profile over many entities: up to SESSION_MAX of it is
+        read; past that the token is taken from the answer's start, with no requester; and a 200 with no token the room can find
+        signs in again without asking for the session, as the room did before it named the requester."""
+        async with session.get(f"{base}/initSession/?get_full_session=true", headers=self._glpi_headers(keys),
+                               allow_redirects=False) as response:
+            raw = await self._read(response, SESSION_MAX)
+            answer = self._parse(raw, SESSION_MAX)
+            if response.status != 200:
+                return None, 0, self._glpi_failure(response.status, answer, host)
+            if isinstance(answer, dict) and isinstance(answer.get("session_token"), str):
+                found = answer.get("session")
+                account = found.get("glpiID") if isinstance(found, dict) else None
+                account = account if isinstance(account, int) and not isinstance(account, bool) and account > 0 else 0
+                return answer["session_token"], account, None
+            start = _SESSION_TOKEN.match(raw[:1024])
+            if start:
+                logger.info("GLPI's session was too large to read whole: the ticket names no requester")
+                return start.group(1).decode("ascii"), 0, None
+        logger.info("GLPI's session could not be read: signing in again without it, and the ticket names no requester")
         async with session.get(f"{base}/initSession/", headers=self._glpi_headers(keys), allow_redirects=False) as response:
             answer = await self._json(response)
             if response.status == 200 and isinstance(answer, dict) and isinstance(answer.get("session_token"), str):
-                return answer["session_token"], None
-            return None, self._glpi_failure(response.status, answer, host)
+                return answer["session_token"], 0, None
+            return None, 0, self._glpi_failure(response.status, answer, host)
 
     def _glpi_failure(self, status: int, answer: Any, host: str) -> Outcome:
         if isinstance(answer, list) and answer and isinstance(answer[0], str) and answer[0] in GLPI_WORDS and 400 <= status < 500:
@@ -253,13 +292,15 @@ class Sender:
 
     async def _glpi(self, session, report, config, keys, host) -> Outcome:
         base = config.url.rstrip("/")
-        token, refused = await self._glpi_session(session, base, keys, host)
+        token, account, refused = await self._glpi_session(session, base, keys, host)
         if refused is not None:
             return refused
         try:
             ticket: Dict[str, Any] = {"name": subject(report), "content": glpi_content(report), "type": 1, "urgency": int(config.glpi_urgency)}
             if config.glpi_category:
                 ticket["itilcategories_id"] = int(config.glpi_category)
+            if account:
+                ticket["_users_id_requester"] = account
             async with session.post(f"{base}/Ticket/", headers=self._glpi_headers(keys, token), json={"input": ticket},
                                     allow_redirects=False) as response:
                 answer = await self._json(response)
@@ -352,7 +393,7 @@ class Sender:
 
     async def _check_glpi(self, session, config, keys, host, out) -> int:
         base = config.url.rstrip("/")
-        token, refused = await self._glpi_session(session, base, keys, host)
+        token, _, refused = await self._glpi_session(session, base, keys, host)
         if refused is not None:
             print(refused.words + ".", file=out)
             return 1
