@@ -152,6 +152,24 @@ async def test_the_check_says_each_session_waiting_and_never_its_token(tmp_path)
             "devices out now (in Synapse's admin API, or from any Matrix client signed in as the room's account)") in text
     assert ("matrix.gone.org is not one of the room's Element Call servers, so the room does not try it again: sign the device out "
             "there, then delete " + element_call_kept.path_in(tmp_path / "data")) in text
+    assert "guest" not in text                                   # the room's own sessions only
+
+
+async def test_the_check_says_a_guest_s_account_is_deactivated_when_its_homeserver_answers_and_never_its_password(tmp_path):
+    from croom.meeting import element_call_kept
+    from croom.settings.checks import Checks
+    config = ec_config(tmp_path)
+    (tmp_path / "data").mkdir()
+    element_call_kept.write(element_call_kept.path_in(tmp_path / "data"), [
+        element_call_kept.entry("matrix.example.org", {"user_id": "@guestx:example.org", "device_id": "G1", "access_token": "syt_g",
+                                                       "password": "pw-random"}, "the homeserver answered 502")])
+    answer = await Checks(lambda: config).run("element_call")
+    text = answer["text"]
+    assert answer["ok"] is False and "pw-random" not in text and "syt_g" not in text
+    assert ("Not signed out yet: the Matrix session of @guestx:example.org (device G1) on matrix.example.org, kept since " in text
+            and "(the homeserver answered 502). A guest's: the room deactivates its account first." in text)
+    assert ("A guest's account can be deactivated by the homeserver's administrator now instead (in Synapse's admin API); the room "
+            "then forgets its session at its next try.") in text
 
 
 async def test_the_check_says_what_is_missing(tmp_path):

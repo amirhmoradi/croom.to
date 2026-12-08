@@ -379,11 +379,15 @@ class Checks:
                 since = datetime.fromisoformat(one["since"]).astimezone().strftime("%Y-%m-%d %H:%M")
             except ValueError:
                 since = one["since"] or "an unknown time"
+            guest = " A guest's: the room deactivates its account first." if one.get("guest") else ""
             print(f"Not signed out yet: the Matrix session of {one['user_id'] or 'the room'} (device {one['device_id'] or 'unknown'}) "
-                  f"on {one['homeserver']}, kept since {since} ({one['reason'] or 'no reason kept'}).", file=out)
+                  f"on {one['homeserver']}, kept since {since} ({one['reason'] or 'no reason kept'}).{guest}", file=out)
         print("The room tries again when it starts and before each Element Call join. The homeserver's administrator can sign these "
               "devices out now (in Synapse's admin API, or from any Matrix client signed in as the room's account); the room then "
               "forgets them at its next try.", file=out)
+        if any(one.get("guest") for one in waiting):
+            print("A guest's account can be deactivated by the homeserver's administrator now instead (in Synapse's admin API); the "
+                  "room then forgets its session at its next try.", file=out)
         for homeserver in dict.fromkeys(one["homeserver"] for one in waiting if one["homeserver"] not in servers):
             print(f"{homeserver} is not one of the room's Element Call servers, so the room does not try it again: sign the device out "
                   f"there, then delete {path}.", file=out)
