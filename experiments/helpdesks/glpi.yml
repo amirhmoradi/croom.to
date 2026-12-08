@@ -1,0 +1,69 @@
+# Two throwaway GLPIs, 12.0.3 and 11.0.14, from GLPI's own image (glpi/glpi, as in the project's docker-compose.example.yml), each with
+# its own MariaDB. On the loopback address only: http://127.0.0.1:19181 (12.0.3) and http://127.0.0.1:19182 (11.0.14).
+# Started and stopped by up.sh (compose project glpi-t018); the database passwords are made by up.sh at each start.
+name: glpi-t018
+
+x-glpi: &glpi
+  restart: "no"
+  environment: &glpi-env
+    GLPI_DB_PORT: "3306"
+    GLPI_DB_NAME: glpi
+    GLPI_DB_USER: glpi
+    GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:?made by up.sh}
+
+x-db: &db
+  image: mariadb:11.4
+  restart: "no"
+  environment:
+    MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    MARIADB_DATABASE: glpi
+    MARIADB_USER: glpi
+    MARIADB_PASSWORD: ${GLPI_DB_PASSWORD:?made by up.sh}
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+
+services:
+  glpi12:
+    <<: *glpi
+    image: glpi/glpi:12.0.3
+    environment:
+      <<: *glpi-env
+      GLPI_DB_HOST: db12
+    depends_on:
+      db12:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:19181:80"
+    volumes:
+      - glpi12-data:/var/glpi
+  db12:
+    <<: *db
+    volumes:
+      - db12-data:/var/lib/mysql
+
+  glpi11:
+    <<: *glpi
+    image: glpi/glpi:11.0.14
+    environment:
+      <<: *glpi-env
+      GLPI_DB_HOST: db11
+    depends_on:
+      db11:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:19182:80"
+    volumes:
+      - glpi11-data:/var/glpi
+  db11:
+    <<: *db
+    volumes:
+      - db11-data:/var/lib/mysql
+
+volumes:
+  glpi12-data:
+  db12-data:
+  glpi11-data:
+  db11-data:

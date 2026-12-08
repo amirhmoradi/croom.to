@@ -1,0 +1,121 @@
+# A throwaway Zammad 7.3.1, cut down from zammad-docker-compose's docker-compose.yml (the same images and versions: PostgreSQL,
+# Elasticsearch, Redis, memcached; no backup or websocket service, which a ticket sent through the API does not need). On the loopback
+# address only: http://127.0.0.1:19183. Started and stopped by up.sh (compose project zammad-t018); the database password is made by
+# up.sh at each start.
+name: zammad-t018
+
+x-zammad: &zammad
+  image: ghcr.io/zammad/zammad:7.3.1-0033
+  restart: "no"
+  init: true
+  environment:
+    MEMCACHE_SERVERS: zammad-memcached:11211
+    POSTGRESQL_DB: zammad_production
+    POSTGRESQL_HOST: zammad-postgresql
+    POSTGRESQL_USER: zammad
+    POSTGRESQL_PASS: ${ZAMMAD_DB_PASSWORD:?made by up.sh}
+    POSTGRESQL_PORT: "5432"
+    POSTGRESQL_OPTIONS: "?pool=50"
+    POSTGRESQL_DB_CREATE: "false"
+    REDIS_URL: redis://zammad-redis:6379
+    ELASTICSEARCH_ENABLED: "true"
+    ELASTICSEARCH_SCHEMA: http
+    ELASTICSEARCH_HOST: zammad-elasticsearch
+    ELASTICSEARCH_PORT: "9200"
+    TZ: Europe/Paris
+  volumes:
+    - zammad-storage:/opt/zammad/storage
+  depends_on:
+    zammad-memcached:
+      condition: service_healthy
+    zammad-postgresql:
+      condition: service_healthy
+    zammad-redis:
+      condition: service_healthy
+
+services:
+  zammad-elasticsearch:
+    image: elasticsearch:9.5.7
+    restart: "no"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+      # A development machine's disk may be fuller than Elasticsearch's watermarks allow (95%: every index read-only, no shard
+      # placed, and Zammad's setup waits forever): this throwaway index is small.
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+
+  zammad-init:
+    <<: *zammad
+    command: ["zammad-init"]
+    restart: on-failure
+    user: 0:0
+
+  zammad-memcached:
+    image: memcached:1.6.46-alpine
+    command: memcached -m 256M
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "11211"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  zammad-nginx:
+    <<: *zammad
+    command: ["zammad-nginx"]
+    init: false
+    ports:
+      - "127.0.0.1:19183:8080"
+    depends_on:
+      zammad-railsserver:
+        condition: service_healthy
+
+  # The image's own superuser is the application's role here (upstream makes a separate one with an init script): it is a throwaway.
+  zammad-postgresql:
+    image: postgres:17.12-alpine
+    restart: "no"
+    environment:
+      POSTGRES_USER: zammad
+      POSTGRES_PASSWORD: ${ZAMMAD_DB_PASSWORD:?made by up.sh}
+      POSTGRES_DB: zammad_production
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zammad -d zammad_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  zammad-railsserver:
+    <<: *zammad
+    command: ["zammad-railsserver"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3000"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 30
+
+  zammad-redis:
+    image: redis:8.12.1-alpine
+    restart: "no"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  zammad-scheduler:
+    <<: *zammad
+    command: ["zammad-scheduler"]
+
+volumes:
+  elasticsearch-data:
+  postgresql-data:
+  redis-data:
+  zammad-storage:
