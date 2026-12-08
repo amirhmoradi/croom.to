@@ -27,7 +27,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 - BigBlueButton, on servers you name: Stand-in only. Tested against a stand-in only. Not yet against a real server or in a real room.
 - La Suite Meet, on servers you name: Stand-in only. Tested against a stand-in only. Not yet in a call on a real server or in a real room.
 - Microsoft Teams: Stand-in only. Through Azure Communication Services, which your organization sets up and pays for. Tested against a stand-in, never in a real meeting.
-- Webex: Not yet. Use Laptop mode.
+- Webex: No. Use Laptop mode.
 
 ### Calendars
 
@@ -60,7 +60,7 @@ Croom (https://croom.to) is free, open-source software (Apache License 2.0) that
 - Works: Has run in real rooms.
 - Partly: Works, with a limit.
 - Stand-in only: Tested in a container or against a stand-in. Not yet tried on the real thing.
-- Not yet: Not built, or not supported.
+- No: Not built, or not supported.
 
 The room's pages are open on your network, with no sign-in. Only Settings is behind a PIN. The pages answer over plain HTTP and over HTTPS: each room has its own certificate authority, and a screen is protected once it trusts that authority. The door sign app is not on HTTPS yet, and HTTPS has not been tried on real devices. Keep rooms on a network you trust.
 

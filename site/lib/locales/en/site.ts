@@ -55,7 +55,7 @@ export const SITE_EN = {
       works: "Has run in real rooms.",
       partly: "Works, with a limit.",
       standIn: "Tested in a container or against a stand-in. Not yet tried on the real thing.",
-      notYet: "Not built, or not supported.",
+      no: "Not built, or not supported.",
     },
   },
   landing: {
@@ -318,7 +318,7 @@ export const SITE_EN = {
       {
         title: "To be honest, it is young",
         paras: [
-          "Croom does not join Webex yet, and has never joined a real Teams meeting: its Teams join is tested against a stand-in only. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
+          "Croom does not join Webex, and has never joined a real Teams meeting: its Teams join is tested against a stand-in only. The room's pages need no sign-in, and HTTPS protects only a screen that trusts the room's own authority, so rooms belong on a network you trust.",
           "Most of Croom was built and run in real conference rooms, on a Raspberry Pi. This project has not yet verified it on real hardware itself. The newer parts are tested only in containers or against stand-ins: the quick start, a PC as the room computer, TV control, the Microsoft 365 calendar, Jitsi Meet, joining Microsoft Teams and Meeting notes. The home page marks which is which.",
         ],
       },

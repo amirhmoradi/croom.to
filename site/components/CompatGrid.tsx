@@ -21,7 +21,7 @@ export default function CompatGrid({ copy }: { copy: SiteCopy }) {
             <h3 className="bg-ink/5 px-4 py-3 font-semibold sm:px-5">{group.title}</h3>
             <ul>
               {group.rows.map((row, i) => {
-                const status = WORKS[g]?.[i] ?? "notYet";
+                const status = WORKS[g]?.[i] ?? "no";
                 return (
                   <li key={row.name} className={`border-t border-line px-4 py-3 sm:px-5 ${MARK_TINT[status]}`}>
                     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">

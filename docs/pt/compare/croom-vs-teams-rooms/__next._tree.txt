@@ -1,7 +1,7 @@
 :HL["/_next/static/chunks/1wpc4k0le-i_9.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
-3:[["children",{"s":{"n":"slug","t":"d","k":"croom-vs-teams-rooms","s":[]},"h":65632,"c":"$Q4"}]]
-2:[["children",{"s":"compare","h":131168,"c":"$Q3"}]]
-1:[["children",{"s":{"n":"lang","t":"d","k":"pt","s":[]},"h":196704,"c":"$Q2"}]]
-0:{"b":"13fb3a48a74e1b5f","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+3:[["children",{"s":{"n":"slug","t":"d","k":"croom-vs-teams-rooms","s":[]},"h":131168,"c":"$Q4"}]]
+2:[["children",{"s":"compare","h":262240,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"pt","s":[]},"h":393312,"c":"$Q2"}]]
+0:{"b":"2b6edbcb47dc4506","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
