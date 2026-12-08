@@ -164,6 +164,7 @@ All of it:
 - **For whoever looks after the rooms**: the technical manuals for the [table Pi](docs/guides/croom-touch-pi-manual.pdf), the [TV Pi](docs/guides/croom-tv-pi-manual.pdf) and the [door sign](docs/guides/croom-door-sign-manual.pdf), each with a troubleshooting table.
 - **The door sign panel**: [android/door-sign/README.md](android/door-sign/README.md) for a new panel (the older [panel guide](docs/guides/croom-door-sign-panel.pdf) predates it).
 - **Room configs**: [deploy/rooms](deploy/rooms). **The dashboard**: [deploy/dashboard](deploy/dashboard), behind your organisation's [single sign-on](deploy/dashboard/single-sign-on.md), or on Kubernetes with a [Helm chart](deploy/kubernetes/croom-dashboard) (rendered and schema-checked, never yet installed on a real cluster).
+- **Meeting notes on your own network**: the speech service and the language model on one computer of yours, with Docker Compose, in [deploy/meeting-notes-local](deploy/meeting-notes-local/README.md) (run in containers on one workstation, not with a real room).
 - **Getting a Zoom Meeting SDK app through Zoom's review**: a worked example in [deploy/zoom-marketplace](deploy/zoom-marketplace).
 - **Why things are the way they are**: the [design specs and plans](docs/superpowers), one per feature.
 - The same guides as pages for a Confluence space: [docs/guides/confluence](docs/guides/confluence/README.md).

@@ -45,7 +45,7 @@ x-gpu: &gpu
             capabilities: [gpu]
 
 services:
-  # ---- profile cpu: whisper small, Qwen3 1.7B ----
+  # ---- profile cpu: whisper small, Qwen3 4B Instruct 2507 ----
   models-cpu:
     <<: *fetch
     profiles: [cpu]
@@ -53,9 +53,9 @@ services:
       SPEECH_MODEL_FILE: ${SPEECH_MODEL_FILE:-ggml-small.bin}
       SPEECH_MODEL_URL: ${SPEECH_MODEL_URL:-https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin}
       SPEECH_MODEL_SHA256: ${SPEECH_MODEL_SHA256:-1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b}
-      TEXT_MODEL_FILE: ${TEXT_MODEL_FILE:-Qwen3-1.7B-Q4_K_M.gguf}
-      TEXT_MODEL_URL: ${TEXT_MODEL_URL:-https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf}
-      TEXT_MODEL_SHA256: ${TEXT_MODEL_SHA256:-d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5}
+      TEXT_MODEL_FILE: ${TEXT_MODEL_FILE:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
+      TEXT_MODEL_URL: ${TEXT_MODEL_URL:-https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
+      TEXT_MODEL_SHA256: ${TEXT_MODEL_SHA256:-3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597}
 
   speech-cpu:
     <<: *speech
@@ -73,7 +73,7 @@ services:
     <<: *text
     profiles: [cpu]
     image: ghcr.io/ggml-org/llama.cpp:server-b13043@sha256:fd349ea1bebb5b2eb1e31987260d955261d6c9f2d72bf7768d7922e76f0dcb1a
-    command: ["--model", "/models/${TEXT_MODEL_FILE:-Qwen3-1.7B-Q4_K_M.gguf}", "--alias", "${TEXT_MODEL_NAME:-notes}",
+    command: ["--model", "/models/${TEXT_MODEL_FILE:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}", "--alias", "${TEXT_MODEL_NAME:-notes}",
               "--ctx-size", "${TEXT_CONTEXT:-40960}", "--parallel", "1", "--threads", "${THREADS:-6}",
               "--jinja", "--chat-template-kwargs", "{\"enable_thinking\": false}", "--no-webui"]
     depends_on:
