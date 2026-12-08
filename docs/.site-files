@@ -4,13 +4,12 @@ CNAME
 __next.__PAGE__.txt
 __next._tree.txt
 _headers
-_next/static/23573f3635242695/_buildManifest.js
-_next/static/23573f3635242695/_clientMiddlewareManifest.js
-_next/static/23573f3635242695/_ssgManifest.js
+_next/static/ade953c4f2a00113/_buildManifest.js
+_next/static/ade953c4f2a00113/_clientMiddlewareManifest.js
+_next/static/ade953c4f2a00113/_ssgManifest.js
 _next/static/chunks/0cz1d0mv5g_q7.js
 _next/static/chunks/0fhbrw7mjjbg0.js
 _next/static/chunks/0jd30_p-z492u.js
-_next/static/chunks/0z4ul5yq9nk7i.js
 _next/static/chunks/196b0awanmrgo.css
 _next/static/chunks/19sxk7l18oc_6.js
 _next/static/chunks/1j9apw3vcvb1x.js
@@ -19,6 +18,7 @@ _next/static/chunks/3b2e2hlmp0878.js
 _next/static/chunks/3bwbgarrgulf-.js
 _next/static/chunks/3f33g-nu5xq7b.js
 _next/static/chunks/3f59deov-4q1z.js
+_next/static/chunks/3zbvxxrz9_rt4.js
 _next/static/chunks/3zyjavy4e9hp4.js
 _next/static/chunks/441l1hjh-cmqa.js
 _next/static/chunks/turbopack-2lihmh2pdnr2x.js
