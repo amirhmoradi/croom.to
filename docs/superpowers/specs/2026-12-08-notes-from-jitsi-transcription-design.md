@@ -1,6 +1,6 @@
 # Meeting notes from the Jitsi server's own transcription
 
-**Date:** 2026-12-08. **Status:** roadmap item T-203. Phase 1, this spec, was written before any code; the owner accepted every recommendation of section 3 on 2026-12-08 ("all recommended"), and phase 2 builds it, test-first, from the plan `docs/superpowers/plans/2026-12-08-notes-from-jitsi-transcription.md`. What was built and what it was tested against is said in `docs/reference.md`, "Notes of a call on your own Jitsi Meet server".
+**Date:** 2026-12-08. **Status:** roadmap item T-203. Phase 1, this spec, was written before any code; the owner accepted every recommendation of section 3 on 2026-12-08 ("all recommended"), and phase 2 builds it, test-first, from the plan `docs/superpowers/plans/2026-12-08-notes-from-jitsi-transcription.md`. What was built and what it was tested against is said in `docs/reference.md`, "Words from your Jitsi server's own transcription". The container run of section 5, item 6, was not done in phase 2 (section 6): everything below that waits on it is still unseen.
 **Builds on:** `2026-11-30-ai-in-the-room-design.md` (Meeting notes; section 4.3 on Jitsi, section 4.4 "Where the server has its own
 transcriber, way B gives names and the server's own notice, and is the better second step", decisions 1 to 6, and phase 3, notes of
 a call on the organization's own Jitsi Meet server, plan `docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md`) and
@@ -301,6 +301,10 @@ Everything below the room is a stand-in unless said otherwise; every document wi
 - What each provider keeps of the sound: that is the Jitsi server's administrator's choice and the provider's terms.
 - Whether the browser's echo cancellation keeps the far end out of the room's stream in a real room (section 4, point 6).
 - Nothing was run for this spec: no server, no proxy, no browser, no room.
+- **Phase 2 did not do the container run of section 5, item 6.** The build was tested against the Jitsi stand-in only (Chromium on
+  this workstation hangs on a call's camera request, and the run was left). So whether the `stable-11509` images carry the bridge
+  path, how long a line takes, whether 3 minutes suits a real server and whether a server without `sendBack=true` still says the
+  call is transcribed all stay unseen, as `docs/reference.md` says ("Never against a Jitsi server that transcribes").
 
 ## 7. What changes in the documents when it lands
 
