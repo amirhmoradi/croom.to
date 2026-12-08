@@ -393,8 +393,10 @@ class ElementCallProvider(MeetingProvider):
             account = read_account(self._credentials_path)
             cleared = list(self._servers)
             if self._display.parked:
+                moved = False       # whether the TV's page left the screensaver
                 async with self._session_lock:
                     if account is not None and account["homeserver"] in self._servers:
+                        moved = True
                         for server in self._servers:
                             try:
                                 await self._end_or_keep(page, server, account["homeserver"])
@@ -404,8 +406,8 @@ class ElementCallProvider(MeetingProvider):
                                 cleared.remove(server)
                                 logger.warning(f"Could not read the session Element Call keeps for {server} ({first_line(e)}): it is "
                                                "left in the browser and read again at the next start or join")
-                    await self._sign_out_kept(page)
-                if self._display.parked:
+                    moved = await self._sign_out_kept(page) or moved
+                if moved and self._display.parked:
                     try:
                         await self._display.show_idle()
                     except Exception as e:  # noqa: BLE001 - the storage is cleared all the same
@@ -509,13 +511,13 @@ class ElementCallProvider(MeetingProvider):
                        f"the room keeps it in {where}, readable only by the room's user, and tries again when it starts and before "
                        "each Element Call join (Settings, Check, Element Call)")
 
-    async def _sign_out_kept(self, page) -> None:
+    async def _sign_out_kept(self, page) -> bool:
         """The kept sessions whose homeserver is on the room's list, ended from a page of the homeserver itself; a session ended is
         forgotten, one that is not keeps the latest reason. A homeserver no longer listed is not reached: its sessions stay, said on
-        the Check page."""
+        the Check page. Whether the page was sent anywhere."""
         kept = self._kept()
         if not kept:
-            return
+            return False
         changed = False
         for homeserver in dict.fromkeys(one["homeserver"] for one in kept if one["homeserver"] in self._servers):
             mine = [one for one in kept if one["homeserver"] == homeserver]
@@ -547,6 +549,7 @@ class ElementCallProvider(MeetingProvider):
                 changed = True
         if changed:
             self._save_kept(kept)
+        return changed
 
     async def shutdown(self) -> None:
         await self._cancel_tasks()
