@@ -109,7 +109,7 @@ systemd
 ### Network
 
 - **In:** TCP 8080 from the touch Pi, door sign and laptops on the LAN, and TCP 8443 for the same pages over HTTPS; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.
-- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, ESPN for door sign scores, and the MQTT broker of building systems when they are switched on. The full list is under Reference.
+- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, or your CalDAV server, Zoom, GitHub or your mirror, the dashboard on 3001, ESPN for door sign scores, the Jitsi Meet and BigBlueButton servers you name, Azure Communication Services for Teams, the meeting notes services and their mail relay, and the MQTT broker of building systems when they are switched on. The full list is under Reference.
 - **Never to the other screens.** The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.
 
 ## Installing a TV Pi
@@ -272,6 +272,8 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | meeting.kiosk | true | Meetings | Full-screen TV browser with no tab strip. |
 | meeting.zoom_credentials_path | room files /etc/croom/zoom-credentials.json | Meetings | Without it Zoom falls back to its web client, which Zoom blocks. |
 | meeting.teams_credentials_path | "" | Meetings | The Azure Communication Services key Teams needs, `/etc/croom/teams-credentials.json`. Without it, or without Microsoft's calling library, a Teams link is refused in words. |
+| meeting.jitsi_domains, bigbluebutton_domains | [], [] | Meetings | The Jitsi Meet servers and the BigBlueButton servers (Greenlight's, and the one its meetings run on when it is another), one a line, with the port if one has it, 8 at most of each. A link is joined only on one of these; none until one is typed. |
+| meeting.jitsi_credentials_path | "" | Meetings | The key of a Jitsi Meet server that asks for a token, `/etc/croom/jitsi-credentials.json`. Blank joins as a guest. |
 | meeting.google_profile_dir | room files /var/lib/croom/meet-profile | Meetings | Without it the TV browser is a guest and Meet refuses it. |
 | meeting.meet_api_domain | "" | Meetings | For example `example.com`; blank means off. |
 | meeting.dialogs.acknowledge | 9 phrases | Meetings | One-button notices the room presses at once. |
@@ -300,8 +302,13 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | tv.keep_on | true | — | Wake at start, before every join, and after an unexpected off. |
 | laptop.* | see Laptop mode | Laptop switch | enabled, gpio_pin, active_low, press_ms, usb_id, switch_wait_s. |
 | ai.* | false in room files | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
+| display.* | backend auto | — | From the first prototype: its display service reads it, probes HDMI-CEC once and does nothing else. No Settings page shows it. |
+| updates.* | auto_check true, auto_install false | — | From the first prototype. Nothing reads it, and no Settings page shows it: a room installs a new version only when someone presses **Update** in Settings › Software. |
+| security.* | ssh_enabled true | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
 | dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds | true, "", "", 30 | AI & dashboard | URL `http://<dashboard>:3001`. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With `enabled: false` or no URL the room reports to no dashboard. |
 | notes.enabled, speech_kind, speech_address, speech_model, text_kind, text_address, text_model, language, allow_outside, keep_hours, keep_words, credentials_path, jitsi_servers, text_timeout_seconds | false, openai_compatible, "", "", openai_compatible, "", "", any, false, 24, true, "", [], 1200 | AI & dashboard | Meeting notes' services: off, no address and no model unless typed, 24 hours, the words kept. An address outside the network must be https:// and is refused until allow_outside is on. Check sends a recording that ships with the room and fixed texts. text_timeout_seconds: how long the language model is given for the notes and for Check's hour-long text (60 to 3600); the speech service is given 180 seconds a piece. jitsi_servers: the Jitsi Meet servers your organization runs, whose calls a room may take notes of, each also in meeting.jitsi_domains; empty, no call allows notes. Verified against stand-ins only. |
+| notes.cut_silence | true | AI & dashboard (live) | Cut the silence out before sending: the room computer finds the speech with a small model that comes with the room (Silero VAD) and sends only that. Off: every second is sent. |
+| notes.mail_enabled, mail_host, mail_port, mail_security, mail_user, mail_from | false, "", 587, starttls, "", "" | AI & dashboard (live) | The notes also mailed to the booking's organizer when the person at the table ticks it: off until switched on. A relay outside the network needs allow_outside, and STARTTLS or TLS. The relay's password is `mail_password` in `/etc/croom/notes-credentials.json`. Verified against a stand-in mail server only. |
 | building.enabled, broker_host, broker_port, security, user, credentials_path, discovery_prefix, send_title | false, "", 8883, tls, "", "", homeassistant, false | AI & dashboard | The room's state for building systems over MQTT: off, no broker unless typed. TLS always, except `none` for a broker on this network. send_title: whether the next booking's title is sent too. credentials_path is /etc/croom/mqtt-credentials.json once a password is saved. Applied at a restart. Verified against a stand-in broker, and once against Mosquitto and Home Assistant in containers. |
 | data_dir | "" | — | Overrides `/var/lib/croom`. |
 
@@ -315,8 +322,9 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | --- | --- | --- | --- |
 | /etc/croom/google-service-account.json | The Google Cloud service-account key (calendar; also the Meet API). | Installer `--credentials`, or **Settings › Calendar**: Upload or From USB stick. | `croom --check-calendar`; **Check › Calendar** |
 | /etc/croom/zoom-credentials.json | Zoom SDK pair, plus the server-to-server values and room user. | Installer `--zoom-credentials`, or **Settings › Meetings**: upload, USB or Type the keys. | `croom --check-zoom`; **Check › Zoom keys** |
+| /etc/croom/jitsi-credentials.json | The key of a Jitsi Meet server that asks for a token, `{"domain": "…", "app_id": "…", "app_secret": "…"}` or `{"domain": "…", "token": "…"}`. | **Settings › Meetings**: Jitsi server key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Application <id> on <server>" or "Token for <server>" |
 | /etc/croom/teams-credentials.json | The Azure Communication Services connection string Teams needs, `{"connection_string": "endpoint=…;accesskey=…"}`. | **Settings › Meetings**: Teams key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Key for <resource>" |
-| /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…"}`, either alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
+| /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…", "mail_password": "…"}`, any of them alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
 | /etc/croom/mqtt-credentials.json | The password of the room's user on the MQTT broker of building systems, `{"password": "…"}`. | **Settings › AI & dashboard**: Type the password, Upload or From USB stick. No installer option. | **Check › Building systems** |
 | /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
 | /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
@@ -971,6 +979,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/microsoft-credentials.json | room user, 600 | Microsoft 365 client secret, only for a Microsoft 365 calendar |
 | /etc/croom/caldav-credentials.json | room user, 600 | CalDAV password, only for a CalDAV calendar |
 | /etc/croom/teams-credentials.json | room user, 600 | Azure Communication Services key, only for a room that joins Teams |
+| /etc/croom/jitsi-credentials.json | room user, 600 | Jitsi server key, only for a Jitsi Meet server that asks for a token |
 | /etc/croom/notes-credentials.json | room user, 600 | The meeting notes services' keys, only for services that ask for one |
 | /etc/croom/mqtt-credentials.json | room user, 600 | MQTT broker password, only for building systems |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
@@ -1018,16 +1027,22 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Out, TV | LG 3000/3001; Samsung 8002 (and 8001); Sony 80; Roku 8060; Fire TV 5555; Google TV 6466, 6467 | TV control |
 | Out, HTTPS | www.googleapis.com, oauth2.googleapis.com | Google Calendar API |
 | Out, HTTPS | login.microsoftonline.com, graph.microsoft.com | Microsoft 365 calendar, only when it is the room's calendar |
-| Out, HTTPS | your CalDAV server | A calendar on your own server, only when it is the room's calendar |
+| Out, HTTPS | your CalDAV server at calendar.caldav_url | A calendar on your own server, only when it is the room's calendar |
 | Out, HTTPS | meet.google.com, accounts.google.com, meet.googleapis.com | Google Meet; Meet participants API (only with `meeting.meet_api_domain`) |
 | Out, HTTPS | zoom.us, api.zoom.us, source.zoom.us | Zoom tokens, the room's ZAK, the SDK 6.5.0 scripts |
+| Out, HTTPS | the Jitsi Meet servers meeting.jitsi_domains names | Jitsi Meet calls, only on those servers; notes.jitsi_servers, the ones whose calls notes may be taken of, are among them |
+| Out, HTTPS | the BigBlueButton servers meeting.bigbluebutton_domains names | BigBlueButton meetings, only on those servers |
+| Out, HTTPS | your Azure Communication Services resource, named in the Teams key, and the Microsoft servers its calling library reaches | Teams meetings, only when Teams is among the platforms |
+| Out, HTTPS | registry.npmjs.org | Microsoft's calling library for Teams, once, when Settings › Meetings › Download from npm is pressed |
 | Out, HTTPS | api.github.com, github.com | Update check and builds; door sign releases (not with a mirror) |
 | Out, HTTPS | the mirror named in /etc/croom/update-source.json | Update check and builds, instead of GitHub |
 | Out, HTTPS | pypi.org and files.pythonhosted.org, or the index named in /etc/pip.conf | Python packages, when a release is built |
 | Out, HTTPS | Playwright's download host, or the mirror named with --browser-download-host | The meeting browser, when a release is built |
-| Out, HTTP | <dashboard>:3001 | Dashboard enrolment, then a WebSocket authenticated with the room's device key |
+| Out, HTTP | <dashboard>:3001, at dashboard.url | Dashboard enrolment, then a WebSocket authenticated with the room's device key |
 | Out, HTTPS | site.api.espn.com | Door sign scores, only while a school is on |
-| Out, MQTT | <broker>:8883 (TLS) or the port set | Building systems, only when switched on |
+| Out, HTTP or HTTPS | the speech service at notes.speech_address and the language model at notes.text_address | Meeting notes, only when switched on and notes are taken; an address outside your network must be https:// and needs notes.allow_outside |
+| Out, SMTP | the relay notes.mail_host names, on notes.mail_port | The notes by mail to the booking's organizer, only when switched on and ticked at the table |
+| Out, MQTT | <broker>:8883 (TLS) or the port set, at building.broker_host | Building systems, only when switched on |
 
 ### Important routes on port 8080
 
