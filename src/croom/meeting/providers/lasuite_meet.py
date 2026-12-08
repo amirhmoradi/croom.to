@@ -56,11 +56,15 @@ REASONS = {
 # The English names of the two toggles (frontend locales/en/rooms.json, selectDevice), a keyboard shortcut sometimes after them
 MIC_LABELS = ("Disable microphone", "Enable microphone")
 CAMERA_LABELS = ("Disable camera", "Enable camera")
+# LiveKit's own connection toast (@livekit/components-react ConnectionStateToast, "Connecting", "Reconnecting", "Disconnected"): La
+# Suite Meet's page draws the call at once, Leave enabled and both toggles disabled, while LiveKit is still connecting, and keeps it
+# drawn for most of a minute when LiveKit cannot be reached (seen on a real La Suite Meet 1.39.0, 2026-12-08)
+CONNECTION_TOAST = ".lk-toast-connection-state"
 # The backend's answers the page gets while joining (frontend features/rooms/api/joinRoom.ts and requestEntry.ts)
 ANSWER = re.compile(r"/api/v1\.0/rooms/(?P<code>[^/]+)/(?P<kind>join|request-entry)/?$")
 
 # One reading of La Suite Meet's page: what the room needs of it (spec, section 2). A toggle is {off, disabled} or null.
-SNAPSHOT = r"""([micLabels, cameraLabels]) => {
+SNAPSHOT = r"""([micLabels, cameraLabels, toast]) => {
   const buttons = Array.from(document.querySelectorAll("button[aria-label]"));
   const labelled = (names) => buttons.find((b) => names.some((n) => (b.getAttribute("aria-label") || "").startsWith(n)));
   const off = (b) => b.getAttribute("aria-pressed") === "true";
@@ -71,6 +75,7 @@ SNAPSHOT = r"""([micLabels, cameraLabels]) => {
   const form = name ? name.closest("form") : null;
   const submit = form ? form.querySelector('button[type="submit"]') : null;
   const leave = q("controls-leave");
+  const connecting = !!document.querySelector(toast);
   const state = window.history.state;
   return {
     url: location.href,
@@ -82,7 +87,9 @@ SNAPSHOT = r"""([micLabels, cameraLabels]) => {
     mic: toggle(labelled(micLabels)),
     camera: toggle(labelled(cameraLabels)),
     hand: q("controls-hand-lower") ? true : q("controls-hand-raise") ? false : null,
-    inCall: !!leave && !leave.disabled,
+    callShown: !!leave,
+    connecting: connecting,
+    inCall: !!leave && !leave.disabled && !connecting,
     feedback: location.pathname === "/feedback",
     reason: state && state.reason !== undefined && state.reason !== null ? String(state.reason) : "",
   };
@@ -141,6 +148,9 @@ class LaSuiteMeetProvider(MeetingProvider):
     PAGE_CALL_TIMEOUT_S = 10
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many reads in a row without the call, and it is gone
+    # LiveKit reconnecting under the call is still the call, for this long: La Suite Meet's page gives up by itself after the server's
+    # LIVEKIT_RECONNECT_GIVE_UP_AFTER_MS (three minutes by default) and goes to /feedback, which is read first
+    RECONNECT_S = 240
     NAME_MAX = 50              # La Suite Meet's name field keeps this many characters
 
     def __init__(self, servers: Sequence[str], room_name: str = "Conference Room", display=None):
@@ -321,7 +331,7 @@ class LaSuiteMeetProvider(MeetingProvider):
     async def _read(self) -> Optional[Dict[str, Any]]:
         """A reading of the page; None while it is between two pages, or gone."""
         try:
-            reading = await asyncio.wait_for(self._page.evaluate(SNAPSHOT, [list(MIC_LABELS), list(CAMERA_LABELS)]),
+            reading = await asyncio.wait_for(self._page.evaluate(SNAPSHOT, [list(MIC_LABELS), list(CAMERA_LABELS), CONNECTION_TOAST]),
                                              timeout=self.PAGE_CALL_TIMEOUT_S)
         except Exception:  # noqa: BLE001
             return None
@@ -498,14 +508,21 @@ class LaSuiteMeetProvider(MeetingProvider):
         call; the waiting room extends the wait (spec, decisions 7 to 9)."""
         deadline = time.monotonic() + self.CONNECT_TIMEOUT_S
         submitted = False
+        let_in = False
         name = ((display_name or "").strip() or self._room_name)[:self.NAME_MAX]
         while True:
             reading = await self._read()
             self._check(reading)
             for kind, status, body in await self._next_answers():
-                if self._answered(kind, status, body) == "wait" and self._state != MeetingState.IN_LOBBY:
+                answer = self._answered(kind, status, body)
+                if answer == "wait" and self._state != MeetingState.IN_LOBBY:
                     self._wait()
                     deadline = time.monotonic() + self.LOBBY_TIMEOUT_S
+                elif answer == "in" and self._state == MeetingState.IN_LOBBY and not let_in:
+                    # Let in from the waiting room: the room has the connect time from now to reach the call, however late in the
+                    # wait the host answered
+                    let_in = True
+                    deadline = time.monotonic() + self.CONNECT_TIMEOUT_S
             if reading is not None:
                 if reading.get("inCall"):
                     if self._current_meeting is not None:
@@ -518,7 +535,7 @@ class LaSuiteMeetProvider(MeetingProvider):
                     if lang and reading.get("submitReady") and await self._fill_join_screen(reading, name, mic_on, camera_on):
                         submitted = True
             if time.monotonic() >= deadline:
-                if self._state == MeetingState.IN_LOBBY:
+                if self._state == MeetingState.IN_LOBBY and not let_in:
                     raise RuntimeError(NOBODY_LET_IN.format(minutes=self.LOBBY_TIMEOUT_S // 60))
                 raise RuntimeError(f"La Suite Meet on {self._server} did not open the call within {self.CONNECT_TIMEOUT_S} seconds")
             await asyncio.sleep(self.POLL_S)
@@ -579,6 +596,7 @@ class LaSuiteMeetProvider(MeetingProvider):
         """After connecting: the page is read every second into the model; /feedback, a page off the list, or the call gone returns the
         room to idle or says what happened (spec, decision 11)."""
         lost = 0
+        reconnecting_since: Optional[float] = None
         while True:
             await asyncio.sleep(self.WATCH_S)
             if self._left_for:
@@ -596,6 +614,17 @@ class LaSuiteMeetProvider(MeetingProvider):
                     logger.info("La Suite Meet ended the room's part in the call" if words is None else words)
                     await self._meeting_gone(words)
                     return
+                if reading.get("connecting") and reading.get("callShown"):
+                    # LiveKit reconnecting: the call is still on the page, and La Suite Meet ends it by itself if it gives up
+                    lost = 0
+                    if reconnecting_since is None:
+                        reconnecting_since = time.monotonic()
+                        logger.info("La Suite Meet's page is reconnecting to the call's media server (LiveKit)")
+                    elif time.monotonic() - reconnecting_since >= self.RECONNECT_S:
+                        await self._meeting_gone(LOST.format(server=self._server))
+                        return
+                    continue
+            reconnecting_since = None
             if reading is None or not reading.get("inCall"):
                 lost += 1
                 if lost >= self.LOST_READS:

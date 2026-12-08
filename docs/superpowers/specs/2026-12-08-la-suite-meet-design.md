@@ -61,6 +61,13 @@ Read on 2026-12-08 from the repository, release 1.39.0 (2026-11-29) and `main` a
   participant alone in a meeting may be shown a warning, when the server sets `FRONTEND_IDLE_DISCONNECT_WARNING_DELAY`, and is sent
   to `/feedback`, with no reason, two minutes later unless they answer. "Leaving never ends the meeting for the others: Meet has no
   'end for all'."
+- **While LiveKit connects, the call is already drawn** (seen on a real server, section 8): after **Join** the page shows the
+  call's control bar at once, both toggles disabled (the participant has no permissions from LiveKit yet) and LiveKit's own
+  connection toast (`@livekit/components-react` `ConnectionStateToast`, class `lk-toast-connection-state`, in English whatever the
+  page's language: "Disconnected" with **Leave** disabled, then "Connecting" with **Leave** enabled). When LiveKit answers, the
+  toast goes; when it cannot be reached, the page keeps that drawing for most of a minute, then goes to `/feedback` with
+  `connectionFailed`. A connection lost in the call is tried again for `LIVEKIT_RECONNECT_GIVE_UP_AFTER_MS` (three minutes by
+  default), the call still drawn, before the page goes to `/feedback` with `connectionLost`.
 - **The media goes to LiveKit**, at the address the server's `/api/v1.0/config/` names (`livekit.url`), often a host of its own
   (`livekit.example.com` in the install script). The page may also load what the server's configuration names: its analytics
   (`FRONTEND_ANALYTICS`), its support form (`FRONTEND_SUPPORT`), a custom style sheet.
@@ -118,7 +125,10 @@ Read on 2026-12-08 from the repository, release 1.39.0 (2026-11-29) and `main` a
 10. **The table's controls are the ones the page confirms** (section 5). A tap presses La Suite Meet's own button, and the table
     changes only once the page shows the other state; a press that changes nothing within five seconds is a refusal in words ("La
     Suite Meet did not unmute the microphone"), never a guess.
-11. **The meeting's end is read from the page**: `/feedback` and its reason, or the page gone. Being removed (4) and the meeting
+11. **The meeting's end is read from the page**: `/feedback` and its reason, or the page gone. A call under LiveKit's connection
+    toast is not the call yet while the room joins, and is still the call once the room is in it (LiveKit reconnecting): La Suite
+    Meet's page ends it by itself if it gives up, and the room says the connection was lost after four minutes of it in any case
+    (decision added after the real server, section 8). Being removed (4) and the meeting
     deleted (5) are said; so are a connection lost and a connection that never came up ("The TV could not reach the call's media
     server"); a room that left, or that the server let go after its idle warning, goes back to its screensaver without an error. The
     room does not answer the idle warning: a room alone in a call for that long is at a meeting that has ended or never began.
@@ -181,8 +191,8 @@ a connection lost, a silent sign-in sent to another host. The provider's tests r
 it. Links, the config, the calendar, Settings, the join route and the room page have tests of their own; `tests/unit/docs` holds the
 reference to the code.
 
-**Never verified:** a real room with a camera, a microphone and a TV; a Raspberry Pi's Chromium; ProConnect; whether people hear and
-see each other through a real LiveKit beyond what section 8 records.
+**Never verified:** a real room with a camera, a microphone and a TV; a Raspberry Pi's Chromium; ProConnect; whether people hear each
+other, and a call between two machines; the same join used twice on a real server.
 
 ## 8. A real server
 
@@ -198,8 +208,41 @@ What it showed, through the server's own API:
   the room waits for a host, as the provider reads it.
 - The backend must reach LiveKit's API itself (it fails with a server error while it cannot): a server's own concern, not the room's.
 
-What was not run: the real provider joining through La Suite Meet's page. Headless Chromium on this machine never answers a request
-for a camera, a fake one included (`getUserMedia` with video and `enumerateDevices` both hang, on any page), and La Suite Meet's page
-asks for the devices before it draws its name field. Admitting or refusing the waiting room from the server's side was not shown
-either. So the page markers, the controls and the end reasons are verified against the stand-in only, built from La Suite Meet's
-source at the commit named in section 2; the documents say "tested against a stand-in", not "tested against a server".
+The real provider did not join through La Suite Meet's page in that first try: headless Chromium on this machine never answers a
+request for a camera, a fake one included (`getUserMedia` with video and `enumerateDevices` both hang, on any page), and La Suite
+Meet's page asks for the devices before it draws its name field.
+
+**A second run**, the same day (T-017, `experiments/lasuite-meet/`): La Suite Meet 1.39.0's backend and frontend, LiveKit 1.13.11,
+PostgreSQL 16, Redis 7 and Keycloak 26.4 as the identity provider, with the server's silent sign-in on, behind nginx with a
+certificate authority made for the run, all on the loopback address. The real provider in the real TV display ran in a headed
+Chromium on a virtual screen (`xvfb-run`), with Chromium's made-up camera and microphone, where La Suite Meet's page draws. A host
+signed in through Keycloak in a browser of their own made each call with La Suite Meet's API and let the room in, refused it, removed
+it and deleted a call with the same API, the one its page uses; LiveKit's own API said who was in each call and the state of their
+tracks. What it showed, step by step (`real_join.py`, 35 steps as expected in the third run):
+
+- The join as a guest through La Suite Meet's own page: the language set, the name typed, the toggles set, **Join**; the page in
+  English; no request to the identity provider or to the server's sign-in, with silent sign-in on.
+- An open call with the host in it: muted at join as asked (LiveKit had no microphone track of the room), **Unmute** (LiveKit then
+  had it, not muted), the camera off (LiveKit's camera track muted) and on, the hand up and down, all confirmed on the page; the
+  host's page showed the room's name and its picture; **Leave** took the room out of LiveKit's room, left the host in the call, and
+  left no cookie of the server's origin.
+- Removed by the host (`remove-participant`): `/feedback` with reason 4, said as a removal. A restricted call and a trusted one:
+  the waiting room, the room's name on the host's list (`waiting-participants`); let in (`enter`), the room went in; refused, the
+  join ended with decision 9's words. The call deleted by its host while the room was in it: reason 5, said; its link joined again:
+  `410`, said as deleted.
+- A host who keeps participants' microphones off (the room's `can_publish_sources` without the microphone): joined, the toggle
+  disabled, **Mute** not offered, a tap refused in decision 8's words, and LiveKit had no microphone of the room.
+- `ALLOW_UNREGISTERED_ROOMS` false: a code nobody had opened, `404`, said. The idle warning on (after 10 seconds alone): the page
+  went to `/feedback` with no reason two minutes later, and the room went back to its screensaver without an error.
+- A meeting address the server redirected to a host on no list: the page off the list loaded, and the join ended naming it.
+- LiveKit stopped under a call: the page kept the call drawn, with no sign on it, for three minutes (186 seconds in a probe), then
+  went to `/feedback` with `connectionLost`, said. A TV that cannot reach LiveKit while the server can: `connectionFailed`, said.
+
+**What the stand-in had wrong.** A join while LiveKit was stopped: the server still answered the join with its `livekit` object,
+and La Suite Meet's page drew the call while LiveKit tried to connect (section 2's new bullet). The room took **Leave** enabled for
+the call, said it was connected, and wrote in its journal that the host kept its microphone and camera off; the page then gave up and
+the room said the media server could not be reached. The stand-in had gone to `/feedback` without drawing the call. The provider now
+reads LiveKit's connection toast (decision 11), and the stand-in draws the call that way, its toggles disabled, while it connects.
+
+Not shown on the real server: the same join used twice (reason 2), nobody answering in the waiting room for five minutes, a press the
+page ignores, a TURN server, ProConnect, another person on another machine, sound between people.

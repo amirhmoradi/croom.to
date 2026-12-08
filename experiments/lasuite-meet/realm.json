@@ -1,0 +1,32 @@
+{
+  "realm": "meet",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "meet",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "@CLIENT@",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://meet.test:17443/*"],
+      "webOrigins": ["https://meet.test:17443"],
+      "attributes": {"post.logout.redirect.uris": "https://meet.test:17443/*"}
+    }
+  ],
+  "users": [
+    {
+      "username": "host",
+      "enabled": true,
+      "email": "host@meet.test",
+      "emailVerified": true,
+      "firstName": "Hana",
+      "lastName": "Host",
+      "credentials": [{"type": "password", "value": "@HOST@", "temporary": false}]
+    }
+  ]
+}
