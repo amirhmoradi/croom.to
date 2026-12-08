@@ -480,6 +480,20 @@ sign's APK is built by the workflow with no key; only its release job, after the
 Android key, kept in the `release` environment's secrets and given to that job alone, then keyless. That Android key is
 the only key the releases use.
 
+**The door sign's certificate is pinned.** The SHA-256 of the Android key's certificate is a reviewed file of the
+repository, `android/door-sign/release-certificate.sha256`. The door sign's release job signs nothing while that file
+holds no fingerprint, and signs nothing keyless and attaches nothing when the APK's certificate, as
+`apksigner verify --print-certs` prints it, is another one: a change of the `release` environment's secrets alone cannot
+change the key a release is signed with. **The file holds a placeholder until the owner commits the fingerprint**, so no
+door sign release can be made yet. The owner, once, before the first `door-sign-*` tag, where the key is:
+
+```bash
+keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'
+```
+
+and puts the line it prints in place of the line `PLACEHOLDER-NO-FINGERPRINT-YET` (colons and capitals may stay), through a
+pull request. A new key is pinned the same way.
+
 **Check a file** with cosign 3, the version the workflows sign with (whether older versions read these bundles was not
 tried). The package, for example:
 
@@ -511,7 +525,11 @@ The design, and what comes next (a room that installs signed versions only, a bi
   the CycloneDX tools' lists from small documents of their shape; the check of a certificate against real certificates that
   Sigstore issued to other projects' release runs (one in an environment `release`, one in none, one issued to a Google
   account) and against certificates made for the test; the refusal to sign without a reviewer against GitHub's documented
-  answer; the signing script against a stand-in for cosign.
+  answer; the signing script against a stand-in for cosign; the door sign's certificate check against a real `keytool`
+  listing of a throwaway key and `apksigner`'s output written in the format its source prints.
+- **The door sign's certificate check, in CI**: on each pull request that touches the app, the door sign workflow signs the
+  APK with a throwaway key made for the run and checks the real `apksigner`'s output against that key's `keytool`
+  fingerprint, and that the pinned file refuses it.
 - **The trusted root a release carries**: sigstore-python 4.6.0 verified a real keyless bundle (cosign's own release of
   2026-11-25) against it, in a container with no network.
 - **The bills of materials, in CI**: the workflows make them on each pull request that touches them (the room's libraries

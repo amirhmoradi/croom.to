@@ -202,6 +202,15 @@ then signs the APK keyless. The key lives in that environment's secrets, which t
 `DOOR_SIGN_KEY_ALIAS` and `DOOR_SIGN_KEY_PASSWORD`. Without one of them the release job signs nothing and names the one
 missing. The release job has not run yet: the first release made this way is its first try.
 
+The key's certificate is pinned in `release-certificate.sha256`, beside this file: the release job signs nothing while it
+holds no fingerprint, and attaches nothing when the APK's certificate (`apksigner verify --print-certs`) is another one, so
+changing the secrets alone cannot change the key. It holds a placeholder until the owner, once, replaces the line
+`PLACEHOLDER-NO-FINGERPRINT-YET` with the line this prints, through a pull request:
+
+```bash
+keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'
+```
+
 To try a release APK on a panel before releasing it, build it on your own machine. An APK built this way carries no
 signature of the workflow. Give Gradle the key in `android/door-sign/keystore.properties` (never committed):
 
