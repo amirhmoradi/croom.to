@@ -130,7 +130,7 @@ export const GUIDES_PT: Guide[] = [
       },
       {
         q: "Ela consegue entrar em reuniões do Microsoft Teams ou do Webex?",
-        a: "No Webex, ainda não. No Teams, onde a sua organização configura o Azure Communication Services, testado com um simulador e nunca em uma reunião real. A sala entra em reuniões do Zoom e do Google Meet. Para outras chamadas, o Laptop mode pode emprestar a câmera e a TV da sala a um notebook na mesa, em salas equipadas com o chaveador USB que ele usa.",
+        a: "No Webex, não. No Teams, onde a sua organização configura o Azure Communication Services, testado com um simulador e nunca em uma reunião real. A sala entra em reuniões do Zoom e do Google Meet. Para outras chamadas, o Laptop mode pode emprestar a câmera e a TV da sala a um notebook na mesa, em salas equipadas com o chaveador USB que ele usa.",
       },
     ],
     updated: "2026-11-29",

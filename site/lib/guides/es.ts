@@ -131,7 +131,7 @@ export const GUIDES_ES: Guide[] = [
       },
       {
         q: "¿Puede unirse a Microsoft Teams o Webex?",
-        a: "A Webex, todavía no. A Teams, donde tu organización configura Azure Communication Services, probado con una simulación y nunca en una reunión real. La sala se une a Zoom y a Google Meet. Para otras llamadas, Laptop mode (modo portátil) puede prestar la cámara y el televisor de la sala a un portátil en la mesa, en las salas equipadas con su conmutador USB.",
+        a: "A Webex, no. A Teams, donde tu organización configura Azure Communication Services, probado con una simulación y nunca en una reunión real. La sala se une a Zoom y a Google Meet. Para otras llamadas, Laptop mode (modo portátil) puede prestar la cámara y el televisor de la sala a un portátil en la mesa, en las salas equipadas con su conmutador USB.",
       },
     ],
     updated: "2026-11-29",

@@ -21,10 +21,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "Bergabung ke panggilan di La Suite Meet, layanan video open source yang dibangun pemerintah Prancis untuk para pegawainya, di server yang Anda hosting sendiri atau server yang Anda tentukan.",
   },
-  "webex": {
-    title: "Webex",
-    body: "Bergabung ke rapat Webex dari ruangan itu sendiri. Saat ini, panggilan itu ditangani Laptop mode.",
-  },
   "settings-in-more-languages": {
     title: "Settings dalam lebih banyak bahasa",
     body: "Papan pintu, halaman TV, dan layar sehari-hari di meja mengikuti bahasa ruangan. Settings, dan pesan yang ditulis perangkat lunak ruangan, masih dalam bahasa Inggris.",

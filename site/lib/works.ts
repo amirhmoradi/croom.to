@@ -7,9 +7,9 @@
  *   works    has run in real rooms;
  *   partly   works, with a limit the row's note names;
  *   standIn  built, and tested in a container or against a stand-in only;
- *   notYet   not built, or not supported.
+ *   no       not built, or not supported.
  */
-export type WorksStatus = "works" | "partly" | "standIn" | "notYet";
+export type WorksStatus = "works" | "partly" | "standIn" | "no";
 
 export const WORKS: readonly (readonly WorksStatus[])[] = [
   // Meetings
@@ -21,7 +21,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "standIn", // BigBlueButton, on servers you name
     "standIn", // La Suite Meet, on servers you name
     "standIn", // Microsoft Teams, through Azure Communication Services
-    "notYet", // Webex
+    "no", // Webex: not supported, and not planned (Cisco's SDK is closed)
   ],
   // Calendars
   [
@@ -53,4 +53,4 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
   ],
 ];
 
-export const WORKS_STATUSES: readonly WorksStatus[] = ["works", "partly", "standIn", "notYet"];
+export const WORKS_STATUSES: readonly WorksStatus[] = ["works", "partly", "standIn", "no"];

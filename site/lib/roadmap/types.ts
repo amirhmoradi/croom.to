@@ -13,7 +13,6 @@ export const ROADMAP_IDS = [
   "signed-releases",
   "notes-to-your-tools",
   "report-a-problem",
-  "webex",
   "settings-in-more-languages",
 ] as const;
 export type RoadmapId = (typeof ROADMAP_IDS)[number];
