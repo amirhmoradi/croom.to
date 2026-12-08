@@ -183,7 +183,20 @@ see each other through a real LiveKit beyond what section 8 records.
 
 ## 8. A real server
 
-To be tried in containers on this development machine: La Suite Meet's published backend and frontend images, LiveKit, PostgreSQL
-and Redis, with `ALLOW_UNREGISTERED_ROOMS` on and no identity provider, a self-signed certificate, and the real provider in a headless
-Chromium with a fake camera and microphone. What was run, and what it showed, is written here when done; if it cannot be run in
-reasonable time, this section says so instead.
+Tried on 2026-12-08 on the development machine: La Suite Meet 1.39.0's published backend and frontend images
+(`lasuite/meet-backend`, `lasuite/meet-frontend`), LiveKit, PostgreSQL 16 and Redis 7 in containers, with `ALLOW_UNREGISTERED_ROOMS`
+on, no identity provider and a self-signed certificate.
+
+What it showed, through the server's own API:
+
+- `POST /api/v1.0/rooms/<code>/join/` on a code nobody had opened answers with the room, `access_level` `public` and a `livekit`
+  object (its server's address, the room and a token): the room walks in, as the provider reads it.
+- On a room made `restricted`, `join/` answers without `livekit`, and `request-entry/` answers `status` `waiting` and `livekit` `null`:
+  the room waits for a host, as the provider reads it.
+- The backend must reach LiveKit's API itself (it fails with a server error while it cannot): a server's own concern, not the room's.
+
+What was not run: the real provider joining through La Suite Meet's page. Headless Chromium on this machine never answers a request
+for a camera, a fake one included (`getUserMedia` with video and `enumerateDevices` both hang, on any page), and La Suite Meet's page
+asks for the devices before it draws its name field. Admitting or refusing the waiting room from the server's side was not shown
+either. So the page markers, the controls and the end reasons are verified against the stand-in only, built from La Suite Meet's
+source at the commit named in section 2; the documents say "tested against a stand-in", not "tested against a server".
