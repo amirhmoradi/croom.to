@@ -76,7 +76,7 @@ him, so that the reasons stay beside the choices.
 | | Decided |
 |---|---|
 | 1 | (a): meetings in the room with no call, then calls on the organization's own Jitsi server. No Zoom or Google Meet calls in the first step. |
-| 2 | (a) first: on the room computer for 24 hours (1 to 168, a setting), encrypted, opened by the link from the table. (b), mail to the booking's organizer, next. Never (c), the dashboard, by default. Phase 4: (b) is built as an addition to (a), never instead of it: the room's encrypted copy is kept as before, and the mail is ticked for each meeting at the table. |
+| 2 | (a) first: on the room computer for 24 hours (1 to 168, a setting), encrypted, opened by the link from the table. (b), mail to the booking's organizer, next. Never (c), the dashboard, by default. Phase 4: (b) is built as an addition to (a), never instead of it: the room's encrypted copy is kept as before, and the mail is ticked for each meeting at the table. Built on 2026-12-08 (spec `2026-12-08-notes-to-your-tools-design.md`): the notes' text may also be sent to one WebDAV folder or signed webhook the organization names, ticked for each meeting in the same way, again in addition to (a). |
 | 3 | (a): the words are kept beside the notes, with a setting to keep the notes alone. |
 | 4 | (c): sound and words may go to a hosted provider, each named on the table before the start, behind one switch that is off: **Allow services outside this network**. |
 | 5 | The three hands only: the organization in **Settings**, a person at the table for each meeting, and anyone at the table may stop it. |
