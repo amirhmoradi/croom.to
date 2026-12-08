@@ -351,6 +351,7 @@ export const SITE_NL: SiteCopy = {
           "Zoom, om deel te nemen aan Zoom-vergaderingen.",
           "Google, voor de agenda van de ruimte en voor Google Meet.",
           "Een Jitsi Meet-server, alleen als je er een opgeeft: de ruimte laadt de vergaderpagina van die server, en van geen andere.",
+          "Je eigen agendaserver (CalDAV), alleen als de ruimte daar haar agenda leest.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
           "De spraakdienst en het taalmodel die je hebt gekozen, alleen terwijl een ruimte notities maakt, en als iemand in Settings op Check drukt. Vergadernotities staan standaard uit, en zijn alleen getest met nabootsingen van die diensten.",
@@ -382,7 +383,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Sleutels",
         paras: [
-          "De sleutel van de agenda, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
+          "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
         ],
       },
       {

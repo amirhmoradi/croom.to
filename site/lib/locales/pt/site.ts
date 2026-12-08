@@ -344,6 +344,7 @@ export const SITE_PT: SiteCopy = {
           "O Zoom, para entrar em reuniões do Zoom.",
           "O Google, para a agenda da sala e para o Google Meet.",
           "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
+          "O seu próprio servidor de agenda (CalDAV), só se a sala ler a agenda dela lá.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
           "O serviço de transcrição de fala e o modelo de linguagem que você escolheu, só enquanto uma sala faz anotações, e quando alguém toca em Check em Settings. As notas de reunião vêm desativadas por padrão e foram testadas só com simuladores desses serviços.",
@@ -375,7 +376,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Chaves",
         paras: [
-          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
+          "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
         ],
       },
       {
