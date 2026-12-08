@@ -259,17 +259,25 @@ describe("home page", () => {
     // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
     for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
+    const items = (l: (typeof LANG_CODES)[number]) => SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
     // in meetings on a real BigBlueButton 4.0 with Greenlight 3 in containers (T-016); Greenlight's own recording default said
     expect(note("BigBlueButton")).toBe("Tested against a stand-in, and in meetings on a real server in containers, with a made-up camera and microphone. A Greenlight room is joined only once its owner turns recording off. Not yet in a real room.");
     for (const l of LANG_CODES) {
       const row = SITE_COPY[l].landing.works.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith("BigBlueButton"))!;
       expect(row.note, l).toContain("Greenlight");
     }
-    expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
+    // joined calls through La Suite Meet's own page on a real server in containers, under xvfb-run (T-017): said in every language,
+    // in its works note, its privacy item and its two sovereignty sentences
+    expect(note("La Suite Meet")).toBe("Tested against a stand-in, and in calls on a real server in containers, with a made-up camera and microphone. Not yet in a real room.");
+    const containers: Record<(typeof LANG_CODES)[number], string> = { en: "containers", fr: "conteneurs", de: "Containern", es: "contenedores", nl: "containers", pt: "contêineres", ja: "コンテナ", zh: "容器", ar: "حاويات", fa: "کانتینر", id: "kontainer" };
+    for (const l of LANG_CODES) {
+      const row = SITE_COPY[l].landing.works.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith("La Suite Meet"))!;
+      expect(row.note, l).toContain(containers[l]);
+      expect(items(l).find((t) => t.includes("LiveKit") && t.includes("Suite"))!, l).toContain(containers[l]);
+    }
     expect(note("Nextcloud Talk")).toBe("Tested against a stand-in, and in calls on a real server in containers, with a made-up camera and microphone and nobody else in them. Not yet in a real room.");
     // Nextcloud Talk's privacy item, once in each language, never says no page off the list loads: a redirect from the server does,
     // and the room ends the join.
-    const items = (l: (typeof LANG_CODES)[number]) => SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
     for (const l of LANG_CODES) expect(items(l).filter((t) => t.includes("Nextcloud") && t.includes("STUN")).length, l).toBe(1);
     expect(items("en").join(" ")).toContain(
       "the room loads a call's pages from those servers, and a page that leaves them ends the join (a redirect from the server loads first)"
