@@ -332,9 +332,10 @@ _EC_NAME = re.compile(r"^[^\s/?#&]{1,200}$")
 _EC_ROOM_ID = re.compile(r"^![^\s/?#&]{1,255}$")
 # The parameters of the link the room keeps; every other one (display, analytics, a widget's) is dropped, and the room adds its own
 _EC_KEPT = ("roomId", "password", "viaServers")
-# The room's own: the page in English (the views that end a join carry no marker and are read by their words), and no way from the
-# call to the app's home page (spec, decision 6)
+# The room's own: the page's language (English here; the provider asks for the room's when Element Call has it, ElementCallLink.url_in),
+# and no way from the call to the app's home page (spec, decision 6)
 _EC_OWN = (("lang", "en"), ("confineToRoom", "true"))
+_EC_LANG = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
 
 
 class ElementCallLink:
@@ -351,6 +352,13 @@ class ElementCallLink:
 
     def __repr__(self) -> str:
         return f"ElementCallLink({self.server!r}, {self.name or self.room_id!r}, keyed={self.keyed})"
+
+    def url_in(self, lang: str) -> str:
+        """The address the room opens, with the page in the language `lang` names (a language tag such as fr or zh-Hans); English for
+        anything else."""
+        if not lang or not _EC_LANG.match(lang) or lang == "en":
+            return self.url
+        return self.url.replace("lang=en&confineToRoom=true", f"lang={lang}&confineToRoom=true")
 
 
 def link_element_call(url: str, domains) -> Optional[ElementCallLink]:

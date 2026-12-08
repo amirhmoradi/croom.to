@@ -32,17 +32,19 @@ def account_file(tmp_path, stub=None, **changes):
     return str(path)
 
 
-async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=True, credentials=None):
+async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=True, credentials=None, language="en"):
     from croom.meeting.display import TvDisplay
     stub = stub or EcStub(pollMs=100)
     display = TvDisplay("about:blank", headless=True)
     await display.start()
     await stub.serve(display.context, "elsewhere.example.test", "posthog.example.test", "matrix.other.test")
     path = account_file(tmp_path, stub) if credentials is None else credentials
-    provider = ElementCallProvider(servers, credentials_path=path, display=display)
+    provider = ElementCallProvider(servers, credentials_path=path, display=display, language=language)
     if fast:
         provider.CONFIRM_S, provider.WATCH_S, provider.LOST_READS, provider.RECONNECT_S = 1.5, 0.2, 5, 1
     await provider.initialize()
+    if provider._sweep_task is not None:
+        await provider._sweep_task         # the startup sweep, done before the test uses the TV
     provider._test_display, provider._test_stub = display, stub
     return provider
 
@@ -123,14 +125,93 @@ class TestJoining:
         finally:
             await shutdown(provider)
 
-    async def test_a_page_that_does_not_open_in_english_ends_the_join_in_words(self, tmp_path):
-        provider = await provider_for(tmp_path, EcStub(lang="fr"))
+    async def test_a_page_in_another_language_whose_file_the_room_never_saw_ends_the_join_in_words(self, tmp_path):
+        provider = await provider_for(tmp_path, EcStub(lang="fr", noLocale=True))
         try:
             with pytest.raises(RuntimeError, match=r"did not open in English \(fr\)"):
                 await join(provider)
             assert "join" not in provider._test_stub.pressed()
         finally:
             await shutdown(provider)
+
+
+class TestTheRoomsLanguage:
+    """Element Call's page in the room's language (spec, decision 6): its end views are read by the keys of the language file the page
+    fetches from the call server."""
+
+    async def test_a_french_room_signs_in_and_joins_in_french(self, tmp_path):
+        provider = await provider_for(tmp_path, language="fr")
+        try:
+            await join(provider)
+            stub = provider._test_stub
+            assert provider.state == MeetingState.CONNECTED
+            assert stub.language_files[:2] == ["fr", "en"]            # already on the sign-in page, which opens with lang=fr
+            assert await provider._page.evaluate("document.documentElement.lang") == "fr"
+            assert (await provider._page.evaluate("location.hash")).endswith("&lang=fr&confineToRoom=true")
+        finally:
+            await shutdown(provider)
+
+    async def test_a_refusal_in_french_is_read_by_its_key(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.room = "knock"
+        provider = await provider_for(tmp_path, stub, language="fr")
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY)
+            stub.deny()
+            with pytest.raises(RuntimeError, match="^The meeting's members did not let the room in$"):
+                await task
+        finally:
+            await shutdown(provider)
+
+    @pytest.mark.parametrize("script, words", [
+        ("remove()", "A member removed the room from the call"),
+        ("reconnecting(true)", "The TV lost its connection to the Element Call call on call.example.test"),
+    ])
+    async def test_an_end_in_french_is_said(self, tmp_path, script, words):
+        provider = await provider_for(tmp_path, language="fr")
+        try:
+            await join(provider)
+            await hand(provider, script)
+            await until(lambda: provider.state == MeetingState.ERROR)
+            assert provider.current_meeting.error_message == words
+        finally:
+            await shutdown(provider)
+
+    async def test_the_call_ended_page_in_french_returns_the_room_to_idle(self, tmp_path):
+        provider = await provider_for(tmp_path, language="fr")
+        try:
+            await join(provider)
+            await hand(provider, "ended()")
+            await until(lambda: provider.state == MeetingState.IDLE)
+        finally:
+            await shutdown(provider)
+
+    async def test_a_language_element_call_does_not_have_is_english(self, tmp_path):
+        provider = await provider_for(tmp_path, language="pt")
+        try:
+            await join(provider)
+            assert (await provider._page.evaluate("location.hash")).endswith("&lang=en&confineToRoom=true")
+            assert provider._test_stub.language_files == ["en"] * len(provider._test_stub.language_files)
+        finally:
+            await shutdown(provider)
+
+    async def test_no_language_file_seen_opens_the_call_in_english(self, tmp_path):
+        provider = await provider_for(tmp_path, EcStub(pollMs=100, noLocale=True), language="fr")
+        try:
+            await join(provider)
+            assert provider.state == MeetingState.CONNECTED
+            assert (await provider._page.evaluate("location.hash")).endswith("&lang=en&confineToRoom=true")
+        finally:
+            await shutdown(provider)
+
+    def test_the_room_s_languages_are_element_call_s(self):
+        from croom.core.config import LANGUAGES
+        from croom.meeting.providers.element_call import EC_LANGUAGES
+        assert set(EC_LANGUAGES) <= set(dict(LANGUAGES)) and EC_LANGUAGES["zh"] == "zh-Hans"
+        assert "pt" not in EC_LANGUAGES and "ar" not in EC_LANGUAGES
+        config = Config.from_dict({"room": {"language": "de"}, "meeting": {"element_call_domains": [SERVER]}})
+        assert build_provider("element_call", config)._language == "de"
 
 
 class TestTheRoomsAccount:
@@ -250,6 +331,34 @@ class TestTheSession:
             provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=account_file(tmp_path, stub), display=display)
             await provider.initialize()
             await provider._sweep_task
+            await page.goto(f"https://{SERVER}/config.json")
+            assert await page.evaluate("Object.keys(localStorage).length") == 0
+        finally:
+            await display.stop()
+
+    async def test_a_session_a_crash_left_is_signed_out_on_the_homeserver_when_the_provider_starts(self, tmp_path):
+        """A power cut in a call leaves the session in the profile and alive on the homeserver: the next start ends it at the account's
+        homeserver with its own token, from a blank page of the call server's origin, then clears the storage."""
+        from croom.meeting.display import TvDisplay
+        stub = EcStub()
+        display = TvDisplay("about:blank", headless=True)
+        await display.start()
+        try:
+            await stub.serve(display.context)
+            stub.tokens.add("syt_crash")
+            page = await display.claim()
+            await page.goto(f"https://{SERVER}/config.json")
+            await page.evaluate("""() => localStorage.setItem("matrix-auth-store", JSON.stringify({user_id: "@room-1:example.test",
+                                   device_id: "OLD", access_token: "syt_crash", passwordlessUser: false}))""")
+            await display.show_idle()                              # the room software starts again, its TV on the screensaver
+            stub.requests.clear()
+            provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=account_file(tmp_path, stub), display=display)
+            await provider.initialize()
+            await provider._sweep_task
+            assert stub.logouts == ["syt_crash"] and "syt_crash" not in stub.tokens
+            # read from a blank page the room served itself on the call server's origin: nothing was asked of the call server
+            assert not [url for url in stub.requests if url.startswith(f"https://{SERVER}/")]
+            assert page.url == "about:blank"                       # the screensaver is back
             await page.goto(f"https://{SERVER}/config.json")
             assert await page.evaluate("Object.keys(localStorage).length") == 0
         finally:

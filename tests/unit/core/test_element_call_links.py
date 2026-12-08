@@ -56,6 +56,13 @@ class TestACall:
         assert found.page == "https://call.example.org/room/#/standup?roomId=!abc123:example.org"
         assert link_element_call("https://call.example.org/room/#/standup", SERVERS).keyed is False
 
+    def test_the_page_is_opened_in_the_language_asked_for(self):
+        found = link_element_call(f"https://call.example.org/room/#/standup?roomId=!abc123:example.org&password={KEY}&lang=de", SERVERS)
+        assert found.url_in("fr") == f"https://call.example.org/room/#/standup?roomId=!abc123:example.org&password={KEY}&lang=fr&confineToRoom=true"
+        assert found.url_in("zh-Hans").endswith("&lang=zh-Hans&confineToRoom=true")
+        for anything_else in ("en", "", "fr&skipLobby=true", "x" * 20):
+            assert found.url_in(anything_else) == found.url and found.url.endswith("&lang=en&confineToRoom=true")
+
     def test_a_link_with_no_name_is_written_by_its_room_s_id(self):
         found = link_element_call("https://call.example.org/room/#?roomId=!abc123:example.org", SERVERS)
         assert found.journal == "!abc123:example.org on call.example.org"

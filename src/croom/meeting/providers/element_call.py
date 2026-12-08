@@ -5,7 +5,9 @@ the account into Element Call's sign-in page on the call server whose config.jso
 it opens the call, sets the microphone and the camera in the lobby, presses Join call (or Request to join call, and waits to be let in),
 and reads the page every second. Element Call's buttons carry test markers (data-testid: login_*, lobby_joinCall, incall_mute,
 incall_videomute, incall_leave), and its microphone and camera buttons say whether each is on (role="switch", aria-checked); the views
-that end a join carry none, and are read by their English titles, so the page is opened in English (lang=en).
+that end a join carry none, and are read by their titles: by the keys of the language file Element Call's own page fetches from the call
+server (group_call_loader.*, error.*), so the page is opened in the room's language when Element Call has it, and in English when that
+file was not seen.
 
 Every host the TV's page reaches is on the room's list (meeting.element_call_domains): while the provider has the page, a page load, a
 request the call needs (the homeserver's /_matrix/ and the media server's authorization service) or a WebSocket to a host off the list
@@ -14,8 +16,9 @@ addresses the media server gives, which a browser cannot filter by name.
 
 The Matrix session Element Call keeps in the browser's storage for the call server is ended on the homeserver (the Client-Server API's
 logout, with the session's own token, from the call's page, as Element Call's own sign-out does) at the end of every meeting, however
-it ended, and the storage of the call server and the homeserver is cleared; both happen again before each join, and the storage is
-cleared when the provider starts. The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
+it ended, and the storage of the call server and the homeserver is cleared; both happen again before each join. When the provider starts
+(after a crash or a power cut), a session the storage still holds is ended on the account's homeserver from a blank page of the call
+server's origin the room serves itself, and the storage is cleared. The password is typed into the sign-in page's field and nowhere else: never in a URL, a log line or
 an error. The call's link holds the call's key in its fragment: the journal names only the call and its server.
 """
 
@@ -62,24 +65,64 @@ NOT_OPENED = ("Element Call on {server} could not open the call (Something went 
               "lets the room's account in (invited, and not banned)")
 LOST = "The TV lost its connection to the Element Call call on {server}"
 NOT_ENGLISH = ("Element Call's page on {server} did not open in English ({lang}), and the room reads the views that end a join by their "
-               "English titles")
-# The views that end a join or a call, by their English titles (Element Call's locales/en/app.json: group_call_loader, error); none
-# carries a marker. Any other error title is said as it is.
-END_TITLES = {
-    "Access denied": NOT_LET_IN,
-    "Banned": BANNED,
-    "Call not found": NOT_FOUND,
-    "Call ended": REMOVED,
-    "Connection lost": LOST,
+               "English titles when it has not seen the page's language file")
+# The views that end a join or a call carry no marker: they are read by their titles, through the keys of Element Call's language
+# files (locales/<lang>/app.json), in English (below) and in the language file the page fetched from the call server
+END_KEYS = {
+    "group_call_loader.knock_reject_heading": NOT_LET_IN,
+    "group_call_loader.banned_heading": BANNED,
+    "error.call_not_found": NOT_FOUND,
+    "group_call_loader.call_ended_heading": REMOVED,
+    "error.connection_lost": LOST,
 }
-ERROR_TITLES = ("Something went wrong", "Failed to connect to Livekit server", "Failed to start Livekit connection", "Connection timeout",
-                "Insufficient capacity", "Incompatible browser", "Opened in another tab", "Call is not supported",
-                "Homeserver does not support Matrix 2.0 calls", "Failed to create call")
+# Error views said with their own title (error.generic, while joining, as NOT_OPENED)
+ERROR_KEYS = ("error.generic", "error.livekit_connection_error", "error.failed_to_start_livekit", "error.peer_connection_timeout",
+              "error.insufficient_capacity", "error.e2ee_unsupported", "error.open_elsewhere", "error.call_is_not_supported",
+              "error.sticky_events_required", "error.room_creation_restricted")
+ENDED_KEY = "call_ended_view.headline"        # "{{displayName}}, your call has ended."
+RECONNECTING_KEY = "common.reconnecting"      # the notice the call shows while it reconnects
+ENGLISH = {
+    "group_call_loader.knock_reject_heading": "Access denied", "group_call_loader.banned_heading": "Banned",
+    "error.call_not_found": "Call not found", "group_call_loader.call_ended_heading": "Call ended", "error.connection_lost": "Connection lost",
+    "error.generic": "Something went wrong", "error.livekit_connection_error": "Failed to connect to Livekit server",
+    "error.failed_to_start_livekit": "Failed to start Livekit connection", "error.peer_connection_timeout": "Connection timeout",
+    "error.insufficient_capacity": "Insufficient capacity", "error.e2ee_unsupported": "Incompatible browser",
+    "error.open_elsewhere": "Opened in another tab", "error.call_is_not_supported": "Call is not supported",
+    "error.sticky_events_required": "Homeserver does not support Matrix 2.0 calls", "error.room_creation_restricted": "Failed to create call",
+    ENDED_KEY: "{{displayName}}, your call has ended.", RECONNECTING_KEY: "Reconnecting…",
+}
+END_TITLES = {ENGLISH[key]: words for key, words in END_KEYS.items()}     # the English titles, as the reference names them
+# The room's languages as Element Call names its own (its locales/ folder, release v0.30.1: no Portuguese and no Arabic, opened in English)
+EC_LANGUAGES = {"en": "en", "fr": "fr", "de": "de", "es": "es", "nl": "nl", "ja": "ja", "zh": "zh-Hans", "fa": "fa", "id": "id"}
+
+
+def locale_strings(data: Any) -> Dict[str, str]:
+    """From one of Element Call's language files, the strings of the keys the room reads, by key."""
+    found: Dict[str, str] = {}
+    if not isinstance(data, dict):
+        return found
+    for key in list(ENGLISH):
+        node: Any = data
+        for part in key.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if isinstance(node, str) and node.strip():
+            found[key] = node.strip()
+    return found
+
+
+def ended_marks(template: str) -> List[str]:
+    """The words of the call-ended headline that do not depend on the name: its pieces around {{...}}, each long enough to mean it."""
+    return [piece.strip(" ,.、，") for piece in re.split(r"\{\{[^}]*\}\}", template) if len(piece.strip(" ,.、，")) >= 4]
 # The paths of a request the call needs, on a host off the list: the join ends on it rather than waiting for the page to fail
 NEEDED = re.compile(r"^/(_matrix/|\.well-known/matrix/|livekit/|sfu/get|get_token)")
 LOGIN_ANSWER = re.compile(r"/_matrix/client/(r0|v3)/login/?$")
 ANALYTICS_OFF = "matrix-setting-opt-in-analytics"   # Element Call's src/settings/settings.ts: null is undecided, false is no
 SESSION = "matrix-auth-store"                       # Element Call's src/ClientContext.tsx: the session it keeps
+
+# The page the startup sweep reads a left session from: served by the room itself on the call server's origin, so that nothing is asked
+# of the server and the TV shows only black for a moment
+SWEEP_PATH = "/.croom-sign-out"
+SWEEP_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Croom</title></head><body style="background:#000"></body></html>'
 
 # The page's WebSockets, refused off the list. Playwright's WebSocket routes cannot be taken off a page again, so a script that runs
 # only on the room's listed hosts wraps the page's WebSocket and remembers the address it refused (window.__croomRefusedSocket)
@@ -117,7 +160,7 @@ SNAPSHOT = r"""() => {
   const leave = q("incall_leave");
   const titles = Array.from(document.querySelectorAll("h1, h2, h3")).map((h) => (h.textContent || "").trim()).filter(Boolean);
   const body = document.body ? (document.body.innerText || "") : "";
-  const reconnecting = Array.from(document.querySelectorAll('[data-state="open"]')).some((e) => /Reconnecting/.test(e.textContent || ""));
+  const notices = Array.from(document.querySelectorAll('[data-state="open"]')).map((e) => (e.textContent || "").trim().slice(0, 200));
   let session = false;
   try { session = !!localStorage.getItem("matrix-auth-store"); } catch (e) { session = false; }
   return {
@@ -133,8 +176,7 @@ SNAPSHOT = r"""() => {
     camera: toggle(q("incall_videomute")),
     titles: titles.slice(0, 8),
     notJoinable: /is not joinable/.test(body),
-    ended: /your call has ended\./.test(body),
-    reconnecting: reconnecting,
+    notices: notices.slice(0, 8),
     session: session,
     refusedSocket: window.__croomRefusedSocket || "",
   };
@@ -221,10 +263,19 @@ class ElementCallProvider(MeetingProvider):
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many reads in a row without the call, and it is gone
 
-    def __init__(self, servers: Sequence[str], credentials_path: str = "", display=None):
+    def __init__(self, servers: Sequence[str], credentials_path: str = "", display=None, language: str = "en"):
         super().__init__()
         self._servers: List[str] = jitsi_domains(servers)
         self._credentials_path = credentials_path or ""
+        # The page in the room's language when Element Call has it (spec, decision 6), its end views read by the keys of its language file
+        self._language = EC_LANGUAGES.get(str(language or "en"), "en")
+        self._strings: Dict[str, str] = {}      # a title the page may show -> its key, from the language files the page fetched
+        self._ended: List[str] = []             # the call-ended headline's words, in the languages seen
+        self._notices: List[str] = []           # the reconnecting notice's words, likewise
+        self._localized = False                 # whether a language file other than English was seen
+        self._reads: set = set()                # the language files being read
+        self._opened_in = "en"                  # the language the call was opened in
+        self._forget_strings()
         # The TV display (spec 2026-10-07 TV, section 4.3) owns the browser; this provider borrows its page.
         self._display = display
         self._page = None
@@ -251,7 +302,8 @@ class ElementCallProvider(MeetingProvider):
         if not servers:
             logger.warning("meeting.platforms names element_call, but meeting.element_call_domains names no server: the room has no "
                            "Element Call call it can join. Name the servers in Settings, Meetings")
-        return cls(servers, credentials_path=config.meeting.element_call_credentials_path, display=display)
+        return cls(servers, credentials_path=config.meeting.element_call_credentials_path, display=display,
+                   language=config.room.language)
 
     def _reset_meeting(self) -> None:
         self._magnifier = Magnifier()
@@ -285,18 +337,53 @@ class ElementCallProvider(MeetingProvider):
         if self._display is None:
             raise RuntimeError("The Element Call provider needs the TV display")
         logger.info(f"Element Call provider ready for {', '.join(self._servers) or 'no server'}")
-        # A meeting a crash or a power cut ended left its session in the profile: cleared now, with no page of the servers opened
+        # A meeting a crash or a power cut ended left its session in the profile: ended on the homeserver and cleared now, with no page
+        # of the servers opened
         if self._servers:
             self._sweep_task = asyncio.create_task(self._sweep())
 
     async def _sweep(self) -> None:
+        """A session a crash or a power cut left in the storage of a call server: ended on the account's homeserver with its own token,
+        from a blank page of that origin the room serves itself (nothing is asked of the call server), then the storage cleared and the
+        screensaver back. Only while the TV has no meeting: a join cancels this, and ends any session itself first."""
         try:
             context = self._display.context
             pages = list(context.pages) if context is not None else []
-            if pages:
-                await self._clear_storage(pages[0], self._servers)
-        except Exception as e:  # noqa: BLE001 - the next join clears it again
-            logger.warning(f"Could not clear what the browser keeps for the Element Call servers: {e}")
+            if not pages:
+                return
+            page = pages[0]
+            account = read_account(self._credentials_path)
+            if account is not None and account["homeserver"] in self._servers and self._display.parked:
+                async with self._session_lock:
+                    for server in self._servers:
+                        await self._end_left_session(page, server, f"https://{account['homeserver']}")
+                if self._display.parked:
+                    await self._display.show_idle()
+            await self._clear_storage(page, self._servers)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 - the next join ends and clears it again
+            logger.warning(f"Could not end or clear what the browser keeps for the Element Call servers: {first_line(e)}")
+
+    async def _end_left_session(self, page, server: str, homeserver_url: str) -> None:
+        address = f"https://{server}{SWEEP_PATH}"
+
+        async def blank(route) -> None:
+            await route.fulfill(status=200, content_type="text/html", body=SWEEP_HTML)
+        await page.route(address, blank)
+        try:
+            await asyncio.wait_for(page.goto(address, wait_until="domcontentloaded"), timeout=self.PAGE_CALL_TIMEOUT_S)
+            ended = await asyncio.wait_for(page.evaluate(END_SESSION, homeserver_url), timeout=self.PAGE_CALL_TIMEOUT_S)
+            if ended == "ended":
+                logger.info(f"Signed out the Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')}")
+            elif ended != "none":
+                logger.warning(f"The Matrix session an earlier meeting left on {homeserver_url.removeprefix('https://')} may not have "
+                               f"ended ({ended})")
+        finally:
+            try:
+                await page.unroute(address, blank)
+            except Exception:  # noqa: BLE001
+                pass
 
     async def shutdown(self) -> None:
         await self._cancel_tasks()
@@ -381,10 +468,52 @@ class ElementCallProvider(MeetingProvider):
 
     def _on_response(self, response) -> None:
         try:
-            if response.request.method == "POST" and LOGIN_ANSWER.search(urlsplit(response.url).path):
+            parts = urlsplit(response.url)
+            if response.request.method == "POST" and LOGIN_ANSWER.search(parts.path):
                 self._logins.append(int(response.status))
+            elif (response.request.method == "GET" and jitsi_domain(parts.netloc) == self._server and parts.path.endswith(".json")
+                  and parts.path != "/config.json" and response.status == 200):
+                task = asyncio.ensure_future(self._take_language_file(response))
+                self._reads.add(task)
+                task.add_done_callback(self._reads.discard)
         except Exception:  # noqa: BLE001
             return
+
+    async def _take_language_file(self, response) -> None:
+        """One of Element Call's language files, as its page fetched it: the titles of the views the room reads, by key."""
+        try:
+            strings = locale_strings(await response.json())
+        except Exception:  # noqa: BLE001 - not JSON, or gone: not a language file
+            return
+        if not strings:
+            return
+        self._add_strings(strings)
+        if strings.get("error.generic") not in (None, ENGLISH["error.generic"]):
+            self._localized = True
+
+    def _forget_strings(self) -> None:
+        self._strings, self._ended, self._notices, self._localized = {}, [], [], False
+        self._add_strings(ENGLISH)
+
+    def _add_strings(self, strings: Dict[str, str]) -> None:
+        for key, text in strings.items():
+            if key == ENDED_KEY:
+                self._ended += [mark for mark in ended_marks(text) if mark not in self._ended]
+            elif key == RECONNECTING_KEY:
+                mark = text.rstrip(".…").strip()
+                if mark and mark not in self._notices:
+                    self._notices.append(mark)
+            else:
+                self._strings.setdefault(text, key)
+
+    def _title_key(self, title: str) -> Optional[str]:
+        return self._strings.get(title.strip())
+
+    def _call_ended(self, reading: Dict[str, Any]) -> bool:
+        return any(mark in title for title in reading.get("titles") or () for mark in self._ended)
+
+    def _reconnecting(self, reading: Dict[str, Any]) -> bool:
+        return any(mark in notice for notice in reading.get("notices") or () for mark in self._notices)
 
     def _listen_on(self) -> None:
         if self._listening is self._page:
@@ -476,13 +605,14 @@ class ElementCallProvider(MeetingProvider):
         """Why the page says the join or the call is over, in words for the table; None when it does not say so."""
         if reading.get("notJoinable"):
             return PRIVATE
-        for title in reading.get("titles") or ():
-            if title in END_TITLES:
-                return END_TITLES[title].format(server=self._server)
-        for title in reading.get("titles") or ():
-            if title == "Something went wrong" and self._state != MeetingState.CONNECTED:
+        keys = [(title, self._title_key(title)) for title in reading.get("titles") or ()]
+        for _, key in keys:
+            if key in END_KEYS:
+                return END_KEYS[key].format(server=self._server)
+        for title, key in keys:
+            if key == "error.generic" and self._state != MeetingState.CONNECTED:
                 return NOT_OPENED.format(server=self._server)
-            if title in ERROR_TITLES:
+            if key in ERROR_KEYS:
                 return f"Element Call on {self._server} could not open the call ({title})"
         return None
 
@@ -522,6 +652,8 @@ class ElementCallProvider(MeetingProvider):
         self._reset_meeting()
         self._server, self._homeserver, self._homeserver_url = link.server, "", ""
         self._left_for, self._logins, self._noted = "", [], set()
+        self._forget_strings()
+        self._opened_in = "en"
         # The call's page without its key: the key stays in the address the room opens, never in what the room keeps or shows
         self._current_meeting = MeetingInfo(platform=self.name, meeting_id=link.name or link.room_id, meeting_url=link.page,
                                             is_camera_on=camera_on, is_muted=not mic_on)
@@ -532,7 +664,13 @@ class ElementCallProvider(MeetingProvider):
             await self._read_config(account)
             await self._end_session()             # a session an earlier meeting left, ended before anything else
             await self._sign_in(account)
-            await self._goto(link.url, what="the call")
+            if self._reads:
+                await asyncio.wait(list(self._reads), timeout=self.PAGE_CALL_TIMEOUT_S)
+            if self._language != "en" and not self._localized:
+                logger.info(f"Element Call's page on {link.server} gave no {self._language} language file the room could read: the "
+                            "call opens in English")
+            self._opened_in = self._language if self._localized else "en"
+            await self._goto(link.url_in(self._opened_in), what="the call")
             await self._join(link, mic_on, camera_on)
             await self._read_state()
             self._watcher = asyncio.create_task(self._watch_meeting())
@@ -602,7 +740,8 @@ class ElementCallProvider(MeetingProvider):
         homeserver; the homeserver's answer to it says whether the room is in. The password goes into the field and nowhere else."""
         await self._analytics_off()
         self._listen_on()
-        await self._goto(f"https://{self._server}/login", what="its sign-in page")
+        address = f"https://{self._server}/login" + (f"#?lang={self._language}" if self._language != "en" else "")
+        await self._goto(address, what="its sign-in page")
         deadline = time.monotonic() + self.SIGN_IN_TIMEOUT_S
         pressed = False
         while True:
@@ -615,7 +754,6 @@ class ElementCallProvider(MeetingProvider):
                     raise RuntimeError(SIGN_IN_FAILED.format(homeserver=self._homeserver, status=status))
             if reading is not None and reading.get("session") and reading.get("path") != "/login":
                 logger.info(f"Signed the room in to {self._homeserver} as {account['user']}")
-                self._listen_off()
                 return
             if reading is not None and not pressed and reading.get("login") and reading.get("loginReady"):
                 pressed = await self._fill_sign_in(account)
@@ -657,7 +795,7 @@ class ElementCallProvider(MeetingProvider):
                     await self._start_as(mic_on, camera_on)
                     return
                 lang = str(reading.get("lang") or "")
-                if lang and not lang.startswith("en"):
+                if not self._localized and lang and not lang.startswith("en"):
                     raise RuntimeError(NOT_ENGLISH.format(server=link.server, lang=lang))
                 if reading.get("guest") or reading.get("login"):
                     raise RuntimeError(ASKED_GUEST.format(server=link.server))
@@ -746,11 +884,11 @@ class ElementCallProvider(MeetingProvider):
                 if words:
                     await self._meeting_gone(words)
                     return
-                if reading.get("ended"):
+                if self._call_ended(reading):
                     logger.info("Element Call ended the room's part in the call")
                     await self._meeting_gone(None)
                     return
-                if reading.get("reconnecting"):
+                if self._reconnecting(reading):
                     reconnecting_since = reconnecting_since or time.monotonic()
                     if time.monotonic() - reconnecting_since >= self.RECONNECT_S:
                         await self._meeting_gone(LOST.format(server=self._server))

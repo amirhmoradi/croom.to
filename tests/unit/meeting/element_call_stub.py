@@ -18,14 +18,19 @@ What it answers, as Element Call's own sources say (read 2026-12-08, main at 470
     Element Call shows on Synapse 1.166 for a private room, a room ID it does not know and a ban (the homeserver's answers seen in
     containers: the room summary 404 or 400, then the join refused with M_FORBIDDEN, M_UNKNOWN or M_BAD_STATE, none of which Element Call
     names).
-    The call: the same footer without `lobby_joinCall`. The page is in the language its address's `lang` names, French without one.
+    The call: the same footer without `lobby_joinCall`. The page is in the language its address's `lang` names (English without
+    one), and like Element Call's (src/initializer.tsx, its Backend) it fetches that language's file and English's, as JSON, from the
+    call server (`/assets/locale-<lang>.json`, Element Call's own strings for the keys the room reads, LOCALES: English and French; any
+    other language is a 404, and the page is in English). Its end views, the call-ended page and the reconnecting notice are in the
+    page's language.
 - The homeserver: `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
   or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know), with the CORS
   headers a homeserver sends (the page is on another origin).
 
 How the page behaves is set per test in EcStub.page (embedded in the page when it is served): `ignore` (switches whose press changes
 nothing: "mic", "camera"), `pollMs` (how often the knocking page asks whether it is let in), `lang` (the page's language whatever its
-address says), `socketTo` and `fetchTo` (an address the call's page opens a WebSocket to, or fetches, once in the call), `analytics`
+address says), `noLocale` (the page fetches no language file, and draws its own French: a page whose language file the room never
+sees), `socketTo` and `fetchTo` (an address the call's page opens a WebSocket to, or fetches, once in the call), `analytics`
 (config.json names an analytics host, which the page posts to unless the user said no).
 
 window.__ecCalls logs every press the page saw, as EcStub.pressed() does after the page has gone; window.__ec is the test's hand on the
@@ -57,8 +62,23 @@ APP_JS = r"""
     const query = new URLSearchParams(location.search);
     return { get: (k) => fragment.get(k) ?? query.get(k), name: (q === -1 ? hash : hash.substring(0, q)).replace(/^#\/?/, "") };
   };
-  const lang = B.lang || params().get("lang") || "fr";
+  const lang = B.lang || params().get("lang") || "en";
   document.documentElement.setAttribute("lang", lang);
+  let words = {};       // the page's language file, then English's under it
+  const t = (key) => {
+    for (const file of [words.page, words.en, BUILTIN[B.noLocale ? lang : "en"], BUILTIN.en]) {
+      let node = file;
+      for (const part of key.split(".")) node = node && typeof node === "object" ? node[part] : undefined;
+      if (typeof node === "string") return node;
+    }
+    return key;
+  };
+  async function languageFile(code) {
+    try {
+      const answer = await fetch(`/assets/locale-${code}.json`, { credentials: "omit", headers: { Accept: "application/json" } });
+      return answer.ok ? await answer.json() : null;
+    } catch (e) { return null; }
+  }
   const media = { mic: true, camera: true, micLocked: false };
   let config = null;
 
@@ -156,7 +176,7 @@ APP_JS = r"""
         let state = "waiting";
         try { state = (await (await fetch("/__knock")).json()).state; } catch (e) { state = "waiting"; }
         if (state === "accepted") { lobby(false); return; }
-        if (state === "denied") { errorView("Access denied", "Your request to join was declined."); return; }
+        if (state === "denied") { errorView(t("group_call_loader.knock_reject_heading"), "Your request to join was declined."); return; }
         later(poll, B.pollMs);
       };
       later(poll, B.pollMs);
@@ -175,26 +195,28 @@ APP_JS = r"""
     if (B.socketTo) { try { new WebSocket(B.socketTo); } catch (e) { /* refused */ } }
     if (B.fetchTo) { fetch(B.fetchTo).catch(() => {}); }
     window.__ec = {
-      remove: () => errorView("Call ended", "You have been removed from the call."),
-      ban: () => errorView("Banned", "You have been banned from the room."),
-      lose: () => errorView("Connection lost", "You were disconnected from the call."),
+      remove: () => errorView(t("group_call_loader.call_ended_heading"), "You have been removed from the call."),
+      ban: () => errorView(t("group_call_loader.banned_heading"), "You have been banned from the room."),
+      lose: () => errorView(t("error.connection_lost"), "You were disconnected from the call."),
       reconnecting: (open) => {
         let notice = document.getElementById("reconnecting");
-        if (!notice) { notice = html('<div id="reconnecting" data-state="closed">Reconnecting…</div>'); view.appendChild(notice); }
+        if (!notice) { notice = html(`<div id="reconnecting" data-state="closed">${t("common.reconnecting")}</div>`); view.appendChild(notice); }
         notice.setAttribute("data-state", open ? "open" : "closed");
       },
-      ended: () => { root.innerHTML = "<div><h2>Room 1, your call has ended.</h2><a>Not now, return to home screen</a></div>"; },
+      ended: () => {
+        root.innerHTML = `<div><h2>${t("call_ended_view.headline").replace("{{displayName}}", "Room 1")}</h2><a>Not now</a></div>`;
+      },
       goTo: (url) => location.assign(url),
       lockMic: () => { media.micLocked = true; media.mic = false; parts.mic.__paint(); },
     };
   }
   function room() {
     if (!session()) { guest(); return; }
-    if (B.room === "missing") { errorView("Call not found", "That link doesn't appear to belong to any existing call."); return; }
-    if (B.room === "banned") { errorView("Banned", "You have been banned from the room."); return; }
-    if (B.room === "refused") { errorView("Something went wrong", "You are not invited to this room."); return; }
+    if (B.room === "missing") { errorView(t("error.call_not_found"), "That link doesn't appear to belong to any existing call."); return; }
+    if (B.room === "banned") { errorView(t("group_call_loader.banned_heading"), "You have been banned from the room."); return; }
+    if (B.room === "refused") { errorView(t("error.generic"), "You are not invited to this room."); return; }
     if (B.room === "private") {
-      errorView("Something went wrong", `Room ${params().get("roomId")} is not joinable. This likely means, that the conference owner has `
+      errorView(t("error.generic"), `Room ${params().get("roomId")} is not joinable. This likely means, that the conference owner has `
                                         + "changed the room settings to private.");
       return;
     }
@@ -203,6 +225,10 @@ APP_JS = r"""
 
   (async function start() {
     config = await (await fetch("/config.json")).json();
+    if (!B.noLocale) {
+      const page = lang === "en" ? null : await languageFile(lang);
+      words = { page: page, en: await languageFile("en") };
+    }
     report();
     const analytics = config.posthog && config.posthog.api_host;
     if (analytics && localStorage.getItem("matrix-setting-opt-in-analytics") !== "false") {
@@ -215,8 +241,20 @@ APP_JS = r"""
 })();
 """
 
+# Element Call's own strings (release v0.30.1, locales/en/app.json and locales/fr/app.json) for the keys the room reads
+LOCALES: Dict[str, Dict[str, Any]] = {
+    "en": {"group_call_loader": {"knock_reject_heading": "Access denied", "banned_heading": "Banned", "call_ended_heading": "Call ended"},
+           "error": {"call_not_found": "Call not found", "connection_lost": "Connection lost", "generic": "Something went wrong"},
+           "call_ended_view": {"headline": "{{displayName}}, your call has ended."}, "common": {"reconnecting": "Reconnecting…"}},
+    "fr": {"group_call_loader": {"knock_reject_heading": "Non autorisé à rejoindre", "banned_heading": "Banni",
+                                 "call_ended_heading": "Appel terminé"},
+           "error": {"call_not_found": "Appel non trouvé", "connection_lost": "Connexion perdue", "generic": "Un problème est survenu"},
+           "call_ended_view": {"headline": "{{displayName}}, votre appel est terminé."}, "common": {"reconnecting": "Reconnexion"}},
+}
+
 APP_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Element Call</title></head>
-<body><div id="root"></div><script>window.EC_BEHAVIOUR = {behaviour};</script><script>{script}</script></body></html>"""
+<body><div id="root"></div><script>window.EC_BEHAVIOUR = {behaviour}; window.BUILTIN = {builtin};</script><script>{script}</script>
+</body></html>"""
 
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
@@ -240,6 +278,7 @@ class EcStub:
         self.tokens: Set[str] = set()             # the access tokens the homeserver gave and has not ended
         self.logouts: List[str] = []              # the tokens ended
         self.loads: List[Dict[str, Any]] = []     # what each page of the app found in the origin's storage
+        self.language_files: List[str] = []       # the languages whose file the page asked for
 
     def admit(self) -> None:
         self.knock = "accepted"
@@ -289,8 +328,17 @@ class EcStub:
         if path == "/__knock":
             await self._json(route, 200, {"state": self.knock})
             return
+        if path.startswith("/assets/locale-") and path.endswith(".json"):
+            code = path[len("/assets/locale-"):-len(".json")]
+            self.language_files.append(code)
+            if code in LOCALES:
+                await self._json(route, 200, LOCALES[code])
+            else:
+                await route.fulfill(status=404, body="")
+            return
         behaviour = json.dumps(dict(self.page, room=self.room))
-        await route.fulfill(status=200, content_type="text/html", body=APP_HTML.format(behaviour=behaviour, script=APP_JS))
+        await route.fulfill(status=200, content_type="text/html",
+                            body=APP_HTML.format(behaviour=behaviour, builtin=json.dumps(LOCALES), script=APP_JS))
 
     async def _homeserver(self, route, request, path: str) -> None:
         if request.method == "OPTIONS":
