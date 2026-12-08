@@ -115,7 +115,8 @@ def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
         assert "bigbluebutton joins meetings only on the servers meeting.bigbluebutton_domains names" in text
         assert "lasuite_meet joins calls only on the servers meeting.lasuite_meet_domains names" in text
         assert "element_call joins calls only on the servers meeting.element_call_domains names" in text
-        assert "it is tested against a stand-in only, never in a call on a real server." in text
+        assert ("it is tested against a stand-in, and in calls on a real La Suite Meet in containers, with a made-up camera and microphone "
+                "and a host in the call on the same machine; never in a real room.") in text
         assert "nextcloud_talk joins Talk calls only on the servers meeting.nextcloud_talk_domains names" in text
         assert "it is tested against a stand-in only, never against a real server." in text
         assert "The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper" in text

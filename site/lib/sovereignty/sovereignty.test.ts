@@ -76,7 +76,8 @@ describe("sovereignty", () => {
       "no company behind it and no support line", "Zoom reviews that app"]) expect(others).toContain(words);
     const inHouse = c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a;
     expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or Element Call server that you host.");
-    expect(inHouse).toContain("The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only.");
+    expect(inHouse).toContain("The same goes for BigBlueButton on a server of yours, a join tested against a stand-in only.");
+    expect(inHouse).toContain("And for La Suite Meet and Nextcloud Talk on a server of yours, joins tested against a stand-in and in calls on a real server in containers.");
     expect(inHouse).toContain("And for Element Call on a server of yours, a join tested against a stand-in, and made once in containers, alone in the call.");
     expect(inHouse).toContain("A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them");
     expect(inHouse).toContain("not yet in a real room");
@@ -103,8 +104,20 @@ describe("sovereignty", () => {
       "that join is tested against a stand-in, and in calls on a real server in containers with nobody else in them, never in a real room."
     );
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
-      "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."
+      "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in, and in calls on a real server in containers, never in a real room."
     );
+    // and in every language, both sentences say the calls on a real server in containers (T-017)
+    const containers: Record<(typeof LANG_CODES)[number], string> = { en: "containers", fr: "conteneurs", de: "Containern", es: "contenedores", nl: "containers", pt: "contêineres", ja: "コンテナ", zh: "容器", ar: "حاويات", fa: "کانتینر", id: "kontainer" };
+    for (const lang of LANG_CODES) {
+      const l = SOVEREIGNTY_COPY[lang];
+      // the meeting itself: from its La Suite Meet sentence up to its Nextcloud Talk one
+      const meeting = l.others.find((t) => t.body.includes("La Suite Meet") && t.body.includes("Jitsi Meet"))!.body;
+      const from = meeting.indexOf("La Suite Meet");
+      expect(meeting.slice(from, meeting.indexOf("Nextcloud Talk", from)), lang).toContain(containers[lang]);
+      // the in-house answer: a sentence that names La Suite Meet with the calls in containers, and not with the list of every server
+      const sentences = l.faq.flatMap((f) => f.a.split(/(?<=[.。])\s*/));
+      expect(sentences.filter((t) => t.includes("La Suite Meet") && t.includes(containers[lang]) && !t.includes("Jitsi Meet")).length, lang).toBe(1);
+    }
     // Element Call, in the same six places and in the keys (its Matrix account's password), now that it is built: tested against a stand-in, and joined once
     // through Element Call's own page in a real Element Call, Synapse and LiveKit in containers, alone in the call (T-012); never in a call with anyone else.
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Element Call")).length, lang).toBe(7);

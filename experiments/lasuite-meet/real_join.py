@@ -381,17 +381,25 @@ async def main():
                 say("LiveKit has no microphone of the room", tracks is not None and MICROPHONE not in tracks, tracks)
                 await provider.leave_meeting()
 
-            # A connection lost: LiveKit stops under the call
+            # A connection lost: LiveKit stops under the call. La Suite Meet's page keeps the call drawn while it tries again, and gives
+            # up after the server's LIVEKIT_RECONNECT_GIVE_UP_AFTER_MS (three minutes by default)
             error = await attempt(provider, lost["slug"])
             say("a meeting joined, then LiveKit stops", error is None, error or provider.state)
             if provider.state == MeetingState.CONNECTED:
                 up("stop", "livekit")
-                await until(lambda: provider.state != MeetingState.CONNECTED, 120)
+                stopped = time.monotonic()
+                await until(lambda: provider.state != MeetingState.CONNECTED, 300)
                 info = provider.current_meeting
-                say("the connection lost, said", provider.state == MeetingState.ERROR and info is not None
-                    and info.error_message.startswith("The TV lost its connection"), info.error_message if info else provider.state)
+                say("the connection lost, said once La Suite Meet's page gives up", provider.state == MeetingState.ERROR
+                    and info is not None and info.error_message.startswith("The TV lost its connection"),
+                    f"{info.error_message if info else provider.state}, {round(time.monotonic() - stopped)} s after LiveKit stopped")
+            # While LiveKit is stopped the server still answers the join, and the page draws the call while it tries to connect
+            states = []
+            provider.add_state_callback(states.append)
             error = await attempt(provider, lost["slug"])
-            say("joining while LiveKit is stopped: the server itself refuses", error and "refused the join" in error, error)
+            provider._state_callbacks.remove(states.append)
+            say("joining while LiveKit is stopped: never in the call, and said", error and "could not reach the call's media server" in error
+                and MeetingState.CONNECTED not in states, error)
             up("start", "livekit")
             await asyncio.sleep(5)
 

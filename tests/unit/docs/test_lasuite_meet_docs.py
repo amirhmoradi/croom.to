@@ -64,13 +64,50 @@ def test_the_room_page_says_what_a_waiting_room_waits_for_as_the_reference_does(
 
 
 def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
-    assert "**Where this stands:** it is tested against a stand-in for a La Suite Meet server only." in SECTION_FLAT
-    assert "never in a call on a real server or in a real room" in README
-    assert ("| La Suite Meet, on servers you name | Tested against a stand-in for a La Suite Meet server only. A real La Suite Meet in "
-            "containers answered a join and a waiting room as the room reads them; the room never joined its page there.") in FLAT
+    """T-017: the room joined calls through La Suite Meet's page on a real server in containers; never in a real room."""
+    assert ("**Where this stands:** it is tested against a stand-in for a La Suite Meet server, and against a real La Suite Meet in "
+            "containers, where the room joined calls through La Suite Meet's own page with a made-up camera and microphone") in SECTION_FLAT
+    row = " ".join(README.split()).split("| **La Suite Meet, on a server you name** |", 1)[1].split("\n", 1)[0]
+    assert ("Tested against a stand-in, and in calls on a real La Suite Meet in containers, with a made-up camera and microphone and a "
+            "host on the same machine; never in a real room") in row
+    assert ("| La Suite Meet, on servers you name | Tested against a stand-in for a La Suite Meet server. On a real La Suite Meet 1.39.0 "
+            "in containers the room joined calls through its page") in FLAT
+    assert "Tested against a stand-in; in calls on a real La Suite Meet 1.39.0 in containers | [spec]" in FLAT
+    for gone in ("It has never joined a call on a real La Suite Meet server", "La Suite Meet has never joined a call on a real server",
+                 "the room never joined its page there", "Tested against a stand-in for a La Suite Meet server only"):
+        assert gone not in FLAT, gone
     assert (REPO / "tests" / "unit" / "meeting" / "lasuite_meet_stub.py").exists()
     spec = (REPO / "docs" / "superpowers" / "specs" / "2026-12-08-la-suite-meet-design.md").read_text(encoding="utf-8")
-    assert "What was not run: the real provider joining through La Suite Meet's page." in spec
+    assert "**A second run**, the same day (T-017, `experiments/lasuite-meet/`)" in spec
+    for manual in ((REPO / "docs" / "guides" / "confluence" / "92-tv-pi-manual.md").read_text(encoding="utf-8"),
+                   (REPO / "docs" / "guides" / "croom-tv-pi-manual" / "index.html").read_text(encoding="utf-8")):
+        assert ("it is tested against a stand-in, and in calls on a real La Suite Meet in containers, with a made-up camera and microphone "
+                "and a host in the call on the same machine; never in a real room.") in manual
+
+
+def test_the_stack_in_containers_can_be_run_again_and_prints_no_secret():
+    folder = REPO / "experiments" / "lasuite-meet"
+    for name in ("up.sh", "compose.yml", "front.conf", "realm.json", "real_join.py", "README.md"):
+        assert (folder / name).is_file(), name
+    assert "`experiments/lasuite-meet/`" in SECTION_FLAT
+    join = (folder / "real_join.py").read_text(encoding="utf-8")
+    assert "LaSuiteMeetProvider(" in join and "--use-fake-device-for-media-stream" in join and "xvfb-run" in join
+    # the host's password is read to be typed into Keycloak's form, and no line printed names it, a token or a key
+    assert 'account["password"]' in join
+    for line in (line for line in join.splitlines() if "print(" in line):
+        assert not any(word in line.lower() for word in ("account", "password", "token", "secret", "key")), line
+    realm = (folder / "realm.json").read_text(encoding="utf-8")
+    assert "@CLIENT@" in realm and "@HOST@" in realm
+    up = (folder / "up.sh").read_text(encoding="utf-8")
+    assert "echo \"$host\"" not in up and "cat host.json" not in up
+    # the release the reference names is the one the stack runs
+    compose = (folder / "compose.yml").read_text(encoding="utf-8")
+    assert "lasuite/meet-backend:v1.39.0" in compose and "lasuite/meet-frontend:v1.39.0" in compose and "1.39.0" in SECTION_FLAT
+
+
+def test_a_lost_connection_waits_for_la_suite_meet_s_own_give_up():
+    assert LaSuiteMeetProvider.RECONNECT_S == 240 and LaSuiteMeetProvider.RECONNECT_S > 180
+    assert "the page gives up after three minutes on a server with La Suite Meet's default settings" in SECTION_FLAT
 
 
 def test_a_call_for_signed_in_people_is_the_waiting_room_and_a_sign_in_is_never_something_to_list():
