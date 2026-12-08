@@ -35,7 +35,9 @@ conversation joinMs after it loads, so the room's first readings are the default
 
 How the page behaves is set per test in TalkStub.page: ignore (presses that change nothing: "mic", "camera", "leave"), renamed (a
 label changed by a Talk version: {"start": "Begin call"}), noMediaSettings (no device dialog: as a stored showMediaSettings false
-would), micLocked (the call's microphone button says "You are not allowed to enable audio"), stepMs, pollMs, joinMs.
+would), micLocked (the call's microphone button says "You are not allowed to enable audio"), stepMs, pollMs, joinMs, refreshMs
+(how often the page asks after its first answer, pollMs when not set: Talk 25's client refreshes the conversation every 30 s without
+the high-performance backend, so a lobby lifted shows on its page up to 30 s later).
 
 window.__talkCalls logs every press the page saw, as TalkStub.pressed() does after the page has gone; window.__talk is the test's hand on
 the page: goTo, notFound, forbidden, duplicate. TalkStub.loads records, for each load of the client page, the keys of the origin's local
@@ -236,7 +238,7 @@ TALK_JS = r"""
   (async function start() {
     await new Promise((done) => later(done, B.joinMs));   // Talk's client joins the conversation once it has loaded
     await inner("join-room");
-    const poll = async () => { if (await refresh()) later(poll, B.pollMs); };
+    const poll = async () => { if (await refresh()) later(poll, B.refreshMs || B.pollMs); };
     poll();
   })();
 })();

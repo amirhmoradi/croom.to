@@ -320,6 +320,22 @@ class TestWaiting:
         finally:
             await shutdown(provider)
 
+    async def test_a_lobby_lifted_is_waited_for_on_the_page_until_talk_refreshes_it(self):
+        """Talk's page learns of a lifted lobby at its next refresh of the conversation, up to 30 s later without the high-performance
+        backend (a real Talk 25 took about 20 s): the room does not call the button missing before the page could show it."""
+        stub = TalkStub(SERVER, pollMs=100, refreshMs=6000)
+        stub.conversations["abcd1234"]["lobby"] = 1
+        provider = await provider_for(stub)
+        provider.PAGE_REFRESH_S = 8
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            stub.lift_lobby()
+            await asyncio.wait_for(task, 20)
+            assert provider.state == MeetingState.CONNECTED and "start" in stub.pressed()
+        finally:
+            await shutdown(provider)
+
     async def test_removed_while_waiting_in_the_lobby_is_said(self):
         """Talk answers a removed guest of a public conversation with 200 and its defaults, not 404 (lib/Manager.php getRoomForUserByToken,
         lib/Service/RoomFormatter.php): the room reads that as removed, not as a lobby lifted."""
