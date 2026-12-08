@@ -17,7 +17,7 @@ NC=croom-nc-experiment
 HOOK=croom-hook-experiment
 H=http://127.0.0.1:18205
 ADMIN_PASS="admin-$(date +%s)-x"
-ROOM_PASS="room-account-example-pass"
+ROOM_PASS="room-$(date +%s)-account-pass"
 DROP_PASS="Drop-pass-example-x9-$(date +%s)"
 HERE=$(cd "$(dirname "$0")" && pwd)
 occ() { docker exec -u www-data "$NC" php occ "$@"; }
