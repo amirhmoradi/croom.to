@@ -88,7 +88,7 @@ class TestFromConfig:
 
     def test_a_provider_the_room_does_not_know_has_no_reason(self):
         config = Config()
-        config.calendar.providers = ["caldav"]
+        config.calendar.providers = ["exchange"]
         assert CalendarService.from_config(config).config["not_configured"] is None
 
 

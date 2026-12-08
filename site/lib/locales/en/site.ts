@@ -121,7 +121,7 @@ export const SITE_EN = {
       { title: "The TV is part of the room", body: "Croom finds the TV on the network, turns it on before a meeting, and gives the table a remote and a touchpad." },
       { title: "A camera that fits everyone in", body: "Pan, tilt, zoom, three presets and Frame people, for cameras that can be steered." },
       { title: "Settings without a terminal", body: "Keys, checks, logs, Wi-Fi and the Google sign-in are on the table screen, behind a PIN." },
-      { title: "Updates that undo themselves", body: "A room updates from the table, and goes back by itself if it does not come back healthy." },
+      { title: "Updates that undo themselves", body: "A room updates from the table. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
       { title: "A laptop is welcome", body: "For a Webex call, or a Teams meeting the room cannot join, Laptop mode lends the room's camera and TV to a laptop at the table." },
       { title: "Meeting notes, when you want them", body: "A summary, the decisions and the action items of a meeting in the room, or of a call on your own Jitsi Meet server, from the AI service you choose. Tested against stand-ins only." },
     ],
@@ -351,11 +351,12 @@ export const SITE_EN = {
           "Zoom, to join Zoom meetings.",
           "Google, for the room's calendar and for Google Meet.",
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
+          "Your own calendar server (CalDAV), only if the room reads its calendar there.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
           "The speech service and the language model you chose, only while a room takes notes, and when someone presses Check in Settings. Meeting notes is off by default, and has been tested against stand-in services only.",
           "The mail relay you name, only when a person at the table asks for a meeting's notes to be mailed to the booking's organizer. Mailing the notes is off by default, and has been tested against a stand-in mail server only.",
-          "Your own dashboard, if you run one.",
+          "Your own dashboard, if you run one. It sends nothing on, unless you give it a webhook for alerts: then it sends that webhook a room's name, and when the room went offline or came back.",
           "GitHub, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",
         ],
@@ -382,7 +383,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

@@ -120,7 +120,7 @@ export const SITE_DE: SiteCopy = {
       { title: "Der Fernseher gehört zum Raum", body: "Croom findet den Fernseher im Netzwerk, schaltet ihn vor einem Meeting ein und gibt dem Tisch eine Fernbedienung und ein Touchpad." },
       { title: "Eine Kamera, auf der alle Platz haben", body: "Schwenken, Neigen, Zoomen, drei Voreinstellungen und „Frame people“ (Personen ins Bild holen), für steuerbare Kameras." },
       { title: "Einstellungen ohne Terminal", body: "Schlüssel, Prüfungen, Protokolle, WLAN und die Google-Anmeldung findest du auf dem Tischbildschirm, hinter einer PIN." },
-      { title: "Updates, die sich selbst zurücknehmen", body: "Ein Raum wird vom Tisch aus aktualisiert. Läuft er danach nicht einwandfrei, kehrt er von selbst zur vorherigen Version zurück." },
+      { title: "Updates, die sich selbst zurücknehmen", body: "Ein Raum wird vom Tisch aus aktualisiert. Startet die neue Version nicht, kehren der Raumcomputer und der Raspberry Pi am Tisch von selbst zur vorherigen Version zurück." },
       { title: "Ein Laptop ist willkommen", body: "Für ein Webex-Meeting oder ein Teams-Meeting, dem der Raum nicht beitreten kann, leiht Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch." },
       { title: "Besprechungsnotizen, wenn du sie willst", body: "Eine Zusammenfassung, die Entscheidungen und die Aufgaben eines Meetings im Raum oder eines Online-Meetings auf deinem eigenen Jitsi-Meet-Server, vom KI-Dienst deiner Wahl. Nur an Simulationen getestet." },
     ],
@@ -350,11 +350,12 @@ export const SITE_DE: SiteCopy = {
           "Zoom, um Zoom-Meetings beizutreten.",
           "Google, für den Kalender des Raums und für Google Meet.",
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
+          "Dein eigener Kalenderserver (CalDAV), nur wenn der Raum dort seinen Kalender liest.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
           "Dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, nur während ein Raum Notizen macht, und wenn jemand in „Settings“ auf „Check“ tippt. Besprechungsnotizen sind standardmäßig aus und nur an Simulationen dieser Dienste getestet.",
           "Dem Mail-Relay, das du angibst, nur wenn jemand am Tisch darum bittet, die Notizen einer Besprechung per E-Mail an die Person zu schicken, die die Buchung organisiert hat. Das Senden der Notizen per E-Mail ist standardmäßig aus und nur an einer Simulation eines Mailservers getestet.",
-          "Deinem eigenen Dashboard, falls du eines betreibst.",
+          "Deinem eigenen Dashboard, falls du eines betreibst. Es gibt nichts weiter, außer du gibst ihm einen Webhook für Warnungen: Dann schickt es diesem Webhook den Namen eines Raums und wann der Raum offline ging oder zurückkam.",
           "GitHub, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
         ],
@@ -381,7 +382,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel oder das Passwort deines eigenen Kalenderservers, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {

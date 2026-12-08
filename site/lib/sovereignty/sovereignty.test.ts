@@ -5,21 +5,28 @@ import { LANG_CODES } from "../site-meta";
 
 type L = (typeof LANG_CODES)[number];
 
+/** "No telemetry of ours", as each language's privacy page says it: Microsoft's library on the Teams path sends its own. */
+const OURS: Record<L, string> = {
+  en: "no telemetry of ours", fr: "télémétrie de notre part", de: "Telemetrie von uns", es: "telemetría nuestra",
+  pt: "telemetria nossa", nl: "telemetrie van ons", id: "telemetri yang dikirim kepada kami", ja: "私たちへのテレメトリー",
+  zh: "发给我们的遥测", ar: "نجمعها نحن", fa: "تله‌متری‌ای از سوی ما",
+};
+
 const texts = (lang: L): string[] => {
   const c = SOVEREIGNTY_COPY[lang];
   return [
     c.nav, c.home.title, ...c.home.points, c.home.link, c.title, c.lead, c.ownTitle, ...c.own.flatMap((t) => [t.title, t.body]),
     c.dependTitle, c.dependLead, c.colCroom, c.colLicensed, ...c.depend.flatMap((r) => [r.criterion, r.croom, r.licensed]),
-    c.othersTitle, c.othersLead, ...c.others.flatMap((t) => [t.title, t.body]), c.whatIfTitle, ...c.whatIf.flatMap((f) => [f.q, f.a]),
+    c.othersTitle, c.othersLead, ...c.others.flatMap((t) => [t.title, t.body]), c.fitTitle, c.fitLead, ...c.fit.flatMap((t) => [t.title, t.body]), c.fitLimits, c.whatIfTitle, ...c.whatIf.flatMap((f) => [f.q, f.a]),
     c.privacyLink, c.costLink, ...c.faq.flatMap((f) => [f.q, f.a]), c.meta.title, c.meta.description,
   ];
 };
 
 describe("sovereignty", () => {
-  test("the same shape in every language: five things owned, five rows, six dependencies (AI services among them), six what-ifs, five questions", () => {
+  test("the same shape in every language: five things owned, five rows, six dependencies (AI services among them), four strengths for confidential work, six what-ifs, six questions", () => {
     for (const lang of LANG_CODES) {
       const c = SOVEREIGNTY_COPY[lang];
-      expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 6, 6, 5]);
+      expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.fit.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 6, 4, 6, 6]);
       expect(Object.keys(c).sort(), lang).toEqual(Object.keys(SOVEREIGNTY_COPY.en).sort());
     }
   });
@@ -75,8 +82,48 @@ describe("sovereignty", () => {
     expect(c.faq.find((f) => f.q === "Does a Croom room work without the internet?")!.a).toContain(
       "A call on a Jitsi Meet server on your own network has not been tried without the internet"
     );
-    // No language is left saying less: the lead, the meeting itself, the what-if on terms, three answers and the keys each name Jitsi Meet.
-    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Jitsi Meet")).length, lang).toBe(7);
+    // No language is left saying less: the lead, the meeting itself, the what-if on terms, three answers, the keys and the call
+    // kept on your machines for confidential work each name Jitsi Meet.
+    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Jitsi Meet")).length, lang).toBe(8);
+    // Confidential work: the strengths are said with what is not done yet, and nothing names a sector it may not.
+    expect(c.fitLimits).toContain("Croom holds no certification, has had no independent security audit and has not been tried on real hardware");
+    expect(c.fitLimits).toContain("over plain HTTP unless a screen trusts the room's own certificate authority");
+    const fitFaq = c.faq.find((f) => f.q === "Is Croom suited to regulated sectors and confidential work?")!.a;
+    expect(fitFaq).toContain("A call on Zoom, Google Meet or Teams still runs on those companies' servers");
+    // docs/reference.md, "Software updates": the TV Pi and the table Pi go back by themselves, the door sign cannot. And the
+    // Teams path's Microsoft library sends its own telemetry to Microsoft, so "no telemetry" is said of Croom's makers only.
+    expect(c.fit[2].body).toContain("no telemetry of ours");
+    expect(c.fit[3].body).toContain("The room computer and the table Pi go back by themselves");
+    for (const lang of LANG_CODES) expect(SOVEREIGNTY_COPY[lang].fit[3].body, lang).toContain("Pi");
+    // The same two precisions in the what-if on a failed update and in the answer on what a room sends its makers.
+    const updateWhatIf = c.whatIf.find((f) => f.q === "An update goes wrong")!.a;
+    expect(updateWhatIf).toContain("The room computer and the table Pi go back by themselves");
+    expect(updateWhatIf).not.toContain("A room goes back");
+    expect(c.faq[3].q).toBe("Does Croom send data to its makers?");
+    expect(c.faq[3].a).toContain("no telemetry of ours");
+    for (const lang of LANG_CODES) {
+      const t = SOVEREIGNTY_COPY[lang];
+      expect(t.whatIf[3].a, lang).toContain("Pi");
+      expect(t.fit[2].body, lang).toContain(OURS[lang]);
+      expect(t.faq[3].a, lang).toContain(OURS[lang]);
+    }
+    for (const lang of LANG_CODES) for (const t of texts(lang)) expect(t, lang).not.toMatch(/militar|defen[cs]e|armed forces|weapon/i);
+    // A calendar on your own server (CalDAV) is built: named where the calendar and the keys are, with what it was tried against,
+    // and no longer on the roadmap, in every language.
+    expect(c.others.find((t) => t.title === "The calendar")!.body).toContain(
+      "a calendar on a server of your own that speaks CalDAV, such as Nextcloud: then the calendar stays on your machines too. That is tested against a stand-in and against Radicale and Nextcloud in containers, not yet in a real room."
+    );
+    expect(c.own.find((t) => t.title === "The keys")!.body).toContain("the password of your own calendar server");
+    expect(c.fitLimits).not.toContain("calendar");
+    expect(c.fitLimits).not.toContain("La Suite Meet, and");
+    for (const lang of LANG_CODES) {
+      const l = SOVEREIGNTY_COPY[lang];
+      expect(l.others.filter((t) => t.body.includes("CalDAV") && t.body.includes("Radicale") && t.body.includes("Nextcloud")).length, lang).toBe(1);
+      // the roadmap sentence, right after the one on updates from GitHub, now starts with BigBlueButton
+      const gap = l.fitLimits.indexOf("BigBlueButton") - l.fitLimits.lastIndexOf("GitHub") - "GitHub".length;
+      expect(gap, lang).toBeGreaterThan(0);
+      expect(gap, lang).toBeLessThan(15);
+    }
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");
   });

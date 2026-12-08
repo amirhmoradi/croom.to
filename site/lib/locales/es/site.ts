@@ -118,7 +118,7 @@ export const SITE_ES: SiteCopy = {
       { title: "El televisor forma parte de la sala", body: "Croom encuentra el televisor en la red, lo enciende antes de una reunión y pone en la mesa un mando a distancia y un panel táctil." },
       { title: "Una cámara en la que caben todos", body: "Giro, inclinación, zoom, tres posiciones guardadas y Frame people (encuadrar a las personas), para cámaras orientables." },
       { title: "Ajustes sin terminal", body: "Las claves, las comprobaciones, los registros, la wifi y el inicio de sesión de Google están en la pantalla de la mesa, protegidos por un PIN." },
-      { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa, y regresa por sí sola a la versión anterior si no vuelve a arrancar en buen estado." },
+      { title: "Actualizaciones que se deshacen solas", body: "Una sala se actualiza desde la mesa. El ordenador de la sala y la Raspberry Pi de la mesa vuelven solos a la versión anterior si la nueva no arranca." },
       { title: "Un portátil es bienvenido", body: "Para una llamada de Webex, o una reunión de Teams a la que la sala no puede unirse, Laptop mode (modo portátil) presta la cámara y el televisor de la sala a un portátil en la mesa." },
       { title: "Notas de reunión, cuando las quieras", body: "Un resumen, las decisiones y las tareas de una reunión en la sala, o de una llamada en tu propio servidor de Jitsi Meet, con el servicio de IA que elijas. Probadas solo con simulaciones." },
     ],
@@ -348,11 +348,12 @@ export const SITE_ES: SiteCopy = {
           "Zoom, para unirse a las reuniones de Zoom.",
           "Google, para el calendario de la sala y para Google Meet.",
           "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
+          "Tu propio servidor de calendario (CalDAV), solo si la sala lee allí su calendario.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",
           "El servicio de voz a texto y el modelo de lenguaje que elegiste, solo mientras una sala toma notas, y cuando alguien pulsa Check en Settings. Las notas de reunión vienen desactivadas, y solo se han probado con simulaciones de esos servicios.",
           "El relé de correo que indiques, solo cuando una persona en la mesa pide enviar las notas de una reunión al organizador de la reserva. El envío de las notas por correo viene desactivado, y solo se ha probado con la simulación de un servidor de correo.",
-          "Tu propio panel de control, si tienes uno.",
+          "Tu propio panel de control, si tienes uno. No reenvía nada, salvo que le des un webhook para avisos: entonces envía a ese webhook el nombre de una sala, y cuándo se desconectó o volvió.",
           "GitHub, para buscar una versión más reciente de Croom.",
           "El canal público de datos de ESPN, solo si activas los resultados de fútbol americano en el letrero de la puerta. Vienen desactivados.",
         ],
@@ -379,7 +380,7 @@ export const SITE_ES: SiteCopy = {
       {
         title: "Claves",
         paras: [
-          "La clave del calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
+          "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala, y solo puede leerlas el usuario propio de la sala. No se nos envían, porque no hay adónde enviarlas.",
         ],
       },
       {

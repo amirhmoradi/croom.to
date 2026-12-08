@@ -128,6 +128,20 @@ export default async function SovereigntyPage({ params }: Props) {
         </dl>
       </section>
 
+      <section aria-labelledby="confidential" className="mt-14">
+        <h2 id="confidential" className={h2}>{c.fitTitle}</h2>
+        <p className="mt-2 text-lg text-ink-2 text-pretty">{c.fitLead}</p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {c.fit.map((item) => (
+            <li key={item.title} className="rounded-2xl border border-line bg-sheet p-5">
+              <h3 className="font-semibold">{item.title}</h3>
+              <p className="mt-1.5 leading-relaxed text-pretty text-ink-2">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 leading-relaxed text-pretty text-ink-2">{c.fitLimits}</p>
+      </section>
+
       <section aria-labelledby="faq" className="mt-14">
         <h2 id="faq" className={h2}>{site.guidesUi.faqTitle}</h2>
         <dl className="mt-6 flex flex-col gap-6">

@@ -238,6 +238,11 @@ class CalendarConfig:
     microsoft_client_id: str = ""
     microsoft_room_mailbox: str = ""
     microsoft_credentials_path: str = ""
+    # A calendar on the organization's own CalDAV server (spec 2026-12-07 CalDAV): the calendar's address or the server's (https://),
+    # the room's user name there, and the file that holds its password (/etc/croom/caldav-credentials.json on a room device)
+    caldav_url: str = ""
+    caldav_username: str = ""
+    caldav_credentials_path: str = ""
 
     def __post_init__(self):
         # Every room's config.yaml has the old default, 60, written out (the installer and Settings write the whole section). Read
@@ -505,6 +510,9 @@ class Config:
                 "microsoft_client_id": self.calendar.microsoft_client_id,
                 "microsoft_room_mailbox": self.calendar.microsoft_room_mailbox,
                 "microsoft_credentials_path": self.calendar.microsoft_credentials_path,
+                "caldav_url": self.calendar.caldav_url,
+                "caldav_username": self.calendar.caldav_username,
+                "caldav_credentials_path": self.calendar.caldav_credentials_path,
             },
             "ai": {
                 "enabled": self.ai.enabled,

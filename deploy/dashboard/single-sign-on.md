@@ -61,11 +61,17 @@ must stay behind the sign-in. If your proxy can only match paths, exempt these
 two exact paths: other methods on them lead nowhere in the dashboard.
 
 Everything else goes behind the sign-in: the web app, `/api/auth`,
-`/api/devices`, `/api/metrics`, the rest of `/api/provisioning`, and
-`/health`. Nothing of Croom asks `/health` through the proxy: Docker's health
+`/api/devices`, `/api/metrics`, the rest of `/api/provisioning`, `/health` and `/metrics`.
+Nothing of Croom asks `/health` through the proxy: Docker's health
 check and the installer ask it on the dashboard's own machine. Exempt
 `GET /health` only if a monitor of yours must reach it from outside; it
 answers a status, a version and the time.
+
+`GET /metrics` answers only when `METRICS_TOKEN` is set, and only to a request that carries that token
+(`deploy/dashboard/README.md`, "Metrics and alerts"). A Prometheus on the
+dashboard's own machine scrapes `127.0.0.1:3001`, around the proxy. Exempt
+`GET /metrics` only for a Prometheus elsewhere: the token then protects it
+alone, as the device key protects `/ws`.
 
 `tests/unit/docs/test_dashboard_sso_guide.py` holds this list to the
 backend's routes: a new route that needs no dashboard sign-in fails the test

@@ -114,7 +114,7 @@ export const SITE_FR: SiteCopy = {
       { title: "Le téléviseur fait partie de la salle", body: "Croom trouve le téléviseur sur le réseau, l’allume avant une réunion, et donne à la table une télécommande et un pavé tactile." },
       { title: "Une caméra qui cadre tout le monde", body: "Panoramique, inclinaison, zoom, trois positions mémorisées et « Frame people » (cadrer les personnes), pour les caméras orientables." },
       { title: "Des réglages sans terminal", body: "Les clés, les vérifications, les journaux, le Wi-Fi et la connexion à Google sont sur l’écran de table, derrière un code PIN." },
-      { title: "Des mises à jour qui s’annulent toutes seules", body: "Une salle se met à jour depuis la table, et revient d’elle-même à la version précédente si elle ne redémarre pas en bon état." },
+      { title: "Des mises à jour qui s’annulent toutes seules", body: "Une salle se met à jour depuis la table. L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
       { title: "Les ordinateurs portables sont les bienvenus", body: "Pour un appel Webex, ou une réunion Teams que la salle ne peut pas rejoindre, Laptop mode (le mode ordinateur portable) prête la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table." },
       { title: "Des notes de réunion, quand vous le voulez", body: "Un résumé, les décisions et les actions à mener d’une réunion dans la salle, ou d’un appel sur votre propre serveur Jitsi Meet, par le service d’IA que vous choisissez. Testées uniquement sur des simulateurs." },
     ],
@@ -344,11 +344,12 @@ export const SITE_FR: SiteCopy = {
           "Zoom, pour rejoindre les réunions Zoom.",
           "Google, pour l’agenda de la salle et pour Google Meet.",
           "Un serveur Jitsi Meet, uniquement si vous en indiquez un : la salle charge la page de la réunion depuis ce serveur, et depuis aucun autre.",
+          "Votre propre serveur d’agenda (CalDAV), uniquement si la salle y lit son agenda.",
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
           "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",
           "Le service de reconnaissance vocale et le modèle de langage que vous avez choisis, uniquement pendant qu’une salle prend des notes, et quand quelqu’un appuie sur Check dans « Settings ». Les notes de réunion sont désactivées par défaut, et n’ont été testées que sur des simulateurs de ces services.",
           "Le relais de courriel que vous indiquez, uniquement quand une personne à la table demande que les notes d’une réunion soient envoyées à l’organisateur de la réservation. L’envoi des notes par courriel est désactivé par défaut, et n’a été testé que sur un simulateur de serveur de courriel.",
-          "Votre propre tableau de bord, si vous en avez un.",
+          "Votre propre tableau de bord, si vous en avez un. Il ne transmet rien, sauf si vous lui donnez un webhook pour les alertes : il envoie alors à ce webhook le nom d’une salle, et le moment où elle s’est déconnectée ou est revenue.",
           "GitHub, pour chercher une version plus récente de Croom.",
           "Le flux public d’ESPN, uniquement si vous activez les scores de football américain sur l’afficheur de porte. Ils sont désactivés par défaut.",
         ],
@@ -375,7 +376,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Les clés",
         paras: [
-          "La clé de l’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
+          "La clé de l’agenda ou le mot de passe de votre propre serveur d’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
         ],
       },
       {

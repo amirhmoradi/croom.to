@@ -123,6 +123,15 @@ includes it first, so whichever Helm renders first, the refusal is one of these.
 {{- fail "secrets.dbPassword is not set (and database.existingSecret names no Secret to read it from). The chart has no default database password." }}
 {{- end }}
 {{- end }}
+{{- $optional := or .Values.secrets.metricsToken .Values.secrets.alertWebhookUrl .Values.secrets.alertWebhookToken }}
+{{- if and .Values.secrets.existingSecret $optional }}
+{{- fail "secrets.existingSecret is set, and so is one of secrets.metricsToken, secrets.alertWebhookUrl and secrets.alertWebhookToken, which the chart would ignore: it makes no Secret then. Put them in your Secret as METRICS_TOKEN, ALERT_WEBHOOK_URL and ALERT_WEBHOOK_TOKEN." }}
+{{- end }}
+{{- with .Values.secrets.metricsToken }}
+{{- if lt (len (toString . | trim)) 32 }}
+{{- fail "secrets.metricsToken is shorter than 32 characters. The backend leaves /metrics off with it. Use the output of: openssl rand -hex 32" }}
+{{- end }}
+{{- end }}
 {{- if and .Values.database.existingSecret .Values.secrets.dbPassword }}
 {{- fail "database.existingSecret and secrets.dbPassword are both set. Choose one place for the database password." }}
 {{- end }}

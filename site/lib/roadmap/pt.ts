@@ -17,6 +17,34 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS para o app da placa da porta",
     body: "As páginas da sala podem ser servidas em HTTPS, e uma tela da mesa pode ser configurada para usá-lo. O app da placa da porta ainda fala com a sala em HTTP simples.",
   },
+  "caldav-calendars": {
+    title: "Agendas no seu próprio servidor",
+    body: "Hoje uma sala lê o Google Agenda ou o Microsoft 365. Em seguida: uma agenda em um servidor que você mantém, via CalDAV, como Nextcloud, SOGo ou Radicale, com reservas pela mesa e pela placa da porta, como nas outras duas.",
+  },
+  "notes-on-your-network": {
+    title: "Notas de reunião na sua própria rede, prontas para usar",
+    body: "As notas de reunião já podem usar um serviço de transcrição de fala e um modelo de linguagem nas suas próprias máquinas. Em seguida: um guia e uma configuração pronta para iniciar os dois em um computador seu, para que nada do que se diz em uma reunião saia da sua rede.",
+  },
+  "bigbluebutton": {
+    title: "BigBlueButton",
+    body: "Entrar em reuniões do BigBlueButton em um servidor que você indica, pela própria sala, como no Jitsi Meet. Uma chamada em um servidor seu roda nas suas próprias máquinas.",
+  },
+  "la-suite-meet": {
+    title: "La Suite Meet",
+    body: "Entrar em chamadas no La Suite Meet, o serviço de vídeo de código aberto que o Estado francês criou para os seus funcionários públicos, em um servidor que você hospeda ou que indica.",
+  },
+  "building-systems": {
+    title: "O estado da sala para os sistemas do seu prédio",
+    body: "Se a sala está reservada, se está em uso e quantas pessoas estão nela, enviado via MQTT ao Home Assistant ou a outro sistema do prédio, para que a iluminação, o aquecimento e as persianas possam acompanhar. Só esses dados, nunca uma imagem ou um som.",
+  },
+  "fleet-alerts": {
+    title: "Alertas e monitoramento das salas",
+    body: "O painel de controle mostra a saúde de cada sala. Em seguida: os mesmos números para o Prometheus e o Grafana, e um alerta para um chat ou um telefone, via webhook, quando uma sala fica offline.",
+  },
+  "updates-from-your-mirror": {
+    title: "Atualizações de uma fonte que você controla",
+    body: "Uma sala instala uma nova versão só quando alguém toca em Update, e a busca no GitHub. Em seguida: atualizações de um espelho na sua própria rede, e uma versão que você escolhe, para salas que não podem acessar a internet.",
+  },
   "webex": {
     title: "Webex",
     body: "Entrar em reuniões do Webex pela própria sala. Hoje, o Laptop mode cobre essas chamadas.",
@@ -24,6 +52,30 @@ const ITEMS: Record<RoadmapId, Text> = {
   "settings-in-more-languages": {
     title: "As configurações em mais idiomas",
     body: "A placa da porta, a página da TV e as telas do dia a dia da mesa seguem o idioma da sala. Settings (as configurações) e as mensagens que o software da sala escreve continuam em inglês.",
+  },
+  "nextcloud-talk": {
+    title: "Nextcloud Talk",
+    body: "Entrar em chamadas do Nextcloud Talk no seu próprio servidor Nextcloud, pela sala.",
+  },
+  "element-call": {
+    title: "Element Call",
+    body: "Entrar em reuniões do Element Call, as chamadas de vídeo da rede Matrix, em um servidor que você mantém.",
+  },
+  "jitsi-own-transcripts": {
+    title: "Notas a partir da transcrição do seu servidor Jitsi",
+    body: "Onde o seu servidor Jitsi Meet já transcreve as chamadas, a sala poderia usar esse texto nas notas dela em vez de gravar a chamada de novo.",
+  },
+  "signed-releases": {
+    title: "Versões assinadas e uma lista do que há dentro",
+    body: "Uma assinatura para conferir cada versão, e uma lista de materiais de software (SBOM) com cada pacote que ela contém, para quem audita o que roda nas suas salas.",
+  },
+  "notes-to-your-tools": {
+    title: "Notas de reunião enviadas para as suas próprias ferramentas",
+    body: "Hoje as notas ficam guardadas na sala e podem ser enviadas por e-mail a quem organizou a reunião. Uma ideia: enviá-las para o Nextcloud, o La Suite Docs, o Outline ou uma sala de chat que você escolher, indicada na mesa antes que alguém comece.",
+  },
+  "report-a-problem": {
+    title: "Relatar um problema pela mesa",
+    body: "Um botão na mesa que abre um chamado no seu helpdesk, como GLPI ou Zammad, com o estado da sala anexado.",
   },
 };
 
@@ -38,7 +90,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Sentiu falta de algo? Abra uma issue no GitHub. Ideias são bem-vindas em qualquer idioma.",
   meta: {
     title: "Próximos passos: o que vem por aí no Croom",
-    description: "A seguir no Croom, a sala de reunião de código aberto no Raspberry Pi: verificações em hardware real, ajuda de IA com o provedor que você escolher e Webex.",
+    description: "A seguir no Croom, a sala de reunião de código aberto no Raspberry Pi: verificações em hardware real, agendas e chamadas nos seus servidores, e ajuda de IA.",
   },
 };
 

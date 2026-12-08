@@ -15,6 +15,7 @@ import { ensureAdmin } from './bootstrap';
 import { createApp } from './app';
 import { jwtSecret } from './security';
 import { WebSocketServer } from './websocket/server';
+import { alertSettings, startRoomAlerts } from './services/alerts';
 
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -24,6 +25,8 @@ async function main() {
 
   // No start without a real JWT_SECRET: with a known one, anyone can sign themselves in (security.ts)
   jwtSecret();
+  // Nor with alert settings that cannot work: an alert that silently never comes is worse (services/alerts.ts)
+  const alerts = alertSettings(process.env);
 
   // Initialize database
   await initDatabase();
@@ -32,6 +35,8 @@ async function main() {
 
   // The devices' WebSocket, which the routes send commands through; then the Express app (app.ts) and its HTTP server
   const wsServer = new WebSocketServer();
+  // The alerts start before the rooms can connect: none is connected yet, and each has its minutes to come back
+  const roomAlerts = await startRoomAlerts(alerts, wsServer);
   const app = createApp(process.env, wsServer);
   const server = createServer(app);
   wsServer.listen(server);
@@ -46,6 +51,7 @@ async function main() {
   // Graceful shutdown
   process.on('SIGTERM', async () => {
     logger.info('SIGTERM received, shutting down...');
+    roomAlerts?.stop();
     wsServer.close();
     server.close(() => {
       logger.info('Server closed');
@@ -55,6 +61,7 @@ async function main() {
 
   process.on('SIGINT', async () => {
     logger.info('SIGINT received, shutting down...');
+    roomAlerts?.stop();
     wsServer.close();
     server.close(() => {
       logger.info('Server closed');

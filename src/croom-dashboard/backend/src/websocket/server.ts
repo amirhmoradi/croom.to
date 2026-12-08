@@ -127,6 +127,7 @@ export class WebSocketServer implements DeviceGateway {
   private devices: Map<string, DeviceConnection> = new Map();
   private pending: Map<string, PendingCommand> = new Map();
   private heartbeatInterval?: NodeJS.Timeout;
+  private presenceListeners: Array<(deviceId: string, online: boolean) => void> = [];
 
   /** The routes are given the gateway before there is an HTTP server to listen on (index.ts): `listen` comes after. */
   constructor(server?: HttpServer) {
@@ -305,6 +306,7 @@ export class WebSocketServer implements DeviceGateway {
     logger.info(`Device ${device.id} authenticated`);
 
     this.send(ws, 'auth_success', { deviceId: device.id, config: device.config, accepts: ACCEPTS });
+    this.presence(device.id, true);
     return connection;
   }
 
@@ -434,6 +436,7 @@ export class WebSocketServer implements DeviceGateway {
     // A connection that a newer one replaced does not take the device offline with it.
     if (this.devices.get(connection.deviceId) !== connection) return;
     this.devices.delete(connection.deviceId);
+    this.presence(connection.deviceId, false);
     try {
       await Device.update({ status: 'offline' }, { where: { id: connection.deviceId } });
     } catch (error) {
@@ -493,6 +496,24 @@ export class WebSocketServer implements DeviceGateway {
 
   public reportsDevices(deviceId: string): boolean {
     return this.isConnected(deviceId) && this.devices.get(deviceId)?.roomDevicesAt !== undefined;
+  }
+
+  /**
+   * Be told when a room connects (true, once it has authenticated) and when its connection is gone (false: it closed, or was
+   * silent for HEARTBEAT_TIMEOUT_MS). A connection that a newer one of the same room replaced says nothing. The alerts listen.
+   */
+  public onPresence(listener: (deviceId: string, online: boolean) => void): void {
+    this.presenceListeners.push(listener);
+  }
+
+  private presence(deviceId: string, online: boolean): void {
+    for (const listener of this.presenceListeners) {
+      try {
+        listener(deviceId, online);
+      } catch (error) {
+        logger.error('A presence listener failed:', error);
+      }
+    }
   }
 
   // Get connected device count

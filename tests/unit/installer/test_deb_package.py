@@ -354,11 +354,13 @@ def test_remove_takes_the_rooms_services_and_software_and_keeps_its_settings(mac
     assert "were kept" in result.stdout and "sudo apt purge croom removes them too" in result.stdout
 
 
-def test_remove_takes_the_pointer_parking_out_of_the_desktops_autostart_and_leaves_its_other_lines(machine):
-    """The line runs the room's Python, which is gone. kanshi, and anything the machine's owner added, stay."""
+def test_remove_takes_the_room_software_out_of_the_desktops_autostart_and_leaves_its_other_lines(machine):
+    """The pointer's parking and the watch on the TV's mode run the room's Python, which is gone. kanshi, and anything the machine's
+    owner added, stay."""
     machine.install("pc")
     autostart = machine.labwc / "autostart"
-    assert autostart.read_text() == f"{machine.opt}/venv/bin/python -m croom.tv.park_pointer &\nkanshi &\n"
+    assert autostart.read_text() == (f"{machine.opt}/venv/bin/python -m croom.tv.park_pointer &\n"
+                                     f"{machine.opt}/venv/bin/python -m croom.tv.keep_screen_mode &\nkanshi &\n")
     autostart.write_text("wlr-randr --output HDMI-A-1 --on &\n" + autostart.read_text())
     autostart.chmod(0o640)
     assert machine.run("main remove").returncode == 0
@@ -447,6 +449,7 @@ def test_postrm_names_every_unit_and_file_the_installer_writes_for_a_room():
                               ('"$JOURNALD_DIR/90-croom.conf"', "JOURNAL_FILE=/etc/systemd/journald.conf.d/90-croom.conf"),
                               ('"$LIGHTDM_CONF_DIR/50-croom.conf"', "AUTOLOGIN_FILE=/etc/lightdm/lightdm.conf.d/50-croom.conf"),
                               ('"$desktop_dir/croom.desktop"', '"$home/Desktop/croom.desktop"'),
-                              ('line="$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &"', 'line="$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &"')):
+                              ('line="$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &"', '"$INSTALL_DIR/venv/bin/python -m croom.tv.park_pointer &"'),
+                              ('line="$INSTALL_DIR/venv/bin/python -m croom.tv.keep_screen_mode &"', '"$INSTALL_DIR/venv/bin/python -m croom.tv.keep_screen_mode &"')):
         assert written in installer, written
         assert constant in postrm, constant

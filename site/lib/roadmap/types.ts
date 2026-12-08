@@ -6,8 +6,21 @@ export const ROADMAP_IDS = [
   "zoom-outside-hosts",
   "ai-with-your-provider",
   "door-sign-https",
+  "caldav-calendars",
+  "notes-on-your-network",
+  "bigbluebutton",
+  "la-suite-meet",
+  "building-systems",
+  "fleet-alerts",
+  "updates-from-your-mirror",
   "webex",
   "settings-in-more-languages",
+  "nextcloud-talk",
+  "element-call",
+  "jitsi-own-transcripts",
+  "signed-releases",
+  "notes-to-your-tools",
+  "report-a-problem",
 ] as const;
 export type RoadmapId = (typeof ROADMAP_IDS)[number];
 

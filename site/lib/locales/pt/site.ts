@@ -114,7 +114,7 @@ export const SITE_PT: SiteCopy = {
       { title: "A TV faz parte da sala", body: "O Croom encontra a TV na rede, liga-a antes de uma reunião e dá à mesa um controle remoto e um touchpad." },
       { title: "Uma câmera que enquadra todo mundo", body: "Movimento horizontal, vertical e zoom, três posições salvas e Frame people (enquadrar as pessoas), para câmeras que podem ser movidas." },
       { title: "Configurações sem terminal", body: "Chaves, verificações, registros, Wi-Fi e o login do Google ficam na tela da mesa, protegidos por um PIN." },
-      { title: "Atualizações que se desfazem sozinhas", body: "A sala é atualizada pela mesa e retorna sozinha à versão anterior se não voltar funcionando bem." },
+      { title: "Atualizações que se desfazem sozinhas", body: "A sala é atualizada pela mesa. O computador da sala e o Raspberry Pi da mesa voltam sozinhos para a versão anterior se a nova não iniciar." },
       { title: "Um notebook é bem-vindo", body: "Para uma chamada do Webex, ou uma reunião do Teams em que a sala não consegue entrar, o Laptop mode (modo notebook) empresta a câmera e a TV da sala a um notebook na mesa." },
       { title: "Notas de reunião, quando você quiser", body: "Um resumo, as decisões e as tarefas de uma reunião na sala, ou de uma chamada no seu próprio servidor Jitsi Meet, feitos pelo serviço de IA que você escolher. Testadas só com simuladores." },
     ],
@@ -344,11 +344,12 @@ export const SITE_PT: SiteCopy = {
           "O Zoom, para entrar em reuniões do Zoom.",
           "O Google, para a agenda da sala e para o Google Meet.",
           "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
+          "O seu próprio servidor de agenda (CalDAV), só se a sala ler a agenda dela lá.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
           "O serviço de transcrição de fala e o modelo de linguagem que você escolheu, só enquanto uma sala faz anotações, e quando alguém toca em Check em Settings. As notas de reunião vêm desativadas por padrão e foram testadas só com simuladores desses serviços.",
           "O relay de e-mail que você indicar, só quando uma pessoa na mesa pede que as notas de uma reunião sejam enviadas ao organizador da reserva. O envio das notas por e-mail vem desativado por padrão e foi testado só com o simulador de um servidor de e-mail.",
-          "O seu próprio painel de controle, se você tiver um.",
+          "O seu próprio painel de controle, se você tiver um. Ele não repassa nada, a não ser que você lhe dê um webhook para alertas: então envia a esse webhook o nome de uma sala, e quando ela ficou offline ou voltou.",
           "O GitHub, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
         ],
@@ -375,7 +376,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Chaves",
         paras: [
-          "A chave da agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
+          "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
         ],
       },
       {

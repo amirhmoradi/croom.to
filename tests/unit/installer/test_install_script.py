@@ -545,19 +545,21 @@ def test_the_tv_is_driven_at_1080p_60_whatever_the_tv_prefers(tmp_path):
     kanshi.mkdir()
     pi_os = "profile {\n\t\toutput HDMI-A-1 enable scale 2.000000 mode 3840x2160@30.000 position 0,0 transform normal\n}\n"
     (kanshi / "config").write_text(pi_os)
-    snippet = f"source {SCRIPT}; KANSHI_DIR={kanshi}; CROOM_USER=$(id -un); set_screen_mode"
+    snippet = f"source {SCRIPT}; INSTALL_DIR=/opt/croom; KANSHI_DIR={kanshi}; LABWC_DIR={tmp_path / 'labwc'}; CROOM_USER=$(id -un); set_screen_mode"
     for _ in range(2):
         result = run_bash(snippet)
         assert result.returncode == 0, result.stderr
     assert (kanshi / "config").read_text() == TV_PROFILE
     assert (kanshi / "config.before-croom").read_text() == pi_os          # the second run did not put its own profile over it
+    # kanshi does not put its profile back when the TV is switched off and on: the desktop starts the watch that tells it to, once
+    assert (tmp_path / "labwc" / "autostart").read_text().splitlines() == ["/opt/croom/venv/bin/python -m croom.tv.keep_screen_mode &"]
     assert "set_screen_mode" in SCRIPT.read_text().split("\nmain() {", 1)[1].split("\n}\n", 1)[0]
     assert 'kanshi_dir="${KANSHI_DIR:-$home/.config/kanshi}"' in SCRIPT.read_text()
 
 
 def test_the_screen_mode_is_written_when_there_is_no_profile(tmp_path):
     kanshi = tmp_path / "kanshi"
-    result = run_bash(f"source {SCRIPT}; KANSHI_DIR={kanshi}; CROOM_USER=$(id -un); set_screen_mode")
+    result = run_bash(f"source {SCRIPT}; INSTALL_DIR=/opt/croom; KANSHI_DIR={kanshi}; LABWC_DIR={tmp_path / 'labwc'}; CROOM_USER=$(id -un); set_screen_mode")
     assert result.returncode == 0, result.stderr
     assert (kanshi / "config").read_text() == TV_PROFILE
     assert not (kanshi / "config.before-croom").exists()

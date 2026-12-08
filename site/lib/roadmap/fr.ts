@@ -17,6 +17,34 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "Le HTTPS pour l’application de l’afficheur de porte",
     body: "Les pages de la salle peuvent être servies en HTTPS, et un écran de table peut être configuré pour l’utiliser. L’application de l’afficheur de porte parle encore à la salle en HTTP non chiffré.",
   },
+  "caldav-calendars": {
+    title: "Des agendas sur votre propre serveur",
+    body: "Aujourd’hui, une salle lit Google Agenda ou Microsoft 365. Ensuite : un agenda sur un serveur que vous gérez, via CalDAV, comme Nextcloud, SOGo ou Radicale, avec la réservation depuis la table et l’afficheur de porte, comme pour les deux autres.",
+  },
+  "notes-on-your-network": {
+    title: "Les notes de réunion sur votre propre réseau, prêtes à lancer",
+    body: "Les notes de réunion peuvent déjà utiliser un service de reconnaissance vocale et un modèle de langage sur vos propres machines. Ensuite : un guide et une configuration prête pour lancer les deux sur un seul de vos ordinateurs, afin que rien de ce qui se dit en réunion ne quitte votre réseau.",
+  },
+  "bigbluebutton": {
+    title: "BigBlueButton",
+    body: "Rejoindre des réunions BigBlueButton sur un serveur que vous indiquez, depuis la salle elle-même, comme pour Jitsi Meet. Un appel sur votre propre serveur passe par vos propres machines.",
+  },
+  "la-suite-meet": {
+    title: "La Suite Meet",
+    body: "Rejoindre des appels sur La Suite Meet, le service de visioconférence open source que l’État français a construit pour ses agents, sur un serveur que vous hébergez ou que vous indiquez.",
+  },
+  "building-systems": {
+    title: "L’état de la salle pour les systèmes de votre bâtiment",
+    body: "Si la salle est réservée, si elle est occupée et combien de personnes s’y trouvent, envoyé via MQTT à Home Assistant ou à un autre système du bâtiment, pour que l’éclairage, le chauffage et les stores puissent suivre. Seulement ces informations, jamais une image ni un son.",
+  },
+  "fleet-alerts": {
+    title: "Alertes et supervision des salles",
+    body: "Le tableau de bord montre l’état de santé de chaque salle. Ensuite : les mêmes chiffres pour Prometheus et Grafana, et une alerte vers une messagerie ou un téléphone, via un webhook, quand une salle se déconnecte.",
+  },
+  "updates-from-your-mirror": {
+    title: "Des mises à jour depuis une source que vous contrôlez",
+    body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour), et la télécharge depuis GitHub. Ensuite : des mises à jour depuis un miroir sur votre propre réseau, et une version que vous choisissez, pour les salles qui n’ont pas le droit d’accéder à Internet.",
+  },
   "webex": {
     title: "Webex",
     body: "Rejoindre les réunions Webex depuis la salle elle-même. Aujourd’hui, Laptop mode (le mode ordinateur portable) couvre ces appels.",
@@ -24,6 +52,30 @@ const ITEMS: Record<RoadmapId, Text> = {
   "settings-in-more-languages": {
     title: "Les réglages dans d’autres langues",
     body: "L’afficheur de porte, la page du téléviseur et les écrans de tous les jours sur la table suivent la langue de la salle. « Settings » (les réglages) et les messages qu’écrit le logiciel de la salle sont encore en anglais.",
+  },
+  "nextcloud-talk": {
+    title: "Nextcloud Talk",
+    body: "Rejoindre des appels Nextcloud Talk sur votre propre serveur Nextcloud, depuis la salle.",
+  },
+  "element-call": {
+    title: "Element Call",
+    body: "Rejoindre des réunions Element Call, les appels vidéo du réseau Matrix, sur un serveur que vous gérez.",
+  },
+  "jitsi-own-transcripts": {
+    title: "Des notes à partir de la transcription de votre serveur Jitsi",
+    body: "Là où votre serveur Jitsi Meet transcrit déjà ses appels, la salle pourrait reprendre ce texte pour ses notes au lieu d’enregistrer l’appel une seconde fois.",
+  },
+  "signed-releases": {
+    title: "Des versions signées et la liste de ce qu’elles contiennent",
+    body: "Une signature pour vérifier chaque version, et une nomenclature logicielle (SBOM) qui liste chacun de ses paquets, pour celles et ceux qui auditent ce qui tourne dans leurs salles.",
+  },
+  "notes-to-your-tools": {
+    title: "Les notes de réunion envoyées vers vos propres outils",
+    body: "Aujourd’hui, les notes sont gardées dans la salle et peuvent être envoyées par courriel à l’organisateur de la réunion. Une idée : les envoyer vers Nextcloud, La Suite Docs, Outline ou un salon de discussion de votre choix, indiqué à la table avant que quiconque commence.",
+  },
+  "report-a-problem": {
+    title: "Signaler un problème depuis la table",
+    body: "Un bouton sur la table qui ouvre un ticket dans votre outil d’assistance, comme GLPI ou Zammad, avec l’état de la salle en pièce jointe.",
   },
 };
 
@@ -38,7 +90,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "Il vous manque quelque chose ? Ouvrez un ticket sur GitHub. Les idées sont bienvenues dans toutes les langues.",
   meta: {
     title: "Feuille de route : ce qui arrive sur Croom",
-    description: "À venir pour Croom, la salle de réunion open source sur Raspberry Pi : vérifications sur du vrai matériel, aide de l’IA avec le fournisseur choisi, et Webex.",
+    description: "À venir pour Croom, la salle de réunion open source sur Raspberry Pi : vérifications sur du vrai matériel, agendas et appels sur vos serveurs, aide de l’IA.",
   },
 };
 

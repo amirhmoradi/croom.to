@@ -1194,9 +1194,9 @@ class TestJoin:
         resp = await client.post("/api/meeting/join", json=["a", "list"])
         assert resp.status == 400
 
-    async def test_event_for_unconfigured_platform_is_not_joinable(self, client_factory):
+    async def test_event_for_unconfigured_platform_is_not_joinable(self, client_factory, midday):
         meeting = StubMeeting(platforms=("zoom",))
-        calendar = StubCalendar(events=[event("g1", "Meet call", starts_in_minutes=5,
+        calendar = StubCalendar(events=[event("g1", "Meet call", starts_in_minutes=5,   # at midday, so that it is on today's list
                                               url="https://meet.google.com/abc-defg-hij",
                                               platform=MeetingPlatform.GOOGLE_MEET)])
         client = await client_factory(make_service(meeting=meeting, calendar=calendar))

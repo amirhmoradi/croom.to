@@ -264,11 +264,12 @@ class RoomBookings:
 
     def __init__(self, store_path, cache_path, room_name: str, booking_start: str = "08:00", booking_end: str = "18:00",
                  clock: Optional[Callable[[], datetime]] = None, calendar_name: str = "Google Calendar", refused: str = REFUSED,
-                 read_only_when_refused: bool = False):
+                 read_only_when_refused: bool = False, short_name: Optional[str] = None):
         self.store_path = Path(store_path)
         self.cache_path = Path(cache_path)
         self.room_name = room_name
-        self.calendar_name = calendar_name        # what people call the calendar: "Google Calendar", or "Outlook"
+        self.calendar_name = calendar_name        # what people call the calendar: "Google Calendar", "Outlook", or "the calendar"
+        self.short_name = short_name or calendar_name.split()[0]   # what the journal calls it: "Google", "Outlook", "CalDAV"
         self.refused = refused                    # what to say when the calendar refuses a write
         self.read_only_when_refused = read_only_when_refused
         self.on_refused: Optional[Callable[[], None]] = None   # told when a refusal has made the calendar one the room only reads
@@ -505,7 +506,7 @@ class RoomBookings:
                 raise self._read_only_now() from None
             except asyncio.TimeoutError:
                 self._online = False
-                logger.warning(f"{self.calendar_name.split()[0]} did not answer in {INTERACTIVE_WAIT_S:.0f} s: keeping {title!r} to send later")
+                logger.warning(f"{self.short_name} did not answer in {INTERACTIVE_WAIT_S:.0f} s: keeping {title!r} to send later")
         return booking
 
     def _read_only_now(self) -> BookingRefused:
@@ -643,7 +644,7 @@ class RoomBookings:
         except SlotTaken:
             raise
         except CalendarWriteRefused as e:
-            logger.warning(f"{name.split()[0]} refused {booking.title!r}: {e}")
+            logger.warning(f"{self.short_name} refused {booking.title!r}: {e}")
             if self.read_only_when_refused:
                 raise
             self._problem = self.refused
@@ -651,7 +652,7 @@ class RoomBookings:
             return False
         except Exception as e:
             self._online = False
-            logger.warning(f"Could not send {booking.title!r} to {name.split()[0]}, keeping it to send later: {e}")
+            logger.warning(f"Could not send {booking.title!r} to {self.short_name}, keeping it to send later: {e}")
             self._save()
             return False
         self._problem = None
