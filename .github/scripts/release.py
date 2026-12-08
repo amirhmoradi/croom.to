@@ -13,6 +13,12 @@
         writes OUT from what `gh attestation trusted-root` printed: Sigstore's public instance, not GitHub's (spec 3.6)
     release.py door-sign-tag BUILD_GRADLE TAG
         refuses unless TAG is door-sign-<the app's versionCode>; prints the versionCode
+    release.py door-sign-pin PINNED
+        refuses while PINNED (android/door-sign/release-certificate.sha256) holds no SHA-256 fingerprint of the door sign's release
+        certificate yet, or something that is not one; prints the fingerprint
+    apksigner verify --print-certs app-release.apk | release.py door-sign-cert PINNED
+        refuses unless the APK is signed by one certificate, the one PINNED names, so that a swapped DOOR_SIGN_* secret cannot change
+        the key the door sign's releases are signed with without a reviewed commit
 
 Each refusal is one line on standard error and exit status 1.
 """
@@ -39,6 +45,10 @@ EXTENSIONS = {"issuer": "8", "runner": "11", "repository": "12", "commit": "13",
 
 class Refused(Exception):
     """Said in words on the command line, never as a traceback."""
+
+
+class NotPinned(Refused):
+    """The pinned certificate's file still holds its placeholder: the owner has not committed the fingerprint yet."""
 
 
 # --- The gate
@@ -196,6 +206,60 @@ def check_door_sign_tag(gradle_text, tag):
     return code
 
 
+# --- The door sign's release certificate, pinned in the repository
+
+PIN_PLACEHOLDER = "PLACEHOLDER-NO-FINGERPRINT-YET"
+# keytool -list -v prints "SHA256: 9F:A1:...", apksigner "certificate SHA-256 digest: 9fa1...": either is taken, colons or not.
+PINNED_LINE = re.compile(r"^(?:SHA-?256(?: digest)?:\s*)?((?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{64})$")
+# One line per signer and scheme: "Signer #1 ..." and, for a key rotated on newer Android versions,
+# "Signer (minSdkVersion=33, maxSdkVersion=...) ...". "Source Stamp Signer ..." and "public key SHA-256 digest" are other lines.
+SIGNER_DIGEST = re.compile(r"^Signer (?:#\d+|\([^)]*\)) certificate SHA-256 digest: (.*)$")
+NOT_PINNED = ("the door sign's release certificate has no fingerprint yet in android/door-sign/release-certificate.sha256, so "
+              "nothing was signed: the owner replaces its placeholder line with the SHA256: line of "
+              "`keytool -list -v -keystore door-sign-release.jks -alias door-sign`, in a reviewed commit")
+
+
+def pinned_certificate(text):
+    """The SHA-256 the repository pins, as 64 lowercase hex digits; NotPinned while the placeholder is there."""
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    if not lines or PIN_PLACEHOLDER in lines:
+        raise NotPinned(NOT_PINNED)
+    if len(lines) != 1:
+        raise Refused(f"android/door-sign/release-certificate.sha256 holds {len(lines)} lines, not one fingerprint")
+    match = PINNED_LINE.match(lines[0])
+    if not match:
+        raise Refused(f"android/door-sign/release-certificate.sha256 holds {lines[0]!r}, not a SHA-256 fingerprint")
+    return match.group(1).replace(":", "").lower()
+
+
+def apk_certificates(printed):
+    """The SHA-256 of each signer's certificate in what `apksigner verify --print-certs` printed, each once."""
+    found = []
+    for line in printed.splitlines():
+        match = SIGNER_DIGEST.match(line.strip())
+        if not match:
+            continue
+        digest = match.group(1).strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise Refused(f"apksigner printed a certificate digest that is not a SHA-256: {match.group(1).strip()!r}")
+        if digest not in found:
+            found.append(digest)
+    if not found:
+        raise Refused("apksigner printed no signer's certificate SHA-256: the APK's signature could not be read")
+    return found
+
+
+def check_door_sign_certificate(pinned_text, printed):
+    pinned = pinned_certificate(pinned_text)
+    found = apk_certificates(printed)
+    if len(found) != 1:
+        raise Refused(f"the APK carries {len(found)} signers' certificates ({', '.join(found)}), not one: nothing was attached")
+    if found[0] != pinned:
+        raise Refused(f"the APK is signed by the certificate {found[0]}, not the one the repository pins ({pinned}): nothing was "
+                      "attached. A new key is pinned only by a reviewed commit of android/door-sign/release-certificate.sha256")
+    return pinned
+
+
 # --- The command line
 
 
@@ -217,6 +281,8 @@ def main(argv=None):
     door = sub.add_parser("door-sign-tag")
     door.add_argument("gradle")
     door.add_argument("tag")
+    sub.add_parser("door-sign-pin").add_argument("pinned")
+    sub.add_parser("door-sign-cert").add_argument("pinned")
     args = parser.parse_args(argv)
     try:
         if args.command == "gate":
@@ -239,6 +305,12 @@ def main(argv=None):
             lines = Path(args.printed).read_text(encoding="utf-8").splitlines()
             Path(args.out).write_text(as_file_text(json.loads(sigstore_line(lines))), encoding="utf-8")
             print(args.out)
+        elif args.command == "door-sign-pin":
+            pinned = pinned_certificate(Path(args.pinned).read_text(encoding="utf-8"))
+            print(f"release: the door sign's release certificate is pinned: SHA-256 {pinned}")
+        elif args.command == "door-sign-cert":
+            pinned = check_door_sign_certificate(Path(args.pinned).read_text(encoding="utf-8"), sys.stdin.read())
+            print(f"release: the APK is signed by the pinned certificate, SHA-256 {pinned}")
         else:
             print(check_door_sign_tag(Path(args.gradle).read_text(encoding="utf-8"), args.tag))
     except Refused as refusal:

@@ -307,3 +307,101 @@ def test_the_check_of_a_bundle_runs_from_its_file(tmp_path):
     path.write_text(json.dumps(bundle(croom_certificate(oid23="production"))))
     result = subprocess.run([sys.executable, str(SCRIPT), "check-cert", str(path), *arguments], capture_output=True, text=True)
     assert result.returncode == 1 and "environment" in result.stderr
+
+
+# --- The door sign's release certificate, pinned in the repository (T-019)
+#
+# What the owner cares about: that a swapped DOOR_SIGN_* secret cannot change the key the door sign's releases are signed with
+# without a reviewed commit. The release job refuses while the pinned file holds no fingerprint (the placeholder it ships with),
+# and refuses to attach an APK whose certificate is not the pinned one, or when what apksigner printed cannot be read.
+#
+# The keytool listing is real: a throwaway key made on 2026-12-08 with `keytool -genkeypair` (OpenJDK 21) and listed with
+# `keytool -list -v`. apksigner is not installed here: its fixture is written in the format its source prints ("Signer #1
+# certificate SHA-256 digest: <lowercase hex>"), with the digests of the same throwaway certificate. The door sign workflow's build
+# job runs the real apksigner and keytool on every pull request that touches the app, with a throwaway key of its own.
+
+PIN_FILE = REPO / "android" / "door-sign" / "release-certificate.sha256"
+THROWAWAY = "9fa12ece79f997f601eaa58bc0ac29fc996db06d3a9e5d6d389eb62441b4a437"
+APKSIGNER = (FIXTURES / "door-sign-throwaway-apksigner-print-certs.txt").read_text(encoding="utf-8")
+KEYTOOL = (FIXTURES / "door-sign-throwaway-keytool-list.txt").read_text(encoding="utf-8")
+KEYTOOL_LINE = next(line for line in KEYTOOL.splitlines() if "SHA256:" in line)
+PLACEHOLDER_FILE = "# The door sign's release certificate.\n# Replace the line below.\nPLACEHOLDER-NO-FINGERPRINT-YET\n"
+
+
+@pytest.mark.parametrize("pinned", [KEYTOOL_LINE, KEYTOOL_LINE.strip(), THROWAWAY, THROWAWAY.upper(), KEYTOOL_LINE.split("SHA256: ")[1],
+                                    f"# a comment\n\n{KEYTOOL_LINE}\n# another\n"])
+def test_the_pinned_file_takes_keytools_line_or_the_bare_digest(pinned):
+    assert release.pinned_certificate(pinned) == THROWAWAY
+
+
+def test_an_apk_signed_by_the_pinned_certificate_passes():
+    assert release.check_door_sign_certificate(KEYTOOL_LINE, APKSIGNER) == THROWAWAY
+    with_warning = "WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature.\n" + APKSIGNER
+    assert release.check_door_sign_certificate(THROWAWAY, with_warning) == THROWAWAY
+
+
+def test_an_apk_signed_by_another_certificate_is_refused():
+    other = "ab" * 32
+    with pytest.raises(release.Refused, match="not the one the repository pins") as refused:
+        release.check_door_sign_certificate(other, APKSIGNER)
+    assert THROWAWAY in str(refused.value) and other in str(refused.value)
+
+
+@pytest.mark.parametrize("pinned", [PLACEHOLDER_FILE, "", "# only comments\n", f"{THROWAWAY}\nPLACEHOLDER-NO-FINGERPRINT-YET\n"])
+def test_a_file_that_holds_no_fingerprint_yet_is_refused_before_anything_is_signed(pinned):
+    with pytest.raises(release.NotPinned, match="no fingerprint yet"):
+        release.pinned_certificate(pinned)
+    with pytest.raises(release.NotPinned):
+        release.check_door_sign_certificate(pinned, APKSIGNER)                     # even when the APK is signed
+
+
+@pytest.mark.parametrize("pinned", ["SHA256: 9F:A1", THROWAWAY[:-2], THROWAWAY + "00", "zz" * 32, f"{THROWAWAY}\n{'ab' * 32}\n",
+                                    "SHA1: D5:F0:A3:40:4A:F1:34:86:3B:61:94:D3:F5:9D:20:A4:8C:E8:EC:5B"])
+def test_a_file_that_is_not_one_sha256_fingerprint_is_refused(pinned):
+    with pytest.raises(release.Refused) as refused:
+        release.pinned_certificate(pinned)
+    assert not isinstance(refused.value, release.NotPinned)
+
+
+@pytest.mark.parametrize("printed", [
+    "",                                                                             # apksigner printed nothing
+    "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF\n",
+    APKSIGNER.replace("SHA-256 digest: ", "SHA-256 digest: zz"),                    # a digest that is not hex
+    APKSIGNER.replace(THROWAWAY, THROWAWAY[:40]),                                    # a digest of the wrong length
+    "\n".join(line for line in APKSIGNER.splitlines() if "SHA-256" not in line),   # no SHA-256 line at all
+])
+def test_what_apksigner_printed_that_cannot_be_read_is_refused(printed):
+    with pytest.raises(release.Refused, match="apksigner"):
+        release.check_door_sign_certificate(THROWAWAY, printed)
+
+
+def test_an_apk_with_two_signers_is_refused():
+    second = APKSIGNER.replace("#1", "#2").replace(THROWAWAY, "ab" * 32)
+    with pytest.raises(release.Refused, match="2 signers"):
+        release.check_door_sign_certificate(THROWAWAY, APKSIGNER + second)
+    same_twice = APKSIGNER + APKSIGNER.replace("#1", "(minSdkVersion=33, maxSdkVersion=2147483647)")
+    assert release.check_door_sign_certificate(THROWAWAY, same_twice) == THROWAWAY  # one certificate, printed for two schemes
+
+
+def test_the_committed_file_is_the_placeholder_or_one_fingerprint():
+    text = PIN_FILE.read_text(encoding="utf-8")
+    try:
+        assert len(release.pinned_certificate(text)) == 64
+    except release.NotPinned:
+        assert "PLACEHOLDER-NO-FINGERPRINT-YET" in text.splitlines()
+    assert "keytool -list -v -keystore door-sign-release.jks -alias door-sign" in text
+
+
+def test_the_command_line_checks_the_pin_and_the_apk(tmp_path):
+    pin = tmp_path / "release-certificate.sha256"
+    pin.write_text(PLACEHOLDER_FILE)
+    result = subprocess.run([sys.executable, str(SCRIPT), "door-sign-pin", str(pin)], capture_output=True, text=True)
+    assert result.returncode == 1 and "no fingerprint yet" in result.stderr and "Traceback" not in result.stderr
+    pin.write_text(KEYTOOL_LINE + "\n")
+    result = subprocess.run([sys.executable, str(SCRIPT), "door-sign-pin", str(pin)], capture_output=True, text=True)
+    assert result.returncode == 0 and THROWAWAY in result.stdout, result.stderr
+    result = subprocess.run([sys.executable, str(SCRIPT), "door-sign-cert", str(pin)], input=APKSIGNER, capture_output=True, text=True)
+    assert result.returncode == 0 and THROWAWAY in result.stdout, result.stderr
+    pin.write_text("ab" * 32 + "\n")
+    result = subprocess.run([sys.executable, str(SCRIPT), "door-sign-cert", str(pin)], input=APKSIGNER, capture_output=True, text=True)
+    assert result.returncode == 1 and "not the one the repository pins" in result.stderr and "Traceback" not in result.stderr
