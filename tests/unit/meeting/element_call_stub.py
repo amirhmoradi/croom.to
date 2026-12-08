@@ -24,8 +24,9 @@ What it answers, as Element Call's own sources say (read 2026-12-08, main at 470
     other language is a 404, and the page is in English). Its end views, the call-ended page and the reconnecting notice are in the
     page's language.
 - The homeserver: `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
-  or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know), with the CORS
-  headers a homeserver sends (the page is on another origin).
+  or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know, or
+  EcStub.logout_status), `GET /_matrix/client/versions`, with the CORS headers a homeserver sends (the page is on another origin).
+- A server named in EcStub.down cannot be reached: each of its requests fails as a refused connection.
 
 How the page behaves is set per test in EcStub.page (embedded in the page when it is served): `ignore` (switches whose press changes
 nothing: "mic", "camera"), `pollMs` (how often the knocking page asks whether it is let in), `lang` (the page's language whatever its
@@ -277,6 +278,8 @@ class EcStub:
         self.logins: List[Dict[str, Any]] = []    # each sign-in: the user, whether the password was right
         self.tokens: Set[str] = set()             # the access tokens the homeserver gave and has not ended
         self.logouts: List[str] = []              # the tokens ended
+        self.logout_status: Optional[int] = None  # what the homeserver answers every sign-out, when set (the token stays)
+        self.down: Set[str] = set()               # the servers that cannot be reached
         self.loads: List[Dict[str, Any]] = []     # what each page of the app found in the origin's storage
         self.language_files: List[str] = []       # the languages whose file the page asked for
 
@@ -305,6 +308,9 @@ class EcStub:
         if request.post_data:
             self.bodies.append(request.post_data)
         parts = urlsplit(url)
+        if parts.netloc in self.down:
+            await route.abort("connectionrefused")
+            return
         if parts.netloc == self.homeserver:
             await self._homeserver(route, request, parts.path)
             return
@@ -362,8 +368,14 @@ class EcStub:
             self.tokens.add(token)
             await self._json(route, 200, {"user_id": self.user, "access_token": token, "device_id": f"DEVICE{len(self.logins)}"}, cors=True)
             return
+        if path == "/_matrix/client/versions" and request.method == "GET":
+            await self._json(route, 200, {"versions": ["v1.11", "v1.12"]}, cors=True)
+            return
         if path == "/_matrix/client/v3/logout" and request.method == "POST":
             token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
+            if self.logout_status is not None:
+                await self._json(route, self.logout_status, {"errcode": "M_UNKNOWN", "error": "Stand-in"}, cors=True)
+                return
             if token not in self.tokens:
                 await self._json(route, 401, {"errcode": "M_UNKNOWN_TOKEN"}, cors=True)
                 return
