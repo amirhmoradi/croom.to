@@ -321,7 +321,7 @@ export const SITE_DE: SiteCopy = {
   },
   privacy: {
     title: "Datenschutz und Sicherheit",
-    updated: "Aktualisiert am 30. November 2026",
+    updated: "Aktualisiert am 8. Dezember 2026",
     lead: "Diese Website speichert nichts über dich. Hinter einem Croom-Raum steht keine Cloud. Hier steht, was beide tun.",
     /** The first section is shown in a highlighted box. */
     sections: [

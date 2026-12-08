@@ -322,7 +322,7 @@ export const SITE_EN = {
   },
   privacy: {
     title: "Privacy and security",
-    updated: "Updated November 30, 2026",
+    updated: "Updated December 8, 2026",
     lead: "This website keeps nothing about you. A Croom room has no cloud behind it. Here is what each of them does.",
     /** The first section is shown in a highlighted box. */
     sections: [
