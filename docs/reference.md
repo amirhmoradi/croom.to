@@ -525,8 +525,8 @@ The design, and what comes next (a room that installs signed versions only, a bi
   the CycloneDX tools' lists from small documents of their shape; the check of a certificate against real certificates that
   Sigstore issued to other projects' release runs (one in an environment `release`, one in none, one issued to a Google
   account) and against certificates made for the test; the refusal to sign without a reviewer against GitHub's documented
-  answer; the signing script against a stand-in for cosign; the door sign's certificate check against a real `keytool`
-  listing of a throwaway key and `apksigner`'s output written in the format its source prints.
+  answer; the signing script against a stand-in for cosign; the door sign's certificate check against what `keytool` and
+  `apksigner` printed for throwaway keys (here, and on a GitHub runner), and against the older shape of `apksigner`'s lines.
 - **The door sign's certificate check, in CI**: on each pull request that touches the app, the door sign workflow signs the
   APK with a throwaway key made for the run and checks the real `apksigner`'s output against that key's `keytool`
   fingerprint, and that the pinned file refuses it.

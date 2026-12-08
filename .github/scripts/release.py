@@ -211,9 +211,11 @@ def check_door_sign_tag(gradle_text, tag):
 PIN_PLACEHOLDER = "PLACEHOLDER-NO-FINGERPRINT-YET"
 # keytool -list -v prints "SHA256: 9F:A1:...", apksigner "certificate SHA-256 digest: 9fa1...": either is taken, colons or not.
 PINNED_LINE = re.compile(r"^(?:SHA-?256(?: digest)?:\s*)?((?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{64})$")
-# One line per signer and scheme: "Signer #1 ..." and, for a key rotated on newer Android versions,
-# "Signer (minSdkVersion=33, maxSdkVersion=...) ...". "Source Stamp Signer ..." and "public key SHA-256 digest" are other lines.
-SIGNER_DIGEST = re.compile(r"^Signer (?:#\d+|\([^)]*\)) certificate SHA-256 digest: (.*)$")
+# One line per signer and scheme. apksigner of the runner's build-tools (2026-12-08) prints "V3.0 Signer: certificate SHA-256
+# digest: <hex>", older ones "Signer #1 certificate SHA-256 digest: <hex>", and a key rotated for newer Android versions has a line
+# of its own ("V3.1 Signer (minSdkVersion=33, ...)"). Every such line counts, whatever its shape, so that a second key is never
+# missed; a source stamp ("Source Stamp Signer ...") is not the app's signer, and "public key SHA-256 digest" is another line.
+SIGNER_DIGEST = re.compile(r"^(.*Signer.*?):? certificate SHA-256 digest: (.*)$")
 NOT_PINNED = ("the door sign's release certificate has no fingerprint yet in android/door-sign/release-certificate.sha256, so "
               "nothing was signed: the owner replaces its placeholder line with the SHA256: line of "
               "`keytool -list -v -keystore door-sign-release.jks -alias door-sign`, in a reviewed commit")
@@ -237,11 +239,11 @@ def apk_certificates(printed):
     found = []
     for line in printed.splitlines():
         match = SIGNER_DIGEST.match(line.strip())
-        if not match:
+        if not match or match.group(1).startswith("Source Stamp"):
             continue
-        digest = match.group(1).strip().lower()
+        digest = match.group(2).strip().lower()
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
-            raise Refused(f"apksigner printed a certificate digest that is not a SHA-256: {match.group(1).strip()!r}")
+            raise Refused(f"apksigner printed a certificate digest that is not a SHA-256: {match.group(2).strip()!r}")
         if digest not in found:
             found.append(digest)
     if not found:

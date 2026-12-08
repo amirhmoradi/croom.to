@@ -316,9 +316,10 @@ def test_the_check_of_a_bundle_runs_from_its_file(tmp_path):
 # and refuses to attach an APK whose certificate is not the pinned one, or when what apksigner printed cannot be read.
 #
 # The keytool listing is real: a throwaway key made on 2026-12-08 with `keytool -genkeypair` (OpenJDK 21) and listed with
-# `keytool -list -v`. apksigner is not installed here: its fixture is written in the format its source prints ("Signer #1
-# certificate SHA-256 digest: <lowercase hex>"), with the digests of the same throwaway certificate. The door sign workflow's build
-# job runs the real apksigner and keytool on every pull request that touches the app, with a throwaway key of its own.
+# `keytool -list -v`. apksigner is not installed here: the door-sign-ci-* fixtures are what the real apksigner and keytool printed
+# in the door sign workflow's build job (which runs them on every pull request that touches the app, with a throwaway key), and
+# the door-sign-throwaway-apksigner fixture is the older "Signer #1 certificate ..." shape, written with the digests of the local
+# throwaway certificate.
 
 PIN_FILE = REPO / "android" / "door-sign" / "release-certificate.sha256"
 THROWAWAY = "9fa12ece79f997f601eaa58bc0ac29fc996db06d3a9e5d6d389eb62441b4a437"
@@ -338,6 +339,22 @@ def test_an_apk_signed_by_the_pinned_certificate_passes():
     assert release.check_door_sign_certificate(KEYTOOL_LINE, APKSIGNER) == THROWAWAY
     with_warning = "WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature.\n" + APKSIGNER
     assert release.check_door_sign_certificate(THROWAWAY, with_warning) == THROWAWAY
+
+
+def test_what_the_real_apksigner_printed_in_ci_is_read():
+    # The door sign workflow's build job on 2026-12-08 (PR #126): a throwaway key, keytool's SHA256: line as grep left it, and what
+    # the runner's newest apksigner printed for the APK it signed: "V3.0 Signer: certificate ...", not "Signer #1 certificate ...".
+    printed = (FIXTURES / "door-sign-ci-apksigner-print-certs.txt").read_text(encoding="utf-8")
+    pinned = (FIXTURES / "door-sign-ci-keytool-sha256.txt").read_text(encoding="utf-8")
+    digest = "bd0000c94e3dad712c3f0f1dec9f207d14acc7cbc4680274b3acdc22769ea5a8"
+    assert release.check_door_sign_certificate(pinned, printed) == digest
+    with pytest.raises(release.Refused, match="not the one the repository pins"):
+        release.check_door_sign_certificate(THROWAWAY, printed)
+    rotated = printed + printed.replace("V3.0 Signer:", "V3.1 Signer (minSdkVersion=33, maxSdkVersion=2147483647):").replace(digest, "ab" * 32)
+    with pytest.raises(release.Refused, match="2 signers"):
+        release.check_door_sign_certificate(pinned, rotated)                      # a second key, in a line of another shape
+    stamp = "Source Stamp Signer certificate SHA-256 digest: " + "cd" * 32 + "\n"
+    assert release.check_door_sign_certificate(pinned, printed + stamp) == digest  # a source stamp is not the app's signer
 
 
 def test_an_apk_signed_by_another_certificate_is_refused():
