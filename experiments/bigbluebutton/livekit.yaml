@@ -1,0 +1,31 @@
+# The setup's mod/livekit/livekit.yaml, on ports 18780 and 18800-18899 (UDP) of the host's network, not 7880 and 16384-32768.
+port: 18780
+logging:
+  level: info
+rtc:
+  port_range_start: 18800
+  port_range_end: 18899
+  use_external_ip: false
+  tcp_port: 0
+  allow_tcp_fallback: false
+  interfaces:
+    excludes:
+      - docker0
+redis:
+  address: redis:6379
+webhook:
+  api_key: bbb
+  urls:
+    - http://webrtc-sfu:3040/livekit-webhook
+audio:
+  active_level: 50
+  min_percentile: 10
+  update_interval: 500
+  smooth_intervals: 0
+room:
+  enabled_codecs:
+    - mime: audio/opus
+    - mime: audio/red
+    - mime: video/vp8
+    - mime: video/rtx
+  enable_remote_unmute: true

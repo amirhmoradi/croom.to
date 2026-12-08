@@ -258,6 +258,14 @@
   // comes only with this card)
   const PASSCODE_ASKED = ["Zoom needs the meeting passcode", "Jitsi needs the meeting password", "BigBlueButton needs the room's access code",
     "Nextcloud Talk needs the conversation's password"];
+  // The providers' own words are English. A refusal a person at the table is to act on, or tell the room's owner, is said in the table's
+  // language: a Greenlight room that allows recording (Greenlight 3's own default; the room does not agree for the people in it).
+  const GREENLIGHT_RECORDING = "This Greenlight room may be recorded";
+  function refusalWords(words) {
+    return (words || "").startsWith(GREENLIGHT_RECORDING)
+      ? T("meeting.greenlight_recording", "This Greenlight room may be recorded, and its page asks each person to agree: the room does not agree for the people in it. Its owner can turn off Allow room to be recorded in the room's settings")
+      : words;
+  }
 
   // A Zoom meeting ID: 9 to 11 digits, written in groups as an invitation prints it ("559 000 0559") or not. The digits, or "".
   function meetingId(text) {
@@ -1323,7 +1331,7 @@
       // Element Call, section 12): the provider's own words are English.
       el("detail").textContent = m.agreement
         ? T("meeting.agreement_detail", "Joining as a guest accepts this server's Software and Services License Agreement: {address}", { address: m.agreement })
-        : m.error || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
+        : refusalWords(m.error) || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
       specs = [{ label: T("meeting.dismiss", "Dismiss"), className: "quiet", icon: "x-circle", onClick: leave }];
       if (asking) specs.push({ label: T("meeting.join_again", "Join again"), className: "primary", icon: "video", onClick: joinAgain });
       // Only on the page that started the join: another has no link to send back (an Element Call link's key is not in the status).

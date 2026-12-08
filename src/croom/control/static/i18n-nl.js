@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "nl", "words": {
   "meeting.connecting": "Het scherm van de ruimte maakt verbinding.",
   "meeting.couldnt_join": "Deelnemen mislukt",
   "meeting.couldnt_join_detail": "Het scherm van de ruimte kon niet deelnemen. Probeer het opnieuw, of neem deel via een andere link.",
+  "meeting.greenlight_recording": "Deze Greenlight-ruimte mag worden opgenomen, en de pagina vraagt iedereen om toestemming: de ruimte stemt niet in namens de mensen erin. De eigenaar kan „Allow room to be recorded” uitzetten in de instellingen van de ruimte",
   "meeting.couldnt_join_label": "Kon niet deelnemen aan {label}",
   "meeting.deny": "Weigeren",
   "meeting.dismiss": "Sluiten",

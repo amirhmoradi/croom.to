@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "zh", "words": {
   "meeting.connecting": "会议室的屏幕正在连接。",
   "meeting.couldnt_join": "无法加入",
   "meeting.couldnt_join_detail": "会议室的屏幕无法加入。请重试，或通过其他链接加入。",
+  "meeting.greenlight_recording": "此 Greenlight 房间可能会被录制，其页面会请每个人表示同意：会议室不会代替在场的人同意。房间的所有者可以在房间设置中关闭“Allow room to be recorded”",
   "meeting.couldnt_join_label": "无法加入 {label}",
   "meeting.deny": "拒绝",
   "meeting.dismiss": "关闭",

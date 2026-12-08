@@ -118,7 +118,8 @@ def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
         assert ("it is tested against a stand-in, and in calls on a real La Suite Meet in containers, with a made-up camera and microphone "
                 "and a host in the call on the same machine; never in a real room.") in text
         assert "nextcloud_talk joins Talk calls only on the servers meeting.nextcloud_talk_domains names" in text
-        assert "it is tested against a stand-in only, never against a real server." in text
+        assert "it is tested against a stand-in, and in meetings on a real BigBlueButton 4.0 in containers, with a made-up camera and microphone; never in a real room." in text
+        assert "A Greenlight room is joined only once its owner turns recording off" in text
         assert "The Pi's own time zone drives every clock and event time. Settings shows it and sets it, through the root helper" in text
         assert "Name, location, company, the Pi's own time zone, and the language of the room's screens." in text
         assert "nothing reads it" not in text and "also lists Teams" not in text and "also offers Teams" not in text

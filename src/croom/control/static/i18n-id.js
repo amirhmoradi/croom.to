@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "id", "words": {
   "meeting.connecting": "Layar ruangan sedang terhubung.",
   "meeting.couldnt_join": "Gagal bergabung",
   "meeting.couldnt_join_detail": "Layar ruangan gagal bergabung. Coba lagi, atau bergabung lewat tautan lain.",
+  "meeting.greenlight_recording": "Ruang Greenlight ini boleh direkam, dan halamannya meminta persetujuan setiap orang: ruangan tidak menyetujui atas nama orang-orang di dalamnya. Pemiliknya dapat mematikan “Allow room to be recorded” di pengaturan ruang tersebut",
   "meeting.couldnt_join_label": "Gagal bergabung ke {label}",
   "meeting.deny": "Tolak",
   "meeting.dismiss": "Tutup",

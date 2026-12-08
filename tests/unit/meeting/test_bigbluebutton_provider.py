@@ -16,6 +16,7 @@ from croom.meeting.providers.base import MeetingControlError, MeetingState  # no
 from croom.meeting.providers.bigbluebutton import (  # noqa: E402
     CODE_ASKED,
     CODE_WRONG,
+    GREENLIGHT_RECORDING,
     NOT_A_BBB_LINK,
     ONLY_LISTEN,
     RECORDING_ASKED,
@@ -182,7 +183,11 @@ class TestAGreenlightRoom:
     @pytest.mark.parametrize("setup, words", [
         (lambda stub: setattr(stub, "signed_in_only", True), "lets only signed-in users join"),
         (lambda stub: setattr(stub, "rooms", set()), "There is no room abc-def-ghi on the BigBlueButton server bbb.example.test"),
-        (lambda stub: setattr(stub, "recording_consent", True), RECORDING_ASKED),
+        # Greenlight's room allows recording (its own default since 3.x) and its page asks each person to agree: nothing is recorded
+        # yet, Greenlight asks and not BigBlueButton, and its owner can turn it off (found by the real run, T-016)
+        (lambda stub: setattr(stub, "recording_consent", True), "^This Greenlight room may be recorded, and its page asks each person "
+         "to agree: the room does not agree for the people in it. Its owner can turn off Allow room to be recorded in the room's "
+         "settings$"),
     ])
     async def test_a_room_greenlight_will_not_let_the_room_into_is_said(self, setup, words):
         stub = BbbStub(SERVER)
@@ -206,11 +211,15 @@ class TestASignedLink:
             assert provider.state == MeetingState.CONNECTED
             assert stub.status_calls == [] and stub.joined_as == ["Ana's laptop"]   # the signature covers the name
             assert info.meeting_id == "m1"
+            # the room's status (open on the local network) shows where the meeting is, never the link's signature (T-016 review)
+            assert info.meeting_url == f"https://{SERVER}/bigbluebutton/api/join" and "checksum" not in info.meeting_url
         finally:
             await shutdown(provider)
 
     @pytest.mark.parametrize("key, words", [
         ("invalidMeetingIdentifier", "The meeting is not running on bbb.example.test"),
+        # what BigBlueButton 4.0.2 answers for a meeting that was never created as well as one that was ended (seen on a real server)
+        ("meetingForciblyEnded", "The meeting is not running on bbb.example.test: it has not been started yet, or it has ended"),
         ("checksumError", "did not accept this join link's signature"),
         ("maxParticipantsReached", "The meeting is full"),
         ("somethingNew", r"refused the join \(somethingNew\)"),
@@ -282,6 +291,22 @@ class TestOnlyTheListedServers:
             assert "went on to elsewhere.example.test, which is not one of the room's BigBlueButton servers" in (
                 provider.current_meeting.error_message)
             assert any("elsewhere" in url for url in provider._test_stub.requests)      # it did load: what the documents say
+        finally:
+            await shutdown(provider)
+
+    async def test_a_refused_join_redirected_off_the_list_by_bbb_web_is_said_without_the_link(self):
+        """bbb-web sends a refused join to the link's errorRedirectUrl with errors= (an HTTP redirect, which the guard does not see);
+        a page there that answers with an error and no page (403, as on the real server) makes the TV's navigation fail. The room says
+        the refusal from its key, and never repeats the signed link in its words."""
+        stub = BbbStub(SERVER)
+        stub.join_error = "meetingForciblyEnded"
+        stub.error_redirect = "https://elsewhere.example.test/sorry"
+        provider = await provider_for(stub)
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                await join(provider, SIGNED)
+            assert str(raised.value) == "The meeting is not running on bbb.example.test: it has not been started yet, or it has ended"
+            assert provider.state == MeetingState.ERROR and "checksum" not in provider.current_meeting.error_message
         finally:
             await shutdown(provider)
 
@@ -378,6 +403,18 @@ class TestTheControls:
             assert await provider.set_mute(False) is False
             controls = await provider.control("mute")
             assert controls["mute"]["on"] is False and provider.current_meeting.is_muted is True
+        finally:
+            await shutdown(provider)
+
+    async def test_two_taps_in_a_row_both_reach_a_client_that_drops_a_second_press_within_half_a_second(self):
+        # BigBlueButton 4.0.2's microphone button drops a press that comes within 500 ms of the one before (seen on a real server):
+        # the room spaces its presses of that button
+        provider = await provider_for(BbbStub(SERVER, micDebounceMs=500))
+        try:
+            await join(provider, mic_on=False)
+            assert (await provider.control("mute"))["mute"]["on"] is True
+            assert (await provider.control("mute"))["mute"]["on"] is False
+            assert (await provider.control("mute"))["mute"]["on"] is True
         finally:
             await shutdown(provider)
 
@@ -507,3 +544,8 @@ class TestBuiltFromTheConfig:
         config = Config.from_dict({"meeting": {"platforms": ["bigbluebutton"]}})
         build_provider("bigbluebutton", config)
         assert "names no server" in caplog.text
+
+
+def test_greenlight_s_recording_words_are_not_the_client_s():
+    """A Greenlight room that allows recording is not a meeting being recorded: its words are its own (T-016 review)."""
+    assert GREENLIGHT_RECORDING != RECORDING_ASKED and "BigBlueButton asks" not in GREENLIGHT_RECORDING

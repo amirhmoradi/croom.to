@@ -1,0 +1,13 @@
+# The setup's mod/nginx/bbb/livekit.nginx, to LiveKit on port 18780.
+location /livekit/ {
+    proxy_pass http://host.docker.internal:18780/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "Upgrade";
+
+    proxy_read_timeout 60s;
+    proxy_send_timeout 60s;
+    client_body_timeout 60s;
+    send_timeout 60s;
+}
+

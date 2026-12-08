@@ -260,7 +260,12 @@ describe("home page", () => {
     for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
     const items = (l: (typeof LANG_CODES)[number]) => SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
-    expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
+    // in meetings on a real BigBlueButton 4.0 with Greenlight 3 in containers (T-016); Greenlight's own recording default said
+    expect(note("BigBlueButton")).toBe("Tested against a stand-in, and in meetings on a real server in containers, with a made-up camera and microphone. A Greenlight room is joined only once its owner turns recording off. Not yet in a real room.");
+    for (const l of LANG_CODES) {
+      const row = SITE_COPY[l].landing.works.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith("BigBlueButton"))!;
+      expect(row.note, l).toContain("Greenlight");
+    }
     // joined calls through La Suite Meet's own page on a real server in containers, under xvfb-run (T-017): said in every language,
     // in its works note, its privacy item and its two sovereignty sentences
     expect(note("La Suite Meet")).toBe("Tested against a stand-in, and in calls on a real server in containers, with a made-up camera and microphone. Not yet in a real room.");

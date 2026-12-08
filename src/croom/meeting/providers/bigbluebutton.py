@@ -15,7 +15,7 @@ import json
 import logging
 import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from croom.core.config import Config
 from croom.links import BigBlueButtonLink, jitsi_domain, jitsi_domains, link_bigbluebutton
@@ -32,6 +32,10 @@ CODE_WRONG = f"{CODE_ASKED}: the one that was typed is not it"
 ONLY_LISTEN = "The BigBlueButton server lets the room only listen, and nobody in the meeting would hear the room"
 RECORDING_ASKED = ("This meeting is recorded, and BigBlueButton asks each person to agree: the room does not agree for the people "
                    "in it")
+# A Greenlight room that allows recording (Greenlight 3's own default for a new room): nothing is recorded yet, and it is Greenlight's
+# join page that asks each person to agree. The room page says it in the table's language (meeting.greenlight_recording, app.js).
+GREENLIGHT_RECORDING = ("This Greenlight room may be recorded, and its page asks each person to agree: the room does not agree for "
+                        "the people in it. Its owner can turn off Allow room to be recorded in the room's settings")
 NOT_LET_IN = "The meeting's moderator did not let the room in"
 REMOVED = "A moderator removed the room from the meeting"
 OFF_LIST = "The meeting went on to {host}, which is not one of the room's BigBlueButton servers: add it in Settings, Meetings"
@@ -64,7 +68,8 @@ JOIN_ERRORS = {
     "invalidMeetingIdentifier": "The meeting is not running on {server}: it has not been started yet, or it has ended",
     "maxParticipantsReached": "The meeting is full",
     "guestDeniedAccess": NOT_LET_IN,
-    "meetingForciblyEnded": "The meeting was ended",
+    # BigBlueButton 4.0.2 answers this for a meeting that was never created as well as for one that was ended (seen on a real server)
+    "meetingForciblyEnded": "The meeting is not running on {server}: it has not been started yet, or it has ended",
     "mismatchCreateTimeParam": "This join link is for an earlier meeting of that name: ask for a new link",
 }
 
@@ -164,6 +169,7 @@ class BigBlueButtonProvider(MeetingProvider):
     PAGE_CALL_TIMEOUT_S = 10
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many reads in a row without the client, and the meeting is gone
+    MIC_SPACING_S = 0.7        # between two presses of the microphone's button (the client drops one within 500 ms)
 
     def __init__(self, servers: Sequence[str], room_name: str = "Conference Room", display=None):
         super().__init__()
@@ -174,10 +180,12 @@ class BigBlueButtonProvider(MeetingProvider):
         self._page = None
         self._guarded = None          # the page the guard is on
         self._left_for = ""           # an address the guard refused, while joining or in the meeting
+        self._redirected_to = ""      # where a server last redirected the TV's page (_on_response)
         self._join_task: Optional[asyncio.Task] = None
         self._watcher: Optional[asyncio.Task] = None
         self._muted = False
         self._camera_on = True
+        self._mic_pressed = float("-inf")   # when the room last pressed the microphone's button (monotonic)
         self._server = ""
         self._reset_meeting()
 
@@ -271,11 +279,25 @@ class BigBlueButtonProvider(MeetingProvider):
                 return
         await route.fallback()
 
+    def _on_response(self, response) -> None:
+        """Where a server's redirect of the TV's page goes (the guard sees only a navigation's first address): kept, so that a page
+        there that does not load (an error with nothing to show) is still said by where it went. It does not stop that page loading."""
+        try:
+            request = response.request
+            if not (300 <= response.status < 400 and request.is_navigation_request() and request.frame.parent_frame is None):
+                return
+            location = response.headers.get("location") or ""
+        except Exception:  # noqa: BLE001 - a response with no frame (a worker's) is no page
+            return
+        if location:
+            self._redirected_to = urljoin(response.url, location)
+
     async def _guard_on(self) -> None:
         if self._guarded is self._page:
             return
         await self._guard_off()
         await self._page.route("**/*", self._guard)
+        self._page.on("response", self._on_response)
         self._guarded = self._page
 
     async def _guard_off(self) -> None:
@@ -283,6 +305,7 @@ class BigBlueButtonProvider(MeetingProvider):
         if page is None:
             return
         try:
+            page.remove_listener("response", self._on_response)
             await page.unroute("**/*", self._guard)
         except Exception:  # noqa: BLE001 - the page may already be gone
             pass
@@ -397,7 +420,7 @@ class BigBlueButtonProvider(MeetingProvider):
         self._muted, self._camera_on = not mic_on, camera_on
         self._reset_meeting()
         self._server, self._left_for = link.server, ""
-        self._current_meeting = MeetingInfo(platform=self.name, meeting_id=link.meeting, meeting_url=link.url,
+        self._current_meeting = MeetingInfo(platform=self.name, meeting_id=link.meeting, meeting_url=link.page,
                                             is_camera_on=camera_on, is_muted=not mic_on)
         self._set_state(MeetingState.JOINING)
         logger.info(f"Joining the BigBlueButton meeting {link.meeting} on {link.server} ({link.kind})")
@@ -440,12 +463,20 @@ class BigBlueButtonProvider(MeetingProvider):
 
     async def _goto(self, url: str) -> None:
         """Send the TV's page to a page of the meeting; one the guard refuses is said in words."""
+        self._redirected_to = ""
         try:
             await self._page.goto(url, wait_until="commit")
         except Exception as e:  # noqa: BLE001
+            went = self._redirected_to
+            if not self._left_for and went and (not self._listed(went)[0] or self._ending(went) is not None):
+                # A server's redirect (bbb-web sends a refused join to the link's errorRedirectUrl) to a page that did not load: said
+                # by where it went, as the page would have been
+                self._left_for = went
             if self._left_for:
                 raise RuntimeError(self._left_words()) from e
-            raise RuntimeError(f"The BigBlueButton server {self._server} could not be reached ({str(e).splitlines()[0][:120]})") from e
+            # Playwright's words end with " at <address>": the address (a signed link) is not repeated to the table or the journal
+            why = (str(e).splitlines() or [type(e).__name__])[0].split(" at http", 1)[0]
+            raise RuntimeError(f"The BigBlueButton server {self._server} could not be reached ({why[:120]})") from e
 
     def _wait(self, why: str) -> None:
         """The lobby state, and what it waits for ("start", "host"), for the table to say."""
@@ -493,7 +524,7 @@ class BigBlueButtonProvider(MeetingProvider):
         if isinstance(settings, dict) and str(settings.get("recording_consent")).lower() == "true":
             # Greenlight's page asks each person to tick that they agree to the recording; the room does not tick it for the people
             # in it (spec, decision 9)
-            raise RuntimeError(RECORDING_ASKED)
+            raise RuntimeError(GREENLIGHT_RECORDING)
         body: Dict[str, Any] = {"name": display_name}
         if passcode:
             body["access_code"] = passcode
@@ -737,6 +768,12 @@ class BigBlueButtonProvider(MeetingProvider):
         if current is None:
             raise MeetingControlError("BigBlueButton shows no microphone button")
         if current != muted:
+            # BigBlueButton 4.0's microphone button drops a press within half a second of the one before (its toggle is debounced,
+            # TOGGLE_MUTE_DEBOUNCE_TIME 500 ms, leading edge only; seen on a real 4.0.2 server): the room's presses are spaced
+            wait = self._mic_pressed + self.MIC_SPACING_S - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            self._mic_pressed = time.monotonic()
             await self._try_press("unmuteMicButton" if current else "muteMicButton")
             await self._confirm("muted", bool(muted), self.CONFIRM_S,
                                 "BigBlueButton did not mute the microphone" if muted

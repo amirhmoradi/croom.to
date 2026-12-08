@@ -3,6 +3,7 @@ joins, is joined, and a link to any other host is not; an access code is any one
 what a waiting room waits for; and Settings holds the platform and the servers. No BigBlueButton server is asked anything here."""
 
 import json
+import logging
 
 import pytest
 import yaml
@@ -111,6 +112,21 @@ class TestAccessCode:
         await wait_until(lambda: meeting.state.value == "error")
         said = (await (await client.get("/api/status")).json())["meeting"]
         assert said["state"] == "error" and said["error"] == "BigBlueButton needs the room's access code" and said["url"] == LINK
+
+    @pytest.mark.parametrize("url, journaled", [
+        (SIGNED, "the BigBlueButton meeting m1 on bbb.example.org"),
+        (LINK, "the BigBlueButton room abc-def-ghi on bbb.example.org"),
+    ])
+    async def test_a_failed_join_is_written_to_the_journal_without_the_link_s_signature(self, client_factory, caplog, url, journaled):
+        # a signed link's checksum lets anyone who reads it join as whom it names, a moderator's link with a moderator's rights
+        caplog.set_level(logging.ERROR)
+        meeting = BbbRoom()
+        meeting.fail_with = RuntimeError("The meeting is full")
+        client = await client_factory(make_service(meeting=meeting))
+        assert (await client.post("/api/meeting/join", json={"url": url})).status == 202
+        await wait_until(lambda: "Join failed for" in caplog.text)
+        assert f"Join failed for {journaled}: The meeting is full" in caplog.text
+        assert "abc123" not in caplog.text and "checksum" not in caplog.text
 
 
 class TestWaiting:
