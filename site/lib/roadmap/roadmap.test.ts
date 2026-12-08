@@ -20,29 +20,23 @@ describe("roadmap", () => {
     for (const id of ROADMAP_IDS) expect(ROADMAP.some((i) => i.id === id), id).toBe(true);
   });
 
-  test("next: eleven items, in their order; ideas: eight; what a room does today: the home page's nine features", () => {
+  test("next: eleven items, in their order; ideas: two; what a room does today: the home page's nine features", () => {
     expect(ROADMAP.filter((i) => i.status === "next").map((i) => i.id)).toEqual([
       "real-hardware",
       "zoom-outside-hosts",
       "ai-with-your-provider",
       "door-sign-https",
-      "caldav-calendars",
-      "notes-on-your-network",
-      "bigbluebutton",
       "la-suite-meet",
-      "building-systems",
-      "fleet-alerts",
-      "updates-from-your-mirror",
-    ]);
-    expect(ROADMAP.filter((i) => i.status === "idea").map((i) => i.id)).toEqual([
-      "webex",
-      "settings-in-more-languages",
       "nextcloud-talk",
       "element-call",
       "jitsi-own-transcripts",
       "signed-releases",
       "notes-to-your-tools",
       "report-a-problem",
+    ]);
+    expect(ROADMAP.filter((i) => i.status === "idea").map((i) => i.id)).toEqual([
+      "webex",
+      "settings-in-more-languages",
     ]);
     const shipped = ROADMAP.filter((i) => i.status === "shipped");
     expect(shipped.map((i) => i.id)).toEqual([...SHIPPED_IDS]);
@@ -53,8 +47,10 @@ describe("roadmap", () => {
 
   test("English: what is built is not promised again, and what is only tested says so", () => {
     const en = Object.fromEntries(ROADMAP.map((i) => [i.id, i.text.en]));
-    expect(en["real-hardware"].body).toContain("So are HTTPS on the room's pages, the room's screens in other languages, joining Microsoft Teams and Meeting notes.");
-    expect(en["real-hardware"].body).toContain("no room has been in a real Teams meeting, and no room has taken notes with a real microphone");
+    expect(en["real-hardware"].body).toContain("So are HTTPS on the room's pages, the room's screens in other languages, joining Microsoft Teams, Jitsi Meet and BigBlueButton, Meeting notes, calendars on your own server (CalDAV), the room's state for building systems (MQTT), updates from a mirror and the dashboard's metrics and alerts.");
+    expect(en["real-hardware"].body).toContain("CalDAV against Radicale and Nextcloud; MQTT against Mosquitto and Home Assistant; a mirror on Forgejo; the metrics and alerts with Prometheus, Grafana and ntfy;");
+    expect(en["real-hardware"].body).toContain("BigBlueButton was tested against a stand-in only.");
+    expect(en["real-hardware"].body).toContain("no room has been in a real Teams or BigBlueButton meeting, and no room has taken notes with a real microphone");
     expect(en["ai-with-your-provider"].title).toBe("More AI help in the room, with the provider you choose");
     expect(en["ai-with-your-provider"].body).toContain("Meeting notes are built");
     expect(en["ai-with-your-provider"].body).toContain("kept in the room or also mailed to the meeting's organizer. Next: live captions and translation.");
@@ -64,10 +60,12 @@ describe("roadmap", () => {
     expect(en["webex"].body).not.toContain("Teams");
     expect(en["settings-in-more-languages"].body).toContain("are still in English");
     // What is only planned says so, and what exists today is not promised again.
-    expect(en["caldav-calendars"].body).toStartWith("A room reads Google Calendar or Microsoft 365 today. Next:");
-    expect(en["notes-on-your-network"].body).toStartWith("Meeting notes can already use a speech service and a language model on your own machines. Next:");
-    expect(en["updates-from-your-mirror"].body).toContain("only when someone presses Update, and fetches it from GitHub");
-    expect(en["building-systems"].body).toContain("never a picture or a sound");
+    expect(en["notes-to-your-tools"].body).toContain("can be mailed to the meeting's organizer. Next: send them to");
+    for (const id of ["la-suite-meet", "nextcloud-talk", "element-call", "jitsi-own-transcripts", "signed-releases", "notes-to-your-tools", "report-a-problem"])
+      expect(en[id].body, id).not.toMatch(/\b(is|are|was|were) (built|designed|tested)\b|\bready to\b/i);
+    // Built in the integrations wave: off the roadmap, and on the list of what is tested only.
+    for (const id of ["caldav-calendars", "notes-on-your-network", "bigbluebutton", "building-systems", "fleet-alerts", "updates-from-your-mirror"])
+      expect(en[id], id).toBeUndefined();
   });
 
   test("the page's metadata within limits (title 60 at most, description 50 to 160)", () => {
