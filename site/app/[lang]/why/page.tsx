@@ -47,7 +47,7 @@ export default async function WhyPage({ params }: Props) {
         ))}
       </div>
 
-      <nav aria-label={w.title} className="mt-10 grid gap-3 sm:grid-cols-2">
+      <nav aria-label={w.title} className="mt-10 breakout grid gap-3 sm:grid-cols-2">
         {[
           { href: `/${lang}/cost`, title: COST_COPY[lang].title, link: COST_COPY[lang].home.link },
           { href: `/${lang}/sovereignty`, title: SOVEREIGNTY_COPY[lang].title, link: SOVEREIGNTY_COPY[lang].home.link },

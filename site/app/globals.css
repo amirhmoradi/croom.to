@@ -12,6 +12,27 @@
 
   --font-sans: "Lexend Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", monospace;
+
+  /*
+   * Three widths, and only these, all on one center line:
+   * page:    the frame of every page (header, footer, the home page's bands);
+   * wide:    tables, card grids, the calculator, the home page's sections;
+   * reading: running text, about 75 characters of Lexend at 18 px.
+   * Classes: max-w-page, max-w-wide, max-w-reading, and `breakout` below.
+   */
+  --container-page: 80rem;
+  --container-wide: 64rem;
+  --container-reading: 48rem;
+}
+
+/*
+ * A table, a card grid or the calculator inside a reading page: wide when the
+ * screen has room, centered on the text column; as wide as the column on a
+ * phone. Only on a block whose parent spans the whole column.
+ */
+@utility breakout {
+  width: min(var(--container-wide), 100vw - 2rem);
+  margin-inline: calc((100% - min(var(--container-wide), 100vw - 2rem)) / 2);
 }
 
 /*
