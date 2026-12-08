@@ -1,7 +1,8 @@
 # Nextcloud Talk, on servers the organization names
 
 **Date:** 2026-12-08. **Status:** approved by the owner as a roadmap item on 2026-12-08 (from the integrations research of
-2026-12-07); phase 1, written before the code. Building waits for a second go-ahead.
+2026-12-07); written before the code. The owner decided the three questions of section 9 on 2026-12-08, each as recommended, and
+the build followed.
 **Builds on:** [`2026-11-29-jitsi-meet-design.md`](2026-11-29-jitsi-meet-design.md) (a self-hosted call service, a list of servers,
 the passcode card, the waits), `2026-12-07-bigbluebutton-design.md` (on its pull request, #93: driving a call service's own page
 on the TV, every page on the list, a recording consent the room does not give), `2026-10-07-tv-screensaver-and-one-page-design.md`
@@ -286,7 +287,17 @@ after a press; the hand; the lobby lifted by the moderator and the room removed 
 each); the consent box with `recording_consent` set; the call ended for everyone; the same on Talk 22; then the same with the
 high-performance backend, whose signaling host is the one new connection.
 
-## 9. Open questions for the owner
+## 9. Decided by the owner on 2026-12-08
+
+The owner took the recommendation in each of the three, on 2026-12-08:
+
+1. **Guests only.** The room joins only conversations open to guests, as decision 6 says; a room signed in to Nextcloud is not
+   built (section 6).
+2. **The room starts the call** when none is going on and Talk lets it, as decision 7 says; **Start call silently** is not built.
+3. **The English page only.** The room asks Talk's page in English with `forceLanguage=en` and ends the join in words when the page
+   is in another language, as decision 2 says.
+
+The three questions are kept below as they were put to the owner.
 
 1. **Guests only, or also a room signed in to Nextcloud?** As a guest the room joins only conversations open to guests. A Talk link
    that Nextcloud Calendar puts in a booking may be for a conversation of invited people, which a guest cannot join (decision 6). A
