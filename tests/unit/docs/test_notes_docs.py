@@ -172,3 +172,21 @@ def test_it_is_said_to_be_verified_against_stand_ins_only():
     assert "Tried once by hand, outside the tests, in containers on a development machine" in SECTION_FLAT
     row = next(line for line in REFERENCE.splitlines() if line.startswith("| Meeting notes' services and **Check** |"))
     assert "Tested against a stand-in" in row and "No real provider" in row
+
+
+def test_the_time_limits_are_the_codes():
+    # 2026-12-08: the language model's limit is a setting; the speech service and Check's short requests keep 180 seconds
+    from croom.notes.check import CHECK_TIMEOUT_S
+    from croom.notes.providers.base import DEFAULT_TIMEOUT_S
+
+    defaults = NotesConfig()
+    assert BY_PATH["notes.text_timeout_seconds"].range == (60, 3600) and defaults.text_timeout_seconds == 1200
+    assert "`text_timeout_seconds` (1200, 60 to 3600)" in SECTION_FLAT
+    assert DEFAULT_TIMEOUT_S == CHECK_TIMEOUT_S == 180
+    assert "Each request to the speech service, a piece of ten minutes at most, is given 180 seconds" in SECTION_FLAT
+    assert ("The long text is given **Language model time limit (seconds)**; the speech service and the short text, 180 seconds"
+            in SECTION_FLAT)
+    assert ("\"A text as long as an hour's meeting: the model did not answer within 1200 seconds, the Language model time limit. "
+            "Notes of a long meeting may not be written in that time: raise the limit in Settings, or use a faster server or a smaller "
+            "model\"") in SECTION_FLAT
+    assert "\"The speech service's answer could not be read as a transcription\"" in SECTION_FLAT
