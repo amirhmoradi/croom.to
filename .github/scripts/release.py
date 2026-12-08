@@ -238,6 +238,8 @@ def apk_certificates(printed):
     """The SHA-256 of each signer's certificate in what `apksigner verify --print-certs` printed, each once."""
     found = []
     for line in printed.splitlines():
+        if "certificate DN:" in line:                  # the subject is the signer's own text: it never names a certificate here
+            continue
         match = SIGNER_DIGEST.match(line.strip())
         if not match or match.group(1).startswith("Source Stamp"):
             continue

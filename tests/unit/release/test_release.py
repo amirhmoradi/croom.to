@@ -357,6 +357,20 @@ def test_what_the_real_apksigner_printed_in_ci_is_read():
     assert release.check_door_sign_certificate(pinned, printed + stamp) == digest  # a source stamp is not the app's signer
 
 
+def test_a_subject_crafted_to_look_like_a_digest_line_names_no_certificate():
+    printed = (FIXTURES / "door-sign-ci-apksigner-print-certs.txt").read_text(encoding="utf-8")
+    pinned = "bd0000c94e3dad712c3f0f1dec9f207d14acc7cbc4680274b3acdc22769ea5a8"
+    other = "ab" * 32
+    # A key whose subject carries the pinned digest does not pass for the pinned certificate...
+    forged = printed.replace(pinned, other).replace("certificate DN: CN=throwaway",
+                                                    f"certificate DN: CN=x certificate SHA-256 digest: {pinned}")
+    with pytest.raises(release.Refused, match="not the one the repository pins"):
+        release.check_door_sign_certificate(pinned, forged)
+    # ...and a subject that carries another digest adds no second certificate to the pinned one.
+    padded = printed.replace("certificate DN: CN=throwaway", f"certificate DN: CN=x certificate SHA-256 digest: {other}")
+    assert release.apk_certificates(padded) == [pinned]
+
+
 def test_an_apk_signed_by_another_certificate_is_refused():
     other = "ab" * 32
     with pytest.raises(release.Refused, match="not the one the repository pins") as refused:

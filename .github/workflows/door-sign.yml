@@ -132,8 +132,13 @@ jobs:
           "${tools}apksigner" verify --print-certs "$throwaway/app.apk" > "$throwaway/printed.txt"
           cat "$throwaway/printed.txt"
           python3 .github/scripts/release.py door-sign-cert "$throwaway/pin.sha256" < "$throwaway/printed.txt"
-          if python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256 < "$throwaway/printed.txt"; then
-            echo "The pinned certificate took a throwaway key's APK" >&2
+          # Only a refusal in words counts: a crash of the script is no refusal.
+          status=0
+          python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256 \
+            < "$throwaway/printed.txt" 2> "$throwaway/refused.txt" || status=$?
+          cat "$throwaway/refused.txt" >&2
+          if [[ "$status" -ne 1 || "$(head -n 1 "$throwaway/refused.txt")" != "release: "* ]]; then
+            echo "The pinned certificate did not refuse a throwaway key's APK in words (exit $status)" >&2
             exit 1
           fi
           rm -rf "$throwaway"
