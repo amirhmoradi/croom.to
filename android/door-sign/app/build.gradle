@@ -1,5 +1,8 @@
 plugins {
     id "com.android.application"
+    // The release's bill of materials (docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md): a build tool only,
+    // nothing of it is in the APK. .github/workflows/door-sign.yml runs its task.
+    id "org.cyclonedx.bom" version "3.6.1"
 }
 
 // The release key (README, "Releases and the signing key"): from keystore.properties beside settings.gradle, or from the
@@ -68,4 +71,9 @@ dependencies {
     testImplementation "junit:junit:4.13.2"
     // Android's org.json is a stub in unit tests on the JVM: the same API from Maven
     testImplementation "org.json:json:20231013"
+}
+
+// What the release APK carries: the release variant's runtime libraries, not the tests' or the build's
+tasks.named("cyclonedxDirectBom") {
+    includeConfigs = ["releaseRuntimeClasspath"]
 }

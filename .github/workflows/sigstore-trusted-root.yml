@@ -1,0 +1,74 @@
+# Sigstore's trusted root, which the room's software carries
+# (src/croom/admin/sigstore-trusted-root.json;
+# docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md, 3.6).
+#
+# A room verifies the next version's signature with the trusted root of the
+# version it runs, never with one a mirror serves. So the file is in the
+# repository, and the release jobs verify each new signature against it as
+# well. Every week this fetches Sigstore's current one through Sigstore's TUF
+# repository (`gh attestation trusted-root`, whose TUF client checks the chain
+# of signed metadata), keeps the public instance's (not GitHub's own), and
+# opens a pull request when it changed. Nothing is merged here.
+#
+# A pull request a workflow opens starts no checks of its own: close and
+# reopen it to run them. Opening one needs the repository setting "Allow
+# GitHub Actions to create and approve pull requests" (the owner's).
+#
+# House rules, as in ci.yml: actions are pinned by commit SHA, checkout leaves
+# no credentials behind, every job has a time limit. This job writes one
+# branch, sigstore-trusted-root, and one pull request.
+
+name: Sigstore trusted root
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sigstore-trusted-root
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Fetch Sigstore's trusted root and propose it when it changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FILE: src/croom/admin/sigstore-trusted-root.json
+      BRANCH: sigstore-trusted-root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch it
+        run: |
+          gh attestation trusted-root > "$RUNNER_TEMP/trusted-roots.jsonl"
+          python3 .github/scripts/release.py trusted-root "$RUNNER_TEMP/trusted-roots.jsonl" "$FILE"
+
+      - name: Propose it when it changed
+        run: |
+          if git diff --quiet -- "$FILE"; then
+            echo "Sigstore's trusted root has not changed."
+            exit 0
+          fi
+          git diff --stat -- "$FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -m "chore(release): Sigstore's trusted root, as Sigstore publishes it on $(date -u +%Y-%m-%d)" -- "$FILE"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --force origin "HEAD:refs/heads/$BRANCH"
+          if [[ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]]; then
+            gh pr create --base main --head "$BRANCH" --title "chore(release): Sigstore's trusted root changed" \
+              --body "Sigstore's trusted root changed. The room's software carries it (\`$FILE\`) and verifies the next version's signature with it; the release jobs verify each new signature against it too (docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md, 3.6). Fetched with \`gh attestation trusted-root\` by the weekly workflow. A pull request a workflow opens starts no checks of its own: close and reopen it to run them."
+          fi

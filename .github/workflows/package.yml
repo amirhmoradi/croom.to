@@ -1,20 +1,40 @@
 # The croom package: the room computer's installer as a .deb (packaging/,
 # docs/superpowers/specs/2026-11-29-system-package-design.md).
 #
-#   build    packs croom_<version>_all.deb and keeps it as a workflow artifact
-#   check    installs that very file with apt in a container of each system,
-#            and on Debian 13 and Ubuntu 24.04 lives its whole life: croom-setup,
-#            the room it starts, a newer package over it, apt remove, apt purge
-#   release  on a tag v* only: attaches the file to a DRAFT release for the tag
+#   build           packs croom_<version>_all.deb, writes its bill of materials
+#                   (croom_<version>_all.cdx.json) and keeps both as a workflow
+#                   artifact
+#   check           installs that very file with apt in a container of each
+#                   system, and on Debian 13 and Ubuntu 24.04 lives its whole
+#                   life: croom-setup, the room it starts, a newer package over
+#                   it, apt remove, apt purge
+#   room-sbom       installs the commit in a fresh venv as a room's update does,
+#                   on Python 3.11 and 3.13, amd64 and arm64, and lists what pip
+#                   chose (cyclonedx-py) and the browser Playwright downloads
+#   dashboard-sbom  lists the dashboard's libraries from its lock files
+#                   (cyclonedx-npm), builds its image as an operator would and
+#                   lists what is in it (Syft)
+#   sbom            joins those lists: croom-<version>-room.cdx.json and
+#                   croom-dashboard-<version>.cdx.json
+#   release         on a tag v* only, in the `release` environment, after the
+#                   owner approves the run: writes the release statement, signs
+#                   every file keyless (Sigstore), verifies each signature as a
+#                   person and as a room would, and attaches the files and their
+#                   bundles to a DRAFT release for the tag
 #
-# When it runs: on a pull request that touches the package or the installer,
-# on demand, and on a tag v*. Nothing here tags or publishes: the owner tags,
-# reads the draft release and publishes it.
+# Signed releases and the bills of materials:
+# docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md.
+#
+# When it runs: on a pull request that touches the package, the installer or
+# the release scripts, on demand, and on a tag v*. Nothing here tags or
+# publishes: the owner tags, approves the release job, reads the draft release
+# and publishes it.
 #
 # House rules, as in ci.yml: the workflow only reads the repository (the
 # release job alone may write, and only on a tag), actions are pinned by
 # commit SHA, checkout leaves no credentials behind, every job has a time
-# limit.
+# limit. Only the release job may ask GitHub for an identity token, which is
+# what a keyless signature is made with.
 
 name: Package
 
@@ -26,6 +46,9 @@ on:
       - "installer/install.sh"
       - "pyproject.toml"
       - ".github/scripts/pc_install_check.sh"
+      - ".github/scripts/sbom.py"
+      - ".github/scripts/release.py"
+      - ".github/scripts/sign_release_files.sh"
       - ".github/workflows/package.yml"
   push:
     tags: ["v*"]
@@ -50,6 +73,8 @@ jobs:
       # and the script refuses what cannot be a package's version.
       CROOM_PACKAGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       CROOM_PACKAGE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,6 +87,15 @@ jobs:
           cat dist/*.sha256
           dpkg-deb --info dist/*.deb
           dpkg-deb --contents dist/*.deb
+
+      # The package's own list: its fields, every file with its SHA-256, and
+      # what it depends on by name (apt chooses the versions on the machine).
+      - name: The package's bill of materials
+        id: version
+        run: |
+          version=$(dpkg-deb --field dist/*.deb Version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/sbom.py deb dist/*.deb "dist/croom_${version}_all.cdx.json"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -136,16 +170,163 @@ jobs:
         if: failure()
         run: python3 .github/scripts/name_failures.py "$RUNNER_TEMP/package-report/junit.xml"
 
-  release:
-    # Only on a tag, and only after every check: the package and its SHA-256
-    # go to a draft release for that tag. A draft is seen by the repository's
-    # maintainers alone until one of them publishes it. If the owner has
-    # already made a release for the tag, the files are attached to it.
-    name: Attach to a draft release
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
-    needs: [build, check]
+  room-sbom:
+    # What pip chose for the tagged commit on the day of the release, on the
+    # room computers' two Python versions and two processors. A room that
+    # builds this version later may get newer libraries: the room's
+    # dependencies are ranges (pyproject.toml), and the joined file says so.
+    name: The room's libraries (Python ${{ matrix.python }}, ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.11", arch: amd64, runner: ubuntu-24.04 }
+          - { python: "3.13", arch: amd64, runner: ubuntu-24.04 }
+          - { python: "3.11", arch: arm64, runner: ubuntu-24.04-arm }
+          - { python: "3.13", arch: arm64, runner: ubuntu-24.04-arm }
+    env:
+      LABEL: py${{ matrix.python }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      # The room's update runs `pip install git+<source>@<commit>` in a new
+      # venv (src/croom/admin/update.py); this is the same install from the
+      # checkout of that commit. The lister runs from a venv of its own, so
+      # that it is not in the list.
+      - name: Install the commit as a room's update does, and list what pip chose
+        run: |
+          python -m venv "$RUNNER_TEMP/room"
+          "$RUNNER_TEMP/room/bin/pip" install --no-input --disable-pip-version-check .
+          python -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --no-input --disable-pip-version-check "cyclonedx-bom==9.0.2"
+          mkdir -p sbom
+          "$RUNNER_TEMP/tools/bin/cyclonedx-py" environment --sv 1.6 --of JSON --output-reproducible \
+            -o "sbom/$LABEL.cdx.json" "$RUNNER_TEMP/room/bin/python"
+          python3 .github/scripts/sbom.py playwright "$RUNNER_TEMP/room" "sbom/$LABEL-browser.cdx.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: room-sbom-${{ matrix.python }}-${{ matrix.arch }}
+          path: sbom/
+          if-no-files-found: error
+          retention-days: 30
+
+  dashboard-sbom:
+    # No dashboard image is published: the release carries the list of what
+    # is in the image CI builds from the tag, and that image's ID. An
+    # operator's own build pulls node:20-bookworm-slim on its own day, so its
+    # ID differs; the list is what to compare.
+    name: The dashboard's libraries and image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20" # the version the dashboard's Docker image runs
+
+      # What ships, not the build tools: the web app's libraries are bundled
+      # into its files, the backend's are in the image.
+      - name: The backend's and the web app's libraries, from their lock files
+        run: |
+          mkdir -p "$RUNNER_TEMP/sbom"
+          for part in backend frontend; do
+            (cd "src/croom-dashboard/$part" && npx --yes "@cyclonedx/cyclonedx-npm@7.0.1" --package-lock-only --omit dev \
+              --spec-version 1.6 --output-format JSON --output-reproducible --output-file "$RUNNER_TEMP/sbom/dashboard-$part.cdx.json")
+          done
+
+      - name: Build the image as an operator would
+        run: |
+          docker build -f deploy/dashboard/Dockerfile -t croom-dashboard:release .
+          docker image inspect --format '{{.Id}}' croom-dashboard:release | tee "$RUNNER_TEMP/sbom/image-id"
+
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: croom-dashboard:release
+          format: cyclonedx-json
+          output-file: ${{ runner.temp }}/sbom/dashboard-image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard-sbom
+          path: ${{ runner.temp }}/sbom/
+          if-no-files-found: error
+          retention-days: 30
+
+  sbom:
+    name: Join the bills of materials
+    needs: [build, room-sbom, dashboard-sbom]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: room-sbom-*
+          merge-multiple: true
+          path: room
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dashboard-sbom
+          path: dashboard
+
+      - name: Join them
+        run: |
+          mkdir -p sboms
+          python3 .github/scripts/sbom.py merge --name croom --version "$VERSION" --root croom \
+            --property "croom:commit=$COMMIT" \
+            --true-of "The libraries pip chose for this commit on the day of the release, on Python 3.11 and 3.13, amd64 and arm64 (croom:found-in names where each was found), and the browser Playwright downloads. A room that builds this version later may get newer libraries: the room's dependencies are version ranges." \
+            "sboms/croom-$VERSION-room.cdx.json" room/*.cdx.json
+          python3 .github/scripts/sbom.py merge --name croom-dashboard --version "$VERSION" \
+            --property "croom:commit=$COMMIT" --property "croom:image-id=$(cat dashboard/image-id)" \
+            --true-of "The dashboard's backend and web app libraries from their lock files, and what Syft found in the image CI built from this commit (croom:image-id). No dashboard image is published: an operator's own build has another ID." \
+            "sboms/croom-dashboard-$VERSION.cdx.json" dashboard/*.cdx.json
+          ls -l sboms
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: croom-sboms
+          path: sboms/
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    # Only on a tag, and only after every check. The job waits in the
+    # `release` environment for the owner's approval: a signature made before
+    # the owner looks would be valid whether or not the draft is ever
+    # published. It refuses to sign if the environment asks for no reviewer
+    # (GitHub creates a missing environment with no protection). Then: the
+    # release statement, a Sigstore bundle beside every file, each bundle
+    # verified, and the files to a draft release for that tag. A draft is
+    # seen by the repository's maintainers alone until one of them publishes
+    # it. If the owner has already made a release for the tag, the files are
+    # attached to it.
+    name: Sign and attach to a draft release
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: [build, check, sbom]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
     # One at a time for a tag, across workflows: whatever else attaches files
     # to the same release must find the draft this made, not make a second.
     concurrency:
@@ -153,22 +334,54 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      id-token: write   # the keyless signature: Fulcio issues a certificate against this job's token
+      actions: read     # the gate reads the environment's protection rules
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
+      COMMIT: ${{ github.sha }}
+      WORKFLOW: package.yml
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse to sign unless the release environment waits for a reviewer
+        run: gh api "repos/$GH_REPO/environments/release" | python3 .github/scripts/release.py gate
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: croom-package
           path: dist
 
-      - name: Attach the package
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: croom-sboms
+          path: dist
+
+      - name: The release statement
         run: |
           cd dist && sha256sum --check ./*.sha256
+          python3 ../.github/scripts/release.py statement --repository "https://github.com/$GH_REPO" --tag "$TAG" --commit "$COMMIT" \
+            --out . ./croom-*-room.cdx.json ./croom_*_all.cdx.json ./croom-dashboard-*.cdx.json
+          cat ./croom-*.release.json
+
+      # The installer's own pinned cosign (it checks the binary's SHA-256).
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign each file and verify it as a person and as a room would
+        run: |
+          python3 -c "import cryptography" 2> /dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-cryptography; }
+          cd dist && bash ../.github/scripts/sign_release_files.sh ./*.deb ./*.cdx.json ./*.release.json
+
+      - name: Attach the files and their signatures
+        run: |
+          cd dist
+          files=(./*.deb ./*.sha256 ./*.cdx.json ./*.release.json ./*.sigstore.json)
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" ./*.deb ./*.sha256 --clobber
+            gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" ./*.deb ./*.sha256 --draft --verify-tag --title "Croom $TAG" \
-              --notes "The room computer's installer as a package. Install it with \`sudo apt install ./<file>.deb\`, then run \`sudo croom-setup\`. What it does and does not do, and what was checked: docs/reference.md, \"Install from the package\"."
+            gh release create "$TAG" "${files[@]}" --draft --verify-tag --title "Croom $TAG" \
+              --notes "The room computer's installer as a package. Install it with \`sudo apt install ./<file>.deb\`, then run \`sudo croom-setup\`. What it does and does not do, and what was checked: docs/reference.md, \"Install from the package\". Each file has a Sigstore signature beside it (.sigstore.json), made by this repository's release workflow, and the release carries CycloneDX bills of materials (.cdx.json): how to check them is in docs/reference.md, \"Check a release\"."
           fi
