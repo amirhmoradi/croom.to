@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "pt", "words": {
   "meeting.connecting": "A tela da sala está se conectando.",
   "meeting.couldnt_join": "Não foi possível entrar",
   "meeting.couldnt_join_detail": "A tela da sala não conseguiu entrar. Tente de novo ou entre por outro link.",
+  "meeting.greenlight_recording": "Esta sala do Greenlight pode ser gravada, e a página dela pede que cada pessoa concorde: a sala não concorda pelas pessoas que estão nela. O dono dela pode desligar “Allow room to be recorded” nas configurações da sala",
   "meeting.couldnt_join_label": "Não foi possível entrar em {label}",
   "meeting.deny": "Recusar",
   "meeting.dismiss": "Fechar",

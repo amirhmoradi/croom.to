@@ -259,7 +259,12 @@ describe("home page", () => {
     // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
     for (const word of ["BigBlueButton", "La Suite Meet", "Nextcloud Talk", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
-    expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
+    // in meetings on a real BigBlueButton 4.0 with Greenlight 3 in containers (T-016); Greenlight's own recording default said
+    expect(note("BigBlueButton")).toBe("Tested against a stand-in, and in meetings on a real server in containers, with a made-up camera and microphone. A Greenlight room is joined only once its owner turns recording off. Not yet in a real room.");
+    for (const l of LANG_CODES) {
+      const row = SITE_COPY[l].landing.works.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith("BigBlueButton"))!;
+      expect(row.note, l).toContain("Greenlight");
+    }
     expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
     expect(note("Nextcloud Talk")).toBe("Tested against a stand-in, and in calls on a real server in containers, with a made-up camera and microphone and nobody else in them. Not yet in a real room.");
     // Nextcloud Talk's privacy item, once in each language, never says no page off the list loads: a redirect from the server does,

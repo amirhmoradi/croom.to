@@ -76,7 +76,7 @@ describe("sovereignty", () => {
       "no company behind it and no support line", "Zoom reviews that app"]) expect(others).toContain(words);
     const inHouse = c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a;
     expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or Element Call server that you host.");
-    expect(inHouse).toContain("The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only.");
+    expect(inHouse).toContain("The same goes for La Suite Meet on a server of yours, a join tested against a stand-in only, and for BigBlueButton, a join tested against a stand-in and in meetings on a real server in containers.");
     expect(inHouse).toContain("And for Element Call on a server of yours, a join tested against a stand-in, and made once in containers, alone in the call.");
     expect(inHouse).toContain("A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them");
     expect(inHouse).toContain("not yet in a real room");
@@ -101,6 +101,9 @@ describe("sovereignty", () => {
     }
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "that join is tested against a stand-in, and in calls on a real server in containers with nobody else in them, never in a real room."
+    );
+    expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
+      "It also joins BigBlueButton on servers you name, in the same way; that join is tested against a stand-in, and in meetings on a real server in containers, never in a real room."
     );
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."

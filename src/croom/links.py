@@ -211,12 +211,25 @@ class BigBlueButtonLink:
     """A link to a BigBlueButton meeting on one of the room's servers: the server (the list's entry), the kind ("greenlight", a
     Greenlight 3 room; "signed", a join link signed with the server's secret), the meeting (the room's ID or the meeting's ID), the
     address the room opens (https; for Greenlight its join page, for a signed link the link as written, since its signature covers
-    the query), and for Greenlight the path it is installed under ("" at the root)."""
+    the query), and for Greenlight the path it is installed under ("" at the root). A signed link's checksum lets anyone who reads it
+    join as whom it names (a moderator's link, with a moderator's rights): `page`, the address the room's status shows, and `journal`,
+    the words the journal writes, never hold it."""
 
     __slots__ = ("server", "kind", "meeting", "url", "root")
 
     def __init__(self, server: str, kind: str, meeting: str, url: str, root: str = ""):
         self.server, self.kind, self.meeting, self.url, self.root = server, kind, meeting, url, root
+
+    @property
+    def page(self) -> str:
+        """The meeting's address without a signed link's query: Greenlight's join page, or the server's join call alone."""
+        return self.url if self.kind == "greenlight" else self.url.split("?", 1)[0]
+
+    @property
+    def journal(self) -> str:
+        """The meeting as the journal names it: Greenlight's room, or a signed link's meeting, and its server."""
+        what = "room" if self.kind == "greenlight" else "meeting"
+        return f"the BigBlueButton {what} {self.meeting} on {self.server}"
 
     def __repr__(self) -> str:
         return f"BigBlueButtonLink({self.server!r}, {self.kind!r}, {self.meeting!r})"
@@ -499,3 +512,18 @@ def element_call_journal(url: str, domains) -> str:
     """A link as the journal may write it: an Element Call call by its name and server (its key never), any other link as it is."""
     found = link_element_call(url, domains)
     return found.journal if found is not None else str(url)
+
+
+def join_journal(url: str, element_call_domains=(), bigbluebutton_domains=()) -> str:
+    """A link to join as the journal may write it: an Element Call call by its name and server (its key never), a BigBlueButton
+    meeting by its meeting and server (a signed link's checksum never), any other link that carries a checksum without its query, and
+    any other link as it is."""
+    found = link_bigbluebutton(url, bigbluebutton_domains)
+    if found is not None:
+        return found.journal
+    if link_element_call(url, element_call_domains) is not None:
+        return element_call_journal(url, element_call_domains)
+    text = str(url)
+    if "checksum=" in text.lower():
+        return text.split("?", 1)[0].split("#", 1)[0]
+    return text

@@ -121,3 +121,34 @@ class TestTheCalendarService:
         event = CalendarEvent(id="e1", title="Weekly review", start_time=WEEK_START, end_time=WEEK_START,
                               meeting_url=BBB, meeting_platform=MeetingPlatform.BIGBLUEBUTTON)
         assert link_words(event) == "BigBlueButton link"
+
+
+class TestWhatTheJournalAndTheStatusSay:
+    """A signed join link's checksum is the server's word that the link may join, as whom it names: a moderator's link gives a
+    moderator's rights. The journal and the room's status name the meeting and its server, never the signature (T-016 review)."""
+
+    def test_a_signed_link_is_journaled_by_its_meeting_and_server(self):
+        from croom.links import join_journal
+        assert join_journal(SIGNED, (), SERVERS) == "the BigBlueButton meeting m1 on bbb.example.org"
+        assert "abc123" not in join_journal(SIGNED, (), SERVERS) and "password" not in join_journal(SIGNED, (), SERVERS)
+
+    def test_a_greenlight_room_is_journaled_by_its_room_and_server(self):
+        from croom.links import join_journal
+        assert join_journal(BBB, (), SERVERS) == "the BigBlueButton room abc-def-ghi-jkl on bbb.example.org"
+
+    def test_a_signed_link_to_a_server_off_the_list_loses_its_query(self):
+        from croom.links import join_journal
+        other = "https://bbb.partner.example/bigbluebutton/api/join?meetingID=m1&role=MODERATOR&checksum=f00d"
+        assert join_journal(other, (), SERVERS) == "https://bbb.partner.example/bigbluebutton/api/join"
+        assert join_journal(other.replace("checksum", "Checksum"), (), ()) == "https://bbb.partner.example/bigbluebutton/api/join"
+
+    def test_other_links_are_written_as_they_are_and_element_call_s_without_its_key(self):
+        from croom.links import element_call_journal, join_journal
+        assert join_journal(ZOOM, (), SERVERS) == ZOOM
+        ec = "https://call.example.org/room/#/standup?roomId=!a:example.org&password=sekrit"
+        assert join_journal(ec, ("call.example.org",), SERVERS) == element_call_journal(ec, ("call.example.org",))
+
+    def test_the_address_the_status_shows_has_no_signature(self):
+        from croom.links import link_bigbluebutton
+        assert link_bigbluebutton(SIGNED, SERVERS).page == "https://bbb.example.org/bigbluebutton/api/join"
+        assert link_bigbluebutton(BBB, SERVERS).page == BBB

@@ -1,7 +1,7 @@
 # BigBlueButton, on servers the organization names
 
 **Date:** 2026-12-07. **Status:** a roadmap item (`bigbluebutton`, from the integrations research of 2026-12-06); written before
-the code.
+the code; amended 2026-12-08 after a run against a real BigBlueButton 4.0 with Greenlight 3 in containers (section 8).
 **Builds on:** `2026-11-29-jitsi-meet-design.md` (a self-hosted call service, a list of servers, the passcode card, the waits),
 `2026-10-07-tv-screensaver-and-one-page-design.md` (one browser page on the TV), `2026-10-13-meeting-controls-and-dialogs-design.md`
 (the control model the table draws from) and `2026-10-07-google-meet-room-account-design.md` (driving a meeting service's own page).
@@ -43,7 +43,8 @@ JoinMeeting.java`), and BigBlueButton's own browser tests (`bigbluebutton-tests/
   query cannot change without the signature failing, so the name in it is the person's the link was made for. bbb-web answers it
   with a redirect to `/html5client/join?sessionToken=…`; a refusal is a redirect to the meeting's logout address with
   `errors=[{"key": …, "message": …}]` added (keys `checksumError`, `invalidMeetingIdentifier` for a meeting not running,
-  `maxParticipantsReached`, `guestDeniedAccess`). Greenlight 3's room link is `https://<host>/rooms/<id>/join` (and its owner's
+  `maxParticipantsReached`, `guestDeniedAccess`; a real 4.0.2 answers `meetingForciblyEnded` for a meeting that is not running,
+  never created or ended, and the room says that as not running). Greenlight 3's room link is `https://<host>/rooms/<id>/join` (and its owner's
   page `/rooms/<id>`): the person types a name, an access code when the room has one, and Greenlight's page asks
   `POST /api/v1/meetings/<id>/status.json` with `{name, access_code}` and the page's CSRF token (`<meta name="csrf-token">`, sent
   as `X-CSRF-TOKEN`). It answers `{"data": {"status": true, "joinUrl": …}}` for a running meeting (signed by Greenlight, with the
@@ -103,10 +104,20 @@ JoinMeeting.java`), and BigBlueButton's own browser tests (`bigbluebutton-tests/
 9. **A recording the server asks each person to agree to is not agreed to by the room.** BigBlueButton can be set to ask each
    person to confirm that they accept being recorded. The room cannot ask the people at the table and answer for each of them, so
    it leaves, with "This meeting is recorded, and BigBlueButton asks each person to agree: the room does not agree for the people
-   in it". BigBlueButton's own default is not to ask.
+   in it". BigBlueButton's own default is not to ask. *Seen on a real server (2026-12-08, section 8):* BigBlueButton 4.0 asks
+   only once the recording runs (at the join when it starts with the meeting, or when a moderator starts it), and Greenlight 3.9
+   makes each new room with recording allowed (its rooms configuration's `record` is `default_enabled`, since a data migration of
+   2023), so its join page asks each person to tick "I acknowledge that this session may be recorded" in every room whose owner
+   has not turned **Allow room to be recorded** off. The decision is unchanged, and so the room joins a Greenlight room only once
+   its owner has turned that off, and says so in its own words, in the table's language (nothing is recorded yet, and it is
+   Greenlight that asks): "This Greenlight room may be recorded, and its page asks each person to agree: the room does not agree
+   for the people in it. Its owner can turn off Allow room to be recorded in the room's settings"; whether to tick Greenlight's acknowledgement (which says the session *may* be recorded, unlike
+   BigBlueButton's question, which comes when it *is*) is a question for the owner (section 8).
 10. **The table's controls are the ones the page confirms** (section 5). A tap presses BigBlueButton's own button, and the table
     changes only once the page shows the other state (**Unmute** becomes **Mute** when the client draws `muteMicButton`); a press
     that changes nothing within five seconds is a refusal in words ("BigBlueButton did not unmute the microphone"), never a guess.
+    BigBlueButton 4.0's microphone button drops a press within 500 ms of the one before (`TOGGLE_MUTE_DEBOUNCE_TIME`, leading
+    edge only; seen on a real server), so the room spaces its presses of that button by 0.7 seconds.
 11. **The meeting's end is read from the page**: `meetingEndedModal`, an address with `reasonCode=` or `errors=`, or the client
     gone from the page. The room says what it can tell (removed, full, ended), closes the page and goes back to its screensaver.
 12. **No dialog of the client comes to the table.** The room closes the meeting's details (`sessionDetailsModal`) at the join
@@ -173,14 +184,43 @@ meeting's details, the recording question, the meeting ending, the room removed,
 provider's tests run the real provider in the real `TvDisplay` against it. Links, the config, the calendar, Settings, the join
 route and the room page have tests of their own; `tests/unit/docs` holds the reference to the code.
 
-**Never verified:** a real BigBlueButton server or Greenlight (a server needs a whole machine of its own with Ubuntu, and was not
-run in containers here: section 8); a real room with a camera, a microphone and a TV; a Raspberry Pi's Chromium; sound and
-picture between two people; Scalelite; LiveKit's sound dialog.
+**Verified against a real server** (section 8): BigBlueButton 4.0.2 with Greenlight 3.9 in containers, with a made-up camera
+and microphone. **Never verified:** a real room with a camera, a microphone and a TV; a Raspberry Pi's Chromium; sound and
+picture between two people; BigBlueButton 2.7 and 3.0 and FreeSWITCH's sound dialog on a real server; Scalelite.
 
 ## 8. A real server
 
-Not tried. BigBlueButton installs on a whole Ubuntu 22.04 machine (`bbb-install.sh`), with FreeSWITCH, a media server, Redis,
-MongoDB or PostgreSQL, and its own nginx; the community's Docker setup builds about fifteen images from source. That is not
-reasonable on this development machine within the task. The first real run should be on a test server of the organization's own,
-and should check, in this order: Greenlight's status call from the room's page; the sound dialog and the echo test on that
-version; the markers of section 2; the guest's waiting page; leaving.
+*Written 2026-12-07:* not tried; the community's Docker setup was thought to build its images from source. *Tried 2026-12-08
+(T-016):* the BigBlueButton community's Docker setup (`github.com/bigbluebutton/docker`) publishes prebuilt images, and
+BigBlueButton 4.0.2 with Greenlight 3.9.0.1 ran on the development machine (`experiments/bigbluebutton/`: its sound and
+pictures through LiveKit, an nginx front with a certificate authority of the run's own, no port opened on the machine but
+LiveKit's). `real_join.py` drove the real provider and the room's TV display in a headed Chromium (headless Chromium never
+answers the client's request for the camera and microphone) with Chromium's made-up devices, and a moderator in a second
+Chromium; BigBlueButton's API (`getMeetingInfo`) said what the server saw. 28 steps, all as expected after three fixes:
+
+- **As the stand-in said:** Greenlight's join page and its status call from that page (the CSRF token, the name, an access code
+  asked for, wrong, right; a meeting not started answered `status: false` until its moderator started it); the signed join
+  redirecting to `/html5client/`; the markers of section 2 that the room reads and presses: `optionsButton`, the sound dialog
+  (`audioModal` as `data-testid`) with 4.0's local echo test (`stopHearingButton`, `joinEchoTestButton`; no Microphone or
+  Listen only with LiveKit), `muteMicButton` and `unmuteMicButton`, `joinVideo`, `startSharingWebcam` and `leaveVideo`,
+  `raiseHandBtn` and `lowerHandBtn`, `leaveMeetingDropdown` and `directLogoutButton`, `guestMessage` for a person waiting to be
+  let in, `meetingEndedModal` with "You have been removed from the session" for a removal, and `recordingNotifyModal`. The
+  server had the room under its name, with the microphone joined (not listen only) and its camera as the table said; a signed
+  moderator link joined as a moderator; the meeting ended through the API put the room back to idle. `sessionDetailsModal` did
+  not show.
+- **Not as the stand-in said, now fixed, the stand-in answering as the real server does:** the microphone button drops a press
+  within 500 ms of the one before, so the room's second tap in a row was lost and said as a refusal (decision 10); a join of a
+  meeting that is not running is refused with `meetingForciblyEnded`, also for a meeting never created, and was said as "The
+  meeting was ended" (section 2); a refused join that bbb-web redirected to a page that did not load (the link's
+  `errorRedirectUrl`, a host off the list answering 403) made the room repeat the signed link in its words: it now keeps where a
+  server's redirect went (a response listener beside the guard, which still does not stop that page loading) and says the
+  refusal from its key.
+- **Not as the spec assumed:** Greenlight's recording default (decision 9). BigBlueButton's recording question comes only once
+  the recording runs. After **Leave**, the server's list kept the room for about 20 seconds, as it keeps a person who leaves in
+  BigBlueButton's own page.
+
+**A question for the owner:** Greenlight 3.9 asks every person to tick "I acknowledge that this session may be recorded" in each
+room whose owner has not turned recording off, which is every room as Greenlight makes it. The room refuses (decision 9), so out
+of the box it joins no Greenlight room. *Recommended:* keep refusing, and say plainly where the room is set up that a Greenlight
+room the room joins needs **Allow room to be recorded** off; the acknowledgement is consent on behalf of the people at the table,
+the same as BigBlueButton's own question.

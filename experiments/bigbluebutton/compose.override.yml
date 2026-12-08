@@ -1,0 +1,36 @@
+# What up.sh changes in the community setup's generated docker-compose.yml (BBB_EXP is this folder, BBB_RUN the run's folder).
+services:
+  front:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ${BBB_EXP}/front.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${BBB_RUN}/certs/site.crt:/certs/site.crt:ro
+      - ${BBB_RUN}/certs/site.key:/certs/site.key:ro
+    networks:
+      bbb-net:
+        ipv4_address: 10.7.7.60
+
+  nginx:
+    # no port on this machine: the front reaches it on the containers' network
+    ports: !reset []
+    volumes:
+      - ${BBB_EXP}/livekit.nginx:/etc/nginx/bbb/livekit.nginx:ro
+
+  livekit:
+    volumes:
+      - ${BBB_EXP}/livekit.yaml:/etc/livekit.yaml:ro
+
+  webrtc-sfu:
+    volumes:
+      - ${BBB_EXP}/webrtc-sfu.yml:/etc/bigbluebutton/bbb-webrtc-sfu/production.yml:ro
+
+  greenlight:
+    # Greenlight asks BigBlueButton's API through the front, and trusts the run's authority for it
+    extra_hosts:
+      - "bbb-t016.test:10.7.7.60"
+    environment:
+      BIGBLUEBUTTON_ENDPOINT: https://bbb-t016.test/bigbluebutton/api
+      SSL_CERT_FILE: /certs/ca.crt
+    volumes:
+      - ${BBB_RUN}/certs/ca.crt:/certs/ca.crt:ro

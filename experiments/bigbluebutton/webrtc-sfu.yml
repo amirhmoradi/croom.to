@@ -1,0 +1,33 @@
+# The setup's mod/webrtc-sfu/config.yaml, with LiveKit on port 18780.
+kurento: []
+redisHost: 10.7.7.5
+clientHost: 0.0.0.0
+recordingAdapter: bbb-webrtc-recorder
+
+
+log:
+  # trace|debug|info|warn|error
+  level: info
+  # Whether to log to stdout
+  stdout: true
+  # Whether to log to a file
+  file: false
+
+livekit:
+  # Whether to enable LiveKit integration
+  enabled: true
+  # LiveKit host URL
+  host: http://10.7.7.1:18780
+  # Used as `domain` in LiveKit metadata
+  bbbDomain: BBB_DOMAIN
+  tokenTTL: 14400
+  key: bbb
+
+  rtcAgent:
+    enabled: true
+  sip:
+    enabled: true
+    requirePin: false # the PIN is enforced by FreeSWITCH, not by livekit-sip
+    dispatch:
+      options:
+        hidePhoneNumber: true

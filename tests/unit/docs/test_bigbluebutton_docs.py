@@ -68,10 +68,31 @@ def test_the_room_page_says_what_a_waiting_room_waits_for_as_the_reference_does(
 
 
 def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
-    assert "**Where this stands:** it is tested against a stand-in for a BigBlueButton server and its Greenlight only." in SECTION_FLAT
-    assert "never against a real server or in a real room" in README
-    assert "| BigBlueButton, on servers you name | Tested against a stand-in for a BigBlueButton server and its Greenlight only. Never against a real server, never in a real room." in FLAT
+    assert ("**Where this stands:** it is tested against a stand-in for a BigBlueButton server and its Greenlight, and against a real "
+            "BigBlueButton 4.0 with Greenlight 3 in containers") in SECTION_FLAT
+    assert "it has never run in a real room" in SECTION_FLAT
+    assert "joined meetings on a real BigBlueButton 4.0 in containers with a made-up camera and microphone; never in a real room" in README
+    assert ("| BigBlueButton, on servers you name | Tested against a stand-in for a BigBlueButton server and its Greenlight. On a real "
+            "BigBlueButton 4.0 with Greenlight 3 in containers the room joined meetings") in FLAT
     assert (REPO / "tests" / "unit" / "meeting" / "bigbluebutton_stub.py").exists()
+    assert (REPO / "experiments" / "bigbluebutton" / "real_join.py").exists()
+
+
+def test_greenlight_s_recording_default_is_said_where_the_recording_question_is():
+    # Greenlight 3 makes each new room with recording allowed, and its join page then asks each person to agree (seen on 3.9, T-016)
+    assert "**Greenlight 3 makes each new room with recording allowed**" in SECTION_FLAT
+    assert "it joins a Greenlight room only when the room's owner has turned off Allow room to be recorded" in SECTION_FLAT
+    # and the table and Settings say so: Greenlight's room only allows recording, and it is Greenlight that asks (T-016 review)
+    from croom.meeting.providers.bigbluebutton import GREENLIGHT_RECORDING
+    assert f'The table says so, in the room\'s language: "{GREENLIGHT_RECORDING}". Settings says it too' in SECTION_FLAT
+    assert BY_PATH["meeting.bigbluebutton_domains"].help.endswith(
+        "A Greenlight room is joined only once its owner turns off Allow room to be recorded (Greenlight asks each person to agree, "
+        "and the room does not)")
+
+
+def test_the_microphone_s_spacing_is_the_provider_s():
+    assert BigBlueButtonProvider.MIC_SPACING_S > 0.5
+    assert "drops a press of its microphone button that comes within half a second of the one before" in SECTION_FLAT
     assert (REPO / "docs" / "superpowers" / "specs" / "2026-12-07-bigbluebutton-design.md").exists()
 
 
@@ -94,7 +115,7 @@ def test_no_copy_claims_that_no_page_off_the_list_loads():
     # the guard watches the page's address, not what the page asks for: said, never promised
     assert "The room watches the page's address only: what the page itself asks for" in SECTION_FLAT
     help_text = BY_PATH["meeting.bigbluebutton_domains"].help
-    assert help_text.endswith("and a page of the meeting that leaves them ends the join")
+    assert "and a page of the meeting that leaves them ends the join." in help_text
     for text in [FLAT, readme_flat, help_text] + manuals:
         for claim in ("loads no page", "opens no page", "no page of the meeting on any other", "page off the list never loaded"):
             assert claim not in text, claim

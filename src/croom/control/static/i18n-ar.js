@@ -90,6 +90,7 @@ window.croomCatalog = {"lang": "ar", "words": {
   "meeting.connecting": "جارٍ اتصال شاشة الغرفة.",
   "meeting.couldnt_join": "تعذّر الانضمام",
   "meeting.couldnt_join_detail": "لم تتمكن شاشة الغرفة من الانضمام. حاول مرة أخرى، أو انضم من رابط آخر.",
+  "meeting.greenlight_recording": "قد تُسجَّل غرفة Greenlight هذه، وتطلب صفحتها موافقة كل شخص: ولا توافق الغرفة نيابةً عن الموجودين فيها. ويمكن لمالكها إيقاف «Allow room to be recorded» في إعدادات الغرفة",
   "meeting.couldnt_join_label": "تعذّر الانضمام إلى {label}",
   "meeting.deny": "رفض",
   "meeting.dismiss": "تجاهل",
