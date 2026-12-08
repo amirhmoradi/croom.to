@@ -29,6 +29,11 @@ Phase 4: the silence is cut out of each piece before it is sent (croom.notes.sil
 organizer of the booking under way when the person at the table ticks it (croom.notes.mail): the organizer is the caller's to find in
 the calendar, is given at the start, and is held in memory with the notes in hand. The room's own copy is kept as before.
 
+2026-12-08: the notes may also be sent to one destination the organization names (croom.notes.destination, spec 2026-12-08 notes to
+your tools), a WebDAV folder or a signed webhook, when the person at the table ticks it: named on the card before anyone starts. The
+mail and the destination are sent from one place, `_finished`, once the notes are saved and the recording folder is emptied: they
+receive the text the room keeps, never sound and never the link.
+
 The journal learns that notes started and stopped, how long, and which hosts the sound and the words went to: never a word of them and
 never a link. Its lines come from JOURNAL_LOGGER, at INFO whatever the agent's level (croom.core.logs).
 """
@@ -44,6 +49,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
 from croom.core.config import NotesConfig
 from croom.core.logs import NOTES_LOGGER
+from croom.notes import destination as notes_send
 from croom.notes import keys as notes_keys
 from croom.notes import mail as notes_mail
 from croom.notes import network
@@ -98,6 +104,8 @@ STILL_WRITING = "The room is still writing the last meeting's notes"
 # Phase 4: the notes by mail
 MAIL_OFF = "Mailing the notes is not switched on in Settings, or it has no relay or sender's address"
 NO_ORGANIZER = "No booking under way names an organizer, so the notes cannot be mailed"
+# 2026-12-08: the notes sent to the organization's own tools
+SEND_OFF = "Sending the notes elsewhere is not set up in Settings"
 
 
 class NotesRefused(Exception):
@@ -138,7 +146,8 @@ class RoomNotes:
                  folder: Callable[[], Path] = memory_folder, clock: Callable[[], float] = time.time,
                  sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep, max_piece_s: float = MAX_PIECE_S,
                  free: Callable[[Path], Optional[int]] = free_bytes, measure: Optional[Measure] = None,
-                 mailer: Optional[notes_mail.Mailer] = None, room: str = "", language: str = "en"):
+                 mailer: Optional[notes_mail.Mailer] = None, room: str = "", language: str = "en",
+                 sender: Optional[notes_send.Sender] = None):
         self._config = config
         self.store = store
         self._keys = keys
@@ -156,6 +165,11 @@ class RoomNotes:
         self._mailing: Optional[asyncio.Task] = None
         self._mailed: Dict[str, Tuple[str, str, str, float]] = {}   # file name -> (state, code, relay host, until): for the notes page
         self._relay_cache: Optional[Tuple[float, Tuple[str, str, bool], Any]] = None
+        self._sender = sender or notes_send.Sender(resolver=resolver)   # 2026-12-08: the notes sent to the organization's own tools
+        self._send_to = False                               # whether the notes in hand go to the destination too, as ticked
+        self._sending: Optional[asyncio.Task] = None
+        self._sent: Dict[str, Tuple[str, str, str, float]] = {}     # file name -> (state, code, host, until): for the notes page
+        self._send_cache: Optional[Tuple[float, Tuple[str, bool], Any]] = None
         self.state = READY
         self._taking: Optional[NotesConfig] = None          # the settings the notes in hand were started with
         self._link: Optional[Tuple[str, str]] = None        # (id, key), in memory only, until the notes are written
@@ -274,6 +288,50 @@ class RoomNotes:
                 "refused": {"code": refused.code, "host": refused.host, "words": refused.words} if refused else None,
                 "why": None if organizer else "no_organizer"}
 
+    async def _send_place(self, config: NotesConfig) -> Optional[network.Destination]:
+        """Where the notes' destination is, resolved off the loop and kept WHERE_KEPT_S; None for an address that is not one."""
+        address = notes_send.parse(config.send_address)
+        if address is None:
+            return None
+        key = (config.send_address, config.allow_outside)
+        now = time.monotonic()
+        if self._send_cache is not None and self._send_cache[1] == key and now - self._send_cache[0] < WHERE_KEPT_S:
+            return self._send_cache[2]
+        found = await asyncio.to_thread(notes_send.place, address, self._resolver)
+        self._send_cache = (now, key, found)
+        return found
+
+    def _send_refusal(self, config: NotesConfig, place: Optional[network.Destination], keys: Dict[str, str]) -> Optional[NotesRefused]:
+        """Why the notes may not be sent to the destination: not set up, no password or secret, or a place the rule refuses."""
+        if not notes_send.offered(config) or place is None:
+            return NotesRefused(SEND_OFF, "send_off")
+        if notes_send.secret_problem(config.send_kind, keys.get("send", "")):
+            return NotesRefused(notes_send.words_of("no_secret", place.host), "send_no_secret", place.host)
+        refused = notes_send.refusal(place, config.allow_outside)
+        if refused is not None:
+            return NotesRefused(refused.words, refused.code, refused.host)
+        return None
+
+    async def _send_card(self, config: NotesConfig) -> Optional[Dict[str, Any]]:
+        """What the card says of the destination: None when none is chosen. Ready: whether it may be ticked, named in the
+        administrator's words and by its host in the room's; while the notes are taken and written: that it was asked for. Nothing in
+        it is anyone's personal data: every screen that shows the card shows it."""
+        if not notes_send.offered(config):
+            return None
+        place = await self._send_place(config)
+        if place is None:
+            return None
+        named = {"name": notes_send.name_of(config), "host": place.host, "on_network": place.on_network, "clear": not place.https,
+                 "kind": config.send_kind}
+        if self.state in (LISTENING, PAUSED, WRITING):
+            return {"asked": True, **named} if self._send_to else None
+        if self.state != READY:
+            return None
+        keys = await asyncio.to_thread(self._keys, config.credentials_path)
+        refused = self._send_refusal(config, place, keys)
+        return {"offered": refused is None, **named,
+                "refused": {"code": refused.code, "host": refused.host, "words": str(refused)} if refused else None}
+
     async def card(self, call: Optional[Call] = None, organizer: Optional[str] = None) -> Dict[str, Any]:
         """What the table's card shows (GET /api/notes): never the link (the caller adds the code for the allowed table screen). `call`
         is the call the room is in, when it is in one: the card then says whether notes may be taken of it, and the name it would
@@ -297,6 +355,7 @@ class RoomNotes:
             "refused": None,
             "call": None,
             "mail": await self._mail_card(config, organizer),
+            "send": await self._send_card(config),
         })
         if self.state in TAKING and self._call is not None:
             answer["call"] = {"allowed": True, "server": self._call_server or "", "name": self._call.words["name"]}
@@ -330,7 +389,7 @@ class RoomNotes:
     # Start, pause, stop
     # ------------------------------------------------------------------
 
-    async def start(self, call: Optional[Call] = None, mail_to: Optional[str] = None) -> None:
+    async def start(self, call: Optional[Call] = None, mail_to: Optional[str] = None, send: bool = False) -> None:
         """Take notes: NotesRefused, in words, when they cannot start (nothing is recorded then).
 
         In a call (`call`, phase 3), only one the rule of croom.notes.call allows, by the server the call is really on now; and the
@@ -339,7 +398,10 @@ class RoomNotes:
         speaker plays.
 
         `mail_to` (phase 4): the organizer of the booking under way, when the person at the table ticked that the notes be mailed to
-        them too. Refused, before anything is recorded, when mail is not switched on, the address is not one, or the relay is refused."""
+        them too. Refused, before anything is recorded, when mail is not switched on, the address is not one, or the relay is refused.
+
+        `send` (2026-12-08): the person at the table ticked that the notes be sent to the destination Settings names too. Refused,
+        before anything is recorded, when none is set up, the room has no password or secret for it, or its place is refused."""
         async with self._lock:
             if self.state in TAKING:
                 raise NotesRefused(ALREADY, "already")
@@ -369,6 +431,13 @@ class RoomNotes:
                 refused = notes_mail.refusal(relay, config.mail_security, config.allow_outside)
                 if refused is not None:
                     raise NotesRefused(refused.words, "mail_" + refused.code, refused.host)
+            send_place = None
+            if send:
+                self._send_cache = None
+                send_place = await self._send_place(config)
+                refused = self._send_refusal(config, send_place, keys)
+                if refused is not None:
+                    raise refused
             server = None
             if call is not None:
                 server = await call.server()            # by the meeting frame's real origin, now
@@ -406,7 +475,10 @@ class RoomNotes:
             self._where = {role: found[role].words for role in ("speech", "text")}
             self._outcome, self.state = {}, LISTENING
             self._mail_to = notes_mail.address(mail_to) if relay is not None else None
+            self._send_to = send_place is not None
             mailed = f"; the notes will also be mailed to the booking's organizer through {relay.host}" if relay is not None else ""
+            if send_place is not None:
+                mailed += f"; the notes will also be sent to {send_place.host}"
             if call is not None:
                 journal.info(f"Meeting notes started in the Jitsi Meet call on {server}, told in the room's name and in the chat: the "
                              f"sound of the room and of the call will go to {self._where['speech']}, the words to {self._where['text']}{mailed}")
@@ -491,6 +563,7 @@ class RoomNotes:
         """Let go of the notes in hand: the link (and with it the key), the recorders, the call, the folder's name."""
         self._link = None
         self._mail_to = None
+        self._send_to = False
         self._recorder = None
         self._call_recorder = None
         self._call = None
@@ -503,7 +576,8 @@ class RoomNotes:
         link = self._link
         folder = self._folder
         hosts = dict(self._where)
-        mail_to = self._mail_to
+        mail_to, send_to = self._mail_to, self._send_to
+        kept: Optional[Tuple[Dict[str, str], Dict[str, Any], float, str]] = None
         try:
             found = await self._destinations(config)
             keys = await asyncio.to_thread(self._keys, config.credentials_path)
@@ -541,8 +615,7 @@ class RoomNotes:
             await asyncio.to_thread(self.store.save, link[0], link[1], content, delete_at)
             self.state = WRITTEN
             self._outcome = {"why": why, "code": "written", "until": _clock_time(delete_at)}
-            if mail_to is not None:                           # phase 4: a copy by mail, in addition to the room's own
-                self._mail(config, keys.get("mail", ""), mail_to, content, delete_at, name_of(link[0]))
+            kept = (keys, content, delete_at, name_of(link[0]))
             of = "the room and the call" if len(streams) > 1 else "the room"
             journal.info(f"Meeting notes written from {minutes} minutes of {of}: the sound went to {hosts.get('speech')} in "
                          f"{tries.pieces_sent} pieces, the words to {hosts.get('text')}; they are kept until "
@@ -564,6 +637,43 @@ class RoomNotes:
             await asyncio.to_thread(empty, folder)
             self._forget()
             self._shown_until = self._clock() + SHOWN_S
+        if kept is not None:
+            self._finished(config, *kept, mail_to, send_to)
+
+    def _finished(self, config: NotesConfig, keys: Dict[str, str], content: Dict[str, Any], delete_at: float, name: str,
+                  mail_to: Optional[str], send_to: bool) -> None:
+        """The one place the notes leave the room by a path a person ticked: once they are saved in the room's own copy and the
+        recording folder is emptied. Each copy gets the content the store saved, which holds no sound and never the link."""
+        if mail_to is not None:                           # phase 4: a copy by mail, in addition to the room's own
+            self._mail(config, keys.get("mail", ""), mail_to, content, delete_at, name)
+        if send_to:                                       # 2026-12-08: a copy to the organization's own tools
+            self._send(config, keys.get("send", ""), content, delete_at, name)
+
+    def _send(self, config: NotesConfig, secret: str, content: Dict[str, Any], delete_at: float, name: str) -> None:
+        """Send the notes just kept to the destination, in a task of its own with its tries: what the table and the notes page say of
+        it is kept by the file's name until the notes' hours are over. The notes leave memory when it is over."""
+        address = notes_send.parse(config.send_address)
+        host = address.host if address else ""
+        outcome = self._outcome
+        outcome["send"] = {"state": "sending", "code": "", "host": host, "name": notes_send.name_of(config)}
+        self._sent[name] = ("sending", "", host, delete_at)
+        item = notes_send.payload(config.send_kind, room=self._room, notes=content["notes"], words=content["words"],
+                                  silent=content["silent"], delete_at=delete_at, written_at=self._clock(), language=self._language)
+
+        async def send() -> None:
+            sent, code, _ = await self._sender.deliver(item, config, secret)
+            state = "sent" if sent else "failed"
+            self._sent[name] = (state, "" if sent else code, host, delete_at)
+            outcome["send"] = {**outcome["send"], "state": state, "code": "" if sent else code}
+            if code == "sent_taken":
+                journal.info(f"The notes were taken by {host}: a file of their name was there after a try whose answer was lost, and "
+                             "it is counted as the room's own")
+            elif sent:
+                journal.info(f"The notes were sent to {host}")
+            else:
+                journal.info(f"The notes could not be sent to {host} ({code}): {notes_send.words_of(code, host)}")
+
+        self._sending = asyncio.create_task(send())
 
     def _mail(self, config: NotesConfig, password: str, mail_to: str, content: Dict[str, Any], delete_at: float, name: str) -> None:
         """Mail the notes just kept to the organizer, in a task of its own with its tries: what the table and the notes page say of it
@@ -616,6 +726,9 @@ class RoomNotes:
             mailed = self._mailed.get(name)
             if mailed is not None:                        # phase 4: what became of the mail, said on the notes page
                 content = {**content, "mail": {"state": mailed[0], "code": mailed[1], "host": mailed[2]}}
+            sent = self._sent.get(name)
+            if sent is not None:                          # 2026-12-08: what became of the copy sent to the destination
+                content = {**content, "send": {"state": sent[0], "code": sent[1], "host": sent[2]}}
             return ("notes", content)
         failed = self._failed.get(name)
         if failed is not None and failed[2] > self._clock() and hmac.compare_digest(failed[0], key_check(key)):
@@ -672,6 +785,18 @@ class RoomNotes:
                 await self._mailing
             journal.info("The notes were not mailed to the booking's organizer: the room software stopped while the mail was being "
                          "tried; the notes stay on the room computer")
+        if self._sending is not None and not self._sending.done():
+            self._sending.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await self._sending
+            journal.info("The notes were not sent to their destination: the room software stopped while they were being tried; the "
+                         "notes stay on the room computer")
+
+    async def sent(self) -> None:
+        """Wait until the notes are sent to the destination or given up (for the tests)."""
+        if self._sending is not None:
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await asyncio.shield(self._sending)
 
     async def mailed(self) -> None:
         """Wait until the mail of the last notes is sent or given up (for the tests)."""
@@ -726,6 +851,8 @@ class RoomNotes:
             del self._failed[name]
         for name in [name for name, (_, _, _, until) in self._mailed.items() if until <= now]:
             del self._mailed[name]
+        for name in [name for name, (_, _, _, until) in self._sent.items() if until <= now]:
+            del self._sent[name]
 
     async def written(self) -> None:
         """Wait until the notes in hand are written or have failed (for the tests and a join's stop)."""

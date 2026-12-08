@@ -3,10 +3,12 @@ The key file of the meeting notes services (spec 2026-11-30 AI in the room, sect
 600, the room's user's, saved by the root helper from Settings (typed, Upload or From USB stick), as the room's other keys are. It
 holds one key for each service that asks for one:
 
-    {"speech_key": "...", "text_key": "...", "mail_password": "..."}
+    {"speech_key": "...", "text_key": "...", "mail_password": "...", "send_secret": "..."}
 
 Any may be left out: a server on the organization's network may need none. Phase 4: mail_password is the mail relay's password, for
-the notes mailed to the booking's organizer (croom.notes.mail); unlike a key, it may hold a space. The key is never in config.yaml, never logged and
+the notes mailed to the booking's organizer (croom.notes.mail); unlike a key, it may hold a space. 2026-12-08: send_secret is the notes
+destination's password or secret (croom.notes.destination: a folder's password or app password, a webhook's whsec_ secret), held to
+the same rules as the mail relay's password. The key is never in config.yaml, never logged and
 never read back to a page, which is told only that there is one, for which service, and since when. It is not encrypted on the disk:
 whoever has the card has it, as SECURITY.md says of the others.
 
@@ -19,13 +21,15 @@ from typing import Any, Dict, Optional
 SPEECH_KEY = "speech_key"
 TEXT_KEY = "text_key"
 MAIL_PASSWORD = "mail_password"
+SEND_SECRET = "send_secret"
 KEYS = (SPEECH_KEY, TEXT_KEY)
-FIELDS = (SPEECH_KEY, TEXT_KEY, MAIL_PASSWORD)
+FIELDS = (SPEECH_KEY, TEXT_KEY, MAIL_PASSWORD, SEND_SECRET)
 PLACEHOLDER = "REPLACE_WITH_"
 MAX_KEY = 512                    # a provider's key is one word of a few hundred characters at most
 MAX_FILE = 64 * 1024
 NO_KEY = ('it holds no key: a meeting notes key file is {"speech_key": "the speech service\'s key", '
-          '"text_key": "the language model\'s key", "mail_password": "the mail relay\'s password"}, any of them alone')
+          '"text_key": "the language model\'s key", "mail_password": "the mail relay\'s password", '
+          '"send_secret": "the notes destination\'s password or secret"}, any of them alone')
 
 
 class KeyProblem(ValueError):
@@ -59,14 +63,15 @@ def _bad_password(text: str) -> bool:
 def problem_with(data: Dict[str, Any]) -> Optional[str]:
     """What is wrong with a key file's content, in one sentence that repeats nothing secret; None when it is a key file."""
     keys = {name: _key(data.get(name)) for name in KEYS}
-    password = _password(data.get(MAIL_PASSWORD))
-    if not any(keys.values()) and not password:
+    passwords = {name: _password(data.get(name)) for name in (MAIL_PASSWORD, SEND_SECRET)}
+    if not any(keys.values()) and not any(passwords.values()):
         return NO_KEY
     for name, text in keys.items():
         if text and _bad(text):
             return f"its {name} is not one word of at most {MAX_KEY} characters"
-    if password and _bad_password(password):
-        return f"its {MAIL_PASSWORD} is not one line of at most {MAX_KEY} characters"
+    for name, text in passwords.items():
+        if text and _bad_password(text):
+            return f"its {name} is not one line of at most {MAX_KEY} characters"
     return None
 
 
@@ -74,18 +79,23 @@ def summary(data: Dict[str, Any]) -> str:
     """What Settings says of a good key file: which services it holds a key for, never a key."""
     has_speech, has_text = (bool(_key(data.get(name))) for name in KEYS)
     has_password = bool(_password(data.get(MAIL_PASSWORD)))
+    has_secret = bool(_password(data.get(SEND_SECRET)))
+    secret = ", and the notes destination's password or secret" if has_secret else ""
     if has_speech and has_text:
         words = "Keys for the speech service and the language model"
     elif has_speech or has_text:
         words = "Key for the speech service" if has_speech else "Key for the language model"
+    elif has_password:
+        return "Password of the mail relay" + secret
     else:
-        return "Password of the mail relay"
-    return words + (", and the mail relay's password" if has_password else "")
+        return "Password or secret of the notes destination"
+    return words + (", and the mail relay's password" if has_password else "") + secret
 
 
-def typed(speech: Any, text: Any, current: Optional[Dict[str, Any]] = None, password: Any = None) -> str:
+def typed(speech: Any, text: Any, current: Optional[Dict[str, Any]] = None, password: Any = None, secret: Any = None) -> str:
     """The key file for keys typed at the page. A field left blank keeps the key the room has for that service (`current`, the file
-    it has now), and the mail relay's password likewise; KeyProblem when a typed key is not one, or when there would be no key at all."""
+    it has now), and the mail relay's password and the notes destination's secret likewise; KeyProblem when a typed key is not one, or
+    when there would be no key at all."""
     keys: Dict[str, str] = {}
     for name, value, label in ((SPEECH_KEY, speech, "The speech service's key"), (TEXT_KEY, text, "The language model's key")):
         typed_now = _key(value)
@@ -94,19 +104,22 @@ def typed(speech: Any, text: Any, current: Optional[Dict[str, Any]] = None, pass
         kept = _key((current or {}).get(name)) if isinstance(current, dict) else ""
         if typed_now or kept:
             keys[name] = typed_now or kept
-    typed_password = _password(password)
-    if typed_password and _bad_password(typed_password):
-        raise KeyProblem(f"The mail relay's password is one line of at most {MAX_KEY} characters", MAIL_PASSWORD)
-    kept_password = _password((current or {}).get(MAIL_PASSWORD)) if isinstance(current, dict) else ""
-    if typed_password or kept_password:
-        keys[MAIL_PASSWORD] = typed_password or kept_password
+    for name, value, label in ((MAIL_PASSWORD, password, "The mail relay's password"),
+                               (SEND_SECRET, secret, "The notes destination's password or secret")):
+        typed_now = _password(value)
+        if typed_now and _bad_password(typed_now):
+            raise KeyProblem(f"{label} is one line of at most {MAX_KEY} characters", name)
+        kept = _password((current or {}).get(name)) if isinstance(current, dict) else ""
+        if typed_now or kept:
+            keys[name] = typed_now or kept
     if not keys:
         raise KeyProblem("Type the speech service's key, the language model's key, or both", SPEECH_KEY)
     return json.dumps(keys, indent=2) + "\n"
 
 
 def read(path: str) -> Dict[str, str]:
-    """The keys in the file at `path`, by service ("speech", "text", and "mail" for the relay's password): an empty mapping when the config names no file, or the file
+    """The keys in the file at `path`, by service ("speech", "text", "mail" for the relay's password, "send" for the notes destination's
+    password or secret): an empty mapping when the config names no file, or the file
     cannot be read or is not a key file. What is wrong with it is Settings' to say (croom.settings.credentials.describe)."""
     if not isinstance(path, str) or not path.strip():
         return {}
@@ -121,4 +134,6 @@ def read(path: str) -> Dict[str, str]:
     found = {role: _key(data.get(name)) for role, name in (("speech", SPEECH_KEY), ("text", TEXT_KEY)) if _key(data.get(name))}
     if _password(data.get(MAIL_PASSWORD)):
         found["mail"] = _password(data.get(MAIL_PASSWORD))
+    if _password(data.get(SEND_SECRET)):
+        found["send"] = _password(data.get(SEND_SECRET))
     return found

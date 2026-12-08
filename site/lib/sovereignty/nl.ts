@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "De hardware", body: "Een Raspberry Pi of een pc die je zelf hebt gekocht, een tv en een USB-camera. Elk ervan kun je vervangen door een andere, uit welke winkel ook." },
     { title: "De software", body: "Elke regel is openbaar, onder de Apache 2.0-licentie. Je mag de software draaien, lezen, aanpassen en je aanpassingen houden." },
     { title: "Het beheer", body: "Het dashboard draait op een computer van jezelf. Er is geen portaal van een leverancier om je bij aan te melden, en geen Croom-account." },
-    { title: "De sleutels", body: "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord van de MQTT-broker, het wachtwoord van het Matrix-account van de ruimte voor Element Call, de sleutel van de helpdesk voor Een probleem melden, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
+    { title: "De sleutels", body: "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord of geheim van de map of webhook waar de notities naartoe mogen, het wachtwoord van de MQTT-broker, het wachtwoord van het Matrix-account van de ruimte voor Element Call, de sleutel van de helpdesk voor Een probleem melden, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte. Ze worden niet naar ons gestuurd: er is niets om ze naartoe te sturen." },
     { title: "De schakelaar", body: "Er is geen licentie om te verlengen. Een ruimte vraagt niemand om toestemming om een vergadering te beginnen." },
   ],
   dependTitle: "Van wie een ruimte afhangt",
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Stuurt Croom gegevens naar zijn makers?",
-      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub, of de mirror die je opgeeft, voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen.",
+      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub, of de mirror die je opgeeft, voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen, en met de map of webhook die je opgeeft, als iemand vraagt ze daarheen te sturen.",
     },
     {
       q: "Is Croom geschikt voor gereguleerde sectoren en vertrouwelijk werk?",

@@ -402,6 +402,41 @@ def test_the_cut_and_the_mail_are_in_meeting_notes_off_where_they_should_be_and_
         page.close()
 
 
+def test_the_notes_destination_is_off_its_fields_show_once_chosen_and_an_outside_http_address_is_refused(browser, tmp_path):  # noqa: F811
+    """2026-12-08 (spec notes to your tools): Send the notes to, Nowhere else by default; its address, user name and name shown once a
+    kind is chosen; an http:// address outside this network refused; the secret typed with the services' keys, never shown again."""
+    admin = helper(tmp_path)
+    with PageServer(admin=admin, config_file=admin.config) as server:
+        page = unlocked_page(browser, server)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        open_settings_page(page, "ai")
+        assert page.input_value("#setting-notes-send-kind") == "off"
+        assert row(page, "notes.send_address").is_hidden() and row(page, "notes.send_name").is_hidden()
+        assert "the room cannot delete it" in row(page, "notes.send_kind").inner_text()
+        page.select_option("#setting-notes-send-kind", "webdav")
+        assert row(page, "notes.send_address").is_visible() and row(page, "notes.send_user").is_visible()
+        assert "File drop" in row(page, "notes.send_address").inner_text()
+        page.select_option("#setting-notes-send-kind", "webhook")
+        assert row(page, "notes.send_user").is_hidden() and row(page, "notes.send_name").is_visible()
+        page.fill("#setting-notes-send-address", "http://203.0.113.5/hooks/notes")
+        page.click(".settings-save")
+        refusal = row(page, "notes.send_address").locator(".setting-error")
+        refusal.wait_for(state="visible", timeout=8000)
+        assert refusal.inner_text().startswith("203.0.113.5 is outside this network, so its address must start with https://")
+        assert "notes" not in config_of(admin)
+        key = row(page, "notes.credentials_path")
+        key.locator(".credential-type").click()
+        assert key.locator(".credential-send-secret").get_attribute("type") == "password"
+        key.locator(".credential-send-secret").fill("whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=")
+        key.locator(".credential-save-typed").click()
+        page.wait_for_function("document.querySelector(\".setting-row[data-path='notes.credentials_path'] .credential-summary\")"
+                               ".textContent.startsWith('Password or secret of the notes destination')", timeout=8000)
+        assert "whsec_" not in page.content() and "whsec_" not in admin.config.read_text()
+        assert errors == [] and fits(page)
+        page.close()
+
+
 def test_the_services_keys_are_typed_and_check_says_what_each_service_answered_and_where(browser, tmp_path):  # noqa: F811
     from tests.unit.notes.stand_in import KEY, SENTENCE, ServicesThread
 
