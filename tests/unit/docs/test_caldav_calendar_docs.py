@@ -107,3 +107,14 @@ def test_what_is_tried_is_said_and_nothing_more():
     for line in flat(section()).replace(". ", ".\n").replace("; ", ";\n").splitlines():
         if any(name in line for name in ("SOGo", "Baïkal", "Open-Xchange", "Zimbra")):
             assert "not tried" in line.lower(), line
+
+
+def test_the_tv_pi_manual_names_a_caldav_calendar_in_both_its_forms():
+    """AGENTS.md rule 2: the manual's Markdown and HTML change together (and its PDF is rendered from the HTML)."""
+    for path in (REPO / "docs" / "guides" / "confluence" / "92-tv-pi-manual.md", REPO / "docs" / "guides" / "croom-tv-pi-manual" / "index.html"):
+        text = path.read_text(encoding="utf-8")
+        assert "Google Calendar, Microsoft 365, your own server (CalDAV) or no calendar" in text, path.name
+        assert f"/etc/croom/{KINDS['caldav'].file_name}" in text and "CalDAV password, only for a CalDAV calendar" in text, path.name
+        assert "calendar.caldav_url, caldav_username, caldav_credentials_path" in text, path.name
+        assert "your CalDAV server" in text and "Could not sign in to the calendar server" in text, path.name
+        assert "Radicale and Nextcloud in containers, not in a real room" in text, path.name
