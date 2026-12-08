@@ -81,6 +81,11 @@ class MeetingService(Service):
         """The room's La Suite Meet servers (spec 2026-12-08): a link is a La Suite Meet call only on one of these."""
         return list(self.config.meeting.lasuite_meet_domains)
 
+    @property
+    def nextcloud_talk_domains(self) -> List[str]:
+        """The room's Nextcloud Talk servers (spec 2026-12-08 Nextcloud Talk): a link is a Talk conversation only on one of these."""
+        return list(self.config.meeting.nextcloud_talk_domains)
+
     def pointer_in_use(self) -> None:
         """The table's touchpad drove the room Pi's mouse (or typed on its keyboard): the TV shows its pointer for a moment
         (TvDisplay.pointer_in_use), and a sign-in to Google that is on starts its 15 minutes again."""
@@ -312,8 +317,9 @@ class MeetingService(Service):
         platform = detect_platform(meeting_url)
 
         if not platform:
-            # Try each provider
-            for name, provider in self._providers.items():
+            # Try each provider: Nextcloud Talk's first, since a conversation's link (/call/<token>) on a host the Jitsi list also names
+            # has a Jitsi meeting's shape too, and is Talk's (spec 2026-12-08 Nextcloud Talk, decision 3)
+            for name, provider in sorted(self._providers.items(), key=lambda item: item[0] != "nextcloud_talk"):
                 if provider.can_handle_url(meeting_url):
                     platform = name
                     break
