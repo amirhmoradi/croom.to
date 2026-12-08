@@ -160,7 +160,7 @@
     ["pool", "Hamilton Pool"], ["star", "Texas star"], ["hills", "Hill Country"], ["stadium", "DKR stadium"], ["plain", "Plain"]];
   const SIGN_SCHOOLS = [["texas", "Texas"], ["michigan", "Michigan"], ["texas_am", "Texas A&M"], ["missouri", "Missouri"]];
 
-  const platformNames = { zoom: "Zoom", google_meet: "Google Meet", jitsi: "Jitsi Meet", teams: "Teams", webex: "Webex" };
+  const platformNames = { zoom: "Zoom", google_meet: "Google Meet", jitsi: "Jitsi Meet", teams: "Teams", webex: "Webex", bigbluebutton: "BigBlueButton" };
   const platformName = (key) => platformNames[key] || key || "";
   // Times read the American way whatever the browser's locale: 12-hour with AM or PM, and the date as "October 13, 2026"
   // (the Pi's Chromium would otherwise follow the system locale and show 24-hour times).
@@ -251,9 +251,9 @@
   const linkInput = el("link-input");
   const passcodeInput = el("passcode-input");
   const ZOOM_DOMAINS = ["zoom.us", "zoomgov.com"];
-  // How the agent's reason starts when a join is refused over the passcode: Zoom's, and a Jitsi Meet meeting's password (a Jitsi link
-  // carries none, so the field comes only with this card)
-  const PASSCODE_ASKED = ["Zoom needs the meeting passcode", "Jitsi needs the meeting password"];
+  // How the agent's reason starts when a join is refused over the passcode: Zoom's, a Jitsi Meet meeting's password and a BigBlueButton
+  // room's access code (a Jitsi or BigBlueButton link carries none, so the field comes only with this card)
+  const PASSCODE_ASKED = ["Zoom needs the meeting passcode", "Jitsi needs the meeting password", "BigBlueButton needs the room's access code"];
 
   // A Zoom meeting ID: 9 to 11 digits, written in groups as an invitation prints it ("559 000 0559") or not. The digits, or "".
   function meetingId(text) {
@@ -308,7 +308,7 @@
     if (landing && (!value.trim() || value === restoredLink || looksLikeZoomWithoutPasscode(value))) showPasscodeField(true);
     // A Jitsi link has no shape that shows the field (syncPasscodeField hides it): each time Jitsi asks again, a wrong password
     // after the first, the field comes back with the link the card puts back.
-    if (putBack && (m.error || "").startsWith(PASSCODE_ASKED[1])) showPasscodeField(true);
+    if (putBack && PASSCODE_ASKED.slice(1).some((asked) => (m.error || "").startsWith(asked))) showPasscodeField(true);
   }
 
   // The card has gone (Dismiss, a join that began, or another page): the link it put back goes with it, unless the person has
@@ -455,12 +455,17 @@
       : T("meeting.joining_pressing", "The room is pressing \u201C{button}\u201D.", button);
   }
 
+  // What a waiting room waits for: the meeting to start, when the platform says so (BigBlueButton, before its meeting begins), or the
+  // host to let the room in.
+  const lobbyWords = (m) => (m.waiting === "start" ? T("meeting.waiting_start_detail", "Waiting for the meeting to start.")
+    : T("meeting.in_lobby_detail", "Waiting for the host to let the room in."));
+
   // The meeting screen's first line: which meeting the room is in, and why it may be waiting. The idle status card says
   // the same things (#headline, #detail) but is hidden in meeting mode. The elapsed time is the top bar's, so it is not here.
   function meetingLine(m, label) {
     if (m.state === "connected") return m.title && m.platform ? m.title + COMMA + platformName(m.platform) : label;
     if (m.state === "joining") return T("meeting.joining_label", "Joining {label}", { label: label }) + "\n" + joiningWords(m);
-    if (m.state === "in_lobby") return T("meeting.in_lobby_detail", "Waiting for the host to let the room in.");
+    if (m.state === "in_lobby") return lobbyWords(m);
     if (m.state === "leaving") return T("meeting.state.leaving", "Leaving");
     return "";
   }
@@ -1290,7 +1295,7 @@
       body.dataset.state = "joining";
       el("kicker").textContent = m.state === "leaving" ? T("meeting.state.leaving", "Leaving") : T("meeting.state.joining", "Joining");
       el("headline").textContent = m.state === "leaving" ? T("meeting.state.leaving", "Leaving") : T("meeting.joining_label", "Joining {label}", { label: label });
-      el("detail").textContent = m.state === "in_lobby" ? T("meeting.in_lobby_detail", "Waiting for the host to let the room in.")
+      el("detail").textContent = m.state === "in_lobby" ? lobbyWords(m)
         : m.state === "joining" ? joiningWords(m) : T("meeting.connecting", "The room's screen is connecting.");
       if (m.state !== "leaving") specs = [{ label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: leave }];
     } else if (m.state === "connected") {

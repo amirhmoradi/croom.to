@@ -58,6 +58,8 @@ class MeetingInfo:
                                                         # (when, ISO), then {button, pressed: True}; None before the button is on the TV
     recording: bool = False
     locked: bool = False
+    waiting: str = ""                                   # in the lobby state, what the room waits for: "start" (the meeting to begin) or
+                                                        # "host" (to be let in); "" when the platform does not say (BigBlueButton does)
 
     def to_dict(self) -> Dict[str, Any]:
         return {

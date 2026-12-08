@@ -348,6 +348,7 @@ export const SITE_ES: SiteCopy = {
           "Zoom, para unirse a las reuniones de Zoom.",
           "Google, para el calendario de la sala y para Google Meet.",
           "Un servidor de Jitsi Meet, solo si indicas uno: la sala carga la página de reunión de ese servidor, y de ningún otro.",
+          "Servidores de BigBlueButton, solo si los indicas: la sala carga las páginas de la reunión de esos servidores, y de ningún otro. Probado solo con una simulación.",
           "Tu propio servidor de calendario (CalDAV), solo si la sala lee allí su calendario.",
           "Microsoft, solo si la sala lee un calendario de Microsoft 365.",
           "Azure Communication Services de Microsoft, solo si activas las reuniones de Teams, con la clave de tu organización. La biblioteca de llamadas de Microsoft, que ejecuta la reunión en la página de la sala, envía sus propios datos de uso a Microsoft.",

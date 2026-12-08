@@ -8,6 +8,7 @@ a specific video conferencing platform.
 import logging
 
 from croom.meeting.providers.base import MeetingProvider, MeetingInfo, MeetingState
+from croom.meeting.providers.bigbluebutton import BigBlueButtonProvider
 from croom.meeting.providers.google_meet import GoogleMeetProvider
 from croom.meeting.providers.jitsi import JitsiProvider
 from croom.meeting.providers.teams import TeamsProvider
@@ -22,7 +23,7 @@ def get_provider(platform: str) -> type:
     Get provider class for platform name.
 
     Args:
-        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi')
+        platform: Platform name ('google_meet', 'teams', 'zoom', 'webex', 'jitsi', 'bigbluebutton')
 
     Returns:
         Provider class
@@ -56,6 +57,9 @@ def build_provider(platform: str, config, display=None) -> "MeetingProvider | No
     if platform == "jitsi":
         # Jitsi Meet on the room's own servers (spec 2026-11-29): its links are known by the room's list, not by their shape
         return JitsiProvider.from_config(config, display)
+    if platform == "bigbluebutton":
+        # BigBlueButton on the room's own servers (spec 2026-12-07): its links too are known by the room's list
+        return BigBlueButtonProvider.from_config(config, display)
     if platform == "teams":
         # Teams through the organization's Azure Communication Services resource (spec 2026-11-29 Teams)
         return TeamsProvider.from_config(config, display)
@@ -71,6 +75,7 @@ def get_all_providers() -> dict:
         "zoom": ZoomProvider,
         "webex": WebexProvider,
         "jitsi": JitsiProvider,
+        "bigbluebutton": BigBlueButtonProvider,
     }
 
 
@@ -78,6 +83,7 @@ __all__ = [
     "MeetingProvider",
     "MeetingInfo",
     "MeetingState",
+    "BigBlueButtonProvider",
     "GoogleMeetProvider",
     "JitsiProvider",
     "TeamsProvider",

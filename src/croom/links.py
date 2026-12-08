@@ -195,3 +195,70 @@ def link_jitsi_room(url: str, domains) -> Optional[Tuple[str, str]]:
 def link_is_jitsi(url: str, domains) -> bool:
     """True when the link is to a meeting on one of the room's Jitsi Meet servers."""
     return link_jitsi_room(url, domains) is not None
+
+
+# --- BigBlueButton (spec 2026-12-07): a self-hosted server has any name, so a link is BigBlueButton's only when its host is on the
+# room's list (read as the Jitsi list is, by jitsi_domain) and it is in a form the room joins: a Greenlight 3 room, or a signed join link
+
+# A Greenlight 3 room: /rooms/<id>/join (the public join page) or /rooms/<id> (its owner's page), under the path Greenlight is
+# installed at (RELATIVE_URL_ROOT), if any
+_GREENLIGHT_ROOM = re.compile(r"^(?P<root>(?:/[A-Za-z0-9._~-]+)*?)/rooms/(?P<id>[A-Za-z0-9_-]{1,100})(?:/join)?/?$")
+# A call of the server's API that joins a meeting, signed with its secret: /bigbluebutton/api/join, or /api/join behind a balancer
+_SIGNED_JOIN = re.compile(r"^(?:/[A-Za-z0-9._~-]+)*/api/join/?$")
+
+
+class BigBlueButtonLink:
+    """A link to a BigBlueButton meeting on one of the room's servers: the server (the list's entry), the kind ("greenlight", a
+    Greenlight 3 room; "signed", a join link signed with the server's secret), the meeting (the room's ID or the meeting's ID), the
+    address the room opens (https; for Greenlight its join page, for a signed link the link as written, since its signature covers
+    the query), and for Greenlight the path it is installed under ("" at the root)."""
+
+    __slots__ = ("server", "kind", "meeting", "url", "root")
+
+    def __init__(self, server: str, kind: str, meeting: str, url: str, root: str = ""):
+        self.server, self.kind, self.meeting, self.url, self.root = server, kind, meeting, url, root
+
+    def __repr__(self) -> str:
+        return f"BigBlueButtonLink({self.server!r}, {self.kind!r}, {self.meeting!r})"
+
+
+def link_bigbluebutton(url: str, domains) -> Optional[BigBlueButtonLink]:
+    """
+    The BigBlueButton meeting a link names on one of the room's servers, else None.
+
+    The link's host (and port) must equal an entry of the list: a subdomain of a listed name is another server, and so is a listed
+    name found in a link's path, its query or before an @. A Greenlight room's query and fragment are not read; a signed join link
+    must carry its meetingID and its checksum, and is opened as written (over https), fragment aside. Greenlight 2's links (/b/...)
+    and a client address with a sessionToken (one person's session, already made) are not meetings the room joins.
+    """
+    text = (url or "").strip()
+    if not text or any(ch.isspace() for ch in text):
+        return None
+    if not _SCHEME.match(text):
+        text = "//" + text
+    try:
+        parts = urlsplit(text)
+        host = _ascii_host(parts.hostname or "")
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme not in ("", "http", "https") or not host or parts.username is not None or parts.password is not None:
+        return None
+    server = host if port in (None, 443) else f"{host}:{port}"
+    if server not in jitsi_domains(domains):
+        return None
+    room = _GREENLIGHT_ROOM.match(parts.path)
+    if room:
+        root = room.group("root")
+        return BigBlueButtonLink(server, "greenlight", room.group("id"), f"https://{server}{root}/rooms/{room.group('id')}/join", root)
+    if _SIGNED_JOIN.match(parts.path):
+        query = parse_qs(parts.query, keep_blank_values=True)
+        meeting = (query.get("meetingID") or [""])[0].strip()
+        if meeting and (query.get("checksum") or [""])[0].strip():
+            return BigBlueButtonLink(server, "signed", meeting[:100], f"https://{server}{parts.path}?{parts.query}")
+    return None
+
+
+def link_is_bigbluebutton(url: str, domains) -> bool:
+    """True when the link is to a meeting on one of the room's BigBlueButton servers, in a form the room joins."""
+    return link_bigbluebutton(url, domains) is not None

@@ -350,6 +350,7 @@ export const SITE_DE: SiteCopy = {
           "Zoom, um Zoom-Meetings beizutreten.",
           "Google, für den Kalender des Raums und für Google Meet.",
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
+          "BigBlueButton-Servern, nur wenn du welche angibst: Der Raum lädt die Seiten eines Meetings von diesen Servern und von keinem anderen. Nur an einer Simulation getestet.",
           "Dein eigener Kalenderserver (CalDAV), nur wenn der Raum dort seinen Kalender liest.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",

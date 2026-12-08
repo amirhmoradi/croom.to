@@ -102,6 +102,7 @@ window.croomCatalog = {"lang": "nl", "words": {
   "meeting.host_controls": "Hostbediening",
   "meeting.host_settings": "Vergaderinstellingen",
   "meeting.in_lobby_detail": "Wachten tot de host de ruimte toelaat.",
+  "meeting.waiting_start_detail": "Wachten tot de vergadering begint.",
   "meeting.join_again": "Opnieuw deelnemen",
   "meeting.joining_label": "Deelnemen aan {label}",
   "meeting.joining_opening": "De tv opent de vergadering. De ruimte drukt zelf op Deelnemen.",

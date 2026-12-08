@@ -102,6 +102,7 @@ window.croomCatalog = {"lang": "zh", "words": {
   "meeting.host_controls": "主持人控制",
   "meeting.host_settings": "会议设置",
   "meeting.in_lobby_detail": "正在等待主持人让会议室进入。",
+  "meeting.waiting_start_detail": "正在等待会议开始。",
   "meeting.join_again": "重新加入",
   "meeting.joining_label": "正在加入 {label}",
   "meeting.joining_opening": "电视正在打开会议。会议室会自己按下加入。",

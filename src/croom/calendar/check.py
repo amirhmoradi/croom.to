@@ -33,6 +33,7 @@ LINK_WORDS = {
     MeetingPlatform.MICROSOFT_TEAMS: "Teams link",
     MeetingPlatform.WEBEX: "Webex link",
     MeetingPlatform.JITSI: "Jitsi Meet link",
+    MeetingPlatform.BIGBLUEBUTTON: "BigBlueButton link",
 }
 
 
@@ -41,6 +42,11 @@ NOT_JOINED = {
     MeetingPlatform.MICROSOFT_TEAMS: "Teams link (the room does not join Teams)",
     MeetingPlatform.WEBEX: "Webex link (the room does not join Webex)",
 }
+
+
+def _bigbluebutton_domains(config: Config) -> tuple:
+    """The room's BigBlueButton servers, when it joins BigBlueButton (spec 2026-12-07)."""
+    return tuple(config.meeting.bigbluebutton_domains) if "bigbluebutton" in config.meeting.platforms else ()
 
 
 def _jitsi_domains(config: Config) -> tuple:
@@ -90,6 +96,7 @@ async def check_calendar(
     account = service_account_email(calendar.google_credentials_path) or "the service account"
     provider = (provider_factory or GoogleCalendarProvider)()
     provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
+    provider.bigbluebutton_domains = _bigbluebutton_domains(config)
     if not await provider.authenticate({"service_account_file": calendar.google_credentials_path}):
         print(f"Could not sign in with {calendar.google_credentials_path}: the key file is not a "
               "service account key, or the project's Calendar API is not enabled.", file=out)
@@ -146,6 +153,7 @@ async def check_microsoft_calendar(
         return 1
     provider = (provider_factory or MicrosoftCalendarProvider)()
     provider.jitsi_domains = _jitsi_domains(config)   # the check reads a booking's link as the room does
+    provider.bigbluebutton_domains = _bigbluebutton_domains(config)
     provider.joins_teams = _joins_teams(config)   # the check reads a booking's Teams link as the room does
     client_id, mailbox = calendar.microsoft_client_id.strip(), calendar.microsoft_room_mailbox.strip()
     signed_in = await provider.authenticate({"tenant_id": calendar.microsoft_tenant_id.strip(), "client_id": client_id,

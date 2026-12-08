@@ -351,6 +351,7 @@ export const SITE_NL: SiteCopy = {
           "Zoom, om deel te nemen aan Zoom-vergaderingen.",
           "Google, voor de agenda van de ruimte en voor Google Meet.",
           "Een Jitsi Meet-server, alleen als je er een opgeeft: de ruimte laadt de vergaderpagina van die server, en van geen andere.",
+          "BigBlueButton-servers, alleen als je ze opgeeft: de ruimte laadt de pagina's van een vergadering van die servers, en van geen andere. Alleen getest met een nabootsing.",
           "Je eigen agendaserver (CalDAV), alleen als de ruimte daar haar agenda leest.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",

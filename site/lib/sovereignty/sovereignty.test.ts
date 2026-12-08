@@ -119,8 +119,11 @@ describe("sovereignty", () => {
     for (const lang of LANG_CODES) {
       const l = SOVEREIGNTY_COPY[lang];
       expect(l.others.filter((t) => t.body.includes("CalDAV") && t.body.includes("Radicale") && t.body.includes("Nextcloud")).length, lang).toBe(1);
-      // the roadmap sentence, after the ones on updates (from GitHub, or a mirror tested against Forgejo), now starts with BigBlueButton
-      const at = l.fitLimits.indexOf("BigBlueButton");
+      // the roadmap sentence, after the ones on updates (from GitHub, or a mirror tested against Forgejo), now starts with La Suite Meet:
+      // BigBlueButton is built (tested against a stand-in), and is said beside Jitsi Meet instead
+      expect(l.fitLimits, lang).not.toContain("BigBlueButton");
+      expect(l.others.filter((t) => t.body.includes("BigBlueButton") && t.body.includes("Jitsi Meet")).length, lang).toBe(1);
+      const at = l.fitLimits.indexOf("La Suite Meet");
       const gap = at - Math.max(l.fitLimits.lastIndexOf(".", at), l.fitLimits.lastIndexOf("。", at)) - 1;
       expect(l.fitLimits.lastIndexOf("GitHub", at), lang).toBeGreaterThan(-1);
       expect(l.fitLimits.lastIndexOf("Forgejo", at), lang).toBeGreaterThan(l.fitLimits.lastIndexOf("GitHub", at));

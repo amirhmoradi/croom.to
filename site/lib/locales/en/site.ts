@@ -351,6 +351,7 @@ export const SITE_EN = {
           "Zoom, to join Zoom meetings.",
           "Google, for the room's calendar and for Google Meet.",
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
+          "BigBlueButton servers, only if you name them: the room loads a meeting's pages from those servers, and from no other. Tested against a stand-in only.",
           "Your own calendar server (CalDAV), only if the room reads its calendar there.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",

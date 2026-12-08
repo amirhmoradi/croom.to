@@ -38,7 +38,7 @@ from croom.control.settings import SettingsStore
 from croom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
                                room_language)
 from croom.core.logs import logged
-from croom.links import link_is_jitsi, link_teams_meeting, teams_refusal
+from croom.links import link_is_bigbluebutton, link_is_jitsi, link_teams_meeting, teams_refusal
 from croom.core.service import Service
 from croom.devices.camera import NO_PICTURE
 from croom.devices.errors import DeviceUnavailable, Interrupted, NotReady
@@ -105,6 +105,8 @@ BAD_PASSCODE = "Passcode must be letters, digits or @-_*, up to 32"
 # A Jitsi Meet meeting's password is whatever its moderator typed: one line of up to 64 characters (spec 2026-11-29).
 JITSI_PASSWORD_MAX = 64
 BAD_JITSI_PASSWORD = f"A Jitsi Meet password is one line of up to {JITSI_PASSWORD_MAX} characters"
+# A BigBlueButton room's access code (Greenlight's) is read the same way (spec 2026-12-07)
+BAD_BBB_CODE = f"A BigBlueButton access code is one line of up to {JITSI_PASSWORD_MAX} characters"
 IN_PROGRESS_STATES = {"joining", "in_lobby", "connected", "leaving"}
 # A join while the root helper's update is under way (croom.admin.update.UNDER_WAY): its restart would cut the meeting off.
 UPDATING = "The room is updating: it restarts in a few minutes"
@@ -970,6 +972,9 @@ class ControlService(Service):
         # names, and a link to any other host stays unsupported
         if link_is_jitsi(normalize_link(url), getattr(self._meeting, "jitsi_domains", None) or ()):
             return "jitsi" if "jitsi" in self._meeting.get_available_platforms() else None
+        # BigBlueButton (spec 2026-12-07): likewise by the room's own list, and only in a form the room joins
+        if link_is_bigbluebutton(normalize_link(url), getattr(self._meeting, "bigbluebutton_domains", None) or ()):
+            return "bigbluebutton" if "bigbluebutton" in self._meeting.get_available_platforms() else None
         return None
 
     def _event_dict(self, event) -> Dict[str, Any]:
@@ -1067,6 +1072,8 @@ class ControlService(Service):
             "dialog": dict(joined.dialog) if joined is not None and joined.dialog else None,
             # The platform's join button the room presses by itself, and when, for the touch Pi to say (Ben, 2026-11-09): while joining only.
             "join": dict(current.join) if state == "joining" and current is not None and getattr(current, "join", None) else None,
+            # What a waiting room waits for, when the platform says ("start", "host"; BigBlueButton, spec 2026-12-07): while waiting only.
+            "waiting": (getattr(current, "waiting", "") or None) if state == "in_lobby" and current is not None else None,
         }
 
     def _status(self, request: Optional[web.Request] = None) -> Dict[str, Any]:
@@ -4054,6 +4061,11 @@ class ControlService(Service):
                 passcode = normalize_jitsi_password(data.get("passcode"))
             except ValueError as e:
                 return self._error_response(str(e), 400)
+        elif platform == "bigbluebutton":
+            try:
+                passcode = normalize_jitsi_password(data.get("passcode"))
+            except ValueError:
+                return self._error_response(BAD_BBB_CODE, 400)
         elif bad_passcode:
             return self._error_response(bad_passcode, 400)
         if platform is None:
