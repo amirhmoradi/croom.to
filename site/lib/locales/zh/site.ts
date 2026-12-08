@@ -315,7 +315,7 @@ export const SITE_ZH: SiteCopy = {
   },
   privacy: {
     title: "隐私与安全",
-    updated: "更新于 2026年11月30日",
+    updated: "更新于 2026年12月8日",
     lead: "本网站不保留任何关于您的信息。Croom 会议室背后没有云端。下面说明它们各自做什么。",
     /** The first section is shown in a highlighted box. */
     sections: [

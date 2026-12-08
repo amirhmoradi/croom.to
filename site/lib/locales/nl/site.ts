@@ -322,7 +322,7 @@ export const SITE_NL: SiteCopy = {
   },
   privacy: {
     title: "Privacy en beveiliging",
-    updated: "Bijgewerkt op 30 november 2026",
+    updated: "Bijgewerkt op 8 december 2026",
     lead: "Deze website bewaart niets over jou. Achter een Croom-ruimte zit geen cloud. Hier lees je wat elk van beide doet.",
     /** The first section is shown in a highlighted box. */
     sections: [

@@ -319,7 +319,7 @@ export const SITE_AR: SiteCopy = {
   },
   privacy: {
     title: "الخصوصية والأمان",
-    updated: "آخر تحديث: 30 نوفمبر 2026",
+    updated: "آخر تحديث: 8 ديسمبر 2026",
     lead: "هذا الموقع لا يحتفظ بأي شيء عنك. وغرفة Croom ليس خلفها أي سحابة. إليك ما يفعله كل منهما.",
     /** The first section is shown in a highlighted box. */
     sections: [

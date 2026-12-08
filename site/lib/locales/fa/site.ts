@@ -321,7 +321,7 @@ export const SITE_FA: SiteCopy = {
   },
   privacy: {
     title: "حریم خصوصی و امنیت",
-    updated: "به‌روزرسانی: ۹ آذر ۱۴۰۵",
+    updated: "به‌روزرسانی: ۱۷ آذر ۱۴۰۵",
     lead: "این وب‌سایت چیزی دربارهٔ شما نگه نمی‌دارد. پشت اتاق Croom هیچ سرویس ابری نیست. اینجا می‌گوییم هر کدام چه می‌کنند.",
     /** The first section is shown in a highlighted box. */
     sections: [

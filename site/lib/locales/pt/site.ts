@@ -315,7 +315,7 @@ export const SITE_PT: SiteCopy = {
   },
   privacy: {
     title: "Privacidade e segurança",
-    updated: "Atualizado em 30 de novembro de 2026",
+    updated: "Atualizado em 8 de dezembro de 2026",
     lead: "Este site não guarda nada sobre você. Uma sala Croom não tem nenhuma nuvem por trás. Veja o que cada um faz.",
     /** The first section is shown in a highlighted box. */
     sections: [

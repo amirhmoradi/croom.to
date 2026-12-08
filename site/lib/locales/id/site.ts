@@ -320,7 +320,7 @@ export const SITE_ID: SiteCopy = {
   },
   privacy: {
     title: "Privasi dan keamanan",
-    updated: "Diperbarui 30 November 2026",
+    updated: "Diperbarui 8 Desember 2026",
     lead: "Situs ini tidak menyimpan apa pun tentang Anda. Ruangan Croom tidak punya cloud di belakangnya. Berikut yang dilakukan masing-masing.",
     /** The first section is shown in a highlighted box. */
     sections: [

@@ -315,7 +315,7 @@ export const SITE_JA: SiteCopy = {
   },
   privacy: {
     title: "プライバシーとセキュリティ",
-    updated: "2026年11月30日更新",
+    updated: "2026年12月8日更新",
     lead: "このウェブサイトは、あなたについて何も保存しません。Croom の会議室の裏に、クラウドはありません。ここでは、それぞれが何をするのかを説明します。",
     /** The first section is shown in a highlighted box. */
     sections: [
