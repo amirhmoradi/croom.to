@@ -56,7 +56,7 @@ describe("roadmap", () => {
     expect(en["ai-with-your-provider"].body).not.toContain("Next: notes sent by mail");
     expect(en["meeting-notes"].body).toContain("Tested against stand-ins only.");
     expect(en["door-sign-https"].body).toContain("The door sign app still talks to the room over plain HTTP.");
-    // Webex is not planned (owner, 2026-12-08): the closed Cisco SDK is the only way in.
+    // Webex is not planned (owner, 2026-12-08): the way in is a Service App only a paid Webex organization can make, and the project has none.
     expect(en["webex"]).toBeUndefined();
     expect(en["settings-in-more-languages"].body).toContain("are still in English");
     // What is only planned says so, and what exists today is not promised again.
