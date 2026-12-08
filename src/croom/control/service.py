@@ -133,7 +133,7 @@ NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "no
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
                "notes.credentials_path", "notes.jitsi_servers", "notes.cut_silence", "notes.mail_enabled", "notes.mail_host",
                "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from", "notes.text_timeout_seconds",
-               "notes.send_kind", "notes.send_address", "notes.send_user", "notes.send_name")
+               "notes.send_kind", "notes.send_address", "notes.send_user", "notes.send_name", "notes.jitsi_transcripts")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -2791,8 +2791,10 @@ class ControlService(Service):
             if mail_to is None:
                 return web.json_response({"error": NOTES_NO_ORGANIZER, "code": "mail_no_organizer", "host": ""}, status=409)
         send = isinstance(data, dict) and data.get("send") is True     # 2026-12-08: ticked at the table; the place is Settings'
+        # spec 2026-12-08: the way the card showed for the call ("lines" or "recording"), held at the start (409 way_changed)
+        way = data.get("way") if isinstance(data, dict) and data.get("way") in ("lines", "recording") else None
         try:
-            await self._notes.start(self._notes_call(), mail_to, send)
+            await self._notes.start(self._notes_call(), mail_to, send, way)
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))
@@ -2849,6 +2851,7 @@ class ControlService(Service):
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
                         silent=content.get("silent") or [], mail=content.get("mail"), send=content.get("send"),
+                        transcribed_by=content.get("transcribed_by") or "",   # spec 2026-12-08: the Jitsi server the words came from
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
         elif kind == "none":

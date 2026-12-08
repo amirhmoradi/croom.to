@@ -452,15 +452,15 @@ sudo systemctl start croom</pre>
     </tbody>
   </table>
 
-  <p>These steps are for whoever holds this repository's release key. A panel updates from Settings only with releases of <span class="chip">amirhmoradi/croom.to</span>, signed with the key its first APK was signed with.</p>
+  <p>These steps are for the repository's owner, who holds the release key and approves the release workflow. A panel updates from Settings only with releases of <span class="chip">amirhmoradi/croom.to</span>, signed with the key its first APK was signed with.</p>
 
   <h3 class="sub">The release signing key (once, for every panel)</h3>
 <pre>keytool -genkeypair -v -keystore door-sign-release.jks -alias door-sign \
     -keyalg RSA -keysize 4096 -validity 36500</pre>
   <div class="callout dark"><p class="kicker">Guard this key</p><p>Keep <span style="font-weight:600">door-sign-release.jks</span> and its passwords out of git (it is ignored) and in the office password manager, with a second copy offline. Android only installs an update signed with the same key. If the key is lost, every panel must be factory reset and set up again.</p></div>
 
-  <h3 class="sub">Build</h3>
-  <p>Give Gradle the key in <span class="chip">android/door-sign/keystore.properties</span> (never committed), or in the environment variables <span class="chip">DOOR_SIGN_KEYSTORE</span>, <span class="chip">DOOR_SIGN_KEYSTORE_PASSWORD</span>, <span class="chip">DOOR_SIGN_KEY_ALIAS</span>, <span class="chip">DOOR_SIGN_KEY_PASSWORD</span>. The file wins.</p>
+  <h3 class="sub">Build on your own machine</h3>
+  <p>To try a release APK on a panel before releasing it. An APK built this way carries no signature of the workflow: releases come from the workflow, as the next part says. Give Gradle the key in <span class="chip">android/door-sign/keystore.properties</span> (never committed), or in the environment variables <span class="chip">DOOR_SIGN_KEYSTORE</span>, <span class="chip">DOOR_SIGN_KEYSTORE_PASSWORD</span>, <span class="chip">DOOR_SIGN_KEY_ALIAS</span>, <span class="chip">DOOR_SIGN_KEY_PASSWORD</span>. The file wins.</p>
 <pre>storeFile=/path/to/door-sign-release.jks
 storePassword=…
 keyAlias=door-sign
@@ -477,11 +477,11 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties     <span class="c"># once</span
   <h3 class="sub">Publish a release the room can install</h3>
   <ol class="steps">
     <li>Raise <span class="chip">versionCode</span> (and <span class="chip">versionName</span>) in <span class="chip">app/build.gradle</span> and commit.</li>
-    <li>Build the release as above, then run <span class="chip">sha256sum app/build/outputs/apk/release/app-release.apk</span>.</li>
-    <li>On GitHub <span class="chip">amirhmoradi/croom.to</span>, create a release tagged <span class="chip">door-sign-&lt;versionCode&gt;</span> (for example <span class="chip">door-sign-3</span>), titled with what changed.</li>
-    <li>Attach the APK named exactly <span class="chip">app-release.apk</span>, and put <span class="chip">SHA-256: &lt;hex&gt;</span> in the notes.</li>
-    <li>Publish it. Drafts and pre-releases are ignored. The TV Pi lists the newest 50 releases and needs HTTPS to github.com.</li>
+    <li>Tag that commit <span class="chip">door-sign-&lt;versionCode&gt;</span> (for example <span class="chip">door-sign-6</span>) and push the tag. The workflow <span class="chip">.github/workflows/door-sign.yml</span> builds the release APK with no key, and refuses a tag that is not the app's <span class="chip">versionCode</span>.</li>
+    <li>Approve its release job on GitHub (Actions, the run, Review deployments). Only that job reads the key, from the <span class="chip">release</span> environment's secrets (<span class="chip">DOOR_SIGN_KEYSTORE_BASE64</span>, <span class="chip">DOOR_SIGN_KEYSTORE_PASSWORD</span>, <span class="chip">DOOR_SIGN_KEY_ALIAS</span>, <span class="chip">DOOR_SIGN_KEY_PASSWORD</span>). It signs <span class="chip">app-release.apk</span> with it, signs it again with Sigstore, and attaches it, its bill of materials and their signatures to a draft release <span class="chip">door-sign-&lt;versionCode&gt;</span>, with <span class="chip">SHA-256: &lt;hex&gt;</span> in the notes.</li>
+    <li>Read the draft, title it with what changed, and publish it. Drafts and pre-releases are ignored. The TV Pi lists the newest 50 releases and needs HTTPS to github.com.</li>
   </ol>
+  <div class="callout"><p>The release job has not run yet: the first door sign release made this way is its first try. How to check a release's signatures: the reference, Check a release.</p></div>
   <p class="see">You should now see "Newest: version N" on the door sign's card on the touch Pi, and Update installs it.</p>
 </section>
 

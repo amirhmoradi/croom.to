@@ -12,6 +12,7 @@ has never been started, on a Raspberry Pi or in an emulator.
 """
 
 import hashlib
+import json
 import lzma
 import os
 import shutil
@@ -33,6 +34,24 @@ needs_tools = pytest.mark.skipif(any(shutil.which(tool, path=PATH) is None for t
                                  reason="the image is built with xz, mtools, e2fsprogs and dpkg-deb")
 BOOT_START, BOOT_SECTORS, ROOT_START, ROOT_SECTORS = 2048, 32768, 34816, 65536     # in 512-byte sectors: 16 MiB of FAT, 32 MiB of ext4
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+# Two installed packages and one removed with its settings kept, as Raspberry Pi OS's dpkg status lists them
+DPKG_STATUS = """\
+Package: libc6
+Status: install ok installed
+Architecture: arm64
+Source: glibc
+Version: 2.41-12+rpt1
+
+Package: raspberrypi-sys-mods
+Status: install ok installed
+Architecture: arm64
+Version: 20250916
+
+Package: old-tool
+Status: deinstall ok config-files
+Architecture: arm64
+Version: 1.0-1
+"""
 
 
 def run(*command, **env):
@@ -52,7 +71,7 @@ def partition_table(entries):
     return b"\0" * 446 + table.ljust(64, b"\0") + b"\x55\xaa"
 
 
-def small_image(folder, entries=((0x0C, BOOT_START, BOOT_SECTORS), (0x83, ROOT_START, ROOT_SECTORS))):
+def small_image(folder, entries=((0x0C, BOOT_START, BOOT_SECTORS), (0x83, ROOT_START, ROOT_SECTORS)), status=True):
     """A disk image laid out as Raspberry Pi OS's: a FAT boot partition with a cmdline.txt, an ext4 root with the folders the
     build writes into. Returns (the image packed with xz, its SHA-256)."""
     image = folder / "small.img"
@@ -68,6 +87,9 @@ def small_image(folder, entries=((0x0C, BOOT_START, BOOT_SECTORS), (0x83, ROOT_S
     (tree / "usr" / "lib").mkdir(parents=True)
     (tree / "usr" / "lib" / "os-release").write_text('PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nVERSION_CODENAME=trixie\n')
     (tree / "etc" / "hostname").write_text("raspberrypi\n")
+    if status:
+        (tree / "var" / "lib" / "dpkg").mkdir(parents=True)
+        (tree / "var" / "lib" / "dpkg" / "status").write_text(DPKG_STATUS)
     made("mke2fs", "-q", "-t", "ext4", "-L", "rootfs", "-d", str(tree), "-E", f"offset={ROOT_START * 512}", str(image), f"{ROOT_SECTORS // 2}k")
     packed = folder / "small.img.xz"
     packed.write_bytes(lzma.compress(image.read_bytes(), preset=1))
@@ -221,6 +243,48 @@ def test_inspect_fails_on_an_image_that_is_not_a_croom_image(base, tmp_path):
     assert result.returncode == 1
     assert "MISSING: /usr/lib/croom-image/croom-first-boot" in result.stdout and "MISSING: the croom package" in result.stdout
     assert "NOT ENABLED" in result.stdout
+
+
+# --- The image's bill of materials (spec 2026-12-08 signed releases, 4.2)
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+@needs_tools
+def test_the_images_bill_of_materials_is_read_from_the_packed_image_itself(built, package, tmp_path):
+    packed, _ = built
+    out = tmp_path / "croom-2.1.0-for-raspberry-pi-arm64.cdx.json"
+    result = run("bash", str(BUILD), "--sbom", str(packed), "--work", str(tmp_path / "work"), str(out))
+    assert result.returncode == 0, result.stdout + result.stderr
+    document = json.loads(out.read_text())
+    assert document["bomFormat"] == "CycloneDX" and document["specVersion"] == "1.6"
+    main = document["metadata"]["component"]
+    assert (main["name"], main["version"]) == (packed.name, "2.1.0")
+    assert main["hashes"][0]["content"] == sha256(packed.read_bytes())                 # the file as it is downloaded
+    by_name = {c["name"]: c for c in document["components"]}
+    assert by_name["linux"]["type"] == "operating-system"         # no ID in the small image's os-release: "linux", as os-release(5) says
+    assert by_name["libc6"]["purl"].startswith("pkg:deb/") and by_name["libc6"]["version"] == "2.41-12+rpt1"
+    assert "raspberrypi-sys-mods" in by_name and "old-tool" not in by_name
+    added = {c["name"]: c["hashes"][0]["content"] for c in document["components"] if c["type"] == "file"}
+    assert added == {
+        "/boot/firmware/croom.txt": sha256((FILES / "croom.txt").read_bytes()),
+        "/usr/lib/croom-image/croom-first-boot": sha256((FILES / "croom-first-boot").read_bytes()),
+        f"/usr/lib/croom-image/{package.name}": sha256(package.read_bytes()),
+        "/usr/lib/croom-image/IMAGE": added["/usr/lib/croom-image/IMAGE"],
+        "/etc/systemd/system/croom-first-boot.service": sha256((FILES / "croom-first-boot.service").read_bytes()),
+    }
+
+
+@needs_tools
+def test_a_bill_of_materials_is_refused_for_an_image_that_is_not_a_croom_image_or_has_no_dpkg_status(base, tmp_path):
+    result = run("bash", str(BUILD), "--sbom", str(base[0]), "--work", str(tmp_path / "work"), str(tmp_path / "x.cdx.json"))
+    assert result.returncode == 1 and "the croom package is not in the image" in result.stderr
+    bare, _ = small_image(tmp_path, status=False)
+    result = run("bash", str(BUILD), "--sbom", str(bare), "--work", str(tmp_path / "work2"), str(tmp_path / "y.cdx.json"))
+    assert result.returncode == 1 and "the image has no dpkg status" in result.stderr
+    assert not (tmp_path / "x.cdx.json").exists() and not (tmp_path / "y.cdx.json").exists()
 
 
 # --- What the build refuses

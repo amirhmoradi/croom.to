@@ -202,3 +202,71 @@ class TestNoSoundLeavesTheRoom:
             assert ORGANIZER not in text                                            # the organizer's address is the mail's alone
         finally:
             await relay.close()
+
+
+class TestNotesFromTheJitsiServersOwnLines:
+    """Spec 2026-12-08 notes from Jitsi's transcription, with T-205's one sending place: notes written from the Jitsi server's lines say
+    so in the file, the webhook and the mail, with each line's name (escaped in the Markdown), and the organizer gets one mail."""
+
+    @staticmethod
+    def in_a_transcribed_call(tmp_path, services, cloud, paths, **changes):
+        from tests.unit.notes.test_room_lines import ANNA, SERVER, FakeJitsi, NoRecording
+        room = a_room(tmp_path, services, cloud, paths, jitsi_transcripts=True, jitsi_servers=[SERVER], **changes)
+        room.notes._spawn = NoRecording()
+        jitsi = FakeJitsi()
+        jitsi.roster[ANNA] = (False, "Anna [boss](https://evil.example) <b>*")
+        return room, jitsi
+
+    @staticmethod
+    async def take_lines(room, jitsi, mail_to=None):
+        from tests.unit.notes.test_room_lines import ANNA, a_call
+        await room.notes.start(a_call(jitsi), mail_to, True)
+        jitsi.say(ANNA, "We ship on Friday.", "m1")
+        room.clock.now += 120
+        await room.notes.stop(True)
+        await room.notes.written()
+        await room.notes.sent()
+        await room.notes.mailed()
+
+    async def test_the_file_says_the_words_came_from_the_server_and_escapes_the_names(self, tmp_path, services, cloud, paths):
+        room, jitsi = self.in_a_transcribed_call(tmp_path, services, cloud, paths)
+        await self.take_lines(room, jitsi)
+        [(name, body)] = cloud.files[ACCOUNT_FOLDER].items()
+        text = body.decode("utf-8")
+        assert ("Written by a language model from the transcription made by meet.example.org. Check it against what you remember."
+                in text and "this room's recording" not in text)
+        assert "On the call, Anna \\[boss\\]\\(https://evil.example\\) \\<b\\>\\*: We ship on Friday." in text
+        assert "[boss](" not in text and "<b>" not in text
+
+    async def test_the_webhook_carries_the_server_and_each_line_s_name(self, tmp_path, services, cloud, paths):
+        room, jitsi = self.in_a_transcribed_call(tmp_path, services, cloud, paths, kind="webhook")
+        room.notes._keys = lambda path: {"speech": KEY, "text": KEY, "send": WEBHOOK_SECRET}
+        await self.take_lines(room, jitsi)
+        data = json.loads(cloud.hooks[0]["body"])["data"]
+        assert data["transcribed_by"] == "meet.example.org" and "meet.example.org" in data["caution"]
+        assert data["words"] == [{"at": "00:00:00", "where": "On the call", "who": "Anna [boss](https://evil.example) <b>*",
+                                  "text": "We ship on Friday."}]
+
+    async def test_the_organizer_gets_exactly_one_mail_naming_the_server(self, tmp_path, services, cloud, paths):
+        import email
+        import email.policy
+        relay = Relay(paths)
+        await relay.start()
+        try:
+            room, jitsi = self.in_a_transcribed_call(tmp_path, services, cloud, paths)
+            room.config.mail_enabled, room.config.mail_host, room.config.mail_port = True, "mail.example.org", relay.port
+            room.config.mail_from = "rooms@example.org"
+            authority = str(paths["authority"])
+            room.notes._mailer = Mailer(resolver=lambda host: ("192.168.1.25",),
+                                        context=lambda: ssl.create_default_context(cafile=authority),
+                                        dialer=lambda a, p, t: socket.create_connection(("127.0.0.1", relay.port), t))
+            keys = room.notes._keys
+            room.notes._keys = lambda path: {**keys(path), "mail": PASSWORD}
+            await self.take_lines(room, jitsi, mail_to=ORGANIZER)
+            await asyncio.sleep(0.2)                                                # a second mail, if any, would have come by now
+            assert len(relay.received) == 1 and relay.received[0]["rcpt_to"] == [ORGANIZER]
+            body = email.message_from_bytes(relay.received[0]["data"], policy=email.policy.default).get_content()
+            assert "the transcription made by meet.example.org" in body and "this room's recording" not in body
+            assert len(cloud.files[ACCOUNT_FOLDER]) == 1
+        finally:
+            await relay.close()

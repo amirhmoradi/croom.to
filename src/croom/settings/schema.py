@@ -378,6 +378,14 @@ SCHEMA: List[Setting] = [
                  "page. In a call on one of these, the table offers Take notes, and the room tells the call in its name and in the "
                  "chat before it records. Empty: no notes in any call. Never in a Zoom, Google Meet or Teams call, nor on meet.jit.si "
                  "or any server your organization does not run"),
+    # 2026-12-08 (spec notes from Jitsi's transcription): the words of such a call from the Jitsi server's own transcription
+    Setting("notes.jitsi_transcripts", "Take a call's words from your Jitsi server's transcription", "ai", "switch", group=NOTES,
+            live=True,
+            help="Off until you switch it on. On: in a call on one of the servers above whose own transcription is running, the room "
+                 "takes that server's lines for the notes and records nothing, and the card says so before anyone taps; each line "
+                 "is one person's microphone, with the name they typed in the call. Where that server sends the call's sound is "
+                 "set on the server: the room cannot see it, and Allow services outside this network does not govern it. A call "
+                 "whose server is not transcribing is recorded as before, so the speech service is still needed"),
     # Phase 4: the notes also mailed to the organizer of the booking under way, ticked for each meeting at the table (croom.notes.mail)
     Setting("notes.mail_enabled", "Mail the notes to the organizer", "ai", "switch", group=NOTES, live=True,
             help="Off until you switch it on. On, with a relay and a sender's address, the card on the table offers a tick, off each "

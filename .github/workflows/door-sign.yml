@@ -1,0 +1,203 @@
+# The door sign's release APK, built here so that its signature says how it
+# was built (android/door-sign/README.md, "Releases and the signing key";
+# docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md, 5).
+#
+#   build    the unit tests, then the release APK with no key
+#            (app-release-unsigned.apk), and its bill of materials
+#            (door-sign-<versionCode>.cdx.json: the release variant's
+#            libraries, and the people model with its SHA-256); keeps both as
+#            a workflow artifact. On a tag, the tag must be
+#            door-sign-<versionCode> of app/build.gradle.
+#   release  on a tag door-sign-* only, in the `release` environment, after
+#            the owner approves the run: signs the APK with the door sign's
+#            Android release key (the environment's secrets: no other job
+#            and no Gradle run ever sees it), then signs the APK and the bill
+#            of materials keyless (Sigstore), verifies each signature, and
+#            attaches them to a DRAFT release door-sign-<versionCode>, the APK
+#            as app-release.apk. The TV Pi offers a release only once it is
+#            published, never a draft.
+#
+# When it runs: on a pull request that touches the app or the release
+# scripts, on demand, and on a tag door-sign-*. Nothing here tags or
+# publishes: the owner raises versionCode, tags, approves the release job,
+# reads the draft and publishes it.
+#
+# House rules, as in ci.yml: the workflow only reads the repository (the
+# release job alone may write, and only on a tag), actions are pinned by
+# commit SHA, checkout leaves no credentials behind, every job has a time
+# limit. Only the release job may ask GitHub for an identity token, which is
+# what a keyless signature is made with.
+
+name: Door sign release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/door-sign/**"
+      - ".github/scripts/sbom.py"
+      - ".github/scripts/release.py"
+      - ".github/scripts/sign_release_files.sh"
+      - ".github/workflows/door-sign.yml"
+  push:
+    tags: ["door-sign-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: door-sign-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the release APK, unsigned, and its bill of materials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+    outputs:
+      version_code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The tag reaches the script as a variable, never as shell text.
+      - name: The app's versionCode, and on a tag the tag that names it
+        id: version
+        run: |
+          if [[ -n "$TAG" ]]; then
+            code=$(python3 .github/scripts/release.py door-sign-tag android/door-sign/app/build.gradle "$TAG")
+          else
+            code=$(sed -n 's/^ *versionCode \([0-9][0-9]*\) *$/\1/p' android/door-sign/app/build.gradle)
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "versionCode $code"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Verifies the Gradle wrapper's checksum and caches Gradle's downloads.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # No DOOR_SIGN_* variable here: Gradle leaves the release unsigned.
+      - name: Unit tests, the release APK and its libraries' list
+        working-directory: android/door-sign
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease :app:cyclonedxDirectBom
+
+      # Android installs an APK whose uncompressed native libraries are
+      # aligned; apksigner keeps the alignment it is given.
+      - name: The APK is aligned, and its bill of materials
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p dist
+          cp android/door-sign/app/build/outputs/apk/release/app-release-unsigned.apk dist/
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)/
+          "${tools}zipalign" -c -P 16 4 dist/app-release-unsigned.apk
+          cp android/door-sign/app/build/reports/cyclonedx-direct/bom.json "$RUNNER_TEMP/door-sign-gradle.cdx.json"
+          python3 .github/scripts/sbom.py merge --name door-sign --version "$CODE" --root app \
+            --file android/door-sign/app/src/main/assets/people.tflite \
+            --property "croom:commit=$COMMIT" \
+            --true-of "The door sign's release APK: the libraries of its release variant, as Gradle resolved them when this workflow built it, and the people model it carries. The APK is signed with the door sign's Android release key after this list is made." \
+            "dist/door-sign-$CODE.cdx.json" "$RUNNER_TEMP/door-sign-gradle.cdx.json"
+          ls -l dist
+
+      - name: Name what failed
+        if: failure()
+        run: python3 .github/scripts/name_failures.py "android/door-sign/app/build/test-results/*/TEST-*.xml"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: door-sign-release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    # Only on a tag door-sign-*. The job waits in the `release` environment
+    # for the owner's approval, and refuses to sign if the environment asks
+    # for no reviewer. The Android key exists in this job alone, in a file
+    # only the job's user can read, removed when the step ends.
+    name: Sign and attach to a draft release
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'door-sign-')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write   # the keyless signature: Fulcio issues a certificate against this job's token
+      actions: read     # the gate reads the environment's protection rules
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      COMMIT: ${{ github.sha }}
+      WORKFLOW: door-sign.yml
+      CODE: ${{ needs.build.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse to sign unless the release environment waits for a reviewer
+        run: gh api "repos/$GH_REPO/environments/release" | python3 .github/scripts/release.py gate
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: door-sign-release
+          path: dist
+
+      - name: Sign the APK with the door sign's Android release key
+        env:
+          DOOR_SIGN_KEYSTORE_BASE64: ${{ secrets.DOOR_SIGN_KEYSTORE_BASE64 }}
+          DOOR_SIGN_KEYSTORE_PASSWORD: ${{ secrets.DOOR_SIGN_KEYSTORE_PASSWORD }}
+          DOOR_SIGN_KEY_ALIAS: ${{ secrets.DOOR_SIGN_KEY_ALIAS }}
+          DOOR_SIGN_KEY_PASSWORD: ${{ secrets.DOOR_SIGN_KEY_PASSWORD }}
+        run: |
+          for name in DOOR_SIGN_KEYSTORE_BASE64 DOOR_SIGN_KEYSTORE_PASSWORD DOOR_SIGN_KEY_ALIAS DOOR_SIGN_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "The release environment has no secret $name: nothing was signed (android/door-sign/README.md, \"Releases and the signing key\")" >&2
+              exit 1
+            fi
+          done
+          keystore="$RUNNER_TEMP/door-sign-release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          (umask 077 && base64 -d <<< "$DOOR_SIGN_KEYSTORE_BASE64" > "$keystore")
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)/
+          "${tools}apksigner" sign --ks "$keystore" --ks-pass env:DOOR_SIGN_KEYSTORE_PASSWORD \
+            --ks-key-alias "$DOOR_SIGN_KEY_ALIAS" --key-pass env:DOOR_SIGN_KEY_PASSWORD \
+            --out dist/app-release.apk dist/app-release-unsigned.apk
+          "${tools}apksigner" verify --print-certs dist/app-release.apk
+          rm dist/app-release-unsigned.apk
+
+      # The installer's own pinned cosign (it checks the binary's SHA-256).
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign each file and verify it as a person would
+        run: |
+          python3 -c "import cryptography" 2> /dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-cryptography; }
+          cd dist && bash ../.github/scripts/sign_release_files.sh ./app-release.apk "./door-sign-$CODE.cdx.json"
+
+      # The TV Pi checks the SHA-256 GitHub states for app-release.apk, or a
+      # line "SHA-256: <hex>" in the notes when GitHub states none.
+      - name: Attach the APK and its signatures
+        run: |
+          cd dist
+          sum=$(sha256sum app-release.apk | cut -d ' ' -f 1)
+          files=(./app-release.apk ./*.cdx.json ./*.sigstore.json)
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --draft --verify-tag --title "Door sign $CODE" \
+              --notes "The door sign app, versionCode $CODE, built and signed by this repository's door sign workflow. SHA-256: $sum. Each file has a Sigstore signature beside it (.sigstore.json), and the app's bill of materials is beside it (.cdx.json): how to check them is in docs/reference.md, \"Check a release\". Publish this release for the TV Pis to offer it."
+          fi

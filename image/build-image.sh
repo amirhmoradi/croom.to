@@ -4,6 +4,7 @@
 #
 #   image/build-image.sh [--base FILE.img.xz] [--base-sha256 HEX] [--package FILE.deb] [--work DIR] [OUTPUT_DIR]     (default: dist/)
 #   image/build-image.sh --inspect FILE.img|FILE.img.xz [--work DIR]
+#   image/build-image.sh --sbom FILE.img|FILE.img.xz [--work DIR] OUTPUT.cdx.json       (the image's bill of materials, CycloneDX)
 #
 # The image is Raspberry Pi OS (64-bit, with the desktop) exactly as Raspberry Pi publishes it (image/base.env names the file and
 # its SHA-256, which is checked), with five files added (and the link that enables the unit) and nothing changed or removed:
@@ -20,7 +21,7 @@
 # It needs no root, no loop device and no emulator, so it runs anywhere, a container included: the partitions are written in
 # place, the boot partition with mtools and the root file system with debugfs (e2fsprogs), which reads a file system at an offset
 # inside a file. Every file written is read back and compared, the file system is checked (e2fsck -fn), and the result is printed.
-# Tools: xz, mtools, e2fsprogs (debugfs, e2fsck), dpkg-deb, and curl when the base image is to be downloaded.
+# Tools: xz, mtools, e2fsprogs (debugfs, e2fsck), dpkg-deb, and curl when the base image is to be downloaded; python3 for --sbom.
 #
 # It needs about 10 GB of disk while it runs: the base image unpacked (6.7 GB), its download (1.4 GB) and the result (1.5 GB).
 
@@ -40,6 +41,7 @@ PACKAGE=""
 WORK_DIR=""
 OUTPUT_DIR="$REPO/dist"
 INSPECT=""
+SBOM=""
 XZ_LEVEL="${XZ_LEVEL:-6}"
 # Where the added files go in the root file system
 IMAGE_LIB=/usr/lib/croom-image
@@ -270,6 +272,37 @@ inspect_image() {
     return $missing
 }
 
+# The image's bill of materials (docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md, 4.2), read from the image
+# itself: the system its os-release names, the packages its dpkg status says are installed, and the files this build adds. The file
+# is described as it is downloaded (the SHA-256 of the file given); .github/scripts/sbom.py writes the CycloneDX.
+sbom_image() {
+    local given="$1" out="$2" image back="$WORK_DIR/sbom" package version path
+    image=$(plain_image "$given")
+    mkdir -p "$back"
+    find_partitions "$image"
+    root_read "dump /var/lib/dpkg/status $back/status" >/dev/null
+    [[ -s "$back/status" ]] || fail "the image has no dpkg status (/var/lib/dpkg/status): its packages cannot be listed"
+    root_read "dump /usr/lib/os-release $back/os-release" >/dev/null
+    [[ -s "$back/os-release" ]] || fail "the image has no /usr/lib/os-release"
+    package=$(root_read "ls $IMAGE_LIB" | tr ' ' '\n' | grep -E "^croom_.*_all\.deb$" | head -n 1 || true)
+    [[ -n "$package" ]] || fail "the croom package is not in the image: this is not a Croom image"
+    for path in "$IMAGE_LIB/croom-first-boot" "$IMAGE_LIB/$package" "$IMAGE_LIB/IMAGE" "$UNIT"; do
+        root_read "dump $path $back/$(basename "$path")" >/dev/null
+        [[ -s "$back/$(basename "$path")" ]] || fail "$path is not in the image"
+    done
+    mtype -i "$BOOT" ::croom.txt > "$back/croom.txt" 2>/dev/null || fail "croom.txt is not on the boot partition"
+    version=$(sed -n 's/^Croom SD card image //p' "$back/IMAGE" | head -n 1)
+    [[ -n "$version" ]] || fail "$IMAGE_LIB/IMAGE does not say the image's version"
+    python3 "$REPO/.github/scripts/sbom.py" image --image "$given" --version "$version" \
+        --status "$back/status" --os-release "$back/os-release" \
+        --added "/boot/firmware/croom.txt=$back/croom.txt" \
+        --added "$IMAGE_LIB/croom-first-boot=$back/croom-first-boot" \
+        --added "$IMAGE_LIB/$package=$back/$package" \
+        --added "$IMAGE_LIB/IMAGE=$back/IMAGE" \
+        --added "$UNIT=$back/$(basename "$UNIT")" \
+        "$out"
+}
+
 # FILE.img, or FILE.img.xz unpacked into the work folder: the path of the plain image
 plain_image() {
     local file="$1"
@@ -322,7 +355,8 @@ run() {
             --package) PACKAGE="${2:-}"; shift 2 ;;
             --work) WORK_DIR="${2:-}"; shift 2 ;;
             --inspect) INSPECT="${2:-}"; shift 2 ;;
-            --help) sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+            --sbom) SBOM="${2:-}"; shift 2 ;;
+            --help) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
             -*) fail "unknown option: $1" ;;
             *) OUTPUT_DIR="$1"; shift ;;
         esac
@@ -334,6 +368,14 @@ run() {
     if [[ -n "$made_work" ]]; then
         # shellcheck disable=SC2064  # the folder's name is fixed now
         trap "rm -rf '$WORK_DIR'" EXIT
+    fi
+    if [[ -n "$SBOM" ]]; then
+        need_tools
+        mkdir -p "$WORK_DIR"
+        [[ -f "$SBOM" ]] || fail "the image was not found: $SBOM"
+        [[ "$OUTPUT_DIR" == *.cdx.json ]] || fail "--sbom writes a file named *.cdx.json: give its name after the image"
+        sbom_image "$SBOM" "$OUTPUT_DIR"
+        return
     fi
     if [[ -n "$INSPECT" ]]; then
         need_tools

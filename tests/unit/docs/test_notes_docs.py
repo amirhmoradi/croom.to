@@ -111,6 +111,34 @@ def test_notes_of_a_call_are_the_codes():
     assert NOT_TOLD["chat"] + "." == "The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message."
 
 
+def test_words_from_the_jitsi_server_s_own_transcription_are_the_codes():
+    """The reference's "Words from your Jitsi server's own transcription" held to the code (spec 2026-12-08)."""
+    from croom.notes import lines, room, writing
+    section = " ".join(REFERENCE.split("\n### Words from your Jitsi server's own transcription\n", 1)[1].split("\n### ", 1)[0].split())
+    setting = BY_PATH["notes.jitsi_transcripts"]
+    assert setting.label == "Take a call's words from your Jitsi server's transcription" and NotesConfig().jitsi_transcripts is False
+    assert f"**{setting.label}** switched on (`notes.jitsi_transcripts`, off until you switch it on)" in section
+    assert lines.NO_LINE_S == 180 and "no line at all within 3 minutes of the telling stops them and writes nothing" in section
+    table = " ".join((REPO / "src" / "croom" / "control" / "static" / "notes.js").read_text(encoding="utf-8").split())
+    page = " ".join((REPO / "src" / "croom" / "control" / "static" / "notes-page.js").read_text(encoding="utf-8").split())
+    for said, where in (
+        ("The words come from {host}'s own transcription, which is running in this call: the room records nothing.", table),
+        ("Where that server sends the sound is set on the server; the room cannot see it.", table),
+        ("The room keeps nothing while notes are paused", table),
+        ("Notes stopped when the Jitsi server stopped transcribing the call.", table),
+        ("No words came from {host}'s transcription in 3 minutes, so the room stopped. The server may not be sending its lines to the "
+         "people in the call.", table),
+        ("Written by a language model from the transcription made by {server}. Check it against what you remember.", page),
+        ("How the room would take these notes changed since the card opened, so nothing started: read the card again.", table),
+    ):
+        assert f'"{said}"' in where, said
+        assert said.replace("{host}", "meet.example.org").replace("{server}", "meet.example.org") in section, said
+    assert "`transcriptionChunkReceived`" in section and "`transcribingStatusChanged`" in section and "`sendBack=true`" in section
+    assert "A name after \"On the call\" is the name that person typed in the call, which nobody checked." in writing.LINES_INSTRUCTIONS
+    assert "**Never against a Jitsi server that transcribes**" in section
+    assert room.WAY_CHANGED + "." in section and "and `way_changed` when the body's `way`" in REFERENCE
+
+
 def test_the_notes_of_a_meeting_in_the_room_are_the_codes():
     from croom.notes import pieces, recorder, room, store, writing
     from croom.control.access_log import HIDDEN

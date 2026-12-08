@@ -65,6 +65,7 @@ CONTROL = "([name, value]) => window.croomJitsi.control(name, value)"
 LEAVE = "() => (window.croomJitsi && window.croomJitsi.leave) ? window.croomJitsi.leave() : true"
 CLOSE = "() => { if (window.croomJitsi && window.croomJitsi.close) window.croomJitsi.close(); }"
 NOTES_TELL = "([on, name, message, back, stopped]) => window.croomJitsi.notesTell(on, name, message, back, stopped)"
+NOTES_LINES = "(on) => window.croomJitsi.notesLines(on)"
 # What the page says when the call could not be told that the room takes notes (meeting.js)
 NAME_NOT_CONFIRMED = "Jitsi did not confirm the room's new name"
 CHAT_NOT_CONFIRMED = "Jitsi did not confirm the chat message"
@@ -187,6 +188,7 @@ class JitsiProvider(MeetingProvider):
         """What one meeting leaves that the next must not find."""
         self._magnifier = Magnifier()          # what the TV is magnified to (croom.meeting.magnify): the next meeting's page starts whole
         self._reading: Dict[str, Any] = {}     # the page's last reading of the meeting
+        self._line_sink = None                 # Meeting notes: who takes the lines of the server's own transcription now
 
     @property
     def name(self) -> str:
@@ -429,6 +431,8 @@ class JitsiProvider(MeetingProvider):
                 self._take_json(detail, self._take_state)
             elif state == "chat":
                 self._take_json(detail, self._on_chat)
+            elif state == "line":
+                self._take_json(detail, self._on_line)
             elif state == "left":
                 logger.info("The Jitsi Meet meeting ended")
                 await self._meeting_gone()
@@ -592,6 +596,56 @@ class JitsiProvider(MeetingProvider):
         confirm_s = self.PAGE_WAITS.get("confirmMs", 5000) / 1000
         await self._page_call(NOTES_TELL, [bool(on), name, message, back, stopped], "Could not tell the call",
                               timeout=4 * confirm_s + 5)
+
+    # Meeting notes from the Jitsi server's own transcription (spec 2026-12-08 notes from Jitsi's transcription, section 4)
+
+    def notes_transcribed(self) -> bool:
+        """Whether Jitsi says this call is transcribed now (transcribingStatusChanged, as the page's last reading has it). It says
+        that the server transcribes, not that its lines reach the room (spec, decision 7)."""
+        return self._state == MeetingState.CONNECTED and self._reading.get("transcribing") is True
+
+    def notes_person(self, endpoint: str) -> Optional[tuple]:
+        """Who a line's id is, by the page's last reading of the roster: (True, the room's name) for the room's own id, (False, the
+        display name typed in the call) for another person's, None for an id the reading does not have."""
+        reading = self._reading
+        if not endpoint or not reading:
+            return None
+        me = reading.get("me") if isinstance(reading.get("me"), dict) else {}
+        for person in reading.get("participants") or []:
+            if isinstance(person, dict) and str(person.get("id") or "") == endpoint:
+                return (bool(person.get("me")) or endpoint == str(me.get("id") or ""), str(person.get("name") or ""))
+        if endpoint == str(me.get("id") or ""):
+            return (True, "")
+        return None
+
+    async def notes_lines(self, sink) -> bool:
+        """Have the page forward each final line of the server's own transcription to `sink` (a callable given {messageID, id,
+        language, final}), or stop it (None). Whether the page took the asking: False outside a call or when the page did not answer;
+        stopping never raises."""
+        if sink is None:
+            self._line_sink = None
+            if self._page is not None and self._on_meeting_page():
+                try:
+                    await self._page_call(NOTES_LINES, False, "Could not stop the transcription's lines")
+                except MeetingControlError as e:
+                    logger.info(str(e))
+            return True
+        if self._state != MeetingState.CONNECTED or self._page is None:
+            return False
+        self._line_sink = sink
+        try:
+            await self._page_call(NOTES_LINES, True, "Could not take the transcription's lines")
+        except MeetingControlError as e:
+            self._line_sink = None
+            logger.warning(str(e))
+            return False
+        return True
+
+    def _on_line(self, line: Dict[str, Any]) -> None:
+        sink = self._line_sink
+        if sink is None or not isinstance(line, dict):
+            return
+        sink({key: str(line.get(key) or "") for key in ("messageID", "id", "language", "final")})
 
     async def diagnostics(self) -> Dict[str, Any]:
         """What the page reads of the meeting, and the commands this server's script has."""

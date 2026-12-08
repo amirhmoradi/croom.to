@@ -177,8 +177,8 @@ Every release APK must be signed with the **same key**: Android installs an upda
 the app checks it before it installs. Debug builds (`assembleDebug`) keep using the debug key for development; they cannot update a
 panel that runs a release, nor be updated to one.
 
-These steps are for whoever holds this repository's release key. A panel updates from Settings only with releases of
-`amirhmoradi/croom.to`, signed with the key its first APK was signed with.
+These steps are for the repository's owner, who holds the release key and approves the release workflow. A panel updates
+from Settings only with releases of `amirhmoradi/croom.to`, signed with the key its first APK was signed with.
 
 ### Make the key (once, for every room)
 
@@ -193,7 +193,17 @@ and set up again to take a release signed with a new one.
 
 ### Build a release
 
-Give Gradle the key in `android/door-sign/keystore.properties` (never committed):
+Releases are built by the workflow `.github/workflows/door-sign.yml`, so that each release's Sigstore signature says which
+commit and which workflow built its APK (`docs/reference.md`, "Check a release";
+`docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md`). The workflow builds the release APK with no key.
+Only its release job, which waits in the GitHub environment `release` for the owner's approval, gives the key to `apksigner`,
+then signs the APK keyless. The key lives in that environment's secrets, which the owner sets in the repository's settings:
+`DOOR_SIGN_KEYSTORE_BASE64` (the file, `base64 -w0 door-sign-release.jks`), `DOOR_SIGN_KEYSTORE_PASSWORD`,
+`DOOR_SIGN_KEY_ALIAS` and `DOOR_SIGN_KEY_PASSWORD`. Without one of them the release job signs nothing and names the one
+missing. The release job has not run yet: the first release made this way is its first try.
+
+To try a release APK on a panel before releasing it, build it on your own machine. An APK built this way carries no
+signature of the workflow. Give Gradle the key in `android/door-sign/keystore.properties` (never committed):
 
 ```properties
 storeFile=/path/to/door-sign-release.jks
@@ -214,10 +224,13 @@ installs).
 ### Publish it
 
 1. Raise `versionCode` (and `versionName`) in `app/build.gradle` for every release, and commit it.
-2. Build the release as above.
-3. On GitHub (`amirhmoradi/croom.to`), make a release tagged **`door-sign-<versionCode>`** (for example `door-sign-3`), titled with
-   what changed, and attach the APK as **`app-release.apk`**. GitHub states each asset's SHA-256, which the TV Pi checks; when
-   GitHub states none, a line `SHA-256: <hex>` in the release's notes is used instead (`sha256sum app-release.apk`). Drafts and pre-releases are not offered.
+2. Tag that commit **`door-sign-<versionCode>`** (for example `door-sign-6`) and push the tag. The workflow refuses a tag that is
+   not the app's `versionCode`.
+3. Approve the release job (Actions, the run, Review deployments). It attaches the APK as **`app-release.apk`**, the app's bill
+   of materials `door-sign-<versionCode>.cdx.json`, and a `.sigstore.json` signature beside each, to a draft release
+   `door-sign-<versionCode>`. GitHub states each asset's SHA-256, which the TV Pi checks; when GitHub states none, the line
+   `SHA-256: <hex>` the job writes in the release's notes is used instead.
+4. Read the draft, title it with what changed, and publish it. Drafts and pre-releases are not offered.
 
 The Software page lists the newest release and the ones between the panel's version and it; **Update** installs the newest.
 

@@ -61,7 +61,12 @@
     ended: T("notes.why.ended", "Notes stopped when the call ended, or the room was taken out of it."),
     speaker: T("notes.why.speaker", "Notes stopped because the recording of the call stopped."),
     settings: T("notes.why.settings", "Notes stopped because the call's server is no longer one the room may take notes of."),
+    untranscribed: T("notes.why.untranscribed", "Notes stopped when the Jitsi server stopped transcribing the call."),
   };
+  // Spec 2026-12-08 (notes from Jitsi's transcription): no line came from the server's transcription in three minutes
+  const noLines = (outcome) => (outcome && outcome.code === "no_lines"
+    ? T("notes.why.no_lines", "No words came from {host}'s transcription in 3 minutes, so the room stopped. The server may not be sending its lines to the people in the call.", { host: outcome.server || "" })
+    : "");
 
   // Why a mail did not go, in a few plain sentences (croom.notes.mail's codes, grouped)
   function mailWhy(code) {
@@ -118,6 +123,7 @@
       case "call_joining": return T("notes.refused.call_joining", "Notes of a call start once the room is in it.");
       case "not_told_name": return T("notes.refused.not_told_name", "The call could not be told, so nothing was recorded: Jitsi did not confirm the room's new name.");
       case "not_told_chat": return T("notes.refused.not_told_chat", "The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message.");
+      case "way_changed": return T("notes.refused.way_changed", "How the room would take these notes changed since the card opened, so nothing started: read the card again.");
       case "not_told_page": return T("notes.refused.not_told_page", "The call could not be told, so nothing was recorded: the meeting's page did not answer.");
       default: return words || "";
     }
@@ -206,6 +212,7 @@
       try { answer = await response.json(); } catch (e) { answer = {}; }
       if (response.ok) card = answer;
       else message = refusal(answer.code, answer.host, answer.error) || T("common.request_failed", "Request failed ({status})", { status: String(response.status) });
+      if (answer.code === "way_changed") { busy = false; await refresh(); }   // the card shows the way the room would take now
     } catch (e) {
       message = T("room.cant_reach", "Can't reach the room");
     }
@@ -333,11 +340,14 @@
       el("notes-headline").textContent = T("notes.ready_title", "Take notes of this meeting");
       const thrown = c.outcome && c.outcome.code === "thrown";
       const call = c.call && c.call.allowed ? c.call : null;
-      lines([thrown ? T("notes.thrown", "The recording was thrown away, and no notes were written.") : "",
-        call ? T("notes.listen_call", "The room will listen to this meeting: to the people here and to the people on the call.")
+      const fromServer = Boolean(call && call.way === "lines");   // the words from the Jitsi server's own transcription (spec 2026-12-08)
+      lines([thrown ? T("notes.thrown", "The recording was thrown away, and no notes were written.") : noLines(c.outcome),
+        fromServer ? T("notes.listen_lines", "The words come from {host}'s own transcription, which is running in this call: the room records nothing.", { host: call.server })
+          : call ? T("notes.listen_call", "The room will listen to this meeting: to the people here and to the people on the call.")
           : T("notes.listen", "The room will listen to this meeting: to the people here."),
+        fromServer ? T("notes.lines_where", "Where that server sends the sound is set on the server; the room cannot see it.") : "",
         call ? T("notes.tell_call", "First its name in the call becomes “{name}”, and it writes in the chat that it is taking notes.", { name: call.name }) : "",
-        T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
+        fromServer ? "" : T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
         T("notes.words_to", "The words go to {where}.", { where: where("text") }),
         TN("notes.kept", c.keep_hours, "The notes are kept {n} hour for whoever scans the code.", "The notes are kept {n} hours for whoever scans the code."),
         c.keep_words ? "" : T("notes.notes_alone", "The words they are written from are not kept."),
@@ -349,16 +359,23 @@
           : refusal("table")) : "";
       reason = why;
       specs = [{ id: "notes-start", label: T("notes.start", "Start taking notes"), className: "primary", icon: "record", disabled: busy || !c.can_start,
-                 onClick: () => send("/api/notes/start", { mail: Boolean(c.mail && c.mail.offered && mailTicked),
-                                                           send: Boolean(c.send && c.send.offered && sendTicked) }) },
+                 // (the way the card showed goes with the tap: the room refuses with way_changed when it no longer holds, spec 2026-12-08)
+                 onClick: () => send("/api/notes/start", Object.assign({ mail: Boolean(c.mail && c.mail.offered && mailTicked),
+                                                                         send: Boolean(c.send && c.send.offered && sendTicked) },
+                                                                       call ? { way: call.way } : {})) },
                { id: "notes-cancel", label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: home }];
     } else if (c.state === "listening" || c.state === "paused") {
       const paused = c.state === "paused";
+      const fromServer = Boolean(c.call && c.call.way === "lines");
       el("notes-kicker").textContent = paused ? T("notes.badge_paused", "Notes paused") : T("notes.badge_on", "Taking notes");
-      el("notes-headline").textContent = paused ? T("notes.paused_title", "Nothing is recorded while notes are paused") : T("notes.listening_title", "The room is listening to this meeting");
+      // (the server goes on transcribing while paused: the room keeps nothing, which is all it can say)
+      el("notes-headline").textContent = fromServer
+        ? (paused ? T("notes.paused_title_lines", "The room keeps nothing while notes are paused") : T("notes.listening_title_lines", "The room is taking notes of this meeting"))
+        : (paused ? T("notes.paused_title", "Nothing is recorded while notes are paused") : T("notes.listening_title", "The room is listening to this meeting"));
       lines([c.started_at ? T("notes.since", "Since {time}. The room stops by itself at {end}.", { time: fmtTime(new Date(c.started_at)), end: fmtTime(new Date(c.ends_at)) }) : "",
         c.call ? T("notes.told_call", "In the call the room is named “{name}”, and the chat was told.", { name: c.call.name }) : "",
-        T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
+        fromServer ? T("notes.lines_from", "The words come from {host}'s own transcription.", { host: c.call.server })
+          : T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
         T("notes.words_to", "The words go to {where}.", { where: where("text") }),
         ...mailLines(c),
         ...sendLines(c)]);
@@ -381,7 +398,8 @@
       el("notes-kicker").textContent = T("notes.writing_kicker", "Writing the notes");
       el("notes-headline").textContent = T("notes.writing_title", "The room is writing the notes");
       lines([c.outcome && WHY[c.outcome.why],
-        T("notes.writing_detail", "The sound goes to the speech service, then the words to the language model. The sound is deleted as it becomes words."),
+        c.outcome && c.outcome.from ? T("notes.writing_detail_lines", "The words of {host}'s transcription go to the language model.", { host: c.outcome.from })
+          : T("notes.writing_detail", "The sound goes to the speech service, then the words to the language model. The sound is deleted as it becomes words."),
         ...mailLines(c),
         ...sendLines(c)]);
       code = c.code;

@@ -51,9 +51,21 @@ CALL_INSTRUCTIONS = (
 )
 
 
-def instructions_for(words: List[Dict[str, Any]]) -> str:
-    """The fixed instructions, with the sentence about the two marks when there are words from a call."""
-    return INSTRUCTIONS + (CALL_INSTRUCTIONS if any(w.get("where") == ON_THE_CALL for w in words) else "")
+# Spec 2026-12-08 (notes from Jitsi's transcription): the words of a call taken from the Jitsi server's own transcription, each line
+# from one person's microphone, a name being the one typed in the call (decision 1 (b)). The sentence above stays: whether the room's
+# microphone picks up the far end from its speaker is not known.
+LINES_INSTRUCTIONS = (
+    " This transcript was made by the call's Jitsi server, each line from one person's own microphone; \"In the room\" is the room's "
+    "microphone, for everyone at its table. A name after \"On the call\" is the name that person typed in the call, which nobody "
+    "checked."
+)
+
+
+def instructions_for(words: List[Dict[str, Any]], from_server: bool = False) -> str:
+    """The fixed instructions, with the sentence about the two marks when there are words from a call, and the one about the Jitsi
+    server's transcription when the words are its lines."""
+    return (INSTRUCTIONS + (CALL_INSTRUCTIONS if any(w.get("where") == ON_THE_CALL for w in words) else "")
+            + (LINES_INSTRUCTIONS if from_server else ""))
 
 
 def merged(*streams: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -157,16 +169,17 @@ async def transcribe(pieces: List[Piece], provider: Provider, language: Optional
 
 
 def transcript(words: List[Dict[str, Any]]) -> str:
-    """The words as the model reads them: one line each, "00:01:10 In the room: the words"."""
-    return "\n".join(f"{w['at']} {w['where']}: {w['text']}" for w in words)
+    """The words as the model reads them: one line each, "00:01:10 In the room: the words" (and "On the call, Anna Schmidt: …" for a
+    line of the Jitsi server's transcription whose person has a name)."""
+    return "\n".join(f"{w['at']} {w['where']}{', ' + w['who'] if w.get('who') else ''}: {w['text']}" for w in words)
 
 
-async def write(words: List[Dict[str, Any]], provider: Provider, tries: Tries) -> str:
+async def write(words: List[Dict[str, Any]], provider: Provider, tries: Tries, from_server: bool = False) -> str:
     """The notes the model writes from the words. Failed when it cannot, or read only part of them."""
     if not words:
         raise Failed(NO_WORDS)
     text = transcript(words)
-    instructions = instructions_for(words)
+    instructions = instructions_for(words, from_server)
     while True:
         try:
             written = await provider.write(instructions, text)

@@ -1,8 +1,9 @@
 # Signed releases and a bill of materials
 
-**Date:** 2026-12-08. **Status:** phase 1, the spec, written before any code; nothing in it has been built or run. Roadmap item
-`signed-releases` (the research note's item 6, `../research/2026-12-07-integrations-and-alternatives.md`), approved by the owner on
-2026-12-08 as a task whose building waits for a second go-ahead. Section 11 lists what the owner decides first.
+**Date:** 2026-12-08. **Status:** phase 1, the spec, was written before any code. The owner answered section 11 on 2026-12-08:
+every recommendation and every proposed choice was accepted. Phase 2 (section 8, CI only) is built from this spec; phase 3, the room's
+own check (section 7), is not. Roadmap item `signed-releases` (the research note's item 6,
+`../research/2026-12-07-integrations-and-alternatives.md`).
 **Builds on:** `2026-11-29-system-package-design.md` (the `.deb` attached to a draft release on a tag `v*`),
 `2026-11-29-sd-card-image-design.md` (the image attached to the same draft), and `2026-12-07-updates-from-a-mirror-design.md`, whose
 threat model says "Commits are not signature-checked yet: that is the roadmap idea `signed-releases`". The reference says the same
@@ -136,7 +137,8 @@ sigstore-python takes `--offline` or a full `--trust-config` file ("Offline veri
 **Proposed: the trusted root travels inside the room's software, never from the mirror.** A room builds a version from its commit
 (pip installs `git+<source>@<commit>`), so a file only a workflow wrote would never reach it: the trusted root is a file in the
 repository (`src/croom/admin/sigstore-trusted-root.json`, in the package data). A scheduled workflow fetches the current one through
-Sigstore's TUF repository (the runner is online, and its TUF client checks the chain) and opens a pull request when it changed; the
+Sigstore's TUF repository (the runner is online, and its TUF client checks the chain) and, when it changed, pushes it to a branch and
+opens an issue that links it (the owner opens the pull request, so its checks run as on any other); the
 release job verifies its own bundles against the committed file and attaches nothing that fails. So the version a room runs carries the
 trusted root of its day, and the room verifies the next version with it. A mirror or a site with no route out never supplies one, so a
 hostile mirror cannot swap it.
@@ -374,26 +376,72 @@ Looked up on 2026-12-08, from the projects' own pages unless said otherwise; not
 8. Whether a draft release's assets can be signed, attached and published with immutable releases turned on, as GitHub's own advice
    (a draft first, every asset attached, then publish) suggests.
 
-## 11. Decisions the owner makes
+## 11. Decided by the owner on 2026-12-08
 
-1. **Keyless (proposed) or a key the owner holds** (3.1).
-2. **The `release` environment with the owner as required reviewer**, and a tag rule for `v*` (3.4). Recommended: yes to both; without
-   them a signature exists before the owner has looked.
-3. **CycloneDX only (proposed)**, or SPDX too (4.1).
-4. **The verifier on the room: sigstore-python (proposed, a new third-party package, 13 direct dependencies and theirs; the whole count
-   is given here once phase 2 has made it)**, or the `cosign` binary downloaded by the installer (3.7).
-5. **An SBOM the room writes of itself** (4.2): later, or never. Recommended: later, as a task of its own, since it adds words to the
-   Software page.
-6. **The door sign's APK built in Actions** with the Android key as a secret, or built and signed by hand (section 5). Recommended:
-   built in Actions, in the `release` environment, so that its signature says how it was built; with an owner-held key (question 1),
-   built and signed by hand instead.
-7. **Publish the dashboard image**, or keep it unpublished (section 6). Recommended: keep it unpublished, with its SBOM and digest in
-   the release; publishing is a change of its own to the chart's and Compose file's documents.
-8. **Immutable releases** turned on for the repository, so a published release's files and tag cannot change. Recommended: yes, once
-   unknown 8 is settled (that the draft, signed and attached, can still be published).
-9. **The table Pi**: a venv with sigstore-python, SSH-signed tags, or unchecked (3.7). Recommended: with keyless signing, a venv of its
-   own with sigstore-python, made by `install-kiosk.sh`, so that it checks its commit itself as it has since T-107; with an owner-held
-   key, SSH-signed tags. Until then it takes only what the TV Pi checked, and its card says so (section 7).
-10. **The carrier for mirrors**: an HTTPS folder named by root (proposed), or a git ref the mirror copies (3.5).
-11. **Required stays off by default** until the first signed release exists; whether a room on GitHub should ever turn it on by itself
-   (section 7). Recommended: off by default, and never on by itself: root turns it on, because it changes which versions a room takes.
+The owner accepted every recommendation and every proposed choice ("all recommended").
+
+1. **Keyless**, from GitHub Actions (3.1). No key of the owner's signs a release; 3.8 stays written as the alternative that was not taken.
+2. **The `release` environment with the owner as required reviewer, and a tag rule for `v*`** (3.4). Both are repository settings, made
+   by the owner and never by a workflow or an agent. Each signing job runs in the environment and **refuses to sign** unless the
+   environment asks for at least one reviewer (it reads the environment's protection rules through GitHub's API first), because GitHub
+   creates an environment that a workflow names and that does not exist yet, with no protection.
+3. **CycloneDX only**, 1.6, JSON (4.1). No SPDX file is published.
+4. **sigstore-python on the room** (3.7), for phase 3. Its whole tree, resolved on 2026-12-08 for Python 3.11 on arm64: 25 packages besides
+   `sigstore` 4.6.0 (`annotated-types`, `cffi`, `cryptography`, `dnspython`, `email-validator`, `id`, `idna`, `markdown-it-py`, `mdurl`,
+   `platformdirs`, `pycparser`, `pydantic`, `pydantic-core`, `pygments`, `pyjwt`, `rfc3161-client`, `rfc8785`, `rich`, `securesystemslib`,
+   `sigstore-models`, `sigstore-rekor-types`, `tuf`, `typing-extensions`, `typing-inspection`, `urllib3`), some of which the room has
+   already. The four that are compiled (`cffi`, `cryptography`, `pydantic-core`, `rfc3161-client`) have manylinux wheels for arm64 on
+   Python 3.11 and 3.13 on the package index (unknown 3); this was read from the index, not installed on a Raspberry Pi. Installed alone
+   in an empty venv on an amd64 machine with Python 3.11, the tree takes 46 MB. Phase 3 adds it to the room's dependencies.
+5. **An SBOM the room writes of itself: later**, as a task of its own (4.2). It is a roadmap line, not built.
+6. **The door sign's APK built in Actions** (section 5): a workflow on a tag `door-sign-*` builds the release APK with no key, and its
+   release job, in the `release` environment, signs it with the Android release key held as environment secrets, then keyless.
+7. **The dashboard image stays unpublished** (section 6). The release carries the dashboard's SBOM and the ID of the image CI built.
+8. **Immutable releases**, turned on by the owner. The workflows attach every file to a draft and the owner publishes it, which is the
+   order GitHub's own guide gives for immutable releases (unknown 8); not yet tried on this repository.
+9. **The table Pi gets a venv of its own with sigstore-python**, made by `install-kiosk.sh`, in phase 3. Until then it takes only what the
+   TV Pi checked, and its card says so (section 7).
+10. **The carrier for mirrors: an HTTPS folder named by root** (3.5), in phase 3.
+11. **Required stays off by default, and never turns on by itself** (section 7), in phase 3: root turns it on.
+
+### What phase 2 built
+
+Plan: `../plans/2026-12-08-signed-releases.md`.
+
+- `.github/scripts/sbom.py` writes the CycloneDX files with the standard library: the package's (its fields, every file with its
+  SHA-256, its Depends by name), the image's (read from the packed image by `image/build-image.sh --sbom`: its os-release, the
+  packages its dpkg status says are installed, the files added; so unknown 7 no longer matters: Syft does not read the image), the
+  browser Playwright downloads, and the union of the lists the CycloneDX tools write (cyclonedx-py on four platforms, cyclonedx-npm
+  on the dashboard's two lock files, Syft on the dashboard's image, the Gradle plugin on the door sign), each component once with
+  the inputs it was found in.
+- `.github/scripts/release.py`: the gate (3.4, decision 2), the certificate check (3.3), the release statement (3.2), the choice of
+  Sigstore's public trusted root among what `gh attestation trusted-root` prints (3.6), the door sign's tag against `versionCode`.
+- `.github/scripts/sign_release_files.sh`, run by each release job: `cosign sign-blob --bundle`, then `cosign verify-blob` against
+  the identity, the repository and the commit, with today's trusted root and again with the committed one, then the certificate
+  check. Nothing is attached when any of them fails.
+- `package.yml` (package, room, dashboard, release statement), `image.yml` (image) and `door-sign.yml` (APK built with no key,
+  signed with the Android key in the release job alone, then keyless): two approvals for a `v*` tag, one for a `door-sign-*` tag.
+- `src/croom/admin/sigstore-trusted-root.json` in the package data (it holds the keys of Rekor v1's log and of a Rekor v2 log,
+  `log2025-1.rekor.sigstore.dev`; which of the two the release jobs' signatures land in is seen at the first release, unknown 6),
+  and `sigstore-trusted-root.yml`, which proposes a new one every week: it pushes the branch `sigstore-trusted-root` and opens an issue
+  (or comments the open one) linking it, with no right on pull requests. It opens no pull request itself, since that needs the
+  setting that lets every workflow's token approve pull requests; the owner opens it, and its checks run.
+
+Tried: the scripts' tests; the image's tests in a Debian 13 container; sigstore-python 4.6.0 verifying a real keyless bundle
+(cosign's own v3.1.6 release, Rekor v1) against the committed trusted root in a container with no network. Not tried: a signature
+by a release job, which needs a tag and the owner's approval; unknowns 1, 2, 4, 5 and 8 stay open.
+
+### The owner's steps (repository settings)
+
+None of these is made by a workflow or by an agent through GitHub's API.
+
+1. **Environments › New environment `release`**: the owner as required reviewer; "Deployment branches and tags" limited to the tags
+   `v*` and `door-sign-*`.
+2. **Rules › Rulesets › New tag ruleset** for `v*` and `door-sign-*`: creation, update and deletion restricted, with the owner alone on
+   the bypass list.
+3. **The `release` environment's secrets** for the door sign: `DOOR_SIGN_KEYSTORE_BASE64` (the `.jks` file, `base64 -w0`),
+   `DOOR_SIGN_KEYSTORE_PASSWORD`, `DOOR_SIGN_KEY_ALIAS`, `DOOR_SIGN_KEY_PASSWORD`.
+4. **General › Releases › Enable release immutability.**
+
+"Allow GitHub Actions to create and approve pull requests" stays off: it would let every workflow's token approve pull requests
+across the repository. The weekly trusted root refresh needs no such right.
