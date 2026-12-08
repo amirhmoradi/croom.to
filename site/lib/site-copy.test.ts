@@ -48,6 +48,21 @@ const MQTT_PASSWORD: Record<string, string> = {
   id: "kata sandi broker MQTT",
 };
 
+/** The password of the room's Matrix account for Element Call, as each language's privacy page and sovereignty page name it. */
+const MATRIX_PASSWORD: Record<string, string> = {
+  en: "the password of the room's Matrix account for Element Call",
+  fr: "le mot de passe du compte Matrix de la salle pour Element Call",
+  de: "das Passwort des Matrix-Kontos des Raums für Element Call",
+  es: "la contraseña de la cuenta de Matrix de la sala para Element Call",
+  pt: "a senha da conta Matrix da sala para o Element Call",
+  nl: "het wachtwoord van het Matrix-account van de ruimte voor Element Call",
+  id: "kata sandi akun Matrix ruangan untuk Element Call",
+  ja: "Element Call 用の会議室の Matrix アカウントのパスワード",
+  zh: "会议室用于 Element Call 的 Matrix 账号的密码",
+  ar: "كلمة مرور حساب Matrix الخاص بالغرفة لـ Element Call",
+  fa: "گذرواژهٔ حساب Matrix اتاق برای Element Call",
+};
+
 /** Every text of a dictionary, functions left out. */
 function texts(v: unknown): string[] {
   if (typeof v === "string") return [v];
@@ -156,10 +171,11 @@ describe("home page", () => {
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
     // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
-    for (const word of ["BigBlueButton", "La Suite Meet", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
+    for (const word of ["BigBlueButton", "La Suite Meet", "Element Call", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
     const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
     expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
     expect(note("La Suite Meet")).toStartWith("Tested against a stand-in only.");
+    expect(note("Element Call")).toStartWith("Tested against a stand-in, and its servers' answers in containers.");
     expect(note("Your own calendar server (CalDAV)")).toContain("Tried against Radicale and Nextcloud in containers. Not yet in a real room.");
     expect(note("Building systems")).toContain("Mosquitto and Home Assistant in containers");
     expect(note("Prometheus")).toContain("never with a fleet of real rooms");
@@ -333,7 +349,7 @@ describe("pages", () => {
     const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
     const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
     expect(item).toBe(
-      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, and the TV reaches no other host in those calls; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
+      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests to any other host in those calls, and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
     );
     expect(item).toContain("Tested against a stand-in");
     for (const l of LANG_CODES) {
@@ -439,6 +455,10 @@ describe("pages", () => {
       const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
       expect(keys, `${l}: the keys name the MQTT broker's password`).toContain(MQTT_PASSWORD[l]);
       expect(keys.indexOf(MQTT_PASSWORD[l]), `${l}: after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
+      // the password of the room's Matrix account for Element Call, right after the MQTT broker's
+      expect(keys, `${l}: the keys name the Matrix account's password`).toContain(MATRIX_PASSWORD[l]);
+      expect(keys.indexOf(MATRIX_PASSWORD[l]), `${l}: after the MQTT broker's password`).toBeGreaterThan(keys.indexOf(MQTT_PASSWORD[l]));
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MQTT_PASSWORD[l]) && t.body.includes(MATRIX_PASSWORD[l])), l).toBe(true);
       // and the sovereignty page's "The keys" says it too
       expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MAIL_PASSWORD[l]) && t.body.includes(MQTT_PASSWORD[l])), l).toBe(true);
     }

@@ -131,6 +131,7 @@ export const SITE_FR: SiteCopy = {
             { name: "Jitsi Meet, sur un serveur que vous indiquez", note: "Essayé avec un serveur auto-hébergé dans des conteneurs. Pas encore dans une vraie salle." },
             { name: "BigBlueButton, sur des serveurs que vous indiquez", note: "Testé sur un simulateur seulement. Pas encore avec un vrai serveur ni dans une vraie salle." },
             { name: "La Suite Meet, sur des serveurs que vous indiquez", note: "Testé sur un simulateur seulement. Pas encore dans un appel sur un vrai serveur ni dans une vraie salle." },
+            { name: "Element Call, sur des serveurs que vous indiquez", note: "Testé sur un simulateur, et les réponses de ses serveurs dans des conteneurs. Pas encore dans un appel sur un vrai serveur ni dans une vraie salle." },
             { name: "Microsoft Teams", note: "Via Azure Communication Services, que votre organisation met en place et paie. Testé sur un simulateur, jamais dans une vraie réunion." },
             { name: "Webex", note: "Utilisez Laptop mode." },
           ],
@@ -357,7 +358,7 @@ export const SITE_FR: SiteCopy = {
           "Un serveur Jitsi Meet, uniquement si vous en indiquez un : la salle charge la page de la réunion depuis ce serveur, et depuis aucun autre.",
           "Des serveurs BigBlueButton, uniquement si vous en indiquez : la salle charge les pages de la réunion depuis ces serveurs, et depuis aucun autre. Testé sur un simulateur seulement.",
           "Des serveurs La Suite Meet, uniquement si vous en indiquez : la salle charge les pages de l’appel depuis ces serveurs, et depuis aucun autre ; le son et l’image de l’appel passent par le serveur LiveKit qu’il indique. Testé sur un simulateur seulement.",
-          "Des serveurs Element Call, uniquement si vous en indiquez : la salle s’y connecte avec son propre compte Matrix, et le téléviseur ne joint aucun autre hôte pendant ces appels ; le son et l’image de l’appel passent par le serveur de médias que ces serveurs indiquent. Testé sur un simulateur, et les réponses de ses serveurs dans des conteneurs.",
+          "Des serveurs Element Call, uniquement si vous en indiquez : la salle s’y connecte avec son propre compte Matrix, refuse les requêtes du téléviseur vers tout autre hôte pendant ces appels, et quitte l’appel quand sa page part vers l’un d’eux ; le son et l’image de l’appel passent par le serveur de médias que ces serveurs indiquent. Testé sur un simulateur, et les réponses de ses serveurs dans des conteneurs.",
           "Votre propre serveur d’agenda (CalDAV), uniquement si la salle y lit son agenda.",
           "Microsoft, uniquement si la salle lit un calendrier Microsoft 365.",
           "Azure Communication Services de Microsoft, uniquement si vous activez les réunions Teams, avec la clé de votre organisation. La bibliothèque d’appel de Microsoft, qui fait tourner la réunion dans la page de la salle, envoie ses propres données d’utilisation à Microsoft.",
@@ -391,7 +392,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Les clés",
         paras: [
-          "La clé de l’agenda ou le mot de passe de votre propre serveur d’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, le mot de passe du broker MQTT, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
+          "La clé de l’agenda ou le mot de passe de votre propre serveur d’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, le mot de passe du broker MQTT, le mot de passe du compte Matrix de la salle pour Element Call, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle, lisibles uniquement par le compte utilisateur de la salle. Elles ne nous sont pas envoyées, car il n’y a nulle part où les envoyer.",
         ],
       },
       {

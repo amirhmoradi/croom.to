@@ -138,6 +138,7 @@ export const SITE_EN = {
             { name: "Jitsi Meet, on a server you name", note: "Tried against a self-hosted server in containers. Not yet in a real room." },
             { name: "BigBlueButton, on servers you name", note: "Tested against a stand-in only. Not yet against a real server or in a real room." },
             { name: "La Suite Meet, on servers you name", note: "Tested against a stand-in only. Not yet in a call on a real server or in a real room." },
+            { name: "Element Call, on servers you name", note: "Tested against a stand-in, and its servers' answers in containers. Not yet in a call on a real server or in a real room." },
             { name: "Microsoft Teams", note: "Through Azure Communication Services, which your organization sets up and pays for. Tested against a stand-in, never in a real meeting." },
             { name: "Webex", note: "Use Laptop mode." },
           ],
@@ -364,7 +365,7 @@ export const SITE_EN = {
           "A Jitsi Meet server, only if you name one: the room loads its meeting page from that server, and from no other.",
           "BigBlueButton servers, only if you name them: the room loads a meeting's pages from those servers, and from no other. Tested against a stand-in only.",
           "La Suite Meet servers, only if you name them: the room loads a call's pages from those servers, and from no other; the call's sound and video go to the LiveKit server it names. Tested against a stand-in only.",
-          "Element Call servers, only if you name them: the room signs in there as its own Matrix account, and the TV reaches no other host in those calls; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers.",
+          "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests to any other host in those calls, and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers.",
           "Your own calendar server (CalDAV), only if the room reads its calendar there.",
           "Microsoft, only if the room reads a Microsoft 365 calendar.",
           "Microsoft's Azure Communication Services, only if you switch on joining Teams, with your organization's own key. Microsoft's calling library, which runs the meeting in the room's page, sends its own usage data to Microsoft.",
@@ -398,7 +399,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the password of the room's Matrix account for Element Call, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

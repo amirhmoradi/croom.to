@@ -95,9 +95,9 @@ describe("sovereignty", () => {
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."
     );
-    // Element Call, in the same six places, now that it is built: tested against a stand-in, and its servers' answers (sign-in,
+    // Element Call, in the same six places and in the keys (its Matrix account's password), now that it is built: tested against a stand-in, and its servers' answers (sign-in,
     // sign-out, server checks) against a real Element Call, Synapse and LiveKit in containers; never in a call on a real server.
-    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Element Call")).length, lang).toBe(6);
+    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Element Call")).length, lang).toBe(7);
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "It also joins Element Call on servers you name, signed in as the room's own Matrix account; that join is tested against a stand-in, and its servers' answers in containers, never in a call on a real server."
     );
@@ -130,6 +130,7 @@ describe("sovereignty", () => {
       "a calendar on a server of your own that speaks CalDAV, such as Nextcloud: then the calendar stays on your machines too. That is tested against a stand-in and against Radicale and Nextcloud in containers, not yet in a real room."
     );
     expect(c.own.find((t) => t.title === "The keys")!.body).toContain("the password of your own calendar server");
+    expect(c.own.find((t) => t.title === "The keys")!.body).toContain("the MQTT broker's password, the password of the room's Matrix account for Element Call, ");
     expect(c.fitLimits).not.toContain("calendar");
     for (const lang of LANG_CODES) {
       const l = SOVEREIGNTY_COPY[lang];

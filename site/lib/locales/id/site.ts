@@ -136,6 +136,7 @@ export const SITE_ID: SiteCopy = {
             { name: "Jitsi Meet, di server yang Anda tentukan", note: "Dicoba dengan server yang dihosting sendiri di container. Belum di ruangan sungguhan." },
             { name: "BigBlueButton, di server yang Anda tentukan", note: "Hanya diuji dengan simulasi. Belum dengan server sungguhan atau di ruangan sungguhan." },
             { name: "La Suite Meet, di server yang Anda tentukan", note: "Hanya diuji dengan simulasi. Belum dalam panggilan di server sungguhan atau di ruangan sungguhan." },
+            { name: "Element Call, di server yang Anda tentukan", note: "Diuji dengan simulasi, dan jawaban server-servernya di container. Belum dalam panggilan di server sungguhan atau di ruangan sungguhan." },
             { name: "Microsoft Teams", note: "Lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri. Diuji dengan simulasi, belum pernah di rapat sungguhan." },
             { name: "Webex", note: "Gunakan Laptop mode." },
           ],
@@ -362,7 +363,7 @@ export const SITE_ID: SiteCopy = {
           "Server Jitsi Meet, hanya jika Anda menentukannya: ruangan memuat halaman rapatnya dari server itu, dan tidak dari server lain.",
           "Server BigBlueButton, hanya jika Anda menentukannya: ruangan memuat halaman rapat dari server-server itu, dan tidak dari server lain. Baru diuji dengan simulasi.",
           "Server La Suite Meet, hanya jika Anda menentukannya: ruangan memuat halaman panggilan dari server-server itu, dan tidak dari server lain; suara dan gambar panggilan dikirim ke server LiveKit yang disebut panggilan itu. Baru diuji dengan simulasi.",
-          "Server Element Call, hanya jika Anda menentukannya: ruangan masuk ke sana dengan akun Matrix miliknya sendiri, dan TV tidak menghubungi host lain selama panggilan itu; suara dan gambar panggilan dikirim ke server media yang disebut server-server itu. Diuji dengan simulasi, dan jawaban server-server itu di container.",
+          "Server Element Call, hanya jika Anda menentukannya: ruangan masuk ke sana dengan akun Matrix miliknya sendiri, menolak permintaan TV ke host lain mana pun selama panggilan itu, dan menghentikan bergabungnya jika halaman panggilan berpindah ke host semacam itu; suara dan gambar panggilan dikirim ke server media yang disebut server-server itu. Diuji dengan simulasi, dan jawaban server-server itu di container.",
           "Server kalender Anda sendiri (CalDAV), hanya jika ruangan membaca kalendernya di sana.",
           "Microsoft, hanya jika ruangan membaca kalender Microsoft 365.",
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
@@ -396,7 +397,7 @@ export const SITE_ID: SiteCopy = {
       {
         title: "Kunci",
         paras: [
-          "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi broker MQTT, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
+          "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi broker MQTT, kata sandi akun Matrix ruangan untuk Element Call, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan, dan hanya bisa dibaca oleh akun pengguna milik ruangan itu sendiri. Kunci itu tidak dikirim kepada kami, karena memang tidak ada tempat untuk mengirimnya.",
         ],
       },
       {

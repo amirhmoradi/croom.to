@@ -121,4 +121,25 @@ def test_no_notes_are_claimed_of_an_element_call_call():
 
 def test_the_readme_names_the_servers_the_room_talks_to():
     assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver and the media "
-            "server), signed in as the room's own Matrix account, and the TV reaches no other host in those calls.") in README_FLAT
+            "server), signed in as the room's own Matrix account; the room refuses the TV's requests to any other host in those calls, "
+            "and ends the join when the call's page goes to one.") in README_FLAT
+    assert "the password of the room's Matrix account for Element Call" in README_FLAT
+    for text in (FLAT, README_FLAT):
+        assert "reaches no host" not in text and "reaches no other host" not in text
+
+
+def test_the_stack_in_containers_can_be_run_again_and_prints_no_secret():
+    folder = REPO / "experiments/element-call"
+    for name in ("up.sh", "real_checks.py", "front.conf", "synapse-extra.yaml", "config.json", "README.md"):
+        assert (folder / name).is_file(), name
+    assert "`experiments/element-call/`" in FLAT
+    checks = (folder / "real_checks.py").read_text(encoding="utf-8")
+    # one line a check: the only prints are the check's own words and the count
+    assert [line.strip() for line in checks.splitlines() if "print(" in line] == [
+        'print(("PASS " if ok else "FAIL ") + what, flush=True)',
+        'print(f"{len(failed)} check(s) failed" if failed else "All checks passed", flush=True)']
+    up = (folder / "up.sh").read_text(encoding="utf-8")
+    assert "echo \"$room\"" not in up and "echo \"$member\"" not in up and "@SECRET@" in (folder / "synapse-extra.yaml").read_text()
+    # the releases the reference names are the ones the stack runs
+    for release in re.findall(r"^(?:SYNAPSE|ELEMENT_CALL|LK_JWT|LIVEKIT)=\S+:(\S+)$", up, re.M):
+        assert release.removeprefix("v") in FLAT, release

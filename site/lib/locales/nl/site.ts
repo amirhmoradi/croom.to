@@ -138,6 +138,7 @@ export const SITE_NL: SiteCopy = {
             { name: "Jitsi Meet, op een server die je opgeeft", note: "Geprobeerd met een zelfgehoste server in containers. Nog niet in een echte ruimte." },
             { name: "BigBlueButton, op servers die je opgeeft", note: "Alleen getest met een nabootsing. Nog niet met een echte server of in een echte ruimte." },
             { name: "La Suite Meet, op servers die je opgeeft", note: "Alleen getest met een nabootsing. Nog niet in een gesprek op een echte server of in een echte ruimte." },
+            { name: "Element Call, op servers die je opgeeft", note: "Getest met een nabootsing, en de antwoorden van de servers ervan in containers. Nog niet in een gesprek op een echte server of in een echte ruimte." },
             { name: "Microsoft Teams", note: "Via Azure Communication Services, dat je organisatie zelf inricht en betaalt. Getest met een nabootsing, nooit in een echte vergadering." },
             { name: "Webex", note: "Gebruik Laptop mode." },
           ],
@@ -364,7 +365,7 @@ export const SITE_NL: SiteCopy = {
           "Een Jitsi Meet-server, alleen als je er een opgeeft: de ruimte laadt de vergaderpagina van die server, en van geen andere.",
           "BigBlueButton-servers, alleen als je ze opgeeft: de ruimte laadt de pagina's van een vergadering van die servers, en van geen andere. Alleen getest met een nabootsing.",
           "La Suite Meet-servers, alleen als je ze opgeeft: de ruimte laadt de pagina's van een gesprek van die servers, en van geen andere; geluid en beeld van het gesprek gaan naar de LiveKit-server die het noemt. Alleen getest met een nabootsing.",
-          "Element Call-servers, alleen als je ze opgeeft: de ruimte meldt zich daar aan met haar eigen Matrix-account, en de tv bereikt in die gesprekken geen andere host; geluid en beeld van het gesprek gaan naar de mediaserver die die servers noemen. Getest met een nabootsing, en de antwoorden van die servers in containers.",
+          "Element Call-servers, alleen als je ze opgeeft: de ruimte meldt zich daar aan met haar eigen Matrix-account, weigert in die gesprekken de verzoeken van de tv aan elke andere host, en stopt de deelname als de pagina van het gesprek naar zo'n host gaat; geluid en beeld van het gesprek gaan naar de mediaserver die die servers noemen. Getest met een nabootsing, en de antwoorden van die servers in containers.",
           "Je eigen agendaserver (CalDAV), alleen als de ruimte daar haar agenda leest.",
           "Microsoft, alleen als de ruimte een Microsoft 365-agenda leest.",
           "Azure Communication Services van Microsoft, alleen als je deelname aan Teams-vergaderingen aanzet, met de eigen sleutel van je organisatie. De belbibliotheek van Microsoft, die de vergadering in de pagina van de ruimte draait, stuurt eigen gebruiksgegevens naar Microsoft.",
@@ -398,7 +399,7 @@ export const SITE_NL: SiteCopy = {
       {
         title: "Sleutels",
         paras: [
-          "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord van de MQTT-broker, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
+          "De sleutel van de agenda of het wachtwoord van je eigen agendaserver, de Zoom-sleutels, de Azure Communication Services-sleutel voor Teams, de sleutel van een Jitsi Meet-server die erom vraagt, de sleutels van de diensten voor vergadernotities en het wachtwoord van de mailrelay, het wachtwoord van de MQTT-broker, het wachtwoord van het Matrix-account van de ruimte voor Element Call, de koppelsleutel van de tv, de eigen dashboardsleutel van de ruimte en de sleutel van haar eigen certificaatautoriteit voor HTTPS blijven op het apparaat van de ruimte, en alleen de eigen gebruiker van de ruimte kan ze lezen. Ze worden niet naar ons gestuurd, want er is niets om ze naartoe te sturen.",
         ],
       },
       {

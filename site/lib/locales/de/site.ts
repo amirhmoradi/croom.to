@@ -137,6 +137,7 @@ export const SITE_DE: SiteCopy = {
             { name: "Jitsi Meet, auf einem Server, den du angibst", note: "An einem selbst gehosteten Server in Containern ausprobiert. Noch nicht in einem echten Raum." },
             { name: "BigBlueButton, auf Servern, die du angibst", note: "Nur an einer Simulation getestet. Noch nicht an einem echten Server oder in einem echten Raum." },
             { name: "La Suite Meet, auf Servern, die du angibst", note: "Nur an einer Simulation getestet. Noch nicht in einem Meeting auf einem echten Server oder in einem echten Raum." },
+            { name: "Element Call, auf Servern, die du angibst", note: "An einer Simulation getestet, die Antworten seiner Server in Containern. Noch nicht in einem Meeting auf einem echten Server oder in einem echten Raum." },
             { name: "Microsoft Teams", note: "Über Azure Communication Services, das deine Organisation einrichtet und bezahlt. An einer Simulation getestet, nie in einem echten Meeting." },
             { name: "Webex", note: "Nutze Laptop mode." },
           ],
@@ -363,7 +364,7 @@ export const SITE_DE: SiteCopy = {
           "Einem Jitsi-Meet-Server, nur wenn du einen angibst: Der Raum lädt seine Meeting-Seite von diesem Server und von keinem anderen.",
           "BigBlueButton-Servern, nur wenn du welche angibst: Der Raum lädt die Seiten eines Meetings von diesen Servern und von keinem anderen. Nur an einer Simulation getestet.",
           "La-Suite-Meet-Servern, nur wenn du welche angibst: Der Raum lädt die Seiten eines Meetings von diesen Servern und von keinem anderen; Ton und Bild des Meetings gehen an den LiveKit-Server, den es nennt. Nur an einer Simulation getestet.",
-          "Servern von Element Call, nur wenn du welche angibst: Der Raum meldet sich dort mit seinem eigenen Matrix-Konto an, und der Fernseher erreicht in diesen Meetings keinen anderen Host; Ton und Bild des Meetings gehen an den Medienserver, den diese Server nennen. An einer Simulation getestet, die Antworten dieser Server in Containern.",
+          "Servern von Element Call, nur wenn du welche angibst: Der Raum meldet sich dort mit seinem eigenen Matrix-Konto an, weist in diesen Meetings die Anfragen des Fernsehers an jeden anderen Host ab und beendet den Beitritt, wenn die Seite des Meetings zu einem solchen Host wechselt; Ton und Bild des Meetings gehen an den Medienserver, den diese Server nennen. An einer Simulation getestet, die Antworten dieser Server in Containern.",
           "Dein eigener Kalenderserver (CalDAV), nur wenn der Raum dort seinen Kalender liest.",
           "Microsoft, nur wenn der Raum einen Microsoft-365-Kalender liest.",
           "Azure Communication Services von Microsoft, nur wenn du den Beitritt zu Teams-Meetings einschaltest, mit dem eigenen Schlüssel deiner Organisation. Die Anrufbibliothek von Microsoft, die das Meeting in der Seite des Raums ausführt, sendet eigene Nutzungsdaten an Microsoft.",
@@ -397,7 +398,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Schlüssel",
         paras: [
-          "Der Kalenderschlüssel oder das Passwort deines eigenen Kalenderservers, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, das Passwort des MQTT-Brokers, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
+          "Der Kalenderschlüssel oder das Passwort deines eigenen Kalenderservers, die Zoom-Schlüssel, der Azure-Communication-Services-Schlüssel für Teams, der Schlüssel eines Servers mit Jitsi Meet, der einen verlangt, die Schlüssel der Dienste für Besprechungsnotizen und das Passwort des Mail-Relays, das Passwort des MQTT-Brokers, das Passwort des Matrix-Kontos des Raums für Element Call, der Kopplungsschlüssel des Fernsehers, der eigene Dashboard-Schlüssel des Raums und der Schlüssel seiner eigenen Zertifizierungsstelle für HTTPS bleiben auf dem Raumgerät, lesbar nur für das Benutzerkonto des Raums. Sie werden nicht an uns gesendet, denn es gibt keinen Ort, an den man sie senden könnte.",
         ],
       },
       {

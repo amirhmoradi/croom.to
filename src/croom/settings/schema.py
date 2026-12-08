@@ -239,7 +239,8 @@ SCHEMA: List[Setting] = [
             pattern_words="a server's name such as call.example.org, without https:// and without a call's name",
             help="Every server the TV reaches for your organization's Element Call calls, one a line, with the port if one has it: the "
                  "call server, the homeserver its config.json names, and the media server (SFU) and its authorization service. A link "
-                 "is joined as an Element Call call only on one of these, and the TV reaches no other server while it has the call"),
+                 "is joined as an Element Call call only on one of these; in the call the room refuses the TV's requests to any other server, "
+                 "and ends the join when the call's page goes to one"),
     # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
             help="What the other people in a Zoom, Jitsi Meet, La Suite Meet or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "

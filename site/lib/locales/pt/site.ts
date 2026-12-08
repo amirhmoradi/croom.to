@@ -131,6 +131,7 @@ export const SITE_PT: SiteCopy = {
             { name: "Jitsi Meet, em um servidor que você indica", note: "Experimentado com um servidor auto-hospedado em contêineres. Ainda não em uma sala de verdade." },
             { name: "BigBlueButton, em servidores que você indica", note: "Testado só com um simulador. Ainda não com um servidor real nem em uma sala de verdade." },
             { name: "La Suite Meet, em servidores que você indica", note: "Testado só com um simulador. Ainda não em uma chamada em um servidor real nem em uma sala de verdade." },
+            { name: "Element Call, em servidores que você indica", note: "Testado com um simulador, e as respostas dos servidores dele em contêineres. Ainda não em uma chamada em um servidor real nem em uma sala de verdade." },
             { name: "Microsoft Teams", note: "Pelo Azure Communication Services, que a sua organização configura e paga. Testado com um simulador, nunca em uma reunião real." },
             { name: "Webex", note: "Use o Laptop mode." },
           ],
@@ -357,7 +358,7 @@ export const SITE_PT: SiteCopy = {
           "Um servidor Jitsi Meet, só se você indicar um: a sala carrega a página da reunião a partir desse servidor, e de nenhum outro.",
           "Servidores BigBlueButton, só se você os indicar: a sala carrega as páginas da reunião a partir desses servidores, e de nenhum outro. Testado só com um simulador.",
           "Servidores La Suite Meet, só se você os indicar: a sala carrega as páginas da chamada a partir desses servidores, e de nenhum outro; o som e a imagem da chamada vão para o servidor LiveKit que ela indica. Testado só com um simulador.",
-          "Servidores Element Call, só se você os indicar: a sala se conecta lá com a sua própria conta Matrix, e a TV não acessa nenhum outro host nessas chamadas; o som e a imagem da chamada vão para o servidor de mídia que esses servidores indicam. Testado com um simulador, e as respostas desses servidores em contêineres.",
+          "Servidores Element Call, só se você os indicar: a sala se conecta lá com a sua própria conta Matrix, recusa os pedidos da TV a qualquer outro host nessas chamadas, e encerra a entrada quando a página da chamada vai para um deles; o som e a imagem da chamada vão para o servidor de mídia que esses servidores indicam. Testado com um simulador, e as respostas desses servidores em contêineres.",
           "O seu próprio servidor de agenda (CalDAV), só se a sala ler a agenda dela lá.",
           "A Microsoft, só se a sala ler uma agenda do Microsoft 365.",
           "O Azure Communication Services da Microsoft, só se você ativar as reuniões do Teams, com a chave da sua organização. A biblioteca de chamadas da Microsoft, que roda a reunião na página da sala, envia os seus próprios dados de uso para a Microsoft.",
@@ -391,7 +392,7 @@ export const SITE_PT: SiteCopy = {
       {
         title: "Chaves",
         paras: [
-          "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a senha do broker MQTT, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
+          "A chave da agenda ou a senha do seu próprio servidor de agenda, as chaves do Zoom, a chave do Azure Communication Services para o Teams, a chave de um servidor Jitsi Meet que peça uma, as chaves dos serviços de notas de reunião e a senha do relay de e-mail, a senha do broker MQTT, a senha da conta Matrix da sala para o Element Call, a chave de pareamento da TV, a chave da própria sala para o painel de controle e a chave da sua própria autoridade certificadora para o HTTPS ficam no aparelho da sala, e só o usuário da própria sala consegue lê-las. Elas não são enviadas a nós, porque não existe para onde enviar.",
         ],
       },
       {
