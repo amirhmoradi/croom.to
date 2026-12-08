@@ -4,7 +4,6 @@ import { INQUIRY_TYPES } from "./contact";
 import { SITE_COPY } from "./site-copy";
 import { SOVEREIGNTY_COPY } from "./sovereignty";
 import { LANG_CODES } from "./site-meta";
-import { SOVEREIGNTY_COPY } from "./sovereignty";
 import { TV_BRANDS } from "./tv-brands";
 import { WORKS, WORKS_STATUSES } from "./works";
 
