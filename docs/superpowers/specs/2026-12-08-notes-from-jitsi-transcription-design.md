@@ -20,7 +20,9 @@ of recording the call again:
 - **nothing is recorded on the room computer** in such a call: no `pw-record`, no sound in memory, no sound sent to the room's
   speech service;
 - **each line comes from one person's own microphone**, so the room's lines and the call's are told apart by the server, not
-  guessed, and the far end is not transcribed twice (phase 3 warns the model that it may be);
+  guessed, and the far end need not be transcribed twice: the server takes it from the far end's own microphone (whether the
+  room's microphone still picks it up from the room's speaker is not known, section 4, point 6; phase 3 warns the model that it
+  may);
 - **the server's own notice** that the call is transcribed adds to the room's own telling, which stays as it is.
 
 What does not change: notes are taken only of a Jitsi call on a server named under **Jitsi servers your organization runs**, and
@@ -146,7 +148,9 @@ room would take them the same way, but this spec plans no test of Jigasi.
 Each has the options and what I recommend. Nothing is built until they are answered.
 
 1. **Names on the call's lines.** The AI note's section 1 says "No names for who spoke: only "in the room" and "on the call"",
-   because the room could not know. The server now knows whose microphone each line came from.
+   because the room could not know, and the reference promises the same today: "Names of who spoke are never given: only "In the
+   room" and "On the call"." (`docs/reference.md`, "What is verified, and what is not", the Meeting notes item). The server now
+   knows whose microphone each line came from. (b) changes both sentences (section 7).
    (a) Keep "On the call" for every line from the call. (b) "On the call, Anna Schmidt": the display name Jitsi shows everyone in
    the call, read from the roster by the line's id; "In the room" stays one mark for everyone at the table.
    **I recommend (b)**, with the notes page and the model told that a name is the one typed in the call and not checked. Action
@@ -173,8 +177,28 @@ Each has the options and what I recommend. Nothing is built until they are answe
    own transcription"), that the setting's help and the reference say the room cannot see where that server sends the sound, and
    that there be no tick in **Settings** claiming the server's transcription stays inside: the room could not check it, and a tick
    would read as if it did.
+   **This changes how the AI note's decision 4 (c) applies.** Decision 4 lets sound and words go to a hosted provider only "each
+   named on the table before the start, behind one switch that is off: **Allow services outside this network**". Here the words
+   come from a provider the room cannot name, and the switch cannot govern it. Why that is acceptable: decision 4 governs what the
+   room sends, and in such a take the room sends no sound at all; the call's sound, the room's included, goes to the server's
+   provider because the server transcribes the call, and under decision 2 (a) it does so whether or not the room takes notes. What
+   goes outside is the server administrator's choice, made on the server for every call. The language model, which the room does
+   send the words to, stays under the AI note's decision 4 as today. An owner who prefers to keep that decision whole can drop this
+   feature, or have this spec's switch (decision 4 above) shown only while **Allow services outside this network** is on.
 6. **The speech service.** Meeting notes needs both services set today. **I recommend keeping that rule in the first build**: a
    meeting in the room and a call on a server that is not transcribing (decision 3, (a)) still need the speech service.
+7. **When no line arrives.** `transcribingStatusChanged` says only that the server transcribes: jitsi-meet drives it from Jicofo's
+   word that transcription is enabled for the conference (`react/features/transcribing/reducer.ts`), not from any line reaching a
+   participant. A server whose `url-template` lacks `sendBack=true`, or whose proxy cannot reach its provider, is "on" and sends no
+   line; a take of its lines would keep nothing and write empty notes. The room cannot tell that from a call in which nobody has
+   spoken yet. (a) If no final line arrives within 3 minutes of the confirmed telling, the take stops and writes nothing, the name
+   goes back and the chat is told, the table says "No words came from meet.example.org's transcription in 3 minutes, so the room
+   stopped. The server may not be sending its lines to the people in the call.", and for the rest of this call the card offers the
+   phase 3 recording instead (decision 3, (a)). (b) The room switches to recording by itself at that point. (c) The room waits for
+   as long as the take lasts.
+   **I recommend (a).** (b) would start a recording the card had said would not happen; (c) ends a meeting with no notes and no
+   reason given. Three minutes is a starting value, to be checked against the line delay the container run measures. A silence
+   later in a take, once lines have come, is not acted on: the notes are written from what came.
 
 ## 4. How it would work, with the recommendations
 
@@ -204,8 +228,9 @@ Each has the options and what I recommend. Nothing is built until they are answe
 7. **Stopping.** Every stop of phase 3 (**Leave**, the call ending, the room removed, Jitsi losing the meeting, the page changing,
    the three hours, the two Stops), and one more: Jitsi saying the call is no longer transcribed (`transcribingStatusChanged`,
    `on: false`) stops the notes and writes them from the lines kept, and the table says "Notes stopped when the Jitsi server stopped
-   transcribing the call." The name goes back and the chat is told, as in phase 3. The memory limit of phase 2 and 3 does not
-   apply: there is no sound.
+   transcribing the call." The name goes back and the chat is told, as in phase 3. And with decision 7 (a): no final line within
+   3 minutes of the confirmed telling stops the take and writes nothing, with the table's sentence of decision 7, and the card
+   offers the recording for the rest of the call. The memory limit of phase 2 and 3 does not apply: there is no sound.
 8. **What the journal learns.** That the take was of the server's lines, on which server, how many lines were kept and how many
    dropped (before the telling, while paused, repeated), never a word of them and never a name.
 9. **What leaves the room computer.** In such a call the room sends no sound anywhere: the words go to the language model, and the
@@ -223,7 +248,10 @@ Everything below the room is a stand-in unless said otherwise; every document wi
 2. **The notes with a fake runner** (`tests/unit/notes/test_room_call.py`): a take of the server's lines never starts `pw-record`
    (the runner the sound tests fake fails the test if called) and never calls the speech service; lines before the telling's
    confirmation, while paused and repeated are not kept; marks and names as section 4; the server stopping its transcription stops
-   and writes the notes; the switch off, or a call not transcribed, gives the phase 3 recording as today.
+   and writes the notes; the switch off, or a call not transcribed, gives the phase 3 recording as today. The stand-in "on, and no
+   lines": no final line within the limit (on the notes' own clock, never a patched `time.monotonic`) stops the take, writes
+   nothing, puts the name back, tells the chat, and the next card in that call offers the recording; a line just inside the limit
+   keeps the take going, and a later silence does not stop it.
 3. **The writing and the store** (`tests/unit/notes/`): the words of such a take are written and encrypted as any other; the
    model's request holds the marks and names and the line about the server's transcription; the journal holds counts and no word.
 4. **The API and the page** (`tests/unit/control/test_notes_call_api.py`, `test_notes_call_page.py`): the card's words for each
@@ -242,13 +270,17 @@ Everything below the room is a stand-in unless said otherwise; every document wi
    show: whether the `stable-11509` images carry the bridge path (else Jitsi's `unstable` images, said so); that the room's page
    receives every final line, its own and the other person's, with the ids the roster has and an empty name; how many seconds
    after the sound a line arrives; what the other person's client shows; the room's telling still confirmed; and a full take
-   ending in notes from a stand-in language model. It would not show how well any real provider understands a real room, nor
-   anything about Jigasi.
+   ending in notes from a stand-in language model. A second run with `sendBack=true` left out of the `url-template` would show
+   whether Jitsi still says the call is transcribed while no line reaches anyone, and that the room then stops as decision 7 says.
+   It would not show how well any real provider understands a real room, nor anything about Jigasi.
 
 ## 6. What I could not establish
 
 - Whether the Jicofo and videobridge of the `stable-11509` images carry the bridge path (the client does).
 - That `participant.name` is empty on a real server: read in the code of the proxy, the bridge and jitsi-meet, not seen.
+- Whether a server without `sendBack=true`, or with a proxy that cannot reach its provider, still says the call is transcribed: the
+  client's code says it follows Jicofo's `audio-recording-enabled`, not the lines, but it was not seen (decision 7). Whether
+  3 minutes is the right limit.
 - How long a line takes to arrive, and whether lines are lost while the proxy reconnects to its provider (it reconnects with a
   backoff; what is said meanwhile was not traced).
 - Whether a participant with no token can start the server's transcription on a self-hosted server (decision 2), and whether
@@ -266,6 +298,8 @@ Jitsi Meet server", the settings table, the verification row, the room's words i
 with its HTML and PDF (`docs/guides/confluence/92-tv-pi-manual.md` and the guide built from it); the privacy page's "Camera and
 microphone" paragraph, which says "The room then sends the sound of that meeting to the speech service you chose", in its 11
 languages, to say that in a call whose Jitsi server transcribes it the room sends no sound and takes the server's words; the README
-privacy lines that say the same; the AI note's section 1 sentence on names, if the owner chooses decision 1 (b); and the needles
+privacy lines that say the same; if the owner chooses decision 1 (b), the AI note's section 1 sentence on names and the
+reference's "Names of who spoke are never given: only "In the room" and "On the call"." (its "What is verified, and what is not"),
+both to say that a call's lines from the Jitsi server's transcription carry the name typed in the call; and the needles
 in `tests/unit/docs` and `site/lib/site-copy.test.ts` that hold those sentences. No new destination is added for the room itself:
 the Jitsi server and the language model are already named.
