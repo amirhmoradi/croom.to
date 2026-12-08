@@ -67,7 +67,7 @@ def test_the_checker_reads_the_documents_a_person_reads():
     names = pages()
     for page in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "AGENTS.md", "docs/reference.md", "docs/quick-start.md",
                  "deploy/dashboard/README.md", "deploy/dashboard/single-sign-on.md", "deploy/kubernetes/croom-dashboard/README.md",
-                 "deploy/rooms/README.md", "android/door-sign/README.md", "docs/guides/confluence/README.md"):
+                 "deploy/rooms/README.md", "deploy/meeting-notes-local/README.md", "android/door-sign/README.md", "docs/guides/confluence/README.md"):
         assert page in names, page
     assert not [page for page in names if page.startswith("site/")]
 
