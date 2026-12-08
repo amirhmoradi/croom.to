@@ -54,10 +54,25 @@ def test_live_settings_are_the_booking_hours_the_camera_preset_names_auto_framin
     notes = {s.path for s in SCHEMA if s.path.startswith("notes.")}
     assert len(notes) == 21   # phase 3 added the Jitsi servers whose calls a room may take notes of; phase 4 the cut and the mail;
     # 2026-12-08 the language model time limit
+    helpdesk = {s.path for s in SCHEMA if s.path.startswith("helpdesk.")}
+    assert len(helpdesk) == 15   # Report a problem (spec 2026-12-08): read again at each report
     assert {s.path for s in SCHEMA if s.live} == {"calendar.booking_start", "calendar.booking_end", "control.camera_presets",
                                                   "control.camera_auto_framing", "control.occupancy",
                                                   "control.release_empty_minutes", "control.door_sign_camera_password",
-                                                  "control.door_sign_camera_sound", "control.door_sign_camera_people"} | notes
+                                                  "control.door_sign_camera_sound", "control.door_sign_camera_people"} | notes | helpdesk
+
+
+def test_report_a_problem_is_off_until_settings_names_a_helpdesk_and_each_way_shows_its_own_settings():
+    # Report a problem (spec 2026-12-08): read again at each report, as the notes are; a way's settings show only for it
+    assert BY_PATH["helpdesk.enabled"].describe()["label"] == "Report a problem" and Config().helpdesk.enabled is False
+    assert BY_PATH["helpdesk.allow_outside"].describe()["label"] == "Allow services outside this network"
+    assert [c["value"] for c in BY_PATH["helpdesk.kind"].describe()["choices"]] == ["glpi", "zammad", "mail", "webhook"]
+    assert BY_PATH["helpdesk.glpi_urgency"].describe()["when"] == {"path": "helpdesk.kind", "value": "glpi"}
+    assert BY_PATH["helpdesk.zammad_group"].describe()["when"] == {"path": "helpdesk.kind", "value": "zammad"}
+    assert BY_PATH["helpdesk.mail_host"].describe()["when"] == {"path": "helpdesk.kind", "value": "mail"}
+    assert BY_PATH["helpdesk.url"].describe()["when"] == {"path": "helpdesk.kind", "values": ["glpi", "zammad", "webhook"]}
+    urgency = BY_PATH["helpdesk.glpi_urgency"].describe()
+    assert (urgency["min"], urgency["max"]) == (1, 5) and urgency["group"]["title"] == "Report a problem"
 
 
 def test_the_room_page_has_name_location_company_and_the_systems_time_zones():

@@ -56,8 +56,9 @@ class PageServer:
                  role="participant", controls=True, tv=None, discover=None, mouse=None, room_company=None, schedules=None,
                  bookings=False, laptop=None, admin=None, config_file=None, find_devices=None, keyboard=None, checks=None, github=None,
                  registry=None, apks=None, laptop_unavailable=None, first_run=False, addresses=None, https=False, language=None,
-                 notes=None, update_source_dir=None):
+                 notes=None, update_source_dir=None, report=None):
         self.role = role
+        self.report = report            # what makes Report a problem's reporter (croom.report.room.Reporter on a stand-in): none is off
         self.update_source_dir = update_source_dir   # where update-source.json is (spec 2026-12-07): none is a room with no such file
         self.notes = notes              # the room's Meeting notes (croom.notes.room.RoomNotes on fakes): none is the room's own, which offers none
         # HTTPS on the room's pages (spec 2026-11-29): with https=True the room has its second listener, on a port the system
@@ -162,7 +163,7 @@ class PageServer:
             devices=self.devices, store=store, scores=scores, tv=self.tv, discover=self.discover, mouse=self.mouse,
             laptop=self.laptop, admin=self.admin, find_devices=self.find_devices, keyboard=self.keyboard, checks=self.checks,
             github=self.github, registry=self.registry, apks=self.apks, addresses=lambda port, host: dict(self.addresses),
-            https=https, notes=self.notes,
+            https=https, notes=self.notes, report=self.report,
         )
         await service.start()
         self.port = service.bound_port

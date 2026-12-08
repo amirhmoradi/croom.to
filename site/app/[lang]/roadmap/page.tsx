@@ -50,7 +50,7 @@ export default async function RoadmapPage({ params }: Props) {
                 <Icon className={`h-6 w-6 shrink-0 ${tone}`} />
                 {c[status]}
               </h2>
-              <ul className={`mt-4 grid gap-3 ${status === "next" ? "" : "sm:grid-cols-2"}`}>
+              <ul className={`mt-4 grid gap-3 ${status === "next" ? "" : "breakout sm:grid-cols-2"}`}>
                 {items.map((item) => (
                   <li key={item.id} className={`rounded-2xl border p-5 ${card}`}>
                     <h3 className="font-semibold text-pretty">{item.text[lang].title}</h3>

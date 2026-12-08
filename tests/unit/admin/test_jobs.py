@@ -241,7 +241,7 @@ def test_a_google_key_uploaded_as_zoom_credentials_is_refused_naming_what_it_is(
     ("zoom", json.dumps({"sdk_client_id": "abc", "sdk_client_secret": "REPLACE_ME"}), "sdk_client_secret"),
     ("zoom", json.dumps(dict(ZOOM, account_id="acc")), "go together"),
     ("zoom", json.dumps({"hello": "world"}), "sdk_client_id"),
-    ("aws", json.dumps(ZOOM), "Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams key, the meeting notes services' keys, a CalDAV password or the MQTT broker's password"),
+    ("aws", json.dumps(ZOOM), "Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams key, the meeting notes services' keys, a CalDAV password, the MQTT broker's password or a helpdesk key"),
     ("microsoft", json.dumps(ZOOM), "Zoom credentials file, not a Microsoft 365 client secret"),
     ("microsoft", json.dumps({"client_secret": ""}), "has no client_secret"),
     ("microsoft", json.dumps({"client_secret": "0a1b2c3d-1111-2222-3333-444455556666"}), "the secret's ID, not the secret"),
