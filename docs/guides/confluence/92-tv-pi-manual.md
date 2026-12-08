@@ -302,7 +302,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | tv.keep_on | true | — | Wake at start, before every join, and after an unexpected off. |
 | laptop.* | see Laptop mode | Laptop switch | enabled, gpio_pin, active_low, press_ms, usb_id, switch_wait_s. |
 | ai.* | false in room files | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
-| display.* | backend auto | — | From the first prototype: its display service reads it, probes HDMI-CEC once and does nothing else. No Settings page shows it. |
+| display.* | backend auto | — | From the first prototype: its display service reads it, probes HDMI-CEC, or DDC/CI where there is no CEC, once at start, and does nothing else. No Settings page shows it. |
 | updates.* | auto_check true, auto_install false | — | From the first prototype. Nothing reads it, and no Settings page shows it: a room installs a new version only when someone presses **Update** in Settings › Software. |
 | security.* | ssh_enabled true | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
 | dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds | true, "", "", 30 | AI & dashboard | URL `http://<dashboard>:3001`. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With `enabled: false` or no URL the room reports to no dashboard. |
@@ -1033,14 +1033,14 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Out, HTTPS | the Jitsi Meet servers meeting.jitsi_domains names | Jitsi Meet calls, only on those servers; notes.jitsi_servers, the ones whose calls notes may be taken of, are among them |
 | Out, HTTPS | the BigBlueButton servers meeting.bigbluebutton_domains names | BigBlueButton meetings, only on those servers |
 | Out, HTTPS | your Azure Communication Services resource, named in the Teams key, and the Microsoft servers its calling library reaches | Teams meetings, only when Teams is among the platforms |
-| Out, HTTPS | registry.npmjs.org | Microsoft's calling library for Teams, once, when Settings › Meetings › Download from npm is pressed |
+| Out, HTTPS | registry.npmjs.org | Microsoft's calling library for Teams, each time Settings › Meetings › Download from npm is pressed, never otherwise |
 | Out, HTTPS | api.github.com, github.com | Update check and builds; door sign releases (not with a mirror) |
 | Out, HTTPS | the mirror named in /etc/croom/update-source.json | Update check and builds, instead of GitHub |
 | Out, HTTPS | pypi.org and files.pythonhosted.org, or the index named in /etc/pip.conf | Python packages, when a release is built |
 | Out, HTTPS | Playwright's download host, or the mirror named with --browser-download-host | The meeting browser, when a release is built |
 | Out, HTTP | <dashboard>:3001, at dashboard.url | Dashboard enrolment, then a WebSocket authenticated with the room's device key |
 | Out, HTTPS | site.api.espn.com | Door sign scores, only while a school is on |
-| Out, HTTP or HTTPS | the speech service at notes.speech_address and the language model at notes.text_address | Meeting notes, only when switched on and notes are taken; an address outside your network must be https:// and needs notes.allow_outside |
+| Out, HTTP or HTTPS | the speech service at notes.speech_address and the language model at notes.text_address | Meeting notes, only when switched on and notes are taken, and when Check the services is pressed (a recording that ships with the room and fixed texts); an address outside your network must be https:// and needs notes.allow_outside |
 | Out, SMTP | the relay notes.mail_host names, on notes.mail_port | The notes by mail to the booking's organizer, only when switched on and ticked at the table |
 | Out, MQTT | <broker>:8883 (TLS) or the port set, at building.broker_host | Building systems, only when switched on |
 

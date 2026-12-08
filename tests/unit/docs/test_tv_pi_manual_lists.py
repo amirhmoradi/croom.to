@@ -30,10 +30,13 @@ SRC = REPO / "src" / "croom"
 MARKDOWN = REPO / "docs" / "guides" / "confluence" / "92-tv-pi-manual.md"
 HTML = REPO / "docs" / "guides" / "croom-tv-pi-manual" / "index.html"
 
-# The room's own code (AGENTS.md "What is what"), without the first prototype's packages
-PARTS = ("core", "control", "meeting", "calendar", "tv", "devices", "settings", "admin", "laptop", "scores", "notes", "building")
-CODE = ([path for part in PARTS for path in sorted((SRC / part).rglob("*")) if path.suffix in (".py", ".js", ".html")]
-        + sorted(SRC.glob("*.py")) + [SRC / "dashboard" / "client.py"])
+# Everything under src/croom is scanned, so that a new package is never skipped, except what the room never runs (AGENTS.md "What is
+# what"): the first prototype's packages, and the first prototype's dashboard code beside the room's dashboard client
+# (dashboard/alerting.py names PagerDuty and Twilio)
+LEFT_OUT = ("ai", "security", "provisioning", "monitoring", "installer", "ui", "dashboard")
+KEPT = (SRC / "dashboard" / "client.py",)
+CODE = sorted(path for path in SRC.rglob("*") if path.suffix in (".py", ".js", ".html")
+              and (path.relative_to(SRC).parts[0] not in LEFT_OUT or path in KEPT))
 ADDRESS = re.compile(r"\b(?:https?|wss?)://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
 EXAMPLE = re.compile(r"(^|\.)example\.|\.lan$")    # the help texts' examples: meet.example.org, speech.example.lan
 NOT_DESTINATIONS = {
@@ -74,7 +77,8 @@ def _first_cells(table: str):
 
 
 def _named_keys(table: str):
-    """The keys the config table's rows name: `notes.enabled, speech_kind` names notes.enabled and notes.speech_kind; `ai.*` names ai."""
+    """The keys the config table's rows name: `notes.enabled, speech_kind` names notes.enabled and notes.speech_kind; `ai.*` names ai.
+    A row names keys of one section only: the keys after the first are read as that section's."""
     for cell in _first_cells(table):
         found = re.match(r"([a-z_]+)\.(\S.*)", cell)
         if found:

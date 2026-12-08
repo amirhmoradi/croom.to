@@ -342,7 +342,7 @@ sudo reboot</pre>
       <tr><td>tv.keep_on</td><td>true</td><td>—</td><td>Wake at start, before every join, and after an unexpected off.</td></tr>
       <tr><td>laptop.*</td><td>see Section 09</td><td>Laptop switch</td><td>enabled, gpio_pin, active_low, press_ms, usb_id, switch_wait_s.</td></tr>
       <tr><td>ai.*</td><td>false in room files</td><td>—</td><td>From the first prototype. Nothing reads it, and no Settings page shows it.</td></tr>
-      <tr><td>display.*</td><td>backend auto</td><td>—</td><td>From the first prototype: its display service reads it, probes HDMI-CEC once and does nothing else. No Settings page shows it.</td></tr>
+      <tr><td>display.*</td><td>backend auto</td><td>—</td><td>From the first prototype: its display service reads it, probes HDMI-CEC, or DDC/CI where there is no CEC, once at start, and does nothing else. No Settings page shows it.</td></tr>
       <tr><td>updates.*</td><td>auto_check true, auto_install false</td><td>—</td><td>From the first prototype. Nothing reads it, and no Settings page shows it: a room installs a new version only when someone presses <span class="ui">Update</span> in Settings › Software.</td></tr>
       <tr><td>security.*</td><td>ssh_enabled true</td><td>—</td><td>From the first prototype. Nothing reads it, and no Settings page shows it.</td></tr>
       <tr><td>dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds</td><td>true, "", "", 30</td><td>AI &amp; dashboard</td><td>URL <span class="chip">http://&lt;dashboard&gt;:3001</span>. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With <span class="chip">enabled: false</span> or no URL the room reports to no dashboard.</td></tr>
@@ -1069,14 +1069,14 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart croom
       <tr><td>Out, HTTPS</td><td>the Jitsi Meet servers <span class="chip">meeting.jitsi_domains</span> names</td><td>Jitsi Meet calls, only on those servers; <span class="chip">notes.jitsi_servers</span>, the ones whose calls notes may be taken of, are among them</td></tr>
       <tr><td>Out, HTTPS</td><td>the BigBlueButton servers <span class="chip">meeting.bigbluebutton_domains</span> names</td><td>BigBlueButton meetings, only on those servers</td></tr>
       <tr><td>Out, HTTPS</td><td>your Azure Communication Services resource, named in the Teams key, and the Microsoft servers its calling library reaches</td><td>Teams meetings, only when Teams is among the platforms</td></tr>
-      <tr><td>Out, HTTPS</td><td>registry.npmjs.org</td><td>Microsoft's calling library for Teams, once, when Settings › Meetings › Download from npm is pressed</td></tr>
+      <tr><td>Out, HTTPS</td><td>registry.npmjs.org</td><td>Microsoft's calling library for Teams, each time Settings › Meetings › Download from npm is pressed, never otherwise</td></tr>
       <tr><td>Out, HTTPS</td><td>api.github.com, github.com</td><td>Update check and builds; door sign releases (not with a mirror)</td></tr>
       <tr><td>Out, HTTPS</td><td>the mirror named in /etc/croom/update-source.json</td><td>Update check and builds, instead of GitHub</td></tr>
       <tr><td>Out, HTTPS</td><td>pypi.org and files.pythonhosted.org, or the index named in /etc/pip.conf</td><td>Python packages, when a release is built</td></tr>
       <tr><td>Out, HTTPS</td><td>Playwright's download host, or the mirror named with --browser-download-host</td><td>The meeting browser, when a release is built</td></tr>
       <tr><td>Out, HTTP</td><td>&lt;dashboard&gt;:3001, at <span class="chip">dashboard.url</span></td><td>Dashboard enrolment, then a WebSocket authenticated with the room's device key</td></tr>
       <tr><td>Out, HTTPS</td><td>site.api.espn.com</td><td>Door sign scores, only while a school is on</td></tr>
-      <tr><td>Out, HTTP or HTTPS</td><td>the speech service at <span class="chip">notes.speech_address</span> and the language model at <span class="chip">notes.text_address</span></td><td>Meeting notes, only when switched on and notes are taken; an address outside your network must be <span class="chip">https://</span> and needs <span class="chip">notes.allow_outside</span></td></tr>
+      <tr><td>Out, HTTP or HTTPS</td><td>the speech service at <span class="chip">notes.speech_address</span> and the language model at <span class="chip">notes.text_address</span></td><td>Meeting notes, only when switched on and notes are taken, and when Check the services is pressed (a recording that ships with the room and fixed texts); an address outside your network must be <span class="chip">https://</span> and needs <span class="chip">notes.allow_outside</span></td></tr>
       <tr><td>Out, SMTP</td><td>the relay <span class="chip">notes.mail_host</span> names, on <span class="chip">notes.mail_port</span></td><td>The notes by mail to the booking's organizer, only when switched on and ticked at the table</td></tr>
       <tr><td>Out, MQTT</td><td>&lt;broker&gt;:8883 (TLS) or the port set, at <span class="chip">building.broker_host</span></td><td>Building systems, only when switched on</td></tr>
     </tbody>
