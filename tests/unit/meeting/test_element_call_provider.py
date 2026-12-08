@@ -1,0 +1,502 @@
+"""
+The Element Call provider end to end in the venv's headless Chromium, against a stand-in for an organization's Element Call stack (spec
+2026-12-08 Element Call, section 7): the real provider and the real TV display, with every request for the made-up call server and
+homeserver answered by tests/unit/meeting/element_call_stub.py. Nothing here reaches Element Call, a homeserver or a media server.
+"""
+
+import asyncio
+import json
+import logging
+
+import pytest
+
+playwright = pytest.importorskip("playwright.async_api")
+
+from croom.core.config import Config  # noqa: E402
+from croom.meeting.providers import build_provider  # noqa: E402
+from croom.meeting.providers.base import MeetingControlError, MeetingState  # noqa: E402
+from croom.meeting.providers.element_call import NO_ACCOUNT, NOT_AN_EC_LINK, ElementCallProvider  # noqa: E402
+from tests.unit.meeting.element_call_stub import EcStub  # noqa: E402
+
+SERVER, HOMESERVER = "call.example.test", "matrix.example.test"
+KEY = "Xy7secretCallKey"
+LINK = f"https://{SERVER}/room/#/standup?roomId=!abc123:example.test&password={KEY}"
+
+
+def account_file(tmp_path, stub=None, **changes):
+    stub = stub or EcStub()
+    data = {"homeserver": HOMESERVER, "user": stub.user, "password": stub.password}
+    data.update(changes)
+    path = tmp_path / "element-call-credentials.json"
+    path.write_text(json.dumps(data))
+    return str(path)
+
+
+async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=True, credentials=None):
+    from croom.meeting.display import TvDisplay
+    stub = stub or EcStub(pollMs=100)
+    display = TvDisplay("about:blank", headless=True)
+    await display.start()
+    await stub.serve(display.context, "elsewhere.example.test", "posthog.example.test", "matrix.other.test")
+    path = account_file(tmp_path, stub) if credentials is None else credentials
+    provider = ElementCallProvider(servers, credentials_path=path, display=display)
+    if fast:
+        provider.CONFIRM_S, provider.WATCH_S, provider.LOST_READS, provider.RECONNECT_S = 1.5, 0.2, 5, 1
+    await provider.initialize()
+    provider._test_display, provider._test_stub = display, stub
+    return provider
+
+
+async def join(provider, link=LINK, **how):
+    return await provider.join_meeting(link, **how)
+
+
+async def shutdown(provider):
+    await provider.shutdown()
+    await provider._test_display.stop()
+
+
+async def hand(provider, script):
+    """The test's hand on the stand-in's call."""
+    await provider._page.evaluate(f"() => {{ window.__ec.{script}; }}")
+
+
+async def until(check, seconds=5.0):
+    deadline = asyncio.get_running_loop().time() + seconds
+    while asyncio.get_running_loop().time() < deadline:
+        if check():
+            return
+        await asyncio.sleep(0.05)
+    assert check()
+
+
+def room_loads(stub):
+    return [load for load in stub.loads if load["path"].startswith("/room")]
+
+
+class TestJoining:
+    async def test_signs_in_with_the_room_s_account_then_joins_the_call_in_english(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            states = []
+            provider.add_state_callback(states.append)
+            info = await join(provider, camera_on=True, mic_on=True)
+            stub = provider._test_stub
+            assert provider.state == MeetingState.CONNECTED and states == [MeetingState.JOINING, MeetingState.CONNECTED]
+            assert (info.platform, info.meeting_id) == ("element_call", "standup")
+            # the key stays out of what the room keeps and shows
+            assert info.meeting_url == f"https://{SERVER}/room/#/standup?roomId=!abc123:example.test" and KEY not in info.meeting_url
+            # config.json first, then Element Call's own sign-in page, then the call, in English and confined to it
+            assert stub.requests[0] == f"https://{SERVER}/config.json"
+            assert stub.logins == [{"user": "@room-1:example.test", "right": True}]
+            assert stub.pressed() == ["login", "join"]                 # both switches were on already
+            assert await provider._page.evaluate("document.documentElement.lang") == "en"
+            assert await provider._page.evaluate("location.hash") == (f"#/standup?roomId=!abc123:example.test&password={KEY}"
+                                                                       "&lang=en&confineToRoom=true")
+            assert info.is_muted is False and info.is_camera_on is True
+            controls = info.controls
+            assert controls["mute"] == {"available": True, "on": True}
+            assert controls["camera"] == {"available": True, "on": True}
+            for name in ("raise_hand", "reactions", "captions", "layout", "pin", "hide_self", "chat", "chat_send"):
+                assert controls[name]["available"] is False, name
+            assert controls["host"]["role"] == "participant" and controls["leave"]["available"] is True
+        finally:
+            await shutdown(provider)
+
+    async def test_microphone_and_camera_off_at_join_are_turned_off_in_the_lobby(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            info = await join(provider, camera_on=False, mic_on=False)
+            assert provider._test_stub.pressed() == ["login", "mic", "camera", "join"]
+            assert info.is_muted is True and info.is_camera_on is False
+            assert info.controls["mute"] == {"available": True, "on": False}
+        finally:
+            await shutdown(provider)
+
+    async def test_analytics_are_off_before_any_page_of_element_call_runs(self, tmp_path):
+        provider = await provider_for(tmp_path, EcStub(pollMs=100, analytics="posthog.example.test"))
+        try:
+            await join(provider)
+            stub = provider._test_stub
+            assert stub.loads and all(load["analytics"] == "false" for load in stub.loads)
+            assert not any("posthog" in url for url in stub.requests)
+        finally:
+            await shutdown(provider)
+
+    async def test_a_page_that_does_not_open_in_english_ends_the_join_in_words(self, tmp_path):
+        provider = await provider_for(tmp_path, EcStub(lang="fr"))
+        try:
+            with pytest.raises(RuntimeError, match=r"did not open in English \(fr\)"):
+                await join(provider)
+            assert "join" not in provider._test_stub.pressed()
+        finally:
+            await shutdown(provider)
+
+
+class TestTheRoomsAccount:
+    async def test_no_account_is_said_before_the_tv_is_touched(self, tmp_path):
+        provider = await provider_for(tmp_path, credentials=str(tmp_path / "none.json"))
+        try:
+            with pytest.raises(RuntimeError, match=f"^{NO_ACCOUNT}$"):
+                await join(provider)
+            assert provider._test_stub.requests == []
+        finally:
+            await shutdown(provider)
+
+    async def test_a_wrong_password_is_said_and_never_repeated(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        stub = EcStub(pollMs=100)
+        provider = await provider_for(tmp_path, stub, credentials=account_file(tmp_path, stub, password="not the password"))
+        try:
+            with pytest.raises(RuntimeError, match="^The homeserver matrix.example.test refused the room's Matrix account"):
+                await join(provider)
+            assert stub.logins == [{"user": "@room-1:example.test", "right": False}]
+            assert provider.state == MeetingState.ERROR and not provider._page.url.startswith(f"https://{SERVER}/")
+            assert "not the password" not in caplog.text and "not the password" not in provider.current_meeting.error_message
+        finally:
+            await shutdown(provider)
+
+    async def test_the_password_goes_into_the_field_and_never_into_an_address_or_the_journal(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await provider.leave_meeting()
+            stub = provider._test_stub
+            assert not any(stub.password in url for url in stub.requests)
+            assert [body for body in stub.bodies if stub.password in body] == [next(b for b in stub.bodies if '"m.login.password"' in b)]
+            assert stub.password not in caplog.text and KEY not in caplog.text
+            assert "standup on call.example.test" in caplog.text
+        finally:
+            await shutdown(provider)
+
+    async def test_a_call_server_whose_homeserver_is_not_the_account_s_is_never_signed_in_to(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.config_homeserver = "matrix.other.test"
+        provider = await provider_for(tmp_path, stub, servers=(SERVER, HOMESERVER, "matrix.other.test"))
+        try:
+            with pytest.raises(RuntimeError, match="signs in to matrix.other.test, and the room's account is on matrix.example.test"):
+                await join(provider)
+            assert stub.logins == [] and not any("/login" in url for url in stub.requests)
+        finally:
+            await shutdown(provider)
+
+    async def test_a_homeserver_off_the_list_is_named(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.config_homeserver = "matrix.other.test"
+        provider = await provider_for(tmp_path, stub)
+        try:
+            with pytest.raises(RuntimeError, match="signs in to matrix.other.test, which is not one of the room's Element Call servers: add"):
+                await join(provider)
+        finally:
+            await shutdown(provider)
+
+
+class TestTheSession:
+    async def test_the_room_signs_out_and_the_storage_is_cleared_when_it_leaves(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            stub = provider._test_stub
+            assert len(stub.tokens) == 1
+            await provider.leave_meeting()
+            assert stub.tokens == set() and stub.logouts == ["syt_stub_1"]
+            assert "leave" in stub.pressed()
+            await provider._page.goto(f"https://{SERVER}/config.json")
+            assert await provider._page.evaluate("Object.keys(localStorage).length") == 0
+        finally:
+            await shutdown(provider)
+
+    async def test_the_room_signs_out_when_the_join_fails_after_signing_in(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.room = "missing"
+        provider = await provider_for(tmp_path, stub)
+        try:
+            with pytest.raises(RuntimeError):
+                await join(provider)
+            assert stub.logins and stub.tokens == set() and stub.logouts == ["syt_stub_1"]
+        finally:
+            await shutdown(provider)
+
+    async def test_a_session_an_earlier_meeting_left_is_ended_before_the_next_join(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            stub = provider._test_stub
+            # a session as a power cut in a call leaves it: in the storage, alive on the homeserver
+            stub.tokens.add("syt_left")
+            page = await provider._test_display.claim()
+            await provider._guard_off()
+            await page.goto(f"https://{SERVER}/config.json")
+            await page.evaluate("""() => localStorage.setItem("matrix-auth-store", JSON.stringify({user_id: "@room-1:example.test",
+                                   device_id: "OLD", access_token: "syt_left", passwordlessUser: false}))""")
+            await join(provider)
+            assert "syt_left" in stub.logouts and "syt_left" not in stub.tokens
+            first = room_loads(stub)[0]
+            assert first["storage"] == ["matrix-auth-store", "matrix-setting-opt-in-analytics"]   # the new session only
+        finally:
+            await shutdown(provider)
+
+    async def test_the_storage_is_cleared_when_the_provider_starts(self, tmp_path):
+        from croom.meeting.display import TvDisplay
+        stub = EcStub()
+        display = TvDisplay("about:blank", headless=True)
+        await display.start()
+        try:
+            await stub.serve(display.context)
+            page = await display.claim()
+            await page.goto(f"https://{SERVER}/config.json")
+            await page.evaluate("() => localStorage.setItem('matrix-auth-store', '{}')")
+            await page.goto("about:blank")
+            provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=account_file(tmp_path, stub), display=display)
+            await provider.initialize()
+            await provider._sweep_task
+            await page.goto(f"https://{SERVER}/config.json")
+            assert await page.evaluate("Object.keys(localStorage).length") == 0
+        finally:
+            await display.stop()
+
+
+class TestOnlyTheListedServers:
+    async def test_a_link_to_another_host_is_never_opened(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            with pytest.raises(ValueError, match=NOT_AN_EC_LINK):
+                await join(provider, "https://elsewhere.example.test/room/#/standup")
+            assert provider._test_stub.requests == []
+        finally:
+            await shutdown(provider)
+
+    async def test_the_call_sent_off_the_list_ends_and_the_page_is_never_loaded(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await hand(provider, "goTo('https://elsewhere.example.test/phish')")
+            await until(lambda: provider.state == MeetingState.ERROR)
+            assert provider.current_meeting.error_message == ("Element Call went on to elsewhere.example.test, which is not one of the "
+                                                              "room's Element Call servers: add it in Settings, Meetings")
+            assert not any("elsewhere" in url for url in provider._test_stub.requests)
+            assert provider._test_stub.tokens == set()
+        finally:
+            await shutdown(provider)
+
+    async def test_a_websocket_to_a_media_server_off_the_list_ends_the_call(self, tmp_path):
+        # the page opens it as it comes into the call: the join ends on it, naming the host
+        provider = await provider_for(tmp_path, EcStub(pollMs=100, socketTo="wss://rtc.other.test/livekit/sfu/rtc"))
+        try:
+            with pytest.raises(RuntimeError, match="^Element Call went on to rtc.other.test, which is not one of the room's Element Call"):
+                await join(provider)
+            assert provider.state == MeetingState.ERROR and provider._test_stub.tokens == set()
+        finally:
+            await shutdown(provider)
+
+    async def test_a_matrix_request_off_the_list_ends_the_call(self, tmp_path):
+        provider = await provider_for(tmp_path, EcStub(pollMs=100, fetchTo="https://elsewhere.example.test/livekit/jwt/sfu/get"))
+        try:
+            with pytest.raises(RuntimeError, match="^Element Call went on to elsewhere.example.test, which is not one of the room's"):
+                await join(provider)
+            assert not any("elsewhere" in url for url in provider._test_stub.requests)
+        finally:
+            await shutdown(provider)
+
+    async def test_an_analytics_request_off_the_list_is_refused_and_the_call_goes_on(self, tmp_path, caplog):
+        caplog.set_level(logging.INFO)
+        provider = await provider_for(tmp_path, EcStub(pollMs=100, fetchTo="https://posthog.example.test/capture"))
+        try:
+            await join(provider)
+            await asyncio.sleep(0.6)
+            assert provider.state == MeetingState.CONNECTED
+            assert not any("posthog" in url for url in provider._test_stub.requests)
+            assert "Refused Element Call's requests to posthog.example.test" in caplog.text
+        finally:
+            await shutdown(provider)
+
+    async def test_the_guard_and_the_listener_come_off_when_the_call_is_over(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await provider.leave_meeting()
+            assert provider._guarded is None and provider._listening is None
+        finally:
+            await shutdown(provider)
+
+
+class TestWaiting:
+    async def test_a_room_that_asks_to_knock_is_the_lobby_until_a_member_lets_the_room_in(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.room = "knock"
+        provider = await provider_for(tmp_path, stub)
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            assert provider.current_meeting.waiting == "host"
+            stub.admit()
+            await task
+            assert provider.state == MeetingState.CONNECTED and provider.current_meeting.waiting == ""
+            assert stub.pressed() == ["login", "join", "join"]          # Request to join call, then Join call
+        finally:
+            await shutdown(provider)
+
+    async def test_a_refusal_is_said_and_the_tv_goes_back_to_its_screensaver(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.room = "knock"
+        provider = await provider_for(tmp_path, stub)
+        try:
+            task = asyncio.create_task(join(provider))
+            await until(lambda: provider.state == MeetingState.IN_LOBBY, 10)
+            stub.deny()
+            with pytest.raises(RuntimeError, match="^The meeting's members did not let the room in$"):
+                await task
+            assert provider.state == MeetingState.ERROR and provider.current_meeting.waiting == ""
+            assert not provider._page.url.startswith(f"https://{SERVER}/") and stub.tokens == set()
+        finally:
+            await shutdown(provider)
+
+    async def test_nobody_letting_the_room_in_ends_the_wait(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.room = "knock"
+        provider = await provider_for(tmp_path, stub)
+        provider.LOBBY_TIMEOUT_S = 1
+        try:
+            with pytest.raises(RuntimeError, match="^Nobody let the room in within 0 minutes$"):
+                await join(provider)
+        finally:
+            await shutdown(provider)
+
+    @pytest.mark.parametrize("room, words", [
+        ("private", "The call's Matrix room is private: invite the room's account to it"),
+        ("missing", "There is no such call on call.example.test: check the link"),
+        ("banned", "The room's account is banned from the call's Matrix room"),
+    ])
+    async def test_a_call_the_room_cannot_get_into_is_said(self, tmp_path, room, words):
+        stub = EcStub(pollMs=100)
+        stub.room = room
+        provider = await provider_for(tmp_path, stub)
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                await join(provider)
+            assert str(raised.value) == words
+        finally:
+            await shutdown(provider)
+
+
+class TestTheControls:
+    async def test_mute_and_unmute_press_the_page_s_switch_and_answer_what_it_shows(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            controls = await provider.control("mute")
+            assert controls["mute"]["on"] is False and provider.current_meeting.is_muted is True
+            controls = await provider.control("mute")
+            assert controls["mute"]["on"] is True
+            assert provider._test_stub.pressed().count("mic") == 2
+        finally:
+            await shutdown(provider)
+
+    async def test_the_camera_goes_off_and_on(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            assert (await provider.control("camera"))["camera"]["on"] is False
+            assert (await provider.control("camera"))["camera"]["on"] is True
+        finally:
+            await shutdown(provider)
+
+    async def test_a_press_the_page_ignores_is_a_refusal_in_words(self, tmp_path):
+        provider = await provider_for(tmp_path, EcStub(pollMs=100, ignore=["mic"]))
+        try:
+            await join(provider)
+            with pytest.raises(MeetingControlError, match="^Element Call did not mute the microphone$"):
+                await provider.control("mute")
+            assert provider.current_meeting.is_muted is False
+        finally:
+            await shutdown(provider)
+
+    async def test_a_busy_microphone_reaches_the_table(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await hand(provider, "lockMic()")
+            await until(lambda: provider.current_meeting.controls["mute"]["available"] is False)
+            assert provider.current_meeting.is_muted is True
+        finally:
+            await shutdown(provider)
+
+    async def test_what_the_page_cannot_do_is_refused(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            for name in ("raise_hand", "host.mute_all", "chat.send"):
+                with pytest.raises(MeetingControlError, match="Not available in an Element Call call"):
+                    await provider.control(name)
+        finally:
+            await shutdown(provider)
+
+
+class TestTheEnd:
+    async def test_leave_presses_end_call_and_gives_the_tv_back(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await provider.leave_meeting()
+            assert provider.state == MeetingState.IDLE and provider.current_meeting is None
+            assert "leave" in provider._test_stub.pressed()
+            assert not provider._page.url.startswith(f"https://{SERVER}/")
+        finally:
+            await shutdown(provider)
+
+    async def test_the_call_ended_page_returns_the_room_to_idle(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await hand(provider, "ended()")
+            await until(lambda: provider.state == MeetingState.IDLE)
+            assert provider._test_stub.tokens == set()
+        finally:
+            await shutdown(provider)
+
+    @pytest.mark.parametrize("script, words", [
+        ("remove()", "A member removed the room from the call"),
+        ("ban()", "The room's account is banned from the call's Matrix room"),
+        ("lose()", "The TV lost its connection to the Element Call call on call.example.test"),
+        ("reconnecting(true)", "The TV lost its connection to the Element Call call on call.example.test"),
+    ])
+    async def test_an_end_the_room_did_not_choose_is_said(self, tmp_path, script, words):
+        provider = await provider_for(tmp_path)
+        try:
+            await join(provider)
+            await hand(provider, script)
+            await until(lambda: provider.state == MeetingState.ERROR)
+            assert provider.current_meeting.error_message == words
+            assert provider._test_stub.tokens == set()
+        finally:
+            await shutdown(provider)
+
+    async def test_a_short_reconnection_is_not_an_end(self, tmp_path):
+        provider = await provider_for(tmp_path)
+        provider.RECONNECT_S = 30
+        try:
+            await join(provider)
+            await hand(provider, "reconnecting(true)")
+            await asyncio.sleep(0.6)
+            await hand(provider, "reconnecting(false)")
+            await asyncio.sleep(0.4)
+            assert provider.state == MeetingState.CONNECTED
+        finally:
+            await shutdown(provider)
+
+
+class TestBuiltFromTheConfig:
+    def test_the_provider_takes_the_room_s_list_and_key_file(self):
+        config = Config.from_dict({"meeting": {"platforms": ["element_call"], "element_call_domains": ["CALL.example.test", HOMESERVER],
+                                               "element_call_credentials_path": "/etc/croom/element-call-credentials.json"}})
+        provider = build_provider("element_call", config)
+        assert isinstance(provider, ElementCallProvider)
+        assert provider.servers == [SERVER, HOMESERVER] and provider.display_name == "Element Call"
+        assert provider._credentials_path == "/etc/croom/element-call-credentials.json"
+        assert provider.can_handle_url(LINK) and provider.extract_meeting_id(LINK) == "standup"
+        assert not provider.can_handle_url("https://call.example.org/room/#/standup")
+
+    def test_no_server_named_is_said_once(self, caplog):
+        config = Config.from_dict({"meeting": {"platforms": ["element_call"]}})
+        build_provider("element_call", config)
+        assert "names no server" in caplog.text

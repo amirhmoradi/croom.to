@@ -81,6 +81,11 @@ class MeetingService(Service):
         """The room's La Suite Meet servers (spec 2026-12-08): a link is a La Suite Meet call only on one of these."""
         return list(self.config.meeting.lasuite_meet_domains)
 
+    @property
+    def element_call_domains(self) -> List[str]:
+        """The room's Element Call servers (spec 2026-12-08 Element Call): a link is an Element Call call only on one of these."""
+        return list(self.config.meeting.element_call_domains)
+
     def pointer_in_use(self) -> None:
         """The table's touchpad drove the room Pi's mouse (or typed on its keyboard): the TV shows its pointer for a moment
         (TvDisplay.pointer_in_use), and a sign-in to Google that is on starts its 15 minutes again."""

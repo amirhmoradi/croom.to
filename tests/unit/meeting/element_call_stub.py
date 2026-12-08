@@ -1,0 +1,322 @@
+"""
+A stand-in for an organization's Element Call stack, so the room's Element Call provider can be driven in the venv's Chromium without
+one (spec 2026-12-08 Element Call, section 7). The browser's requests for made-up names of a call server and a homeserver are routed
+here (EcStub.serve). Nothing here reaches Element Call, a homeserver or a media server.
+
+What it answers, as Element Call's own sources say (read 2026-12-08, main at 4708126545, release v0.30.1; spec section 2):
+
+- The call server: `GET /config.json`, with `default_server_config["m.homeserver"].base_url` (and analytics, when the test names a
+  host for them); every other page is the one-page app (APP_JS):
+  - `/login`: the sign-in form (`login_username`, `login_password`, `login_login`), which signs in on the homeserver config.json names
+    (`POST /_matrix/client/v3/login`, `m.login.password` with an `m.id.user` identifier), keeps the session in local storage
+    (`matrix-auth-store`: user_id, device_id, access_token, passwordlessUser) and goes to `/`.
+  - `/room/...`: without a session, Join as guest (`joincall_displayName`, `joincall_joincall`); with one, as the call's Matrix room is
+    set (EcStub.room): `public`, the lobby (the header with the call's name, the footer with `incall_mute` and `incall_videomute`,
+    role="switch" and aria-checked, and `incall_leave`, then `lobby_joinCall`, "Join call"); `knock`, the same with "Request to join
+    call", which, pressed, is disabled until the test lets the room in (EcStub.admit: the lobby again) or refuses it (EcStub.deny:
+    "Access denied"); `private`, "Something went wrong" and "... is not joinable ..."; `missing`, "Call not found"; `banned`, "Banned".
+    The call: the same footer without `lobby_joinCall`. The page is in the language its address's `lang` names, French without one.
+- The homeserver: `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
+  or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know), with the CORS
+  headers a homeserver sends (the page is on another origin).
+
+How the page behaves is set per test in EcStub.page (embedded in the page when it is served): `ignore` (switches whose press changes
+nothing: "mic", "camera"), `pollMs` (how often the knocking page asks whether it is let in), `lang` (the page's language whatever its
+address says), `socketTo` and `fetchTo` (an address the call's page opens a WebSocket to, or fetches, once in the call), `analytics`
+(config.json names an analytics host, which the page posts to unless the user said no).
+
+window.__ecCalls logs every press the page saw, as EcStub.pressed() does after the page has gone; window.__ec is the test's hand on the
+call: remove, ban, lose, reconnecting, ended, goTo, lockMic. EcStub.loads records, for each load of a page of the app, its path, the
+keys of the origin's local storage and the analytics choice, as the page found them.
+"""
+
+import json
+from typing import Any, Dict, List, Optional, Set
+from urllib.parse import unquote, urlsplit
+
+OTHER_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stand-in</title></head><body><p id="stub-other">{what}</p>
+</body></html>"""
+
+APP_JS = r"""
+(function () {
+  "use strict";
+  const B = Object.assign({ room: "public", ignore: [], pollMs: 3000, stepMs: 60, socketTo: "", fetchTo: "" }, window.EC_BEHAVIOUR || {});
+  window.__ecCalls = [];
+  const root = document.getElementById("root");
+  const html = (s) => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content.firstChild; };
+  const later = (fn, ms) => setTimeout(fn, ms === undefined ? B.stepMs : ms);
+  const ignored = (name) => B.ignore.indexOf(name) >= 0;
+  const session = () => { try { return JSON.parse(localStorage.getItem("matrix-auth-store") || "null"); } catch (e) { return null; } };
+  const params = () => {
+    const hash = location.hash || "";
+    const q = hash.indexOf("?");
+    const fragment = new URLSearchParams(q === -1 ? "" : hash.substring(q));
+    const query = new URLSearchParams(location.search);
+    return { get: (k) => fragment.get(k) ?? query.get(k), name: (q === -1 ? hash : hash.substring(0, q)).replace(/^#\/?/, "") };
+  };
+  const lang = B.lang || params().get("lang") || "fr";
+  document.documentElement.setAttribute("lang", lang);
+  const media = { mic: true, camera: true, micLocked: false };
+  let config = null;
+
+  function pressed(name) {
+    window.__ecCalls.push(name);
+    fetch("/__pressed/" + name).catch(() => {});   // and to the stand-in, which outlives the page
+  }
+  function report() {
+    const keys = Object.keys(localStorage).sort();
+    const data = { path: location.pathname, storage: keys, analytics: localStorage.getItem("matrix-setting-opt-in-analytics") };
+    fetch("/__loaded?" + encodeURIComponent(JSON.stringify(data))).catch(() => {});
+  }
+  function button(name, label, onClick, attrs) {
+    const b = html(`<button type="button" ${attrs || ""}>${label}</button>`);
+    b.addEventListener("click", () => { pressed(name); onClick(b); });
+    return b;
+  }
+  function mediaSwitch(kind) {
+    const b = button(kind, "", () => {
+      if (ignored(kind) || (kind === "mic" && media.micLocked)) return;
+      later(() => { media[kind] = !media[kind]; paint(); });
+    }, `role="switch" data-testid="${kind === "mic" ? "incall_mute" : "incall_videomute"}"`);
+    function paint() {
+      b.setAttribute("aria-checked", media[kind] ? "true" : "false");
+      b.setAttribute("aria-label", kind === "mic" ? (media[kind] ? "Mute microphone" : "Unmute microphone")
+                                                  : (media[kind] ? "Stop video" : "Start video"));
+      if (kind === "mic" && media.micLocked) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
+    }
+    b.__paint = paint;
+    paint();
+    return b;
+  }
+  function footer(inCall) {
+    const bar = html('<div data-testid="footer-container"></div>');
+    const mic = mediaSwitch("mic");
+    bar.appendChild(mic);
+    bar.appendChild(mediaSwitch("camera"));
+    if (inCall) bar.appendChild(button("reactions", "Reactions", () => {}, 'aria-label="Reactions"'));
+    bar.appendChild(button("settings", "Settings", () => {}, 'data-testid="settings-bottom"'));
+    bar.appendChild(button("leave", "End call", () => { history.pushState({}, "", "/"); home(); }, 'data-testid="incall_leave"'));
+    return { bar, mic };
+  }
+  function errorView(title, body) {
+    root.innerHTML = "";
+    root.appendChild(html(`<div class="error"><h1>${title}</h1><p>${body || ""}</p></div>`));
+  }
+
+  function login() {
+    root.innerHTML = "";
+    const form = html(`<form><h2>Log In</h2><h4>To continue to Element</h4>
+      <input type="text" data-testid="login_username" placeholder="Username">
+      <input type="password" data-testid="login_password" placeholder="Password">
+      <p class="error"></p><button type="submit" data-testid="login_login">Login</button></form>`);
+    const submit = form.querySelector('[data-testid="login_login"]');
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      pressed("login");
+      submit.disabled = true;
+      const base = config["default_server_config"]["m.homeserver"]["base_url"];
+      let answer = null;
+      try {
+        answer = await fetch(base + "/_matrix/client/v3/login", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "m.login.password", password: form.querySelector('[data-testid="login_password"]').value,
+                                 identifier: { type: "m.id.user", user: form.querySelector('[data-testid="login_username"]').value } }) });
+      } catch (err) { answer = null; }
+      if (!answer || !answer.ok) {
+        form.querySelector(".error").textContent = answer && answer.status === 403 ? "Invalid username or password" : "Error";
+        submit.disabled = false;
+        return;
+      }
+      const data = await answer.json();
+      localStorage.setItem("matrix-auth-store", JSON.stringify({ user_id: data.user_id, device_id: data.device_id,
+                                                                  access_token: data.access_token, passwordlessUser: false }));
+      history.pushState({}, "", "/");
+      home();
+    });
+    root.appendChild(form);
+  }
+  function home() {
+    root.innerHTML = session() ? "<div><h1>Start new call</h1></div>" : '<div><h1>Element Call</h1><a href="/login">Log In</a></div>';
+  }
+  function guest() {
+    root.innerHTML = "";
+    root.appendChild(html(`<form><h1>Join as guest</h1><input data-testid="joincall_displayName">
+      <button type="button" data-testid="joincall_joincall">Continue</button></form>`));
+  }
+  function lobby(knock) {
+    root.innerHTML = "";
+    const view = html(`<div class="lobby"><header><h1>${params().name || "Call"}</h1></header><div class="preview"></div></div>`);
+    const join = button("join", knock ? "Request to join call" : "Join call", (b) => {
+      if (!knock) { later(call); return; }
+      b.disabled = true;
+      b.textContent = "Request sent! Waiting for permission to join…";
+      const poll = async () => {
+        let state = "waiting";
+        try { state = (await (await fetch("/__knock")).json()).state; } catch (e) { state = "waiting"; }
+        if (state === "accepted") { lobby(false); return; }
+        if (state === "denied") { errorView("Access denied", "Your request to join was declined."); return; }
+        later(poll, B.pollMs);
+      };
+      later(poll, B.pollMs);
+    }, 'data-testid="lobby_joinCall"');
+    view.querySelector(".preview").appendChild(join);
+    view.appendChild(footer(false).bar);
+    root.appendChild(view);
+  }
+  function call() {
+    root.innerHTML = "";
+    const view = html(`<div class="call"><header><h1>${params().name || "Call"}</h1><span data-testid="roomHeader_participants_count">2</span>
+      </header><div class="grid"></div></div>`);
+    const parts = footer(true);
+    view.appendChild(parts.bar);
+    root.appendChild(view);
+    if (B.socketTo) { try { new WebSocket(B.socketTo); } catch (e) { /* refused */ } }
+    if (B.fetchTo) { fetch(B.fetchTo).catch(() => {}); }
+    window.__ec = {
+      remove: () => errorView("Call ended", "You have been removed from the call."),
+      ban: () => errorView("Banned", "You have been banned from the room."),
+      lose: () => errorView("Connection lost", "You were disconnected from the call."),
+      reconnecting: (open) => {
+        let notice = document.getElementById("reconnecting");
+        if (!notice) { notice = html('<div id="reconnecting" data-state="closed">Reconnecting…</div>'); view.appendChild(notice); }
+        notice.setAttribute("data-state", open ? "open" : "closed");
+      },
+      ended: () => { root.innerHTML = "<div><h2>Room 1, your call has ended.</h2><a>Not now, return to home screen</a></div>"; },
+      goTo: (url) => location.assign(url),
+      lockMic: () => { media.micLocked = true; media.mic = false; parts.mic.__paint(); },
+    };
+  }
+  function room() {
+    if (!session()) { guest(); return; }
+    if (B.room === "missing") { errorView("Call not found", "That link doesn't appear to belong to any existing call."); return; }
+    if (B.room === "banned") { errorView("Banned", "You have been banned from the room."); return; }
+    if (B.room === "private") {
+      errorView("Something went wrong", `Room ${params().get("roomId")} is not joinable. This likely means, that the conference owner has `
+                                        + "changed the room settings to private.");
+      return;
+    }
+    lobby(B.room === "knock");
+  }
+
+  (async function start() {
+    config = await (await fetch("/config.json")).json();
+    report();
+    const analytics = config.posthog && config.posthog.api_host;
+    if (analytics && localStorage.getItem("matrix-setting-opt-in-analytics") !== "false") {
+      fetch(analytics + "/capture", { method: "POST", body: "{}" }).catch(() => {});
+    }
+    if (location.pathname === "/login") login();
+    else if (location.pathname.startsWith("/room")) later(room);
+    else home();
+  })();
+})();
+"""
+
+APP_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Element Call</title></head>
+<body><div id="root"></div><script>window.EC_BEHAVIOUR = {behaviour};</script><script>{script}</script></body></html>"""
+
+CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
+
+
+class EcStub:
+    """The made-up stack: Element Call on `server`, its homeserver on `homeserver`."""
+
+    def __init__(self, server: str = "call.example.test", homeserver: str = "matrix.example.test", **page: Any):
+        self.server = server
+        self.homeserver = homeserver
+        self.config_homeserver = homeserver       # the homeserver config.json names
+        self.user, self.password = "@room-1:example.test", "a password, with spaces"
+        self.login_status: Optional[int] = None   # what the homeserver answers every sign-in, when set
+        self.room = "public"
+        self.knock = "waiting"                    # what the knocking page is told: waiting, accepted, denied
+        self.page: Dict[str, Any] = dict(page)
+        self.requests: List[str] = []             # every address the browser asked for
+        self.bodies: List[str] = []               # every request body the stand-in received
+        self.logins: List[Dict[str, Any]] = []    # each sign-in: the user, whether the password was right
+        self.tokens: Set[str] = set()             # the access tokens the homeserver gave and has not ended
+        self.logouts: List[str] = []              # the tokens ended
+        self.loads: List[Dict[str, Any]] = []     # what each page of the app found in the origin's storage
+
+    def admit(self) -> None:
+        self.knock = "accepted"
+
+    def deny(self) -> None:
+        self.knock = "denied"
+
+    def pressed(self) -> List[str]:
+        """Every button the room pressed on the page, in order."""
+        return [url.split("/__pressed/", 1)[1] for url in self.requests if "/__pressed/" in url]
+
+    async def serve(self, context, *hosts: str) -> None:
+        """Route the browser's requests for the two servers (and any other `hosts`) here."""
+        served = {self.server, self.homeserver, *hosts}
+        await context.route(lambda url: urlsplit(url).scheme == "https" and urlsplit(url).netloc in served, self._answer)
+
+    async def _json(self, route, status: int, data: Any, cors: bool = False) -> None:
+        await route.fulfill(status=status, content_type="application/json", body=json.dumps(data), headers=CORS if cors else {})
+
+    async def _answer(self, route) -> None:
+        request = route.request
+        url = request.url
+        self.requests.append(url)
+        if request.post_data:
+            self.bodies.append(request.post_data)
+        parts = urlsplit(url)
+        if parts.netloc == self.homeserver:
+            await self._homeserver(route, request, parts.path)
+            return
+        if parts.netloc != self.server:
+            await route.fulfill(status=200, content_type="text/html", body=OTHER_HTML.format(what="Another server"))
+            return
+        path = parts.path
+        if path == "/config.json":
+            config: Dict[str, Any] = {"default_server_config": {"m.homeserver": {"base_url": f"https://{self.config_homeserver}",
+                                                                                 "server_name": "example.test"}},
+                                      "ssla": "https://element.io/legal/element-software-and-services-license-agreement"}
+            if self.page.get("analytics"):
+                config["posthog"] = {"api_key": "phc_stub", "api_host": f"https://{self.page['analytics']}"}
+            await self._json(route, 200, config)
+            return
+        if path.startswith("/__pressed/") or path == "/__loaded":
+            if path == "/__loaded":
+                self.loads.append(json.loads(unquote(parts.query)))
+            await route.fulfill(status=204, body="")
+            return
+        if path == "/__knock":
+            await self._json(route, 200, {"state": self.knock})
+            return
+        behaviour = json.dumps(dict(self.page, room=self.room))
+        await route.fulfill(status=200, content_type="text/html", body=APP_HTML.format(behaviour=behaviour, script=APP_JS))
+
+    async def _homeserver(self, route, request, path: str) -> None:
+        if request.method == "OPTIONS":
+            await route.fulfill(status=204, body="", headers=CORS)
+            return
+        if path == "/_matrix/client/v3/login" and request.method == "POST":
+            try:
+                body = json.loads(request.post_data or "{}")
+            except ValueError:
+                body = {}
+            user = (body.get("identifier") or {}).get("user")
+            right = user == self.user and body.get("password") == self.password
+            self.logins.append({"user": user, "right": right})
+            if self.login_status is not None:
+                await self._json(route, self.login_status, {"errcode": "M_UNKNOWN", "error": "Stand-in"}, cors=True)
+                return
+            if not right:
+                await self._json(route, 403, {"errcode": "M_FORBIDDEN", "error": "Invalid username or password"}, cors=True)
+                return
+            token = f"syt_stub_{len(self.logins)}"
+            self.tokens.add(token)
+            await self._json(route, 200, {"user_id": self.user, "access_token": token, "device_id": f"DEVICE{len(self.logins)}"}, cors=True)
+            return
+        if path == "/_matrix/client/v3/logout" and request.method == "POST":
+            token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
+            if token not in self.tokens:
+                await self._json(route, 401, {"errcode": "M_UNKNOWN_TOKEN"}, cors=True)
+                return
+            self.tokens.discard(token)
+            self.logouts.append(token)
+            await self._json(route, 200, {}, cors=True)
+            return
+        await self._json(route, 404, {"errcode": "M_UNRECOGNIZED"}, cors=True)

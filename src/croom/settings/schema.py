@@ -118,7 +118,8 @@ def time_zones() -> List[Tuple[str, str]]:
 # Teams needs the organization's Azure Communication Services key and Microsoft's calling library, both given below (spec 2026-11-29 Teams)
 PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"), ("jitsi", "Jitsi Meet"), ("teams", "Microsoft Teams"),
              ("bigbluebutton", "BigBlueButton"),   # on the servers the page names below it (spec 2026-12-07)
-             ("lasuite_meet", "La Suite Meet"))    # likewise (spec 2026-12-08)
+             ("lasuite_meet", "La Suite Meet"),    # likewise (spec 2026-12-08)
+             ("element_call", "Element Call"))     # likewise, with the room's Matrix account below (spec 2026-12-08 Element Call)
 # What a config written by hand may also name (croom.core.config.UNSUPPORTED_PLATFORMS): kept as it is, and shown on the page only
 # where the file has it, so that it can be taken off
 OLD_PLATFORMS = (("webex", "Webex (not supported)"),)
@@ -220,7 +221,7 @@ SCHEMA: List[Setting] = [
     # Meetings
     Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, kept=OLD_PLATFORMS, required=True,
             max_items=len(PLATFORMS) + len(OLD_PLATFORMS),
-            help="The meetings the room joins. Jitsi Meet needs a server named below, BigBlueButton and La Suite Meet their servers, and Microsoft Teams the Teams key and Microsoft's calling library. It does not join Webex"),
+            help="The meetings the room joins. Jitsi Meet needs a server named below, BigBlueButton and La Suite Meet their servers, Element Call its servers and the room's Matrix account, and Microsoft Teams the Teams key and Microsoft's calling library. It does not join Webex"),
     Setting("meeting.jitsi_domains", "Jitsi Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as meet.example.org, without https:// and without a meeting's name",
             help="Your organization's own Jitsi Meet servers, one a line, with the port if it has one. A link is joined as a Jitsi "
@@ -234,6 +235,11 @@ SCHEMA: List[Setting] = [
             pattern_words="a server's name such as visio.example.org, without https:// and without a meeting's code",
             help="Your organization's own La Suite Meet servers, one a line, with the port if one has it: the host in the call links. "
                  "A link is joined as a La Suite Meet call only on one of these, and no page of the call on any other server is opened"),
+    Setting("meeting.element_call_domains", "Element Call servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
+            pattern_words="a server's name such as call.example.org, without https:// and without a call's name",
+            help="Every server the TV reaches for your organization's Element Call calls, one a line, with the port if one has it: the "
+                 "call server, the homeserver its config.json names, and the media server (SFU) and its authorization service. A link "
+                 "is joined as an Element Call call only on one of these, and the TV reaches no other server while it has the call"),
     # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
             help="What the other people in a Zoom, Jitsi Meet, La Suite Meet or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "
@@ -252,6 +258,10 @@ SCHEMA: List[Setting] = [
     Setting("meeting.jitsi_credentials_path", "Jitsi server key", "meetings", "credential", max_length=4096,
             help="Only for a Jitsi Meet server that asks for a token: a file that names the server and holds its application ID and "
                  "secret, or a token"),
+    Setting("meeting.element_call_credentials_path", "Element Call room account", "meetings", "credential", max_length=4096,
+            help="The room's own Matrix account, which Element Call needs: a file that names the homeserver, the account and its "
+                 "password. The room signs in with it on the call server whose config.json names that homeserver, and signs out after "
+                 "every call"),
     Setting("meeting.teams_credentials_path", "Teams key", "meetings", "credential", max_length=4096,
             help="Your organization's Azure Communication Services resource: a file with the connection string its Keys page shows. "
                  "Microsoft's calling library is downloaded here too"),

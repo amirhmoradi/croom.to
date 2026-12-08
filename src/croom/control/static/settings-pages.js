@@ -27,6 +27,7 @@
                     "meeting.teams_credentials_path": "teams", "notes.credentials_path": "notes",
                     "calendar.caldav_credentials_path": "caldav" };
   KIND_OF["building.credentials_path"] = "mqtt";   // building systems over MQTT (spec 2026-12-07): the broker's password
+  KIND_OF["meeting.element_call_credentials_path"] = "element_call";   // the room's Matrix account (spec 2026-12-08 Element Call)
   const NOT_SET = "Not set";
   const NO_FILES = "No key files on a USB stick in the TV Pi: put the stick in the TV Pi and press From USB stick again";
   const TOO_LARGE = "This file is too large for a key file: a key is the few-KB .json file the console downloads";
