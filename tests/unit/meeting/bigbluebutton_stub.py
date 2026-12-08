@@ -239,7 +239,9 @@ class BbbStub:
         self.start_after: Optional[int] = None  # the meeting begins after this many status calls
         self.access_code: Optional[str] = None
         self.signed_in_only = False
-        self.recording_consent = False         # Greenlight asks each person to agree to a recording
+        # Greenlight asks each person to agree to a recording (its room's "record" option). A real Greenlight 3.9 makes each new room
+        # with it on (rooms configuration default_enabled); the stand-in's rooms have it off, as their owner would set it (T-016).
+        self.recording_consent = False
         self.join_error: Optional[str] = None  # an errors= key bbb-web answers a join with
         self.error_redirect: Optional[str] = None  # the join's errorRedirectUrl: bbb-web's refusal goes there by an HTTP redirect
         self.logout_url = f"https://{server}/logout"
