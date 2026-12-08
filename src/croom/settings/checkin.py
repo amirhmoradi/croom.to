@@ -177,6 +177,14 @@ def _cannot(value: Any) -> Dict[str, str]:
             if (job in JOBS or job in CANNOT_EXTRA) and isinstance(words, str) and words.strip()}
 
 
+def _source(value: Any) -> Dict[str, str]:
+    """A touch Pi's word on where its agent updates from, {"url", "branch"}, cleaned; {} when it says nothing usable."""
+    if not isinstance(value, dict):
+        return {}
+    url, branch = _text(value.get("url"), 300), _text(value.get("branch"), 100)
+    return {"url": url, "branch": branch} if url.startswith("https://") and branch else {}
+
+
 def _text(value: Any, limit: int = MAX_TEXT) -> str:
     if not isinstance(value, str):
         return ""
@@ -375,6 +383,11 @@ class Registry:
         changed = any(entry.get(key, "" if key == "version_name" else {} if key == "cannot" else None) != value
                       for key, value in fresh.items() if key != "network")
         entry.update(fresh)
+        source = _source(body.get("source"))
+        if source:
+            entry["source"] = source    # where a touch Pi's agent updates from (spec 2026-12-07): {"url", "branch"}
+        else:
+            entry.pop("source", None)
         entry["last_seen"] = now
         return changed
 
@@ -556,6 +569,7 @@ class Registry:
             "name": entry.get("name", ""), "address": entry.get("address", ""), "version": entry.get("version", ""),
             "version_name": entry.get("version_name", ""), "cannot": dict(entry.get("cannot") or {}),
             "network": copy.deepcopy(entry.get("network") or {}),
+            **({"source": dict(entry["source"])} if entry.get("source") else {}),
             "first_seen": _iso(entry.get("first_seen")), "last_seen": _iso(last_seen),
             "seen_ago": None if last_seen is None else max(0, int(now - last_seen)),
             "online": last_seen is not None and now - last_seen <= ONLINE_S,

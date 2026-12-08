@@ -148,6 +148,48 @@ class GitHub:
                 return False
             raise
 
+    @property
+    def branch(self) -> str:
+        return self._branch
+
+    @property
+    def on_words(self) -> str:
+        return f"{self._branch} on GitHub"
+
+    def commit(self, sha: str) -> Dict[str, str]:
+        """One commit, {"commit", "short", "title", "date"}; GitHubError (404 when GitHub does not know it)."""
+        return _commit(self._get(f"commits/{sha}"))
+
+    def tag(self, name: str) -> Optional[str]:
+        """The commit tag `name` names (spec 2026-12-07 updates from a mirror, 3.5): asked as a tag (git/ref/tags/<name>), an annotated
+        tag followed to its commit, never as a branch (commits/<ref> would take a branch of that name); None when there is no such tag."""
+        try:
+            target = self._get(f"git/ref/tags/{name}")
+        except GitHubError as e:
+            if e.status == 404:
+                return None
+            raise
+        for _ in range(5):    # a tag of a tag of ... a commit
+            item = target.get("object") if isinstance(target, dict) else None
+            if not isinstance(item, dict) or not is_commit(item.get("sha")):
+                raise GitHubError()
+            if item.get("type") == "commit":
+                return item["sha"]
+            if item.get("type") != "tag":
+                return None
+            target = self._get(f"git/tags/{item['sha']}")
+        return None
+
+    def has_feature(self, sha: str) -> bool:
+        """Whether commit `sha` reads the update source file (it has croom/settings/update_source.py)."""
+        try:
+            self._get(f"contents/src/croom/settings/update_source.py?ref={sha}")
+        except GitHubError as e:
+            if e.status == 404:
+                return False
+            raise
+        return True
+
     def releases(self) -> list:
         """The repository's releases as GitHub lists them (the newest 50; the door sign's APKs are attached to them, croom.settings.apk);
         GitHubError when GitHub can't say."""

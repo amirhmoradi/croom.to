@@ -51,7 +51,7 @@
     <div class="link">HTTP :8080<br>page, APIs, touchpad, check-in</div>
     <div class="node main"><p class="kicker">Behind the TV</p><h3>TV Pi · croom</h3><p>Serves the page, runs the call, calendar, camera, sound and TV, queues jobs.</p></div>
     <div class="link">HTTPS<br>calendar, versions</div>
-    <div class="node"><p class="kicker">Outside</p><h3>Calendar and GitHub</h3><p>The room calendar, Google's or Microsoft 365's; versions of <span class="ui">main</span>. The touch Pi fetches GitHub itself only during an update.</p></div>
+    <div class="node"><p class="kicker">Outside</p><h3>Calendar and GitHub</h3><p>The room calendar, Google's or Microsoft 365's; versions of <span class="ui">main</span>. The touch Pi fetches GitHub (or the mirror its installer named) itself only during an update.</p></div>
   </div>
 
   <div class="grid c4">
@@ -102,7 +102,7 @@
     <thead><tr><th>Peer</th><th>How</th><th>When</th></tr></thead>
     <tbody>
       <tr><td>TV Pi</td><td>HTTP and WebSocket to <span class="chip">http://&lt;TV Pi&gt;:8080</span>, or HTTPS to <span class="chip">https://&lt;TV Pi&gt;:8443</span> when it was set up with that address</td><td>Always: the page, every API, the touchpad link <span class="chip">/ws/pointer</span>, and the agent's check-in every 5 s.</td></tr>
-      <tr><td>GitHub</td><td>HTTPS 443, <span class="chip">git fetch</span> of <span class="chip">amirhmoradi/croom.to</span></td><td>Only during an update.</td></tr>
+      <tr><td>GitHub, or the mirror in <span class="chip">KIOSK_REPO_URL</span></td><td>HTTPS 443, <span class="chip">git fetch</span> of <span class="chip">amirhmoradi/croom.to</span> or the mirror</td><td>Only during an update.</td></tr>
       <tr><td>Apt mirrors</td><td>HTTP/HTTPS</td><td>During install, and during an update if a package is missing.</td></tr>
       <tr><td>Calendar, TV, door sign, dashboard</td><td>None directly</td><td>The TV Pi talks to all of them; the touch Pi asks the TV Pi.</td></tr>
     </tbody>
@@ -412,7 +412,7 @@ sudo systemctl restart croom-kiosk-agent</pre>
     <thead><tr><th>Job</th><th>What the touch Pi does</th><th>What the card reports</th></tr></thead>
     <tbody>
       <tr><td>Reboot</td><td><span class="chip">sync</span>, then <span class="chip">systemctl reboot</span></td><td>Rebooting, then Rebooted at the first check-in after</td></tr>
-      <tr><td>Update</td><td>Fetches the newest commit of main, sets it up, reboots onto it on trial</td><td>Fetching main from GitHub, Getting…, Setting up…, Restarting on…, Updated to …</td></tr>
+      <tr><td>Update</td><td>Fetches the newest commit of its branch (main, or <span class="chip">KIOSK_BRANCH</span>), sets it up, reboots onto it on trial</td><td>Fetching main from GitHub (or Fetching &lt;branch&gt; from &lt;host&gt;), Getting…, Setting up…, Restarting on…, Updated to …</td></tr>
       <tr><td>Wi-Fi scan</td><td>Lists up to 30 networks</td><td>Looking for networks</td></tr>
       <tr><td>Wi-Fi connect</td><td>Joins with a 90-second safety net</td><td>Joining a network, then Joined …</td></tr>
       <tr><td>Wi-Fi forget</td><td>Removes a saved network</td><td>Forgot …</td></tr>
@@ -426,10 +426,10 @@ sudo systemctl restart croom-kiosk-agent</pre>
   </ul>
 
   <h3 class="sub">How an update runs</h3>
-  <p>Versions are commits of <span class="chip">main</span> on GitHub <span class="chip">amirhmoradi/croom.to</span>. The TV Pi checks the newest every 10 minutes; if it can't, the card says "Can't check for updates right now". Updating the touch Pi changes only its launcher, agent and Wi-Fi code. <strong>The screens it shows come from the TV Pi</strong>, so updating the TV Pi is what changes them.</p>
+  <p>Versions are commits of <span class="chip">main</span> on GitHub <span class="chip">amirhmoradi/croom.to</span>. A touch Pi installed with <span class="chip">KIOSK_REPO_URL</span> (an <span class="chip">https://</span> address with no user or password) and <span class="chip">KIOSK_BRANCH</span> takes the commits of that branch of that mirror instead: its source is its own, the TV Pi never tells it where to fetch from, and the TV Pi's card says so when the two differ. The TV Pi checks the newest every 10 minutes; if it can't, the card says "Can't check for updates right now". Updating the touch Pi changes only its launcher, agent and Wi-Fi code. <strong>The screens it shows come from the TV Pi</strong>, so updating the TV Pi is what changes them.</p>
   <ol class="steps">
     <li>Tap <span class="ui">Update</span> on the Touch Pi card, or <span class="ui">Update all</span> (touch Pis and door signs first, the TV Pi last). The card shows "Fetching main from GitHub".</li>
-    <li>The agent fetches main itself and checks the commit is on it. It does not trust the TV Pi for this.</li>
+    <li>The agent fetches its branch itself and checks the commit is on it. It does not trust the TV Pi for this.</li>
     <li>It builds the new release beside the old one ("Getting …"), runs the new release's installer ("Setting up …"), then reboots ("Restarting on …").</li>
     <li>After the reboot the old agent starts the new one on trial and waits up to <strong>5 minutes</strong> for it to check in.</li>
     <li>It checks in: the card says "Updated to …" and the new release becomes the good one.</li>
@@ -635,8 +635,10 @@ curl http://&lt;TV Pi&gt;:8080/api/meeting/diagnostics   <span class="c"># in a 
     <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>"Version unknown", or "This touch Pi was not set up for updates: run install-kiosk.sh on it once more"</td><td>The agent runs from a clone, or its release links are wrong.</td><td>Pull, re-run the installer, reboot.</td></tr>
-      <tr><td>"Can't reach GitHub (…)"</td><td>No HTTPS from the touch Pi to github.com.</td><td>Fix outbound HTTPS or DNS, then retry. The running version is untouched.</td></tr>
-      <tr><td>"That version is not on main on GitHub"</td><td>The commit is not on main.</td><td>Tap <span class="ui">Check again</span>, then <span class="ui">Update</span>.</td></tr>
+      <tr><td>"Can't reach GitHub (…)", or "Can't reach git.example.org (…)" with a mirror</td><td>No HTTPS from the touch Pi to github.com, or to the mirror.</td><td>Fix outbound HTTPS or DNS, then retry. The running version is untouched.</td></tr>
+      <tr><td>"That version is not on main on GitHub", or "That version is not on stable of git.example.org"</td><td>The commit is not on the branch.</td><td>Tap <span class="ui">Check again</span>, then <span class="ui">Update</span>.</td></tr>
+      <tr><td>"This touch Pi's update source is not an https:// address: run install-kiosk.sh on it once more"</td><td>Its clone's origin, set by an older installer, is not an https:// address.</td><td>Run install-kiosk.sh again, with <span class="chip">KIOSK_REPO_URL</span> set to an https:// address if it is not GitHub.</td></tr>
+      <tr><td>"The touch Pi updates from …; the TV Pi from …: run install-kiosk.sh on it with KIOSK_REPO_URL" (on its card)</td><td>The touch Pi and the TV Pi update from different sources or branches.</td><td>Run install-kiosk.sh on the touch Pi again with <span class="chip">KIOSK_REPO_URL</span> and <span class="chip">KIOSK_BRANCH</span> set to the TV Pi's.</td></tr>
       <tr><td>"The update to X did not happen: its kiosk setup did not finish (…)"</td><td>The new release's installer failed (apt, disk space).</td><td>The Pi stays on the old version. Read the agent journal, fix, retry.</td></tr>
       <tr><td>"The update to X was undone: the touch Pi did not check in with it within 5 minutes"</td><td>No network after the reboot, or a fault in the new release.</td><td>Check the network and TV Pi; retry. Report the commit if it repeats.</td></tr>
       <tr><td>"The update to X was undone: … after 3 starts"</td><td>Power cuts or crashes during the trial.</td><td>Steady the power; retry.</td></tr>
@@ -743,7 +745,7 @@ curl http://&lt;TV Pi&gt;:8080/api/meeting/diagnostics   <span class="c"># in a 
   </table>
 
   <h3 class="sub">Installer environment overrides</h3>
-  <p>For tests and unusual setups: <span class="chip">KIOSK_URL</span>, <span class="chip">KIOSK_USER</span>, <span class="chip">KIOSK_HOME</span>, <span class="chip">BIN_DIR</span>, <span class="chip">SKIP_PACKAGES</span>, <span class="chip">SKIP_RASPI_CONFIG</span>, <span class="chip">SKIP_AGENT</span>, <span class="chip">KIOSK_SOURCE</span>, <span class="chip">KIOSK_REPO_URL</span>, <span class="chip">AGENT_DIR</span>, <span class="chip">AGENT_STATE</span>, <span class="chip">AGENT_PYTHON</span>, <span class="chip">UNIT_DIR</span>, <span class="chip">RELEASE_OWNER</span>; and, for the tests of a PC's checks, <span class="chip">MODEL_FILE</span>, <span class="chip">OS_RELEASE_FILE</span>, <span class="chip">SYSTEMD_RUN_DIR</span>, <span class="chip">LIGHTDM_CONF_DIR</span>, <span class="chip">DISPLAY_MANAGER_FILE</span> and <span class="chip">DISPLAY_MANAGER_UNIT</span>. The agent sets <span class="chip">KIOSK_FROM_AGENT</span> itself during an update.</p>
+  <p>For tests and unusual setups: <span class="chip">KIOSK_URL</span>, <span class="chip">KIOSK_USER</span>, <span class="chip">KIOSK_HOME</span>, <span class="chip">BIN_DIR</span>, <span class="chip">SKIP_PACKAGES</span>, <span class="chip">SKIP_RASPI_CONFIG</span>, <span class="chip">SKIP_AGENT</span>, <span class="chip">KIOSK_SOURCE</span>, <span class="chip">KIOSK_REPO_URL</span>, <span class="chip">AGENT_DIR</span>, <span class="chip">AGENT_STATE</span>, <span class="chip">AGENT_PYTHON</span>, <span class="chip">UNIT_DIR</span>, <span class="chip">RELEASE_OWNER</span>; and, for the tests of a PC's checks, <span class="chip">MODEL_FILE</span>, <span class="chip">OS_RELEASE_FILE</span>, <span class="chip">SYSTEMD_RUN_DIR</span>, <span class="chip">LIGHTDM_CONF_DIR</span>, <span class="chip">DISPLAY_MANAGER_FILE</span> and <span class="chip">DISPLAY_MANAGER_UNIT</span>. The agent sets <span class="chip">KIOSK_FROM_AGENT</span> itself during an update. <span class="chip">KIOSK_REPO_URL</span> (an <span class="chip">https://</span> address with no user, password, query or fragment) and <span class="chip">KIOSK_BRANCH</span> (default main) name a mirror of the organization's own that the agent updates from; install-kiosk.sh refuses anything else.</p>
 
   <h3 class="sub">Source map</h3>
   <table class="plain">

@@ -66,7 +66,7 @@ const COPY: SovereigntyCopy = {
     { title: "A agenda", body: "Uma sala lê o Google Agenda, o Microsoft 365 ou uma agenda em um servidor seu que fale CalDAV, como o Nextcloud: aí a agenda também fica nas suas máquinas. Isso é testado com um simulador e com Radicale e Nextcloud em contêineres, ainda não em uma sala de verdade. Ela também funciona sem agenda: entre com um link ou um ID de reunião." },
     { title: "As regras dos serviços de reunião", body: "Para entrar no Zoom, uma sala precisa das chaves de um app do Meeting SDK do Zoom. O Zoom revisa esse app antes que ele possa entrar em reuniões organizadas por outras contas." },
     { title: "Serviços de IA, se você escolher um hospedado", body: "As notas de reunião podem rodar com um modelo na sua própria rede, e então nada sai dela. Um provedor hospedado recebe o som ou as palavras de cada reunião em que é usado." },
-    { title: "Atualizações", body: "Uma sala procura no GitHub uma versão mais nova do Croom. Se o GitHub estiver inacessível, a sala continua rodando a versão que tem." },
+    { title: "Atualizações", body: "Uma sala procura no GitHub uma versão mais nova do Croom. Com acesso root ao computador da sala, você pode indicar no lugar dele um espelho git seu e manter as salas em uma versão; a placa da porta então pega o app dela de uma lista de versões que você serve, ou não se atualiza. Uma atualização ainda precisa do índice de pacotes do Python e do servidor de downloads do Playwright, ou de espelhos seus deles. Se a origem das atualizações estiver inacessível, a sala continua rodando a versão que tem." },
     { title: "Você", body: "O Croom é um projeto jovem, sem empresa por trás e sem linha de suporte. Você instala a sala e cuida dela, ou pede a alguém que saiba." },
   ],
   fitTitle: "Para organizações que precisam manter sigilo",
@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Ele não envia nada a quem o faz", body: "Não há servidores do Croom, conta nem telemetria nossa. A página de privacidade diz, linha por linha, com quem uma sala fala." },
     { title: "Nada muda até você decidir", body: "Uma sala instala uma nova versão só quando alguém toca em Update. O computador da sala e o Raspberry Pi da mesa voltam sozinhos para a versão anterior se a nova não iniciar." },
   ],
-  fitLimits: "Sendo honestos sobre o que ainda não está feito: o Croom não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real. As páginas dele ficam abertas na sua rede local, em HTTP simples, a não ser para uma tela que confia na autoridade certificadora da própria sala, e as atualizações vêm do GitHub. BigBlueButton, La Suite Meet e atualizações de um espelho seu estão nos próximos passos.",
+  fitLimits: "Sendo honestos sobre o que ainda não está feito: o Croom não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real. As páginas dele ficam abertas na sua rede local, em HTTP simples, a não ser para uma tela que confia na autoridade certificadora da própria sala, e as atualizações vêm do GitHub, a não ser que você indique um espelho seu. Atualizar a partir de um espelho é testado com um simulador e com o Forgejo em um contêiner, não em uma organização de verdade, e a assinatura dos commits ainda não é verificada. BigBlueButton e La Suite Meet estão nos próximos passos.",
   whatIfTitle: "Se algo der errado",
   whatIf: [
     { q: "A conexão com a internet cai", a: "As páginas da própria sala vêm do computador da sala, na sua rede, então a tela da mesa e a placa da porta continuam abrindo. Uma chamada do Zoom ou do Google Meet precisa da internet, porque esses serviços ficam na internet." },
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "O Croom envia dados a quem o faz?",
-      a: "Não. Não há servidores do Croom, conta nem telemetria nossa. Uma sala fala com os serviços de reunião, com a agenda dela, com o seu próprio painel de controle e com o GitHub, para as atualizações, e também com o serviço de transcrição de fala e o modelo de linguagem que você escolheu, se você ativar as notas de reunião. E com o relay de e-mail que você indicar, quando alguém na mesa pede que as notas sejam enviadas por e-mail.",
+      a: "Não. Não há servidores do Croom, conta nem telemetria nossa. Uma sala fala com os serviços de reunião, com a agenda dela, com o seu próprio painel de controle e com o GitHub, ou o espelho que você indicar, para as atualizações, e também com o serviço de transcrição de fala e o modelo de linguagem que você escolheu, se você ativar as notas de reunião. E com o relay de e-mail que você indicar, quando alguém na mesa pede que as notas sejam enviadas por e-mail.",
     },
     {
       q: "O Croom serve para setores regulados e trabalho confidencial?",

@@ -356,7 +356,7 @@ export const SITE_DE: SiteCopy = {
           "Dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, nur während ein Raum Notizen macht, und wenn jemand in „Settings“ auf „Check“ tippt. Besprechungsnotizen sind standardmäßig aus und nur an Simulationen dieser Dienste getestet.",
           "Dem Mail-Relay, das du angibst, nur wenn jemand am Tisch darum bittet, die Notizen einer Besprechung per E-Mail an die Person zu schicken, die die Buchung organisiert hat. Das Senden der Notizen per E-Mail ist standardmäßig aus und nur an einer Simulation eines Mailservers getestet.",
           "Deinem eigenen Dashboard, falls du eines betreibst. Es gibt nichts weiter, außer du gibst ihm einen Webhook für Warnungen: Dann schickt es diesem Webhook den Namen eines Raums und wann der Raum offline ging oder zurückkam.",
-          "GitHub, um nach einer neueren Version von Croom zu suchen.",
+          "GitHub oder der Mirror, den du angibst, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
         ],
       },

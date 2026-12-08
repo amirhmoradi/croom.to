@@ -179,7 +179,7 @@ the module and not the autostart line.
 
 Since room settings, everything in the commands above but the install is on the table screen, under **Options**, then **Settings**, behind the room's PIN: the keys (**Calendar** and **Meetings**, by upload or from a USB stick in the TV Pi), the Google sign-in (**Meetings**, on the TV, with the service running), the checks (**Check**) and the log (**Logs**); the commands still work from a terminal.
 
-To update a room device, open **Options**, then **Settings**, then **Software** on the table screen: **Update** on a device's card, or **Update all**, installs the newest commit of `main` on GitHub on the TV Pi and the table Pi, each of which goes back by itself if it does not come back healthy, and the newest door sign release on the panel ([Software updates](#software-updates)). A room set up before room settings is moved to them once by hand, in the order [Upgrade a room to room settings](#upgrade-a-room-to-room-settings) gives. By hand, the installer can always be run again on the TV Pi, `cd ~/croom.to && git pull && sudo bash installer/install.sh`, then `sudo reboot`: it builds the newest `main` as a release beside the running one, as **Software** does, keeps the two newest, and leaves the room's config and keys as they are (the old `pip install --force-reinstall` steps are gone: `/opt/croom/venv` is now a link to a root-owned release, and a pip run into it would leave its recorded version wrong). The room guide's section Updating a room device says the same.
+To update a room device, open **Options**, then **Settings**, then **Software** on the table screen: **Update** on a device's card, or **Update all**, installs the newest commit of `main` on GitHub (or of the branch of a mirror root named: [Updates from a mirror of your own](#updates-from-a-mirror-of-your-own)) on the TV Pi and the table Pi, each of which goes back by itself if it does not come back healthy, and the newest door sign release on the panel ([Software updates](#software-updates)). A room set up before room settings is moved to them once by hand, in the order [Upgrade a room to room settings](#upgrade-a-room-to-room-settings) gives. By hand, the installer can always be run again on the TV Pi, `cd ~/croom.to && git pull && sudo bash installer/install.sh`, then `sudo reboot`: it builds the newest `main` as a release beside the running one, as **Software** does, keeps the two newest, and leaves the room's config and keys as they are (the old `pip install --force-reinstall` steps are gone: `/opt/croom/venv` is now a link to a root-owned release, and a pip run into it would leave its recorded version wrong). The room guide's section Updating a room device says the same.
 
 ## A room's first run
 
@@ -1563,7 +1563,7 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 | **Network** | A card per device (TV Pi, each table Pi and door sign that joined): Wi-Fi or Ethernet, the network, the signal, the address; **Change Wi-Fi** (a list to pick from, **Look again**, **Hidden network**, a password field, **Join**) and **Forget** for a saved network. |
 | **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard** and **HTTPS**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own. **HTTPS** has none either: it opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
 | **Logs** | The room software's log (`journalctl -u croom`, read by the root helper), newest first, 200 lines at a time with **Load more**; **All** or **Warnings and errors**. Under systemd the agent now gives each line its level, which the filter needs; lines written before this release stay at info in the journal, though the page still shows the level their text says. The installer keeps the journal across restarts (`/etc/systemd/journald.conf.d/90-croom.conf`, at most 200 MB: Raspberry Pi OS keeps it in memory only); a TV Pi installed before that keeps it once someone runs `sudo bash installer/install.sh` again, or the lines in that file are written by hand and `sudo systemctl restart systemd-journald` run. During a Zoom call, what Zoom's page prints as errors and warnings is written too, each line once (`croom.meeting.zoom_page`, whether or not the agent runs with `-v`). |
-| **Software** | A card per device: its version, the newest on GitHub, the changes between, **Update**, **Reboot** (a second tap) and, for the TV Pi, **Restart room software** and **Switch back to** the version before; **Update all**; **Devices waiting to join**, with **Allow** and **Refuse**. |
+| **Software** | A card per device: its version, the newest on GitHub (or on the mirror root named), the changes between, **Update**, **Reboot** (a second tap) and, for the TV Pi, **Restart room software** and **Switch back to** the version before; **Update all**; **Devices waiting to join**, with **Allow** and **Refuse**. |
 | **Security** | Change the PIN. Under it, **HTTPS**: where it is, whether this screen is on it, the authority's fingerprint, **Make a new authority** and **Settings over HTTPS only** ([HTTPS on the room's pages](#https-on-the-rooms-pages)). |
 
 **Saving.** Every field is checked before anything is written; a refused value says
@@ -1634,7 +1634,7 @@ works.
   folder is removed at the helper's next start. Two releases are kept, and **Switch back
   to** goes to the one before, offered only when that release's own helper starts (its
   `python -m croom.admin --check`: a release from before room settings has none). The
-  helper installs only a commit that is on `main`, and refuses an update during a
+  helper installs only a commit that is on `main` (on the branch named, with a mirror), and refuses an update during a
   meeting, a restart, a Wi-Fi change, or while a saved config waits for a restart
   ("Restart now first, then update"). Before it switches, it asks the room on the
   loopback whether a meeting is on (`GET /api/devices/busy`) and waits for it to end,
@@ -1654,6 +1654,95 @@ works.
   updating".
 - **Update all** queues the devices first and updates the TV Pi last, because its
   update restarts the room and the device jobs live in its memory.
+
+### Updates from a mirror of your own
+
+By default a room updates from GitHub, as above. An organization that keeps its own copy
+of the code can have its rooms update from it instead, and hold them at a version it names
+([spec](../docs/superpowers/specs/2026-12-07-updates-from-a-mirror-design.md)).
+
+**Where it is set.** The source, branch and hold are set by root over SSH with
+`python -m croom.admin --update-source`, kept in `/etc/croom/update-source.json`; Settings
+shows them and cannot change them. On the TV Pi:
+
+```bash
+sudo /opt/croom/venv/bin/python -m croom.admin --update-source https://git.example.org/it/croom.to.git \
+     --branch stable --hold v2.4.0 --door-sign https://git.example.org/it/door-sign/door-sign.json
+sudo /opt/croom/venv/bin/python -m croom.admin --update-source show
+sudo /opt/croom/venv/bin/python -m croom.admin --update-source github      # back to GitHub and main, with no hold
+```
+
+The installer does the same on a new room with `CROOM_UPDATE_SOURCE` (and
+`CROOM_UPDATE_BRANCH`, `CROOM_UPDATE_HOLD`, `CROOM_UPDATE_DOOR_SIGN`,
+`CROOM_UPDATE_BROWSER_DOWNLOAD_HOST`): it builds the first release from the mirror, named by
+its commit, and that release's own helper writes the file before the switch; when it
+refuses, the release is removed and nothing is switched. The source is an `https://`
+address with no user, password, query or fragment, checked against the system's trusted
+authorities (a private authority goes into the system's store). Mirrors that need a
+sign-in are not supported. Before it writes the file, the command asks the source, in the
+helper's own clone: the branch must be there, and a hold must name a commit on it that
+reads the file ("That version is from before updates from a mirror: it would update from
+GitHub again"). The file is root's (mode 644); the helper reads it only when `/etc/croom`
+and the file are root's and no one else can write them, and otherwise updates from nowhere
+("The update source in /etc/croom/update-source.json is not root's: fix it over SSH"),
+never from GitHub. Croom runs as the user who ran the installer with `sudo`. On Raspberry Pi OS that user usually keeps passwordless `sudo`: then the
+room's user is root already, and the update source file protects nothing until the administrator removes that.
+
+**What the room does with it.** The TV Pi keeps a partial clone of the branch
+(`git clone --bare --filter=tree:0`) and takes from it the newest commit, the titles
+between and whether a commit is on the branch, at most every 10 minutes, as it does
+GitHub's answers; **Software** says where updates come from, "Updates from
+git.example.org, stable (set over SSH)". Git is run with `GIT_ALLOW_PROTOCOL=https`, no
+prompt, no hooks, and a redirect followed only on the first request. A commit the mirror
+does not have reads "Can't check for updates right now" on git before 2.44, and "not on the
+branch" from 2.44 on: the update is refused either way. With a hold the room installs that
+version only ("Held at v2.4.0 (abc1234)"); a hold older than the running version offers
+**Move to v2.4.0**, and a held tag that moves is offered again. **Switch back to** a release
+from before this change brings the room back to GitHub and `main`, and its button says so
+before it is pressed ("Switch back to 1a2b3c4 (updates from GitHub)").
+
+**The table Pi** has a source of its own, set when `install-kiosk.sh` runs, with
+`KIOSK_REPO_URL` (its clone's `origin`, an `https://` address as above) and `KIOSK_BRANCH`
+(default `main`): the TV Pi never tells it where to fetch from, so a TV Pi someone took
+over cannot make it run their code as root. The table Pi takes any commit on its own branch
+of its own source; the hold is held by the TV Pi. Its agent checks its `origin` at each
+update ("This touch Pi's update source is not an https:// address: run install-kiosk.sh on
+it once more"), and tells the TV Pi its source; when it is not the TV Pi's, its card says
+so ("The touch Pi updates from https://github.com/amirhmoradi/croom.to, main; the TV Pi
+from https://git.example.org/it/croom.to, main: run install-kiosk.sh on it with
+KIOSK_REPO_URL") and offers no **Update**. An agent from before this change says nothing,
+and is taken as GitHub and `main`.
+
+**The door sign.** `--door-sign` is `github`, `none` ("Door sign updates are off: no
+source for them is named"; **Update all** leaves the signs), or the `https://` address of
+a list of releases the organization serves beside the APKs. Without it, a room on GitHub
+keeps `github` and a room on a mirror takes `none`. The list:
+
+```json
+{"releases": [{"version_code": 12, "title": "Door sign 12", "date": "2026-12-01", "file": "door-sign-12.apk",
+               "size": 4183022, "sha256": "<64 hex>"}]}
+```
+
+`file` is relative to the list's address (an `https://` address on the same host is taken
+too); `size` and `sha256` are required. The list and its APKs are fetched over `https://`
+only, a redirect to anything else refused, and the APK is checked as one from GitHub is.
+With a hold, **Update all** leaves the door signs to `--door-sign`.
+
+**What an update still reaches.** The source is where the room software comes from.
+Building a TV Pi release also reaches the Python package index, for its libraries and
+pip's build tools: the helper's pip reads root's `/etc/pip.conf`, where an organization
+names its own index (`index-url`) and, with a private authority,
+`cert = /etc/ssl/certs/ca-certificates.crt` (Croom does not write that file). It reaches
+Playwright's download host for the meeting browser: `--browser-download-host` names a
+mirror of it (`PLAYWRIGHT_DOWNLOAD_HOST`). The table Pi's own setup may install system
+packages from the system's sources. Commits are not signature-checked: the room trusts
+what the mirror serves over HTTPS.
+
+**What was verified.** Against a stand-in HTTPS git server (git's own `http-backend`, smart
+and dumb) in the tests, and by hand against Forgejo 11 in a container (newest, titles,
+on the branch, both kinds of tag, the partial clone, a renamed repository's redirect, the
+table Pi's fetch, a door sign list and its APK from Forgejo's raw files). Never with a real
+organization's mirror, a full room build from a mirror, or on a Raspberry Pi.
 
 ### Devices that check in
 
@@ -2627,6 +2716,7 @@ the plan holds the how, step by step with the code.
 | The room's screens in eleven languages: `room.language` (Settings, Room), the door sign, the TV page and the table's everyday screens worded from one catalog per language with the English inline, times and counts from the browser's `Intl`, right to left for Arabic and Persian, booking refusals as codes | [spec](../docs/superpowers/specs/2026-11-29-room-screens-languages-design.md) | [plan](../docs/superpowers/plans/2026-11-29-room-screens-languages.md) |
 | An SD card image for a Raspberry Pi: Raspberry Pi OS as Raspberry Pi publishes it, pinned by its SHA-256, with the croom package and a first-start unit added, so that the card installs the room by itself; built without root or an emulator by writing inside the image file, read back and compared; never yet started on a Raspberry Pi | [spec](../docs/superpowers/specs/2026-11-29-sd-card-image-design.md) | [plan](../docs/superpowers/plans/2026-11-29-sd-card-image.md) |
 | AI in the room: a design note, decided by the owner on 2026-11-30. Its phase 1 is built: the services, and no microphone (the provider interface with an OpenAI-compatible file and an Anthropic file, the **Meeting notes** group in **Settings**, the services' key, **Check**, on this network or outside it). So is its phase 2: notes of a meeting in the room, with no call (**Take notes**, the TV's badge, the encrypted notes behind their link on the HTTPS port). So is its phase 3: notes of a call on a Jitsi Meet server the organization runs (the call told in the room's name and in the chat before anything is recorded, a second stream for what the speaker plays). So is its phase 4: the silence cut out on the room computer before the sound is sent (Silero VAD, which ships with the room), and the notes also mailed to the booking's organizer when the person at the table ticks it, through a relay the organization names. All four are tested against stand-ins only. Meeting notes as the first step (started by a person at the table for one meeting, said on the TV and to the call, off until switched on in **Settings**), which meetings a room may take notes of and what Zoom's, Google's and Jitsi's terms say, where the sound and the words go (a model on the organization's own network, or a hosted provider the table names), what is kept and for how long, one small interface for providers, what a meeting costs, and what is never to be built | [spec](../docs/superpowers/specs/2026-11-30-ai-in-the-room-design.md) | [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-services.md), [plan](../docs/superpowers/plans/2026-11-30-meeting-notes-in-the-room.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-jitsi-call.md), [plan](../docs/superpowers/plans/2026-12-01-meeting-notes-silence-and-mail.md) |
+| Updates from a mirror of your own: root names an `https://` git mirror, a branch and a version to hold rooms at in `/etc/croom/update-source.json` (`python -m croom.admin --update-source`, or the installer's `CROOM_UPDATE_SOURCE`); the TV Pi reads it from a partial clone, the table Pi from its own `KIOSK_REPO_URL` and `KIOSK_BRANCH`, the door sign from the organization's list of releases or not at all | [spec](../docs/superpowers/specs/2026-12-07-updates-from-a-mirror-design.md) | built without a separate plan |
 | The dashboard's rooms for Prometheus and a message when a room goes offline: `GET /metrics` behind its own bearer token, seven gauges and no person's name, a Grafana board and a scrape example; a webhook in json, ntfy, Matrix or Slack-style after a room has been offline for some minutes and when it is back, debounced both ways and retried; the chart's optional Secret keys | [spec](../docs/superpowers/specs/2026-12-07-dashboard-metrics-and-alerts-design.md) | built without a separate plan |
 
 ### Decisions worth knowing before changing things
@@ -2667,6 +2757,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | The room software on a Raspberry Pi: the room page, the door sign, the TV page, Google Calendar, Google Meet as a signed-in room, Zoom meetings on your own account | Run in real conference rooms, in the fork this work came from. | [Acknowledgements](../ACKNOWLEDGEMENTS.md) |
 | Zoom meetings hosted by another account | Not yet verified against a live outside-hosted meeting. It needs Zoom's review of your SDK app. | [Known limitations](#known-limitations) |
 | TV control, all six brands | Tested against stand-ins for each TV. None is yet confirmed on a real TV by this project. | [TV brands](#tv-brands) |
+| Updates from a mirror of your own, and a version held | Tested against a stand-in HTTPS git server and Forgejo in a container. Never with a real organization's mirror or on a Raspberry Pi. | [Updates from a mirror of your own](#updates-from-a-mirror-of-your-own) |
 | **Settings**: saving and the undo, software updates and rollback, Wi-Fi with the safety net, the laptop switch's test, the door sign as device owner | Tested against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android. The hands-on checklist is still to be run on a room's Pis and a panel. | [Hands-on checklist](#hands-on-checklist) |
 | Auto framing, the AI HAT, counting people, releasing an empty booking | Tested against stand-ins for the camera, the AI HAT and the calendar. | [Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room) |
 | The door sign's camera in UniFi Protect | Its people detection is built and not yet tried on a panel or against a Protect console. What was tried of the picture and the sound is in their specs. | [Specs and plans](#specs-and-plans) |
