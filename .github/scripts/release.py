@@ -147,21 +147,24 @@ def statement(repository, tag, commit, sboms):
 # --- The trusted root
 
 
+def is_sigstore_public_root(line):
+    """Whether one line `gh attestation trusted-root` printed is the trusted root of Sigstore's public instance."""
+    if not line.strip():
+        return False
+    root = json.loads(line)
+    if root.get("mediaType") != TRUSTED_ROOT_MEDIA:
+        return False
+    authorities = [ca.get("uri") for ca in root.get("certificateAuthorities") or []]
+    logs = [log.get("baseUrl") for log in root.get("tlogs") or []]
+    return SIGSTORE_FULCIO in authorities and SIGSTORE_REKOR in logs
+
+
 def pick_trusted_root(lines):
-    roots = []
-    for line in lines:
-        if not line.strip():
-            continue
-        root = json.loads(line)
-        if root.get("mediaType") != TRUSTED_ROOT_MEDIA:
-            continue
-        authorities = [ca.get("uri") for ca in root.get("certificateAuthorities") or []]
-        logs = [log.get("baseUrl") for log in root.get("tlogs") or []]
-        if SIGSTORE_FULCIO in authorities and SIGSTORE_REKOR in logs:
-            roots.append(root)
-    if len(roots) != 1:
-        raise Refused(f"{len(roots)} trusted roots of Sigstore's public instance were found, not one")
-    return roots[0]
+    # The chosen line is parsed again as it was printed: a trusted root holds only public keys and certificates.
+    chosen = [line for line in lines if is_sigstore_public_root(line)]
+    if len(chosen) != 1:
+        raise Refused(f"{len(chosen)} trusted roots of Sigstore's public instance were found, not one")
+    return json.loads(chosen[0])
 
 
 def trusted_root_text(root):
