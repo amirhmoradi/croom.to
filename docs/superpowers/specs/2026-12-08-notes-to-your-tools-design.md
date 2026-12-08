@@ -2,6 +2,9 @@
 
 **Date:** 2026-12-08. **Status:** proposed, phase 1 of task T-205 (this spec only; nothing is built with it). Roadmap item "Where the
 notes go", approved by the owner as an item on 2026-12-08; building waits for a second go-ahead and for the owner's answers in section 8.
+**Changes a decision:** it adds a fourth place the notes go to decision 2 of `2026-11-30-ai-in-the-room-design.md` (which names (a) the
+room's encrypted copy, (b) the mail to the organizer, never (c) the dashboard, and not (d) the call's chat): an addition to (a), never
+instead of it, as phase 4 built (b). No other decision of that spec is changed.
 **Builds on:** `2026-11-30-ai-in-the-room-design.md` (Meeting notes: decision 2, the three hands of decision 5, section 9 point 8 for
 the mail of phase 4), `2026-10-29-room-settings-design.md` (Settings, key files, the root helper, Check) and the research note
 `docs/superpowers/research/2026-12-07-integrations-and-alternatives.md` (item 7, "Where the notes go").
@@ -14,7 +17,8 @@ Today the notes reach people two ways: the link on the table (the room's own enc
 mail to the booking's organizer. Organizations that keep their documents in their own tools ask for a third: the notes land where
 their team already works. So: **an administrator names one destination in Settings; a person at the table sees it named on the card
 before anyone starts, and ticks it for that one meeting; once the notes are written, the room sends them there**, in addition to its
-own copy, never instead of it.
+own copy, never instead of it. This adds a destination to decision 2 of the AI spec, beside (a) the room's copy and (b) the mail, in
+the same way as phase 4 added (b); (c), the dashboard, stays excluded.
 
 What does not change: who may start notes (the three hands), which meetings allow notes (a meeting in the room, a call on the
 organization's own Jitsi Meet server), what is recorded, how long the room keeps its own copy, and the mail.
@@ -30,8 +34,12 @@ again later (the room lets go of the notes once the tries are over); the fleet d
 - **Nextcloud, over WebDAV.** Nextcloud's developer manual (version 36 on the day read): a user's files are "paths below
   `/remote.php/dav/files/{user}/...`"; "A file can be uploaded by sending a `PUT` request to the file"; "A folder can be created by
   sending a `MKCOL` request"; requests carry "a basic auth header", and an app password is the way when two-factor sign-in or an
-  outside sign-in provider is used; "Any existing file will be overwritten by the request" (a PUT). Public shares are reached with the
-  user name `anonymous` and the share's password. RFC 4918 (WebDAV) section 9.7.1: a PUT whose parent collection does not exist fails
+  outside sign-in provider is used; "Any existing file will be overwritten by the request" (a PUT). Public shares are reached at
+  `/public.php/dav/files/{share_token}` ("available since Nextcloud 29") with the user name `anonymous` and the share's password, and
+  "For non-GET requests (e.g. PROPFIND, PUT) to `/public.php/dav`, the request must include the header `X-Requested-With:
+  XMLHttpRequest`, unless outgoing server-to-server sharing is enabled on the instance. Without this header, the server will reject the
+  request with a `401 Not Authenticated` response." **The room sends that header on every request to a file drop.**
+  RFC 4918 (WebDAV) section 9.7.1: a PUT whose parent collection does not exist fails
   with 409 Conflict; section 11.5: 507 Insufficient Storage. App passwords: the user manual's "device-specific password", revocable one
   by one, and `occ user:auth-tokens:add` (with `user:add-app-password` a deprecated alias).
   **Tried on 2026-12-08** against the community `nextcloud:apache` image, Nextcloud 35.0.3, in a container on a development machine
@@ -43,7 +51,9 @@ again later (the room lets go of the notes once the tries are over); the fleet d
     with a user share**, so the room's account could read every file in it;
   - a **file drop** (a public link with upload only and a password, at `/public.php/dav/files/<token>/`, user `anonymous`): PUT 201,
     while GET and PROPFIND answer **405**: the room can add a file and can neither read nor list the folder. A name that exists is not
-    refused there: the server keeps both, as "name (2).md", "name (3).md".
+    refused there: the server keeps both, as "name (2).md", "name (3).md". **These requests did not send `X-Requested-With`** and
+    were still taken, perhaps because the image leaves outgoing server-to-server sharing on (the manual's exception; not checked).
+    Phase 2 checks the file drop again with the header, with that sharing on and off.
 - **A webhook signed by Standard Webhooks** (specification 1.0.0, `github.com/standard-webhooks/standard-webhooks`, file
   `spec/standard-webhooks.md`): headers `webhook-id`, `webhook-timestamp` (Unix seconds), `webhook-signature`; the signature is
   `v1,` and the base64 of HMAC-SHA256 over `msg_id.timestamp.payload`, with a secret written `whsec_` and base64 (24 to 64 random bytes);
@@ -108,13 +118,20 @@ again later (the room lets go of the notes once the tries are over); the fleet d
 
 The secret goes in the services' key file the room has (`/etc/croom/notes-credentials.json`), as a fourth field beside
 `mail_password`: `send_secret`, the folder's password (a file drop's password or the account's app password) or the webhook's
-`whsec_...` secret. Saved by the root helper as the other keys are (`settings/credentials.py`, kind `notes`, `jobs.py` `_place`: written
-beside the target with mode 600 and the room's user as owner before a byte goes in, then renamed into place), typed, uploaded or from a
+`whsec_...` secret. Saved by the root helper as the other keys are (`src/croom/settings/credentials.py`, kind `notes`;
+`src/croom/admin/jobs.py` `_place`: written beside the target with mode 600 and the room's user as owner before a byte goes in, then renamed into place), typed, uploaded or from a
 USB stick; never in `config.yaml`, never logged, never sent back to a page, which is told only that it is saved and since when. One file
 rather than a new kind: one upload slot for Meeting notes, as the mail's password was added (phase 4), and its field name is no other
-file's, so `what_it_is` stays unambiguous (the lesson of the CalDAV and MQTT `{"password"}` files does not arise).
+file's, so `what_it_is` stays unambiguous (the lesson of the CalDAV and MQTT `{"password"}` files does not arise). `FIELDS` in
+`src/croom/notes/keys.py` gains `send_secret`, so that every path that reads or writes the file knows the field: `what_it_is` in
+`settings/credentials.py`, `problem_with`, `typed`, `summary` and `read` in `notes/keys.py`, and `save_typed_notes` in `settings/credentials.py`
+(Type the keys); upload and USB stick go through the same check.
 
-- A webhook needs a secret: with none, Take notes says so, as for a service that needs a key. A WebDAV folder needs one too, so a file
+- A webhook needs a secret: with none, Take notes says so, as for a service that needs a key. **The signature is the webhook's key,
+  not its address**: the address is in `config.yaml` (mode 640, its five earlier versions kept beside it, shown in Settings), so Settings' help asks for
+  an address with no token in its path or query (receivers such as n8n and Node-RED often put one there: the receiver should check the
+  signature instead). A destination whose address is its key (Mattermost, later) keeps that address in the key file.
+- A WebDAV folder needs a secret too, so a file
   drop must be made with a password (Nextcloud lets one be made without, by the administrator's sharing policy); Settings' help says
   why: without a password the address alone is the key, and the address is in `config.yaml`, which the room's user and Settings read.
 - **The address is placed by the rule the services follow** (`croom.notes.network`): on this network or outside it, by its text or by
@@ -172,7 +189,7 @@ the place judged again before each try. Each request is given 30 seconds.
 | Answer | What the room does |
 |---|---|
 | Cannot connect, connection dropped, timeout, 408, 429, 500, 502, 503, 504 | Tries again (a `Retry-After` longer than the next wait is waited for, up to 5 minutes; past the last wait, the tries end). |
-| 401, 403 | Ends: "{host} refused the room's password or secret". |
+| 401, 403 | Ends: "{host} refused the room's password or secret". (A file drop also answers 401 to a write without `X-Requested-With`; the room always sends it, so a 401 there is the password.) |
 | WebDAV 404 or 409 on the PUT | Ends: "The folder does not exist on {host}: make it, or check the address". |
 | WebDAV 412 (`If-None-Match: *`, account folders) | At the first try, the name is taken: the room tries "… (2).md" up to "… (9).md". After a try with no answer, the file is taken to be the room's own from that try (the name holds the room and the minute): counted as sent, and the journal says so. |
 | 507, 413 | Ends: no room, or too large, in words. |
@@ -192,8 +209,10 @@ token, a webhook's key), never the secret, never a word of the notes. The start 
 ### 4.6 No sound leaves the room
 
 Two guarantees, each held by a test. The sending code is given the `content` dictionary the store saves, which has no sound in it, and
-is started only after the store has saved it and the recording folder has been emptied (today the mail's task is created just before
-`empty(folder)` runs in `_write`'s `finally`; the sending is started after it). And the stand-ins of section 6 record every byte they receive: a test with a recording
+is started only after the store has saved it and the recording folder has been emptied. Today the mail's task is created before
+`empty(folder)`, which is harmless because the mail holds only text composed before the task exists and the takes and pieces are already
+deleted; the sending starts after `empty` so that the test can assert an empty folder, and the test keeps that order.
+And the stand-ins of section 6 record every byte they receive: a test with a recording
 (`room-recording.wav`) asserts that no body begins with `RIFF` or holds the recording's bytes, and that the recording folder is empty by
 the time the stand-in's request arrives.
 
@@ -208,14 +227,18 @@ the table ticks it", and the keys sentence its secret; the paragraph on what is 
 not deleted by the room. `site/lib/sovereignty/<lang>.ts` "The keys". `SECURITY.md`: the key, and that an outside destination is
 reached only with verified TLS. The TV Pi manual (`docs/guides/confluence/92-tv-pi-manual.md`, its HTML and PDF): the config keys, the
 key file's field, the outbound host. The room screens' 11 catalogs (the tick, the lines, the reasons, the file's own lines). AGENTS.md
-rule 5, which names where the notes go. The roadmap item is the lead's to move.
+rule 5, which names where the notes go. The AI spec's decision 2 row (`2026-11-30-ai-in-the-room-design.md`, section 2) gains the
+destination, as phase 4 added the mail to it. The reference's "Meeting notes" summary, which names the mail as the one other place the
+notes may go, names the destination too. README's "Your meetings stay between the room and the meeting platform" names it among what a
+room talks to, only when ticked. The roadmap item is the lead's to move.
 
 ## 6. How it will be verified
 
 **In the unit tests (CI):**
 
 - A stand-in WebDAV server and a stand-in webhook receiver (aiohttp, as `tests/unit/notes/stand_in.py`), with a certificate the tests
-  make, that answer as section 2 found Nextcloud answering (201, 412, 404, 401, 507, a file drop's renaming) and misbehave on request
+  make, that answer as section 2 found Nextcloud answering (201, 412, 404, 401, 507, a file drop's renaming), refuse with 401 a write to a
+  file drop that lacks `X-Requested-With: XMLHttpRequest` (as the manual says Nextcloud does), and misbehave on request
   (timeout, dropped connection, 429 with `Retry-After`, 503, a redirect to another host, 410, 413).
 - The signature held to a value made by Standard Webhooks' own reference library (Python package `standardwebhooks`), run once in a
   throwaway `python:3.12-slim` container; the package is not added to the room or its tests.
@@ -232,7 +255,9 @@ rule 5, which names where the notes go. The roadmap item is the lead's to move.
   for every answer of section 4.4 that a real server can be made to give, and the file as Nextcloud shows it.
 - **A webhook receiver** using the reference library's verification, in a container: the room's signed requests accepted, a changed
   byte refused, the same id across tries.
-- Whether CI should also start Nextcloud (an image of about 2 GB and a minute's install) is the lead's call (section 8).
+- The file drop run is made twice: with Nextcloud's outgoing server-to-server sharing on and off, and the room's header sent.
+- **Nextcloud in CI is the lead's call**, not the owner's: a CI job if it runs within the existing jobs' time budget (the image is about
+  2 GB and its install took about a minute here), otherwise by hand, with the run recorded in the reference as the Jitsi Meet run is.
 
 **Never, and said so:** a real organization's Nextcloud, any receiver in production, a real room, a Raspberry Pi. Every document says
 "tested against stand-ins, and against Nextcloud in a container" and no more.
@@ -245,18 +270,25 @@ rule 5, which names where the notes go. The roadmap item is the lead's to move.
 | 2 | WebDAV and the webhook: settings, key field, Check, the tick, the sending and its tries, the notes page, the documents of section 5. One PR. | Section 6. |
 | Later | One kind at a time from section 3, point 5, each with its own spec addendum, stand-in and container run. | |
 
-## 8. Open questions for the owner
+## 8. Open questions for the owner, each with a recommendation
 
 1. **The first two kinds.** A WebDAV folder (Nextcloud) and a signed webhook, as proposed; or a chat destination (Matrix or Mattermost)
    among the first, accepting that every member of the channel reads the notes and, for Matrix, that the room posts only into rooms
-   without end-to-end encryption until a Megolm library is added as a dependency.
+   without end-to-end encryption until a Megolm library is added as a dependency. **Recommended: WebDAV and the webhook**, because
+   they need no new dependency and leave who reads the notes to the folder's or the receiver's own permissions.
 2. **The words.** Sent beside the notes when **Keep the words with the notes** is on (as the mail does), or the notes alone to a
-   destination, whatever that setting says, since the copy there outlives the room's 24 hours.
+   destination, whatever that setting says, since the copy there outlives the room's 24 hours. **Recommended: follow Keep the words
+   with the notes, as the mail does**, because notes written by a model can be wrong and the words are the only thing to check them
+   against once the sound is gone (decision 3's reason), and a lasting copy needs that check most; an organization that wants the notes
+   alone already has the setting.
 3. **What names the file or document.** Proposed: the room and the time only. The booking's title would make the folder easier to read,
-   and puts a meeting's subject into a file name that every reader of the folder and the server's logs see.
+   and puts a meeting's subject into a file name that every reader of the folder and the server's logs see. **Recommended: the room
+   and the time only**, because a booking's title can be confidential and a file name travels further than a file's content.
 4. **A file drop as the recommended setup.** The reference would recommend a file drop with a password over an account's app password,
-   because the room can then read nothing back; an account's folder stays possible.
-5. **Nextcloud in CI.** Run the container in a CI job, or keep it a by-hand experiment as the Jitsi Meet run is.
+   because the room can then read nothing back; an account's folder stays possible. **Recommended: the file drop**, because whoever
+   copies the room's card can then add files to the folder and read none of it.
+
+Whether Nextcloud runs in CI is not for the owner: section 6 makes it the lead's call.
 
 ## 9. Sources (read 2026-12-08)
 
