@@ -11,6 +11,10 @@ its end: a model that read it whole names both and says it read about as many to
 can have at the fewest (one token for each 6 characters is more generous than any tokenizer known for English), or cannot name the
 code word at the end and the one at the start. Ollama's default context of 4,096 tokens is caught by both.
 
+The speech service and the short text are given CHECK_TIMEOUT_S each (a short answer takes seconds, and a server that hangs is said
+sooner); the long text is given the language model's own time limit, `notes.text_timeout_seconds`, as the notes are (2026-12-08: a
+model on a processor with no graphics card can need ten minutes or more for it). When that runs out, Check says so and what to change.
+
 Every answer is said in the room's own words: what came back from the speech service and the model (the text they wrote), where each
 one is, and whether the long text was read whole; never what a server said in an error, which can repeat part of a key, and never a
 key. Check reads the settings as they are saved, and the keys from their file.
@@ -160,7 +164,9 @@ async def check_speech(notes: NotesConfig, key: Optional[str], resolver=network.
 
 
 async def check_text(notes: NotesConfig, key: Optional[str], resolver=network.resolve, timeout_s: float = CHECK_TIMEOUT_S,
-                     code_words: Optional[List[str]] = None) -> Result:
+                     code_words: Optional[List[str]] = None, long_timeout_s: Optional[float] = None) -> Result:
+    """The short text within `timeout_s`, then the hour-long text within `long_timeout_s` (the language model's time limit in the
+    settings when None)."""
     result = Result(TEXT)
     provider = _provider(notes.text_kind, notes.text_address, notes.text_model, key, timeout_s, result)
     if provider is None or not await _placed(provider, TEXT, notes.allow_outside, resolver, result):
@@ -174,10 +180,15 @@ async def check_text(notes: NotesConfig, key: Optional[str], resolver=network.re
     result.lines.append(f"Answered in {time.monotonic() - started:.1f} s: {_quoted(short.text)}")
     first, last = code_words or [secrets.choice(CODE_WORDS) for _ in range(2)]
     text = long_text(first, last)
+    provider.timeout_s = long_timeout_s if long_timeout_s is not None else notes.text_timeout_seconds
     try:
         written = await provider.write(LONG_INSTRUCTIONS, text)
     except NotesError as e:
-        if e.kind == "context":
+        if e.kind == "timeout":
+            result.lines.append(f"A text as long as an hour's meeting: the model did not answer within {provider.timeout_s:g} seconds, "
+                                "the Language model time limit. Notes of a long meeting may not be written in that time: raise the "
+                                "limit in Settings, or use a faster server or a smaller model")
+        elif e.kind == "context":
             result.lines.append("A text as long as an hour's meeting is longer than the model's context: raise its context length")
         else:
             result.lines.append(f"A text as long as an hour's meeting: {e}")

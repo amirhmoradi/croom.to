@@ -7,7 +7,7 @@ never against a real provider.
 
 The transcription asks for times with each piece of text (`response_format=verbose_json`, `timestamp_granularities[]=segment`). A
 server that refuses that format (400) is asked again for plain `json`, and one that gives no times (Ollama gives none) is used without
-them. The model's reply is a failure when it is a refusal (`message.refusal`, or `finish_reason` "content_filter") or stopped at the
+them; an answer that is not a JSON object is a failure, never words. The model's reply is a failure when it is a refusal (`message.refusal`, or `finish_reason` "content_filter") or stopped at the
 length limit (`finish_reason` "length"). `usage.prompt_tokens` is how many tokens the model says it read. A text longer than the
 model's context is refused by some servers outright (a 400 that says so): that is said as such.
 """
@@ -94,10 +94,12 @@ def too_long(answer: Any) -> bool:
 
 
 def segments_of(answer: Any) -> List[Segment]:
-    """The pieces of a transcription's answer: its segments with their times, or its text alone when it has no segments (or is
-    plain text)."""
+    """The pieces of a transcription's answer: its segments with their times, or its text alone when it has no segments. The room
+    asks for verbose_json or json, both a JSON object: an answer that is not one (text that is not JSON, as whisper.cpp's server
+    once sent for a ten-minute piece on a workstation's processor, or a JSON string) is refused, never taken for words, since its
+    text would go into the transcript as it is (spec 2026-11-30, section 7.3, 2026-12-08)."""
     if isinstance(answer, str):
-        return [Segment(answer.strip())] if answer.strip() else []
+        raise NotesError("The speech service's answer could not be read as a transcription", "answer")
     if not isinstance(answer, dict):
         raise NotesError("The service's answer is not a transcription", "answer")
     pieces = []

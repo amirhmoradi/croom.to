@@ -9,7 +9,8 @@ import wave
 import pytest
 
 from croom.core.config import NotesConfig
-from croom.notes.check import RECORDING, RECORDING_SENTENCE, check, check_speech, check_text, long_text, read_whole
+from croom.notes.check import CHECK_TIMEOUT_S, RECORDING, RECORDING_SENTENCE, check, check_speech, check_text, long_text, read_whole
+from croom.notes.providers.openai_compatible import OpenAICompatible
 from tests.unit.notes.stand_in import KEY, SENTENCE, SHORT_REPLY
 
 KEYS = {"speech": KEY, "text": KEY}
@@ -126,3 +127,37 @@ async def test_a_service_that_is_not_set_or_needs_a_key_it_does_not_have_is_said
     assert [s["lines"] for s in answer["services"]] == [["Not set: type its address and its model's name, and save"]] * 2
     text = await check_text(notes(services, text_kind="anthropic", text_address=services.anthropic_address, text_model="m"), None)
     assert text.lines == ["Anthropic needs a key: type it in Settings. Nothing was sent"] and services.requests == []
+
+
+async def test_a_model_that_takes_longer_than_its_time_limit_on_the_long_text_is_told_what_to_change(services):
+    services.misbehave["completions"] = "slow_long"
+    services.delay = 2.0
+    text = await check_text(notes(services), KEY, long_timeout_s=0.3)
+    assert text.ok is False and text.lines[0].startswith("Answered in ")              # the short text was answered at once
+    assert text.lines[-1] == ("A text as long as an hour's meeting: the model did not answer within 0.3 seconds, the Language model "
+                              "time limit. Notes of a long meeting may not be written in that time: raise the limit in Settings, or "
+                              "use a faster server or a smaller model")
+
+
+async def test_the_long_text_is_given_the_language_model_time_limit_and_the_rest_checks_180_seconds(services, monkeypatch):
+    given = []
+
+    class Recording(OpenAICompatible):
+        async def write(self, instructions, text):
+            given.append(("write", self.timeout_s))
+            return await super().write(instructions, text)
+
+        async def transcribe(self, wav, language):
+            given.append(("transcribe", self.timeout_s))
+            return await super().transcribe(wav, language)
+
+    monkeypatch.setattr("croom.notes.check.provider_class", lambda kind: Recording)
+    answer = await check(notes(services, text_timeout_seconds=900), KEYS)
+    assert answer["ok"] is True
+    assert given == [("transcribe", CHECK_TIMEOUT_S), ("write", CHECK_TIMEOUT_S), ("write", 900)] and CHECK_TIMEOUT_S == 180
+
+
+@pytest.mark.parametrize("value, kept", [(1200, 1200), (60, 60), (3600, 3600), ("900", 900), (59, 1200), (3601, 1200),
+                                         ("soon", 1200), (None, 1200), (True, 1200), (90.5, 1200)])
+def test_the_language_model_time_limit_is_a_whole_number_of_seconds_from_60_to_3600_or_its_default(value, kept):
+    assert NotesConfig(text_timeout_seconds=value).text_timeout_seconds == kept
