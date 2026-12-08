@@ -23,7 +23,8 @@ STUB_JS defines window.JitsiMeetExternalAPI as Jitsi's handbook documents the IF
   does as the server does, and as the handbook says with mutedEventKey "participantId"), participantRoleChanged {id, role},
   displayNameChange {id, displayname},
   incomingMessage {from, nick, privateMessage, message, stamp}, outgoingMessage {message, privateMessage},
-  recordingStatusChanged {on, mode, transcription}, transcribingStatusChanged {on}.
+  recordingStatusChanged {on, mode, transcription}, transcribingStatusChanged {on}, transcriptionChunkReceived {data: {messageID,
+  language, participant: {avatarUrl, id, name}, final | stable | unstable}} (the shape jitsi-meet's own code sends; `chunkShape`).
 - The errors' coded names are lib-jitsi-meet's: conference.connectionError.membersOnly (a lobby), conference.passwordRequired,
   conference.connectionError.accessDenied (the lobby's refusal), conference.authenticationRequired (guests wait for a moderator),
   connection.passwordRequired (a server that wants a token), conference.destroyed.
@@ -52,10 +53,11 @@ How the stand-in behaves is set in window.JitsiStub.behaviour, by script appende
 - noMicrophone, noCamera: isAudioAvailable and isVideoAvailable answer false.
 - forceAudioMuted: the server starts everyone muted, whatever the room asked.
 - people: who is in the meeting already ([{id, displayName, role, audioMuted, videoMuted}]).
+- chunkShape: "data" (jitsi-meet's code: the line's fields under `data`) or "flat" (the handbook's: at the top).
 
 window.__jitsiCalls logs ["new", domain, options], ["command", name, args] and ["dispose"]; window.__jitsiApi is the last API
 object made, whose underscore methods are the tests' hands on the meeting (_remoteJoin, _remoteLeave, _remoteMute, _remoteHand,
-_chat, _kickMe, _end, _fatal, _moderatorMutesMe, _record, _transcribe, _becomes, _admit, _deny, _moderatorComes). window.__jitsiFrame is
+_chat, _kickMe, _end, _fatal, _moderatorMutesMe, _record, _transcribe, _line, _becomes, _admit, _deny, _moderatorComes). window.__jitsiFrame is
 what the page in the iframe said of the permissions it was handed ({camera, microphone, displayCapture}).
 """
 
@@ -70,6 +72,7 @@ STUB_JS = r"""
     lobby: false, lobbyAdmitAfterMs: null, waitForModerator: false, password: null, secured: false, token: null, joinError: null,
     silent: false, commands: null, ignore: [], role: "participant", listsSelf: true, noMicrophone: false, noCamera: false,
     forceAudioMuted: false, people: [], joinAfterMs: 20, tileAtJoin: true, readLagMs: 150, mutedEventKey: "id", late: {}, nameMax: 50,
+    chunkShape: "data",
   };
   window.JitsiStub = { behaviour: behaviour };
   window.__jitsiCalls = [];
@@ -263,6 +266,14 @@ STUB_JS = r"""
     _becomes(role) { this._role = role; this._emit("participantRoleChanged", { id: this._id, role: role }); }
     _record(on, mode) { this._emit("recordingStatusChanged", { on: on, mode: mode || "file", error: undefined, transcription: Boolean(this._transcribing) }); }
     _transcribe(on) { this._transcribing = on; this._emit("transcribingStatusChanged", { on: on }); }
+    // A line of the server's own transcription (spec 2026-12-08), as jitsi-meet's subtitles middleware hands it to its IFrame API:
+    // participant {avatarUrl, id, name} copied from the line (the bridge's lines carry an id and no name), and the text under
+    // `final`, `stable` or `unstable`. jitsi-meet's API.js sends it as {name, data} and external_api.js emits all but the name, so
+    // a listener receives {data: {...}}; the handbook shows the fields at the top instead (chunkShape "flat").
+    _line(id, text, kind, messageID, name) {
+      const chunk = { messageID: messageID, language: "en", participant: { avatarUrl: "", id: id, name: name || undefined }, [kind || "final"]: text };
+      this._emit("transcriptionChunkReceived", behaviour.chunkShape === "flat" ? chunk : { data: chunk });
+    }
     _kickMe() {
       this._joined = false;
       this._emit("participantKickedOut", { kicked: { id: this._id, local: true }, kicker: { id: "mod1" } });
