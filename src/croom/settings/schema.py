@@ -289,7 +289,7 @@ SCHEMA: List[Setting] = [
     Setting("meeting.element_call_guest", "Element Call guest join", "meetings", "switch",
             help="Where the room's account is not on the call server's homeserver, or the room has none, Element Call's page registers "
                  "a new account on that homeserver for each call, under the room's name, which the room deactivates afterwards (what "
-                 "it sent to the call stays). The homeserver must let anyone register without an email or a captcha. Before each such join, a person "
+                 "it sent to the call stays), or leaves signed out where the homeserver refuses. The homeserver must let anyone register without an email or a captcha. Before each such join, a person "
                  "at the table accepts the server's licence agreement. Element Call's page also accepts the homeserver's own terms of "
                  "service, when it asks for them, without showing them; the table shows only the call server's licence agreement"),
     Setting("meeting.teams_credentials_path", "Teams key", "meetings", "credential", max_length=4096,

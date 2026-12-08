@@ -1410,8 +1410,8 @@ never turns into a guest join. As a guest:
   answers with a server error, the guest's session is kept with its password (below) and its account deactivated at a later start
   or before the next join. A guest's account stays on the homeserver, signed out, when the homeserver refuses to deactivate it ("The
   homeserver matrix.example.org refused to deactivate the guest account @guest:example.org (it answered 403): it stays on the
-  homeserver, signed out, and its administrator can deactivate it"), when its session had already been ended, and when the room's
-  file of kept sessions was full; after a crash in a call on a room with no Google profile it stays signed in too (below). The
+  homeserver, signed out, and its administrator can deactivate it") and when the room's file of kept sessions was full, and may
+  stay when its session had already been ended (the room cannot tell then whether an earlier try deactivated it); after a crash in a call on a room with no Google profile it stays signed in too (below). The
   homeserver's administrator removes those.
 - **A private call** cannot be joined as a guest: "The call's Matrix room is private: Element Call lets only invited people in", or
   "Element Call on call.example.org could not open the call (Something went wrong): check the link, and that the call's Matrix room

@@ -112,17 +112,17 @@ const GUEST_WAY: Record<string, string> = {
 
 /** Element Call's guest account, as each language's privacy item says the room deactivates it after the call (T-015). */
 const GUEST_DEACTIVATED: Record<string, string> = {
-  en: "(a new account for each call, deactivated after it)",
-  fr: "(un nouveau compte à chaque appel, désactivé ensuite)",
-  de: "(für jeden Anruf ein neues Konto, danach deaktiviert)",
-  es: "(una cuenta nueva en cada llamada, desactivada después)",
-  nl: "(bij elk gesprek een nieuw account, daarna gedeactiveerd)",
-  pt: "(uma conta nova a cada chamada, desativada depois)",
-  ar: "(حساب جديد لكل مكالمة، يُعطَّل بعدها)",
-  fa: "(برای هر تماس یک حساب تازه، که پس از تماس غیرفعال می‌شود)",
-  ja: "（通話ごとに新しいアカウントができ、通話後に無効化します）",
-  zh: "（每次通话一个新账号，通话后停用）",
-  id: "(akun baru untuk setiap panggilan, dinonaktifkan setelahnya)",
+  en: "(a new account for each call, deactivated after it; left signed out where the homeserver refuses)",
+  fr: "(un nouveau compte à chaque appel, désactivé ensuite ; laissé déconnecté si le serveur d’accueil refuse)",
+  de: "(für jeden Anruf ein neues Konto, danach deaktiviert; abgemeldet belassen, wenn der Homeserver das ablehnt)",
+  es: "(una cuenta nueva en cada llamada, desactivada después; con la sesión cerrada si el servidor doméstico se niega)",
+  nl: "(bij elk gesprek een nieuw account, daarna gedeactiveerd; afgemeld achtergelaten als de homeserver weigert)",
+  pt: "(uma conta nova a cada chamada, desativada depois; deixada desconectada se o servidor doméstico recusar)",
+  ar: "(حساب جديد لكل مكالمة، يُعطَّل بعدها؛ ويبقى مسجَّل الخروج منه إذا رفض الخادم المنزلي)",
+  fa: "(برای هر تماس یک حساب تازه، که پس از تماس غیرفعال می‌شود؛ و اگر سرور خانگی نپذیرد، خارج‌شده باقی می‌ماند)",
+  ja: "（通話ごとに新しいアカウントができ、通話後に無効化します。ホームサーバーが拒否した場合は、サインアウトした状態で残ります）",
+  zh: "（每次通话一个新账号，通话后停用；主服务器拒绝时则登出后保留）",
+  id: "(akun baru untuk setiap panggilan, dinonaktifkan setelahnya; dibiarkan keluar jika homeserver menolak)",
 };
 
 /** The password of the room's Matrix account for Element Call, as each language's privacy page and sovereignty page name it. */
@@ -463,7 +463,7 @@ describe("pages", () => {
     const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
     const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
     expect(item).toBe(
-      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, or, with guest join on, as a guest Element Call's page registers on the homeserver under the room's name (a new account for each call, deactivated after it), refuses the TV's requests addressed to any other host in those calls (a listed server can still redirect one there), and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and joined once in containers, alone in the call with a made-up camera and microphone."
+      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, or, with guest join on, as a guest Element Call's page registers on the homeserver under the room's name (a new account for each call, deactivated after it; left signed out where the homeserver refuses), refuses the TV's requests addressed to any other host in those calls (a listed server can still redirect one there), and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and joined once in containers, alone in the call with a made-up camera and microphone."
     );
     expect(item).toContain("Tested against a stand-in");
     for (const l of LANG_CODES) {

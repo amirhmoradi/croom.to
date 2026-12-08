@@ -275,7 +275,7 @@ DEACTIVATE = """async (base, token, user, password) => {
 # The session ended at `base` with its own token, a guest's account deactivated first (never `never`, the room's own account): the
 # Client-Server API's logout, as Element Call's own sign-out does. A deactivated account's sessions are ended with it.
 ENDING = """
-  const account = (guest && user !== never) ? await deactivate(base, token, user, guest) : "";
+  const account = (guest && user.toLowerCase() !== String(never || "").toLowerCase()) ? await deactivate(base, token, user, guest) : "";
   if (account.startsWith("status ") || account === "unreachable") return { ended: account, account: account, user: user };
   let ended = "";
   try {
@@ -322,7 +322,7 @@ DEACTIVATED = "Deactivated the guest account {user} on {homeserver}"
 DEACTIVATE_REFUSED = ("The homeserver {homeserver} refused to deactivate the guest account {user} (it answered {status}): it stays on "
                       "the homeserver, signed out, and its administrator can deactivate it")
 DEACTIVATE_GONE = ("The session of the guest account {user} on {homeserver} had already ended, so the room could not deactivate the "
-                   "account: unless its administrator has, it stays on the homeserver")
+                   "account: it may stay on the homeserver, and its administrator can deactivate it")
 
 
 def not_ended(answer: str) -> str:
@@ -635,7 +635,8 @@ class ElementCallProvider(MeetingProvider):
         return False
 
     def _own_user(self) -> str:
-        """The room's own account's user, whose account is never deactivated."""
+        """The room's own account's user, whose account is never deactivated (compared ignoring case: the key file may write it
+        otherwise than the homeserver does)."""
         account = read_account(self._credentials_path)
         return account["user"] if account is not None else ""
 
@@ -645,7 +646,7 @@ class ElementCallProvider(MeetingProvider):
         token = str(session.get("access_token") or "")
         if not token:
             return
-        if session.get("password") and session.get("user_id") == self._own_user():
+        if session.get("password") and str(session.get("user_id") or "").lower() == self._own_user().lower():
             session = {key: value for key, value in session.items() if key != "password"}
         kept = self._kept()
         earlier = next((one for one in kept if one["access_token"] == token), None)

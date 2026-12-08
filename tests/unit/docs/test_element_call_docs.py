@@ -183,7 +183,7 @@ def test_no_notes_are_claimed_of_an_element_call_call():
 def test_the_readme_names_the_servers_the_room_talks_to():
     assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver, its server "
             "name when that is another host, and the media server), signed in as the room's own Matrix account, or, with guest join on, as a guest Element Call's page registers on the "
-            "homeserver under the room's name (a new account for each call, deactivated after it); the room refuses the TV's requests addressed to any other host in those "
+            "homeserver under the room's name (a new account for each call, deactivated after it; left signed out where the homeserver refuses); the room refuses the TV's requests addressed to any other host in those "
             "calls (a listed server can still redirect one there), and ends the join when the call's page goes to one.") in README_FLAT
     assert "the password of the room's Matrix account for Element Call" in README_FLAT
     for text in (FLAT, README_FLAT):

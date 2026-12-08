@@ -1066,6 +1066,21 @@ class TestTheGuestAccountDeactivated:
         finally:
             await display.stop()
 
+    async def test_the_room_s_own_account_is_known_whatever_case_its_key_file_writes_it_in(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub, token="syt_own", guest=stub.user)   # marked as a guest's, the account's user
+        try:
+            provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=account_file(tmp_path, stub, user="@Room-1:Example.test"),
+                                           display=display, kept_path=kept_file(tmp_path))
+            await provider.initialize()
+            await provider._sweep_task
+            assert stub.deactivated == [] and DEACTIVATE not in stub.requests
+            # and kept without the password when its homeserver cannot be reached
+            provider._keep(HOMESERVER, {"user_id": stub.user, "access_token": "syt_own2", "password": "pw-x"}, "x")
+            assert [s["password"] for s in kept(tmp_path)] == [""]
+        finally:
+            await display.stop()
+
     async def test_a_guest_session_a_crash_left_is_deactivated_at_start_with_guest_join_off_too(self, tmp_path):
         stub = EcStub()
         display, page = await crashed(tmp_path, stub, token="syt_guest_left", guest=GUEST)
@@ -1141,7 +1156,7 @@ class TestTheGuestAccountDeactivated:
             await started(tmp_path, stub, display)
             assert stub.deactivated == [] and kept(tmp_path) == [] and await storage_of(page) == []
             assert (f"The session of the guest account {GUEST} on {HOMESERVER} had already ended, so the room could not deactivate "
-                    "the account: unless its administrator has, it stays on the homeserver") in caplog.text
+                    "the account: it may stay on the homeserver, and its administrator can deactivate it") in caplog.text
         finally:
             await display.stop()
 
