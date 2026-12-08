@@ -1222,6 +1222,7 @@ body[data-state="meeting"] .button.nav.notes-on:hover { background: #912018; }
 /* With no code beside them (the card before a start, with both ticks), the lines take more of the width, so the card stays on one
    screen of 1280 by 800 in the longer languages (spec 2026-12-08 notes to your tools). */
 .notes-box:has(.notes-code[hidden]) :is(.notes-lines, .notes-mail, .message) { max-width: 80ch; }
+.notes-box:has(.notes-code[hidden]) .headline { max-width: 40ch; }
 .notes-code { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 300px; }
 .notes-code[hidden], .notes-code canvas[hidden] { display: none; }
 .notes-code canvas { width: 240px; height: 240px; image-rendering: pixelated; border-radius: var(--radius-sm); }
