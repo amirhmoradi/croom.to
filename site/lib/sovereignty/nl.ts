@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Het stuurt niets naar zijn makers", body: "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. De privacypagina somt regel voor regel op waar een ruimte mee praat." },
     { title: "Niets verandert voordat jij het zegt", body: "Een ruimte installeert een nieuwe versie alleen als iemand op Update drukt. De computer van de ruimte en de Raspberry Pi op tafel keren vanzelf terug naar de vorige versie als de nieuwe niet start." },
   ],
-  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub. BigBlueButton en La Suite Meet, en updates van een eigen mirror staan op de roadmap.",
+  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub. BigBlueButton, La Suite Meet en updates van een eigen mirror staan op de roadmap.",
   whatIfTitle: "Als er iets misgaat",
   whatIf: [
     { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een Zoom- of Google Meet-gesprek is internet nodig, want die diensten staan op internet." },

@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry of ours. The privacy page lists what a room talks to, line by line." },
     { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
   ],
-  fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. BigBlueButton and La Suite Meet, and updates from a mirror of your own are on the roadmap.",
+  fitLimits: "To be honest about what is not done yet: Croom holds no certification, has had no independent security audit and has not been tried on real hardware. Its pages are open on your local network, over plain HTTP unless a screen trusts the room's own certificate authority, and its updates come from GitHub. BigBlueButton, La Suite Meet and updates from a mirror of your own are on the roadmap.",
   whatIfTitle: "If something goes wrong",
   whatIf: [
     { q: "The internet connection drops", a: "The room's own pages come from the room computer, on your network, so the table screen and the door sign still open. A Zoom or Google Meet call needs the internet, because those services are on the internet." },

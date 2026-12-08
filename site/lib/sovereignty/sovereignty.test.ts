@@ -115,6 +115,7 @@ describe("sovereignty", () => {
     );
     expect(c.own.find((t) => t.title === "The keys")!.body).toContain("the password of your own calendar server");
     expect(c.fitLimits).not.toContain("calendar");
+    expect(c.fitLimits).not.toContain("La Suite Meet, and");
     for (const lang of LANG_CODES) {
       const l = SOVEREIGNTY_COPY[lang];
       expect(l.others.filter((t) => t.body.includes("CalDAV") && t.body.includes("Radicale") && t.body.includes("Nextcloud")).length, lang).toBe(1);

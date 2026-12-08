@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Ele não envia nada a quem o faz", body: "Não há servidores do Croom, conta nem telemetria nossa. A página de privacidade diz, linha por linha, com quem uma sala fala." },
     { title: "Nada muda até você decidir", body: "Uma sala instala uma nova versão só quando alguém toca em Update. O computador da sala e o Raspberry Pi da mesa voltam sozinhos para a versão anterior se a nova não iniciar." },
   ],
-  fitLimits: "Sendo honestos sobre o que ainda não está feito: o Croom não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real. As páginas dele ficam abertas na sua rede local, em HTTP simples, a não ser para uma tela que confia na autoridade certificadora da própria sala, e as atualizações vêm do GitHub. BigBlueButton e La Suite Meet, e atualizações de um espelho seu estão nos próximos passos.",
+  fitLimits: "Sendo honestos sobre o que ainda não está feito: o Croom não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real. As páginas dele ficam abertas na sua rede local, em HTTP simples, a não ser para uma tela que confia na autoridade certificadora da própria sala, e as atualizações vêm do GitHub. BigBlueButton, La Suite Meet e atualizações de um espelho seu estão nos próximos passos.",
   whatIfTitle: "Se algo der errado",
   whatIf: [
     { q: "A conexão com a internet cai", a: "As páginas da própria sala vêm do computador da sala, na sua rede, então a tela da mesa e a placa da porta continuam abrindo. Uma chamada do Zoom ou do Google Meet precisa da internet, porque esses serviços ficam na internet." },
