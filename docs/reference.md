@@ -736,7 +736,7 @@ scheduling and mails nobody. Make a booking at the room and look at it in Outloo
 ## Read a calendar on your own server (CalDAV)
 
 A room can read its bookings from a calendar on your organization's own server, in place of Google Calendar or Microsoft 365, and
-book in it from the door sign and the room page. Nextcloud, SOGo, Radicale, Baïkal, Open-Xchange and Zimbra serve calendars over
+book in it from the door sign and the room page. Nextcloud, Radicale and other servers serve calendars over
 CalDAV, the standard way to read and write a calendar on a server (RFC 4791). The room talks to that server and to nobody else for
 its calendar: the week from an hour back, every occurrence of a recurring meeting, checked every 15 seconds like the other calendars.
 
@@ -808,7 +808,9 @@ found by its name and never made twice. **End now** on the room's own booking mo
 elsewhere it marks the meeting, or that one occurrence of it, free (`TRANSP:TRANSPARENT`): the room page, the door sign and the TV
 show it ended, the server's free/busy shows the room free, and nothing is deleted, no time is changed and nobody's answer is
 changed, so nobody is sent anything. Each change is written only if nobody changed the event since the room read it (`If-Match`);
-when somebody did, the room reads it again and writes again, and after three tries waits for the next check. The room keeps its
+when somebody did, the room reads it again and writes again, and after three tries waits for the next check. A server that sends
+no `ETag` for an event gets no change to it from the room, since a change written blindly could undo one made elsewhere: the change
+waits, and the journal says why. The room keeps its
 bookings, its last calendar and the meetings it ended in `caldav/` under its data directory, apart from a Google or a Microsoft 365
 room's.
 

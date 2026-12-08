@@ -103,3 +103,7 @@ def test_what_is_tried_is_said_and_nothing_more():
     assert "Radicale** 3.9.3" in text and "Nextcloud** 35.0.3" in text
     for word in ("verified in a real room", "works with SOGo", "works with Zimbra"):
         assert word not in text
+    # The servers not tried are named only where they are said to be not tried
+    for line in flat(section()).replace(". ", ".\n").replace("; ", ";\n").splitlines():
+        if any(name in line for name in ("SOGo", "Baïkal", "Open-Xchange", "Zimbra")):
+            assert "not tried" in line.lower(), line

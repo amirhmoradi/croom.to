@@ -73,6 +73,7 @@ class CalDAVStandIn:
         self.expands = True
         self.requests: List[dict] = []
         self.well_known_to: Optional[str] = "/dav/"
+        self.sends_etags = True         # a GET answers with the resource's ETag (RFC 4791 servers do)
         self.root_answers = True        # the server's root names the principal (Radicale's does; Nextcloud's does not)
         self.before_put: Optional[Callable[[str], None]] = None   # called with the path before a PUT is judged (a change meanwhile)
         self._etag = 0
@@ -144,7 +145,7 @@ class CalDAVStandIn:
             resource = calendar.resources.get(name)
             if resource is None:
                 return web.Response(status=404)
-            return web.Response(text=resource.text, content_type="text/calendar", headers={"ETag": resource.etag})
+            return web.Response(text=resource.text, content_type="text/calendar", headers={"ETag": resource.etag} if self.sends_etags else {})
         if request.method == "PUT":
             if self.before_put is not None:
                 self.before_put(request.path)

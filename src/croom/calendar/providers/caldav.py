@@ -587,7 +587,11 @@ class CalDAVCalendarProvider(CalendarProvider):
             except ical.ICalError as e:
                 logger.warning(f"A CalDAV booking could not be changed ({e}); it is left as it is")
                 return
-            status = await self._write("PUT", url, new, {"If-Match": etag} if etag else {})
+            if not etag:
+                # Without an ETag there is no If-Match to send, and a write could undo a change made elsewhere meanwhile (spec 3.8)
+                raise CalDAVError("The calendar server sent no ETag for the booking, so the room does not change it: a change "
+                                  "written blindly could undo one made elsewhere")
+            status = await self._write("PUT", url, new, {"If-Match": etag})
             if status in (200, 201, 204):
                 return
             if status in (404, 410):

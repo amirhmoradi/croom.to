@@ -142,6 +142,10 @@ screens show it ended at that minute from what the device kept (`ended-early.jso
 Nothing is deleted, its times are not changed and no `PARTSTAT` is changed, so the server sends nobody anything (CalDAV servers send
 an attendee's answer when its `PARTSTAT` changes), and a mistaken tap is undone in the calendar.
 
+**No change without `If-Match`.** A server that answers the `GET` with no `ETag` (RFC 4791 servers send one; Radicale and Nextcloud
+did in the trial) gets no change from the room: a write with no precondition could undo a change made elsewhere meanwhile. The change
+is kept on the room and tried again at the next poll, and the journal says why.
+
 **A refused write** (HTTP 403) is `CalendarWriteRefused`. As for Google, and unlike Microsoft 365, the booking is kept and waits, and
 the screens say "The room's calendar does not take bookings from Croom: give the room's account write access to it. Bookings made
 here are kept and sent when it does.": the room's own account is meant to write to its own calendar. The check proves it with the

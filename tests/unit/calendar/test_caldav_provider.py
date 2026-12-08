@@ -270,6 +270,20 @@ async def test_an_etag_conflict_is_read_again_and_written_and_one_that_lasts_wai
     assert raised.value.status == 412
 
 
+async def test_a_booking_the_server_sends_no_etag_for_is_not_changed_blindly(server):
+    """Spec 3.8: every change carries If-Match. With no ETag to send, the room does not write over what it cannot see."""
+    provider, _ = await signed_in(server)
+    start = soon(1)
+    event_id = await provider.create_booking(server.base, "aaaabbbbcccc", "Meeting", start, start + timedelta(hours=1), "x")
+    before = server.personal().resources[event_id].text
+    server.sends_etags = False
+    puts = []
+    server.before_put = puts.append
+    with pytest.raises(CalDAVError, match="no ETag") as raised:
+        await provider.update_booking(server.base, event_id, "Meeting", start, start + timedelta(minutes=30))
+    assert raised.value.status is None and puts == [] and server.personal().resources[event_id].text == before
+
+
 async def test_end_now_on_a_meeting_booked_elsewhere_marks_it_free_and_changes_nothing_else(server):
     start = soon(0, -10)
     server.put("team.ics", vcal(f"UID:team\r\nDTSTART:{stamp(start)}\r\nDTEND:{stamp(start + timedelta(hours=1))}\r\nSUMMARY:Team\r\n"
