@@ -21,7 +21,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "standIn", // BigBlueButton, on servers you name
     "standIn", // La Suite Meet, on servers you name
     "standIn", // Microsoft Teams, through Azure Communication Services
-    "no", // Webex: not supported, and not planned (Cisco's SDK is closed)
+    "no", // Webex: not supported, not planned (a room joins only as a paid Webex organization's Service App guest; see the Teams and Webex design note)
   ],
   // Calendars
   [
