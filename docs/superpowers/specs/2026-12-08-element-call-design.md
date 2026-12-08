@@ -3,7 +3,7 @@
 **Date:** 2026-12-08. **Status:** a roadmap idea (Element Call, from the integrations research of 2026-12-06), which the owner
 approved for a design on 2026-12-08. This is the design, written before any code. The owner decided every question of section 10
 on 2026-12-08, taking each recommendation and each decision of section 3 as proposed; building started the same day, with the room
-account (decision 5, way (b)) first.
+account (decision 5, way (b)) first, and the guest (way (a)) after it, as section 12 settles.
 **Builds on:** `2026-11-29-jitsi-meet-design.md` (a self-hosted call service, a list of servers, the passcode card, the waits),
 `2026-12-07-bigbluebutton-design.md` (driving a self-hosted service's own page on the TV, every host on the list, the markers of
 the service's own browser tests; on its pull request, #93, when this was written), `2026-10-07-tv-screensaver-and-one-page-design.md`
@@ -312,7 +312,7 @@ The owner answered "all recommended": each recommendation below, and each decisi
 
 ## 11. What was built, and what the stack showed (2026-12-08)
 
-**Built:** way (b), the room account, in the parts of section 4. Not built: way (a), the guest, and with it the table's SSLA link.
+**Built:** way (b), the room account, in the parts of section 4. Not built then: way (a), the guest, and with it the table's SSLA link (built later: section 12).
 
 **Answers from Element Call's source** (main `4708126545`, release v0.30.1), which the stand-in imitates:
 
@@ -378,3 +378,71 @@ leaving and removal were not tried against the real thing; they are tested again
 
 Two faults the stack found in the provider, fixed: a timeout's empty message made the journal line itself fail the join, and a
 CDP session's detach on a page whose code hangs never returned.
+
+## 12. Way (a), the guest: how it is built (added 2026-12-08, task T-012)
+
+Sections 3 and 10 decide that a guest join comes after the room account, that the page registers the guest by itself from
+`displayName=`, and that the table shows the server's licence agreement before a guest join so that a person accepts it. This
+section settles what they leave open, from Element Call's source (release v0.30.1: `src/room/RoomPage.tsx`,
+`src/auth/useRegisterPasswordlessUser.ts`, `src/auth/useInteractiveRegistration.ts`, `src/config/ConfigOptions.ts`,
+`src/ClientContext.tsx`), read on 2026-12-08.
+
+**What Element Call does with `displayName=`.** When the call's page has no session and its link carries `displayName=`, it
+registers an account by itself (`registerPasswordlessUser`): a random user name and a random password, through the Client-Server
+API's `/register` on the homeserver its `config.json` names, with the interactive steps it can pass alone (`m.login.terms`,
+accepted for the person; `m.login.dummy`). A captcha (`m.login.recaptcha`) needs a person to solve it; an email or a telephone
+number gets a made-up answer and never goes on; a registration token has no step at all. A refused registration is only written
+to the browser's console, and the page then shows its own **Join as guest** form. The session it keeps is `matrix-auth-store`, as
+for a sign-in, with `passwordlessUser` true and the random password beside the token (`tempPassword`).
+
+1. **Its own setting, off by default.** **Element Call guest join** in **Settings**, then **Meetings** (`meeting.element_call_guest`,
+   false). Each guest join registers an account on the organization's homeserver, and accepts the server's licence agreement:
+   neither happens on a room whose administrator did not turn it on.
+2. **Which way wins, when both are set up.** The room reads the call server's `config.json` first, as for way (b). When the room
+   has a readable account in its key file **and** that file's homeserver is the one `config.json` names, the room signs in as its
+   account: it can join a private call, and it makes no account. Otherwise, with guest join on, it joins as a guest: a call server
+   whose homeserver is not the account's, or a room with no account at all. With guest join off, way (b)'s refusals stand, word for
+   word. **A sign-in that fails never turns into a guest join**: the account is the one the organization gave the room, and a
+   refused account is said as it is today.
+3. **What the homeserver must allow:** registration with no email, telephone number, captcha or token. On Synapse that is
+   `enable_registration: true` with `enable_registration_without_verification: true` (which Synapse calls "a known vector for spam
+   and abuse"; Element Call advises a homeserver kept for guests). The room reads the homeserver's answers to the page's
+   `/register`, as it reads its answers to `/login`, and ends the join in words, the TV back on its screensaver: a 403 (registration
+   off) is "The homeserver matrix.example.org does not let guests register: turn on its registration, or give the room its own
+   Matrix account"; a 401 whose every flow needs a step the page cannot pass alone names the step (a captcha, an email address, a
+   telephone number, a registration token); no session within 30 seconds, or the page's **Join as guest** form, is "did not
+   register the room as a guest". The room never fills that form.
+4. **How the guest joins.** The call's link is opened with `displayName=` the room's **Name in meetings** (blank is the room's
+   name), beside `lang=` and `confineToRoom=true` (decision 6). There is no sign-in page: the page's language file is the one the
+   call's own page fetches, and the room waits for it before it reads a title. Everything else is way (b)'s: the lobby, the
+   microphone and the camera, the wait to be let in, the controls, the end. Decision 8's guest words: a private room is "The
+   call's Matrix room is private: Element Call lets only invited people in"; "Something went wrong" asks that the call's Matrix
+   room lets guests in (public, or asking to knock).
+5. **The licence agreement (section 10, question 2).** It is `config.json`'s `ssla`, and Element Call's own default
+   (`DEFAULT_CONFIG.ssla`, Element's agreement at `static.element.io`) when the server names none. The room learns it from the call
+   server, through the TV's browser, under the guard, as it reads the homeserver. So a guest join is two steps. The first stops
+   after `config.json`: the join is refused with the agreement's address in its words ("Element Call on call.example.org lets a
+   guest in under its Software and Services License Agreement, https://…: joining as a guest accepts it"), and the table's
+   **Couldn't join** card shows them with **Accept and join** beside **Dismiss**. **Accept and join** sends the same join again
+   carrying that address (`agreement` in the join's body), and the room joins as a guest only when the address it reads again from
+   `config.json` is the same: an agreement changed in between is shown again. Nothing is kept, so every guest join asks. The TV
+   never opens the agreement (its host is usually off the list); the table shows its address. A card on a page that did not start
+   the join has no link to send back, and shows only **Dismiss**. No join starts without a person: the room joins only from **Join
+   now** and a typed link.
+6. **Session, sign-out and storage: way (b)'s.** The session is ended on the homeserver after every meeting, however it ended, and
+   the browser's storage for the call server and the homeserver is cleared, before each join too; a session the homeserver did not
+   end is kept in the room's data folder and signed out later (task T-014). At start, with guest join on, a session a crash left is
+   ended at the homeserver its call server's `config.json` names (with guest join off, at the account's homeserver, as before). **The
+   account stays**: Element Call has no way for a guest to leave its account, and the room does not remove it, so each guest join
+   leaves one account on the homeserver, signed out. The documents say so.
+7. **Tested against the stand-in**: `config.json` with and without `ssla`; the call's page that registers with `displayName=` (an
+   empty `/register` answered 401 with its flows, then 200 and a session); a 403; a captcha's flow; a token's flow; no answer; the
+   **Join as guest** form; which way wins with an account on the same homeserver, on another one, and none; the agreement asked,
+   accepted, and changed in between; the sign-out of a guest's session, and a guest session kept. The table's card is held by the
+   page's own tests. **In containers** (section 8), with Synapse's registration open: the registration as Element Call's page makes
+   it, the guest's logout, and with registration off the 403. Element Call's own page still does not run there (section 11), so
+   the guest's join through it is tested against the stand-in only.
+
+*Open for the owner, not built:* deactivating each guest's account at the end (`/account/deactivate`, with the random password
+the page keeps), so that none piles up on the homeserver. Recommended: a follow-up task, because it is one more request with the
+session the room already ends, but it removes an account the organization's homeserver may want to keep for its records.
