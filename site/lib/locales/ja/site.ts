@@ -120,7 +120,7 @@ export const SITE_JA: SiteCopy = {
     ],
     worksTitle: "いま動くもの、まだ動かないもの",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "ミーティング",

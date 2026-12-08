@@ -127,7 +127,7 @@ export const SITE_EN = {
     ],
     worksTitle: "What works today, and what does not",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "Meetings",
