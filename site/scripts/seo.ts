@@ -390,7 +390,7 @@ const llms = [
     ...group.rows.map((r, i) => `- ${r.name}: ${en.marks[WORKS[g][i]]}.${"note" in r && r.note ? ` ${r.note}` : ""}`),
     "",
   ]),
-  ...(["works", "partly", "standIn", "notYet"] as const).map((k) => `- ${en.marks[k]}: ${en.marks.legend[k]}`),
+  ...(["works", "partly", "standIn", "no"] as const).map((k) => `- ${en.marks[k]}: ${en.marks.legend[k]}`),
   "",
   en.landing.works.network,
   "",

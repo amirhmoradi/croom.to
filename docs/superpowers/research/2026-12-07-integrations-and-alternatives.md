@@ -46,9 +46,9 @@ From its README and release pages, read 2026-12-07:
    service the room's `openai_compatible` provider calls. The room does not need the rest of Vexa to use it. Whether that unit
    serves `/v1/audio/transcriptions` exactly was not established.
 
-**Left open for the owner:** a "send our notetaker" button at the table that asks the organization's own Vexa to send a bot
-into the call. The bot would be a participant everyone sees, which is not the room recording quietly. It would still reopen the
-Zoom, Meet and Teams decision, so this note does not recommend it and it is not on the roadmap.
+**Declined by the owner on 2026-12-08:** a "send our notetaker" button at the table that asks the organization's own Vexa to
+send a bot into the call. The bot would be a participant everyone sees, which is not the room recording quietly, but it would
+reopen the Zoom, Meet and Teams decision. It is not on the roadmap.
 
 ## 4. Alternatives in the same space
 

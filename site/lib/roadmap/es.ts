@@ -21,10 +21,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "Unirse a llamadas en La Suite Meet, el servicio de videollamadas de código abierto que el Estado francés creó para sus empleados públicos, en un servidor que alojes tú o que indiques.",
   },
-  "webex": {
-    title: "Webex",
-    body: "Unirse a reuniones de Webex desde la propia sala. Hoy, Laptop mode (modo portátil) cubre esas llamadas.",
-  },
   "settings-in-more-languages": {
     title: "Los ajustes en más idiomas",
     body: "El letrero de la puerta, la página del televisor y las pantallas de uso diario de la mesa siguen el idioma de la sala. Settings (los ajustes) y los mensajes que escribe el software de la sala siguen en inglés.",

@@ -127,7 +127,7 @@ export const GUIDES_EN: Guide[] = [
       },
       {
         q: "Can it join Microsoft Teams or Webex?",
-        a: "Webex, not yet. Teams, where your organization sets up Azure Communication Services, tested against a stand-in and never in a real meeting. The room joins Zoom and Google Meet. For other calls, Laptop mode can lend the room's camera and TV to a laptop at the table, in rooms fitted with its USB switch.",
+        a: "Webex, no. Teams, where your organization sets up Azure Communication Services, tested against a stand-in and never in a real meeting. The room joins Zoom and Google Meet. For other calls, Laptop mode can lend the room's camera and TV to a laptop at the table, in rooms fitted with its USB switch.",
       },
     ],
     updated: "2026-11-29",

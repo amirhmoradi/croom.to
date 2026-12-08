@@ -35,7 +35,6 @@ describe("roadmap", () => {
       "report-a-problem",
     ]);
     expect(ROADMAP.filter((i) => i.status === "idea").map((i) => i.id)).toEqual([
-      "webex",
       "settings-in-more-languages",
     ]);
     const shipped = ROADMAP.filter((i) => i.status === "shipped");
@@ -57,7 +56,8 @@ describe("roadmap", () => {
     expect(en["ai-with-your-provider"].body).not.toContain("Next: notes sent by mail");
     expect(en["meeting-notes"].body).toContain("Tested against stand-ins only.");
     expect(en["door-sign-https"].body).toContain("The door sign app still talks to the room over plain HTTP.");
-    expect(en["webex"].body).not.toContain("Teams");
+    // Webex is not planned (owner, 2026-12-08): the way in is a Service App only a paid Webex organization can make, and the project has none.
+    expect(en["webex"]).toBeUndefined();
     expect(en["settings-in-more-languages"].body).toContain("are still in English");
     // What is only planned says so, and what exists today is not promised again.
     expect(en["notes-to-your-tools"].body).toContain("can be mailed to the meeting's organizer. Next: send them to");

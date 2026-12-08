@@ -48,7 +48,7 @@ export const SITE_FR: SiteCopy = {
       works: "A tourné dans de vraies salles.",
       partly: "Fonctionne, avec une limite.",
       standIn: "Testé dans un conteneur ou sur un simulateur. Pas encore essayé en conditions réelles.",
-      notYet: "Pas développé, ou pas pris en charge.",
+      no: "Pas développé, ou pas pris en charge.",
     },
   },
   landing: {
@@ -311,7 +311,7 @@ export const SITE_FR: SiteCopy = {
       {
         title: "Soyons honnêtes : il est jeune",
         paras: [
-          "Croom ne rejoint pas encore Webex, et n’a jamais rejoint une vraie réunion Teams : son accès à Teams n’est testé que sur un simulateur. Les pages de la salle ne demandent aucune identification, et le HTTPS ne protège qu’un écran qui fait confiance à l’autorité propre à la salle : la place d’une salle est donc sur un réseau de confiance.",
+          "Croom ne rejoint pas Webex, et n’a jamais rejoint une vraie réunion Teams : son accès à Teams n’est testé que sur un simulateur. Les pages de la salle ne demandent aucune identification, et le HTTPS ne protège qu’un écran qui fait confiance à l’autorité propre à la salle : la place d’une salle est donc sur un réseau de confiance.",
           "L’essentiel de Croom a été développé et utilisé dans de vraies salles de réunion, sur un Raspberry Pi. Ce projet ne l’a pas encore vérifié lui-même sur du vrai matériel. Les parties les plus récentes ne sont testées que dans des conteneurs ou sur des simulateurs : le démarrage rapide, un PC comme ordinateur de la salle, le contrôle du téléviseur, le calendrier Microsoft 365, Jitsi Meet, la connexion à Microsoft Teams et les notes de réunion. La page d’accueil indique ce qu’il en est pour chacune.",
         ],
       },

@@ -2,6 +2,9 @@
 
 **Date:** 2026-11-29 (research and verification run on 2026-11-30). **Status:** approved by the owner as a roadmap item ("Microsoft
 Teams and Webex"); written before the code.
+**Update 2026-12-08:** the owner decided that Webex is not planned, so section 9's "next step" will not be taken: Webex's SDK
+loads, but a room can join only as the guest of a Service App, which a developer of a paid Webex organization creates and its Full
+Admin authorizes in Control Hub, and the project has no such organization to build or test it with.
 **Builds on:** `2026-09-25-zoom-meeting-sdk-design.md` (a page of the room's own, a bridge, one-time join parameters),
 `2026-11-29-jitsi-meet-design.md` (the newest platform: links recognised by rule, a key kept like the other keys, a page with a
 strict content security policy, controls that answer from the vendor's events, a stand-in for tests),

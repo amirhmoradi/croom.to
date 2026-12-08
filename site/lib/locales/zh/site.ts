@@ -48,7 +48,7 @@ export const SITE_ZH: SiteCopy = {
       works: "已在真实的会议室里运行过。",
       partly: "可用，但有限制。",
       standIn: "在容器中或用模拟程序测试过。尚未用真实的设备或服务试过。",
-      notYet: "尚未开发，或不支持。",
+      no: "尚未开发，或不支持。",
     },
   },
   landing: {
@@ -311,7 +311,7 @@ export const SITE_ZH: SiteCopy = {
       {
         title: "实话实说，它还很年轻",
         paras: [
-          "Croom 还不能加入 Webex，也从未加入过真实的 Teams 会议：它加入 Teams 的功能仅用模拟程序测试过。会议室的页面无需登录，而 HTTPS 只保护信任会议室自己的证书颁发机构的屏幕，所以会议室应该放在您信任的网络上。",
+          "Croom 不能加入 Webex，也从未加入过真实的 Teams 会议：它加入 Teams 的功能仅用模拟程序测试过。会议室的页面无需登录，而 HTTPS 只保护信任会议室自己的证书颁发机构的屏幕，所以会议室应该放在您信任的网络上。",
           "Croom 的大部分功能，是在真实的会议室里、在 Raspberry Pi 上开发和运行的。本项目自己还没有在真实硬件上验证过。较新的部分只在容器中或用模拟程序测试过：快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历、Jitsi Meet、加入 Microsoft Teams 会议和会议纪要。首页标明了哪些属于哪一类。",
         ],
       },

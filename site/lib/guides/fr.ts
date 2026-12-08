@@ -130,7 +130,7 @@ export const GUIDES_FR: Guide[] = [
       },
       {
         q: "Peut-elle rejoindre Microsoft Teams ou Webex ?",
-        a: "Webex, pas encore. Teams, là où votre organisation met en place Azure Communication Services, testé sur un simulateur et jamais dans une vraie réunion. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
+        a: "Webex, non. Teams, là où votre organisation met en place Azure Communication Services, testé sur un simulateur et jamais dans une vraie réunion. La salle rejoint Zoom et Google Meet. Pour les autres appels, Laptop mode (le mode ordinateur portable) peut prêter la caméra et le téléviseur de la salle à un ordinateur portable posé sur la table, dans les salles équipées de son commutateur USB.",
       },
     ],
     updated: "2026-11-29",
