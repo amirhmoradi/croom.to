@@ -1,0 +1,26 @@
+Alias name: throwaway
+Creation date: Dec 8, 2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=throwaway
+Issuer: CN=throwaway
+Serial number: 961c287ea84a384a
+Valid from: Tue Dec 08 21:35:12 UTC 2026 until: Wed Dec 09 21:35:12 UTC 2026
+Certificate fingerprints:
+	 SHA1: D5:F0:A3:40:4A:F1:34:86:3B:61:94:D3:F5:9D:20:A4:8C:E8:EC:5B
+	 SHA256: 9F:A1:2E:CE:79:F9:97:F6:01:EA:A5:8B:C0:AC:29:FC:99:6D:B0:6D:3A:9E:5D:6D:38:9E:B6:24:41:B4:A4:37
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 31 FC 00 A3 4F 61 00 E6   5F 2E 16 D6 FF 6F 3C 7A  1...Oa.._....o<z
+0010: 99 CC 2D E5                                        ..-.
+]
+]
+

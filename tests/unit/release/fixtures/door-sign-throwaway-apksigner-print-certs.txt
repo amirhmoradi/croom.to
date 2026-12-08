@@ -1,0 +1,4 @@
+Signer #1 certificate DN: CN=throwaway
+Signer #1 certificate SHA-256 digest: 9fa12ece79f997f601eaa58bc0ac29fc996db06d3a9e5d6d389eb62441b4a437
+Signer #1 certificate SHA-1 digest: d5f0a3404af134863b6194d3f59d20a48ce8ec5b
+Signer #1 certificate MD5 digest: b15799715cade57e367e00b0fef6ee4f
