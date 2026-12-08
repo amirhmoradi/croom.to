@@ -210,10 +210,10 @@ class MeetingConfig:
     jitsi_domains: List[str] = field(default_factory=list)
     jitsi_credentials_path: str = ""  # /etc/croom/jitsi-credentials.json on a room device, for a server that asks for a token; blank joins as a guest
     # BigBlueButton (spec 2026-12-07): the hosts of the organization's own servers, Greenlight's and the client's, read as the Jitsi list is.
-    # A link is a BigBlueButton meeting only on one of these, and the TV loads no page of the meeting on any other; empty until named.
+    # A link is a BigBlueButton meeting only on one of these, and a page of the meeting that leaves them ends the join; empty until named.
     bigbluebutton_domains: List[str] = field(default_factory=list)
     # La Suite Meet (spec 2026-12-08): the hosts of the organization's own servers, read as the Jitsi list is. A link is a La Suite Meet
-    # call only on one of these, and the TV loads no page of the call on any other; empty until named.
+    # call only on one of these, and a page of the call that leaves them ends the join; empty until named.
     lasuite_meet_domains: List[str] = field(default_factory=list)
     # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): the hosts of the organization's own Nextcloud servers, read as the Jitsi list is. A
     # link is a Talk conversation only on one of these, and a page of the call that leaves them ends the join; empty until named.

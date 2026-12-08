@@ -246,12 +246,12 @@ SCHEMA: List[Setting] = [
     Setting("meeting.bigbluebutton_domains", "BigBlueButton servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as bbb.example.org, without https:// and without a room's address",
             help="Your organization's own BigBlueButton servers, one a line: Greenlight's and the server its meetings run on, with the "
-                 "port if one has it. A link is joined as a BigBlueButton meeting only on one of these, and no page of the meeting on "
-                 "any other server is opened"),
+                 "port if one has it. A link is joined as a BigBlueButton meeting only on one of these, and a page of the meeting "
+                 "that leaves them ends the join"),
     Setting("meeting.lasuite_meet_domains", "La Suite Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as visio.example.org, without https:// and without a meeting's code",
             help="Your organization's own La Suite Meet servers, one a line, with the port if one has it: the host in the call links. "
-                 "A link is joined as a La Suite Meet call only on one of these, and no page of the call on any other server is opened"),
+                 "A link is joined as a La Suite Meet call only on one of these, and a page of the call that leaves them ends the join"),
     Setting("meeting.nextcloud_talk_domains", "Nextcloud Talk servers", "meetings", "list", max_items=8, max_length=259,
             pattern=JITSI_SERVER, pattern_words="a server's name such as cloud.example.org, without https:// and without a conversation's link",
             help="Your organization's own Nextcloud servers whose Talk calls the room joins, one a line, with the port if one has it: the "

@@ -6,7 +6,8 @@ page that embeds it, so the room reads and presses the client's buttons by the `
 use (spec, section 2), and a control whose button is not on the page is not offered.
 
 A link is a BigBlueButton meeting only when its host is on the room's list (meeting.bigbluebutton_domains), and while the provider
-has the TV's page no page on any other host is loaded: a meeting that goes on to another host ends, naming it.
+has the TV's page a page on any other host ends the join or the meeting, naming it: a navigation the page starts there is refused, and
+one a server redirects there (the guard sees only a navigation's first address) loads, and is read and ended.
 """
 
 import asyncio

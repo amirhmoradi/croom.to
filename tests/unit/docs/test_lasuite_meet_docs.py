@@ -93,3 +93,22 @@ def test_no_notes_are_claimed_of_a_la_suite_meet_call():
 def test_the_readme_names_the_servers_the_room_talks_to():
     assert ("With La Suite Meet switched on, it talks to the La Suite Meet servers you list and to the LiveKit server each call names"
             in README)
+
+
+def test_no_copy_claims_that_no_page_off_the_list_loads():
+    """A server's redirect is seen by the guard only by its first address: the page off the list loads before the room reads it and
+    ends the join (T-009). Every copy says so, never that no page off the list is loaded or opened."""
+    readme_flat = " ".join(README.split())
+    manuals = [(REPO / "docs" / "guides" / "confluence" / "92-tv-pi-manual.md").read_text(encoding="utf-8"),
+               (REPO / "docs" / "guides" / "croom-tv-pi-manual" / "index.html").read_text(encoding="utf-8")]
+    assert "a page a server itself redirects elsewhere does load, and the room ends the join or the call as soon as it reads it" in SECTION_FLAT
+    row = readme_flat.split("| **La Suite Meet, on a server you name** |", 1)[1].split(" |", 1)[0]
+    assert "A page of the call that leaves the servers you list ends the join (a redirect from the server loads before the room ends it)." in row
+    assert "a page of those calls that leaves them ends the join, though a redirect from the server loads first." in readme_flat
+    for manual in manuals:
+        assert "a page of those calls that leaves them ends the join (a redirect from the server loads first)" in manual
+    help_text = BY_PATH["meeting.lasuite_meet_domains"].help
+    assert help_text.endswith("and a page of the call that leaves them ends the join")
+    for text in [FLAT, readme_flat, help_text] + manuals:
+        for claim in ("loads no page", "opens no page", "no page of the call on any other", "page off the list never loaded"):
+            assert claim not in text, claim
