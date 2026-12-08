@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "zh", "words": {
   "notes.refused.not_told_name": "无法告知通话中的人，因此什么都没有录音：Jitsi 没有确认会议室的新名称。",
   "notes.refused.not_told_page": "无法告知通话中的人，因此什么都没有录音：会议页面没有响应。",
   "notes.refused.outside": "{host} 在此网络之外：要使用它，请在“Settings”中打开“Allow services outside this network”。",
+  "notes.refused.way_changed": "自卡片打开以来，会议室记录这些笔记的方式已经改变，所以什么都没有开始：请重新阅读卡片。",
   "notes.scan": "会议结束后，扫描即可读取纪要",
   "notes.since": "自 {time} 起。会议室将在 {end} 自动停止。",
   "notes.sound_to": "声音发送至 {where}。",

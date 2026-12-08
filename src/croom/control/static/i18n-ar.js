@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "ar", "words": {
   "notes.refused.not_told_name": "تعذّر إبلاغ المكالمة، لذا لم يُسجَّل شيء: لم يؤكد Jitsi اسم الغرفة الجديد.",
   "notes.refused.not_told_page": "تعذّر إبلاغ المكالمة، لذا لم يُسجَّل شيء: لم تستجب صفحة الاجتماع.",
   "notes.refused.outside": "{host} خارج هذه الشبكة: فعّل «Allow services outside this network» في «Settings» لاستخدامه.",
+  "notes.refused.way_changed": "تغيّرت الطريقة التي ستدوّن بها الغرفة هذه الملاحظات منذ فُتحت البطاقة، لذلك لم يبدأ شيء: اقرأ البطاقة مرة أخرى.",
   "notes.scan": "امسحه لقراءة الملاحظات عند انتهاء الاجتماع",
   "notes.since": "منذ {time}. تتوقف الغرفة من تلقاء نفسها عند {end}.",
   "notes.sound_to": "يذهب الصوت إلى {where}.",

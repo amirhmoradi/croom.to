@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "fr", "words": {
   "notes.refused.not_told_name": "L’appel n’a pas pu être prévenu, donc rien n’a été enregistré : Jitsi n’a pas confirmé le nouveau nom de la salle.",
   "notes.refused.not_told_page": "L’appel n’a pas pu être prévenu, donc rien n’a été enregistré : la page de la réunion n’a pas répondu.",
   "notes.refused.outside": "{host} est hors de ce réseau : activez « Allow services outside this network » dans « Settings » pour l’utiliser.",
+  "notes.refused.way_changed": "La façon dont la salle prendrait ces notes a changé depuis l’ouverture de la carte, donc rien n’a commencé : relisez la carte.",
   "notes.scan": "Scannez-le pour lire les notes à la fin de la réunion",
   "notes.since": "Depuis {time}. La salle s’arrête d’elle-même à {end}.",
   "notes.sound_to": "Le son est envoyé à {where}.",

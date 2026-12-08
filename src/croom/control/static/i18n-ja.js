@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "ja", "words": {
   "notes.refused.not_told_name": "通話の参加者に知らせられなかったため、何も録音していません。Jitsi が会議室の新しい名前を確認しませんでした。",
   "notes.refused.not_told_page": "通話の参加者に知らせられなかったため、何も録音していません。ミーティングのページが応答しませんでした。",
   "notes.refused.outside": "{host} はこのネットワークの外にあります。使うには、「Settings」で「Allow services outside this network」をオンにしてください。",
+  "notes.refused.way_changed": "カードを開いてから、この部屋がメモを取る方法が変わったため、何も始まっていません。カードをもう一度読んでください。",
   "notes.scan": "ミーティングが終わったら、これを読み取ってメモを読んでください",
   "notes.since": "{time}から。会議室は{end}に自動で止まります。",
   "notes.sound_to": "音声は {where} に送られます。",

@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "es", "words": {
   "notes.refused.not_told_name": "No se pudo avisar a la llamada, así que no se grabó nada: Jitsi no confirmó el nuevo nombre de la sala.",
   "notes.refused.not_told_page": "No se pudo avisar a la llamada, así que no se grabó nada: la página de la reunión no respondió.",
   "notes.refused.outside": "{host} está fuera de esta red: activa «Allow services outside this network» en «Settings» para usarlo.",
+  "notes.refused.way_changed": "La forma en que la sala tomaría estas notas cambió desde que se abrió la tarjeta, así que no empezó nada: vuelve a leer la tarjeta.",
   "notes.scan": "Escanéalo para leer las notas cuando acabe la reunión",
   "notes.since": "Desde las {time}. La sala se detiene sola a las {end}.",
   "notes.sound_to": "El sonido va a {where}.",

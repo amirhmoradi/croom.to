@@ -2751,8 +2751,10 @@ class ControlService(Service):
             mail_to = self._booking_organizer()
             if mail_to is None:
                 return web.json_response({"error": NOTES_NO_ORGANIZER, "code": "mail_no_organizer", "host": ""}, status=409)
+        # spec 2026-12-08: the way the card showed for the call ("lines" or "recording"), held at the start (409 way_changed)
+        way = data.get("way") if isinstance(data, dict) and data.get("way") in ("lines", "recording") else None
         try:
-            await self._notes.start(self._notes_call(), mail_to)
+            await self._notes.start(self._notes_call(), mail_to, way)
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))

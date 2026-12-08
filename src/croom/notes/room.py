@@ -105,6 +105,8 @@ NOT_TOLD = {
 NOT_OFFERED = "Meeting notes is not switched on in Settings, or its services are not both set"
 ALREADY = "The room is already taking notes"
 STILL_WRITING = "The room is still writing the last meeting's notes"
+# Spec 2026-12-08: the card showed one way (the Jitsi server's lines, recording nothing, or the recording) and the call has changed since
+WAY_CHANGED = "How the room would take these notes changed since the card opened, so nothing started: read the card again"
 # Phase 4: the notes by mail
 MAIL_OFF = "Mailing the notes is not switched on in Settings, or it has no relay or sender's address"
 NO_ORGANIZER = "No booking under way names an organizer, so the notes cannot be mailed"
@@ -355,7 +357,7 @@ class RoomNotes:
     # Start, pause, stop
     # ------------------------------------------------------------------
 
-    async def start(self, call: Optional[Call] = None, mail_to: Optional[str] = None) -> None:
+    async def start(self, call: Optional[Call] = None, mail_to: Optional[str] = None, way: Optional[str] = None) -> None:
         """Take notes: NotesRefused, in words, when they cannot start (nothing is recorded then).
 
         In a call (`call`, phase 3), only one the rule of croom.notes.call allows, by the server the call is really on now; and the
@@ -364,7 +366,11 @@ class RoomNotes:
         speaker plays.
 
         `mail_to` (phase 4): the organizer of the booking under way, when the person at the table ticked that the notes be mailed to
-        them too. Refused, before anything is recorded, when mail is not switched on, the address is not one, or the relay is refused."""
+        them too. Refused, before anything is recorded, when mail is not switched on, the address is not one, or the relay is refused.
+
+        `way` (spec 2026-12-08): the way the card showed for this call ("lines" or "recording"), sent with the tap. When the room would
+        now take the other way (Jitsi's word that the server transcribes changed in between), nothing starts: "way_changed", and the
+        card shows the new way first. A person who read "the room records nothing" is never recorded."""
         async with self._lock:
             if self.state in TAKING:
                 raise NotesRefused(ALREADY, "already")
@@ -380,6 +386,10 @@ class RoomNotes:
             if refusal is not None:
                 raise refusal
             takes_lines = self._takes_lines(config, call)     # the way is chosen now, and kept for the whole take
+            if call is not None and way in ("lines", "recording") and (way == "lines") != takes_lines:
+                journal.info("Meeting notes did not start: the way the card showed (the Jitsi server's transcription, or the "
+                             "recording) no longer held, and nothing was recorded")
+                raise NotesRefused(WAY_CHANGED, "way_changed")
             folder = None
             if not takes_lines:
                 try:

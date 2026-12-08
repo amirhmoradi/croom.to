@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "de", "words": {
   "notes.refused.not_told_name": "Der Anruf konnte nicht informiert werden, daher wurde nichts aufgenommen: Jitsi hat den neuen Namen des Raums nicht bestätigt.",
   "notes.refused.not_told_page": "Der Anruf konnte nicht informiert werden, daher wurde nichts aufgenommen: Die Seite des Meetings hat nicht geantwortet.",
   "notes.refused.outside": "{host} liegt außerhalb dieses Netzwerks: Schalte in „Settings“ „Allow services outside this network“ ein, um ihn zu nutzen.",
+  "notes.refused.way_changed": "Wie der Raum diese Notizen machen würde, hat sich geändert, seit die Karte offen ist, also hat nichts begonnen: Lies die Karte noch einmal.",
   "notes.scan": "Scanne ihn, um die Notizen nach dem Meeting zu lesen",
   "notes.since": "Seit {time}. Der Raum hört um {end} von selbst auf.",
   "notes.sound_to": "Der Ton geht an {where}.",

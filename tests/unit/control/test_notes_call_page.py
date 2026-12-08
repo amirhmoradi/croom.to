@@ -251,6 +251,34 @@ def test_in_a_transcribed_call_the_card_says_the_words_come_from_the_server_and_
                 page.close()
 
 
+def test_a_card_that_said_nothing_is_recorded_shows_the_recording_before_anything_starts(browser, tmp_path):  # noqa: F811
+    with ServicesThread() as services:
+        room = call_room(tmp_path, services)
+        room.notes._config().jitsi_transcripts = True
+        with room:
+            page = room.page(browser)
+            try:
+                page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
+                join_by_id(page)
+                meeting = room.server.meeting
+                meeting.jitsi_domains = [SERVER]
+                meeting.active_provider = jitsi = TranscribedJitsi()
+                meeting.current_meeting.platform = "jitsi"
+                page.wait_for_function("!document.getElementById('open-notes').hidden", timeout=10000)
+                page.click("#open-notes")
+                page.wait_for_function("document.querySelectorAll('#notes-lines li').length > 3", timeout=5000)
+                assert lines(page)[0].endswith("the room records nothing.")
+                jitsi.notes_transcribed = lambda: False             # the server stopped transcribing before the tap
+                page.locator("#notes-actions button", has_text="Start taking notes").click()
+                page.wait_for_function("document.getElementById('notes-message').textContent !== ''", timeout=5000)
+                assert page.locator("#notes-message").inner_text() == ("How the room would take these notes changed since the card "
+                                                                       "opened, so nothing started: read the card again.")
+                assert lines(page)[0] == "The room will listen to this meeting: to the people here and to the people on the call."
+                assert room.fake.calls == [] and jitsi.told == [] and page.locator("#notes-code").is_hidden() and fits(page)
+            finally:
+                page.close()
+
+
 def test_the_notes_page_names_the_server_and_the_people_of_the_call(browser, tmp_path):  # noqa: F811
     with ServicesThread() as services, call_room(tmp_path, services) as room:
         link_id, key = new_link()

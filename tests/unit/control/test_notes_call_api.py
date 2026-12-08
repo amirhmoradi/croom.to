@@ -184,3 +184,16 @@ async def test_in_a_transcribed_call_the_card_says_the_words_come_from_the_serve
         assert not any(isinstance(r, tuple) and r[0].endswith("/audio/transcriptions") for r in room.services.requests)
         transcript = room.services.requests[-1][2]["messages"][1]["content"]
         assert transcript == "00:00:00 On the call, Anna Schmidt: We ship on Friday."
+
+
+async def test_the_start_holds_the_way_the_card_showed(tmp_path, services):  # noqa: F811
+    async with CallRoom(tmp_path, services) as room:
+        room.config.jitsi_transcripts = True
+        room.jitsi = room.meeting.active_provider = TranscribedJitsi(room)
+        status, card = await room.get("/api/notes")
+        assert card["call"]["way"] == "lines"
+        room.jitsi.notes_transcribed = lambda: False      # the server stopped transcribing before the tap
+        status, answer = await room.post("/api/notes/start", {"way": "lines"})
+        assert status == 409 and answer["code"] == "way_changed" and room.fake.calls == [] and room.jitsi.told == []
+        status, card = await room.get("/api/notes")
+        assert card["state"] == "ready" and card["call"]["way"] == "recording"

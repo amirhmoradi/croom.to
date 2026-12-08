@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "fa", "words": {
   "notes.refused.not_told_name": "به افراد تماس اطلاع داده نشد، پس چیزی ضبط نشد: Jitsi نام تازهٔ اتاق را تأیید نکرد.",
   "notes.refused.not_told_page": "به افراد تماس اطلاع داده نشد، پس چیزی ضبط نشد: صفحهٔ جلسه پاسخ نداد.",
   "notes.refused.outside": "{host} بیرون از این شبکه است: برای استفاده از آن، «Allow services outside this network» را در «Settings» روشن کنید.",
+  "notes.refused.way_changed": "روشی که اتاق این یادداشت‌ها را برمی‌دارد از وقتی کارت باز شد تغییر کرده است، پس چیزی شروع نشد: کارت را دوباره بخوانید.",
   "notes.scan": "وقتی جلسه تمام شد، آن را اسکن کنید تا یادداشت‌ها را بخوانید",
   "notes.since": "از {time}. اتاق ساعت {end} خودش متوقف می‌شود.",
   "notes.sound_to": "صدا به {where} می‌رود.",

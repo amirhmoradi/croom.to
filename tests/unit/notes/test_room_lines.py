@@ -124,6 +124,34 @@ class TestWhichWay:
         assert room.notes.state == "listening"
         await room.notes.stop(False)
 
+    async def test_a_card_that_said_nothing_is_recorded_never_ends_in_a_recording(self, tmp_path, services, journal):  # noqa: F811
+        room, jitsi = in_a_call(tmp_path, services)
+        assert (await room.notes.card(a_call(jitsi)))["call"]["way"] == "lines"
+        jitsi.transcribed = False                       # Jitsi's word changed between the card and the tap
+        from tests.unit.notes.fake_pw_record import FakePwRecord
+        room.notes._spawn = room.fake = FakePwRecord()
+        with pytest.raises(NotesRefused) as refused:
+            await room.notes.start(a_call(jitsi), way="lines")
+        assert refused.value.code == "way_changed"
+        assert room.fake.calls == [] and jitsi.told == [] and jitsi.asked == [] and services.requests == []
+        assert room.notes.state == "ready" and "nothing was recorded" in journal_lines(journal)[-1]
+        assert (await room.notes.card(a_call(jitsi)))["call"]["way"] == "recording"      # the card shows the new way first
+        await room.notes.start(a_call(jitsi), way="recording")
+        assert len(room.fake.calls) == 2
+        await room.notes.stop(False)
+
+    async def test_a_card_that_said_recording_does_not_start_the_server_s_lines(self, tmp_path, services):
+        room, jitsi = in_a_call(tmp_path, services)
+        jitsi.transcribed = False
+        assert (await room.notes.card(a_call(jitsi)))["call"]["way"] == "recording"
+        jitsi.transcribed = True
+        with pytest.raises(NotesRefused) as refused:
+            await room.notes.start(a_call(jitsi), way="recording")
+        assert refused.value.code == "way_changed" and jitsi.told == [] and jitsi.asked == []
+        await room.notes.start(a_call(jitsi), way="lines")
+        assert room.notes.state == "listening" and jitsi.asked == [True]
+        await room.notes.stop(False)
+
     async def test_the_speech_service_is_still_required(self, tmp_path, services):
         room, jitsi = in_a_call(tmp_path, services, speech_address="")
         with pytest.raises(NotesRefused) as refused:

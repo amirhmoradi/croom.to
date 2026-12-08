@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "id", "words": {
   "notes.refused.not_told_name": "Panggilan tidak dapat diberi tahu, jadi tidak ada yang direkam: Jitsi tidak mengonfirmasi nama baru ruangan.",
   "notes.refused.not_told_page": "Panggilan tidak dapat diberi tahu, jadi tidak ada yang direkam: halaman rapat tidak menjawab.",
   "notes.refused.outside": "{host} berada di luar jaringan ini: aktifkan “Allow services outside this network” di “Settings” untuk memakainya.",
+  "notes.refused.way_changed": "Cara ruangan mencatat notulen ini berubah sejak kartu dibuka, jadi tidak ada yang dimulai: baca kartunya lagi.",
   "notes.scan": "Pindai untuk membaca catatan setelah rapat selesai",
   "notes.since": "Sejak {time}. Ruangan berhenti dengan sendirinya pukul {end}.",
   "notes.sound_to": "Suara dikirim ke {where}.",

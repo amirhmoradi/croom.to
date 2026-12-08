@@ -97,6 +97,7 @@
       case "call_joining": return T("notes.refused.call_joining", "Notes of a call start once the room is in it.");
       case "not_told_name": return T("notes.refused.not_told_name", "The call could not be told, so nothing was recorded: Jitsi did not confirm the room's new name.");
       case "not_told_chat": return T("notes.refused.not_told_chat", "The call could not be told, so nothing was recorded: Jitsi did not confirm the chat message.");
+      case "way_changed": return T("notes.refused.way_changed", "How the room would take these notes changed since the card opened, so nothing started: read the card again.");
       case "not_told_page": return T("notes.refused.not_told_page", "The call could not be told, so nothing was recorded: the meeting's page did not answer.");
       default: return words || "";
     }
@@ -183,6 +184,7 @@
       try { answer = await response.json(); } catch (e) { answer = {}; }
       if (response.ok) card = answer;
       else message = refusal(answer.code, answer.host, answer.error) || T("common.request_failed", "Request failed ({status})", { status: String(response.status) });
+      if (answer.code === "way_changed") { busy = false; await refresh(); }   // the card shows the way the room would take now
     } catch (e) {
       message = T("room.cant_reach", "Can't reach the room");
     }
@@ -297,7 +299,9 @@
           : refusal("table")) : "";
       reason = why;
       specs = [{ id: "notes-start", label: T("notes.start", "Start taking notes"), className: "primary", icon: "record", disabled: busy || !c.can_start,
-                 onClick: () => send("/api/notes/start", { mail: Boolean(c.mail && c.mail.offered && mailTicked) }) },
+                 // (the way the card showed goes with the tap: the room refuses with way_changed when it no longer holds, spec 2026-12-08)
+                 onClick: () => send("/api/notes/start", Object.assign({ mail: Boolean(c.mail && c.mail.offered && mailTicked) },
+                                                                       call ? { way: call.way } : {})) },
                { id: "notes-cancel", label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: home }];
     } else if (c.state === "listening" || c.state === "paused") {
       const paused = c.state === "paused";

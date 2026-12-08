@@ -252,6 +252,7 @@ window.croomCatalog = {"lang": "nl", "words": {
   "notes.refused.not_told_name": "Het gesprek kon niet worden ingelicht, dus er is niets opgenomen: Jitsi bevestigde de nieuwe naam van de ruimte niet.",
   "notes.refused.not_told_page": "Het gesprek kon niet worden ingelicht, dus er is niets opgenomen: de pagina van de vergadering antwoordde niet.",
   "notes.refused.outside": "{host} ligt buiten dit netwerk: zet “Allow services outside this network” aan in “Settings” om het te gebruiken.",
+  "notes.refused.way_changed": "Hoe de ruimte deze notities zou maken is veranderd sinds de kaart openging, dus er is niets begonnen: lees de kaart opnieuw.",
   "notes.scan": "Scan hem om de notities te lezen als de vergadering voorbij is",
   "notes.since": "Sinds {time}. De ruimte stopt om {end} vanzelf.",
   "notes.sound_to": "Het geluid gaat naar {where}.",
