@@ -13,11 +13,16 @@ A throwaway self-hosted Element Call stack for checking the room's Element Call 
 - `real_checks.py guest` checks the guest's way in (spec, section 12): the registration refused as `up` leaves it, the licence
   agreement read from the real `config.json`, then, with `up.sh guest on` (which it runs, and `up.sh guest off` after), the
   registration as Element Call's page makes it, the guest's display name, and the guest's session ended after a meeting and after
-  a crash.
+  a crash, its account deactivated each time (spec, section 13; read from Synapse's admin API, since Synapse answers a deactivated
+  account's own password as a wrong one).
 - `real_join.py` joins a call through Element Call's own page, as the room's account and then as a guest, with the real
   provider and the room's TV display, in a headed Chromium with Chromium's made-up camera and microphone. It needs a virtual X
   display: in a headless Chromium on a machine with no camera, the page waits forever on
-  `navigator.mediaDevices.enumerateDevices()` and never draws. The room is alone in the call.
+  `navigator.mediaDevices.enumerateDevices()` and never draws. The room is alone in the call. After the guest's call it checks on
+  Synapse that the guest's account is deactivated (not erased) and parted from the call's Matrix room; then a second guest leaves
+  with Synapse stopped, is kept in the room's file with its password, and is deactivated by the room's next start.
+- `CROOM_EC_NAME` names another prefix for the containers (`croomec` otherwise), and `CROOM_EC_DIR` another folder; the ports stay
+  the same, so one stack runs at a time.
 
 ```sh
 sh experiments/element-call/up.sh up

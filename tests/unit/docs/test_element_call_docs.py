@@ -11,7 +11,7 @@ import yaml
 from croom.core.config import DEFAULT_PLATFORMS, Config
 from croom.links import element_call_journal, link_element_call
 from croom.meeting import element_call_auth
-from croom.meeting.providers.element_call import (AGREEMENT, BANNED, GUEST_NEEDS, GUEST_REFUSED, HOMESERVER_OFF_LIST, LOST, NOBODY_LET_IN,
+from croom.meeting.providers.element_call import (AGREEMENT, BANNED, DEACTIVATE_REFUSED, GUEST_NEEDS, GUEST_REFUSED, HOMESERVER_OFF_LIST, LOST, NOBODY_LET_IN,
                                                   NOT_FOUND, NOT_LET_IN, NOT_OPENED, NOT_OPENED_GUEST, OFF_LIST, OTHER_HOMESERVER, PRIVATE,
                                                   PRIVATE_GUEST, REMOVED, SIGN_IN_REFUSED, STEPS, ElementCallProvider)
 from croom.meeting.providers.element_call import NEEDED as NEEDED_PATTERN
@@ -108,7 +108,7 @@ def test_how_far_it_is_verified_is_said_wherever_it_is_claimed():
             "alone in the call, with Chromium's made-up camera and microphone") in SECTION_FLAT
     assert "It has never been in a call with anyone else, and never run in a real room" in SECTION_FLAT
     assert "**Element Call's own page, in the same containers**, once, in a Chromium with a window on a virtual screen (`xvfb-run`)" in SECTION_FLAT
-    assert "Nobody else was in the call, so nobody heard or saw the room" in SECTION_FLAT and "(`real_join.py`, 21 checks)" in SECTION_FLAT
+    assert "Nobody else was in the call, so nobody heard or saw the room" in SECTION_FLAT and "(`real_join.py`, 31 checks)" in SECTION_FLAT
     assert "**Never verified:** a call with anyone else in it, as the room's account or as a guest" in SECTION_FLAT
     assert ("Tested against a stand-in, and joined once through Element Call's own page in containers, alone in the call with a made-up "
             "camera and microphone; never in a call with anyone else or a real room") in README_FLAT
@@ -164,7 +164,9 @@ def test_a_guest_join_is_said_as_the_provider_does_it():
     for what in STEPS.values():
         assert what in guest, what
     for words in ("`enable_registration: true` with `enable_registration_without_verification: true`", "**Accept and join**",
-                  "Every guest join asks again", "**Each guest join leaves an account on the homeserver.**",
+                  "Every guest join asks again", "**The guest's account is deactivated after the call.**",
+                  "`/account/deactivate`, with `erase` false", "The room's own account is never deactivated.",
+                  '"' + DEACTIVATE_REFUSED.format(homeserver=homeserver, user="@guest:example.org", status=403) + '"',
                   "a sign-in that is refused never turns into a guest join", "offers only **Dismiss**"):
         assert words in guest, words
     assert '"Accept and join"' in APP and "meeting.accept_and_join" in APP
@@ -181,7 +183,7 @@ def test_no_notes_are_claimed_of_an_element_call_call():
 def test_the_readme_names_the_servers_the_room_talks_to():
     assert ("With Element Call switched on, it talks to the Element Call servers you list (the call server, the homeserver, its server "
             "name when that is another host, and the media server), signed in as the room's own Matrix account, or, with guest join on, as a guest Element Call's page registers on the "
-            "homeserver under the room's name (a new account for each call, signed out after it and never removed); the room refuses the TV's requests addressed to any other host in those "
+            "homeserver under the room's name (a new account for each call, deactivated after it; left signed out where the homeserver refuses); the room refuses the TV's requests addressed to any other host in those "
             "calls (a listed server can still redirect one there), and ends the join when the call's page goes to one.") in README_FLAT
     assert "the password of the room's Matrix account for Element Call" in README_FLAT
     for text in (FLAT, README_FLAT):
@@ -220,7 +222,11 @@ def test_a_session_the_room_could_not_sign_out_is_said_as_the_code_keeps_it():
             "itself, when the room software starts and before each Element Call join") in SECTION_FLAT
     # the warning as the journal has it (the provider's own words), never the token
     assert '("Could not sign out the Matrix session of @room:example.org on matrix.example.org (the homeserver could not be reached): the room keeps it in …")' in SECTION_FLAT
-    assert 'f"Could not sign out the Matrix session of {session.get(\'user_id\') or \'the room\'} on {homeserver} ({reason}): "' in provider
+    assert 'f"Could not {guest}sign out the Matrix session of {session.get(\'user_id\') or \'the room\'} on {homeserver} ({reason}): "' in provider
+    # a guest's (spec section 13): its account deactivated first, its password kept beside its token and never said
+    assert 'guest = "deactivate the guest account and " if session.get("password") else ""' in provider
+    assert '("Could not deactivate the guest account and sign out the Matrix session of …")' in SECTION_FLAT
+    assert "the password is never in the journal or on the Check page" in SECTION_FLAT
     assert "the room keeps it in {where}, readable only by the room's user" in provider
     assert "If the homeserver or the call server cannot be reached then, the session is kept as above and signed out at a later start or before the next join; until then it stays alive on the homeserver." in SECTION_FLAT
     assert "**Settings › Check › Element Call** lists each session waiting, with since when and why." in SECTION_FLAT

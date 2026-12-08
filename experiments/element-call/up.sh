@@ -12,12 +12,14 @@
 #   up.sh ps | logs [container] [lines]
 #   up.sh down [images]    remove the containers, their network and the folder; with `images`, the images too
 #
-# Nothing is installed on this machine and no port is opened to the network. It needs Docker and openssl.
+# The containers and their network are named croomec-* (CROOM_EC_NAME names another prefix, for a run beside another one: the ports
+# stay the same, so only one runs at a time). Nothing is installed on this machine and no port is opened to the network. It needs
+# Docker and openssl.
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 D="${CROOM_EC_DIR:-${TMPDIR:-/tmp}/croom-element-call-experiment}"
-P=croomec
-NET=croomec
+P="${CROOM_EC_NAME:-croomec}"
+NET="$P"
 SYNAPSE=matrixdotorg/synapse:v1.166.0
 ELEMENT_CALL=ghcr.io/element-hq/element-call:v0.30.1
 LK_JWT=ghcr.io/element-hq/lk-jwt-service:0.10.0
