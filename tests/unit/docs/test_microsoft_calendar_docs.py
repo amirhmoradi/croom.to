@@ -239,6 +239,10 @@ def test_the_spec_and_the_research_note_are_linked_and_the_note_says_how_teams_i
     assert "docs/superpowers/specs/2026-11-29-microsoft-365-calendar-design.md" in REFERENCE
     assert "docs/superpowers/research/2026-11-29-teams-join-findings.md" in REFERENCE
     assert "Webex is not supported: a Webex booking is shown and not offered to join." in REFERENCE
+    # Not planned (owner, 2026-12-08), for the reason the Teams and Webex design note found.
+    assert ("It is not planned either: Webex's SDK loads, but a room can join only as the guest of a Service App, which a developer "
+            "of a paid Webex organization creates and its Full Admin authorizes in Control Hub, and the project has no such "
+            "organization to build or test it with.") in REFERENCE
     note = RESEARCH.read_text(encoding="utf-8")
     assert "When it was written **Croom did not join Teams**; it now joins through Azure Communication Services" in " ".join(note.split())
     assert "Nothing is built." in note and "../specs/2026-11-29-teams-and-webex-design.md" in note

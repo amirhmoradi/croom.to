@@ -21,10 +21,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "Entrar em chamadas no La Suite Meet, o serviço de vídeo de código aberto que o Estado francês criou para os seus funcionários públicos, em um servidor que você hospeda ou que indica.",
   },
-  "webex": {
-    title: "Webex",
-    body: "Entrar em reuniões do Webex pela própria sala. Hoje, o Laptop mode cobre essas chamadas.",
-  },
   "settings-in-more-languages": {
     title: "As configurações em mais idiomas",
     body: "A placa da porta, a página da TV e as telas do dia a dia da mesa seguem o idioma da sala. Settings (as configurações) e as mensagens que o software da sala escreve continuam em inglês.",
