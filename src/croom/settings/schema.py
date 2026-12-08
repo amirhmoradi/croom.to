@@ -285,6 +285,11 @@ SCHEMA: List[Setting] = [
             help="The room's own Matrix account, which Element Call needs: a file that names the homeserver, the account and its "
                  "password. The room signs in with it on the call server whose config.json names that homeserver, and signs out after "
                  "every call"),
+    Setting("meeting.element_call_guest", "Element Call guest join", "meetings", "switch",
+            help="Where the room's account is not on the call server's homeserver, or the room has none, Element Call's page registers "
+                 "a new account on that homeserver for each call, under the room's name, which the room signs out of afterwards and "
+                 "never removes. The homeserver must let anyone register without an email or a captcha. Before each such join, a person "
+                 "at the table accepts the server's licence agreement"),
     Setting("meeting.teams_credentials_path", "Teams key", "meetings", "credential", max_length=4096,
             help="Your organization's Azure Communication Services resource: a file with the connection string its Keys page shows. "
                  "Microsoft's calling library is downloaded here too"),

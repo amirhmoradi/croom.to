@@ -10,6 +10,8 @@ import yaml
 
 from croom.calendar.providers.base import MeetingPlatform
 from croom.core.config import Config
+from croom.meeting.providers.base import MeetingInfo, MeetingState
+from croom.meeting.providers.element_call import AgreementNeeded
 from croom.meeting.service import MeetingService
 from croom.settings.pin import PinStore
 from tests.unit.control.test_service import (StubCalendar, StubMeeting, client_factory, event, make_service,  # noqa: F401  (client_factory is a fixture)
@@ -28,6 +30,30 @@ class EcRoom(StubMeeting):
     def __init__(self, servers=(SERVER, "matrix.example.org"), platforms=("zoom", "google_meet", "element_call")):
         super().__init__(platforms=platforms)
         self.element_call_domains = list(servers)
+
+
+SSLA = "https://legal.example.org/ssla.pdf"
+
+
+class AgreementRoom(EcRoom):
+    """An Element Call room whose provider refuses a guest join until the agreement it names comes with it, as ElementCallProvider does."""
+
+    def __init__(self):
+        super().__init__()
+        self.agreements = []
+
+    async def join_meeting(self, url, display_name=None, camera_on=None, mic_on=None, passcode=None, agreement=None):
+        self.joins.append((url, display_name, passcode))
+        self.agreements.append(agreement)
+        if url.startswith(f"https://{SERVER}/") and agreement != SSLA:
+            failure = AgreementNeeded(SERVER, SSLA)
+            self.current_meeting = MeetingInfo(platform="element_call", meeting_id="standup", meeting_url=url,
+                                               error_message=str(failure), agreement=SSLA)
+            self.set_state(MeetingState.ERROR)
+            raise failure
+        self.current_meeting = MeetingInfo(platform="element_call", meeting_id="standup", meeting_url=url)
+        self.set_state(MeetingState.CONNECTED)
+        return self.current_meeting
 
 
 class TestJoin:
@@ -81,6 +107,40 @@ class TestJoin:
         await wait_until(lambda: "Join failed for" in caplog.text)
         assert "Join failed for standup on call.example.org: Nobody let the room in within 5 minutes" in caplog.text
         assert KEY not in caplog.text
+
+    async def test_a_guest_join_refused_over_the_agreement_puts_its_address_in_the_status(self, client_factory):
+        meeting = AgreementRoom()
+        client = await client_factory(make_service(meeting=meeting))
+        assert (await client.post("/api/meeting/join", json={"url": LINK})).status == 202
+        await wait_until(lambda: meeting.state == MeetingState.ERROR)
+        block = (await (await client.get("/api/status")).json())["meeting"]
+        assert block["state"] == "error" and block["agreement"] == SSLA
+        assert block["error"] == AgreementNeeded(SERVER, SSLA).args[0]
+        assert meeting.agreements == [None]
+
+    async def test_accept_and_join_sends_the_agreement_to_the_provider(self, client_factory):
+        meeting = AgreementRoom()
+        client = await client_factory(make_service(meeting=meeting))
+        assert (await client.post("/api/meeting/join", json={"url": LINK, "agreement": SSLA})).status == 202
+        await wait_until(lambda: meeting.state == MeetingState.CONNECTED)
+        assert meeting.agreements == [SSLA]
+        assert (await (await client.get("/api/status")).json())["meeting"]["agreement"] is None
+
+    @pytest.mark.parametrize("agreement", [42, ["https://x"], "ftp://legal.example.org/ssla", "https://" + "x" * 2100, "https://a b"])
+    async def test_an_agreement_that_is_no_address_is_refused(self, client_factory, agreement):
+        meeting = AgreementRoom()
+        client = await client_factory(make_service(meeting=meeting))
+        response = await client.post("/api/meeting/join", json={"url": LINK, "agreement": agreement})
+        assert response.status == 400 and (await response.json())["error"] == "agreement must be the address of the licence agreement"
+        assert meeting.agreements == []
+
+    async def test_an_agreement_sent_with_another_platform_s_link_is_not_used(self, client_factory):
+        meeting = AgreementRoom()
+        client = await client_factory(make_service(meeting=meeting))
+        response = await client.post("/api/meeting/join", json={"url": "https://zoom.us/j/5590000559", "agreement": SSLA})
+        assert response.status == 202
+        await wait_until(lambda: meeting.joins)
+        assert meeting.agreements == [None]
 
     async def test_the_real_meeting_service_says_the_room_s_servers(self):
         config = Config()

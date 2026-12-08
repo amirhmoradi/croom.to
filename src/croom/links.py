@@ -424,12 +424,15 @@ class ElementCallLink:
     def __repr__(self) -> str:
         return f"ElementCallLink({self.server!r}, {self.name or self.room_id!r}, keyed={self.keyed})"
 
-    def url_in(self, lang: str) -> str:
+    def url_in(self, lang: str, display_name: str = "") -> str:
         """The address the room opens, with the page in the language `lang` names (a language tag such as fr or zh-Hans); English for
-        anything else."""
-        if not lang or not _EC_LANG.match(lang) or lang == "en":
-            return self.url
-        return self.url.replace("lang=en&confineToRoom=true", f"lang={lang}&confineToRoom=true")
+        anything else. With `display_name`, the guest's name (`displayName`): the page then registers a guest under it by itself (spec
+        2026-12-08 Element Call, section 12)."""
+        url = self.url
+        if lang and _EC_LANG.match(lang) and lang != "en":
+            url = url.replace("lang=en&confineToRoom=true", f"lang={lang}&confineToRoom=true")
+        name = " ".join(str(display_name or "").split())
+        return url + f"&displayName={quote(name, safe='')}" if name else url
 
 
 def link_element_call(url: str, domains) -> Optional[ElementCallLink]:

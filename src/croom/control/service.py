@@ -104,6 +104,8 @@ PICTURE_FORM_BYTES = 64 * 1024         # the form around a door sign picture's u
 ZOOM_MEETING_ID = re.compile(r"^\d{9,11}$")
 MEET_CODE = re.compile(r"^([a-z]{3})-?([a-z]{4})-?([a-z]{3})$", re.IGNORECASE)   # a Meet code, abc-defg-hij, with its dashes or not
 ID_GROUP_GAPS = re.compile("[ \u00a0]+")   # between the groups of an ID as invitations print it: spaces, no-break spaces
+# The address of a licence agreement an Element Call guest accepts (config.json's ssla), as the table sends it back
+AGREEMENT_ADDRESS = re.compile(r"https?://[^\s]{1,2040}")
 # Zoom's own alphabet for a passcode: letters, digits and @ - _ * (Zoom allows 10 of them; this allows 32).
 PASSCODE = re.compile(r"[A-Za-z0-9@_*-]{1,32}")
 BAD_PASSCODE = "Passcode must be letters, digits or @-_*, up to 32"
@@ -1104,6 +1106,9 @@ class ControlService(Service):
             "join": dict(current.join) if state == "joining" and current is not None and getattr(current, "join", None) else None,
             # What a waiting room waits for, when the platform says ("start", "host"; BigBlueButton, spec 2026-12-07): while waiting only.
             "waiting": (getattr(current, "waiting", "") or None) if state == "in_lobby" and current is not None else None,
+            # A join refused until a person accepts this licence agreement (an Element Call guest's, spec 2026-12-08 Element Call,
+            # section 12): its address, which the table's Accept and join sends back with the join
+            "agreement": (getattr(current, "agreement", "") or None) if state == "error" and current is not None else None,
         }
 
     def _status(self, request: Optional[web.Request] = None) -> Dict[str, Any]:
@@ -4107,6 +4112,7 @@ class ControlService(Service):
             return self._error_response(bad_passcode or "Meeting link required", 400)
         url = normalize_link(url)
         platform = self._platform_for(url)
+        agreement = None
         if platform == "jitsi":
             try:
                 passcode = normalize_jitsi_password(data.get("passcode"))
@@ -4126,6 +4132,11 @@ class ControlService(Service):
                 return self._error_response(BAD_TALK_PASSWORD, 400)
         elif platform == "element_call":
             passcode = None   # an Element Call call's key travels in its link: one typed with it is not used (spec 2026-12-08 Element Call)
+            # The licence agreement a person accepted on the table's card, for a guest join (spec 2026-12-08 Element Call, section 12):
+            # the provider joins as a guest only when it is the one the call server names now
+            agreement = data.get("agreement")
+            if agreement is not None and not (isinstance(agreement, str) and AGREEMENT_ADDRESS.fullmatch(agreement)):
+                return self._error_response("agreement must be the address of the licence agreement", 400)
         elif bad_passcode:
             return self._error_response(bad_passcode, 400)
         if platform is None:
@@ -4144,16 +4155,19 @@ class ControlService(Service):
         notes_stopped = self._notes is not None and await self._notes.stop(True, "call")
         self._last_error = None
         self._title = title
-        self._task = self._join_task = asyncio.create_task(self._run_join(url, passcode, organizer))
+        self._task = self._join_task = asyncio.create_task(self._run_join(url, passcode, organizer, agreement))
         answer = {"state": "joining", "url": url}
         if notes_stopped:
             answer["notes_stopped"] = True
         return web.json_response(answer, status=202)
 
-    async def _run_join(self, url: str, passcode: Optional[str] = None, organizer: str = "") -> None:
+    async def _run_join(self, url: str, passcode: Optional[str] = None, organizer: str = "", agreement: Optional[str] = None) -> None:
         try:
-            # The organizer goes only when the booking has one (Google Meet's participants list is read as them)
+            # The organizer goes only when the booking has one (Google Meet's participants list is read as them), and an Element Call
+            # guest's licence agreement only when a person accepted it
             extra = {"organizer": organizer} if organizer else {}
+            if agreement:
+                extra["agreement"] = agreement
             await self._meeting.join_meeting(url, display_name=self._meeting_name, passcode=passcode, **extra)
         except asyncio.CancelledError:
             raise

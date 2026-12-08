@@ -5,12 +5,19 @@ here (EcStub.serve). Nothing here reaches Element Call, a homeserver or a media 
 
 What it answers, as Element Call's own sources say (read 2026-12-08, main at 4708126545, release v0.30.1; spec section 2):
 
-- The call server: `GET /config.json`, with `default_server_config["m.homeserver"].base_url` (and analytics, when the test names a
-  host for them); every other page is the one-page app (APP_JS):
+- The call server: `GET /config.json`, with `default_server_config["m.homeserver"].base_url`, the licence agreement's address
+  (`ssla`, EcStub.ssla, left out when None) and analytics, when the test names a host for them; every other page is the one-page app (APP_JS):
   - `/login`: the sign-in form (`login_username`, `login_password`, `login_login`), which signs in on the homeserver config.json names
     (`POST /_matrix/client/v3/login`, `m.login.password` with an `m.id.user` identifier), keeps the session in local storage
     (`matrix-auth-store`: user_id, device_id, access_token, passwordlessUser) and goes to `/`.
-  - `/room/...`: without a session, Join as guest (`joincall_displayName`, `joincall_joincall`); with one, as the call's Matrix room is
+  - `/room/...`: without a session and with `displayName` in the link, the guest's registration as Element Call makes it
+    (src/auth/useRegisterPasswordlessUser.ts, useInteractiveRegistration.ts): an empty `POST /_matrix/client/v3/register` on the
+    homeserver, then one with a random user name and password, its flows read from the 401: one of `m.login.dummy` and `m.login.terms`
+    only is passed with `m.login.dummy`, a captcha's is answered with no captcha (refused), an email's or a token's is never gone on
+    with (the page waits for ever, as Element Call's does); the session kept as Element Call keeps a guest's (`passwordlessUser`
+    true, `tempPassword`), the display name set on the homeserver, and the call's room as below; a refused registration shows Join as
+    guest. Without a session and without `displayName`, Join as guest (`joincall_displayName`, `joincall_joincall`); with one, as the
+    call's Matrix room is
     set (EcStub.room): `public`, the lobby (the header with the call's name, the footer with `incall_mute` and `incall_videomute`,
     role="switch" and aria-checked, and `incall_leave`, then `lobby_joinCall`, "Join call"); `knock`, the same with "Request to join
     call", which, pressed, is disabled until the test lets the room in (EcStub.admit: the lobby again) or refuses it (EcStub.deny:
@@ -23,7 +30,8 @@ What it answers, as Element Call's own sources say (read 2026-12-08, main at 470
     call server (`/assets/locale-<lang>.json`, Element Call's own strings for the keys the room reads, LOCALES: English and French; any
     other language is a 404, and the page is in English). Its end views, the call-ended page and the reconnecting notice are in the
     page's language.
-- The homeserver: `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
+- The homeserver: `POST /_matrix/client/v3/register` as EcStub.registration says (`open`, `off`: 403, `captcha`, `token`, `email`,
+  `hangs`: no answer), `PUT /_matrix/client/v3/profile/<user>/displayname` (EcStub.display_names), `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
   or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know, or
   EcStub.logout_status, or no answer at all with EcStub.logout_hangs), `GET /_matrix/client/versions`, with the CORS headers a homeserver sends (the page is on another origin).
 - A server named in EcStub.down cannot be reached: each of its requests fails as a refused connection.
@@ -211,7 +219,37 @@ APP_JS = r"""
       lockMic: () => { media.micLocked = true; media.mic = false; parts.mic.__paint(); },
     };
   }
+  async function register(name) {
+    root.innerHTML = "<div><h1>Loading…</h1></div>";
+    const base = config["default_server_config"]["m.homeserver"]["base_url"];
+    const post = (body) => fetch(base + "/_matrix/client/v3/register", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                                        body: JSON.stringify(body) });
+    try {
+      await post({}).catch(() => null);          // the privacy policy and the captcha's key, as Element Call asks first
+      const username = "guest" + Math.random().toString(36).slice(2, 10), password = "pw-" + Math.random().toString(36).slice(2);
+      let answer = await post({ username, password });
+      if (answer.status === 401) {
+        const flows = (await answer.json()).flows || [];
+        const alone = flows.find((f) => f.stages.every((s) => s === "m.login.dummy" || s === "m.login.terms"));
+        if (alone) answer = await post({ username, password, auth: { type: "m.login.dummy", session: "s1" } });
+        else if (flows.some((f) => f.stages.includes("m.login.recaptcha"))) {
+          answer = await post({ username, password, auth: { type: "m.login.recaptcha", response: "", session: "s1" } });
+        } else return;                           // an email or a token: Element Call never goes on
+      }
+      if (!answer.ok) throw new Error("refused");
+      const data = await answer.json();
+      localStorage.setItem("matrix-auth-store", JSON.stringify({ user_id: data.user_id, device_id: data.device_id,
+        access_token: data.access_token, passwordlessUser: true, tempPassword: password }));
+      await fetch(`${base}/_matrix/client/v3/profile/${encodeURIComponent(data.user_id)}/displayname`, { method: "PUT",
+        headers: { Authorization: "Bearer " + data.access_token, "Content-Type": "application/json" },
+        body: JSON.stringify({ displayname: name }) }).catch(() => null);
+      room();
+    } catch (e) {
+      guest();                                   // Element Call only logs the failure, and shows Join as guest
+    }
+  }
   function room() {
+    if (!session() && params().get("displayName")) { register(params().get("displayName")); return; }
     if (!session()) { guest(); return; }
     if (B.room === "missing") { errorView(t("error.call_not_found"), "That link doesn't appear to belong to any existing call."); return; }
     if (B.room === "banned") { errorView(t("group_call_loader.banned_heading"), "You have been banned from the room."); return; }
@@ -258,7 +296,7 @@ APP_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Element Ca
 </body></html>"""
 
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
+        "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS"}
 
 
 class EcStub:
@@ -284,6 +322,10 @@ class EcStub:
         self.held: List[Any] = []                 # the requests held so
         self.loads: List[Dict[str, Any]] = []     # what each page of the app found in the origin's storage
         self.language_files: List[str] = []       # the languages whose file the page asked for
+        self.ssla: Optional[str] = "https://legal.example.test/ssla.pdf"   # config.json's licence agreement (None: not named)
+        self.registration = "open"                # what the homeserver does with a guest's registration (see the module's words)
+        self.registered: List[str] = []           # the guests registered, by their user id
+        self.display_names: List[str] = []        # the display names set on the homeserver
 
     def admit(self) -> None:
         self.knock = "accepted"
@@ -322,8 +364,9 @@ class EcStub:
         path = parts.path
         if path == "/config.json":
             config: Dict[str, Any] = {"default_server_config": {"m.homeserver": {"base_url": f"https://{self.config_homeserver}",
-                                                                                 "server_name": "example.test"}},
-                                      "ssla": "https://element.io/legal/element-software-and-services-license-agreement"}
+                                                                                 "server_name": "example.test"}}}
+            if self.ssla is not None:
+                config["ssla"] = self.ssla
             if self.page.get("analytics"):
                 config["posthog"] = {"api_key": "phc_stub", "api_host": f"https://{self.page['analytics']}"}
             await self._json(route, 200, config)
@@ -370,6 +413,16 @@ class EcStub:
             self.tokens.add(token)
             await self._json(route, 200, {"user_id": self.user, "access_token": token, "device_id": f"DEVICE{len(self.logins)}"}, cors=True)
             return
+        if path == "/_matrix/client/v3/register" and request.method == "POST":
+            await self._register(route, request)
+            return
+        if path.startswith("/_matrix/client/v3/profile/") and path.endswith("/displayname") and request.method == "PUT":
+            try:
+                self.display_names.append(json.loads(request.post_data or "{}").get("displayname"))
+            except ValueError:
+                pass
+            await self._json(route, 200, {}, cors=True)
+            return
         if path == "/_matrix/client/versions" and request.method == "GET":
             await self._json(route, 200, {"versions": ["v1.11", "v1.12"]}, cors=True)
             return
@@ -389,3 +442,31 @@ class EcStub:
             await self._json(route, 200, {}, cors=True)
             return
         await self._json(route, 404, {"errcode": "M_UNRECOGNIZED"}, cors=True)
+
+    STAGES = {"open": ["m.login.terms", "m.login.dummy"], "captcha": ["m.login.recaptcha", "m.login.terms"],
+              "token": ["m.login.registration_token"], "email": ["m.login.email.identity"]}
+
+    async def _register(self, route, request) -> None:
+        """The Client-Server API's registration, as Synapse answers it for the setting EcStub.registration names."""
+        if self.registration == "hangs":
+            self.held.append(route)
+            return
+        if self.registration == "off":
+            await self._json(route, 403, {"errcode": "M_FORBIDDEN", "error": "Registration has been disabled"}, cors=True)
+            return
+        try:
+            body = json.loads(request.post_data or "{}")
+        except ValueError:
+            body = {}
+        auth = body.get("auth") or {}
+        if auth.get("type") == "m.login.dummy" and self.registration == "open":
+            user = f"@{body.get('username')}:example.test"
+            token = f"syt_guest_{len(self.registered) + 1}"
+            self.registered.append(user)
+            self.tokens.add(token)
+            await self._json(route, 200, {"user_id": user, "access_token": token, "device_id": f"GUEST{len(self.registered)}"}, cors=True)
+            return
+        answer: Dict[str, Any] = {"session": "s1", "flows": [{"stages": self.STAGES[self.registration]}], "params": {}}
+        if auth:
+            answer.update(errcode="M_UNAUTHORIZED", error="Captcha is required")
+        await self._json(route, 401, answer, cors=True)

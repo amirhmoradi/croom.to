@@ -15,7 +15,8 @@ playwright = pytest.importorskip("playwright.async_api")
 from croom.core.config import Config  # noqa: E402
 from croom.meeting.providers import build_provider  # noqa: E402
 from croom.meeting.providers.base import MeetingControlError, MeetingState  # noqa: E402
-from croom.meeting.providers.element_call import NO_ACCOUNT, NOT_AN_EC_LINK, ElementCallProvider, first_line  # noqa: E402
+from croom.meeting.providers.element_call import (DEFAULT_SSLA, NO_ACCOUNT, NOT_AN_EC_LINK, AgreementNeeded,  # noqa: E402
+                                                  ElementCallProvider, first_line)
 from tests.unit.meeting.element_call_stub import EcStub  # noqa: E402
 
 SERVER, HOMESERVER = "call.example.test", "matrix.example.test"
@@ -36,14 +37,15 @@ def kept_file(tmp_path):
     return str(tmp_path / "element-call-sign-out.json")
 
 
-async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=True, credentials=None, language="en"):
+async def provider_for(tmp_path, stub=None, servers=(SERVER, HOMESERVER), fast=True, credentials=None, language="en", guest=False):
     from croom.meeting.display import TvDisplay
     stub = stub or EcStub(pollMs=100)
     display = TvDisplay("about:blank", headless=True)
     await display.start()
     await stub.serve(display.context, "elsewhere.example.test", "posthog.example.test", "matrix.other.test")
     path = account_file(tmp_path, stub) if credentials is None else credentials
-    provider = ElementCallProvider(servers, credentials_path=path, display=display, language=language, kept_path=kept_file(tmp_path))
+    provider = ElementCallProvider(servers, credentials_path=path, display=display, language=language, kept_path=kept_file(tmp_path),
+                                   guest=guest)
     if fast:
         provider.CONFIRM_S, provider.WATCH_S, provider.LOST_READS, provider.RECONNECT_S = 1.5, 0.2, 5, 1
     await provider.initialize()
@@ -796,6 +798,196 @@ class TestTheEnd:
             await shutdown(provider)
 
 
+SSLA = "https://legal.example.test/ssla.pdf"
+
+
+def no_account(tmp_path):
+    return str(tmp_path / "none.json")
+
+
+class TestAsAGuest:
+    """Way (a) (spec 2026-12-08 Element Call, section 12): with Element Call guest join on, a call server whose homeserver is not the
+    room account's (or a room with no account) is joined as a guest the page registers, under the room's name, once a person accepted
+    the server's licence agreement at the table."""
+
+    async def test_the_first_join_stops_at_the_licence_agreement_and_registers_nothing(self, tmp_path):
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True)
+        try:
+            stub = provider._test_stub
+            with pytest.raises(AgreementNeeded) as raised:
+                await join(provider, display_name="Room 1")
+            assert raised.value.address == SSLA
+            assert str(raised.value) == (f"Element Call on {SERVER} lets a guest in under its Software and Services License Agreement, "
+                                         f"{SSLA}: joining as a guest accepts it")
+            assert provider.state == MeetingState.ERROR and provider.current_meeting.agreement == SSLA
+            assert stub.registered == [] and stub.logins == []
+            # only its config.json, read and sent back to the screensaver: no page of Element Call ran
+            assert {url for url in stub.requests if url.startswith(f"https://{SERVER}/")} == {f"https://{SERVER}/config.json"}
+            assert not provider._page.url.startswith(f"https://{SERVER}/")      # the screensaver is back
+        finally:
+            await shutdown(provider)
+
+    async def test_accepted_the_page_registers_the_room_under_its_name_and_joins(self, tmp_path, caplog):
+        caplog.set_level(logging.DEBUG)
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True)
+        try:
+            stub = provider._test_stub
+            info = await join(provider, display_name="Room 1", agreement=SSLA)
+            assert provider.state == MeetingState.CONNECTED and info.agreement == ""
+            assert len(stub.registered) == 1 and stub.display_names == ["Room 1"] and stub.logins == []
+            assert stub.pressed() == ["join"]                           # no sign-in page, no Join as guest form
+            assert not any("/login" in url for url in stub.requests)
+            assert await provider._page.evaluate("location.hash") == (f"#/standup?roomId=!abc123:example.test&password={KEY}"
+                                                                       "&lang=en&confineToRoom=true&displayName=Room%201")
+            assert "Joined Element Call on call.example.test as a guest" in caplog.text
+            # the guest's session ends with the meeting, as the room account's does, and nothing of it stays in the browser
+            await provider.leave_meeting()
+            assert stub.logouts == ["syt_guest_1"] and stub.tokens == set()
+            assert await storage_of(provider._page) == []
+            assert "syt_guest_1" not in caplog.text and "pw-" not in caplog.text and KEY not in caplog.text
+        finally:
+            await shutdown(provider)
+
+    async def test_an_agreement_changed_since_it_was_shown_is_asked_again(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.ssla = None                                                 # none named: Element Call's own
+        provider = await provider_for(tmp_path, stub, credentials=no_account(tmp_path), guest=True)
+        try:
+            with pytest.raises(AgreementNeeded) as raised:
+                await join(provider, agreement=SSLA)
+            assert raised.value.address == DEFAULT_SSLA
+            assert DEFAULT_SSLA == "https://static.element.io/legal/element-software-and-services-license-agreement-uk-1.pdf"
+            assert stub.registered == []
+        finally:
+            await shutdown(provider)
+
+    async def test_an_account_on_the_call_server_s_homeserver_wins_over_the_guest(self, tmp_path):
+        provider = await provider_for(tmp_path, guest=True)
+        try:
+            await join(provider)                                         # no agreement: the room is its own account here
+            stub = provider._test_stub
+            assert provider.state == MeetingState.CONNECTED
+            assert stub.logins == [{"user": "@room-1:example.test", "right": True}] and stub.registered == []
+        finally:
+            await shutdown(provider)
+
+    async def test_an_account_on_another_homeserver_joins_as_a_guest(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.homeserver = stub.config_homeserver = "matrix.other.test"          # the account file names matrix.example.test
+        provider = await provider_for(tmp_path, stub, servers=(SERVER, HOMESERVER, "matrix.other.test"), guest=True)
+        try:
+            await join(provider, agreement=SSLA)
+            assert provider.state == MeetingState.CONNECTED and stub.logins == [] and len(stub.registered) == 1
+        finally:
+            await shutdown(provider)
+
+    async def test_a_refused_account_never_turns_into_a_guest_join(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        provider = await provider_for(tmp_path, stub, credentials=account_file(tmp_path, stub, password="not the password"), guest=True)
+        try:
+            with pytest.raises(RuntimeError, match="^The homeserver matrix.example.test refused the room's Matrix account"):
+                await join(provider, agreement=SSLA)
+            assert stub.registered == []
+        finally:
+            await shutdown(provider)
+
+    @pytest.mark.parametrize("registration, words", [
+        ("off", "The homeserver matrix.example.test does not let guests register: turn on its registration, or give the room its own "
+                "Matrix account in Settings, Meetings"),
+        ("captcha", "The homeserver matrix.example.test asks a guest for a captcha, which the room cannot give: open its registration "
+                    "to guests without one, or give the room its own Matrix account in Settings, Meetings"),
+        ("token", "The homeserver matrix.example.test asks a guest for a registration token, which the room cannot give: open its "
+                  "registration to guests without one, or give the room its own Matrix account in Settings, Meetings"),
+        ("email", "The homeserver matrix.example.test asks a guest for an email address, which the room cannot give: open its "
+                  "registration to guests without one, or give the room its own Matrix account in Settings, Meetings"),
+    ])
+    async def test_a_homeserver_that_does_not_register_the_guest_is_said(self, tmp_path, registration, words):
+        stub = EcStub(pollMs=100)
+        stub.registration = registration
+        provider = await provider_for(tmp_path, stub, credentials=no_account(tmp_path), guest=True)
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                await join(provider, agreement=SSLA)
+            assert str(raised.value) == words
+            assert provider.state == MeetingState.ERROR and not provider._page.url.startswith(f"https://{SERVER}/")
+            assert "joincall" not in " ".join(stub.pressed())          # the Join as guest form is never filled
+        finally:
+            await shutdown(provider)
+
+    async def test_a_registration_that_never_ends_is_said_after_its_wait(self, tmp_path):
+        stub = EcStub(pollMs=100)
+        stub.registration = "hangs"
+        provider = await provider_for(tmp_path, stub, credentials=no_account(tmp_path), guest=True)
+        provider.SIGN_IN_TIMEOUT_S = 1
+        try:
+            with pytest.raises(RuntimeError, match=f"^Element Call on {SERVER} did not register the room as a guest within 1 seconds$"):
+                await join(provider, agreement=SSLA)
+        finally:
+            await shutdown(provider)
+
+    @pytest.mark.parametrize("room, words", [
+        ("private", "The call's Matrix room is private: Element Call lets only invited people in"),
+        ("refused", "Element Call on call.example.test could not open the call (Something went wrong): check the link, and that the "
+                    "call's Matrix room lets guests in (public, or asking to knock)"),
+    ])
+    async def test_a_call_a_guest_cannot_get_into_is_said_as_a_guest_s(self, tmp_path, room, words):
+        stub = EcStub(pollMs=100)
+        stub.room = room
+        provider = await provider_for(tmp_path, stub, credentials=no_account(tmp_path), guest=True)
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                await join(provider, agreement=SSLA)
+            assert str(raised.value) == words
+            assert stub.tokens == set()                                  # the guest signed out all the same
+        finally:
+            await shutdown(provider)
+
+    async def test_a_french_room_s_guest_joins_in_french(self, tmp_path):
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True, language="fr")
+        try:
+            await join(provider, agreement=SSLA)
+            assert provider.state == MeetingState.CONNECTED
+            assert await provider._page.evaluate("document.documentElement.lang") == "fr"
+            assert "fr" in provider._test_stub.language_files
+        finally:
+            await shutdown(provider)
+
+    async def test_a_guest_session_the_homeserver_did_not_end_is_kept_and_signed_out_at_the_next_join(self, tmp_path):
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path), guest=True)
+        try:
+            stub = provider._test_stub
+            await join(provider, agreement=SSLA)
+            stub.down = {HOMESERVER}
+            await provider.leave_meeting()
+            assert [(s["homeserver"], s["access_token"]) for s in kept(tmp_path)] == [(HOMESERVER, "syt_guest_1")]
+            stub.down = set()
+            await join(provider, agreement=SSLA)
+            assert stub.logouts == ["syt_guest_1"] and kept(tmp_path) == [] and stub.tokens == {"syt_guest_2"}
+        finally:
+            await shutdown(provider)
+
+    async def test_a_guest_session_a_crash_left_is_signed_out_at_the_homeserver_config_json_names(self, tmp_path):
+        stub = EcStub()
+        display, page = await crashed(tmp_path, stub, token="syt_guest_left")
+        try:
+            provider = ElementCallProvider((SERVER, HOMESERVER), credentials_path=no_account(tmp_path), display=display,
+                                           kept_path=kept_file(tmp_path), guest=True)
+            await provider.initialize()
+            await provider._sweep_task
+            assert stub.logouts == ["syt_guest_left"] and await storage_of(page) == []
+        finally:
+            await display.stop()
+
+    async def test_with_guest_join_off_a_room_without_an_account_is_told_so_before_the_tv_is_touched(self, tmp_path):
+        provider = await provider_for(tmp_path, credentials=no_account(tmp_path))
+        try:
+            with pytest.raises(RuntimeError, match=f"^{NO_ACCOUNT}$"):
+                await join(provider, agreement=SSLA)
+            assert provider._test_stub.requests == []
+        finally:
+            await shutdown(provider)
+
+
 class TestBuiltFromTheConfig:
     def test_the_provider_takes_the_room_s_list_and_key_file(self):
         config = Config.from_dict({"meeting": {"platforms": ["element_call"], "element_call_domains": ["CALL.example.test", HOMESERVER],
@@ -806,6 +998,11 @@ class TestBuiltFromTheConfig:
         assert provider._credentials_path == "/etc/croom/element-call-credentials.json"
         assert provider.can_handle_url(LINK) and provider.extract_meeting_id(LINK) == "standup"
         assert not provider.can_handle_url("https://call.example.org/room/#/standup")
+        assert provider._guest is False
+
+    def test_guest_join_is_the_room_s_setting(self):
+        config = Config.from_dict({"meeting": {"element_call_domains": [SERVER], "element_call_guest": True}})
+        assert build_provider("element_call", config)._guest is True
 
     def test_no_server_named_is_said_once(self, caplog):
         config = Config.from_dict({"meeting": {"platforms": ["element_call"]}})

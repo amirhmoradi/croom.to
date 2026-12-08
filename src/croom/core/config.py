@@ -224,6 +224,9 @@ class MeetingConfig:
     # (a server's redirect loads that one page first); empty until named.
     element_call_domains: List[str] = field(default_factory=list)
     element_call_credentials_path: str = ""  # /etc/croom/element-call-credentials.json on a room device: the room's Matrix account
+    # A guest the call's page registers on the homeserver, under the room's name, where the room's account is not on that homeserver (or
+    # the room has none), once a person accepted the server's licence agreement at the table (spec 2026-12-08 Element Call, section 12)
+    element_call_guest: bool = False
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -241,6 +244,7 @@ class MeetingConfig:
                                                      "meeting.nextcloud_talk_domains")
         self.element_call_domains = _jitsi_domains(_listed(self.element_call_domains, [], "meeting.element_call_domains"),
                                                    "meeting.element_call_domains")
+        self.element_call_guest = _flag(self.element_call_guest, False, "meeting.element_call_guest")
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -641,6 +645,7 @@ class Config:
                 "nextcloud_talk_domains": list(self.meeting.nextcloud_talk_domains),
                 "element_call_domains": list(self.meeting.element_call_domains),
                 "element_call_credentials_path": self.meeting.element_call_credentials_path,
+                "element_call_guest": self.meeting.element_call_guest,
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},

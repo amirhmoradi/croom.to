@@ -60,6 +60,8 @@ class MeetingInfo:
     locked: bool = False
     waiting: str = ""                                   # in the lobby state, what the room waits for: "start" (the meeting to begin) or
                                                         # "host" (to be let in); "" when the platform does not say (BigBlueButton does)
+    agreement: str = ""                                 # a join refused until a person accepts this licence agreement at the table (an
+                                                        # Element Call guest's, spec 2026-12-08 Element Call, section 12): its address
 
     def to_dict(self) -> Dict[str, Any]:
         return {
