@@ -126,7 +126,7 @@ export const SITE_FA: SiteCopy = {
     ],
     worksTitle: "امروز چه چیزی کار می‌کند و چه چیزی نه",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "جلسه‌ها",

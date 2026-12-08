@@ -120,7 +120,7 @@ export const SITE_FR: SiteCopy = {
     ],
     worksTitle: "Ce qui marche aujourd’hui, et ce qui ne marche pas",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "Réunions",

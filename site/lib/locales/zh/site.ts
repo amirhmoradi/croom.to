@@ -120,7 +120,7 @@ export const SITE_ZH: SiteCopy = {
     ],
     worksTitle: "现在能用什么，不能用什么",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "会议",

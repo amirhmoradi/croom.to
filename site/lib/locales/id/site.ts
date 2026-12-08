@@ -125,7 +125,7 @@ export const SITE_ID: SiteCopy = {
     ],
     worksTitle: "Yang sudah berfungsi hari ini, dan yang belum",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "Rapat",
