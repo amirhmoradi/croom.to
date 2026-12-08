@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "The hardware", body: "A Raspberry Pi or a PC that you bought, a TV and a USB camera. Each can be replaced by another, from any shop." },
     { title: "The software", body: "Every line is public, under the Apache 2.0 license. You may run it, read it, change it and keep your changes." },
     { title: "The management", body: "The dashboard runs on a computer of your own. There is no vendor portal to sign in to, and no Croom account." },
-    { title: "The keys", body: "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device. They are not sent to us: there is nowhere to send them." },
+    { title: "The keys", body: "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the password or secret of the folder or webhook the notes may be sent to, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device. They are not sent to us: there is nowhere to send them." },
     { title: "The switch", body: "There is no license to renew. A room asks nobody's permission to start a meeting." },
   ],
   dependTitle: "Who a room depends on",
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Does Croom send data to its makers?",
-      a: "No. There are no Croom servers, no account and no telemetry of ours. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub, or the mirror you name, for updates, and to the speech service and the language model you chose, if you switch Meeting notes on. And to the mail relay you name, when someone at the table asks for the notes to be mailed.",
+      a: "No. There are no Croom servers, no account and no telemetry of ours. A room talks to the meeting services, to its calendar, to your own dashboard and to GitHub, or the mirror you name, for updates, and to the speech service and the language model you chose, if you switch Meeting notes on. And to the mail relay you name, when someone at the table asks for the notes to be mailed, and to the folder or webhook you name, when someone asks for them to be sent there.",
     },
     {
       q: "Is Croom suited to regulated sectors and confidential work?",

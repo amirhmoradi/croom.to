@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "El hardware", body: "Una Raspberry Pi o un PC que has comprado tú, un televisor y una cámara USB. Cada pieza se puede cambiar por otra, de cualquier tienda." },
     { title: "El software", body: "Cada línea es pública, bajo la licencia Apache 2.0. Puedes ejecutarlo, leerlo, cambiarlo y quedarte con tus cambios." },
     { title: "La gestión", body: "El panel de control funciona en un ordenador tuyo. No hay ningún portal de un proveedor en el que iniciar sesión, ni cuenta de Croom." },
-    { title: "Las claves", body: "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la contraseña del bróker MQTT, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala. No se nos envían: no hay adónde enviarlas." },
+    { title: "Las claves", body: "La clave del calendario o la contraseña de tu propio servidor de calendario, las claves de Zoom, la clave de Azure Communication Services para Teams, la clave de un servidor Jitsi Meet que la pida, las claves de los servicios de notas de reunión y la contraseña del relé de correo, la contraseña o el secreto de la carpeta o el webhook al que pueden enviarse las notas, la contraseña del bróker MQTT, la clave de emparejamiento del televisor, la clave propia de la sala para el panel de control y la clave de su propia autoridad de certificación para HTTPS se quedan en el dispositivo de la sala. No se nos envían: no hay adónde enviarlas." },
     { title: "El interruptor", body: "No hay licencia que renovar. Una sala no le pide permiso a nadie para empezar una reunión." },
   ],
   dependTitle: "De quién depende una sala",
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "¿Croom envía datos a quienes lo hacen?",
-      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría nuestra. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub, o el espejo que indiques, para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión. Y con el relé de correo que indiques, cuando alguien en la mesa pide enviar las notas por correo.",
+      a: "No. No hay servidores de Croom, ni cuenta, ni telemetría nuestra. Una sala habla con los servicios de reuniones, con su calendario, con tu propio panel de control y con GitHub, o el espejo que indiques, para las actualizaciones, y también con el servicio de voz a texto y el modelo de lenguaje que elegiste, si activas las notas de reunión. Y con el relé de correo que indiques, cuando alguien en la mesa pide enviar las notas por correo, y con la carpeta o el webhook que indiques, cuando alguien pide enviarlas allí.",
     },
     {
       q: "¿Es Croom adecuado para sectores regulados y trabajo confidencial?",

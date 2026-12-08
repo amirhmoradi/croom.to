@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "Perangkat keras", body: "Raspberry Pi atau PC yang Anda beli sendiri, sebuah TV, dan kamera USB. Masing-masing bisa diganti dengan yang lain, dari toko mana pun." },
     { title: "Perangkat lunak", body: "Setiap barisnya terbuka untuk umum, dengan lisensi Apache 2.0. Anda boleh menjalankannya, membacanya, mengubahnya, dan menyimpan perubahan Anda." },
     { title: "Pengelolaan", body: "Dasbor berjalan di komputer milik Anda sendiri. Tidak ada portal vendor tempat Anda harus login, dan tidak ada akun Croom." },
-    { title: "Kunci", body: "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi broker MQTT, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan. Kunci itu tidak dikirim kepada kami: memang tidak ada tempat untuk mengirimnya." },
+    { title: "Kunci", body: "Kunci kalender atau kata sandi server kalender Anda sendiri, kunci Zoom, kunci Azure Communication Services untuk Teams, kunci server Jitsi Meet yang memintanya, kunci layanan catatan rapat dan kata sandi relay email, kata sandi atau rahasia folder atau webhook tujuan pengiriman catatan, kata sandi broker MQTT, kunci pairing TV, kunci dasbor milik ruangan itu sendiri, dan kunci otoritas sertifikat milik ruangan itu sendiri untuk HTTPS tetap di perangkat ruangan. Kunci itu tidak dikirim kepada kami: memang tidak ada tempat untuk mengirimnya." },
     { title: "Sakelar", body: "Tidak ada lisensi yang perlu diperpanjang. Ruangan tidak meminta izin siapa pun untuk memulai rapat." },
   ],
   dependTitle: "Pada siapa sebuah ruangan bergantung",
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
-      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri yang dikirim kepada kami. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub, atau mirror yang Anda tentukan, untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
+      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri yang dikirim kepada kami. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub, atau mirror yang Anda tentukan, untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email, dan dengan folder atau webhook yang Anda tentukan, saat seseorang meminta catatan dikirim ke sana.",
     },
     {
       q: "Apakah Croom cocok untuk sektor yang diatur ketat dan pekerjaan yang bersifat rahasia?",
