@@ -214,6 +214,7 @@ class NextcloudTalkProvider(MeetingProvider):
         self._magnifier = Magnifier()
         self._reading: Dict[str, Any] = {}
         self._room: Dict[str, Any] = {}
+        self._was_in = False          # the room API has answered for the room as a participant of the conversation
 
     @property
     def name(self) -> str:
@@ -415,7 +416,8 @@ class NextcloudTalkProvider(MeetingProvider):
 
     def _left_words(self) -> str:
         if self._login(self._left_for):
-            return NOT_FOR_GUESTS
+            # Talk 25's page goes to the login page when its guest is removed (a real run, 2026-12-08)
+            return REMOVED if self._was_in else NOT_FOR_GUESTS
         _, host = self._listed(self._left_for)
         return OFF_LIST.format(host=host or "another server")
 
@@ -553,7 +555,7 @@ class NextcloudTalkProvider(MeetingProvider):
                     api_at = time.monotonic() + (self.API_S if waiting else self.API_JOINING_S)
                     if status == 200:
                         if not seen:
-                            seen = True
+                            seen = self._was_in = True
                             lang = str(reading.get("lang") or "")
                             if lang and not lang.startswith("en"):
                                 raise RuntimeError(NOT_ENGLISH)
