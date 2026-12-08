@@ -130,7 +130,7 @@ export const GUIDES_ID: Guide[] = [
       },
       {
         q: "Bisakah ruangan bergabung ke Microsoft Teams atau Webex?",
-        a: "Webex, belum. Teams, bisa, jika organisasi Anda menyiapkan Azure Communication Services; diuji dengan simulasi, belum pernah di rapat sungguhan. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
+        a: "Webex, tidak. Teams, bisa, jika organisasi Anda menyiapkan Azure Communication Services; diuji dengan simulasi, belum pernah di rapat sungguhan. Ruangan bergabung ke Zoom dan Google Meet. Untuk panggilan lain, Laptop mode bisa meminjamkan kamera dan TV ruangan ke laptop di meja, di ruangan yang dilengkapi switch USB-nya.",
       },
     ],
     updated: "2026-11-29",

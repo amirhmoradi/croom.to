@@ -21,10 +21,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "フランス政府が職員のために作ったオープンソースのビデオサービス La Suite Meet の通話に、自分でホストするサーバー、または指定したサーバーで参加できるようにします。",
   },
-  "webex": {
-    title: "Webex",
-    body: "会議室そのものから、Webex のミーティングに参加できるようにします。現在は、Laptop mode がこれらの通話をカバーしています。",
-  },
   "settings-in-more-languages": {
     title: "Settings（設定）をほかの言語でも",
     body: "ドアサイン、テレビのページ、テーブルのふだん使う画面は、会議室の言語で表示されます。Settings（設定）と、会議室のソフトウェアが出すメッセージは、まだ英語のままです。",
