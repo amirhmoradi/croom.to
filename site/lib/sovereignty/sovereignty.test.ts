@@ -77,7 +77,7 @@ describe("sovereignty", () => {
     const inHouse = c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a;
     expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet, BigBlueButton, La Suite Meet, Nextcloud Talk or Element Call server that you host.");
     expect(inHouse).toContain("The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only.");
-    expect(inHouse).toContain("And for Element Call on a server of yours, a join tested against a stand-in, and its servers in containers.");
+    expect(inHouse).toContain("And for Element Call on a server of yours, a join tested against a stand-in, and made once in containers, alone in the call.");
     expect(inHouse).toContain("A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them");
     expect(inHouse).toContain("not yet in a real room");
     expect(c.whatIf[0].a).toContain("A Zoom or Google Meet call needs the internet");
@@ -105,11 +105,11 @@ describe("sovereignty", () => {
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."
     );
-    // Element Call, in the same six places and in the keys (its Matrix account's password), now that it is built: tested against a stand-in, and its servers' answers (sign-in,
-    // sign-out, server checks) against a real Element Call, Synapse and LiveKit in containers; never in a call on a real server.
+    // Element Call, in the same six places and in the keys (its Matrix account's password), now that it is built: tested against a stand-in, and joined once
+    // through Element Call's own page in a real Element Call, Synapse and LiveKit in containers, alone in the call (T-012); never in a call with anyone else.
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("Element Call")).length, lang).toBe(7);
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
-      "It also joins Element Call on servers you name, signed in as the room's own Matrix account, or as a guest its page registers there; that join is tested against a stand-in, and its servers' answers in containers, never in a call on a real server."
+      "It also joins Element Call on servers you name, signed in as the room's own Matrix account, or as a guest its page registers there; that join is tested against a stand-in, and was made once in containers through Element Call's own page, alone in the call with a made-up camera and microphone, never in a call with anyone else."
     );
     // Confidential work: the strengths are said with what is not done yet, and nothing names a sector it may not.
     expect(c.fitLimits).toContain("Croom holds no certification, has had no independent security audit and has not been tried on real hardware");
