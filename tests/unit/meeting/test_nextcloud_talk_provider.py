@@ -34,7 +34,8 @@ async def provider_for(stub=None, servers=(SERVER,)):
     await stub.serve(display.context, "elsewhere.example.test")
     provider = NextcloudTalkProvider(servers, room_name="Room 1", display=display)
     provider.POLL_S, provider.API_S, provider.API_JOINING_S, provider.PRESS_POLL_S = 0.05, 0.3, 0.1, 0.05
-    provider.CONFIRM_S, provider.BUTTON_WAIT_S, provider.LOST_READS = 1.5, 3, 5
+    # As on a TV (10 reads of 1 s against the API every 5 s), a page lost for LOST_READS outlasts one API_S: the API says why first
+    provider.CONFIRM_S, provider.BUTTON_WAIT_S, provider.LOST_READS = 1.5, 3, 10
     await provider.initialize()
     provider._test_display, provider._test_stub = display, stub
     return provider

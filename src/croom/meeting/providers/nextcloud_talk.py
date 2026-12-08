@@ -384,9 +384,14 @@ class NextcloudTalkProvider(MeetingProvider):
         return int(answer.get("status") or 0), answer.get("data")
 
     async def _room_state(self) -> Tuple[int, Dict[str, Any]]:
-        """The room's state in the conversation (GET .../room/{token}): (status, its fields, or {})."""
+        """The room's state in the conversation (GET .../room/{token}): (status, its fields, or {}). A 200 for a session that is no
+        participant is (404, {}): Talk finds a public conversation for any session and answers one that has not joined it yet, or was
+        removed, with its defaults (no attendee, `lobbyState` 0, `canStartCall` false), which say nothing of the conversation."""
         status, data = await self._ocs(f"v4/room/{self._link.token}")
-        return status, data if isinstance(data, dict) else {}
+        room = data if isinstance(data, dict) else {}
+        if status == 200 and not int(room.get("attendeeId") or 0):
+            return 404, {}
+        return status, room
 
     async def _fresh_origin(self) -> None:
         """Everything the browser keeps for the server's origin, cleared (spec, decision 15): cookies, local and session storage,
