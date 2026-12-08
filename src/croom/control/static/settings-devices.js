@@ -118,7 +118,9 @@
       const version = make("p", "software-version", isSign(device) ? signVersion(device)
         : W.versionWords(device.version, device.running && device.running.date, null));
       const newest = make("p", "software-newest");
-      if (device.error) newest.textContent = device.error;
+      if (device.source_differs) newest.textContent = device.source_differs;   // its agent updates from another source: nothing offered
+      else if (device.error) newest.textContent = device.error;
+      else if (!isSign(device) && W.heldWords(device)) newest.textContent = W.heldWords(device);
       else if (device.up_to_date) newest.textContent = "Up to date";
       else if (device.newest) newest.textContent = newestWords(device);
       newest.classList.toggle("software-current", Boolean(device.up_to_date));
@@ -157,7 +159,7 @@
       const row = make("div", "software-update-row");
       const update = button("Update", "primary software-update device-update", "refresh-cw");
       const cannot = device.cannot || {};
-      update.hidden = !(device.newest && device.up_to_date === false) || Boolean(device.job) || Boolean(cannot.update);
+      update.hidden = !(device.newest && device.up_to_date === false) || Boolean(device.job) || Boolean(cannot.update) || Boolean(device.source_differs);
       reboot.hidden = Boolean(cannot.reboot);
       const limits = make("p", "note device-cannot", cannotWords(device));
       limits.hidden = !limits.textContent;

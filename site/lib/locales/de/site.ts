@@ -357,7 +357,7 @@ export const SITE_DE: SiteCopy = {
           "Dem Mail-Relay, das du angibst, nur wenn jemand am Tisch darum bittet, die Notizen einer Besprechung per E-Mail an die Person zu schicken, die die Buchung organisiert hat. Das Senden der Notizen per E-Mail ist standardmäßig aus und nur an einer Simulation eines Mailservers getestet.",
           "Dem MQTT-Broker, den du angibst, nur wenn du die Gebäudesysteme einschaltest: ob der Raum gebucht und belegt ist, wie viele Personen darin sind, solange sie gezählt werden, und wann seine nächste Buchung beginnt (ihr Titel nur, wenn du es erlaubst). Nie ein Bild oder ein Ton. Das ist standardmäßig aus und an einer Simulation eines Brokers getestet, und einmal mit Mosquitto und Home Assistant in Containern.",
           "Deinem eigenen Dashboard, falls du eines betreibst. Es gibt nichts weiter, außer du gibst ihm einen Webhook für Warnungen: Dann schickt es diesem Webhook den Namen eines Raums und wann der Raum offline ging oder zurückkam.",
-          "GitHub, um nach einer neueren Version von Croom zu suchen.",
+          "GitHub oder der Mirror, den du angibst, um nach einer neueren Version von Croom zu suchen.",
           "Dem öffentlichen Feed von ESPN, nur wenn du auf dem Türschild Football-Ergebnisse einschaltest. Sie sind standardmäßig aus.",
         ],
       },

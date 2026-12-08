@@ -356,7 +356,7 @@ export const SITE_ID: SiteCopy = {
           "Relay email yang Anda tentukan, hanya saat seseorang di meja meminta catatan rapat dikirim lewat email ke penyelenggara pemesanan. Pengiriman catatan lewat email mati secara bawaan, dan hanya diuji dengan simulasi server email.",
           "Broker MQTT yang Anda tentukan, hanya jika Anda menyalakan sistem gedung: apakah ruangan sedang dipesan dan dipakai, berapa orang di dalamnya selama penghitungan menyala, dan kapan pemesanan berikutnya dimulai (judulnya hanya jika Anda mengizinkan). Tidak pernah gambar atau suara. Mati secara bawaan, dan diuji dengan simulasi broker, serta sekali dengan Mosquitto dan Home Assistant di dalam kontainer.",
           "Dasbor Anda sendiri, jika Anda menjalankannya. Dasbor tidak meneruskan apa pun, kecuali Anda memberinya webhook untuk peringatan: lalu dasbor mengirim ke webhook itu nama ruangan, dan kapan ruangan itu offline atau kembali.",
-          "GitHub, untuk mencari versi Croom yang lebih baru.",
+          "GitHub, atau mirror yang Anda tentukan, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
         ],
       },

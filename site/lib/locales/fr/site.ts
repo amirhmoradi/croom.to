@@ -351,7 +351,7 @@ export const SITE_FR: SiteCopy = {
           "Le relais de courriel que vous indiquez, uniquement quand une personne à la table demande que les notes d’une réunion soient envoyées à l’organisateur de la réservation. L’envoi des notes par courriel est désactivé par défaut, et n’a été testé que sur un simulateur de serveur de courriel.",
           "Le broker MQTT que vous indiquez, uniquement si vous activez les systèmes du bâtiment : si la salle est réservée et occupée, combien de personnes s’y trouvent quand elles sont comptées, et quand commence sa prochaine réservation (son titre seulement si vous l’autorisez). Jamais une image ni un son. C’est désactivé par défaut, et n’a été testé que sur un simulateur de broker, et une fois avec Mosquitto et Home Assistant dans des conteneurs.",
           "Votre propre tableau de bord, si vous en avez un. Il ne transmet rien, sauf si vous lui donnez un webhook pour les alertes : il envoie alors à ce webhook le nom d’une salle, et le moment où elle s’est déconnectée ou est revenue.",
-          "GitHub, pour chercher une version plus récente de Croom.",
+          "GitHub, ou le miroir que vous indiquez, pour chercher une version plus récente de Croom.",
           "Le flux public d’ESPN, uniquement si vous activez les scores de football américain sur l’afficheur de porte. Ils sont désactivés par défaut.",
         ],
       },

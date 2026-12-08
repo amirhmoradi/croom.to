@@ -351,7 +351,7 @@ export const SITE_PT: SiteCopy = {
           "O relay de e-mail que você indicar, só quando uma pessoa na mesa pede que as notas de uma reunião sejam enviadas ao organizador da reserva. O envio das notas por e-mail vem desativado por padrão e foi testado só com o simulador de um servidor de e-mail.",
           "O broker MQTT que você indicar, só se você ativar os sistemas do prédio: se a sala está reservada e em uso, quantas pessoas há nela enquanto são contadas, e quando começa a sua próxima reserva (o título só se você permitir). Nunca uma imagem nem um som. Vem desativado por padrão e foi testado com o simulador de um broker, e uma vez com Mosquitto e Home Assistant em contêineres.",
           "O seu próprio painel de controle, se você tiver um. Ele não repassa nada, a não ser que você lhe dê um webhook para alertas: então envia a esse webhook o nome de uma sala, e quando ela ficou offline ou voltou.",
-          "O GitHub, para procurar uma versão mais nova do Croom.",
+          "O GitHub, ou o espelho que você indicar, para procurar uma versão mais nova do Croom.",
           "O feed público da ESPN, só se você ativar os placares de futebol americano na placa da porta. Eles vêm desativados por padrão.",
         ],
       },

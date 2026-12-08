@@ -119,9 +119,12 @@ describe("sovereignty", () => {
     for (const lang of LANG_CODES) {
       const l = SOVEREIGNTY_COPY[lang];
       expect(l.others.filter((t) => t.body.includes("CalDAV") && t.body.includes("Radicale") && t.body.includes("Nextcloud")).length, lang).toBe(1);
-      // the roadmap sentence, right after the one on updates from GitHub, now starts with BigBlueButton
-      const gap = l.fitLimits.indexOf("BigBlueButton") - l.fitLimits.lastIndexOf("GitHub") - "GitHub".length;
-      expect(gap, lang).toBeGreaterThan(0);
+      // the roadmap sentence, after the ones on updates (from GitHub, or a mirror tested against Forgejo), now starts with BigBlueButton
+      const at = l.fitLimits.indexOf("BigBlueButton");
+      const gap = at - Math.max(l.fitLimits.lastIndexOf(".", at), l.fitLimits.lastIndexOf("。", at)) - 1;
+      expect(l.fitLimits.lastIndexOf("GitHub", at), lang).toBeGreaterThan(-1);
+      expect(l.fitLimits.lastIndexOf("Forgejo", at), lang).toBeGreaterThan(l.fitLimits.lastIndexOf("GitHub", at));
+      expect(gap, lang).toBeGreaterThanOrEqual(0);
       expect(gap, lang).toBeLessThan(15);
     }
     // The one licensed plan that is free is named where the fee is.

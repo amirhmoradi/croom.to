@@ -55,7 +55,7 @@
     <div class="link">HTTP :8080<br>page, status, bookings, check-in</div>
     <div class="node main"><p class="kicker">Behind the TV</p><h3>TV Pi · croom</h3><p>Serves the page, keeps bookings, answers check-ins, hands out jobs.</p></div>
     <div class="link">HTTPS<br>events, releases</div>
-    <div class="node"><p class="kicker">Outside</p><h3>Google or Microsoft 365, and GitHub</h3><p>The room calendar; door sign releases for updates.</p></div>
+    <div class="node"><p class="kicker">Outside</p><h3>Google or Microsoft 365, and GitHub</h3><p>The room calendar; door sign releases for updates (or the organization's own list of releases, when root names a mirror).</p></div>
   </div>
 
   <div class="grid c4">
@@ -340,7 +340,7 @@ sudo systemctl start croom</pre>
   <h3 class="sub">How an update runs</h3>
   <ol class="steps">
     <li><span class="ui">Update</span> (or <span class="ui">Update all</span>, which does touch Pis and door signs first and the TV Pi last) asks the TV Pi for release N.</li>
-    <li>The TV Pi downloads <span class="chip">app-release.apk</span> from the GitHub release <span class="chip">door-sign-N</span>, checks its size, SHA-256 and that it is an APK, and keeps it in <span class="chip">/var/lib/croom/door-sign/</span> (two newest kept).</li>
+    <li>The TV Pi downloads <span class="chip">app-release.apk</span> from the GitHub release <span class="chip">door-sign-N</span>, checks its size, SHA-256 and that it is an APK, and keeps it in <span class="chip">/var/lib/croom/door-sign/</span> (two newest kept). When root names a mirror in <span class="chip">/etc/croom/update-source.json</span>, the APK comes from the organization's own list of releases instead (its format is in the reference, Updates from a mirror of your own), or, with no list named, door sign updates are off: "Door sign updates are off: no source for them is named".</li>
     <li>The panel fetches it from <span class="chip">GET /api/devices/apk/N</span>, checks size and SHA-256, that it is the door sign app, newer, and signed with the same key.</li>
     <li>It installs without asking anyone (up to 3 minutes), restarts, and reports "Updated to version N".</li>
   </ol>

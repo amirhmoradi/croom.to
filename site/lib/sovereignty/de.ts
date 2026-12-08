@@ -67,7 +67,7 @@ const COPY: SovereigntyCopy = {
     { title: "Der Kalender", body: "Ein Raum liest Google Kalender, Microsoft 365 oder einen Kalender auf einem eigenen Server, der CalDAV spricht, etwa Nextcloud: Dann bleibt auch der Kalender auf deinen Rechnern. Das ist an einer Simulation und an Radicale und Nextcloud in Containern getestet, noch nicht in einem echten Raum. Er läuft auch ohne Kalender: Der Beitritt geht dann über einen Link oder eine Meeting-ID." },
     { title: "Die Regeln der Meeting-Dienste", body: "Um Zoom beizutreten, braucht ein Raum die Schlüssel einer Meeting-SDK-App von Zoom. Zoom prüft diese App, bevor sie Meetings beitreten darf, die andere Konten hosten." },
     { title: "KI-Dienste, wenn du einen gehosteten wählst", body: "Besprechungsnotizen können mit einem Modell in deinem eigenen Netzwerk laufen, und dann verlässt nichts das Netzwerk. Ein gehosteter Anbieter erhält den Ton oder die Worte jedes Meetings, für das er genutzt wird." },
-    { title: "Updates", body: "Ein Raum sucht auf GitHub nach einer neueren Version von Croom. Ist GitHub nicht erreichbar, läuft der Raum mit der Version weiter, die er hat." },
+    { title: "Updates", body: "Ein Raum sucht auf GitHub nach einer neueren Version von Croom. Mit Root-Zugang zum Raumcomputer kannst du stattdessen einen eigenen Git-Mirror angeben und Räume auf einer Version halten; das Türschild bezieht seine App dann aus einer Liste von Releases, die du bereitstellst, oder aktualisiert sich nicht. Ein Update braucht weiterhin den Python-Paketindex und den Download-Server von Playwright, oder eigene Mirrors davon. Ist die Quelle der Updates nicht erreichbar, läuft der Raum mit der Version weiter, die er hat." },
     { title: "Du", body: "Croom ist ein junges Projekt, ohne Firma dahinter und ohne Support-Hotline. Du installierst den Raum und kümmerst dich um ihn, oder du fragst jemanden, der es kann." },
   ],
   fitTitle: "Für Organisationen, die Vertrauliches schützen müssen",
@@ -78,7 +78,7 @@ const COPY: SovereigntyCopy = {
     { title: "Es sendet nichts an seine Macher", body: "Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Die Seite Datenschutz zeigt Zeile für Zeile, womit ein Raum spricht." },
     { title: "Nichts ändert sich, bevor du es sagst", body: "Ein Raum installiert eine neue Version nur, wenn jemand auf „Update“ drückt. Der Raumcomputer und der Raspberry Pi am Tisch kehren von selbst zur vorherigen Version zurück, wenn die neue nicht startet." },
   ],
-  fitLimits: "Ehrlich gesagt, was noch fehlt: Croom hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert. Seine Seiten stehen in deinem lokalen Netzwerk offen, über unverschlüsseltes HTTP, außer für einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, und seine Updates kommen von GitHub. BigBlueButton und La Suite Meet sowie Updates von einem eigenen Mirror stehen auf der Roadmap.",
+  fitLimits: "Ehrlich gesagt, was noch fehlt: Croom hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert. Seine Seiten stehen in deinem lokalen Netzwerk offen, über unverschlüsseltes HTTP, außer für einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, und seine Updates kommen von GitHub, sofern du keinen eigenen Mirror angibst. Updates von einem Mirror sind an einer Simulation und an Forgejo in einem Container getestet, nicht in einer echten Organisation, und Commits werden noch nicht auf ihre Signatur geprüft. BigBlueButton und La Suite Meet stehen auf der Roadmap.",
   whatIfTitle: "Wenn etwas schiefgeht",
   whatIf: [
     { q: "Die Internetverbindung fällt aus", a: "Die eigenen Seiten des Raums kommen vom Raumcomputer, in deinem Netzwerk. Tischbildschirm und Türschild lassen sich also weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting braucht das Internet, weil diese Dienste im Internet sind." },
@@ -105,7 +105,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Sendet Croom Daten an seine Macher?",
-      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest. Und mit dem Mail-Relay, das du angibst, wenn jemand am Tisch darum bittet, die Notizen per E-Mail zu schicken.",
+      a: "Nein. Es gibt keine Croom-Server, kein Konto und keine Telemetrie von uns. Ein Raum spricht mit den Meeting-Diensten, mit seinem Kalender, mit deinem eigenen Dashboard und, für Updates, mit GitHub oder dem Mirror, den du angibst, außerdem mit dem Spracherkennungsdienst und dem Sprachmodell, die du gewählt hast, wenn du Besprechungsnotizen einschaltest. Und mit dem Mail-Relay, das du angibst, wenn jemand am Tisch darum bittet, die Notizen per E-Mail zu schicken.",
     },
     {
       q: "Eignet sich Croom für regulierte Branchen und vertrauliche Arbeit?",

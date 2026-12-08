@@ -18,7 +18,7 @@ The door sign tells people in the hall whether the room is free, who has it and 
 
 - **SMT1019 panel** (by the door): App **to.croom.doorsign** shows **/sign** full screen and drives the light bar.
 - **TV Pi · croom** (behind the TV): Serves the page, keeps bookings, answers check-ins, hands out jobs.
-- **Google or Microsoft 365, and GitHub** (outside): The room calendar; door sign releases for updates.
+- **Google or Microsoft 365, and GitHub** (outside): The room calendar; door sign releases for updates (or the organization's own list of releases, when root names a mirror).
 - Link: HTTP :8080 page, status, bookings, check-in
 - Link: HTTPS events, releases
 
@@ -306,7 +306,7 @@ sudo systemctl start croom
 ### How an update runs
 
 1. **Update** (or **Update all**, which does touch Pis and door signs first and the TV Pi last) asks the TV Pi for release N.
-2. The TV Pi downloads `app-release.apk` from the GitHub release `door-sign-N`, checks its size, SHA-256 and that it is an APK, and keeps it in `/var/lib/croom/door-sign/` (two newest kept).
+2. The TV Pi downloads `app-release.apk` from the GitHub release `door-sign-N`, checks its size, SHA-256 and that it is an APK, and keeps it in `/var/lib/croom/door-sign/` (two newest kept). When root names a mirror in `/etc/croom/update-source.json`, the APK comes from the organization's own list of releases instead (its format is in the reference, Updates from a mirror of your own), or, with no list named, door sign updates are off: "Door sign updates are off: no source for them is named".
 3. The panel fetches it from `GET /api/devices/apk/N`, checks size and SHA-256, that it is the door sign app, newer, and signed with the same key.
 4. It installs without asking anyone (up to 3 minutes), restarts, and reports "Updated to version N".
 

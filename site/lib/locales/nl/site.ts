@@ -358,7 +358,7 @@ export const SITE_NL: SiteCopy = {
           "De mailrelay die je opgeeft, alleen als iemand aan tafel vraagt de notities van een vergadering naar de organisator van de boeking te mailen. Het mailen van de notities staat standaard uit, en is alleen getest met een nagebootste mailserver.",
           "De MQTT-broker die je opgeeft, alleen als je de gebouwsystemen aanzet: of de ruimte geboekt en in gebruik is, hoeveel mensen er zijn zolang ze geteld worden, en wanneer de volgende boeking begint (de titel alleen als je dat toestaat). Nooit een beeld of geluid. Dit staat standaard uit, en is getest met een nagebootste broker, en één keer met Mosquitto en Home Assistant in containers.",
           "Je eigen dashboard, als je er een hebt draaien. Het stuurt niets door, tenzij je het een webhook voor meldingen geeft: dan stuurt het die webhook de naam van een ruimte, en wanneer die offline ging of terugkwam.",
-          "GitHub, om naar een nieuwere versie van Croom te zoeken.",
+          "GitHub, of de mirror die je opgeeft, om naar een nieuwere versie van Croom te zoeken.",
           "De openbare feed van ESPN, alleen als je op het deurbord de uitslagen van American football aanzet. Die staan standaard uit.",
         ],
       },
