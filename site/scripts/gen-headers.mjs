@@ -165,8 +165,17 @@ const byLang = new Map();
 /** Hashes of each language's home page (/fr), which also answers at /fr/ (see the end of this file). */
 const homes = new Map();
 const HOME = new RegExp(`^/(${LANG_ALT})$`);
+// Next 16.5 splits a page's data into many back-to-back inline scripts
+// (`self.__next_f.push(…)`, up to 30 a page), each one a hash: the language's
+// line would no longer fit, nor would one exact rule per page fit Cloudflare's
+// 100 rules. Scripts with nothing between them run one after the other at the
+// same place: one script holding them all, in the same order, does the same.
+const FLIGHT_RUN = /(?:<script>self\.__next_f\.push\((?:(?!<\/script>)[\s\S])*<\/script>){2,}/g;
+const joinFlight = (html) =>
+  html.replace(FLIGHT_RUN, (run) => `<script>${[...run.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(";")}</script>`);
+
 for (const f of htmlFiles) {
-  const html = await readFile(f, "utf8");
+  const html = joinFlight(await readFile(f, "utf8"));
   const route = routeOf(f);
   if (isStub(html)) {
     // "features/index.html" is served at /features/ (with the slash).
