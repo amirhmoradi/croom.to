@@ -7,7 +7,7 @@ about how a room behaves. `CONTRIBUTING.md` has the contributor's path and what 
 
 - `src/croom/` is the room device's agent (Python 3.11+). The parts in use are `core`, `control`, `meeting`,
   `calendar`, `tv`, `devices`, `settings`, `admin`, `laptop`, `scores` and `dashboard/client.py`.
-- `src/croom/{ai,security,provisioning,monitoring,installer,integrations,ui}` and `src/croom-ui/` are code from the
+- `src/croom/{ai,security,provisioning,monitoring,installer,ui}` and `src/croom-ui/` are code from the
   first prototype that nothing uses. Do not build on them, do not describe them as features, and do not "fix" their
   tests in passing.
 - `src/croom-dashboard/` is the fleet dashboard (Node.js backend, React frontend).
