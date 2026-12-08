@@ -304,6 +304,9 @@ class NotesConfig:
     jitsi_servers: List[str] = field(default_factory=list)
     # Phase 4: the silence cut out of each piece on the room computer before it is sent (croom.notes.silence)
     cut_silence: bool = True
+    # 2026-12-08 (spec notes from Jitsi's transcription): in a call on one of jitsi_servers whose own transcription is running, take
+    # the server's lines instead of recording the call (croom.notes.lines). Off: the call is recorded, as phase 3 does.
+    jitsi_transcripts: bool = False
     # Phase 4: the notes also mailed to the organizer of the booking under way, when the person at the table ticks it (croom.notes.mail).
     # The relay's password is the key file's mail_password, never in this file.
     mail_enabled: bool = False
@@ -326,6 +329,7 @@ class NotesConfig:
         self.text_timeout_seconds = limit
         self.jitsi_servers = _jitsi_domains(_listed(self.jitsi_servers, [], "notes.jitsi_servers"), "notes.jitsi_servers")
         self.cut_silence = _flag(self.cut_silence, True, "notes.cut_silence")
+        self.jitsi_transcripts = _flag(self.jitsi_transcripts, False, "notes.jitsi_transcripts")
         self.mail_enabled = _flag(self.mail_enabled, False, "notes.mail_enabled")
         try:
             port = int(self.mail_port)

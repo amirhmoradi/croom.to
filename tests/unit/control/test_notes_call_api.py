@@ -58,7 +58,7 @@ async def test_in_a_call_on_a_listed_server_the_card_offers_notes_and_the_start_
     async with CallRoom(tmp_path, services) as room:
         status, card = await room.get("/api/notes")
         assert card["state"] == "ready" and card["can_start"] is True and card["refused"] is None
-        assert card["call"] == {"allowed": True, "server": SERVER, "name": NAME}
+        assert card["call"] == {"allowed": True, "server": SERVER, "name": NAME, "way": "recording"}
         status, card = await room.post("/api/notes/start")
         assert status == 200 and card["state"] == "listening" and card["call"]["name"] == NAME and card["code"]["link"]
         assert room.jitsi.told[0][:4] == (True, NAME, "Lab is taking notes of this meeting with an AI model. Tell the room if you "
@@ -147,3 +147,40 @@ async def test_notes_of_the_room_stop_when_the_room_goes_into_a_call_by_any_way(
         await room.service._notes_ending
         assert room.notes._outcome["why"] == "call" and not room.notes.taking
         await room.notes.written()
+
+
+class TranscribedJitsi(FakeJitsi):
+    """Spec 2026-12-08 (notes from Jitsi's transcription): a call whose Jitsi server transcribes it, and its lines."""
+
+    def __init__(self, room, server=SERVER):
+        super().__init__(room, server)
+        self.sink = None
+
+    def notes_transcribed(self):
+        return True
+
+    def notes_person(self, endpoint):
+        return {"local1": (True, NAME), "abc123": (False, "Anna Schmidt")}.get(endpoint)
+
+    async def notes_lines(self, sink):
+        self.sink = sink
+        return True
+
+
+async def test_in_a_transcribed_call_the_card_says_the_words_come_from_the_server_and_nothing_is_recorded(tmp_path, services):  # noqa: F811
+    async with CallRoom(tmp_path, services) as room:
+        room.config.jitsi_transcripts = True
+        room.jitsi = room.meeting.active_provider = TranscribedJitsi(room)
+        status, card = await room.get("/api/notes")
+        assert card["call"] == {"allowed": True, "server": SERVER, "name": NAME, "way": "lines"} and card["can_start"] is True
+        status, card = await room.post("/api/notes/start")
+        assert status == 200 and card["state"] == "listening" and card["call"]["way"] == "lines"
+        assert room.fake.calls == [] and room.jitsi.told[0][:2] == (True, NAME)
+        room.jitsi.sink({"messageID": "m1", "id": "abc123", "language": "en", "final": "We ship on Friday."})
+        status, card = await room.post("/api/notes/stop", {"write": True})
+        assert card["state"] == "writing" and card["outcome"]["from"] == SERVER
+        await room.notes.written()
+        assert room.notes.state == "written" and room.fake.calls == []
+        assert not any(isinstance(r, tuple) and r[0].endswith("/audio/transcriptions") for r in room.services.requests)
+        transcript = room.services.requests[-1][2]["messages"][1]["content"]
+        assert transcript == "00:00:00 On the call, Anna Schmidt: We ship on Friday."
