@@ -192,8 +192,8 @@ other 128 is "Can't check for updates right now".
   update**: its `origin` (`git remote get-url origin`) must follow the rules of 3.3 and its `branch` must be a branch name, or it refuses
   ("This touch Pi's update source is not an https:// address: run install-kiosk.sh on it once more").
 - The agent fetches `+refs/heads/<branch>:refs/remotes/origin/<branch>` with the environment of 3.3 (`GIT_ALLOW_PROTOCOL=https`,
-  `GIT_TERMINAL_PROMPT=0`) and asks `merge-base --is-ancestor` against it. Its clone is a full one, as today, so a 128 there is a failure
-  ("Can't reach ..."), never an absence. With the default it fetches `main` from GitHub and its words are today's ("Fetching main from
+  `GIT_TERMINAL_PROMPT=0`) and asks `merge-base --is-ancestor` against it. Its clone is a full one, as today: a fetch that fails is a failure
+  ("Can't reach ..."), and after a fetch that worked, a commit the clone does not have is not on the branch. With the default it fetches `main` from GitHub and its words are today's ("Fetching main from
   GitHub", "Can't reach GitHub (...)", "That version is not on main on GitHub"); with another source they name its host and branch
   ("That version is not on stable of git.example.org").
 - Its check-in tells the TV Pi its source URL and its branch (`"source": {"url", "branch"}`; a URL with credentials is refused, so it
@@ -201,7 +201,7 @@ other 128 is "Can't check for updates right now".
   and a trailing `.git` dropped), with its own, and the branch: two repositories on one server do not match. When they do not, the
   touch Pi's card says "The touch Pi updates from https://github.com/amirhmoradi/croom.to, main; the TV Pi from
   https://git.example.org/it/croom.to, main: run install-kiosk.sh on it with KIOSK_REPO_URL" and offers no **Update** for it. An agent
-  from before this change says nothing, and is taken as GitHub and `main` (which it is).
+  from before this change says nothing, and is taken as GitHub and `main`.
 
 ### 3.7 The door sign's APKs
 

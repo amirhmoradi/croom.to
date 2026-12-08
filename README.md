@@ -170,7 +170,7 @@ All of it:
 
 ## Privacy and security, plainly
 
-- **Your meetings stay between the room and the meeting platform.** Croom has no servers. The room device talks to Zoom, Google (or Microsoft, for a Microsoft 365 calendar) and your own dashboard, and asks GitHub whether there is a newer version. With the door sign's football scores switched on, it also reads ESPN's public feed. With joining Teams switched on, it talks to Microsoft's Azure Communication Services with your organisation's own key, and Microsoft's calling library, which runs the meeting in the room's page, sends its own telemetry to Microsoft. With Meeting notes switched on, it sends the sound of a meeting someone takes notes of to the speech service you chose, and its words to the language model you chose; and, when the person at the table asks for it, the notes to the booking's organizer through the mail relay you named. Nothing is sent to the Croom project.
+- **Your meetings stay between the room and the meeting platform.** Croom has no servers. The room device talks to Zoom, Google (or Microsoft, for a Microsoft 365 calendar) and your own dashboard, and asks GitHub, or the mirror you name, whether there is a newer version. With the door sign's football scores switched on, it also reads ESPN's public feed. With joining Teams switched on, it talks to Microsoft's Azure Communication Services with your organisation's own key, and Microsoft's calling library, which runs the meeting in the room's page, sends its own telemetry to Microsoft. With Meeting notes switched on, it sends the sound of a meeting someone takes notes of to the speech service you chose, and its words to the language model you chose; and, when the person at the table asks for it, the notes to the booking's organizer through the mail relay you named. Nothing is sent to the Croom project.
 - **The room's pages are open on your network.** Anyone who can reach the device on port 8080 can join, leave and control a meeting, and see the meeting's title, link and participants. That is by design, so a table screen and a door sign need no sign-in. Put the rooms on a network you trust. **Settings** is the one part behind a PIN.
 - **Plain HTTP, and HTTPS for a screen that trusts the room.** Over plain HTTP, on port 8080, the PIN and an uploaded key cross your network unencrypted. The same pages answer over HTTPS on port 8443, with a certificate from a certificate authority the room makes for itself: a table screen, a phone or a laptop is protected once it trusts that authority, and **Settings** can be kept to HTTPS. The door sign app is not on HTTPS yet, and none of it has been tried on real devices: see [HTTPS on the room's pages](docs/reference.md#https-on-the-rooms-pages).
 - **Keys stay on the device**, readable only by the room's user: the Google service-account key, the Zoom credentials, the Microsoft 365 client secret, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the meeting notes services' keys, the TV's pairing key, the room's key for the dashboard and the key of its own HTTPS certificate authority.
@@ -185,13 +185,14 @@ cloud, or run software nobody may read. That is where Croom fits best:
   Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines.
 - **It sends nothing to its makers.** No Croom servers, no account, no telemetry.
 - **Nothing changes until you say so.** A room installs a new version only when someone presses **Update**, and goes back by
-  itself if the new one does not start.
+  itself if the new one does not start. You can point your rooms at a mirror of the code on your own network, and hold them at
+  a version you name.
 
 What is not done yet, said plainly: Croom holds no certification, has had no independent security audit and has not been tried
-on real hardware; its pages are open on your local network as described above; updates come from GitHub; and a call on Zoom,
-Google Meet or Teams runs on those companies' servers. A calendar on your own server (CalDAV), BigBlueButton and La Suite Meet,
-and updates from a mirror of your own are on the [roadmap](https://croom.to/en/roadmap/), with the reasons in
-[a research note](docs/superpowers/research/2026-12-07-integrations-and-alternatives.md).
+on real hardware; its pages are open on your local network as described above; updates come from GitHub unless you name a
+mirror of your own, and commits are not signature-checked yet; and a call on Zoom, Google Meet or Teams runs on those companies'
+servers. A calendar on your own server (CalDAV), BigBlueButton and La Suite Meet are on the
+[roadmap](https://croom.to/en/roadmap/), with the reasons in [a research note](docs/superpowers/research/2026-12-07-integrations-and-alternatives.md).
 
 [SECURITY.md](SECURITY.md) has the full list of what Croom protects and what it does not yet. Found a security problem? Please tell the maintainers privately, through a [GitHub security advisory](https://github.com/amirhmoradi/croom.to/security/advisories/new), before opening a public issue.
 

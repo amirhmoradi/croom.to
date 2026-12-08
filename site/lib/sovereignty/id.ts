@@ -66,7 +66,7 @@ const COPY: SovereigntyCopy = {
     { title: "Kalender", body: "Ruangan membaca Google Calendar atau Microsoft 365. Ruangan juga berjalan tanpa kalender: bergabunglah dengan tautan atau ID rapat." },
     { title: "Aturan layanan rapat", body: "Untuk bergabung ke Zoom, ruangan memerlukan kunci sebuah aplikasi Zoom Meeting SDK. Zoom meninjau aplikasi itu sebelum aplikasi itu boleh bergabung ke rapat yang diselenggarakan akun lain." },
     { title: "Layanan AI, jika Anda memilih yang dihosting", body: "Catatan rapat bisa berjalan dengan model di jaringan Anda sendiri, dan dengan begitu tidak ada yang keluar dari jaringan itu. Penyedia yang dihosting menerima suara atau kata-kata dari setiap rapat yang memakainya." },
-    { title: "Pembaruan", body: "Ruangan mencari versi Croom yang lebih baru di GitHub. Jika GitHub tidak bisa dijangkau, ruangan tetap menjalankan versi yang dimilikinya." },
+    { title: "Pembaruan", body: "Ruangan mencari versi Croom yang lebih baru di GitHub. Dengan akses root ke komputer ruangan, Anda bisa menentukan mirror git milik Anda sendiri sebagai gantinya, dan menahan ruangan di satu versi; papan pintu lalu mengambil aplikasinya dari daftar rilis yang Anda sajikan, atau tidak diperbarui. Pembaruan tetap memerlukan indeks paket Python dan server unduhan Playwright, atau mirror keduanya yang Anda jalankan sendiri. Jika sumber pembaruan tidak bisa dijangkau, ruangan tetap menjalankan versi yang dimilikinya." },
     { title: "Anda", body: "Croom adalah proyek yang masih muda, tanpa perusahaan di belakangnya dan tanpa saluran dukungan. Anda sendiri yang menginstal dan merawat ruangan, atau Anda meminta orang yang bisa." },
   ],
   fitTitle: "Untuk organisasi yang harus menjaga kerahasiaan",
@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Tidak mengirim apa pun kepada pembuatnya", body: "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Halaman privasi mencantumkan dengan siapa ruangan berkomunikasi, baris demi baris." },
     { title: "Tidak ada yang berubah sebelum Anda memutuskannya", body: "Ruangan menginstal versi baru hanya saat seseorang menekan Update, dan kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan." },
   ],
-  fitLimits: "Terus terang soal yang belum selesai: Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan. Halaman ruangan terbuka di jaringan lokal Anda, lewat HTTP biasa kecuali sebuah layar memercayai otoritas sertifikat milik ruangan itu sendiri, dan pembaruannya datang dari GitHub. Kalender di server Anda sendiri, BigBlueButton dan La Suite Meet, serta pembaruan dari mirror milik Anda sendiri ada di rencana.",
+  fitLimits: "Terus terang soal yang belum selesai: Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan. Halaman ruangan terbuka di jaringan lokal Anda, lewat HTTP biasa kecuali sebuah layar memercayai otoritas sertifikat milik ruangan itu sendiri, dan pembaruannya datang dari GitHub kecuali Anda menentukan mirror milik Anda sendiri. Pembaruan dari mirror diuji dengan simulasi dan dengan Forgejo di container, belum di organisasi sungguhan, dan tanda tangan commit belum diperiksa. Kalender di server Anda sendiri, BigBlueButton dan La Suite Meet ada di rencana.",
   whatIfTitle: "Jika ada yang tidak beres",
   whatIf: [
     { q: "Koneksi internet terputus", a: "Halaman milik ruangan itu sendiri berasal dari komputer ruangan, di jaringan Anda, jadi layar meja dan papan pintu tetap bisa dibuka. Panggilan Zoom atau Google Meet memerlukan internet, karena layanan-layanan itu ada di internet." },
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Apakah Croom mengirim data kepada pembuatnya?",
-      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
+      a: "Tidak. Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri. Ruangan berhubungan dengan layanan rapat, kalendernya, dasbor Anda sendiri, dan GitHub, atau mirror yang Anda tentukan, untuk pembaruan, serta dengan layanan pengenalan suara dan model bahasa yang Anda pilih, jika Anda mengaktifkan catatan rapat. Juga dengan relay email yang Anda tentukan, saat seseorang di meja meminta catatan dikirim lewat email.",
     },
     {
       q: "Apakah Croom cocok untuk sektor yang diatur ketat dan pekerjaan yang bersifat rahasia?",

@@ -66,7 +66,7 @@ const COPY: SovereigntyCopy = {
     { title: "De agenda", body: "Een ruimte leest Google Agenda of Microsoft 365. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
     { title: "De regels van de vergaderdiensten", body: "Om deel te nemen aan Zoom heeft een ruimte de sleutels van een Zoom Meeting SDK-app nodig. Zoom beoordeelt die app voordat ze mag deelnemen aan vergaderingen die door andere accounts worden gehost." },
     { title: "AI-diensten, als je een gehoste kiest", body: "Vergadernotities kunnen draaien op een model op je eigen netwerk, en dan verlaat niets dat netwerk. Een gehoste aanbieder ontvangt het geluid of de woorden van elke vergadering waarvoor hij wordt gebruikt." },
-    { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Is GitHub niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
+    { title: "Updates", body: "Een ruimte zoekt op GitHub naar een nieuwere versie van Croom. Met root-toegang tot de computer van de ruimte kun je in plaats daarvan een eigen git-mirror opgeven, en ruimtes op een versie vasthouden; het deurbord haalt zijn app dan uit een lijst met releases die je zelf aanbiedt, of krijgt geen updates. Een update heeft nog steeds de Python-pakketindex en de downloadserver van Playwright nodig, of eigen mirrors daarvan. Is de bron van de updates niet bereikbaar, dan blijft de ruimte draaien op de versie die ze heeft." },
     { title: "Jij", body: "Croom is een jong project, zonder bedrijf erachter en zonder helpdesk. Je installeert en onderhoudt de ruimte zelf, of je vraagt het aan iemand die dat kan." },
   ],
   fitTitle: "Voor organisaties die dingen vertrouwelijk moeten houden",
@@ -77,7 +77,7 @@ const COPY: SovereigntyCopy = {
     { title: "Het stuurt niets naar zijn makers", body: "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. De privacypagina somt regel voor regel op waar een ruimte mee praat." },
     { title: "Niets verandert voordat jij het zegt", body: "Een ruimte installeert een nieuwe versie alleen als iemand op Update drukt, en keert vanzelf terug naar de vorige versie als de nieuwe niet start." },
   ],
-  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub. Een agenda op je eigen server, BigBlueButton en La Suite Meet, en updates van een eigen mirror staan op de roadmap.",
+  fitLimits: "Eerlijk over wat nog niet af is: Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware. De pagina's van een ruimte staan open op je lokale netwerk, over gewoon HTTP tenzij een scherm de eigen certificaatautoriteit van de ruimte vertrouwt, en de updates komen van GitHub, tenzij je een eigen mirror opgeeft. Updaten vanaf een mirror is getest met een nabootsing en met Forgejo in een container, niet in een echte organisatie, en de handtekening van commits wordt nog niet gecontroleerd. Een agenda op je eigen server, BigBlueButton en La Suite Meet staan op de roadmap.",
   whatIfTitle: "Als er iets misgaat",
   whatIf: [
     { q: "De internetverbinding valt weg", a: "De eigen pagina's van de ruimte komen van de computer van de ruimte, op je netwerk, dus het tafelscherm en het deurbord gaan nog steeds open. Voor een Zoom- of Google Meet-gesprek is internet nodig, want die diensten staan op internet." },
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Stuurt Croom gegevens naar zijn makers?",
-      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen.",
+      a: "Nee. Er zijn geen Croom-servers, er is geen account en er is geen telemetrie. Een ruimte praat met de vergaderdiensten, met haar agenda, met je eigen dashboard en met GitHub, of de mirror die je opgeeft, voor updates, en met de spraakdienst en het taalmodel die je hebt gekozen, als je vergadernotities aanzet. En met de mailrelay die je opgeeft, als iemand aan tafel vraagt de notities te mailen.",
     },
     {
       q: "Is Croom geschikt voor gereguleerde sectoren en vertrouwelijk werk?",

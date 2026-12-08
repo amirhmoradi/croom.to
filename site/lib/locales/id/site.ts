@@ -354,7 +354,7 @@ export const SITE_ID: SiteCopy = {
           "Layanan pengenalan suara dan model bahasa yang Anda pilih, hanya selama ruangan membuat catatan, dan saat seseorang menekan Check di Settings. Catatan rapat mati secara bawaan, dan hanya diuji dengan simulasi layanan tersebut.",
           "Relay email yang Anda tentukan, hanya saat seseorang di meja meminta catatan rapat dikirim lewat email ke penyelenggara pemesanan. Pengiriman catatan lewat email mati secara bawaan, dan hanya diuji dengan simulasi server email.",
           "Dasbor Anda sendiri, jika Anda menjalankannya.",
-          "GitHub, untuk mencari versi Croom yang lebih baru.",
+          "GitHub, atau mirror yang Anda tentukan, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
         ],
       },

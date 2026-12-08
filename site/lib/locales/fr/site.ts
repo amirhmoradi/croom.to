@@ -349,7 +349,7 @@ export const SITE_FR: SiteCopy = {
           "Le service de reconnaissance vocale et le modèle de langage que vous avez choisis, uniquement pendant qu’une salle prend des notes, et quand quelqu’un appuie sur Check dans « Settings ». Les notes de réunion sont désactivées par défaut, et n’ont été testées que sur des simulateurs de ces services.",
           "Le relais de courriel que vous indiquez, uniquement quand une personne à la table demande que les notes d’une réunion soient envoyées à l’organisateur de la réservation. L’envoi des notes par courriel est désactivé par défaut, et n’a été testé que sur un simulateur de serveur de courriel.",
           "Votre propre tableau de bord, si vous en avez un.",
-          "GitHub, pour chercher une version plus récente de Croom.",
+          "GitHub, ou le miroir que vous indiquez, pour chercher une version plus récente de Croom.",
           "Le flux public d’ESPN, uniquement si vous activez les scores de football américain sur l’afficheur de porte. Ils sont désactivés par défaut.",
         ],
       },
