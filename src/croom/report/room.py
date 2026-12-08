@@ -47,6 +47,10 @@ class Reporter:
         self._retrying: Optional[asyncio.Task] = None
         self._wake: Optional[asyncio.Event] = None
 
+    def settings(self) -> Any:
+        """Report a problem's settings as this reporter reads them."""
+        return self._config()
+
     def on(self) -> bool:
         config = self._config()
         return bool(config is not None and config.enabled)
