@@ -427,7 +427,7 @@ describe("pages", () => {
     const en = SITE_COPY.en.privacy.sections.find((s) => s.title === "What a room talks to");
     const item = (en && "items" in en && en.items ? [...en.items] : []).find((i) => i.startsWith("Element Call servers")) ?? "";
     expect(item).toBe(
-      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests to any other host in those calls, and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
+      "Element Call servers, only if you name them: the room signs in there as its own Matrix account, refuses the TV's requests addressed to any other host in those calls (a listed server can still redirect one there), and ends the join when the call's page goes to one; the call's sound and video go to the media server those servers name. Tested against a stand-in, and its servers' answers in containers."
     );
     expect(item).toContain("Tested against a stand-in");
     for (const l of LANG_CODES) {

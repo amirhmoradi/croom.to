@@ -11,7 +11,9 @@ file was not seen.
 
 Every host the TV's page reaches is on the room's list (meeting.element_call_domains): while the provider has the page, a page load, a
 request the call needs (the homeserver's /_matrix/ and the media server's authorization service) or a WebSocket to a host off the list
-ends the join, naming it; any other request off the list (analytics) is refused. The sound and picture travel over WebRTC to the
+ends the join, naming it; any other request off the list (analytics) is refused. The guard is a route, which sees a request's first
+address only: a request a listed server redirects to another host is followed (the page sends no policy that would stop it), and a
+page it redirects there loads, and is read and ended. The sound and picture travel over WebRTC to the
 addresses the media server gives, which a browser cannot filter by name.
 
 The Matrix session Element Call keeps in the browser's storage for the call server is ended on the homeserver (the Client-Server API's

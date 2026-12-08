@@ -139,7 +139,8 @@ class TestSettings:
         assert {"value": "element_call", "label": "Element Call"} in fields["meeting.platforms"]["choices"]
         servers = fields["meeting.element_call_domains"]
         assert (servers["label"], servers["kind"], servers["max_items"]) == ("Element Call servers", "list", 8)
-        assert ("in the call the room refuses the TV's requests to any other server, and ends the join when the call's page goes to one"
+        assert ("in the call the room refuses the TV's requests addressed to any other server (a listed server can still redirect one "
+                "there), and ends the join when the call's page goes to one"
                 in servers["help"]) and "reaches no other" not in servers["help"]
         assert fields["meeting.element_call_credentials_path"]["kind"] == "credential"
         assert page["values"]["meeting.element_call_domains"] == [] and "element_call" not in page["values"]["meeting.platforms"]

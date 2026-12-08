@@ -91,6 +91,8 @@ def test_no_copy_claims_that_no_page_off_the_list_loads():
     assert "a page of those meetings that leaves them ends the join, though a redirect from the server loads first." in readme_flat
     for manual in manuals:
         assert "a page of those meetings that leaves them ends the join (a redirect from the server loads first)" in manual
+    # the guard watches the page's address, not what the page asks for: said, never promised
+    assert "The room watches the page's address only: what the page itself asks for" in SECTION_FLAT
     help_text = BY_PATH["meeting.bigbluebutton_domains"].help
     assert help_text.endswith("and a page of the meeting that leaves them ends the join")
     for text in [FLAT, readme_flat, help_text] + manuals:

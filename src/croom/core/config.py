@@ -220,7 +220,8 @@ class MeetingConfig:
     nextcloud_talk_domains: List[str] = field(default_factory=list)
     # Element Call (spec 2026-12-08 Element Call): every host the TV's page reaches for a call, read as the Jitsi list is: the call server,
     # the homeserver its config.json names, the media server and its authorization service. A link is an Element Call call only on one of
-    # these; while the room has the call it refuses the TV's requests to any other host and ends the join when the page goes to one
+    # these; while the room has the call it refuses the TV's requests addressed to any other host (not one a listed server redirects
+    # there: the route sees a request's first address only) and ends the join when the page goes to one
     # (a server's redirect loads that one page first); empty until named.
     element_call_domains: List[str] = field(default_factory=list)
     element_call_credentials_path: str = ""  # /etc/croom/element-call-credentials.json on a room device: the room's Matrix account
