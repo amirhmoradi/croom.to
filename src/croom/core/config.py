@@ -215,6 +215,11 @@ class MeetingConfig:
     # La Suite Meet (spec 2026-12-08): the hosts of the organization's own servers, read as the Jitsi list is. A link is a La Suite Meet
     # call only on one of these, and the TV loads no page of the call on any other; empty until named.
     lasuite_meet_domains: List[str] = field(default_factory=list)
+    # Element Call (spec 2026-12-08 Element Call): every host the TV's page reaches for a call, read as the Jitsi list is: the call server,
+    # the homeserver its config.json names, the media server and its authorization service. A link is an Element Call call only on one of
+    # these, and the TV reaches no other host while it has the call; empty until named.
+    element_call_domains: List[str] = field(default_factory=list)
+    element_call_credentials_path: str = ""  # /etc/croom/element-call-credentials.json on a room device: the room's Matrix account
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -228,6 +233,8 @@ class MeetingConfig:
                                                     "meeting.bigbluebutton_domains")
         self.lasuite_meet_domains = _jitsi_domains(_listed(self.lasuite_meet_domains, [], "meeting.lasuite_meet_domains"),
                                                    "meeting.lasuite_meet_domains")
+        self.element_call_domains = _jitsi_domains(_listed(self.element_call_domains, [], "meeting.element_call_domains"),
+                                                   "meeting.element_call_domains")
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -554,6 +561,8 @@ class Config:
                 "jitsi_credentials_path": self.meeting.jitsi_credentials_path,
                 "bigbluebutton_domains": list(self.meeting.bigbluebutton_domains),
                 "lasuite_meet_domains": list(self.meeting.lasuite_meet_domains),
+                "element_call_domains": list(self.meeting.element_call_domains),
+                "element_call_credentials_path": self.meeting.element_call_credentials_path,
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},

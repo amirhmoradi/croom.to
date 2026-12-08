@@ -149,6 +149,7 @@ class CalendarService(Service):
                 - jitsi_domains: the room's Jitsi Meet servers, whose links in a booking are meeting links (spec 2026-11-29)
                 - bigbluebutton_domains: the room's BigBlueButton servers, likewise (spec 2026-12-07)
                 - lasuite_meet_domains: the room's La Suite Meet servers, likewise (spec 2026-12-08)
+                - element_call_domains: the room's Element Call servers, likewise (spec 2026-12-08 Element Call)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -234,6 +235,8 @@ class CalendarService(Service):
             "bigbluebutton_domains": list(config.meeting.bigbluebutton_domains) if "bigbluebutton" in config.meeting.platforms else [],
             # and its La Suite Meet servers, when it joins La Suite Meet (spec 2026-12-08)
             "lasuite_meet_domains": list(config.meeting.lasuite_meet_domains) if "lasuite_meet" in config.meeting.platforms else [],
+            # and its Element Call servers, when it joins Element Call (spec 2026-12-08 Element Call)
+            "element_call_domains": list(config.meeting.element_call_domains) if "element_call" in config.meeting.platforms else [],
             "provider": provider,
             # Whether the room joins Teams (spec 2026-11-29 Teams): a Microsoft 365 booking's Teams meeting is then its link
             "joins_teams": "teams" in config.meeting.platforms,
@@ -435,6 +438,7 @@ class CalendarService(Service):
             self._provider.jitsi_domains = tuple(self.config.get('jitsi_domains') or ())
             self._provider.bigbluebutton_domains = tuple(self.config.get('bigbluebutton_domains') or ())
             self._provider.lasuite_meet_domains = tuple(self.config.get('lasuite_meet_domains') or ())
+            self._provider.element_call_domains = tuple(self.config.get('element_call_domains') or ())
             self._provider.joins_teams = bool(self.config.get('joins_teams'))
 
             # Authenticate

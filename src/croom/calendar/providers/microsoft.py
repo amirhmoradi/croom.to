@@ -80,7 +80,7 @@ TENANT = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 SHARED_TENANTS = ("common", "organizations", "consumers")
 MAILBOX = re.compile(r"[^\s/@\\?#%]+@[^\s/@\\?#%]+")
 JOINABLE = (MeetingPlatform.ZOOM, MeetingPlatform.GOOGLE_MEET, MeetingPlatform.JITSI, MeetingPlatform.BIGBLUEBUTTON,
-            MeetingPlatform.LASUITE_MEET)
+            MeetingPlatform.LASUITE_MEET, MeetingPlatform.ELEMENT_CALL)
 RESPONSES = {"declined": "declined", "tentativelyAccepted": "tentative", "none": "needsAction", "notResponded": "needsAction"}
 # What Entra's refusals mean for the person who set the room up (the error's own text is never logged)
 SIGN_IN_CODES = {
@@ -225,7 +225,8 @@ def _text_of(body: Any) -> str:
 
 
 def choose_link(conference_url: Optional[str], *texts: str, jitsi_domains: Sequence[str] = (), joins_teams: bool = False,
-                bigbluebutton_domains: Sequence[str] = (), lasuite_meet_domains: Sequence[str] = ()):
+                bigbluebutton_domains: Sequence[str] = (), lasuite_meet_domains: Sequence[str] = (),
+                element_call_domains: Sequence[str] = ()):
     """(link, platform) for a booking: the first link the room can join, the Teams meeting Outlook attaches or one typed into the
     location or the invitation. A link on one of the room's Jitsi Meet servers (jitsi_domains, spec 2026-11-29) is one the room can
     join. A Teams meeting is one when the room joins Teams (joins_teams, spec 2026-11-29 Teams), after the others: a Zoom, Meet or
@@ -233,8 +234,10 @@ def choose_link(conference_url: Optional[str], *texts: str, jitsi_domains: Seque
     when the room does not join it) gives (None, that platform)."""
     found = ([conference_url] if conference_url else []) + [url for text in texts
                                                              for url in extract_meeting_urls(text, jitsi_domains, bigbluebutton_domains,
-                                                                                                  lasuite_meet_domains)]
-    platforms = [(url, detect_meeting_platform(url, jitsi_domains, bigbluebutton_domains, lasuite_meet_domains)) for url in found]
+                                                                                                  lasuite_meet_domains,
+                                                                                                  element_call_domains)]
+    platforms = [(url, detect_meeting_platform(url, jitsi_domains, bigbluebutton_domains, lasuite_meet_domains, element_call_domains))
+                 for url in found]
     for url, platform in platforms:
         if platform in JOINABLE:
             return url, platform
@@ -626,7 +629,8 @@ class MicrosoftCalendarProvider(CalendarProvider):
             meeting_url, platform = choose_link(online.get("joinUrl") or item.get("onlineMeetingUrl"), location, invitation,
                                                  jitsi_domains=self.jitsi_domains, joins_teams=self.joins_teams,
                                                  bigbluebutton_domains=self.bigbluebutton_domains,
-                                                 lasuite_meet_domains=self.lasuite_meet_domains)
+                                                 lasuite_meet_domains=self.lasuite_meet_domains,
+                                                 element_call_domains=self.element_call_domains)
             private = item.get("sensitivity") in ("private", "confidential")
             attendees = [(a.get("emailAddress") or {}).get("address", "") for a in item.get("attendees") or []]
             response = (item.get("responseStatus") or {}).get("response") or "accepted"
