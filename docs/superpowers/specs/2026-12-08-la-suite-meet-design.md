@@ -102,7 +102,9 @@ Read on 2026-12-08 from the repository, release 1.39.0 (2026-11-29) and `main` a
    field. La Suite Meet keeps the first 50 characters.
 8. **The microphone and the camera** are set on the join screen as **Microphone on at join** and **Camera on at join** say, by
    La Suite Meet's own toggles, then read again in the meeting: what the table shows is what the page shows. A host who keeps
-   participants' microphones or cameras off disables the toggle: the table does not offer it, and the journal says so at the join.
+   participants' microphones or cameras off disables the toggle: the control model marks it unavailable, a tap at the table is
+   refused in words ("La Suite Meet's microphone button is disabled: the call's host does not let participants use theirs"), and the
+   journal says so at the join.
 9. **Waiting.** The room reads the answers La Suite Meet's own page gets from its backend (decision 1's page, its requests of
    section 2), not its words: a join answered without `livekit` is the lobby state, "Waiting for the host to let the room in.", five
    minutes long, as for the other platforms (La Suite Meet's own page waits ten). `denied` ends the join with "The meeting's host did
@@ -147,8 +149,8 @@ No key file: a guest needs none.
 
 | The table | La Suite Meet's page | Known from |
 |---|---|---|
-| **Mute**, **Unmute** | the microphone toggle ("Disable microphone", "Enable microphone") | its `aria-pressed`; not offered while disabled |
-| **Turn camera off**, **on** | the camera toggle ("Disable camera", "Enable camera") | its `aria-pressed`; not offered while disabled |
+| **Mute**, **Unmute** | the microphone toggle ("Disable microphone", "Enable microphone") | its `aria-pressed`; refused in words while disabled |
+| **Turn camera off**, **on** | the camera toggle ("Disable camera", "Enable camera") | its `aria-pressed`; refused in words while disabled |
 | **Raise hand**, **Lower hand** | `controls-hand-raise`, `controls-hand-lower` | which of the two the page draws |
 | **Leave** | `controls-leave`, then the page is closed whether La Suite Meet confirms or not | |
 | **Magnify** | the room's own browser | as for the other platforms |

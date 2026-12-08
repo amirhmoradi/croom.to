@@ -117,7 +117,8 @@ def time_zones() -> List[Tuple[str, str]]:
 # What the room joins, and so what the Meetings page offers. Jitsi Meet is joined on the servers the page names below it; Microsoft
 # Teams needs the organization's Azure Communication Services key and Microsoft's calling library, both given below (spec 2026-11-29 Teams)
 PLATFORMS = (("zoom", "Zoom"), ("google_meet", "Google Meet"), ("jitsi", "Jitsi Meet"), ("teams", "Microsoft Teams"),
-             ("bigbluebutton", "BigBlueButton"))   # on the servers the page names below it (spec 2026-12-07)
+             ("bigbluebutton", "BigBlueButton"),   # on the servers the page names below it (spec 2026-12-07)
+             ("lasuite_meet", "La Suite Meet"))    # likewise (spec 2026-12-08)
 # What a config written by hand may also name (croom.core.config.UNSUPPORTED_PLATFORMS): kept as it is, and shown on the page only
 # where the file has it, so that it can be taken off
 OLD_PLATFORMS = (("webex", "Webex (not supported)"),)
@@ -219,7 +220,7 @@ SCHEMA: List[Setting] = [
     # Meetings
     Setting("meeting.platforms", "Platforms", "meetings", "list", choices=PLATFORMS, kept=OLD_PLATFORMS, required=True,
             max_items=len(PLATFORMS) + len(OLD_PLATFORMS),
-            help="The meetings the room joins. Jitsi Meet needs a server named below, BigBlueButton its servers, and Microsoft Teams the Teams key and Microsoft's calling library. It does not join Webex"),
+            help="The meetings the room joins. Jitsi Meet needs a server named below, BigBlueButton and La Suite Meet their servers, and Microsoft Teams the Teams key and Microsoft's calling library. It does not join Webex"),
     Setting("meeting.jitsi_domains", "Jitsi Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
             pattern_words="a server's name such as meet.example.org, without https:// and without a meeting's name",
             help="Your organization's own Jitsi Meet servers, one a line, with the port if it has one. A link is joined as a Jitsi "
@@ -229,9 +230,13 @@ SCHEMA: List[Setting] = [
             help="Your organization's own BigBlueButton servers, one a line: Greenlight's and the server its meetings run on, with the "
                  "port if one has it. A link is joined as a BigBlueButton meeting only on one of these, and no page of the meeting on "
                  "any other server is opened"),
+    Setting("meeting.lasuite_meet_domains", "La Suite Meet servers", "meetings", "list", max_items=8, max_length=259, pattern=JITSI_SERVER,
+            pattern_words="a server's name such as visio.example.org, without https:// and without a meeting's code",
+            help="Your organization's own La Suite Meet servers, one a line, with the port if one has it: the host in the call links. "
+                 "A link is joined as a La Suite Meet call only on one of these, and no page of the call on any other server is opened"),
     # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
-            help="What the other people in a Zoom, Jitsi Meet or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "
+            help="What the other people in a Zoom, Jitsi Meet, La Suite Meet or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "
                  "see the room as; blank uses the room's name. "
                  "In Google Meet the room has its Google account's name"),
     Setting("meeting.camera_default_on", "Camera on at join", "meetings", "switch"),
