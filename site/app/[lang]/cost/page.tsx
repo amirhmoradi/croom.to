@@ -83,7 +83,7 @@ export default async function CostPage({ params }: Props) {
       <section aria-labelledby="calculator" className="mt-10">
         <h2 id="calculator" className={h2}>{c.calc.title}</h2>
         <p className="mt-2 text-lg text-ink-2 text-pretty">{c.calc.lead}</p>
-        <div className="mt-5">
+        <div className="mt-5 breakout">
           <CostCalculator lang={lang} />
         </div>
         <ul className="mt-4 flex flex-col gap-1.5 text-sm text-ink-2">

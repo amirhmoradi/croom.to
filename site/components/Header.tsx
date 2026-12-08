@@ -19,7 +19,7 @@ export default function Header({ setup }: { setup: Record<Lang, string> }) {
   return (
     <>
       <SiteNav current="home" />
-      <div className="mx-auto w-full max-w-3xl pb-6 pt-2 text-center sm:pb-10 sm:pt-6">
+      <div className="mx-auto w-full max-w-reading pb-6 pt-2 text-center sm:pb-10 sm:pt-6">
         {/* Under 1280 px, the bar has no room for the name's meaning. */}
         <p className="mb-2 text-xs text-ink-2 sm:text-sm xl:hidden">
           <bdi className="font-semibold text-ink">{BRAND}</bdi> · {t.nav.nameShort}
@@ -62,7 +62,7 @@ export default function Header({ setup }: { setup: Record<Lang, string> }) {
       </div>
 
       {/* The product: real screenshots, in plain frames. */}
-      <div className="motif-status mx-auto w-full max-w-5xl rounded-3xl px-2 pb-6 pt-4 sm:px-8 sm:pb-10 sm:pt-8">
+      <div className="motif-status mx-auto w-full max-w-wide rounded-3xl px-2 pb-6 pt-4 sm:px-8 sm:pb-10 sm:pt-8">
         {/* A picture: laid out the same way in every language, right-to-left ones included. */}
         <div dir="ltr" className="relative mx-auto w-full max-w-4xl pb-[9%]">
           <DeviceFrame kind="tablet" screen="table" alt={h.tableAlt} priority className="w-[84%]" />
