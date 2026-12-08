@@ -262,3 +262,61 @@ def link_bigbluebutton(url: str, domains) -> Optional[BigBlueButtonLink]:
 def link_is_bigbluebutton(url: str, domains) -> bool:
     """True when the link is to a meeting on one of the room's BigBlueButton servers, in a form the room joins."""
     return link_bigbluebutton(url, domains) is not None
+
+
+# --- La Suite Meet (spec 2026-12-08): a self-hosted server has any name too, so a link is La Suite Meet's only when its host is on the
+# room's list (read by jitsi_domain, as the other lists are) and its path is a room code, the only form of a call's link there
+
+# A room code as La Suite Meet's own route takes it (frontend features/rooms/utils/isRoomValid.ts, flexibleRoomIdPattern): three, four
+# and three letters or figures, in any case, the hyphens optional
+_LASUITE_CODE = re.compile(r"^/(?P<a>[A-Za-z0-9]{3})-?(?P<b>[A-Za-z0-9]{4})-?(?P<c>[A-Za-z0-9]{3})/?$")
+
+
+class LaSuiteMeetLink:
+    """A link to a La Suite Meet call on one of the room's servers: the server (the list's entry), the room code as the page writes it
+    (lower case, with hyphens), and the address the room opens (https, the code, silent sign-in turned off)."""
+
+    __slots__ = ("server", "code", "url")
+
+    def __init__(self, server: str, code: str, url: str):
+        self.server, self.code, self.url = server, code, url
+
+    def __repr__(self) -> str:
+        return f"LaSuiteMeetLink({self.server!r}, {self.code!r})"
+
+
+def link_lasuite_meet(url: str, domains) -> Optional[LaSuiteMeetLink]:
+    """
+    The La Suite Meet call a link names on one of the room's servers, else None.
+
+    The link's host (and port) must equal an entry of the list: a subdomain of a listed name is another server, and so is a listed
+    name found in a link's path, its query or before an @. The path must be a room code; the link's own query and fragment are not
+    read. The room opens the code as La Suite Meet's page writes it, with ?silentLogin=false, so the page never sends the TV to an
+    identity provider to try a sign-in (frontend features/auth/api/fetchUser.ts).
+    """
+    text = (url or "").strip()
+    if not text or any(ch.isspace() for ch in text):
+        return None
+    if not _SCHEME.match(text):
+        text = "//" + text
+    try:
+        parts = urlsplit(text)
+        host = _ascii_host(parts.hostname or "")
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme not in ("", "http", "https") or not host or parts.username is not None or parts.password is not None:
+        return None
+    server = host if port in (None, 443) else f"{host}:{port}"
+    if server not in jitsi_domains(domains):
+        return None
+    room = _LASUITE_CODE.match(parts.path)
+    if not room:
+        return None
+    code = "-".join(room.group(part).lower() for part in ("a", "b", "c"))
+    return LaSuiteMeetLink(server, code, f"https://{server}/{code}?silentLogin=false")
+
+
+def link_is_lasuite_meet(url: str, domains) -> bool:
+    """True when the link is to a call on one of the room's La Suite Meet servers."""
+    return link_lasuite_meet(url, domains) is not None
