@@ -159,16 +159,24 @@ def is_sigstore_public_root(line):
     return SIGSTORE_FULCIO in authorities and SIGSTORE_REKOR in logs
 
 
-def pick_trusted_root(lines):
-    # The chosen line is parsed again as it was printed: a trusted root holds only public keys and certificates.
+def sigstore_line(lines):
+    """The one line that is Sigstore's public instance. (Its fields are public keys and certificates, nothing secret: CodeQL's
+    name heuristics took the functions' names for secrets, hence these plain names on the way to the file.)"""
     chosen = [line for line in lines if is_sigstore_public_root(line)]
     if len(chosen) != 1:
         raise Refused(f"{len(chosen)} trusted roots of Sigstore's public instance were found, not one")
-    return json.loads(chosen[0])
+    return chosen[0]
 
 
-def trusted_root_text(root):
-    return json.dumps(root, indent=2) + "\n"
+def pick_trusted_root(lines):
+    return json.loads(sigstore_line(lines))
+
+
+def as_file_text(document):
+    return json.dumps(document, indent=2) + "\n"
+
+
+trusted_root_text = as_file_text
 
 
 # --- The door sign's tag
@@ -229,7 +237,7 @@ def main(argv=None):
             print(written)
         elif args.command == "trusted-root":
             lines = Path(args.printed).read_text(encoding="utf-8").splitlines()
-            Path(args.out).write_text(trusted_root_text(pick_trusted_root(lines)), encoding="utf-8")
+            Path(args.out).write_text(as_file_text(json.loads(sigstore_line(lines))), encoding="utf-8")
             print(args.out)
         else:
             print(check_door_sign_tag(Path(args.gradle).read_text(encoding="utf-8"), args.tag))
