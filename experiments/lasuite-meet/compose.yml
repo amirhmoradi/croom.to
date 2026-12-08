@@ -1,0 +1,36 @@
+# A throwaway La Suite Meet for real joins (docs/superpowers/specs/2026-12-08-la-suite-meet-design.md, section 8). Started by up.sh,
+# which makes the run's folder (CROOM_LSM_DIR): a certificate authority, the backend's settings with random keys, LiveKit's settings,
+# the identity provider's realm and the nginx front. Every port is on the loopback address only.
+services:
+  postgresql:
+    image: postgres:16
+    env_file: ["${CROOM_LSM_DIR}/postgres.env"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -d meet -U meet"], interval: 1s, retries: 300}
+  redis:
+    image: redis:7
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    command: --config /config.yaml
+    volumes: ["${CROOM_LSM_DIR}/livekit.yaml:/config.yaml:ro"]
+    # The media ports keep their numbers outside: LiveKit tells the browser 127.0.0.1 and these ports
+    ports: ["127.0.0.1:17881:17881/tcp", "127.0.0.1:17882:17882/udp"]
+    depends_on: [redis]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: [start-dev, --import-realm, --http-enabled=true, --proxy-headers=xforwarded, "--hostname=https://auth.test:17446"]
+    env_file: ["${CROOM_LSM_DIR}/keycloak.env"]
+    volumes: ["${CROOM_LSM_DIR}/realm.json:/opt/keycloak/data/import/meet.json:ro"]
+  backend:
+    image: lasuite/meet-backend:v1.39.0
+    env_file: ["${CROOM_LSM_DIR}/backend.env"]
+    volumes: ["${CROOM_LSM_DIR}/certs/ca.crt:/ca.crt:ro"]
+    depends_on: {postgresql: {condition: service_healthy}, redis: {condition: service_started}}
+  frontend:
+    image: lasuite/meet-frontend:v1.39.0
+  front:
+    image: nginx:alpine
+    volumes: ["${CROOM_LSM_DIR}/front.conf:/etc/nginx/conf.d/default.conf:ro", "${CROOM_LSM_DIR}/certs:/certs:ro"]
+    ports: ["127.0.0.1:17443:17443", "127.0.0.1:17444:17444", "127.0.0.1:17445:17445", "127.0.0.1:17446:17446"]
+    # The backend reaches LiveKit and the identity provider by the names the browser uses, through this front
+    networks: {default: {aliases: [meet.test, livekit.test, elsewhere.test, auth.test]}}
+    depends_on: [frontend, backend, livekit, keycloak]
