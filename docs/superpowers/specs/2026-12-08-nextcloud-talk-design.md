@@ -298,6 +298,12 @@ provider in the real `TvDisplay`, in a headless Chromium with a made-up camera a
   route sees again; the room reads the page and ends the join. The same holds for a redirect to a host off the list.
 - The password page, in English on a server that forces German (`forceLanguage=en`); no password, then a wrong one posted in
   the page's own form, each said as the room says them (`wrongpw` read from the page's initial state).
+- The room API, read from Talk 25's source after the run: for a public conversation `getSingleRoom` answers 200 even to a session
+  that is not a participant (`lib/Manager.php`), and `RoomFormatter` then returns its defaults (`lobbyState` 0, `canStartCall`
+  false, `hasCall` false, `permissions` 1; `lib/Service/RoomFormatter.php`), which the provider reads as a call not yet started.
+  That is the likely reason the lobby gave the line for a call not yet started. The stand-in answers 404 there instead, its own
+  choice, so its tests cannot see it; and a removed guest of a public conversation probably gets the same 200, so the provider's
+  removal read from the API may never come on a real server. Both are for a task of their own, with a real run.
 - A conversation with a lobby: the room waited, but the table's line was the one for a call not yet started, not the one for a
   host (the room API as a guest's `curl` reads it says `lobbyState` 1 and `permissions` 502, which the code reads as a host's
   lobby; the page's own reading could not be looked at again, see below). Once the moderator lifted the lobby, **Start call**

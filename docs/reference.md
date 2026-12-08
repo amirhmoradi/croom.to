@@ -1249,11 +1249,12 @@ meeting:
 
 **A link is a Talk call only when its host is on this list**, matched exactly as the Jitsi Meet list is: a subdomain is another
 server, and so is a listed name in a link's path, query or before an `@`. The list is empty until someone names a server. A host on
-both this list and the Jitsi Meet list is read as Nextcloud Talk. **While the room joins and while it is in the call, the TV loads
-no page on a host that is not on the list**: a page that goes on to another host ends there, and the table names it ("The call went
-on to cloud2.example.org, which is not one of the room's Nextcloud Talk servers: add it in Settings, Meetings"); a page the server
-itself redirects there ends the join as soon as the room sees it. The room never signs in: it joins only as a guest, and a
-conversation whose link sends the page to Nextcloud's sign-in ends the join with "This Talk conversation does not let guests in,
+both this list and the Jitsi Meet list is read as Nextcloud Talk. **While the room joins and while it is in the call, a page that
+leaves the listed servers ends the join**: a link the page follows to another host is not opened, and a page the server itself
+redirects elsewhere (its sign-in, another host) does load, and the room ends the join as soon as it reads it. The table names the
+host ("The call went on to cloud2.example.org, which is not one of the room's Nextcloud Talk servers: add it in Settings,
+Meetings"). The room never signs in: it joins only as a guest, and a conversation whose link sends the page to Nextcloud's sign-in
+ends the join with "This Talk conversation does not let guests in,
 or does not exist: its moderator can allow guests in its settings".
 
 The Talk page itself then talks to the servers your Nextcloud names, which the room neither sees in advance nor limits: the
@@ -1294,8 +1295,9 @@ page's own guest session.
 - **A conversation with no call yet**: the room starts it, when Talk lets guests start a call.
 - **A conversation whose moderator does not let guests start a call**: the table says "Waiting for the meeting to start.", for five
   minutes, until someone starts it.
-- **A conversation with a lobby**: the table says "Waiting for the host to let the room in.", for five minutes, until a moderator
-  lifts the lobby or lets the room through. Nobody doing so ends the join with "Nobody let the room in within 5 minutes".
+- **A conversation with a lobby**: the room waits, for five minutes, until a moderator lifts the lobby or lets the room through.
+  On a real Nextcloud 35 with Talk 25 the table said "Waiting for the meeting to start." while it waited there; against the
+  stand-in it says "Waiting for the host to let the room in.". Nobody doing so ends the join with "Nobody let the room in within 5 minutes".
 - **A call that may be recorded, on a server that asks each person to agree**: the room does not agree on behalf of the people in
   the room, and the join ends with "This call may be recorded, and Nextcloud Talk asks each person to agree: the room does not
   agree for the people in it".
@@ -1341,7 +1343,7 @@ room out of the call") and the same guest session opened a second time elsewhere
   German; no password, then a wrong one posted in the page's own form, were each said; at a conversation with a lobby the room
   waited (the table said it was waiting for the meeting to start, not for a host, and why was not found), and once the lobby was
   lifted it typed its name in Talk's name dialog and pressed **Start call**. The headless browser on that machine then stopped
-  answering, as it does there when a page asks for a camera, so the device check, the call, the controls and leaving were not seen
+  answering, for a reason not found, so the device check, the call, the controls and leaving were not seen
   on a real server.
 - **Never verified:** being in a call on a real Talk server; a real room with a camera, a microphone and a TV; whether people hear
   and see each other; a Raspberry Pi's Chromium, and how many people a Pi can hold in a call without Talk's high-performance
@@ -3169,7 +3171,7 @@ the plan holds the how, step by step with the code.
 | Signed releases and a bill of materials: a design, written on 2026-12-08 and not built. It proposes Sigstore signatures made by the release workflow (or with a key the owner holds), a CycloneDX bill of materials for each release file, and a mode in which a room installs only signed versions, checked on the room with no call to Sigstore; nothing is signed yet | [spec](../docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md) | — |
 | Meeting notes sent to the organization's own tools, **proposed and not built**: one destination named in **Settings**, a WebDAV folder (Nextcloud, with a file drop the room can add to and not read) or a webhook signed by Standard Webhooks; named on the table's card and ticked for each meeting; text only, after the notes are written, never the link and never sound; the tries of the mail; Matrix, Mattermost, Outline, BookStack and La Suite Docs later; Nextcloud's answers tried by hand in a container | [spec](../docs/superpowers/specs/2026-12-08-notes-to-your-tools-design.md) | — |
 | Report a problem from the table: a design written before any code, **not built yet**. A button on the room page would open a ticket in the organization's own helpdesk (GLPI, Zammad, a mail address or a webhook), sent by the room itself, with its software, its devices and the problems it has noted, and no line of its log. Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error; off by default | [spec](../docs/superpowers/specs/2026-12-08-report-a-problem-design.md) | — |
-| Nextcloud Talk on servers the organization names: a link is a Talk call only when its host is on the room's list (`meeting.nextcloud_talk_domains`, **Settings**, then **Meetings**) and its path is a conversation's; the room drives Talk's own page on the TV as a guest, with the origin's data cleared before and after, asks for the page in English to read its buttons, loads no page off the list and not Nextcloud's sign-in, reads where the conversation stands from Talk's documented API; the conversation's password at the table, the lobby and a call not yet started as the waiting room; the microphone, the camera and leaving at the table. Tested against a stand-in; a real Talk 25 in containers as far as **Start call** | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
+| Nextcloud Talk on servers the organization names: a link is a Talk call only when its host is on the room's list (`meeting.nextcloud_talk_domains`, **Settings**, then **Meetings**) and its path is a conversation's; the room drives Talk's own page on the TV as a guest, with the origin's data cleared before and after, asks for the page in English to read its buttons, ends the join when a page leaves the listed servers (a server's redirect, to its sign-in or another host, loads first), reads where the conversation stands from Talk's documented API; the conversation's password at the table, the lobby and a call not yet started as the waiting room; the microphone, the camera and leaving at the table. Tested against a stand-in; a real Talk 25 in containers as far as **Start call** | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
 
 ### Decisions worth knowing before changing things
 

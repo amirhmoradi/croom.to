@@ -204,7 +204,7 @@ class TestSettings:
         servers = fields["meeting.nextcloud_talk_domains"]
         assert (servers["label"], servers["kind"], servers["max_items"]) == ("Nextcloud Talk servers", "list", 8)
         assert "only conversations open to guests" in servers["help"]
-        assert "no page of the call on any other server is opened" in servers["help"]
+        assert "a page of the call that leaves them ends the join" in servers["help"]
         assert page["values"]["meeting.nextcloud_talk_domains"] == [] and "nextcloud_talk" not in page["values"]["meeting.platforms"]
 
     async def test_the_servers_are_saved_as_names_and_nothing_else_is_taken(self, client, admin, unlocked):

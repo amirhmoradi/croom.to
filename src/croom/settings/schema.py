@@ -239,7 +239,7 @@ SCHEMA: List[Setting] = [
             pattern=JITSI_SERVER, pattern_words="a server's name such as cloud.example.org, without https:// and without a conversation's link",
             help="Your organization's own Nextcloud servers whose Talk calls the room joins, one a line, with the port if one has it: the "
                  "host in the conversation links. The room joins as a guest, so only conversations open to guests. A link is joined as a "
-                 "Talk call only on one of these, and no page of the call on any other server is opened"),
+                 "Talk call only on one of these, and a page of the call that leaves them ends the join"),
     # The name the room joins calls under (croom.core.config.name_in_meetings): blank, the default, is the room's name
     Setting("meeting.display_name", "Name in meetings", "meetings", "text", max_length=64,
             help="What the other people in a Zoom, Jitsi Meet, La Suite Meet, Nextcloud Talk or Teams call, or a BigBlueButton meeting joined from a Greenlight link, "

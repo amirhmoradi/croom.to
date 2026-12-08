@@ -17,6 +17,7 @@ internet behind a real certificate, the high-performance backend.
 import asyncio
 import json
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -52,9 +53,10 @@ class Admin:
     def __init__(self, session):
         self.session = session
         self.auth = aiohttp.BasicAuth("admin", (FOLDER / "admin-password").read_text().strip())
+        self.tls = ssl.create_default_context(cafile=str(FOLDER / "cert.pem"))   # the container's own certificate, made by up.sh
 
     async def call(self, method, path, **data):
-        async with self.session.request(method, f"{BASE}/ocs/v2.php/apps/spreed/api/{path}", json=data or None, auth=self.auth, ssl=False,
+        async with self.session.request(method, f"{BASE}/ocs/v2.php/apps/spreed/api/{path}", json=data or None, auth=self.auth, ssl=self.tls,
                                         headers={"OCS-APIRequest": "true", "Accept": "application/json"}) as r:
             body = await r.json(content_type=None)
             return r.status, (body or {}).get("ocs", {}).get("data")

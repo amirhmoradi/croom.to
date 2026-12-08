@@ -114,3 +114,21 @@ def test_no_notes_are_claimed_of_a_talk_call():
 
 def test_a_host_on_both_lists_is_said_to_be_talk():
     assert "A host on both this list and the Jitsi Meet list is read as Nextcloud Talk." in SECTION_FLAT
+
+
+def test_no_copy_of_talk_claims_that_no_page_off_the_list_loads():
+    """A server's redirect (its sign-in, another host) loads before the room ends the join (the real run, spec section 8)."""
+    assert "a page the server itself redirects elsewhere (its sign-in, another host) does load" in SECTION_FLAT
+    talk_row = README_FLAT.split("| **Nextcloud Talk, on a server you name** |", 1)[1].split(" |", 1)[0]
+    assert "opens no page" not in talk_row and "a redirect from the server loads before the room ends it" in talk_row
+    assert "Talk's default); a page of those calls that leaves them ends the join, though a redirect from the server loads first." in README_FLAT
+    assert "loads no page" not in SECTION_FLAT and "not Nextcloud's sign-in" not in FLAT
+    assert "as it does there when a page asks for a camera" not in SECTION_FLAT
+    for manual in MANUALS:
+        assert "a page of those calls that leaves them ends the join (a redirect from the server loads first)" in manual
+
+
+def test_the_lobby_line_is_said_as_a_real_server_showed_it():
+    """On Talk 25 the table said the line for a call not yet started while it waited in a lobby (spec, section 8)."""
+    assert ('On a real Nextcloud 35 with Talk 25 the table said "Waiting for the meeting to start." while it waited there'
+            in SECTION_FLAT)

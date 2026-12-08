@@ -358,7 +358,7 @@ export const SITE_ZH: SiteCopy = {
           "Jitsi Meet 服务器：仅当您指定了一台时才会访问。会议室从这台服务器加载会议页面，不从其他任何服务器加载。",
           "BigBlueButton 服务器：仅当您指定了时才会访问。会议室从这些服务器加载会议页面，不从其他任何服务器加载。只用模拟程序测试过。",
           "La Suite Meet 服务器：仅当您指定了时才会访问。会议室从这些服务器加载会议页面，不从其他任何服务器加载；会议的声音和画面发往会议指定的 LiveKit 服务器。只用模拟程序测试过。",
-          "Nextcloud 服务器：仅当您为 Talk 指定了时才会访问。会议室从这些服务器加载通话页面，不从其他任何服务器加载；通话页面还会连接 Nextcloud 服务器指定的信令、STUN 和 TURN 服务器（默认是 Nextcloud GmbH 的 stun.nextcloud.com），并在聊天中分享位置时加载 OpenStreetMap 的地图图块。用模拟程序测试过，并在容器中的真实服务器上试到发起通话为止。",
+          "Nextcloud 服务器：仅当您为 Talk 指定了时才会访问。会议室从这些服务器加载通话页面，页面一旦离开这些服务器即结束加入（服务器自身的重定向会先加载）；通话页面还会连接 Nextcloud 服务器指定的信令、STUN 和 TURN 服务器（默认是 Nextcloud GmbH 的 stun.nextcloud.com），并在聊天中分享位置时加载 OpenStreetMap 的地图图块。用模拟程序测试过，并在容器中的真实服务器上试到发起通话为止。",
           "您自己的日历服务器（CalDAV）：仅当会议室从那里读取日历时才会访问。",
           "Microsoft：仅当会议室读取 Microsoft 365 日历时才会访问。",
           "Microsoft 的 Azure Communication Services：仅当您打开加入 Teams 会议的功能时才会访问，使用您的组织自己的密钥。Microsoft 的通话库在会议室的页面中运行会议，它会自行把使用数据发送给 Microsoft。",

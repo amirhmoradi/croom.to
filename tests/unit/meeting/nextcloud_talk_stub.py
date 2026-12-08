@@ -14,7 +14,11 @@ What it answers, as Talk's own sources say (read 2026-12-08, spreed v25.0.8 and 
   server older than 31 (`TalkStub.old`) does not read `forceLanguage`.
 - `GET <root>/ocs/v2.php/apps/spreed/api/v4/room/<token>` with `OCS-APIRequest: true`: the room's state for the session (hasCall,
   canStartCall, lobbyState, lobbyTimer, hasPassword, participantFlags, callRecording, recordingConsent), or 404 for a session that is
-  not in the conversation (removed, or the conversation gone); 412 without the header, as Nextcloud's CSRF check answers.
+  not in the conversation (removed, or the conversation gone); 412 without the header, as Nextcloud's CSRF check answers. The 404 is
+  this stand-in's choice: for a public conversation, Talk 25 answers 200 to a session that is not a participant (lib/Manager.php
+  getSingleRoom), with RoomFormatter's defaults (lobbyState 0, canStartCall false, hasCall false, permissions 1), which the provider
+  reads as a call not yet started; so a removed guest probably gets 200 too, and the provider's REMOVED from the API may not come on
+  a real server (spec, section 8; a task of its own, with a real run).
 - `POST <root>/ocs/v2.php/apps/spreed/api/v1/guest/<token>/name` with `{displayName}`: renames the session's guest; 403 when the session
   is not a guest in the conversation.
 

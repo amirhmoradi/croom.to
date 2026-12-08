@@ -53,7 +53,7 @@ EOF
   done
   docker exec -u www-data croomtalk-nc php occ app:install spreed >/dev/null 2>&1 || docker exec -u www-data croomtalk-nc php occ app:enable spreed
   docker exec -u www-data croomtalk-nc php occ app:list --shipped=false | grep -A0 spreed || true
-  echo "https://localhost:$PORT  admin / $(cat admin-password)"
+  echo "https://localhost:$PORT  user admin, password in $D/admin-password"
   ;;
 ps) docker ps --filter name=croomtalk ;;
 logs) docker logs --tail 50 croomtalk-nc ;;

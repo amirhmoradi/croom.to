@@ -7,8 +7,9 @@ documented room API, asked from the page with the page's own session, which says
 control whose button is not on the page is not offered.
 
 A link is a Talk conversation only when its host is on the room's list (meeting.nextcloud_talk_domains), and while the provider has the
-TV's page no page on any other host is loaded: a page that goes on to another host ends the join, naming it, and Nextcloud's login page
-(a conversation not open to guests) ends it in words of its own.
+TV's page a page on any other host ends the join, naming it: a navigation the page starts there is refused, and one the server redirects
+there (the guard sees only a navigation's first address) loads, and is read and ended. Nextcloud's login page (a conversation not open
+to guests) ends it in words of its own.
 """
 
 import asyncio

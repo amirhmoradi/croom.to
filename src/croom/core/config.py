@@ -216,7 +216,7 @@ class MeetingConfig:
     # call only on one of these, and the TV loads no page of the call on any other; empty until named.
     lasuite_meet_domains: List[str] = field(default_factory=list)
     # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): the hosts of the organization's own Nextcloud servers, read as the Jitsi list is. A
-    # link is a Talk conversation only on one of these, and the TV loads no page of the call on any other; empty until named.
+    # link is a Talk conversation only on one of these, and a page of the call that leaves them ends the join; empty until named.
     nextcloud_talk_domains: List[str] = field(default_factory=list)
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
