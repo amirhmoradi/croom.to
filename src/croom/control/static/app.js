@@ -352,6 +352,12 @@
   // Join again on a booking's card: the booking once more, with the typed code (the agent takes it over the booking's own), so
   // the call keeps the booking's title. The link the card put back stays in the model for the old card a poll may still show.
   const joinEventAgain = (id, passcode) => act(() => post("/api/meeting/join", withPasscode({ event_id: id }, passcode)).then(() => joinAccepted(model.lastLink, id)));
+  // Accept and join, on the card of an Element Call guest join refused until a person accepts the server's licence agreement (spec
+  // 2026-12-08 Element Call, section 12): the same join again, this page's booking or link, carrying the agreement's address. The room
+  // joins as a guest only when the server still names that agreement, so one changed in between comes back on a new card.
+  const acceptAgreement = (address) => (model.lastEvent
+    ? act(() => post("/api/meeting/join", { event_id: model.lastEvent, agreement: address }).then(() => joinAccepted(model.lastLink, model.lastEvent)))
+    : act(() => post("/api/meeting/join", { url: model.lastLink, agreement: address }).then(() => joinAccepted(model.lastLink))));
   const leave = () => { forgetJoin(); return act(() => post("/api/meeting/leave")); };   // Cancel, Dismiss and Leave give the join up
   // The keyboard's key click is the room's setting (spec 2026-10-13, 3.3): the service keeps it, and every status carries it.
   const setKeyClick = (on) => act(() => post("/api/settings", { key_click: on }));
@@ -1273,7 +1279,8 @@
       // accepted join that has not begun yet), nor when Zoom asks for the passcode (the card gives the link back). Only a change
       // counts: the poll just after a retry may still show the old card, and that is no news.
       const cancelled = m.state === "idle" && (lastMeetingState === "joining" || lastMeetingState === "error");
-      if (m.state === "in_lobby" || m.state === "connected" || m.state === "leaving" || (m.state === "error" && !asking) || cancelled) forgetJoin();
+      // Nor when Element Call asks a person to accept its licence agreement: Accept and join sends this page's join again.
+      if (m.state === "in_lobby" || m.state === "connected" || m.state === "leaving" || (m.state === "error" && !asking && !m.agreement) || cancelled) forgetJoin();
       lastMeetingState = m.state;
     }
     const landing = asking && !passcodeCard;
@@ -1312,9 +1319,18 @@
       body.dataset.state = "error";
       el("kicker").textContent = T("meeting.couldnt_join", "Couldn't join");
       el("headline").textContent = T("meeting.couldnt_join_label", "Couldn't join {label}", { label: label });
-      el("detail").textContent = m.error || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
+      // The licence agreement a person accepts is said in the table's language, its address as the server names it (spec 2026-12-08
+      // Element Call, section 12): the provider's own words are English.
+      el("detail").textContent = m.agreement
+        ? T("meeting.agreement_detail", "Joining as a guest accepts this server's Software and Services License Agreement: {address}", { address: m.agreement })
+        : m.error || T("meeting.couldnt_join_detail", "The room's screen could not join. Try again, or join from a different link.");
       specs = [{ label: T("meeting.dismiss", "Dismiss"), className: "quiet", icon: "x-circle", onClick: leave }];
       if (asking) specs.push({ label: T("meeting.join_again", "Join again"), className: "primary", icon: "video", onClick: joinAgain });
+      // Only on the page that started the join: another has no link to send back (an Element Call link's key is not in the status).
+      if (m.agreement && (model.lastEvent || model.lastLink)) {
+        const address = m.agreement;
+        specs.push({ label: T("meeting.accept_and_join", "Accept and join"), className: "primary", icon: "video", onClick: () => acceptAgreement(address) });
+      }
       specs = specs.concat(...errorActions.map((fn) => fn(s)));   // Report a problem (report.js, spec 2026-12-08)
     } else {
       specs = laptopHasIt(s) ? renderLaptop(s.laptop) : renderIdle(cal).concat(...idleActions.map((fn) => fn(s)));

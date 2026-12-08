@@ -1,8 +1,11 @@
 """
 Element Call (Matrix), on servers the organization names (spec 2026-12-08 Element Call). The TV's page goes to Element Call's own
 standalone page on the call server and the room signs in there with its own Matrix account (the key file, decision 5 way (b)): it types
-the account into Element Call's sign-in page on the call server whose config.json names the account's homeserver, and on no other. Then
-it opens the call, sets the microphone and the camera in the lobby, presses Join call (or Request to join call, and waits to be let in),
+the account into Element Call's sign-in page on the call server whose config.json names the account's homeserver, and on no other. With
+Element Call guest join on (meeting.element_call_guest; way (a), section 12), a call server whose homeserver is not the account's (or a room
+with no account) is joined as a guest: the call opens with displayName= the room's name, and Element Call's page registers a new account on
+that homeserver by itself, once a person accepted the server's licence agreement at the table (the first join stops with AgreementNeeded,
+and the table sends the join again with the agreement's address). Then it opens the call, sets the microphone and the camera in the lobby, presses Join call (or Request to join call, and waits to be let in),
 and reads the page every second. Element Call's buttons carry test markers (data-testid: login_*, lobby_joinCall, incall_mute,
 incall_videomute, incall_leave), and its microphone and camera buttons say whether each is on (role="switch", aria-checked); the views
 that end a join carry none, and are read by their titles: by the keys of the language file Element Call's own page fetches from the call
@@ -69,6 +72,27 @@ REMOVED = "A member removed the room from the call"
 NOT_OPENED = ("Element Call on {server} could not open the call (Something went wrong): check the link, and that the call's Matrix room "
               "lets the room's account in (invited, and not banned)")
 LOST = "The TV lost its connection to the Element Call call on {server}"
+# Way (a), the guest (spec 2026-12-08 Element Call, section 12): the page registers an account by itself from displayName=, once a person
+# accepted the server's licence agreement at the table
+AGREEMENT = ("Element Call on {server} lets a guest in under its Software and Services License Agreement, {address}: joining as a guest "
+             "accepts it")
+# Element Call's own agreement, when config.json names none (its src/config/ConfigOptions.ts, DEFAULT_CONFIG.ssla, release v0.30.1)
+DEFAULT_SSLA = "https://static.element.io/legal/element-software-and-services-license-agreement-uk-1.pdf"
+GUEST_REFUSED = ("The homeserver {homeserver} does not let guests register: turn on its registration, or give the room its own Matrix "
+                 "account in Settings, Meetings")
+GUEST_NEEDS = ("The homeserver {homeserver} asks a guest for {what}, which the room cannot give: open its registration to guests without "
+               "one, or give the room its own Matrix account in Settings, Meetings")
+GUEST_FAILED = "The homeserver {homeserver} did not register the room as a guest (it answered {status})"
+GUEST_SLOW = "Element Call on {server} did not register the room as a guest within {seconds} seconds"
+GUEST_FORM = ("Element Call on {server} showed its Join as guest form: the homeserver did not register the room as a guest, and the room "
+              "does not fill the form")
+PRIVATE_GUEST = "The call's Matrix room is private: Element Call lets only invited people in"
+NOT_OPENED_GUEST = ("Element Call on {server} could not open the call (Something went wrong): check the link, and that the call's Matrix "
+                    "room lets guests in (public, or asking to knock)")
+# The registration's steps Element Call's page passes alone (it accepts the terms for the person), and the ones it cannot, in words
+ALONE = {"m.login.dummy", "m.login.terms"}
+STEPS = {"m.login.recaptcha": "a captcha", "m.login.email.identity": "an email address", "m.login.msisdn": "a telephone number",
+         "m.login.registration_token": "a registration token"}
 NOT_ENGLISH = ("Element Call's page on {server} did not open in English ({lang}), and the room reads the views that end a join by their "
                "English titles when it has not seen the page's language file")
 # The views that end a join or a call carry no marker: they are read by their titles, through the keys of Element Call's language
@@ -118,9 +142,43 @@ def locale_strings(data: Any) -> Dict[str, str]:
 def ended_marks(template: str) -> List[str]:
     """The words of the call-ended headline that do not depend on the name: its pieces around {{...}}, each long enough to mean it."""
     return [piece.strip(" ,.、，") for piece in re.split(r"\{\{[^}]*\}\}", template) if len(piece.strip(" ,.、，")) >= 4]
+
+
+def config_homeserver(config: Any) -> str:
+    """The homeserver's host an Element Call config.json names (default_server_config, m.homeserver, base_url over https), or ""."""
+    servers = config.get("default_server_config") if isinstance(config, dict) else None
+    homeserver = servers.get("m.homeserver") if isinstance(servers, dict) else None
+    base_url = homeserver.get("base_url") if isinstance(homeserver, dict) else None
+    return jitsi_domain(base_url) if isinstance(base_url, str) and base_url.startswith("https://") else ""
+
+
+def config_agreement(config: Any) -> str:
+    """The licence agreement a guest accepts on that server: config.json's ssla, else Element Call's own."""
+    ssla = config.get("ssla") if isinstance(config, dict) else None
+    return ssla.strip() if isinstance(ssla, str) and ssla.strip().startswith(("https://", "http://")) else DEFAULT_SSLA
+
+
+def steps_needed(flows: Any) -> str:
+    """What a homeserver's registration flows ask of a guest that Element Call's page cannot give alone, in words; "" when one flow
+    asks nothing more than the steps it passes by itself."""
+    stages = [flow.get("stages") for flow in flows if isinstance(flow, dict)] if isinstance(flows, list) else []
+    stages = [[str(stage) for stage in one] for one in stages if isinstance(one, list)]
+    if not stages or any(set(one) <= ALONE for one in stages):
+        return ""
+    needed = [stage for stage in stages[0] if stage not in ALONE]
+    return " and ".join(STEPS.get(stage, f"a step it names {stage}") for stage in needed)
+
+
+class AgreementNeeded(RuntimeError):
+    """A guest join refused until a person accepts the server's licence agreement at the table: its address in `address`."""
+
+    def __init__(self, server: str, address: str):
+        super().__init__(AGREEMENT.format(server=server, address=address))
+        self.address = address
 # The paths of a request the call needs, on a host off the list: the join ends on it rather than waiting for the page to fail
 NEEDED = re.compile(r"^/(_matrix/|\.well-known/matrix/|livekit/|sfu/get|get_token)")
 LOGIN_ANSWER = re.compile(r"/_matrix/client/(r0|v3)/login/?$")
+REGISTER_ANSWER = re.compile(r"/_matrix/client/(r0|v3)/register/?$")
 ANALYTICS_OFF = "matrix-setting-opt-in-analytics"   # Element Call's src/settings/settings.ts: null is undecided, false is no
 SESSION = "matrix-auth-store"                       # Element Call's src/ClientContext.tsx: the session it keeps
 
@@ -226,6 +284,9 @@ SIGN_OUT = """async (token) => {
     return "unreachable";
   }
 }"""
+# The call server's config.json, read from a page of its origin (none of Element Call's code runs on it)
+READ_CONFIG = ("async () => { try { const r = await fetch('/config.json', {cache: 'no-store'}); return r.ok ? await r.json() : null; } "
+               "catch (e) { return null; } }")
 BLANK = "<!DOCTYPE html><html><head><title>Croom</title></head><body></body></html>"
 CALL_SERVER_DOWN = "the call server could not be reached"
 
@@ -280,7 +341,7 @@ def ec_controls(reading: Dict[str, Any], muted: bool, camera_on: bool, magnify: 
 
 class ElementCallProvider(MeetingProvider):
     """Joins Element Call calls on the room's own servers, by driving Element Call's own page on the TV, signed in with the room's
-    Matrix account."""
+    Matrix account, or as a guest its page registers where guest join is on and the account is not on the call server's homeserver."""
 
     CONNECT_TIMEOUT_S = 90     # from the first page to being in the call
     SIGN_IN_TIMEOUT_S = 30     # from the sign-in page to a session
@@ -293,10 +354,15 @@ class ElementCallProvider(MeetingProvider):
     LEAVE_TIMEOUT_S = 8
     LOST_READS = 10            # this many reads in a row without the call, and it is gone
 
-    def __init__(self, servers: Sequence[str], credentials_path: str = "", display=None, language: str = "en", kept_path: str = ""):
+    def __init__(self, servers: Sequence[str], credentials_path: str = "", display=None, language: str = "en", kept_path: str = "",
+                 guest: bool = False):
         super().__init__()
         self._servers: List[str] = jitsi_domains(servers)
         self._credentials_path = credentials_path or ""
+        # Way (a): a guest the page registers, where the room's account is not on the call server's homeserver (spec, section 12)
+        self._guest = bool(guest)
+        self._as_guest = False                  # whether the call being joined is joined as a guest
+        self._registers: List[Tuple[int, Any]] = []   # the homeserver's answers to the page's registration: (status, flows of a 401)
         # The sessions the room could not sign out yet: in this file (mode 600), and in memory only when it cannot be written
         self._kept_path = kept_path or ""
         self._kept_memory: List[Dict[str, str]] = []
@@ -342,7 +408,7 @@ class ElementCallProvider(MeetingProvider):
                            "memory until the room software stops")
             kept_path = ""
         return cls(servers, credentials_path=config.meeting.element_call_credentials_path, display=display,
-                   language=config.room.language, kept_path=kept_path)
+                   language=config.room.language, kept_path=kept_path, guest=config.meeting.element_call_guest)
 
     def _reset_meeting(self) -> None:
         self._magnifier = Magnifier()
@@ -397,11 +463,13 @@ class ElementCallProvider(MeetingProvider):
             if self._display.parked:
                 moved = False       # whether the TV's page left the screensaver
                 async with self._session_lock:
-                    if account is not None and account["homeserver"] in self._servers:
+                    if self._guest or (account is not None and account["homeserver"] in self._servers):
                         moved = True
+                        # with guest join on, a session may be a guest's on any listed homeserver: the one each config.json names
+                        homeserver = "" if self._guest else account["homeserver"]
                         for server in self._servers:
                             try:
-                                await self._end_or_keep(page, server, account["homeserver"])
+                                await self._end_or_keep(page, server, homeserver)
                             except asyncio.CancelledError:
                                 raise
                             except Exception as e:  # noqa: BLE001 - left in the browser: the next start or join reads it again
@@ -424,7 +492,8 @@ class ElementCallProvider(MeetingProvider):
         """The session the server's storage holds, ended on its homeserver with its own token, from the server's config.json (a page
         the room served itself would be in no address space, and Chromium refuses its requests to a homeserver on the local network).
         When the homeserver does not end it, or the server cannot be reached, it is taken out of the storage and kept, so the storage
-        may be cleared. Raises when the storage could not be read at all (it is then not to be cleared)."""
+        may be cleared. Raises when the storage could not be read at all (it is then not to be cleared). An empty `homeserver` is the
+        one the server's config.json names, when it is on the room's list (a guest's session may be on any of them)."""
         try:
             await asyncio.wait_for(page.goto(f"https://{server}/config.json", wait_until="domcontentloaded"),
                                    timeout=self.PAGE_CALL_TIMEOUT_S)
@@ -432,9 +501,26 @@ class ElementCallProvider(MeetingProvider):
             raise
         except Exception:  # noqa: BLE001 - the server cannot be reached: its storage read from a page the room answers itself
             session = await self._read_offline(page, server)
-            if session is not None:
-                self._keep(homeserver, session, CALL_SERVER_DOWN)
+            if session is None:
+                return
+            if not homeserver:
+                # with guest join on: the room's own account's session is kept under its homeserver, as with guest join off
+                account = read_account(self._credentials_path)
+                if account is not None and account["homeserver"] in self._servers and session.get("user_id") == account["user"]:
+                    homeserver = account["homeserver"]
+            if not homeserver:
+                raise RuntimeError("the call server could not be reached, and with it the homeserver its config.json names") from None
+            self._keep(homeserver, session, CALL_SERVER_DOWN)
             return
+        if not homeserver:
+            try:
+                config = await asyncio.wait_for(page.evaluate(READ_CONFIG), timeout=self.PAGE_CALL_TIMEOUT_S)
+            except asyncio.TimeoutError:
+                config = None
+            homeserver = config_homeserver(config)
+            if homeserver not in self._servers:
+                return                     # no homeserver the room reaches: no session of the room's can be there
+
         try:
             ended = await asyncio.wait_for(page.evaluate(END_SESSION, f"https://{homeserver}"), timeout=self.PAGE_CALL_TIMEOUT_S)
         except asyncio.TimeoutError:
@@ -656,6 +742,13 @@ class ElementCallProvider(MeetingProvider):
             parts = urlsplit(response.url)
             if response.request.method == "POST" and LOGIN_ANSWER.search(parts.path):
                 self._logins.append(int(response.status))
+            elif response.request.method == "POST" and REGISTER_ANSWER.search(parts.path):
+                if response.status == 401:           # its flows say what the homeserver asks of a guest
+                    task = asyncio.ensure_future(self._take_flows(response))
+                    self._reads.add(task)
+                    task.add_done_callback(self._reads.discard)
+                else:
+                    self._registers.append((int(response.status), None))
             elif (response.request.method == "GET" and jitsi_domain(parts.netloc) == self._server and parts.path.endswith(".json")
                   and parts.path != "/config.json" and response.status == 200):
                 task = asyncio.ensure_future(self._take_language_file(response))
@@ -663,6 +756,14 @@ class ElementCallProvider(MeetingProvider):
                 task.add_done_callback(self._reads.discard)
         except Exception:  # noqa: BLE001
             return
+
+    async def _take_flows(self, response) -> None:
+        """A 401 to the page's registration: the flows the homeserver offers a guest (none read, when the answer is not JSON)."""
+        try:
+            data = await response.json()
+        except Exception:  # noqa: BLE001
+            data = None
+        self._registers.append((401, data.get("flows") if isinstance(data, dict) else None))
 
     async def _take_language_file(self, response) -> None:
         """One of Element Call's language files, as its page fetched it: the titles of the views the room reads, by key."""
@@ -790,14 +891,14 @@ class ElementCallProvider(MeetingProvider):
     def _ended_words(self, reading: Dict[str, Any]) -> Optional[str]:
         """Why the page says the join or the call is over, in words for the table; None when it does not say so."""
         if reading.get("notJoinable"):
-            return PRIVATE
+            return PRIVATE_GUEST if self._as_guest else PRIVATE
         keys = [(title, self._title_key(title)) for title in reading.get("titles") or ()]
         for _, key in keys:
             if key in END_KEYS:
                 return END_KEYS[key].format(server=self._server)
         for title, key in keys:
             if key == "error.generic" and self._state != MeetingState.CONNECTED:
-                return NOT_OPENED.format(server=self._server)
+                return (NOT_OPENED_GUEST if self._as_guest else NOT_OPENED).format(server=self._server)
             if key in ERROR_KEYS:
                 return f"Element Call on {self._server} could not open the call ({title})"
         return None
@@ -822,14 +923,17 @@ class ElementCallProvider(MeetingProvider):
 
     async def join_meeting(self, meeting_url: str, display_name: str = "Conference Room",
                            camera_on: bool = True, mic_on: bool = True,
-                           passcode: Optional[str] = None) -> MeetingInfo:
+                           passcode: Optional[str] = None, agreement: Optional[str] = None) -> MeetingInfo:
+        """Join as the room's account, or (with guest join on, where the account is not on the call server's homeserver) as a guest the
+        page registers under `display_name`: only when `agreement` is the licence agreement the server names now, which a person
+        accepted at the table; otherwise AgreementNeeded, with its address (spec 2026-12-08 Element Call, section 12)."""
         if self._display is None:
             raise RuntimeError("Provider not initialized")
         link = link_element_call(meeting_url, self._servers)
         if link is None:
             raise ValueError(NOT_AN_EC_LINK)
         account = read_account(self._credentials_path)
-        if account is None:
+        if account is None and not self._guest:
             raise RuntimeError(NO_ACCOUNT)
         self._page = await self._display.claim()
         await self._cancel_tasks()
@@ -837,7 +941,7 @@ class ElementCallProvider(MeetingProvider):
         self._muted, self._camera_on = not mic_on, camera_on
         self._reset_meeting()
         self._server, self._homeserver, self._homeserver_url = link.server, "", ""
-        self._left_for, self._logins, self._noted = "", [], set()
+        self._left_for, self._logins, self._noted, self._registers, self._as_guest = "", [], set(), [], False
         self._forget_strings()
         self._opened_in = "en"
         # The call's page without its key: the key stays in the address the room opens, never in what the room keeps or shows
@@ -847,21 +951,37 @@ class ElementCallProvider(MeetingProvider):
         logger.info(f"Joining the Element Call call {link.journal}")
         try:
             await self._guard_on()
-            await self._read_config(account)
+            homeserver, ssla = await self._read_config()
+            # The room's account where it is on this homeserver; else a guest, when guest join is on (section 12, point 2)
+            self._as_guest = account is None or account["homeserver"] != homeserver
+            if self._as_guest and not self._guest:
+                raise RuntimeError(OTHER_HOMESERVER.format(server=self._server, homeserver=homeserver, account=account["homeserver"]))
+            self._homeserver, self._homeserver_url = homeserver, f"https://{homeserver}"
+            if self._as_guest and agreement != ssla:
+                raise AgreementNeeded(self._server, ssla)
             await self._end_session()             # a session an earlier meeting left, ended before anything else
-            await self._sign_in(account)
-            if self._reads:
-                await asyncio.wait(list(self._reads), timeout=self.PAGE_CALL_TIMEOUT_S)
-            if self._language != "en" and not self._localized:
-                logger.info(f"Element Call's page on {link.server} gave no {self._language} language file the room could read: the "
-                            "call opens in English")
-            self._opened_in = self._language if self._localized else "en"
-            await self._goto(link.url_in(self._opened_in), what="the call")
+            if self._as_guest:
+                await self._analytics_off()
+                self._listen_on()
+                self._opened_in = self._language
+                await self._goto(link.url_in(self._opened_in, display_name), what="the call")
+                await self._register()
+            else:
+                await self._sign_in(account)
+                if self._reads:
+                    await asyncio.wait(list(self._reads), timeout=self.PAGE_CALL_TIMEOUT_S)
+                if self._language != "en" and not self._localized:
+                    logger.info(f"Element Call's page on {link.server} gave no {self._language} language file the room could read: "
+                                "the call opens in English")
+                self._opened_in = self._language if self._localized else "en"
+                await self._goto(link.url_in(self._opened_in), what="the call")
             await self._join(link, mic_on, camera_on)
             await self._read_state()
             self._watcher = asyncio.create_task(self._watch_meeting())
             self._set_state(MeetingState.CONNECTED)
             logger.info(f"Connected to the Element Call call {link.journal}")
+            if self._as_guest:
+                logger.info(f"Joined Element Call on {link.server} as a guest, registered on {self._homeserver}")
             return self._current_meeting
         except asyncio.CancelledError:
             await self._close_meeting()
@@ -874,8 +994,13 @@ class ElementCallProvider(MeetingProvider):
             if self._current_meeting is not None:
                 self._current_meeting.error_message = str(e)
                 self._current_meeting.waiting = ""
+                self._current_meeting.agreement = e.address if isinstance(e, AgreementNeeded) else ""
             self._set_state(MeetingState.ERROR)
-            logger.error(f"Element Call join failed: {e}")
+            if isinstance(e, AgreementNeeded):
+                logger.info(f"Element Call on {link.server} lets a guest in under its licence agreement: the table asks a person to "
+                            "accept it before the room joins as a guest")
+            else:
+                logger.error(f"Element Call join failed: {e}")
             raise
         finally:
             if self._join_task is asyncio.current_task():
@@ -893,27 +1018,22 @@ class ElementCallProvider(MeetingProvider):
             raise RuntimeError(f"The Element Call server {self._server} could not be reached for {what}"
                                + (f" ({reason.group(0)})" if reason else "")) from None
 
-    async def _read_config(self, account: Dict[str, str]) -> None:
-        """The call server's config.json: the homeserver Element Call signs in to, which must be on the list and be the account's
-        (spec, decision 5). Analytics are turned off in the origin's own storage before any page of Element Call runs (decision 11)."""
+    async def _read_config(self) -> Tuple[str, str]:
+        """The call server's config.json: the homeserver Element Call signs in to (or registers a guest on), which must be on the list
+        (spec, decision 5), and the licence agreement a guest accepts there (section 12). The page stays on it: analytics are turned
+        off in the origin's own storage before any page of Element Call runs (decision 11)."""
         await self._goto(f"https://{self._server}/config.json", what="its config.json", wait_until="domcontentloaded")
         self._check(None)
         try:
-            config = await self._evaluate("async () => { const r = await fetch('/config.json', {cache: 'no-store'}); "
-                                          "return r.ok ? await r.json() : null; }")
+            config = await self._evaluate(READ_CONFIG)
         except Exception:  # noqa: BLE001
             config = None
-        servers = config.get("default_server_config") if isinstance(config, dict) else None
-        homeserver = servers.get("m.homeserver") if isinstance(servers, dict) else None
-        base_url = homeserver.get("base_url") if isinstance(homeserver, dict) else None
-        host = jitsi_domain(base_url) if isinstance(base_url, str) and base_url.startswith("https://") else ""
+        host = config_homeserver(config)
         if not host:
             raise RuntimeError(NO_CONFIG.format(server=self._server))
         if host not in self._servers:
             raise RuntimeError(HOMESERVER_OFF_LIST.format(server=self._server, homeserver=host))
-        if host != account["homeserver"]:
-            raise RuntimeError(OTHER_HOMESERVER.format(server=self._server, homeserver=host, account=account["homeserver"]))
-        self._homeserver, self._homeserver_url = host, f"https://{host}"
+        return host, config_agreement(config)
 
     async def _analytics_off(self) -> None:
         try:
@@ -958,6 +1078,32 @@ class ElementCallProvider(MeetingProvider):
             return False
         return await self._press("login_login")
 
+    async def _register(self) -> None:
+        """The guest's registration, which Element Call's page makes by itself from displayName=: the homeserver's answers to it say
+        whether it took (a session in the page's storage) or why not, in words for the table. The page's Join as guest form, which it
+        shows after a refused registration, is never filled."""
+        deadline = time.monotonic() + self.SIGN_IN_TIMEOUT_S
+        while True:
+            reading = await self._read()
+            self._check(reading)
+            for status, flows in self._registers:
+                if status == 403:
+                    raise RuntimeError(GUEST_REFUSED.format(homeserver=self._homeserver))
+                if status == 401:
+                    needed = steps_needed(flows)
+                    if needed:
+                        raise RuntimeError(GUEST_NEEDS.format(homeserver=self._homeserver, what=needed))
+                elif status != 200:
+                    raise RuntimeError(GUEST_FAILED.format(homeserver=self._homeserver, status=status))
+            if reading is not None and reading.get("session"):
+                logger.info(f"Element Call on {self._server} registered the room as a guest on {self._homeserver}")
+                return
+            if reading is not None and reading.get("guest"):
+                raise RuntimeError(GUEST_FORM.format(server=self._server))
+            if time.monotonic() >= deadline:
+                raise RuntimeError(GUEST_SLOW.format(server=self._server, seconds=self.SIGN_IN_TIMEOUT_S))
+            await asyncio.sleep(self.POLL_S)
+
     def _wait(self) -> None:
         """The lobby state: waiting for a member of the call's Matrix room to let the room in."""
         if self._current_meeting is not None:
@@ -982,9 +1128,12 @@ class ElementCallProvider(MeetingProvider):
                     return
                 lang = str(reading.get("lang") or "")
                 if not self._localized and lang and not lang.startswith("en"):
-                    raise RuntimeError(NOT_ENGLISH.format(server=link.server, lang=lang))
+                    if self._reads:            # a guest's page fetched its language file only now: read before deciding
+                        await asyncio.wait(list(self._reads), timeout=self.PAGE_CALL_TIMEOUT_S)
+                    if not self._localized:
+                        raise RuntimeError(NOT_ENGLISH.format(server=link.server, lang=lang))
                 if reading.get("guest") or reading.get("login"):
-                    raise RuntimeError(ASKED_GUEST.format(server=link.server))
+                    raise RuntimeError((GUEST_FORM if self._as_guest else ASKED_GUEST).format(server=link.server))
                 join = reading.get("join")
                 if isinstance(join, dict):
                     if not pressed and not join.get("disabled"):
@@ -1227,4 +1376,4 @@ class ElementCallProvider(MeetingProvider):
         return await self._read() or {}
 
 
-__all__ = ["ElementCallProvider", "NOT_AN_EC_LINK", "NO_ACCOUNT", "OFF_LIST", "ec_controls"]
+__all__ = ["AgreementNeeded", "ElementCallProvider", "NOT_AN_EC_LINK", "NO_ACCOUNT", "OFF_LIST", "ec_controls"]

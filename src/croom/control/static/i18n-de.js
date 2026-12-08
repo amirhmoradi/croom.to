@@ -103,6 +103,8 @@ window.croomCatalog = {"lang": "de", "words": {
   "meeting.host_settings": "Meeting-Einstellungen",
   "meeting.in_lobby_detail": "Wartet, bis der Host den Raum hereinlässt.",
   "meeting.waiting_start_detail": "Wartet, bis die Besprechung beginnt.",
+  "meeting.accept_and_join": "Akzeptieren und beitreten",
+  "meeting.agreement_detail": "Wer als Gast beitritt, akzeptiert den Software- und Dienstleistungs-Lizenzvertrag dieses Servers: {address}",
   "meeting.join_again": "Erneut beitreten",
   "meeting.joining_label": "Beitritt: {label}",
   "meeting.joining_opening": "Der Fernseher öffnet das Meeting. Der Raum drückt selbst auf Beitreten.",

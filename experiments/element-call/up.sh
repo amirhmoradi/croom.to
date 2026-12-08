@@ -7,6 +7,8 @@
 #
 #   up.sh up               start it, with two accounts on the homeserver (the room's and a member's), their passwords random and
 #                          kept in that folder's accounts.json, which real_checks.py reads and never prints
+#   up.sh guest on | off   open Synapse's registration to anyone, with no email, captcha or token (what Element Call's guest join
+#                          needs, spec section 12), or close it again as `up` leaves it; Synapse restarts
 #   up.sh ps | logs [container] [lines]
 #   up.sh down [images]    remove the containers, their network and the folder; with `images`, the images too
 #
@@ -79,6 +81,23 @@ down)
   # Synapse wrote its files as this user (UID above); the folder goes with the run
   rm -rf "$D"
   ;;
+guest)
+  y="$D/synapse/homeserver.yaml"
+  sed -i '/^enable_registration_without_verification:/d' "$y"
+  if [ "${2:-}" = on ]; then
+    sed -i 's/^enable_registration: false$/enable_registration: true/' "$y"
+    echo 'enable_registration_without_verification: true' >> "$y"
+  else
+    sed -i 's/^enable_registration: true$/enable_registration: false/' "$y"
+  fi
+  docker restart $P-synapse >/dev/null
+  i=0
+  until docker exec $P-synapse curl -fs http://localhost:8008/health >/dev/null 2>&1; do
+    i=$((i + 1)); [ $i -lt 60 ] || { echo "Synapse not up after a minute"; exit 1; }
+    sleep 1
+  done
+  echo "Guest registration ${2:-off}"
+  ;;
 ps)
   docker ps -a --filter "name=$P-" --format '{{.Names}} {{.Status}}'
   ;;
@@ -86,5 +105,5 @@ logs)
   docker logs --tail "${3:-30}" "$P-${2:-synapse}" 2>&1 | tail -"${3:-30}"
   ;;
 *)
-  echo "usage: up.sh up | down [images] | ps | logs [container] [lines]"; exit 2 ;;
+  echo "usage: up.sh up | guest on|off | down [images] | ps | logs [container] [lines]"; exit 2 ;;
 esac

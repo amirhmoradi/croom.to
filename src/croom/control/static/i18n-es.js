@@ -103,6 +103,8 @@ window.croomCatalog = {"lang": "es", "words": {
   "meeting.host_settings": "Ajustes de la reunión",
   "meeting.in_lobby_detail": "Esperando a que el anfitrión deje entrar a la sala.",
   "meeting.waiting_start_detail": "Esperando a que empiece la reunión.",
+  "meeting.accept_and_join": "Aceptar y unirse",
+  "meeting.agreement_detail": "Unirse como invitado acepta el acuerdo de licencia de software y servicios de este servidor: {address}",
   "meeting.join_again": "Volver a unirse",
   "meeting.joining_label": "Uniéndose a {label}",
   "meeting.joining_opening": "El televisor está abriendo la reunión. La sala pulsa Unirse por sí sola.",

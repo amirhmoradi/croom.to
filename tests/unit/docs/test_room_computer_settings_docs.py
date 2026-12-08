@@ -110,7 +110,7 @@ def test_the_tv_pi_manual_says_the_same_in_both_its_forms():
         assert "it is tested against a stand-in, never in a real Teams meeting." in text
         assert "Webex is shown there, marked not supported, only where the config names it" in text
         assert ("Platforms (Zoom, Google Meet, Jitsi Meet, Microsoft Teams, BigBlueButton, La Suite Meet, Nextcloud Talk and Element Call), the Jitsi Meet servers and "
-                "the Jitsi server key, the BigBlueButton servers, the La Suite Meet servers, the Nextcloud Talk servers, the Element Call servers and the Element Call room account, the Teams key and the Teams "
+                "the Jitsi server key, the BigBlueButton servers, the La Suite Meet servers, the Nextcloud Talk servers, the Element Call servers, the Element Call room account and Element Call guest join, the Teams key and the Teams "
                 "calling library") in text
         assert "bigbluebutton joins meetings only on the servers meeting.bigbluebutton_domains names" in text
         assert "lasuite_meet joins calls only on the servers meeting.lasuite_meet_domains names" in text

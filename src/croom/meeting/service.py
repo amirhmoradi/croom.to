@@ -287,7 +287,8 @@ class MeetingService(Service):
         camera_on: Optional[bool] = None,
         mic_on: Optional[bool] = None,
         passcode: Optional[str] = None,
-        organizer: str = ""
+        organizer: str = "",
+        agreement: Optional[str] = None
     ) -> MeetingInfo:
         """
         Join a meeting.
@@ -303,6 +304,8 @@ class MeetingService(Service):
             mic_on: Start with mic (default: config setting)
             passcode: The meeting's passcode (Zoom uses it, over the link's own pwd)
             organizer: The calendar's organizer of the meeting, when it is a booked one (Google Meet asks its API about the call as them)
+            agreement: The licence agreement a person accepted at the table for an Element Call guest join (spec 2026-12-08 Element
+                Call, section 12): given to that provider only
 
         Returns:
             MeetingInfo with connection details
@@ -352,12 +355,14 @@ class MeetingService(Service):
         self._active_provider = provider
         self._starting += 1             # (see state: a provider can take a while before it says that it is joining)
         try:
+            extra = {"agreement": agreement} if agreement is not None and platform == "element_call" else {}
             meeting_info = await provider.join_meeting(
                 meeting_url,
                 display_name=display_name,
                 camera_on=camera_on,
                 mic_on=mic_on,
-                passcode=passcode
+                passcode=passcode,
+                **extra
             )
         finally:
             self._starting -= 1

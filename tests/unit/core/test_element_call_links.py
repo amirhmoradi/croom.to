@@ -63,6 +63,13 @@ class TestACall:
         for anything_else in ("en", "", "fr&skipLobby=true", "x" * 20):
             assert found.url_in(anything_else) == found.url and found.url.endswith("&lang=en&confineToRoom=true")
 
+    def test_a_guest_s_name_goes_last_and_whole(self):
+        """Way (a) (spec section 12): displayName= makes Element Call's page register a guest under it; a link's own is dropped."""
+        found = link_element_call("https://call.example.org/room/#/standup?roomId=!abc123:example.org&displayName=Eve", SERVERS)
+        assert "Eve" not in found.url
+        assert found.url_in("fr", "Room 4 & co #2").endswith("&lang=fr&confineToRoom=true&displayName=Room%204%20%26%20co%20%232")
+        assert found.url_in("en", "  ") == found.url
+
     def test_a_link_with_no_name_is_written_by_its_room_s_id(self):
         found = link_element_call("https://call.example.org/room/#?roomId=!abc123:example.org", SERVERS)
         assert found.journal == "!abc123:example.org on call.example.org"

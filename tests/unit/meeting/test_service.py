@@ -619,8 +619,12 @@ class TestBeforeJoinHooks:
 def test_every_provider_takes_the_passcode_after_the_existing_arguments(provider):
     """MeetingService passes passcode to whichever provider a link picks, so none may lack the parameter."""
     parameters = inspect.signature(provider.join_meeting).parameters
-    assert list(parameters) == ["self", "meeting_url", "display_name", "camera_on", "mic_on", "passcode"]
+    # Element Call's provider takes one more after them, the licence agreement a person accepted for a guest join, which MeetingService
+    # gives to it alone (spec 2026-12-08 Element Call, section 12)
+    extra = ["agreement"] if provider.__name__ == "ElementCallProvider" else []
+    assert list(parameters) == ["self", "meeting_url", "display_name", "camera_on", "mic_on", "passcode", *extra]
     assert parameters["passcode"].default is None
+    assert all(parameters[name].default is None for name in extra)
 
 
 def test_the_touchpad_on_the_room_pis_mouse_shows_the_tvs_pointer():
