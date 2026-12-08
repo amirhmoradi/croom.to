@@ -3,12 +3,16 @@ Real joins: the room's Nextcloud Talk provider against a throwaway Nextcloud wit
 
 Not a test of the suite, and nothing the room runs. `up.sh up` starts Nextcloud's own image with Talk from the app store behind nginx on
 the loopback address (https://localhost:18444, a self-signed certificate); this script makes conversations as the administrator with
-Talk's documented API, then drives the real provider, the real TV display and Talk's real page in a headless Chromium with a made-up
-camera and microphone, and prints what happened, one line a step, with what the room read on the page at each change.
+Talk's documented API, then drives the real provider, the real TV display and Talk's real page in Chromium with a made-up camera and
+microphone, and prints what happened, one line a step, with what the room read on the page at each change.
 
     CROOM_TALK_DIR=<folder> sh experiments/nextcloud-talk/up.sh up
-    CROOM_TALK_DIR=<folder> PYTHONPATH=src python experiments/nextcloud-talk/real_join.py
+    CROOM_TALK_DIR=<folder> PYTHONPATH=src xvfb-run -a -s "-screen 0 1280x800x24" python experiments/nextcloud-talk/real_join.py
     CROOM_TALK_DIR=<folder> sh experiments/nextcloud-talk/up.sh down
+
+Chromium runs with a window, on the X display it is given (xvfb-run makes a virtual one): headless Chromium on the development machine
+never answers a page that asks for the camera or the microphone (enumerateDevices, getUserMedia, made-up devices or not), and Talk's
+page asks for them in the lobby and at Start call. CROOM_TALK_HEADLESS=1 runs it headless all the same.
 
 What it cannot show: a real camera, a real microphone, a TV, sound between two machines, a Raspberry Pi's browser, a server on the
 internet behind a real certificate, the high-performance backend.
@@ -74,6 +78,14 @@ class Admin:
         status, data = await self.call("GET", f"v4/room/{token}/participants")
         return [(p.get("displayName"), p.get("inCall")) for p in data or [] if p.get("actorType") == "guests"]
 
+    async def remove_guests(self, token):
+        """Each guest of the conversation removed, as its moderator removes one: how many there were."""
+        status, data = await self.call("GET", f"v4/room/{token}/participants")
+        guests = [p for p in data or [] if p.get("actorType") == "guests"]
+        for guest in guests:
+            await self.call("DELETE", f"v4/room/{token}/attendees", attendeeId=guest["attendeeId"])
+        return len(guests)
+
 
 def occ(*args):
     return subprocess.run(["docker", "exec", "-u", "www-data", "croomtalk-nc", "php", "occ", *args], capture_output=True, text=True,
@@ -81,7 +93,7 @@ def occ(*args):
 
 
 async def room_provider():
-    display = ExperimentDisplay("about:blank", headless=True, kiosk=False)
+    display = ExperimentDisplay("about:blank", headless=os.environ.get("CROOM_TALK_HEADLESS") == "1", kiosk=False)
     await display.start()
     provider = NextcloudTalkProvider([SERVER], room_name="Croom experiment room", display=display)
     await provider.initialize()
@@ -116,6 +128,7 @@ async def main():
         closed = await admin.conversation("Closed", room_type=2)
         with_password = await admin.conversation("Password", password="s3cret pass 42")
         lobby = await admin.conversation("Lobby", lobby=True)
+        removal = await admin.conversation("Removal", lobby=True)
         public = await admin.conversation("Public")
         provider, display = await room_provider()
         try:
@@ -130,14 +143,23 @@ async def main():
                 if provider.state == MeetingState.IN_LOBBY:
                     break
                 await asyncio.sleep(0.5)
-            say("a lobby is the waiting room", provider.state == MeetingState.IN_LOBBY,
-                provider.current_meeting.waiting if provider.current_meeting else "")
+            waiting = provider.current_meeting.waiting if provider.current_meeting else ""
+            say("a lobby is the waiting room, for a host to let the room in", provider.state == MeetingState.IN_LOBBY and waiting == "host",
+                waiting)
             await admin.call("PUT", f"v4/room/{lobby}/webinar/lobby", state=0)
             error = await task
             say("the lobby lifted, the room presses its way in", error is None, error or provider.state)
             print("      guests in the lobby conversation:", await admin.guests(lobby), flush=True)
             if provider.state == MeetingState.CONNECTED:
                 await provider.leave_meeting()
+            task = asyncio.create_task(attempt(provider, removal, timeout=200))
+            for _ in range(120):
+                if provider.state == MeetingState.IN_LOBBY:
+                    break
+                await asyncio.sleep(0.5)
+            print("      guests removed from the lobby:", await admin.remove_guests(removal), flush=True)
+            error = await task
+            say("removed by the moderator while waiting in the lobby, said", error and "was removed from the Talk conversation" in error, error)
             error = await attempt(provider, with_password, passcode="s3cret pass 42", mic_on=False)
             say("the right password, posted in the page's form, and the call", error is None, error or provider.state)
             print("      guests in the password conversation:", await admin.guests(with_password), flush=True)
