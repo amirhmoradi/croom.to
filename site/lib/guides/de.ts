@@ -132,7 +132,7 @@ export const GUIDES_DE: Guide[] = [
       },
       {
         q: "Kann er Microsoft Teams oder Webex beitreten?",
-        a: "Webex noch nicht. Teams dort, wo deine Organisation Azure Communication Services einrichtet, an einer Simulation getestet und nie in einem echten Meeting. Der Raum tritt Zoom und Google Meet bei. Für andere Meetings kann Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch leihen, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
+        a: "Webex nicht. Teams dort, wo deine Organisation Azure Communication Services einrichtet, an einer Simulation getestet und nie in einem echten Meeting. Der Raum tritt Zoom und Google Meet bei. Für andere Meetings kann Laptop mode (Laptop-Modus) Kamera und Fernseher des Raums an einen Laptop am Tisch leihen, in Räumen, die mit dem dazugehörigen USB-Umschalter ausgestattet sind.",
       },
     ],
     updated: "2026-11-29",

@@ -21,10 +21,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "Rejoindre des appels sur La Suite Meet, le service de visioconférence open source que l’État français a construit pour ses agents, sur un serveur que vous hébergez ou que vous indiquez.",
   },
-  "webex": {
-    title: "Webex",
-    body: "Rejoindre les réunions Webex depuis la salle elle-même. Aujourd’hui, Laptop mode (le mode ordinateur portable) couvre ces appels.",
-  },
   "settings-in-more-languages": {
     title: "Les réglages dans d’autres langues",
     body: "L’afficheur de porte, la page du téléviseur et les écrans de tous les jours sur la table suivent la langue de la salle. « Settings » (les réglages) et les messages qu’écrit le logiciel de la salle sont encore en anglais.",

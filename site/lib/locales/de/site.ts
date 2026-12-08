@@ -54,7 +54,7 @@ export const SITE_DE: SiteCopy = {
       works: "Ist in echten Räumen gelaufen.",
       partly: "Funktioniert, mit einer Einschränkung.",
       standIn: "In einem Container oder an einer Simulation getestet. Noch nicht am echten Gerät oder Dienst ausprobiert.",
-      notYet: "Nicht gebaut oder nicht unterstützt.",
+      no: "Nicht gebaut oder nicht unterstützt.",
     },
   },
   landing: {
@@ -317,7 +317,7 @@ export const SITE_DE: SiteCopy = {
       {
         title: "Ehrlich gesagt: Es ist jung",
         paras: [
-          "Croom tritt Webex noch nicht bei und ist nie einem echten Teams-Meeting beigetreten: Sein Teams-Beitritt ist nur an einer Simulation getestet. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
+          "Croom tritt Webex nicht bei und ist nie einem echten Teams-Meeting beigetreten: Sein Teams-Beitritt ist nur an einer Simulation getestet. Die Seiten des Raums verlangen keine Anmeldung, und HTTPS schützt nur einen Bildschirm, der der eigenen Zertifizierungsstelle des Raums vertraut, deshalb gehören Räume in ein Netzwerk, dem du vertraust.",
           "Das meiste von Croom wurde in echten Konferenzräumen gebaut und betrieben, auf einem Raspberry Pi. Dieses Projekt hat es selbst noch nicht auf echter Hardware geprüft. Die neueren Teile sind nur in Containern oder an Simulationen getestet: der Schnellstart, ein PC als Raumcomputer, die Fernsehersteuerung, der Microsoft-365-Kalender, Jitsi Meet, die Teilnahme an Microsoft Teams und die Besprechungsnotizen. Auf der Startseite ist gekennzeichnet, was was ist.",
         ],
       },

@@ -21,10 +21,6 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "La Suite Meet",
     body: "加入 La Suite Meet 上的会议。La Suite Meet 是法国政府为其公务人员打造的开源视频服务，可以运行在您托管的服务器上，或您指定的服务器上。",
   },
-  "webex": {
-    title: "Webex",
-    body: "由会议室自己加入 Webex 会议。目前这类会议由 Laptop mode 应对。",
-  },
   "settings-in-more-languages": {
     title: "Settings（设置）支持更多语言",
     body: "门牌、电视页面和桌上屏幕的日常界面会跟随会议室的语言。Settings（设置）以及会议室软件给出的消息仍然是英文。",
