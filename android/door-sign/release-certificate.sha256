@@ -1,0 +1,12 @@
+# The SHA-256 of the door sign's Android release certificate: the certificate of the key in door-sign-release.jks, which
+# signs every door sign release. The door sign workflow's release job (.github/workflows/door-sign.yml) reads this file and
+# refuses to sign or attach anything while it holds no fingerprint, or when the APK it signed has another certificate. So a
+# change of the DOOR_SIGN_* secrets cannot change the key without a reviewed commit of this file.
+#
+# THE LINE BELOW IS A PLACEHOLDER. The owner, who holds the key, replaces it with the SHA256: line this command prints
+# (colons and capitals may stay as keytool prints them), and commits it through a pull request:
+#
+#   keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'
+#
+# Lines that start with # are not read. See docs/reference.md, "Check a release".
+PLACEHOLDER-NO-FINGERPRINT-YET

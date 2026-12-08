@@ -123,6 +123,64 @@ def test_the_door_sign_key_reaches_only_the_release_job_and_never_gradle():
     assert document[True]["push"] == {"tags": ["door-sign-*"]}
 
 
+def test_the_door_sign_release_job_refuses_unless_the_certificate_is_the_one_the_repository_pins():
+    steps = workflow("door-sign.yml")["jobs"]["release"]["steps"]
+    texts = [json.dumps(step) for step in steps]
+    gate = next(i for i, step in enumerate(texts) if "release.py gate" in step)
+    pin = next(i for i, step in enumerate(texts) if "release.py door-sign-pin" in step)
+    key = next(i for i, step in enumerate(texts) if "secrets." in step)
+    cert = next(i for i, step in enumerate(texts) if "release.py door-sign-cert" in step)
+    keyless = next(i for i, step in enumerate(texts) if "cosign-installer" in step or "sign_release_files.sh" in step)
+    attach = next(i for i, step in enumerate(texts) if "gh release" in step)
+    # The pin is read before the key is decoded, the APK's certificate is compared to it before Sigstore signs or anything is attached.
+    assert gate < pin < key < cert < keyless < attach
+    assert "android/door-sign/release-certificate.sha256" in steps[pin]["run"] and "secrets." not in texts[pin]
+    run = steps[cert]["run"]
+    assert '"${tools}apksigner" verify --print-certs dist/app-release.apk > "$RUNNER_TEMP/apksigner-certs.txt"' in run
+    assert ('python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256 < "$RUNNER_TEMP/apksigner-certs.txt"'
+            in run)
+    assert "secrets." not in texts[cert]
+
+
+def test_the_door_sign_build_tries_the_certificate_check_on_apksigners_real_output_with_a_throwaway_key():
+    build = workflow("door-sign.yml")["jobs"]["build"]
+    step = next(s for s in build["steps"] if "door-sign-cert" in s.get("run", ""))
+    run = step["run"]
+    assert "keytool -genkeypair" in run and "-dname CN=throwaway" in run and "grep 'SHA256:'" in run
+    assert '"${tools}apksigner" sign --ks "$throwaway/key.jks"' in run and '"${tools}apksigner" verify --print-certs' in run
+    assert 'release.py door-sign-cert "$throwaway/pin.sha256"' in run
+    # and the pinned file never takes the throwaway key's APK
+    assert "python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256" in run
+    assert "secrets." not in json.dumps(build) and "dist/app-release.apk" not in run
+
+
+def refusal_block():
+    """The build step's lines that require the pinned file to refuse the throwaway key's APK, from `status=0` to their `fi`."""
+    run = next(s for s in workflow("door-sign.yml")["jobs"]["build"]["steps"] if "door-sign-cert" in s.get("run", ""))["run"]
+    lines = run.splitlines()
+    start = lines.index("status=0")
+    return "\n".join(lines[start:lines.index("fi", start) + 1])
+
+
+@pytest.mark.parametrize("script, passes", [
+    ('echo "release: the APK is signed by the certificate x, not the one the repository pins" >&2; exit 1', True),   # a refusal
+    ('echo "release: the APK is signed by the pinned certificate" ; exit 0', False),                                  # accepted
+    ('echo "Traceback (most recent call last):" >&2; echo "IndexError" >&2; exit 1', False),                         # a crash
+    ('echo "release: broken" >&2; exit 2', False),                                                                    # argparse's exit
+])
+def test_only_a_refusal_in_words_counts_as_the_pinned_file_refusing_the_throwaway_apk(tmp_path, script, passes):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    python = bin_dir / "python3"
+    python.write_text(f"#!/bin/bash\ncat > /dev/null\n{script}\n")
+    python.chmod(0o755)
+    (tmp_path / "throwaway").mkdir()
+    (tmp_path / "throwaway" / "printed.txt").write_text("V3.0 Signer: certificate SHA-256 digest: " + "ab" * 32 + "\n")
+    result = subprocess.run(["bash", "-e", "-c", refusal_block()], capture_output=True, text=True, cwd=tmp_path,
+                            env={"PATH": f"{bin_dir}:/usr/bin:/bin", "throwaway": str(tmp_path / "throwaway")})
+    assert (result.returncode == 0) == passes, result.stderr
+
+
 def test_the_door_sign_app_lists_its_release_libraries_with_the_cyclonedx_plugin():
     gradle = (REPO / "android" / "door-sign" / "app" / "build.gradle").read_text(encoding="utf-8")
     assert 'id "org.cyclonedx.bom" version "3.6.1"' in gradle

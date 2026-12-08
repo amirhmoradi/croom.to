@@ -1,0 +1,4 @@
+V3.0 Signer: certificate DN: CN=throwaway
+V3.0 Signer: certificate SHA-256 digest: bd0000c94e3dad712c3f0f1dec9f207d14acc7cbc4680274b3acdc22769ea5a8
+V3.0 Signer: certificate SHA-1 digest: 61ee8cd75ff1628963dc0c0520ac530f43b1c6dd
+V3.0 Signer: certificate MD5 digest: 7841f2afc1e8bc0d4ba693974d2a4c2d
