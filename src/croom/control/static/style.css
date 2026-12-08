@@ -74,6 +74,7 @@ body[data-view="chat"] .view[data-view="chat"],
 body[data-view="host"] .view[data-view="host"],
 body[data-view="magnify"] .view[data-view="magnify"],
 body[data-view="notes"] .view[data-view="notes"],
+body[data-view="report"] .view[data-view="report"],
 body[data-view="tv"] .view[data-view="tv"] { display: grid; }
 .view[data-view="idle"] {
   grid-template-columns: 3fr 2fr;
@@ -91,7 +92,7 @@ body[data-view="tv"] .view[data-view="tv"] { display: grid; }
 .schedule .events, .upcoming-box .events { padding-right: 4px; align-content: start; }   /* rows keep their height */
 .view[data-view="options"], .view[data-view="camera"], .view[data-view="mic"], .view[data-view="screensaver"], .view[data-view="door-sign"],
 .view[data-view="upcoming"], .view[data-view="participants"], .view[data-view="chat"], .view[data-view="host"], .view[data-view="magnify"],
-.view[data-view="settings-pin"], .view[data-view="settings"], .view[data-view="notes"] { grid-template-rows: auto 1fr; justify-items: start; }
+.view[data-view="settings-pin"], .view[data-view="settings"], .view[data-view="notes"], .view[data-view="report"] { grid-template-rows: auto 1fr; justify-items: start; }
 #meeting-detail { margin: 0; max-width: 90ch; white-space: pre-line; }   /* the screen's first line, with no card above it; joining gives it two lines; a long title keeps to one line at 1280 */
 /* Qualified with .button: the button rule below sets min-height, padding and font-size with one class and comes later. */
 .button.back { justify-self: start; min-height: 64px; padding: 0 22px; }
@@ -746,6 +747,8 @@ body[data-state="meeting"] .button.nav.current { background: var(--blue-600); bo
   /* Options' six (Camera framing, Mic level, Screensaver, Door sign, TV and Settings) three and three, the same height as when there were four two
      by two: a third row would not fit the kiosk's 800 px. */
   .view[data-view="options"] .menu { grid-template-columns: repeat(3, minmax(220px, 380px)); }
+  /* With Report a problem (spec 2026-12-08) there are seven: four and three, still two rows */
+  .view[data-view="options"] .menu:has(#open-report) { grid-template-columns: repeat(4, minmax(200px, 300px)); }
   /* Mute and Remove side by side: a person with no Mute leaves its room empty, and the marks end in one column. The room's own row has no buttons and
      leaves all of it empty, in a list that has buttons. Remove keeps the width of its second-tap words, so that nothing in the row moves under a finger
      when it asks (a tap aimed at Mute, a moment after a mis-tap on Remove, would otherwise land on the ask). */
@@ -1229,3 +1232,28 @@ body[data-state="meeting"] .button.nav.notes-on:hover { background: #912018; }
 .notes-code figcaption { display: flex; flex-direction: column; gap: 6px; text-align: center; color: var(--periwinkle-300); font-size: 0.9rem; }
 .notes-link { color: #fff; font-size: 0.75rem; overflow-wrap: anywhere; font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
 @media (max-width: 899px) { .notes-box { grid-template-columns: minmax(0, 1fr); } }
+
+/* Report a problem (spec 2026-12-08, section 3.8): the steps in one card. What is wrong is three by three, large buttons whose words may
+   wrap to two lines (German and French are a third longer); the note is one field the keys type into; the answer is large. */
+.report-box { display: flex; flex-direction: column; width: 100%; padding: clamp(18px, 2.5vw, 28px); border-radius: var(--radius);
+              background: var(--surface-800); }
+.report-box .headline { font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
+.report-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.report-grid[hidden], .report-words[hidden], .report-note-form[hidden] { display: none; }
+.button.report-category { min-height: 104px; font-size: 1.25rem; white-space: normal; line-height: 1.2; text-align: center; }
+.report-note-form { margin-top: 18px; display: flex; }
+.report-note-form input { flex: 1 1 auto; min-height: 64px; padding: 0 18px; border-radius: var(--radius); border: 2px solid var(--periwinkle-300);
+                          background: var(--navy-800); color: #fff; font: inherit; font-size: 1.2rem; }
+.report-note-form input::placeholder { color: rgba(189, 206, 255, 0.7); }
+.report-words { margin-top: 14px; display: grid; gap: 10px; max-width: 72ch; }
+.report-words p { margin: 0; color: var(--periwinkle-300); }
+.report-message { max-width: 60ch; font-size: clamp(1.3rem, 2.2vw, 1.8rem); cursor: default; }
+.report-message[data-kind="ok"] { color: #D1FADF; }
+.report-message[data-kind="wait"] { color: #fff; }
+/* With the keys up (the note), the card gives up its kicker and some of its padding: the field and Next stay above the keys, and the page
+   does not scroll at 1280 by 800 */
+body.keyboard-open .report-box { padding-block: 14px; }
+body.keyboard-open .report-box .kicker { display: none; }
+body.keyboard-open .report-box .headline { font-size: 1.5rem; }
+body.keyboard-open .report-note-form { margin-top: 10px; }
+body.keyboard-open .report-box .actions { margin-top: 12px; }

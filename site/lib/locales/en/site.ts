@@ -371,6 +371,7 @@ export const SITE_EN = {
           "The mail relay you name, only when a person at the table asks for a meeting's notes to be mailed to the booking's organizer. Mailing the notes is off by default, and has been tested against a stand-in mail server only.",
           "The folder or webhook you name for meeting notes, only when a person at the table ticks it: the notes' text, never their link and never a sound. It is off by default, and has been tested against stand-ins, and once against Nextcloud and a webhook receiver in containers.",
           "The MQTT broker you name, only if you switch on building systems: whether the room is booked and in use, how many people are in it while they are counted, and when its next booking starts (its title only if you allow it). Never a picture or a sound. It is off by default, and has been tested against a stand-in broker, and once against Mosquitto and Home Assistant in containers.",
+          "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, the problems it has noted, the asset tag you gave it, its time zone, how many warnings and errors its log counted in the last day (never a line of it), and the person's note, if they write one. Never a picture or a sound, and nothing said, shown or named in a meeting. Check, in Settings, also reaches the helpdesk, and sends nothing of the room's state. It is off by default, and has been tested against stand-ins only.",
           "Your own dashboard, if you run one. It sends nothing on, unless you give it a webhook for alerts: then it sends that webhook a room's name, and when the room went offline or came back.",
           "GitHub, or the mirror you name, to look for a newer version of Croom.",
           "ESPN's public feed, only if you switch on football scores on the door sign. They are off by default.",
@@ -398,7 +399,7 @@ export const SITE_EN = {
       {
         title: "Keys",
         paras: [
-          "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the password or secret of the folder or webhook the notes may be sent to, the MQTT broker's password, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
+          "The calendar key or the password of your own calendar server, the Zoom keys, the Azure Communication Services key for Teams, the key of a Jitsi Meet server that asks for one, the keys of the meeting notes services and the mail relay's password, the password or secret of the folder or webhook the notes may be sent to, the MQTT broker's password, the helpdesk's key for Report a problem, the TV's pairing key, the room's own dashboard key and the key of its own HTTPS certificate authority stay on the room device, readable only by the room's own user. They are not sent to us, because there is nowhere to send them.",
         ],
       },
       {

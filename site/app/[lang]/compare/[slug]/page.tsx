@@ -138,7 +138,7 @@ export default async function ComparePage({ params }: Props) {
           <h2 id="table" className="text-2xl font-bold tracking-tight">
             {ui.tableTitle}
           </h2>
-          <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-sheet">
+          <div className="mt-5 breakout overflow-hidden rounded-2xl border border-line bg-sheet">
             <table className="w-full border-collapse text-start text-base">
               <thead className="hidden bg-ink/5 text-sm sm:table-header-group">
                 <tr>
@@ -201,7 +201,7 @@ export default async function ComparePage({ params }: Props) {
           </Link>
         </section>
 
-        <section className="mt-12 grid gap-4 sm:grid-cols-2">
+        <section className="mt-12 breakout grid gap-4 sm:grid-cols-2">
           {[
             { title: ui.chooseOther(c.competitorName), items: c.chooseOther, tone: "border-line bg-sheet" },
             { title: ui.chooseCroom, items: c.chooseCroom, tone: "border-go/30 bg-go/5" },

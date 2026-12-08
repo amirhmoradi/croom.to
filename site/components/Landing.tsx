@@ -55,7 +55,7 @@ export default function Landing({
   const h2 = "text-center text-balance text-2xl font-bold tracking-tight sm:text-3xl";
 
   return (
-    <div className="mx-auto mt-16 flex w-full max-w-7xl flex-col gap-16 sm:mt-24 sm:gap-24">
+    <div className="mx-auto mt-16 flex w-full max-w-page flex-col gap-16 sm:mt-24 sm:gap-24">
       <QuickStart copy={t} more={setup[lang]} />
 
       <section aria-labelledby="parts">
@@ -71,7 +71,7 @@ export default function Landing({
         <h2 id="trust" className={h2}>
           {l.trustTitle}
         </h2>
-        <ul className="mx-auto mt-8 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mx-auto mt-8 grid max-w-wide gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {l.trust.map((item, i) => {
             const Icon = TRUST_ICONS[i] ?? ShieldIcon;
             return (
@@ -111,7 +111,7 @@ export default function Landing({
         </ul>
       </section>
 
-      <section aria-labelledby="works" className="mx-auto w-full max-w-5xl">
+      <section aria-labelledby="works" className="mx-auto w-full max-w-wide">
         <h2 id="works" className={h2}>
           {l.worksTitle}
         </h2>
@@ -120,7 +120,7 @@ export default function Landing({
         </div>
       </section>
 
-      <section aria-labelledby="faq" className="mx-auto w-full max-w-3xl">
+      <section aria-labelledby="faq" className="mx-auto w-full max-w-reading">
         <h2 id="faq" className={h2}>
           {l.faqTitle}
         </h2>

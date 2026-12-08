@@ -5,6 +5,8 @@ mailbox has a third (spec 2026-11-29): the app registration's client secret, typ
 of config.yaml like the others. The meeting notes services' keys (spec 2026-11-30 AI in the room) are kept the same way, typed or as a
 file {"speech_key": "...", "text_key": "..."}. A room whose calendar is on a CalDAV server (spec 2026-12-07 CalDAV) has the
 password of its account there, typed, or as a file {"password": "..."}.
+A room that reports problems to a helpdesk (spec 2026-12-08 report a problem) has the helpdesk's key, typed, or as a file
+{"helpdesk_token": "...", "glpi_app_token": "...", "helpdesk_mail_password": "..."}.
 
 The root helper checks a key and saves it under /etc/croom for the room's user only (its save_credential job, which uses `summary` here
 for the check); the config's path is then set to it through the ConfigEditor, and the room reads it when the room software restarts.
@@ -31,6 +33,7 @@ from croom.meeting.zoom_auth import S2S_KEYS as ZOOM_S2S_KEYS
 from croom.meeting.zoom_auth import SDK_KEYS as ZOOM_SDK_KEYS
 from croom.links import jitsi_domain
 from croom.notes import keys as notes_keys
+from croom.report import keys as helpdesk_keys
 from croom.settings.schema import SettingError
 
 MAX_KEY_FILE = 64 * 1024          # a key file is a few KB
@@ -43,7 +46,7 @@ MAX_PASSWORD = 1024                  # a typed CalDAV password
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 ANY_KEY = ("The key must be a Google service-account key, Zoom credentials, a Microsoft 365 client secret, a Jitsi server key, a Teams "
-           "key, the meeting notes services' keys, a CalDAV password or the MQTT broker's password")
+           "key, the meeting notes services' keys, a CalDAV password, the MQTT broker's password or a helpdesk key")
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,8 @@ KINDS: Dict[str, Kind] = {
     # The MQTT broker's password, for building systems (spec 2026-12-07): {"password": "..."}
     "mqtt": Kind("mqtt", "building.credentials_path", "ai", "mqtt-credentials.json", "MQTT broker password"),
 }
+# The helpdesk's key, for Report a problem (spec 2026-12-08): {"helpdesk_token", "glpi_app_token"} or {"helpdesk_mail_password"}
+KINDS["helpdesk"] = Kind("helpdesk", "helpdesk.credentials_path", "ai", "helpdesk-credentials.json", "Helpdesk key")
 
 
 class CredentialError(ValueError):
@@ -108,6 +113,8 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
         return "a meeting notes key file"
     if CALDAV_PASSWORD in data:
         return PASSWORD_FILE
+    if any(key in data for key in helpdesk_keys.FIELDS):
+        return "a helpdesk key file"
     return None
 
 
@@ -222,6 +229,19 @@ def _mqtt_summary(data: Dict[str, Any]) -> str:
 _SUMMARIES = {"google": _google_summary, "zoom": _zoom_summary, "microsoft": _microsoft_summary, "jitsi": _jitsi_summary,
               "teams": _teams_summary, "notes": _notes_summary, "caldav": _caldav_summary}
 _SUMMARIES["mqtt"] = _mqtt_summary
+
+
+def _helpdesk_summary(data: Dict[str, Any]) -> str:
+    what = what_it_is(data)
+    if what and what != "a helpdesk key file":
+        raise CredentialError(f"This is {what}, not a helpdesk key")
+    problem = helpdesk_keys.problem_with(data)
+    if problem:
+        raise CredentialError(f"This is not a helpdesk key file: {problem}")
+    return helpdesk_keys.summary(data)
+
+
+_SUMMARIES["helpdesk"] = _helpdesk_summary
 
 
 def summary(kind: str, data: Any) -> str:
@@ -404,6 +424,17 @@ class Credentials:
         except ValueError as e:
             raise SettingError(str(e), {"password": str(e)}) from None
         return await self.save("mqtt", content)
+
+    async def save_typed_helpdesk(self, token: Any, app_token: Any, mail_password: Any) -> Dict[str, Any]:
+        """The helpdesk's key typed at the page (spec 2026-12-08 report a problem), saved as its key file; a field left blank keeps
+        what the room has for it."""
+        path = self._path_of(KINDS["helpdesk"])
+        current = read_key(path.strip()) if isinstance(path, str) and os.path.isabs(path.strip()) else None
+        try:
+            content = helpdesk_keys.typed(token, app_token, mail_password, current)
+        except ValueError as e:
+            raise SettingError(str(e), {"token": str(e)}) from None
+        return await self.save("helpdesk", content)
 
     async def save_typed_notes(self, speech: Any, text: Any, password: Any = None, secret: Any = None) -> Dict[str, Any]:
         """The meeting notes services' keys, the mail relay's password (phase 4) and the notes destination's secret (2026-12-08), typed

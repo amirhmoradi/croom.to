@@ -64,6 +64,15 @@ const MQTT_PASSWORD: Record<string, string> = {
   id: "kata sandi broker MQTT",
 };
 
+/** The helpdesk's key of Report a problem (spec 2026-12-08), as each language's privacy page and sovereignty page name it. */
+const HELPDESK_KEY: Record<string, string> = {
+  en: "the helpdesk's key for Report a problem", fr: "la clé du support pour Signaler un problème",
+  de: "der Schlüssel des Helpdesks für Problem melden", es: "la clave del servicio de asistencia para Informar de un problema",
+  pt: "a chave do suporte para Relatar um problema", nl: "de sleutel van de helpdesk voor Een probleem melden",
+  ja: "問題の報告に使うヘルプデスクの鍵", zh: "报告问题所用的服务台密钥", ar: "مفتاح مكتب الدعم الخاص بالإبلاغ عن مشكلة",
+  fa: "کلید میز کمک برای گزارش مشکل", id: "kunci helpdesk untuk Laporkan masalah",
+};
+
 /** Every text of a dictionary, functions left out. */
 function texts(v: unknown): string[] {
   if (typeof v === "string") return [v];
@@ -447,6 +456,24 @@ describe("pages", () => {
       expect(keys.indexOf(MQTT_PASSWORD[l]), `${l}: after the mail relay's password`).toBeGreaterThan(keys.indexOf(MAIL_PASSWORD[l]));
       // and the sovereignty page's "The keys" says it too
       expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MAIL_PASSWORD[l]) && t.body.includes(MQTT_PASSWORD[l])), l).toBe(true);
+    }
+  });
+
+  test("privacy: the helpdesk of Report a problem, after the MQTT broker, only when Send is pressed, and its key among the keys", () => {
+    // docs/reference.md, "Report a problem from the table": off by default, sent only at Send, tested against stand-ins only
+    expect(texts(SITE_COPY.en.privacy)).toContain(
+      "The helpdesk you name (GLPI, Zammad, a mail address or a webhook), only if you switch on Report a problem, and only when a person at the table presses Send: the room's name, place and address, its software, what it is doing, its table screens and door signs, the problems it has noted, the asset tag you gave it, its time zone, how many warnings and errors its log counted in the last day (never a line of it), and the person's note, if they write one. Never a picture or a sound, and nothing said, shown or named in a meeting. Check, in Settings, also reaches the helpdesk, and sends nothing of the room's state. It is off by default, and has been tested against stand-ins only."
+    );
+    for (const l of LANG_CODES) {
+      const items = SITE_COPY[l].privacy.sections.flatMap((s) => ("items" in s && s.items ? [...s.items] : []));
+      const broker = items.findIndex((i) => i.includes("MQTT"));
+      const helpdesk = items.findIndex((i) => i.includes("GLPI"));
+      expect(helpdesk, `${l}: the helpdesk is listed, right after the broker`).toBe(broker + 1);
+      for (const word of ["GLPI", "Zammad", "webhook"]) expect(items[helpdesk].toLowerCase(), `${l}: ${word}`).toContain(word.toLowerCase());
+      const keys = texts(SITE_COPY[l].privacy).find((t) => t.includes("Teams") && t.includes("Jitsi Meet") && t.includes("HTTPS")) ?? "";
+      expect(keys, `${l}: the keys name the helpdesk's key`).toContain(HELPDESK_KEY[l]);
+      expect(keys.indexOf(HELPDESK_KEY[l]), `${l}: after the MQTT broker's password`).toBeGreaterThan(keys.indexOf(MQTT_PASSWORD[l]));
+      expect(SOVEREIGNTY_COPY[l].own.some((t) => t.body.includes(MQTT_PASSWORD[l]) && t.body.includes(HELPDESK_KEY[l])), l).toBe(true);
     }
   });
 

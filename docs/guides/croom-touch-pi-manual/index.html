@@ -144,7 +144,7 @@
     <li>Type a Zoom meeting ID, a Meet code (<span class="chip">abc-defg-hij</span>, with or without its dashes) or a link. For a bare Zoom ID, or a Zoom link without <span class="chip">pwd=</span>, a <span class="ui">Passcode</span> field appears: fill it in.</li>
     <li>Tap <span class="ui">Join</span> (on the screen or on the keyboard). The top bar shows Joining, then In a meeting, and the meeting screen opens. While the TV opens the meeting, the card says the room presses Join by itself; once Meet&rsquo;s button is on the TV it counts down (&ldquo;The room presses &ldquo;Join now&rdquo; by itself in 2 seconds&rdquo;). Don&rsquo;t press it on the TV.</li>
   </ol>
-  <p>If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the meeting passcode" with <span class="ui">Join again</span>.</p>
+  <p>If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the meeting passcode" with <span class="ui">Join again</span>. With Report a problem on, every "Couldn't join" card also has <span class="ui">Report a problem</span>.</p>
 
   <h4>The Today list</h4>
   <p>Today's bookings, scrolling inside their own box. The room's own bookings that have not started carry <span class="ui">Cancel</span> (second tap). Notes such as "Not in Google Calendar yet" and "Calendar offline since 10:42 AM. Bookings made here will sync." appear when Google can't be reached. A Microsoft 365 room that books says the same, with "Outlook" for "Google Calendar"; one that only reads its calendar says "Calendar offline since 10:42 AM." while Microsoft can't be reached, and keeps the last bookings it read.</p>
@@ -167,7 +167,7 @@
   <p><span class="ui">Use now</span> asks for a name and a length shown with its end, for example <span class="chip">30 min · until 12:30 PM</span>, then <span class="ui">Start</span>. It ends on the nearest quarter hour. Booking steps left alone for a minute close by themselves; <span class="ui">Back</span> goes back one step. Bookings are written to the room's Google calendar, or kept on the TV Pi and synced when Google is back.</p>
 
   <h3 class="sub">Options</h3>
-  <p>Six items, no PIN needed except for Settings: <span class="ui">Camera framing</span>, <span class="ui">Mic level</span>, <span class="ui">Screensaver</span>, <span class="ui">Door sign</span>, <span class="ui">TV</span>, <span class="ui">Settings</span>. Below them, <span class="ui">Keyboard</span>: <span class="ui">Key click on</span> / <span class="ui">Key click off</span>.</p>
+  <p>Six items, no PIN needed except for Settings: <span class="ui">Camera framing</span>, <span class="ui">Mic level</span>, <span class="ui">Screensaver</span>, <span class="ui">Door sign</span>, <span class="ui">TV</span>, <span class="ui">Settings</span>, and a seventh, <span class="ui">Report a problem</span>, when it is switched on in Settings. Below them, <span class="ui">Keyboard</span>: <span class="ui">Key click on</span> / <span class="ui">Key click off</span>.</p>
   <table>
     <thead><tr><th>Item</th><th>What it offers</th></tr></thead>
     <tbody>
@@ -177,6 +177,7 @@
       <tr><td>Door sign</td><td><span class="ui">Door sign background</span>: Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. <span class="ui">Football scores</span>: Texas, Michigan, Texas A&amp;M, Missouri, all off by default. <span class="ui">Your pictures</span>: the room's own photographs, when it has any (added under <span class="ui">Settings › Door sign pictures</span>), as small pictures to tap.</td></tr>
       <tr><td>TV</td><td>The TV remote and touchpad (below).</td></tr>
       <tr><td>Settings</td><td>Room Settings, behind the PIN (Section 05).</td></tr>
+      <tr><td>Report a problem</td><td>Only when Report a problem is on (<span class="ui">Settings › AI &amp; dashboard</span>). <span class="ui">What is wrong?</span> (Sound, Camera, TV, Joining or in a call, Bookings, Door sign, Table screen, Laptop mode when the room has it, Something else), then a note if you like (<span class="ui">Skip</span> / <span class="ui">Next</span>), then <span class="ui">Send</span>, under what goes with the report: the room's name, place and address, its software, what it is doing, its table screen and door signs, and the problems it has noted; never a picture, a sound or anything of a meeting but whether a call is on, its platform and its error. The answer: "Sent. Ticket 1234.", "Not sent yet: the room tries again for an hour.", "Reported 4 minutes ago (ticket 1234)." (one report in 10 minutes) or "Not sent: the helpdesk refused it. Tell IT." It goes back after 10 seconds, or at a tap. The same button is under a failed join's error.</td></tr>
       <tr><td>Keyboard</td><td>Turns the on-screen keyboard's click on or off for every screen of the room.</td></tr>
     </tbody>
   </table>
