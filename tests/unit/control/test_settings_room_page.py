@@ -255,8 +255,9 @@ def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_na
         draw_form(page, "meetings")
         choices = page.locator(".setting-row[data-path='meeting.platforms'] .setting-choice")
         assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet",
-                                             "Webex (not supported)"]
-        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "false", "false", "false", "false", "true"]
+                                             "Nextcloud Talk", "Webex (not supported)"]
+        assert [b.get_attribute("aria-pressed") for b in choices.all()] == ["true", "false", "false", "false", "false", "false", "false",
+                                                                            "true"]
         assert fits(page)
         page.locator("#setting-meeting-kiosk").click()                   # another setting of the page saved: Webex stays in the file
         assert save_and_wait(page) == "Saved: applies after a restart"
@@ -267,7 +268,8 @@ def test_a_platform_the_room_is_not_supported_on_is_shown_only_where_the_file_na
         draw_form(page, "room")
         draw_form(page, "meetings")                                      # drawn again: the choice is gone with the line in the file
         page.wait_for_selector(".setting-row[data-path='meeting.platforms'] .setting-choice", timeout=5000)
-        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet"]
+        assert choices.all_inner_texts() == ["Zoom", "Google Meet", "Jitsi Meet", "Microsoft Teams", "BigBlueButton", "La Suite Meet",
+                                             "Nextcloud Talk"]
         assert errors == []
         page.close()
 
