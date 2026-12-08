@@ -18,6 +18,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "partly", // Zoom, hosted by another account
     "works", // Google Meet
     "standIn", // Jitsi Meet, on a server you name
+    "standIn", // BigBlueButton, on servers you name
     "standIn", // Microsoft Teams, through Azure Communication Services
     "notYet", // Webex
   ],
@@ -25,6 +26,7 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
   [
     "works", // Google Calendar
     "standIn", // Microsoft 365 (read, and booked in when the room may write to the mailbox)
+    "standIn", // Your own calendar server (CalDAV)
     "works", // No calendar
   ],
   // Room computers
@@ -41,6 +43,12 @@ export const WORKS: readonly (readonly WorksStatus[])[] = [
     "standIn", // Roku TV
     "standIn", // Fire TV
     "standIn", // Google TV
+  ],
+  // Your own systems
+  [
+    "standIn", // Building systems, over MQTT
+    "standIn", // Prometheus, Grafana and alerts, from the dashboard
+    "standIn", // Updates from a mirror of your own
   ],
 ];
 

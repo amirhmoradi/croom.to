@@ -155,6 +155,14 @@ describe("home page", () => {
       expect(rowsIn("standIn")).toContain(word);
     }
     expect(rowsIn("works")).not.toContain("Microsoft");
+    // Built in the integrations wave, and tried in containers or against a stand-in only (docs/reference.md, "What is verified").
+    for (const word of ["BigBlueButton", "CalDAV", "MQTT", "Prometheus", "mirror"]) expect(rowsIn("standIn")).toContain(word);
+    const note = (name: string) => w.groups.flatMap((g) => g.rows).find((r) => r.name.startsWith(name))!.note;
+    expect(note("BigBlueButton")).toStartWith("Tested against a stand-in only.");
+    expect(note("Your own calendar server (CalDAV)")).toContain("Tried against Radicale and Nextcloud in containers. Not yet in a real room.");
+    expect(note("Building systems")).toContain("Mosquitto and Home Assistant in containers");
+    expect(note("Prometheus")).toContain("never with a fleet of real rooms");
+    expect(note("Updates from a mirror")).toContain("Forgejo in a container");
     expect(rowsIn("partly")).toContain("hosted by another account");
     // A Microsoft 365 calendar is read, and booked in when the room may write to it: no page says booking needs Google any more.
     expect(w.groups[1].rows[1].note).toContain("Books from the room's screens when the room is allowed to write to the room mailbox");

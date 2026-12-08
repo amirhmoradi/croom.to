@@ -134,6 +134,7 @@ export const SITE_ID: SiteCopy = {
             { name: "Zoom, diselenggarakan akun lain", note: "Aplikasi Meeting SDK Anda harus lolos tinjauan Zoom. Belum diverifikasi pada rapat sungguhan." },
             { name: "Google Meet", note: "Ruangan login ke akun Google miliknya sendiri. Hanya dicoba dengan akun Google Workspace." },
             { name: "Jitsi Meet, di server yang Anda tentukan", note: "Dicoba dengan server yang dihosting sendiri di container. Belum di ruangan sungguhan." },
+            { name: "BigBlueButton, di server yang Anda tentukan", note: "Hanya diuji dengan simulasi. Belum dengan server sungguhan atau di ruangan sungguhan." },
             { name: "Microsoft Teams", note: "Lewat Azure Communication Services, yang disiapkan dan dibayar organisasi Anda sendiri. Diuji dengan simulasi, belum pernah di rapat sungguhan." },
             { name: "Webex", note: "Gunakan Laptop mode." },
           ],
@@ -143,6 +144,7 @@ export const SITE_ID: SiteCopy = {
           rows: [
             { name: "Google Calendar", note: "Menampilkan, bergabung, dan memesan. Perlu Google Workspace." },
             { name: "Microsoft 365", note: "Menampilkan pemesanan dan bergabung ke rapatnya. Memesan dari layar ruangan jika ruangan diizinkan menulis ke kotak surat ruangan." },
+            { name: "Server kalender Anda sendiri (CalDAV)", note: "Menampilkan pemesanan, bergabung ke rapatnya, dan memesan. Dicoba dengan Radicale dan Nextcloud di container. Belum di ruangan sungguhan." },
             { name: "Tanpa kalender", note: "Bergabung dengan tautan atau ID rapat." },
           ],
         },
@@ -163,6 +165,14 @@ export const SITE_ID: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "Sistem Anda sendiri",
+          rows: [
+            { name: "Sistem gedung, lewat MQTT", note: "Dicoba dengan Mosquitto dan Home Assistant di container. Belum pernah dengan sistem gedung sungguhan." },
+            { name: "Prometheus, Grafana, dan peringatan", note: "Dari dasbor. Dicoba di container dengan ruangan simulasi, belum pernah dengan sekumpulan ruangan sungguhan." },
+            { name: "Pembaruan dari mirror Anda sendiri", note: "Dicoba dengan Forgejo di container. Belum pernah dengan mirror sungguhan milik organisasi." },
           ],
         },
       ],

@@ -129,6 +129,7 @@ export const SITE_JA: SiteCopy = {
             { name: "Zoom（ほかのアカウントが主催）", note: "自前の Meeting SDK アプリが Zoom の審査に通っている必要があります。実際のミーティングでは、まだ検証できていません。" },
             { name: "Google Meet", note: "会議室は専用の Google アカウントでサインインします。試したのは Google Workspace のアカウントだけです。" },
             { name: "Jitsi Meet（自分で指定したサーバー）", note: "コンテナの中で自前でホストしたサーバーを相手に試しました。実際の会議室ではまだ試していません。" },
+            { name: "BigBlueButton（自分で指定したサーバー）", note: "模擬のサーバーを相手にテストしただけです。本物のサーバーでも、実際の会議室でも、まだ試していません。" },
             { name: "Microsoft Teams", note: "Azure Communication Services を通して参加します。組織が用意し、費用を払います。模擬のライブラリを相手にテストしただけで、実際のミーティングでは試していません。" },
             { name: "Webex", note: "Laptop mode を使ってください。" },
           ],
@@ -138,6 +139,7 @@ export const SITE_JA: SiteCopy = {
           rows: [
             { name: "Google カレンダー", note: "予約の表示、参加、予約ができます。Google Workspace が必要です。" },
             { name: "Microsoft 365", note: "予約の表示と参加ができます。会議室が会議室メールボックスへの書き込みを許可されていれば、会議室の画面から予約できます。" },
+            { name: "自分のカレンダーサーバー（CalDAV）", note: "予約の表示、参加、予約ができます。コンテナの中の Radicale と Nextcloud を相手に試しました。実際の会議室ではまだ試していません。" },
             { name: "カレンダーなし", note: "リンクかミーティング ID で参加します。" },
           ],
         },
@@ -158,6 +160,14 @@ export const SITE_JA: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "自分のシステム",
+          rows: [
+            { name: "建物の設備（MQTT）", note: "コンテナの中の Mosquitto と Home Assistant を相手に試しました。実際の建物の設備では試していません。" },
+            { name: "Prometheus、Grafana、アラート", note: "ダッシュボードから送ります。模擬の会議室を使ってコンテナの中で試しました。実際の会議室がいくつもある環境では試していません。" },
+            { name: "自分のミラーからの更新", note: "コンテナの中の Forgejo を相手に試しました。実際の組織のミラーでは試していません。" },
           ],
         },
       ],

@@ -136,6 +136,7 @@ export const SITE_NL: SiteCopy = {
             { name: "Zoom, gehost door een ander account", note: "Je Meeting SDK-app moet door de beoordeling van Zoom komen. Nog niet geverifieerd met een echte vergadering." },
             { name: "Google Meet", note: "De ruimte meldt zich aan bij haar eigen Google-account. Alleen geprobeerd met Google Workspace-accounts." },
             { name: "Jitsi Meet, op een server die je opgeeft", note: "Geprobeerd met een zelfgehoste server in containers. Nog niet in een echte ruimte." },
+            { name: "BigBlueButton, op servers die je opgeeft", note: "Alleen getest met een nabootsing. Nog niet met een echte server of in een echte ruimte." },
             { name: "Microsoft Teams", note: "Via Azure Communication Services, dat je organisatie zelf inricht en betaalt. Getest met een nabootsing, nooit in een echte vergadering." },
             { name: "Webex", note: "Gebruik Laptop mode." },
           ],
@@ -145,6 +146,7 @@ export const SITE_NL: SiteCopy = {
           rows: [
             { name: "Google Agenda", note: "Toont reserveringen, neemt eraan deel en reserveert. Vereist Google Workspace." },
             { name: "Microsoft 365", note: "Toont reserveringen en neemt eraan deel. Reserveert vanaf de schermen van de ruimte wanneer de ruimte in het ruimtepostvak mag schrijven." },
+            { name: "Je eigen agendaserver (CalDAV)", note: "Toont reserveringen, neemt eraan deel en reserveert. Geprobeerd met Radicale en Nextcloud in containers. Nog niet in een echte ruimte." },
             { name: "Geen agenda", note: "Neem deel met een link of een vergader-ID." },
           ],
         },
@@ -165,6 +167,14 @@ export const SITE_NL: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "Je eigen systemen",
+          rows: [
+            { name: "Gebouwsystemen, via MQTT", note: "Geprobeerd met Mosquitto en Home Assistant in containers. Nooit met het echte systeem van een gebouw." },
+            { name: "Prometheus, Grafana en meldingen", note: "Vanuit het dashboard. Geprobeerd in containers met een nagebootste ruimte, nooit met een reeks echte ruimtes." },
+            { name: "Updates van je eigen mirror", note: "Geprobeerd met Forgejo in een container. Nooit met de echte mirror van een organisatie." },
           ],
         },
       ],
