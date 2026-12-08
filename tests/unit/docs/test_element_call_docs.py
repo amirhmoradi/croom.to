@@ -143,3 +143,26 @@ def test_the_stack_in_containers_can_be_run_again_and_prints_no_secret():
     # the releases the reference names are the ones the stack runs
     for release in re.findall(r"^(?:SYNAPSE|ELEMENT_CALL|LK_JWT|LIVEKIT)=\S+:(\S+)$", up, re.M):
         assert release.removeprefix("v") in FLAT, release
+
+
+def test_a_session_the_room_could_not_sign_out_is_said_as_the_code_keeps_it():
+    """Task T-014: the file, its mode, when the room tries again, the journal's warning and the Check, in the reference, the TV Pi
+    manual and the spec, as the code has them."""
+    from croom.meeting import element_call_kept
+    from croom.settings.checks import NAMES
+    provider = (REPO / "src/croom/meeting/providers/element_call.py").read_text(encoding="utf-8")
+    assert element_call_kept.FILE_NAME == "element-call-sign-out.json" and "element_call" in NAMES
+    assert ("is taken out of the TV's browser and kept in `/var/lib/croom/element-call-sign-out.json` (mode 600, readable only by the "
+            "room's user), and the browser's storage is cleared all the same. The room tries again, from a page of the homeserver "
+            "itself, when the room software starts and before each Element Call join") in SECTION_FLAT
+    # the warning as the journal has it (the provider's own words), never the token
+    assert '("Could not sign out the Matrix session of @room:example.org on matrix.example.org (the homeserver could not be reached): the room keeps it in …")' in SECTION_FLAT
+    assert 'f"Could not sign out the Matrix session of {session.get(\'user_id\') or \'the room\'} on {homeserver} ({reason}): "' in provider
+    assert "the room keeps it in {where}, readable only by the room's user" in provider
+    assert "If the homeserver or the call server cannot be reached then, the session is kept as above and signed out at a later start or before the next join; until then it stays alive on the homeserver." in SECTION_FLAT
+    assert "**Settings › Check › Element Call** lists each session waiting, with since when and why." in SECTION_FLAT
+    assert "| `/var/lib/croom/element-call-sign-out.json` | The Matrix sessions of the room's Element Call account" in REFERENCE
+    for path in (REPO / "docs/guides/confluence/92-tv-pi-manual.md", REPO / "docs/guides/croom-tv-pi-manual/index.html"):
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        assert "element-call-sign-out.json" in text and "Check › Element Call" in text, path
+    assert "`/var/lib/croom/element-call-sign-out.json`, mode 600" in " ".join(SPEC.split())

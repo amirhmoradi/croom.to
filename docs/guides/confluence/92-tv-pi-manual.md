@@ -329,7 +329,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | /etc/croom/jitsi-credentials.json | The key of a Jitsi Meet server that asks for a token, `{"domain": "…", "app_id": "…", "app_secret": "…"}` or `{"domain": "…", "token": "…"}`. | **Settings › Meetings**: Jitsi server key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Application <id> on <server>" or "Token for <server>" |
 | /etc/croom/teams-credentials.json | The Azure Communication Services connection string Teams needs, `{"connection_string": "endpoint=…;accesskey=…"}`. | **Settings › Meetings**: Teams key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Key for <resource>" |
 | /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…", "mail_password": "…", "send_secret": "…"}`, any of them alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
-| /etc/croom/element-call-credentials.json | The room's Matrix account for Element Call, `{"homeserver": "…", "user": "@…:…", "password": "…"}`. | **Settings › Meetings**: Element Call room account, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Room account <user> on <homeserver>" |
+| /etc/croom/element-call-credentials.json | The room's Matrix account for Element Call, `{"homeserver": "…", "user": "@…:…", "password": "…"}`. | **Settings › Meetings**: Element Call room account, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Room account <user> on <homeserver>"; **Check › Element Call** |
 | /etc/croom/mqtt-credentials.json | The password of the room's user on the MQTT broker of building systems, `{"password": "…"}`. | **Settings › AI & dashboard**: Type the password, Upload or From USB stick. No installer option. | **Check › Building systems** |
 | /etc/croom/helpdesk-credentials.json | The helpdesk's key of Report a problem, `{"helpdesk_token": "…", "glpi_app_token": "…", "helpdesk_mail_password": "…"}`, any of them alone: GLPI's remote access key, Zammad's token or the webhook's bearer token; GLPI's App-Token; the mail relay's password. | **Settings › AI & dashboard**: Helpdesk key, Type the keys, Upload or From USB stick. No installer option. | **Check › Report a problem** |
 | /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
@@ -796,6 +796,7 @@ sudo systemctl daemon-reload && sudo systemctl restart croom
 | Zoom keys | The same as `croom --check-zoom`. |
 | Dashboard | Says whether the room is connected to the dashboard and as which device, or why not and what to do. Opens no connection of its own. It has no `croom` command. |
 | HTTPS | Opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. It has no `croom` command. |
+| Element Call | Says the Element Call servers and the room account, and each Matrix session of the account that the room could not sign out yet (a server down), with since when and why, never its token. Opens no connection. It has no `croom` command. |
 
 Each check stops after 60 seconds. Checks run side by side but not twice at once ("Already running"). None is refused during a meeting.
 
@@ -996,6 +997,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /opt/croom/browsers/ | room user | Playwright's Chromium |
 | /var/lib/croom/ | room user | Data folder (falls back to `~/.local/share/croom` if not writable) |
 | …/meet-profile/ | 700 | TV browser profile and Google session |
+| …/element-call-sign-out.json | 600 | Element Call sessions the room could not sign out yet (a server down), each with its token; signed out at the next start or before the next join, then removed |
 | …/first-run | room user, 644 | Empty mark of a room not used yet: the TV shows where the room page is, and the room page shows Get started. Removed at the first call or when the list is hidden |
 | …/control-settings.json | 600 | Screensaver, door sign look, key click, camera home and presets, mic level |
 | …/settings-pin.json | 600 | Settings PIN hash; delete to reset |
