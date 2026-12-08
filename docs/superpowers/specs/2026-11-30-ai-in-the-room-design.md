@@ -60,7 +60,9 @@ exists until the organization switches it on in **Settings**.
   about $0.15 to $0.36 for the speech of a one-hour meeting with most providers, and from under one cent to about 21 cents
   for its notes, by the model chosen (section 8.2).
 - **What it does not do.** No captions or translation of the room's own making yet. No names for who spoke: only "in the room"
-  and "on the call". No recognition of people by their voice, no microphone that always listens, no spoken commands: those are
+  and "on the call". (2026-12-08, `2026-12-08-notes-from-jitsi-transcription-design.md`, decided by the owner: a call's lines taken
+  from its Jitsi server's own transcription carry, beside "on the call", the name each person typed in the call, which nobody
+  checks; a recording still names nobody.) No recognition of people by their voice, no microphone that always listens, no spoken commands: those are
   on the list of things never to build (section 8.3).
 
 The owner settled the ten decisions of section 2 on 2026-11-30, each as recommended. The two that shape the rest are which
