@@ -436,13 +436,13 @@ class Credentials:
             raise SettingError(str(e), {"token": str(e)}) from None
         return await self.save("helpdesk", content)
 
-    async def save_typed_notes(self, speech: Any, text: Any, password: Any = None) -> Dict[str, Any]:
-        """The meeting notes services' keys, and the mail relay's password (phase 4), typed at the page, saved as their key file; a
-        field left blank keeps what the room has for it."""
+    async def save_typed_notes(self, speech: Any, text: Any, password: Any = None, secret: Any = None) -> Dict[str, Any]:
+        """The meeting notes services' keys, the mail relay's password (phase 4) and the notes destination's secret (2026-12-08), typed
+        at the page, saved as their key file; a field left blank keeps what the room has for it."""
         path = self._path_of(KINDS["notes"])
         current = read_key(path.strip()) if isinstance(path, str) and os.path.isabs(path.strip()) else None
         try:
-            content = notes_keys.typed(speech, text, current, password)
+            content = notes_keys.typed(speech, text, current, password, secret)
         except notes_keys.KeyProblem as e:
             raise SettingError(str(e), {e.field: str(e)}) from None
         return await self.save("notes", content)

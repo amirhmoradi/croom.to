@@ -84,7 +84,7 @@ def test_the_check_page_runs_each_check_and_shows_what_it_says(browser, tmp_path
         open_tool(page, "check")
         assert [b.inner_text().strip() for b in page.locator(".check-run").all()] == \
             ["Calendar", "TV", "Laptop switch", "Google sign-in", "Zoom keys", "Dashboard", "HTTPS", "Building systems",
-             "Report a problem"]
+             "Report a problem", "Send a test"]
         assert fits(page)
         page.click(".check-run[data-check='calendar']")
         page.wait_for_function("document.querySelector('.check-verdict').textContent === 'Calendar: passed'", timeout=8000)

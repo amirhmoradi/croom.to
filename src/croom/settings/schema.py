@@ -164,6 +164,8 @@ NOTES_ADDRESSES = ("notes.speech_address", "notes.text_address")
 MAIL_HOST = r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\[?[0-9A-Fa-f:.]+\]?"
 MAIL_SECURITY = (("starttls", "STARTTLS, required and verified (usually port 587)"), ("tls", "TLS from the first byte (usually port 465)"),
                  ("none", "No encryption: only for a relay on this network"))
+# 2026-12-08: the notes' destination (croom.notes.destination)
+SEND_KINDS = (("off", "Nowhere else"), ("webdav", "A WebDAV folder (Nextcloud)"), ("webhook", "A webhook"))
 # Building systems over MQTT (spec 2026-12-07, croom.building.publisher): the room's state sent to a broker the organization names
 BUILDING = "building"
 BUILDING_WORDS = ("When you switch it on, the room publishes a few facts to an MQTT broker your organization names, and Home Assistant "
@@ -395,6 +397,26 @@ SCHEMA: List[Setting] = [
             help="Blank when the relay takes mail from the room without a sign-in. The password goes with the keys of the services"),
     Setting("notes.mail_from", "Sender's address", "ai", "text", max_length=254, pattern=MAILBOX, pattern_words="an address such as "
             "rooms@example.org", group=NOTES, live=True, help="The address the mail comes from"),
+    # 2026-12-08: the notes also sent to one destination the organization names, ticked for each meeting at the table
+    # (croom.notes.destination, spec 2026-12-08 notes to your tools)
+    Setting("notes.send_kind", "Send the notes to", "ai", "choice", choices=SEND_KINDS, group=NOTES, live=True,
+            help="Off until you choose one. Then the card on the table names it before anyone starts, with a tick, off each time, to "
+                 "send the notes there too once they are written: text only, never the link to the room's copy and never sound. The "
+                 "room keeps its own copy as before. A copy there is kept by that server, and the room cannot delete it"),
+    Setting("notes.send_address", "Address", "ai", "text", max_length=500, pattern=URL, pattern_words="an http:// or https:// address",
+            group=NOTES, live=True, when=("notes.send_kind", ("webdav", "webhook")),
+            help="A Nextcloud file drop, which the room can add files to and read nothing from (recommended): "
+                 "https://cloud.example.org/public.php/dav/files/<token>/, from a share link made with Upload only (File drop) and a "
+                 "password. An account's folder: https://cloud.example.org/remote.php/dav/files/<user>/<folder>/, which must exist. A "
+                 "webhook: its address, with no token in its path or query, since this address is kept in the settings file: the "
+                 "receiver checks the signature instead. " + ON_NETWORK_HTTP),
+    Setting("notes.send_user", "User name", "ai", "text", max_length=200, group=NOTES, live=True, when=("notes.send_kind", "webdav"),
+            help="anonymous for a file drop (blank means the same), the account's name otherwise. The password goes with the keys of "
+                 "the services: a file drop must have one, or its address alone would let anyone add files"),
+    Setting("notes.send_name", "What the table calls it", "ai", "text", max_length=60, group=NOTES, live=True,
+            when=("notes.send_kind", ("webdav", "webhook")),
+            help="Plain words the card shows, such as the Sales team's Nextcloud folder. The card also shows the server's name and "
+                 "whether it is on your network, whatever this says. Send a test, on the Check page, leaves a short file there"),
     # Building systems over MQTT (spec 2026-12-07): read when the room software starts
     Setting("building.enabled", "Send the room's state to an MQTT broker", "ai", "switch", group=BUILDING,
             help="Off until you switch it on: until then no connection is opened and nothing is sent"),
@@ -690,6 +712,13 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
         problem = mail_problem(host, get_path(data, "notes.mail_security", "starttls") or "starttls", allow_outside)
         if problem:
             errors["notes.mail_host"] = problem
+    send = get_path(data, "notes.send_address", None)
+    if "notes.send_address" not in errors and isinstance(send, str) and send.strip():
+        from croom.notes.destination import text_problem as send_problem
+
+        problem = send_problem(send, allow_outside)
+        if problem:
+            errors["notes.send_address"] = problem
     broker = get_path(data, "building.broker_host", None)
     if "building.broker_host" not in errors and isinstance(broker, str) and broker.strip():
         from croom.building.where import text_problem as broker_problem

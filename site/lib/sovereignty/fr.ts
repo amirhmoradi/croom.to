@@ -25,7 +25,7 @@ const COPY: SovereigntyCopy = {
     { title: "Le matériel", body: "Un Raspberry Pi ou un PC que vous avez acheté, un téléviseur et une caméra USB. Chacun peut être remplacé par un autre, acheté dans n’importe quel magasin." },
     { title: "Le logiciel", body: "Chaque ligne est publique, sous licence Apache 2.0. Vous pouvez l’utiliser, le lire, le modifier et garder vos modifications." },
     { title: "La gestion", body: "Le tableau de bord tourne sur un ordinateur à vous. Il n’y a ni portail de fournisseur où se connecter, ni compte Croom." },
-    { title: "Les clés", body: "La clé de l’agenda ou le mot de passe de votre propre serveur d’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, le mot de passe du broker MQTT, la clé du support pour Signaler un problème, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle. Elles ne nous sont pas envoyées : il n’y a nulle part où les envoyer." },
+    { title: "Les clés", body: "La clé de l’agenda ou le mot de passe de votre propre serveur d’agenda, les clés Zoom, la clé Azure Communication Services pour Teams, la clé d’un serveur Jitsi Meet qui en demande une, les clés des services de notes de réunion et le mot de passe du relais de courriel, le mot de passe ou le secret du dossier ou du webhook où les notes peuvent être envoyées, le mot de passe du broker MQTT, la clé du support pour Signaler un problème, la clé d’appairage du téléviseur, la clé propre à la salle pour le tableau de bord et la clé de sa propre autorité de certification pour HTTPS restent sur l’appareil de la salle. Elles ne nous sont pas envoyées : il n’y a nulle part où les envoyer." },
     { title: "L’interrupteur", body: "Il n’y a pas de licence à renouveler. Une salle ne demande la permission de personne pour démarrer une réunion." },
   ],
   dependTitle: "De qui dépend une salle",
@@ -104,7 +104,7 @@ const COPY: SovereigntyCopy = {
     },
     {
       q: "Croom envoie-t-il des données à ses auteurs ?",
-      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub, ou au miroir que vous indiquez, pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion. Et au relais de courriel que vous indiquez, quand quelqu’un à la table demande que les notes soient envoyées par courriel.",
+      a: "Non. Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. Une salle parle aux services de réunion, à son agenda, à votre propre tableau de bord et à GitHub, ou au miroir que vous indiquez, pour les mises à jour, ainsi qu’au service de reconnaissance vocale et au modèle de langage que vous avez choisis, si vous activez les notes de réunion. Et au relais de courriel que vous indiquez, quand quelqu’un à la table demande que les notes soient envoyées par courriel, et au dossier ou au webhook que vous indiquez, quand quelqu’un demande qu’elles y soient envoyées.",
     },
     {
       q: "Croom convient-il aux secteurs réglementés et au travail confidentiel ?",

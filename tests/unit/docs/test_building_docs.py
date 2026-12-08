@@ -64,7 +64,7 @@ def test_the_password_file_and_the_readme():
     assert "`mqtt-credentials.json`, `helpdesk-credentials.json` | " in REFERENCE   # (the helpdesk key after it: spec 2026-12-08)
     assert ("With building systems switched on, it sends whether the room is booked and in use, the number of people while they are "
             "counted, and when today's next booking starts (its title only if you allow it) to the MQTT broker you named.") in README
-    assert "the meeting notes services' keys, the MQTT broker's password, the TV's pairing key" in README
+    assert "the meeting notes services' keys and their destination's password or secret, the MQTT broker's password, the TV's pairing key" in README
 
 
 def test_the_tv_pi_manual_names_the_keys_the_password_file_and_the_broker_in_both_its_forms():

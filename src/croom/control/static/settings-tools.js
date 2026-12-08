@@ -28,6 +28,7 @@
   ];
   CHECKS.push({ key: "building", label: "Building systems", icon: "home" });   // MQTT (spec 2026-12-07)
   CHECKS.push({ key: "helpdesk", label: "Report a problem", icon: "message" });   // the helpdesk (spec 2026-12-08)
+  CHECKS.push({ key: "notes_send", label: "Send a test", icon: "message" });   // the notes' destination (spec 2026-12-08 notes to your tools)
   const DELAYS = [1, 3, 5];
   const CAPTURE_STEPS = { call: "The call", chat: "Chat", people: "People", reactions: "Reactions", more_options: "More options",
     layout: "Change layout", own_tile: "The room's tile menu", host_controls: "Host controls", dialogs: "Boxes on the screen" };

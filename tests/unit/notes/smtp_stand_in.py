@@ -31,7 +31,7 @@ NAMES = ("mail.example.org", "smtp.example.com", "localhost")
 USER, PASSWORD = "rooms@example.org", "correct horse battery staple"
 
 
-def certificates(folder: Path) -> Dict[str, Path]:
+def certificates(folder: Path, names=NAMES) -> Dict[str, Path]:
     """A test authority and a relay's certificate from it for NAMES and 127.0.0.1, written into `folder`: {"authority", "cert", "key"}."""
     now = datetime.datetime.now(datetime.timezone.utc)
     ca_key = ec.generate_private_key(ec.SECP256R1())
@@ -44,10 +44,10 @@ def certificates(folder: Path) -> Dict[str, Path]:
                                        decipher_only=False), critical=True)
           .sign(ca_key, hashes.SHA256()))
     key = ec.generate_private_key(ec.SECP256R1())
-    names = [x509.DNSName(n) for n in NAMES] + [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
-    cert = (x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, NAMES[0])])).issuer_name(ca_name)
+    dns = [x509.DNSName(n) for n in names] + [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+    cert = (x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, names[0])])).issuer_name(ca_name)
             .public_key(key.public_key()).serial_number(x509.random_serial_number()).not_valid_before(now - datetime.timedelta(hours=1))
-            .not_valid_after(now + datetime.timedelta(days=2)).add_extension(x509.SubjectAlternativeName(names), critical=False)
+            .not_valid_after(now + datetime.timedelta(days=2)).add_extension(x509.SubjectAlternativeName(dns), critical=False)
             .add_extension(x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
             .sign(ca_key, hashes.SHA256()))
     paths = {"authority": folder / "authority.pem", "cert": folder / "relay.pem", "key": folder / "relay-key.pem"}

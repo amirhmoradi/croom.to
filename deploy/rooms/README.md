@@ -68,8 +68,8 @@ then **Meetings**, where Microsoft's calling library is downloaded too (the inst
 Teams meeting.
 
 Meeting notes, off until switched on, are set up in **Settings**, then **AI & dashboard**: the speech service and the language
-model, and notes of a meeting held in the room, started at the table screen. A service that asks for a key, and a mail relay that asks for a password, take
-it from `notes-credentials.json`, made from `notes-credentials.example.json` (a line you do not need can be removed) or typed in
+model, and notes of a meeting held in the room, started at the table screen. A service that asks for a key, a mail relay that asks for a password, and the folder or webhook the notes
+may be sent to, take it from `notes-credentials.json`, made from `notes-credentials.example.json` (a line you do not need can be removed) or typed in
 Settings. The reference's "Meeting notes" has the rest; it is tested against stand-ins, never against a real provider or in a
 real room.
 

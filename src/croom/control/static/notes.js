@@ -12,6 +12,10 @@
 // Phase 4: with Mail the notes to the organizer on in Settings, the ready card has a tick, off each time it opens, to mail the notes
 // also to the organizer of the booking under way. /api/notes names the organizer only to the room's table screen over HTTPS; every
 // other screen reads "the booking's organizer". After the notes are written, the card says whether the mail went.
+//
+// 2026-12-08 (spec notes to your tools): with a destination chosen in Settings, the ready card has a second tick, off each time it
+// opens, naming it in the administrator's words and by its host in the room's ("on this network", "outside this network"). The name
+// and the host are no one's personal data: every screen shows them. After the notes are written, the card says whether they went.
 (function () {
   "use strict";
 
@@ -34,6 +38,7 @@
   let drawnKey = null;
   let codeKey = null;
   let mailTicked = false;  // the tick to mail the notes to the organizer: off each time the card opens
+  let sendTicked = false;  // the tick to send the notes to the destination Settings names: off each time the card opens
 
   const notesOf = (s) => (s && s.notes) || null;
   const NO_NOTES = {
@@ -74,8 +79,29 @@
     }
   }
 
+  // 2026-12-08: why the notes did not reach their destination (croom.notes.destination's codes, grouped)
+  function sendWhy(code) {
+    switch (code) {
+      case "unreachable": case "dropped": case "temporary": case "send_not_found":
+        return T("notes.send_why.reach", "The destination could not be reached, or asked the room to try again later.");
+      case "certificate": case "tls":
+        return T("notes.send_why.tls", "The destination could not be reached over an encrypted connection the room could verify, so nothing was sent.");
+      case "secret_refused": case "no_secret": case "send_no_secret":
+        return T("notes.send_why.secret", "The destination refused the room's password or secret, or the room has none: check it in Settings.");
+      case "no_folder": return T("notes.send_why.folder", "The folder does not exist: make it, or check the address in Settings.");
+      case "no_room": case "too_large": return T("notes.send_why.full", "The destination has no room left, or the notes are too large for it.");
+      case "gone": return T("notes.send_why.gone", "The destination says this webhook is gone.");
+      case "names_taken": return T("notes.send_why.names", "Every name the room tried is taken in the folder.");
+      case "send_outside": case "send_clear": return T("notes.send_why.outside", "The destination is outside this network, and Settings do not allow it to be reached this way.");
+      case "answer": return T("notes.send_why.answer", "The destination answered in a way the room does not send to.");
+      default: return T("notes.mail_why.error", "The room had a problem of its own: its log says what.");
+    }
+  }
+
   function refusal(code, host, words) {
     switch (code) {
+      case "send_off": return T("notes.send_off", "Sending the notes elsewhere is not set up in Settings.");
+      case "send_no_secret": case "send_outside": case "send_clear": case "send_not_found": return sendWhy(code);
       case "mail_no_organizer": return T("notes.mail_no_organizer", "No booking under way names an organizer, so the notes cannot be mailed.");
       case "mail_off": return T("notes.mail_off", "Mailing the notes is not set up in Settings.");
       case "mail_relay_outside": case "mail_relay_clear": case "mail_relay_not_found": return mailWhy(code.slice(5));
@@ -153,6 +179,8 @@
     message = "";
     mailTicked = false;
     el("notes-mail-tick").checked = false;
+    sendTicked = false;
+    el("notes-send-tick").checked = false;
     P.setView("notes");
   }
 
@@ -237,6 +265,37 @@
     el("notes-mail-tick").checked = mailTicked;
   }
 
+  // The second tick, and the lines under it, on the ready card (2026-12-08)
+  function drawSend(c) {
+    const label = el("notes-send");
+    const d = c && c.state === "ready" ? c.send : null;
+    label.hidden = !(d && d.offered);
+    if (label.hidden) { sendTicked = false; return; }
+    const tick = d.on_network === false
+      ? T("notes.send_tick_outside", "Also send the notes to {name} ({host}, outside this network)", { name: d.name, host: d.host })
+      : T("notes.send_tick", "Also send the notes to {name} ({host}, on this network)", { name: d.name, host: d.host });
+    const words = el("notes-send-words");
+    words.replaceChildren(document.createTextNode(tick));
+    const under = document.createElement("small");
+    under.textContent = T("notes.send_copy", "A copy there is kept by {host}, and the room cannot delete it.", { host: d.host })
+      + (d.clear ? I18N.gap + T("notes.send_clear", "The notes then cross this network in the clear.") : "");
+    words.append(under);
+    el("notes-send-tick").checked = sendTicked;
+  }
+
+  // What the card says of the destination while the notes are taken and written, and after
+  function sendLines(c) {
+    const d = c.send;
+    if (c.state === "ready") return d && !d.offered && d.refused ? [sendWhy(d.refused.code)] : [];
+    if (d && d.asked) return [T("notes.send_asked", "The notes will also be sent to {name}.", { name: d.name })];
+    const sent = c.outcome && c.outcome.send;
+    if (!sent) return [];
+    const places = { name: sent.name, host: sent.host };
+    if (sent.state === "sending") return [T("notes.send_sending", "Sending the notes to {name} ({host}).", places)];
+    if (sent.state === "sent") return [T("notes.send_sent", "The notes were sent to {name} ({host}).", places)];
+    return [T("notes.send_failed", "The notes could not be sent to {name} ({host}).", places), sendWhy(sent.code)];
+  }
+
   // What the card says of the mail while the notes are taken and written, and after
   function mailLines(c) {
     const m = c.mail;
@@ -283,13 +342,15 @@
         TN("notes.kept", c.keep_hours, "The notes are kept {n} hour for whoever scans the code.", "The notes are kept {n} hours for whoever scans the code."),
         c.keep_words ? "" : T("notes.notes_alone", "The words they are written from are not kept."),
         ...mailLines(c),
+        ...sendLines(c),
         { text: T("notes.tell_everyone", "Tell everyone before you start."), strong: true }]);
       const why = c.refused ? refusal(c.refused.code, c.refused.host, c.refused.words)
         : !c.can_start ? (c.screen && c.screen.table ? T("notes.only_https", "Notes are started at a table screen that opens the room page over HTTPS, so that the code to read them never crosses the network in the clear.")
           : refusal("table")) : "";
       reason = why;
       specs = [{ id: "notes-start", label: T("notes.start", "Start taking notes"), className: "primary", icon: "record", disabled: busy || !c.can_start,
-                 onClick: () => send("/api/notes/start", { mail: Boolean(c.mail && c.mail.offered && mailTicked) }) },
+                 onClick: () => send("/api/notes/start", { mail: Boolean(c.mail && c.mail.offered && mailTicked),
+                                                           send: Boolean(c.send && c.send.offered && sendTicked) }) },
                { id: "notes-cancel", label: T("common.cancel", "Cancel"), className: "quiet", icon: "x-circle", onClick: home }];
     } else if (c.state === "listening" || c.state === "paused") {
       const paused = c.state === "paused";
@@ -299,7 +360,8 @@
         c.call ? T("notes.told_call", "In the call the room is named “{name}”, and the chat was told.", { name: c.call.name }) : "",
         T("notes.sound_to", "The sound goes to {where}.", { where: where("speech") }),
         T("notes.words_to", "The words go to {where}.", { where: where("text") }),
-        ...mailLines(c)]);
+        ...mailLines(c),
+        ...sendLines(c)]);
       code = c.code;
       if (!code) reason = (c.screen && c.screen.table ? T("notes.code_https", "The code to read the notes is shown when this table screen opens the room page over HTTPS.")
         : T("notes.code_table", "The code to read the notes is shown on the room's table screen."));
@@ -320,7 +382,8 @@
       el("notes-headline").textContent = T("notes.writing_title", "The room is writing the notes");
       lines([c.outcome && WHY[c.outcome.why],
         T("notes.writing_detail", "The sound goes to the speech service, then the words to the language model. The sound is deleted as it becomes words."),
-        ...mailLines(c)]);
+        ...mailLines(c),
+        ...sendLines(c)]);
       code = c.code;
       specs = [done()];
     } else if (c.state === "written") {
@@ -328,7 +391,8 @@
       el("notes-headline").textContent = T("notes.written_title", "The notes are written");
       lines([c.outcome && WHY[c.outcome.why],
         c.outcome && c.outcome.until ? T("notes.written_until", "Whoever scanned the code can read them until {time}, then they are deleted.", { time: fmtTime(new Date(c.outcome.until)) }) : "",
-        ...mailLines(c)]);
+        ...mailLines(c),
+        ...sendLines(c)]);
       specs = [done()];
     } else {
       el("notes-kicker").textContent = T("notes.failed_kicker", "No notes");
@@ -338,6 +402,7 @@
       specs = [done()];
     }
     drawMail(c);
+    drawSend(c);
     drawCode(code);
     el("notes-message").textContent = message || reason;
     const key = JSON.stringify(specs.map((s) => [s.id, s.label, s.className, Boolean(s.disabled)]));
@@ -351,6 +416,7 @@
   }
 
   el("notes-mail-tick").addEventListener("change", (event) => { mailTicked = event.target.checked; });
+  el("notes-send-tick").addEventListener("change", (event) => { sendTicked = event.target.checked; });
   el("back-from-notes").addEventListener("click", home);
   el("open-notes").addEventListener("click", openNotes);
 })();
