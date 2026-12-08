@@ -41,7 +41,7 @@ def a_bigbluebutton_room(server):
 def join_by_link(page, link=LINK):
     page.fill("#link-input", link)
     page.click("#link-form button[type=submit]")
-    page.wait_for_function("document.body.dataset.state === 'meeting'", timeout=5000)
+    page.wait_for_function("document.body.dataset.state === 'meeting'", timeout=5000, polling=100)
 
 
 def test_a_typed_link_joins_and_the_table_draws_the_microphone_the_camera_and_the_hand_only(browser):
@@ -78,12 +78,12 @@ def test_a_join_greenlight_refuses_over_the_access_code_offers_to_join_again_wit
         meeting.fail_before_joining = RuntimeError(CODE_WRONG)
         page.fill("#passcode-input", "nope")
         page.click("#actions button:has-text('Join again')")
-        page.wait_for_function("document.getElementById('detail').innerText.includes('is not it')", timeout=5000)
+        page.wait_for_function("document.getElementById('detail').innerText.includes('is not it')", timeout=5000, polling=100)
         assert page.locator("#passcode-input").is_visible() and page.input_value("#link-input") == LINK
         meeting.fail_before_joining = None
         page.fill("#passcode-input", "k3x9qa")
         page.click("#actions button:has-text('Join again')")
-        page.wait_for_function("document.body.dataset.state === 'meeting'", timeout=5000)
+        page.wait_for_function("document.body.dataset.state === 'meeting'", timeout=5000, polling=100)
         assert meeting.joins == [(LINK, "Lab", None), (LINK, "Lab", "nope"), (LINK, "Lab", "k3x9qa")]
         page.close()
 
@@ -94,10 +94,10 @@ def test_a_join_greenlight_refuses_over_the_access_code_offers_to_join_again_wit
 def test_a_waiting_room_says_what_it_waits_for(browser, waiting, words):
     with PageServer() as server:
         meeting = a_bigbluebutton_room(server)
-        meeting.current_meeting = MeetingInfo(platform="bigbluebutton", meeting_id="abc-def-ghi", meeting_url=LINK, waiting=waiting)
-        meeting.state = MeetingState.IN_LOBBY
         page = open_page(browser, server)
-        page.wait_for_function("document.body.dataset.state === 'joining'", timeout=5000)
+        meeting.current_meeting = MeetingInfo(platform="bigbluebutton", meeting_id="abc-def-ghi", meeting_url=LINK, waiting=waiting)
+        meeting.set_state(MeetingState.IN_LOBBY)
+        page.wait_for_function("document.body.dataset.state === 'joining'", timeout=5000, polling=100)
         assert page.locator("#detail").inner_text() == words
         assert fits(page)
         page.close()
