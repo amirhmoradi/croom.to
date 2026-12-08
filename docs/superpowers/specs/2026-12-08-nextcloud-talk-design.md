@@ -189,7 +189,9 @@ Chromium (section 8).
     room device), Talk's data would otherwise outlive the meeting in that profile; on other rooms it is a throwaway folder
     (`croom-tv-…` in the temporary folder), which lasts as long as the browser.
 
-## 4. What would be built
+## 4. What was built
+
+Built on 2026-12-08 as written here; where the build settled a detail, the code's comments say so.
 
 **Links** (`croom.links`): `link_nextcloud_talk(url, servers)` answers a `NextcloudTalkLink` (the server, the path Nextcloud is
 installed under, whether its addresses keep `index.php`, the token, the address the room opens), or `None`. Server entries are read
@@ -286,6 +288,24 @@ headless Chromium renders; **Mute audio** and **Disable video** before and
 after a press; the hand; the lobby lifted by the moderator and the room removed by the moderator (what the room's API answers in
 each); the consent box with `recording_consent` set; the call ended for everyone; the same on Talk 22; then the same with the
 high-performance backend, whose signaling host is the one new connection.
+
+**The first real run, on 2026-12-08** (`experiments/nextcloud-talk/up.sh` and `real_join.py`): the same Nextcloud 35.0.3 and Talk
+25.0.8 behind nginx with a self-signed certificate on the loopback address, the server forcing German, and the room's real
+provider in the real `TvDisplay`, in a headless Chromium with a made-up camera and microphone. What it showed:
+
+- A conversation for invited people only: the server redirected the page to Nextcloud's login page, and the room ended the join
+  with the words for it. The guard did not stop that page, because a redirect the server answers is not a request Playwright's
+  route sees again; the room reads the page and ends the join. The same holds for a redirect to a host off the list.
+- The password page, in English on a server that forces German (`forceLanguage=en`); no password, then a wrong one posted in
+  the page's own form, each said as the room says them (`wrongpw` read from the page's initial state).
+- A conversation with a lobby: the room waited, but the table's line was the one for a call not yet started, not the one for a
+  host (the room API as a guest's `curl` reads it says `lobbyState` 1 and `permissions` 502, which the code reads as a host's
+  lobby; the page's own reading could not be looked at again, see below). Once the moderator lifted the lobby, **Start call**
+  became pressable, the room typed its name in the name dialog, and pressed **Start call**.
+- After that press the headless browser stopped answering any call from the room, even reading the page's address, as it did in
+  the probe; a second browser on the same machine afterwards did not answer either. So the device check, being in the call, the
+  controls, the recording, leaving and the call ending were not seen on a real server, and the next real run, on a machine whose
+  headless Chromium renders, should start there.
 
 ## 9. Decided by the owner on 2026-12-08
 

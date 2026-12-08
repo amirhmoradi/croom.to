@@ -291,7 +291,7 @@ def test_readme_says_what_the_loader_does_with_the_platforms_and_with_a_section_
         "`jitsi` joins Jitsi Meet on the servers `jitsi_domains` names, and `teams` joins Teams",
         "A config written by hand may also name `webex`: the room then tries its links with the first prototype's join code, which is untested and not supported, "
         "and says so in the journal at each start; no default names it",
-        "| **Meetings** | The platforms, Zoom, Google Meet, Jitsi Meet, Microsoft Teams, BigBlueButton and La Suite Meet (Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
+        "| **Meetings** | The platforms, Zoom, Google Meet, Jitsi Meet, Microsoft Teams, BigBlueButton, La Suite Meet and Nextcloud Talk (Webex is shown, marked **not supported**, only where the config file names it, so that it can be taken off)",
         "A section with nothing under it (`meeting:` with its lines deleted) is that section's defaults, in every section of the file, with no warning and the rest of the file in force",
     ):
         assert needle in text, needle
