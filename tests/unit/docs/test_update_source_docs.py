@@ -34,6 +34,7 @@ def test_the_planned_sentences_are_there():
         "An agent from before this change says nothing, and is taken as GitHub and `main`.",
         "Commits are not signature-checked",
         "Mirrors that need a sign-in are not supported.",
+        "Without it, a room on GitHub keeps `github` and a room on a mirror takes `none`.",
     ):
         assert sentence in FLAT_SECTION, sentence
     assert "(which it is)" not in FLAT
@@ -61,6 +62,12 @@ def test_the_words_are_the_rooms():
     assert "run install-kiosk.sh on it with KIOSK_REPO_URL\")" in SERVICE
     assert '"Updates from " + source.where + ", " + source.branch' in PAGE and "(set over SSH)" in PAGE
     assert '"Held at " + name' in PAGE and '"Move to " + card.held.name' in PAGE and '" (updates from GitHub)"' in PAGE
+
+
+def test_the_door_signs_default_is_the_codes():
+    from croom.settings.update_source import UpdateSource
+    assert UpdateSource().door_sign_mode == "github"
+    assert UpdateSource(source="https://git.example.org/it/croom.to.git").door_sign_mode == "none"
 
 
 def test_the_door_sign_lists_example_is_read_by_the_room():

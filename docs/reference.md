@@ -1587,9 +1587,10 @@ from https://git.example.org/it/croom.to, main: run install-kiosk.sh on it with
 KIOSK_REPO_URL") and offers no **Update**. An agent from before this change says nothing,
 and is taken as GitHub and `main`.
 
-**The door sign.** `--door-sign` is `github` (the default), `none` ("Door sign updates are
-off: no source for them is named"; **Update all** leaves the signs), or the `https://`
-address of a list of releases the organization serves beside the APKs:
+**The door sign.** `--door-sign` is `github`, `none` ("Door sign updates are off: no
+source for them is named"; **Update all** leaves the signs), or the `https://` address of
+a list of releases the organization serves beside the APKs. Without it, a room on GitHub
+keeps `github` and a room on a mirror takes `none`. The list:
 
 ```json
 {"releases": [{"version_code": 12, "title": "Door sign 12", "date": "2026-12-01", "file": "door-sign-12.apk",
