@@ -66,22 +66,22 @@ describe("sovereignty", () => {
   });
 
   // The page may not promise more than the product does: a Zoom or Google Meet call is not in-house, a call is in-house
-  // only on a Jitsi Meet or BigBlueButton server the organization hosts, and neither join was tried in a real room. The page says all three.
+  // only on a Jitsi Meet, BigBlueButton or La Suite Meet server the organization hosts, and no such join was tried in a real room. The page says all three.
   test("English: the limits are on the page", () => {
     const c = SOVEREIGNTY_COPY.en;
-    expect(c.othersLead).toBe("To be honest, the room is yours, and a call is yours only on a Jitsi Meet or BigBlueButton server of your own. This is what a Croom room still needs from others.");
+    expect(c.othersLead).toBe("To be honest, the room is yours, and a call is yours only on a Jitsi Meet, BigBlueButton or La Suite Meet server of your own. This is what a Croom room still needs from others.");
     const others = c.others.map((t) => t.body).join(" ");
     for (const words of ["A Zoom call runs on Zoom's servers, and a Google Meet call on Google's", "host that server yourself, and the call runs on your own machines",
       "tested against a stand-in and a self-hosted server in containers, not yet in a real room",
       "no company behind it and no support line", "Zoom reviews that app"]) expect(others).toContain(words);
     const inHouse = c.faq.find((f) => f.q === "Does Croom keep my meetings in-house?")!.a;
-    expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet or BigBlueButton server that you host.");
-    expect(inHouse).toContain("The same goes for BigBlueButton on a server of yours, a join tested against a stand-in only.");
+    expect(inHouse).toStartWith("Only when the meeting runs on a Jitsi Meet, BigBlueButton or La Suite Meet server that you host.");
+    expect(inHouse).toContain("The same goes for BigBlueButton and La Suite Meet on a server of yours, joins tested against a stand-in only.");
     expect(inHouse).toContain("A Zoom call runs on Zoom's servers and a Google Meet call on Google's, whatever joins them");
     expect(inHouse).toContain("not yet in a real room");
     expect(c.whatIf[0].a).toContain("A Zoom or Google Meet call needs the internet");
     expect(c.faq.find((f) => f.q === "Does a Croom room work without the internet?")!.a).toContain(
-      "A call on a Jitsi Meet or BigBlueButton server on your own network has not been tried without the internet"
+      "A call on a Jitsi Meet, BigBlueButton or La Suite Meet server on your own network has not been tried without the internet"
     );
     // No language is left saying less: the lead, the meeting itself, the what-if on terms, three answers, the keys and the call
     // kept on your machines for confidential work each name Jitsi Meet.
@@ -89,6 +89,11 @@ describe("sovereignty", () => {
     // BigBlueButton, in its own words, wherever a call on your own server is said to be yours: the lead, the meeting itself,
     // the call kept on your machines (without notes: they are Jitsi Meet's only) and three answers.
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("BigBlueButton")).length, lang).toBe(6);
+    // La Suite Meet, in the same six places, now that it is built (tested against a stand-in), and no longer on the roadmap.
+    for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("La Suite Meet")).length, lang).toBe(6);
+    expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
+      "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."
+    );
     // Confidential work: the strengths are said with what is not done yet, and nothing names a sector it may not.
     expect(c.fitLimits).toContain("Croom holds no certification, has had no independent security audit and has not been tried on real hardware");
     expect(c.fitLimits).toContain("over plain HTTP unless a screen trusts the room's own certificate authority");
@@ -119,20 +124,17 @@ describe("sovereignty", () => {
     );
     expect(c.own.find((t) => t.title === "The keys")!.body).toContain("the password of your own calendar server");
     expect(c.fitLimits).not.toContain("calendar");
-    expect(c.fitLimits).not.toContain("La Suite Meet, and");
     for (const lang of LANG_CODES) {
       const l = SOVEREIGNTY_COPY[lang];
       expect(l.others.filter((t) => t.body.includes("CalDAV") && t.body.includes("Radicale") && t.body.includes("Nextcloud")).length, lang).toBe(1);
-      // the roadmap sentence, after the ones on updates (from GitHub, or a mirror tested against Forgejo), now starts with La Suite Meet:
-      // BigBlueButton is built (tested against a stand-in), and is said beside Jitsi Meet instead
-      expect(l.fitLimits, lang).not.toContain("BigBlueButton");
-      expect(l.others.filter((t) => t.body.includes("BigBlueButton") && t.body.includes("Jitsi Meet")).length, lang).toBe(1);
-      const at = l.fitLimits.indexOf("La Suite Meet");
-      const gap = at - Math.max(l.fitLimits.lastIndexOf(".", at), l.fitLimits.lastIndexOf("。", at)) - 1;
-      expect(l.fitLimits.lastIndexOf("GitHub", at), lang).toBeGreaterThan(-1);
-      expect(l.fitLimits.lastIndexOf("Forgejo", at), lang).toBeGreaterThan(l.fitLimits.lastIndexOf("GitHub", at));
-      expect(gap, lang).toBeGreaterThanOrEqual(0);
-      expect(gap, lang).toBeLessThan(15);
+      // BigBlueButton and La Suite Meet are built (tested against a stand-in): said beside Jitsi Meet, in the meeting itself, and
+      // not in what is not done yet, which ends with updates (from GitHub, or a mirror tested against Forgejo)
+      for (const name of ["BigBlueButton", "La Suite Meet"]) {
+        expect(l.fitLimits, `${lang} ${name}`).not.toContain(name);
+        expect(l.others.filter((t) => t.body.includes(name) && t.body.includes("Jitsi Meet")).length, `${lang} ${name}`).toBe(1);
+      }
+      expect(l.fitLimits.indexOf("GitHub"), lang).toBeGreaterThan(-1);
+      expect(l.fitLimits.indexOf("Forgejo"), lang).toBeGreaterThan(l.fitLimits.indexOf("GitHub"));
     }
     // The one licensed plan that is free is named where the fee is.
     expect(c.depend[4].licensed).toContain("Microsoft Teams Rooms Basic is the exception");
