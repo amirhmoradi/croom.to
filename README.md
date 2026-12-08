@@ -186,7 +186,8 @@ cloud, or run software nobody may read. That is where Croom fits best:
 
 - **Every line can be audited.** The code is public under Apache 2.0: read it, build it from source, keep the version you reviewed.
 - **It runs where your data already is.** The room, its keys and its dashboard run on your own hardware and network. With a Jitsi
-  Meet or BigBlueButton server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines.
+  Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines; a call on a
+  BigBlueButton server of yours stays there too, without notes.
 - **It sends nothing to its makers.** No Croom servers, no account, no telemetry of ours.
 - **Nothing changes until you say so.** A room installs a new version only when someone presses **Update**. The room computer
   and the table Pi go back by themselves if the new one does not start. You can point your rooms at a mirror of the code on your

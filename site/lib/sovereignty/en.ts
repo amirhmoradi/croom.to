@@ -73,7 +73,7 @@ const COPY: SovereigntyCopy = {
   fitLead: "Public administrations, healthcare, finance, law firms and research labs often cannot let a meeting room depend on a vendor's cloud, or run software nobody may read. That is where Croom fits best.",
   fit: [
     { title: "Every line can be audited", body: "The code is public, under the Apache 2.0 license. Your security team can read all of it, build it from source and keep the version it reviewed." },
-    { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet or BigBlueButton server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines." },
+    { title: "It runs where your data already is", body: "The room, its keys and its dashboard run on your own hardware and your own network. With a Jitsi Meet server of yours and Meeting notes on a model of yours, the call and its notes stay on your machines. A call on a BigBlueButton server of yours stays on your machines too, without notes." },
     { title: "It sends nothing to its makers", body: "There are no Croom servers, no account and no telemetry of ours. The privacy page lists what a room talks to, line by line." },
     { title: "Nothing changes until you say so", body: "A room installs a new version only when someone presses Update. The room computer and the table Pi go back by themselves to the version before if the new one does not start." },
   ],

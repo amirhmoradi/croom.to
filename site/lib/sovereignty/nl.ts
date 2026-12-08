@@ -73,7 +73,7 @@ const COPY: SovereigntyCopy = {
   fitLead: "Overheden, de zorg, de financiële sector, advocatenkantoren en onderzoekslabs kunnen een vergaderruimte vaak niet laten afhangen van de cloud van een leverancier, of software draaien die niemand mag lezen. Daar past Croom het best.",
   fit: [
     { title: "Elke regel kan worden gecontroleerd", body: "De code is openbaar, onder de Apache 2.0-licentie. Je securityteam kan alles lezen, het vanuit de broncode bouwen en de versie houden die het heeft beoordeeld." },
-    { title: "Het draait waar je gegevens al staan", body: "De ruimte, haar sleutels en haar dashboard draaien op je eigen hardware en je eigen netwerk. Met een Jitsi Meet- of BigBlueButton-server van jezelf en vergadernotities op een model van jezelf blijven het gesprek en de notities op je eigen machines." },
+    { title: "Het draait waar je gegevens al staan", body: "De ruimte, haar sleutels en haar dashboard draaien op je eigen hardware en je eigen netwerk. Met een Jitsi Meet-server van jezelf en vergadernotities op een model van jezelf blijven het gesprek en de notities op je eigen machines. Een gesprek op een BigBlueButton-server van jezelf blijft ook op je eigen machines, zonder notities." },
     { title: "Het stuurt niets naar zijn makers", body: "Er zijn geen Croom-servers, er is geen account en er is geen telemetrie van ons. De privacypagina somt regel voor regel op waar een ruimte mee praat." },
     { title: "Niets verandert voordat jij het zegt", body: "Een ruimte installeert een nieuwe versie alleen als iemand op Update drukt. De computer van de ruimte en de Raspberry Pi op tafel keren vanzelf terug naar de vorige versie als de nieuwe niet start." },
   ],

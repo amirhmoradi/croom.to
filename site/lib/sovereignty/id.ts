@@ -73,7 +73,7 @@ const COPY: SovereigntyCopy = {
   fitLead: "Administrasi publik, layanan kesehatan, keuangan, firma hukum, dan laboratorium riset sering kali tidak bisa membiarkan ruang rapat bergantung pada cloud vendor, atau menjalankan perangkat lunak yang tidak boleh dibaca siapa pun. Di situlah Croom paling cocok.",
   fit: [
     { title: "Setiap baris bisa diaudit", body: "Kodenya terbuka untuk umum, di bawah lisensi Apache 2.0. Tim keamanan Anda bisa membaca seluruhnya, membangunnya dari kode sumber, dan menyimpan versi yang sudah ditinjaunya." },
-    { title: "Berjalan di tempat data Anda sudah berada", body: "Ruangan, kuncinya, dan dasbornya berjalan di perangkat keras Anda sendiri dan di jaringan Anda sendiri. Dengan server Jitsi Meet atau BigBlueButton milik Anda dan catatan rapat yang memakai model milik Anda, panggilan dan catatannya tetap di mesin Anda." },
+    { title: "Berjalan di tempat data Anda sudah berada", body: "Ruangan, kuncinya, dan dasbornya berjalan di perangkat keras Anda sendiri dan di jaringan Anda sendiri. Dengan server Jitsi Meet milik Anda dan catatan rapat yang memakai model milik Anda, panggilan dan catatannya tetap di mesin Anda. Panggilan di server BigBlueButton milik Anda juga tetap di mesin Anda, tanpa catatan." },
     { title: "Tidak mengirim apa pun kepada pembuatnya", body: "Tidak ada server Croom, tidak ada akun, dan tidak ada telemetri yang dikirim kepada kami. Halaman privasi mencantumkan dengan siapa ruangan berkomunikasi, baris demi baris." },
     { title: "Tidak ada yang berubah sebelum Anda memutuskannya", body: "Ruangan menginstal versi baru hanya saat seseorang menekan Update. Komputer ruangan dan Raspberry Pi di meja kembali sendiri ke versi sebelumnya jika versi baru tidak mau berjalan." },
   ],

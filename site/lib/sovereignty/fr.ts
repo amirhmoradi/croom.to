@@ -73,7 +73,7 @@ const COPY: SovereigntyCopy = {
   fitLead: "Les administrations publiques, la santé, la finance, les cabinets d’avocats et les laboratoires de recherche ne peuvent souvent pas laisser une salle de réunion dépendre du cloud d’un fournisseur, ni faire tourner un logiciel que personne n’a le droit de lire. C’est là que Croom convient le mieux.",
   fit: [
     { title: "Chaque ligne peut être auditée", body: "Le code est public, sous licence Apache 2.0. Votre équipe de sécurité peut tout lire, le compiler à partir des sources et garder la version qu’elle a examinée." },
-    { title: "Il tourne là où sont déjà vos données", body: "La salle, ses clés et son tableau de bord tournent sur votre propre matériel et votre propre réseau. Avec un serveur Jitsi Meet ou BigBlueButton à vous et les notes de réunion sur un modèle à vous, l’appel et ses notes restent sur vos machines." },
+    { title: "Il tourne là où sont déjà vos données", body: "La salle, ses clés et son tableau de bord tournent sur votre propre matériel et votre propre réseau. Avec un serveur Jitsi Meet à vous et les notes de réunion sur un modèle à vous, l’appel et ses notes restent sur vos machines. Un appel sur un serveur BigBlueButton à vous reste aussi sur vos machines, sans notes." },
     { title: "Il n’envoie rien à ses auteurs", body: "Il n’y a ni serveur Croom, ni compte, ni télémétrie de notre part. La page Confidentialité dit à qui parle une salle, ligne par ligne." },
     { title: "Rien ne change sans votre accord", body: "Une salle n’installe une nouvelle version que lorsque quelqu’un appuie sur « Update » (mettre à jour). L’ordinateur de la salle et le Raspberry Pi de la table reviennent d’eux-mêmes à la version précédente si la nouvelle ne démarre pas." },
   ],
