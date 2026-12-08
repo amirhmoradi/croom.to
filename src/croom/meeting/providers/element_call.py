@@ -56,6 +56,10 @@ PRIVATE = "The call's Matrix room is private: invite the room's account to it"
 NOT_FOUND = "There is no such call on {server}: check the link"
 BANNED = "The room's account is banned from the call's Matrix room"
 REMOVED = "A member removed the room from the call"
+# Synapse hides a private room from a non-member and answers a join with no reason Element Call names, so a private room, a room ID
+# the homeserver does not know and a ban all end in its "Something went wrong" (seen in containers against Synapse 1.166)
+NOT_OPENED = ("Element Call on {server} could not open the call (Something went wrong): check the link, and that the call's Matrix room "
+              "lets the room's account in (invited, and not banned)")
 LOST = "The TV lost its connection to the Element Call call on {server}"
 NOT_ENGLISH = ("Element Call's page on {server} did not open in English ({lang}), and the room reads the views that end a join by their "
                "English titles")
@@ -161,6 +165,12 @@ END_SESSION = """async (homeserver) => {
     return "unreachable";
   }
 }"""
+
+
+def first_line(error: BaseException) -> str:
+    """An error's first line for the journal, at most 120 characters; its kind when it has no words (a timeout has none)."""
+    lines = str(error).strip().splitlines()
+    return lines[0][:120] if lines else type(error).__name__
 
 
 def ec_controls(reading: Dict[str, Any], muted: bool, camera_on: bool, magnify: Dict[str, Any]) -> Dict[str, Any]:
@@ -424,14 +434,14 @@ class ElementCallProvider(MeetingProvider):
         IndexedDB (its Matrix client's stores), cookies, caches."""
         session = None
         try:
-            session = await page.context.new_cdp_session(page)
+            session = await asyncio.wait_for(page.context.new_cdp_session(page), timeout=self.PAGE_CALL_TIMEOUT_S)
             for server in servers:
                 await asyncio.wait_for(session.send("Storage.clearDataForOrigin", {"origin": f"https://{server}", "storageTypes": "all"}),
                                        timeout=self.PAGE_CALL_TIMEOUT_S)
         finally:
             if session is not None:
-                try:
-                    await session.detach()
+                try:   # a page whose own code hangs holds the detach too (found against the real stack): never wait on it
+                    await asyncio.wait_for(session.detach(), timeout=self.PAGE_CALL_TIMEOUT_S)
                 except Exception:  # noqa: BLE001
                     pass
 
@@ -452,7 +462,7 @@ class ElementCallProvider(MeetingProvider):
                     logger.info(f"Signed the room out of {self._homeserver or self._server}")
             except Exception as e:  # noqa: BLE001 - the storage is cleared in any case
                 logger.warning(f"Could not end the room's Matrix session on {self._homeserver or self._server}: "
-                               f"{str(e).splitlines()[0][:120]}")
+                               f"{first_line(e)}")
             try:
                 await self._clear_storage(self._page, [s for s in (self._server, self._homeserver) if s])
             except Exception as e:  # noqa: BLE001
@@ -470,6 +480,8 @@ class ElementCallProvider(MeetingProvider):
             if title in END_TITLES:
                 return END_TITLES[title].format(server=self._server)
         for title in reading.get("titles") or ():
+            if title == "Something went wrong" and self._state != MeetingState.CONNECTED:
+                return NOT_OPENED.format(server=self._server)
             if title in ERROR_TITLES:
                 return f"Element Call on {self._server} could not open the call ({title})"
         return None
@@ -583,7 +595,7 @@ class ElementCallProvider(MeetingProvider):
         try:
             await self._evaluate(f"() => localStorage.setItem({json.dumps(ANALYTICS_OFF)}, 'false')")
         except Exception as e:  # noqa: BLE001 - an analytics host off the list is refused in any case
-            logger.warning(f"Could not turn Element Call's analytics off on {self._server}: {str(e).splitlines()[0][:120]}")
+            logger.warning(f"Could not turn Element Call's analytics off on {self._server}: {first_line(e)}")
 
     async def _sign_in(self, account: Dict[str, str]) -> None:
         """Element Call's own sign-in page, filled as a person fills it, on the call server whose config.json names the account's

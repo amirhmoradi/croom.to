@@ -14,7 +14,10 @@ What it answers, as Element Call's own sources say (read 2026-12-08, main at 470
     set (EcStub.room): `public`, the lobby (the header with the call's name, the footer with `incall_mute` and `incall_videomute`,
     role="switch" and aria-checked, and `incall_leave`, then `lobby_joinCall`, "Join call"); `knock`, the same with "Request to join
     call", which, pressed, is disabled until the test lets the room in (EcStub.admit: the lobby again) or refuses it (EcStub.deny:
-    "Access denied"); `private`, "Something went wrong" and "... is not joinable ..."; `missing`, "Call not found"; `banned`, "Banned".
+    "Access denied"); `private`, "Something went wrong" and "... is not joinable ..."; `missing`, "Call not found"; `banned`, "Banned"; `refused`, "Something went wrong" alone, which is what
+    Element Call shows on Synapse 1.166 for a private room, a room ID it does not know and a ban (the homeserver's answers seen in
+    containers: the room summary 404 or 400, then the join refused with M_FORBIDDEN, M_UNKNOWN or M_BAD_STATE, none of which Element Call
+    names).
     The call: the same footer without `lobby_joinCall`. The page is in the language its address's `lang` names, French without one.
 - The homeserver: `POST /_matrix/client/v3/login` (200 with a new token for the right user and password, 403 M_FORBIDDEN otherwise,
   or EcStub.login_status), `POST /_matrix/client/v3/logout` (the token ended: 200, or 401 for one it does not know), with the CORS
@@ -189,6 +192,7 @@ APP_JS = r"""
     if (!session()) { guest(); return; }
     if (B.room === "missing") { errorView("Call not found", "That link doesn't appear to belong to any existing call."); return; }
     if (B.room === "banned") { errorView("Banned", "You have been banned from the room."); return; }
+    if (B.room === "refused") { errorView("Something went wrong", "You are not invited to this room."); return; }
     if (B.room === "private") {
       errorView("Something went wrong", `Room ${params().get("roomId")} is not joinable. This likely means, that the conference owner has `
                                         + "changed the room settings to private.");

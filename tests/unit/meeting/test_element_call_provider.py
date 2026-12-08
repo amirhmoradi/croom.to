@@ -15,7 +15,7 @@ playwright = pytest.importorskip("playwright.async_api")
 from croom.core.config import Config  # noqa: E402
 from croom.meeting.providers import build_provider  # noqa: E402
 from croom.meeting.providers.base import MeetingControlError, MeetingState  # noqa: E402
-from croom.meeting.providers.element_call import NO_ACCOUNT, NOT_AN_EC_LINK, ElementCallProvider  # noqa: E402
+from croom.meeting.providers.element_call import NO_ACCOUNT, NOT_AN_EC_LINK, ElementCallProvider, first_line  # noqa: E402
 from tests.unit.meeting.element_call_stub import EcStub  # noqa: E402
 
 SERVER, HOMESERVER = "call.example.test", "matrix.example.test"
@@ -366,6 +366,8 @@ class TestWaiting:
         ("private", "The call's Matrix room is private: invite the room's account to it"),
         ("missing", "There is no such call on call.example.test: check the link"),
         ("banned", "The room's account is banned from the call's Matrix room"),
+        ("refused", "Element Call on call.example.test could not open the call (Something went wrong): check the link, and that the "
+                    "call's Matrix room lets the room's account in (invited, and not banned)"),
     ])
     async def test_a_call_the_room_cannot_get_into_is_said(self, tmp_path, room, words):
         stub = EcStub(pollMs=100)
@@ -500,3 +502,9 @@ class TestBuiltFromTheConfig:
         config = Config.from_dict({"meeting": {"platforms": ["element_call"]}})
         build_provider("element_call", config)
         assert "names no server" in caplog.text
+
+
+def test_an_error_without_words_is_said_by_its_kind():
+    """A timeout has no message: the journal line names its kind rather than failing the join (found against the real stack)."""
+    assert first_line(asyncio.TimeoutError()) == "TimeoutError"
+    assert first_line(RuntimeError("one\ntwo")) == "one" and len(first_line(RuntimeError("x" * 300))) == 120
