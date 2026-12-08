@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 from croom.links import jitsi_domains as listed_jitsi_domains
 from croom.links import link_is_bigbluebutton, link_is_google_meet, link_is_jitsi, link_is_lasuite_meet, link_is_on
+from croom.links import link_is_nextcloud_talk
 
 
 class MeetingPlatform(Enum):
@@ -26,6 +27,7 @@ class MeetingPlatform(Enum):
     JITSI = "jitsi"       # Jitsi Meet on one of the room's own servers (spec 2026-11-29)
     BIGBLUEBUTTON = "bigbluebutton"   # BigBlueButton on one of the room's own servers (spec 2026-12-07)
     LASUITE_MEET = "lasuite_meet"     # La Suite Meet on one of the room's own servers (spec 2026-12-08)
+    NEXTCLOUD_TALK = "nextcloud_talk"   # Nextcloud Talk on one of the room's own servers (spec 2026-12-08 Nextcloud Talk)
     UNKNOWN = "unknown"
 
 
@@ -126,7 +128,7 @@ class CalendarWriteRefused(Exception):
 
 
 def detect_meeting_platform(url: str, jitsi_domains: Sequence[str] = (), bigbluebutton_domains: Sequence[str] = (),
-                            lasuite_meet_domains: Sequence[str] = ()) -> MeetingPlatform:
+                            lasuite_meet_domains: Sequence[str] = (), nextcloud_talk_domains: Sequence[str] = ()) -> MeetingPlatform:
     """
     Detect meeting platform from URL.
 
@@ -135,6 +137,8 @@ def detect_meeting_platform(url: str, jitsi_domains: Sequence[str] = (), bigblue
         jitsi_domains: the room's Jitsi Meet servers (meeting.jitsi_domains): a link is a Jitsi meeting only on one of them
         bigbluebutton_domains: the room's BigBlueButton servers (meeting.bigbluebutton_domains), likewise (spec 2026-12-07)
         lasuite_meet_domains: the room's La Suite Meet servers (meeting.lasuite_meet_domains), likewise (spec 2026-12-08)
+        nextcloud_talk_domains: the room's Nextcloud Talk servers (meeting.nextcloud_talk_domains), likewise; a conversation's link on a
+            host on both the Jitsi and the Talk lists is Talk's (spec 2026-12-08 Nextcloud Talk, decision 3)
 
     Returns:
         Detected platform
@@ -151,6 +155,8 @@ def detect_meeting_platform(url: str, jitsi_domains: Sequence[str] = (), bigblue
         return MeetingPlatform.ZOOM
     elif link_is_on(url, "webex.com"):
         return MeetingPlatform.WEBEX
+    elif link_is_nextcloud_talk(url, nextcloud_talk_domains):
+        return MeetingPlatform.NEXTCLOUD_TALK
     elif link_is_jitsi(url, jitsi_domains):
         return MeetingPlatform.JITSI
     elif link_is_bigbluebutton(url, bigbluebutton_domains):
@@ -184,7 +190,7 @@ def _jitsi_patterns(jitsi_domains: Sequence[str]) -> List[str]:
 
 
 def extract_meeting_urls(text: str, jitsi_domains: Sequence[str] = (), bigbluebutton_domains: Sequence[str] = (),
-                         lasuite_meet_domains: Sequence[str] = ()) -> List[str]:
+                         lasuite_meet_domains: Sequence[str] = (), nextcloud_talk_domains: Sequence[str] = ()) -> List[str]:
     """
     Every video meeting URL in a text, in the order of the platforms above and then the room's Jitsi Meet servers, each once: for a
     provider that chooses among them the one the room can join. A link on a Jitsi server counts only when it names a meeting there.
@@ -215,11 +221,18 @@ def extract_meeting_urls(text: str, jitsi_domains: Sequence[str] = (), bigbluebu
             url = match.group(0).rstrip('.,;:)>\'"')
             if url not in found and link_is_lasuite_meet(url, lasuite_meet_domains):
                 found.append(url)
+    # then the room's Nextcloud Talk servers (spec 2026-12-08 Nextcloud Talk): an address on one of them counts when it is a
+    # conversation's public link
+    for pattern in _jitsi_patterns(nextcloud_talk_domains):
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            url = match.group(0).rstrip('.,;:)>\'"')
+            if url not in found and link_is_nextcloud_talk(url, nextcloud_talk_domains):
+                found.append(url)
     return found
 
 
 def extract_meeting_url(text: str, jitsi_domains: Sequence[str] = (), bigbluebutton_domains: Sequence[str] = (),
-                        lasuite_meet_domains: Sequence[str] = ()) -> Optional[str]:
+                        lasuite_meet_domains: Sequence[str] = (), nextcloud_talk_domains: Sequence[str] = ()) -> Optional[str]:
     """
     Extract video meeting URL from text.
 
@@ -230,7 +243,7 @@ def extract_meeting_url(text: str, jitsi_domains: Sequence[str] = (), bigbluebut
     Returns:
         First meeting URL found, or None
     """
-    found = extract_meeting_urls(text, jitsi_domains, bigbluebutton_domains, lasuite_meet_domains)
+    found = extract_meeting_urls(text, jitsi_domains, bigbluebutton_domains, lasuite_meet_domains, nextcloud_talk_domains)
     return found[0] if found else None
 
 
@@ -314,6 +327,8 @@ class CalendarProvider(ABC):
         self.bigbluebutton_domains: Sequence[str] = ()
         # The room's La Suite Meet servers (meeting.lasuite_meet_domains, spec 2026-12-08), likewise
         self.lasuite_meet_domains: Sequence[str] = ()
+        # The room's Nextcloud Talk servers (meeting.nextcloud_talk_domains, spec 2026-12-08 Nextcloud Talk), likewise
+        self.nextcloud_talk_domains: Sequence[str] = ()
         # Whether the room joins Teams (spec 2026-11-29 Teams), set by the calendar service: a provider that keeps a booking's Teams
         # link only when the room can join it asks this
         self.joins_teams = False
@@ -479,17 +494,20 @@ class CalendarProvider(ABC):
         """
         # Check location field
         if event.location:
-            url = extract_meeting_url(event.location, self.jitsi_domains, self.bigbluebutton_domains, self.lasuite_meet_domains)
+            url = extract_meeting_url(event.location, self.jitsi_domains, self.bigbluebutton_domains, self.lasuite_meet_domains,
+                                      self.nextcloud_talk_domains)
             if url:
                 event.meeting_url = url
-                event.meeting_platform = detect_meeting_platform(url, self.jitsi_domains, self.bigbluebutton_domains, self.lasuite_meet_domains)
+                event.meeting_platform = detect_meeting_platform(url, self.jitsi_domains, self.bigbluebutton_domains, self.lasuite_meet_domains,
+                                                                 self.nextcloud_talk_domains)
                 return
 
         # Check description
         if event.description:
             url = extract_meeting_url(event.description, self.jitsi_domains, self.bigbluebutton_domains,
-                                      self.lasuite_meet_domains)
+                                      self.lasuite_meet_domains, self.nextcloud_talk_domains)
             if url:
                 event.meeting_url = url
-                event.meeting_platform = detect_meeting_platform(url, self.jitsi_domains, self.bigbluebutton_domains, self.lasuite_meet_domains)
+                event.meeting_platform = detect_meeting_platform(url, self.jitsi_domains, self.bigbluebutton_domains, self.lasuite_meet_domains,
+                                                                 self.nextcloud_talk_domains)
                 return

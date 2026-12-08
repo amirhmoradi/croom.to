@@ -215,6 +215,9 @@ class MeetingConfig:
     # La Suite Meet (spec 2026-12-08): the hosts of the organization's own servers, read as the Jitsi list is. A link is a La Suite Meet
     # call only on one of these, and the TV loads no page of the call on any other; empty until named.
     lasuite_meet_domains: List[str] = field(default_factory=list)
+    # Nextcloud Talk (spec 2026-12-08 Nextcloud Talk): the hosts of the organization's own Nextcloud servers, read as the Jitsi list is. A
+    # link is a Talk conversation only on one of these, and the TV loads no page of the call on any other; empty until named.
+    nextcloud_talk_domains: List[str] = field(default_factory=list)
     dialogs: DialogsConfig = field(default_factory=DialogsConfig)
     controls: ControlsConfig = field(default_factory=ControlsConfig)
 
@@ -228,6 +231,8 @@ class MeetingConfig:
                                                     "meeting.bigbluebutton_domains")
         self.lasuite_meet_domains = _jitsi_domains(_listed(self.lasuite_meet_domains, [], "meeting.lasuite_meet_domains"),
                                                    "meeting.lasuite_meet_domains")
+        self.nextcloud_talk_domains = _jitsi_domains(_listed(self.nextcloud_talk_domains, [], "meeting.nextcloud_talk_domains"),
+                                                     "meeting.nextcloud_talk_domains")
         self.dialogs = _section(DialogsConfig, self.dialogs, "meeting.dialogs")
         self.controls = _section(ControlsConfig, self.controls, "meeting.controls")
 
@@ -554,6 +559,7 @@ class Config:
                 "jitsi_credentials_path": self.meeting.jitsi_credentials_path,
                 "bigbluebutton_domains": list(self.meeting.bigbluebutton_domains),
                 "lasuite_meet_domains": list(self.meeting.lasuite_meet_domains),
+                "nextcloud_talk_domains": list(self.meeting.nextcloud_talk_domains),
                 "kiosk": self.meeting.kiosk,
                 "meet_api_domain": self.meeting.meet_api_domain,
                 "dialogs": {"acknowledge": list(self.meeting.dialogs.acknowledge), "ask_everything": self.meeting.dialogs.ask_everything},

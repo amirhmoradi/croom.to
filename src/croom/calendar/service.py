@@ -149,6 +149,7 @@ class CalendarService(Service):
                 - jitsi_domains: the room's Jitsi Meet servers, whose links in a booking are meeting links (spec 2026-11-29)
                 - bigbluebutton_domains: the room's BigBlueButton servers, likewise (spec 2026-12-07)
                 - lasuite_meet_domains: the room's La Suite Meet servers, likewise (spec 2026-12-08)
+                - nextcloud_talk_domains: the room's Nextcloud Talk servers, likewise (spec 2026-12-08 Nextcloud Talk)
         """
         super().__init__("calendar")
         self.config = config or {}
@@ -234,6 +235,9 @@ class CalendarService(Service):
             "bigbluebutton_domains": list(config.meeting.bigbluebutton_domains) if "bigbluebutton" in config.meeting.platforms else [],
             # and its La Suite Meet servers, when it joins La Suite Meet (spec 2026-12-08)
             "lasuite_meet_domains": list(config.meeting.lasuite_meet_domains) if "lasuite_meet" in config.meeting.platforms else [],
+            # and its Nextcloud Talk servers, when it joins Talk (spec 2026-12-08 Nextcloud Talk)
+            "nextcloud_talk_domains": (list(config.meeting.nextcloud_talk_domains) if "nextcloud_talk" in config.meeting.platforms
+                                       else []),
             "provider": provider,
             # Whether the room joins Teams (spec 2026-11-29 Teams): a Microsoft 365 booking's Teams meeting is then its link
             "joins_teams": "teams" in config.meeting.platforms,
@@ -435,6 +439,7 @@ class CalendarService(Service):
             self._provider.jitsi_domains = tuple(self.config.get('jitsi_domains') or ())
             self._provider.bigbluebutton_domains = tuple(self.config.get('bigbluebutton_domains') or ())
             self._provider.lasuite_meet_domains = tuple(self.config.get('lasuite_meet_domains') or ())
+            self._provider.nextcloud_talk_domains = tuple(self.config.get('nextcloud_talk_domains') or ())
             self._provider.joins_teams = bool(self.config.get('joins_teams'))
 
             # Authenticate
