@@ -279,6 +279,24 @@ class TestCheck:
         [name] = cloud.files[ACCOUNT_FOLDER]
         assert name.startswith("Croom test, Salle 3, ") and name.endswith(".md")
 
+    async def test_settings_check_page_sends_a_test_and_says_what_came_back(self, cloud, paths, tmp_path):
+        from croom.core.config import Config
+        from croom.settings.checks import Checks
+        key_file = tmp_path / "notes-credentials.json"
+        key_file.write_text(json.dumps({"send_secret": APP_PASSWORD}))
+        config = Config()
+        config.room.name = "Salle 3"
+        config.notes = webdav(cloud, credentials_path=str(key_file))
+        answer = await Checks(lambda: config, sender=sender(paths)).run("notes_send")
+        assert answer["ok"] is True and answer["text"].startswith("WebDAV folder: cloud.example.org, called “the Sales team's folder”")
+        assert APP_PASSWORD not in answer["text"] and len(cloud.files[ACCOUNT_FOLDER]) == 1
+        key_file.write_text(json.dumps({"send_secret": "wrong"}))
+        answer = await Checks(lambda: config, sender=sender(paths)).run("notes_send")
+        assert answer["ok"] is False and "cloud.example.org refused the room's password or secret." in answer["text"]
+        config.notes = NotesConfig()
+        answer = await Checks(lambda: config).run("notes_send")
+        assert answer["ok"] is False and answer["text"].startswith("Send the notes to is Nowhere else")
+
     async def test_send_a_test_to_a_webhook_has_no_notes(self, cloud, paths):
         sent, _, _ = await sender(paths).test(webhook(cloud), WEBHOOK_SECRET, "Salle 3")
         body = json.loads(cloud.hooks[0]["body"])

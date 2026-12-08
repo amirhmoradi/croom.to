@@ -49,6 +49,7 @@ from croom.meeting.meet_capture import ALREADY_CAPTURING, JOIN_MEET_FIRST, NO_CA
 from croom.meeting.providers.base import MeetingControlError, MeetingState
 from croom.meeting.signin_session import CANCELLED, ENDED_WORDS, NO_SESSION, SIGN_IN_FIRST, SIGNED_IN_AS, SignInError
 from croom.notes import keys as notes_keys
+from croom.notes import destination as notes_send
 from croom.notes import mail as notes_mail
 from croom.notes import network as notes_network
 from croom.notes.call import Call as NotesCall
@@ -126,7 +127,8 @@ ADD_ZOOM_KEYS_HINT = "The room has no Zoom keys, which Zoom needs: open Options,
 NOTES_PATHS = ("notes.enabled", "notes.speech_kind", "notes.speech_address", "notes.speech_model", "notes.text_kind", "notes.text_address",
                "notes.text_model", "notes.language", "notes.allow_outside", "notes.keep_hours", "notes.keep_words",
                "notes.credentials_path", "notes.jitsi_servers", "notes.cut_silence", "notes.mail_enabled", "notes.mail_host",
-               "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from", "notes.text_timeout_seconds")
+               "notes.mail_port", "notes.mail_security", "notes.mail_user", "notes.mail_from", "notes.text_timeout_seconds",
+               "notes.send_kind", "notes.send_address", "notes.send_user", "notes.send_name")
 ADDRESSES_KEPT_S = 5.0                 # how long the device's address for the first-run screen is believed before it is looked up again
 # HTTPS on the room's pages (spec 2026-11-29): the same application a second time, on a port of its own, with a certificate from the
 # room's own authority. Plain HTTP goes on answering as it did.
@@ -2533,7 +2535,7 @@ class ControlService(Service):
         address), as {path: words}, for a save of AI & dashboard that changes an address or the switch. The address's text is the
         schema's to judge; a name that resolves to nothing now is left to Check, which says so."""
         if not any(path in changes for path in ("notes.speech_address", "notes.text_address", "notes.allow_outside", "notes.mail_host",
-                                                "notes.mail_security")):
+                                                "notes.mail_security", "notes.send_address")):
             return {}
         try:
             values = {**self._editor.values("ai"), **changes}
@@ -2574,11 +2576,25 @@ class ControlService(Service):
                 refused = notes_mail.refusal(destination, security, allow)
                 if refused:
                     errors["notes.mail_host"] = refused.words
+        # 2026-12-08: the notes' destination, by the same rule (croom.notes.destination)
+        send = notes_send.parse(values.get("notes.send_address"))
+        if send is not None and notes_network.by_text(send.host) is None and any(
+                path in changes for path in ("notes.send_address", "notes.allow_outside")):
+            try:
+                destination = await asyncio.wait_for(asyncio.to_thread(notes_send.place, send, self._notes_resolver),
+                                                     self.NOTES_NAME_WAIT_S)
+            except asyncio.TimeoutError:
+                destination = None
+            if destination is not None and destination.on_network is False:
+                refused = notes_send.refusal(destination, allow)
+                if refused:
+                    errors["notes.send_address"] = refused.words
         return errors
 
     async def _handle_notes_typed(self, request: web.Request) -> web.Response:
-        """{"speech_key", "text_key"}: the meeting notes services' keys typed at the page, saved as their key file (a field left blank
-        keeps the room's key for that service). They are never logged, and never read back."""
+        """{"speech_key", "text_key", "mail_password", "send_secret"}: the meeting notes services' keys, the mail relay's password and the
+        notes destination's password or secret typed at the page, saved as their key file (a field left blank keeps the room's). They are
+        never logged, and never read back."""
         refused = self._settings_refusal(request, post=True)
         if refused is not None:
             return refused
@@ -2586,7 +2602,7 @@ class ControlService(Service):
         if data is None:
             return self._error_response("Send a JSON object", 400)
         return await self._credential_answer(self._credentials.save_typed_notes(data.get("speech_key"), data.get("text_key"),
-                                                                                     data.get("mail_password")))
+                                                                                     data.get("mail_password"), data.get("send_secret")))
 
     async def _handle_mqtt_typed(self, request: web.Request) -> web.Response:
         """{"password"}: the MQTT broker's password typed at the page (spec 2026-12-07 building systems), saved as its key file. It is
@@ -2750,8 +2766,9 @@ class ControlService(Service):
             mail_to = self._booking_organizer()
             if mail_to is None:
                 return web.json_response({"error": NOTES_NO_ORGANIZER, "code": "mail_no_organizer", "host": ""}, status=409)
+        send = isinstance(data, dict) and data.get("send") is True     # 2026-12-08: ticked at the table; the place is Settings'
         try:
-            await self._notes.start(self._notes_call(), mail_to)
+            await self._notes.start(self._notes_call(), mail_to, send)
         except NotesRefused as e:
             return web.json_response({"error": str(e), "code": e.code, "host": e.host}, status=409)
         return web.json_response(await self._notes_answer(request))
@@ -2807,7 +2824,7 @@ class ControlService(Service):
         data: Dict[str, Any] = {"state": kind, "room": self._room_name}
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
-                        silent=content.get("silent") or [], mail=content.get("mail"),
+                        silent=content.get("silent") or [], mail=content.get("mail"), send=content.get("send"),
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
         elif kind == "none":

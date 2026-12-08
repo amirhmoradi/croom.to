@@ -24,6 +24,10 @@ What each one looks at:
 - **building**: where the running building systems' MQTT publisher stands (croom.building.publisher, spec 2026-12-07): the broker,
   connected since when and with which TLS version, or why not, and the topics it publishes. It opens no connection of its own, and
   the broker's password is never part of what it says.
+- **notes_send**: Send a test to the meeting notes' destination (croom.notes.destination, spec 2026-12-08 notes to your tools): one
+  request, no tries, as Settings has it saved: a short file "Croom test, <room>, <date and time>.md" into the folder (which a file drop
+  cannot remove afterwards), or a webhook of type meeting_notes.test with no notes, and what came back in the room's words. Never a
+  word of a meeting, and never the password or secret.
 
 None of them is refused during a meeting: none presses, switches, wakes or takes anything the meeting is using. (The TV and the Laptop
 switch are only looked at; Google's session is read from the profile's cookie store, which the meeting's browser leaves readable; the
@@ -49,6 +53,7 @@ CHECK_TIMEOUT_S = 60.0
 ALREADY_RUNNING = "Already running"
 NAMES = ("calendar", "tv", "laptop", "google", "zoom", "dashboard", "https")
 NAMES += ("building",)       # building systems over MQTT (spec 2026-12-07)
+NAMES += ("notes_send",)     # Send a test to the meeting notes' destination (spec 2026-12-08 notes to your tools)
 HTTPS_CONNECT_S = 5.0             # the HTTPS check's own connection, to the room device itself
 AUTHORITY_WARN_DAYS = 90          # the check does not pass once the authority has this little left: someone must make a new one
 
@@ -66,7 +71,7 @@ class Checks:
 
     def __init__(self, load_config: Callable[[], Config], tv=None, laptop=None, meeting=None, calendar_provider=None, zoom_api=None,
                  tv_service_factory=None, discover=None, timeout: float = CHECK_TIMEOUT_S, dashboard=None, https=None, now=None,
-                 building: Optional[Callable[[], Any]] = None):
+                 building: Optional[Callable[[], Any]] = None, sender: Optional[Any] = None):
         self._https = https
         self._building = building or (lambda: None)     # gives the running MQTT publisher, or None
         self._now = now or (lambda: datetime.now(timezone.utc))
@@ -82,6 +87,8 @@ class Checks:
             "dashboard": self._dashboard_check, "https": self._https_check,
         }
         self._runs["building"] = self._building_check
+        self._sender = sender                           # croom.notes.destination.Sender unless a test gives its own
+        self._runs["notes_send"] = self._notes_send_check
 
     def running(self, name: str) -> bool:
         return name in self._running
@@ -279,6 +286,36 @@ class Checks:
         else:
             print(f"Connected{when}, with no encryption: the room's state crosses your network in the clear.", file=out)
         print(f"The room is {status['room']} to Home Assistant. It publishes, retained: {', '.join(status['topics'])}.", file=out)
+        return 0
+
+
+    async def _notes_send_check(self, out: TextIO) -> int:
+        """Send a test to the meeting notes' destination (spec 2026-12-08 notes to your tools): one request, no tries."""
+        from croom.notes import destination
+        from croom.notes import keys as notes_keys
+        config = self._load_config()
+        notes = config.notes
+        if not destination.offered(notes):
+            print("Send the notes to is Nowhere else, or its address or user name is missing (the AI & dashboard page, Meeting notes): "
+                  "the notes go nowhere but the room's own copy and the mail.", file=out)
+            return 1
+        address = destination.parse(notes.send_address)
+        what = "WebDAV folder" if notes.send_kind == "webdav" else "Webhook"
+        print(f"{what}: {address.host}, called “{destination.name_of(notes)}” on the table's card.", file=out)
+        secret = (await asyncio.to_thread(notes_keys.read, notes.credentials_path)).get("send", "")
+        sender = self._sender or destination.Sender()
+        sent, code, host = await sender.test(notes, secret, config.room.name)
+        if not sent:
+            print(destination.words_of(code, host) + ".", file=out)
+            if code in ("no_secret", "secret_refused"):
+                print("The password or secret goes with the keys of the services (Type the keys, Upload or From USB stick).", file=out)
+            return 1
+        if notes.send_kind == "webdav":
+            print("A short file named “Croom test, …” was left in the folder: the notes can be sent there. A file drop does not let "
+                  "the room remove it.", file=out)
+        else:
+            print("A signed webhook of type meeting_notes.test, with no notes, was taken (a 2xx answer): the notes can be sent "
+                  "there.", file=out)
         return 0
 
 
