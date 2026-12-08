@@ -3,7 +3,7 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "Comprobado en hardware real",
-    body: "El inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365 y las reservas en él, el paquete del sistema y la imagen de tarjeta SD solo se han probado en contenedores o con simulaciones. Lo mismo vale para el HTTPS en las páginas de la sala, las pantallas de la sala en otros idiomas, la unión a Microsoft Teams y las notas de reunión. La unión a Jitsi Meet, y la forma en que una sala avisa a una llamada de Jitsi Meet de que toma notas, también se probaron con un servidor en contenedores. La imagen de tarjeta SD nunca se ha arrancado en una Raspberry Pi, ninguna sala ha estado en una reunión real de Teams y ninguna sala ha tomado notas con un micrófono real. El siguiente paso es confirmar cada uno de ellos en una sala real.",
+    body: "El inicio rápido, un PC como ordenador de la sala, el control del televisor, el calendario de Microsoft 365 y las reservas en él, el paquete del sistema y la imagen de tarjeta SD solo se han probado en contenedores o con simulaciones. Lo mismo vale para el HTTPS en las páginas de la sala, las pantallas de la sala en otros idiomas, la unión a Microsoft Teams, Jitsi Meet y BigBlueButton, las notas de reunión, los calendarios en tu propio servidor (CalDAV), el estado de la sala para los sistemas del edificio (MQTT), las actualizaciones desde un espejo y las cifras y avisos del panel de control. Algunos también se probaron con servidores reales en contenedores: Jitsi Meet, y la forma en que una sala avisa a una llamada de Jitsi Meet de que toma notas; CalDAV con Radicale y Nextcloud; MQTT con Mosquitto y Home Assistant; un espejo en Forgejo; las cifras y avisos con Prometheus, Grafana y ntfy; y los servicios de las notas de reunión en un ordenador tuyo. BigBlueButton solo se probó con una simulación. La imagen de tarjeta SD nunca se ha arrancado en una Raspberry Pi, ninguna sala ha estado en una reunión real de Teams o de BigBlueButton y ninguna sala ha tomado notas con un micrófono real. El siguiente paso es confirmar cada uno de ellos en una sala real.",
   },
   "zoom-outside-hosts": {
     title: "Reuniones de Zoom organizadas por otras cuentas, comprobadas en una reunión real",
@@ -17,33 +17,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "HTTPS para la aplicación del letrero de la puerta",
     body: "Las páginas de la sala se pueden servir por HTTPS, y una pantalla de la mesa se puede configurar para usarlo. La aplicación del letrero de la puerta todavía habla con la sala por HTTP sin cifrar.",
   },
-  "caldav-calendars": {
-    title: "Calendarios en tu propio servidor",
-    body: "Hoy una sala lee Google Calendar o Microsoft 365. Después: un calendario en un servidor que gestiones tú, por CalDAV, como Nextcloud, SOGo o Radicale, con reservas desde la mesa y desde el letrero de la puerta, como con los otros dos.",
-  },
-  "notes-on-your-network": {
-    title: "Notas de reunión en tu propia red, listas para usar",
-    body: "Las notas de reunión ya pueden usar un servicio de voz a texto y un modelo de lenguaje en tus propias máquinas. Después: una guía y una configuración lista para poner en marcha ambos en un solo ordenador tuyo, para que nada de lo que se dice en una reunión salga de tu red.",
-  },
-  "bigbluebutton": {
-    title: "BigBlueButton",
-    body: "Unirse a reuniones de BigBlueButton en un servidor que tú indiques, desde la propia sala, como con Jitsi Meet. Una llamada en un servidor propio funciona en tus propias máquinas.",
-  },
   "la-suite-meet": {
     title: "La Suite Meet",
     body: "Unirse a llamadas en La Suite Meet, el servicio de videollamadas de código abierto que el Estado francés creó para sus empleados públicos, en un servidor que alojes tú o que indiques.",
-  },
-  "building-systems": {
-    title: "El estado de la sala para los sistemas de tu edificio",
-    body: "Si la sala está reservada, si está en uso y cuántas personas hay dentro, enviado por MQTT a Home Assistant o a otro sistema del edificio, para que las luces, la calefacción y las persianas puedan seguirlo. Solo esos datos, nunca una imagen ni un sonido.",
-  },
-  "fleet-alerts": {
-    title: "Alertas y supervisión de las salas",
-    body: "El panel de control muestra el estado de cada sala. Después: las mismas cifras para Prometheus y Grafana, y un aviso a un chat o a un teléfono, mediante un webhook, cuando una sala se desconecta.",
-  },
-  "updates-from-your-mirror": {
-    title: "Actualizaciones desde una fuente que tú controlas",
-    body: "Una sala instala una versión nueva solo cuando alguien pulsa Update (actualizar), y la descarga de GitHub. Después: actualizaciones desde un espejo en tu propia red, y una versión que tú elijas, para salas que no pueden salir a internet.",
   },
   "webex": {
     title: "Webex",
@@ -71,7 +47,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "notes-to-your-tools": {
     title: "Notas de reunión enviadas a tus propias herramientas",
-    body: "Hoy las notas se guardan en la sala y se pueden enviar por correo a quien organiza la reunión. Una idea: enviarlas a Nextcloud, La Suite Docs, Outline o una sala de chat que elijas, indicada en la mesa antes de que nadie empiece.",
+    body: "Hoy las notas se guardan en la sala y se pueden enviar por correo a quien organiza la reunión. Después: enviarlas a Nextcloud, La Suite Docs, Outline o una sala de chat que elijas, indicada en la mesa antes de que nadie empiece.",
   },
   "report-a-problem": {
     title: "Avisar de un problema desde la mesa",
@@ -90,7 +66,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "¿Echas algo en falta? Abre una incidencia en GitHub. Las ideas son bienvenidas en cualquier idioma.",
   meta: {
     title: "Hoja de ruta: lo que viene en Croom",
-    description: "Lo que viene en Croom, la sala de reuniones de código abierto en Raspberry Pi: pruebas en hardware real, calendarios y llamadas en tus servidores, ayuda de IA.",
+    description: "Lo que viene en Croom, la sala de reuniones de código abierto en Raspberry Pi: pruebas en hardware real, llamadas en tus servidores, versiones firmadas, IA.",
   },
 };
 

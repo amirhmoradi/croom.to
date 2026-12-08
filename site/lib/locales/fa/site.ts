@@ -126,7 +126,7 @@ export const SITE_FA: SiteCopy = {
     ],
     worksTitle: "امروز چه چیزی کار می‌کند و چه چیزی نه",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "جلسه‌ها",
@@ -135,6 +135,7 @@ export const SITE_FA: SiteCopy = {
             { name: "Zoom، به میزبانی حسابی دیگر", note: "اپ Meeting SDK شما باید از بازبینی Zoom بگذرد. هنوز روی یک جلسهٔ زنده تأیید نشده است." },
             { name: "Google Meet", note: "اتاق وارد حساب Google خودش می‌شود. فقط با حساب‌های Google Workspace امتحان شده است." },
             { name: "Jitsi Meet، روی سروری که شما مشخص می‌کنید", note: "با یک سرور خودمیزبان در کانتینر امتحان شده است. هنوز در یک اتاق واقعی امتحان نشده است." },
+            { name: "BigBlueButton، روی سرورهایی که شما مشخص می‌کنید", note: "فقط با یک جایگزین شبیه‌سازی‌شده آزمایش شده است. هنوز نه با سرور واقعی و نه در یک اتاق واقعی." },
             { name: "Microsoft Teams", note: "از راه Azure Communication Services، که سازمان شما راه می‌اندازد و هزینه‌اش را می‌پردازد. با یک جایگزین شبیه‌سازی‌شده آزمایش شده، هرگز در جلسهٔ واقعی." },
             { name: "Webex", note: "از Laptop mode استفاده کنید." },
           ],
@@ -144,6 +145,7 @@ export const SITE_FA: SiteCopy = {
           rows: [
             { name: "Google Calendar", note: "رزروها را نشان می‌دهد، وارد جلسه‌هایشان می‌شود و رزرو می‌کند. Google Workspace لازم دارد." },
             { name: "Microsoft 365", note: "رزروها را نشان می‌دهد و وارد جلسه‌هایشان می‌شود. وقتی اتاق اجازهٔ نوشتن در صندوق پستی اتاق را دارد، از روی نمایشگرهای اتاق رزرو می‌کند." },
+            { name: "سرور تقویم خودتان (CalDAV)", note: "رزروها را نشان می‌دهد، وارد جلسه‌هایشان می‌شود و رزرو می‌کند. با Radicale و Nextcloud در کانتینر امتحان شده است. هنوز در یک اتاق واقعی امتحان نشده است." },
             { name: "بدون تقویم", note: "با یک لینک یا شناسهٔ جلسه وارد شوید." },
           ],
         },
@@ -164,6 +166,14 @@ export const SITE_FA: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "سیستم‌های خودتان",
+          rows: [
+            { name: "سیستم‌های ساختمان، از راه MQTT", note: "با Mosquitto و Home Assistant در کانتینر امتحان شده است. هرگز با سیستم واقعی یک ساختمان." },
+            { name: "Prometheus، Grafana و هشدارها", note: "از داشبورد. در کانتینر با یک اتاق شبیه‌سازی‌شده امتحان شده است، هرگز با مجموعه‌ای از اتاق‌های واقعی." },
+            { name: "به‌روزرسانی از mirror خودتان", note: "با Forgejo در کانتینر امتحان شده است. هرگز با mirror واقعی یک سازمان." },
           ],
         },
       ],
@@ -321,7 +331,7 @@ export const SITE_FA: SiteCopy = {
   },
   privacy: {
     title: "حریم خصوصی و امنیت",
-    updated: "به‌روزرسانی: ۹ آذر ۱۴۰۵",
+    updated: "به‌روزرسانی: ۱۷ آذر ۱۴۰۵",
     lead: "این وب‌سایت چیزی دربارهٔ شما نگه نمی‌دارد. پشت اتاق Croom هیچ سرویس ابری نیست. اینجا می‌گوییم هر کدام چه می‌کنند.",
     /** The first section is shown in a highlighted box. */
     sections: [

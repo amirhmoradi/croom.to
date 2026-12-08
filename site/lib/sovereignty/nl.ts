@@ -2,7 +2,7 @@
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
 // reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
-// or Google's servers, and only a call on a Jitsi Meet server you host runs on
+// or Google's servers, and only a call on a Jitsi Meet or BigBlueButton server you host runs on
 // your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
@@ -60,7 +60,7 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Wat nog van een ander afhangt",
-  othersLead: "Eerlijk is eerlijk: de ruimte is van jou, en een gesprek is dat alleen op een Jitsi Meet-server van jezelf. Dit heeft een Croom-ruimte nog van anderen nodig.",
+  othersLead: "Eerlijk is eerlijk: de ruimte is van jou, en een gesprek is dat alleen op een Jitsi Meet- of BigBlueButton-server van jezelf. Dit heeft een Croom-ruimte nog van anderen nodig.",
   others: [
     { title: "De vergadering zelf", body: "Een Zoom-gesprek draait op de servers van Zoom, en een Google Meet-gesprek op die van Google. Croom neemt eraan deel en vervangt ze niet. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft: host je die server zelf, dan draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. Zo neemt ze ook deel aan BigBlueButton op servers die je opgeeft; dat is alleen getest met een nabootsing, nooit met een echte server." },
     { title: "De agenda", body: "Een ruimte leest Google Agenda, Microsoft 365 of een agenda op een eigen server die CalDAV spreekt, zoals Nextcloud: dan blijft ook de agenda op je eigen machines. Dat is getest met een nabootsing en met Radicale en Nextcloud in containers, nog niet in een echte ruimte. Ze werkt ook zonder agenda: neem deel met een link of een vergader-ID." },
@@ -92,15 +92,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "Wat betekent digitale soevereiniteit voor een vergaderruimte?",
-      a: "Dat je de ruimte zelf in handen hebt: ze draait op hardware die van jou is, op je eigen netwerk, met software die je kunt lezen, en geen leverancier kan haar uitzetten of bepalen wanneer ze te oud is. Zo is Croom gebouwd. Een gesprek draait nog steeds op de vergaderdienst waaraan je deelneemt. Op een Jitsi Meet-server van jezelf is ook die dienst van jou.",
+      a: "Dat je de ruimte zelf in handen hebt: ze draait op hardware die van jou is, op je eigen netwerk, met software die je kunt lezen, en geen leverancier kan haar uitzetten of bepalen wanneer ze te oud is. Zo is Croom gebouwd. Een gesprek draait nog steeds op de vergaderdienst waaraan je deelneemt. Op een Jitsi Meet- of BigBlueButton-server van jezelf is ook die dienst van jou.",
     },
     {
       q: "Houdt Croom mijn vergaderingen binnenshuis?",
-      a: "Alleen als de vergadering draait op een Jitsi Meet-server die je zelf host. Een Zoom-gesprek draait op de servers van Zoom en een Google Meet-gesprek op die van Google, wat er ook aan deelneemt. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft, en als die server van jou is, draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. In alle gevallen blijft de ruimte zelf binnenshuis: haar software, haar sleutels, haar instellingen en haar dashboard. Vergadernotities volgen, als je ze aanzet, de diensten die je kiest: met een model op je eigen netwerk blijven ook zij binnenshuis. Een kopie van de notities die naar de organisator van een boeking is gemaild, gaat naar waar diens mailbox staat.",
+      a: "Alleen als de vergadering draait op een Jitsi Meet- of BigBlueButton-server die je zelf host. Een Zoom-gesprek draait op de servers van Zoom en een Google Meet-gesprek op die van Google, wat er ook aan deelneemt. Een ruimte neemt ook deel aan Jitsi Meet op een server die je opgeeft, en als die server van jou is, draait het gesprek op je eigen machines. Die deelname is getest met een nabootsing en met een zelfgehoste server in containers, nog niet in een echte ruimte. Hetzelfde geldt voor BigBlueButton op een server van jou, een deelname die alleen met een nabootsing is getest. In alle gevallen blijft de ruimte zelf binnenshuis: haar software, haar sleutels, haar instellingen en haar dashboard. Vergadernotities volgen, als je ze aanzet, de diensten die je kiest: met een model op je eigen netwerk blijven ook zij binnenshuis. Een kopie van de notities die naar de organisator van een boeking is gemaild, gaat naar waar diens mailbox staat.",
     },
     {
       q: "Werkt een Croom-ruimte zonder internet?",
-      a: "Haar eigen pagina's wel, op je netwerk: het tafelscherm en het deurbord gaan nog steeds open. Een Zoom- of Google Meet-gesprek niet, want die diensten staan op internet. Een gesprek op een Jitsi Meet-server op je eigen netwerk is niet zonder internet geprobeerd.",
+      a: "Haar eigen pagina's wel, op je netwerk: het tafelscherm en het deurbord gaan nog steeds open. Een Zoom- of Google Meet-gesprek niet, want die diensten staan op internet. Een gesprek op een Jitsi Meet- of BigBlueButton-server op je eigen netwerk is niet zonder internet geprobeerd.",
     },
     {
       q: "Stuurt Croom gegevens naar zijn makers?",

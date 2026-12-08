@@ -3,7 +3,7 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "実機での確認",
-    body: "クイックスタート、会議室のコンピューターとしての PC、テレビの操作、Microsoft 365 のカレンダーとそこでの予約、システムのパッケージ、SD カードイメージは、コンテナの中か、模擬の機器やサービスを相手にしたテストしかしていません。会議室のページの HTTPS、ほかの言語での会議室の画面、Microsoft Teams への参加、会議メモも同じです。Jitsi Meet への参加と、会議室がメモを取っていることを Jitsi Meet の通話に知らせる仕組みは、コンテナの中のサーバーを相手にも試しました。SD カードイメージを Raspberry Pi で起動したことは、まだ一度もありません。実際の Teams ミーティングに入った会議室も、本物のマイクでメモを取った会議室も、まだありません。次の一歩は、それぞれを実際の会議室で確認することです。",
+    body: "クイックスタート、会議室のコンピューターとしての PC、テレビの操作、Microsoft 365 のカレンダーとそこでの予約、システムのパッケージ、SD カードイメージは、コンテナの中か、模擬の機器やサービスを相手にしたテストしかしていません。会議室のページの HTTPS、ほかの言語での会議室の画面、Microsoft Teams、Jitsi Meet、BigBlueButton への参加、会議メモ、自分のサーバーのカレンダー（CalDAV）、建物の設備に送る会議室の状態（MQTT）、ミラーからの更新、ダッシュボードの数値とアラートも同じです。このうちいくつかは、コンテナの中の本物のサーバーを相手にも試しました。Jitsi Meet と、会議室がメモを取っていることを Jitsi Meet の通話に知らせる仕組み、Radicale と Nextcloud を相手にした CalDAV、Mosquitto と Home Assistant を相手にした MQTT、Forgejo 上のミラー、Prometheus、Grafana、ntfy を使った数値とアラート、そして自分のコンピューターで動かす会議メモのサービスです。BigBlueButton は、模擬のサーバーを相手にしたテストだけです。SD カードイメージを Raspberry Pi で起動したことは、まだ一度もありません。実際の Teams や BigBlueButton のミーティングに入った会議室も、本物のマイクでメモを取った会議室も、まだありません。次の一歩は、それぞれを実際の会議室で確認することです。",
   },
   "zoom-outside-hosts": {
     title: "ほかのアカウントが主催する Zoom ミーティングを、実際のミーティングで確認",
@@ -17,33 +17,9 @@ const ITEMS: Record<RoadmapId, Text> = {
     title: "ドアサインのアプリの HTTPS 対応",
     body: "会議室のページは HTTPS でも配信でき、テーブルの画面はそれを使うように設定できます。ドアサインのアプリは、まだ暗号化なしの HTTP で会議室とやり取りしています。",
   },
-  "caldav-calendars": {
-    title: "自分のサーバーのカレンダー",
-    body: "会議室は現在、Google カレンダーか Microsoft 365 を読み取ります。次は、Nextcloud、SOGo、Radicale など、自分で運用するサーバーのカレンダーを CalDAV で読み取れるようにします。ほかの2つと同じように、テーブルとドアサインから予約もできるようにします。",
-  },
-  "notes-on-your-network": {
-    title: "自分のネットワークで動く会議メモを、すぐ使える形で",
-    body: "会議メモは、すでに自分のマシン上の音声認識サービスと言語モデルを使えます。次は、その両方を自分のコンピューター1台で起動するためのガイドと、すぐに使える構成を用意し、ミーティングで話されたことが何もネットワークの外に出ないようにします。",
-  },
-  "bigbluebutton": {
-    title: "BigBlueButton",
-    body: "Jitsi Meet と同じように、指定したサーバーの BigBlueButton のミーティングに、会議室そのものから参加できるようにします。自分のサーバーで行う通話は、自分のマシンで動きます。",
-  },
   "la-suite-meet": {
     title: "La Suite Meet",
     body: "フランス政府が職員のために作ったオープンソースのビデオサービス La Suite Meet の通話に、自分でホストするサーバー、または指定したサーバーで参加できるようにします。",
-  },
-  "building-systems": {
-    title: "会議室の状態を建物の設備へ",
-    body: "会議室が予約されているか、使用中か、何人いるかを、MQTT で Home Assistant やほかのビル管理システムに送り、照明、空調、ブラインドが連動できるようにします。送るのはこれらの事実だけで、映像や音声は決して送りません。",
-  },
-  "fleet-alerts": {
-    title: "会議室のアラートと監視",
-    body: "ダッシュボードは、各会議室の状態を表示します。次は、同じ数値を Prometheus と Grafana でも使えるようにし、会議室がオフラインになったときには、Webhook を通じてチャットや電話にアラートを送れるようにします。",
-  },
-  "updates-from-your-mirror": {
-    title: "自分で管理する場所からの更新",
-    body: "会議室は、だれかが Update を押したときにだけ新しいバージョンをインストールし、それを GitHub から取得します。次は、インターネットに出られない会議室のために、自分のネットワーク上のミラーからの更新と、指定したバージョンでの更新ができるようにします。",
   },
   "webex": {
     title: "Webex",
@@ -71,7 +47,7 @@ const ITEMS: Record<RoadmapId, Text> = {
   },
   "notes-to-your-tools": {
     title: "会議メモを自分のツールへ",
-    body: "現在、メモは会議室に保存され、ミーティングの主催者にメールで送ることもできます。アイデアとしては、Nextcloud、La Suite Docs、Outline、または選んだチャットルームに送ることです。送り先は、だれかが始める前にテーブルで示されます。",
+    body: "現在、メモは会議室に保存され、ミーティングの主催者にメールで送ることもできます。次は、Nextcloud、La Suite Docs、Outline、または選んだチャットルームに送ることです。送り先は、だれかが始める前にテーブルで示されます。",
   },
   "report-a-problem": {
     title: "テーブルから問題を報告",
@@ -90,7 +66,7 @@ const COPY: RoadmapCopy = {
   suggestBody: "足りないものはありますか？GitHub で Issue を作成してください。アイデアは何語でも歓迎です。",
   meta: {
     title: "ロードマップ：Croom のこれから",
-    description: "Raspberry Pi で動くオープンソースの会議室 Croom の今後の予定。実機での確認、自分のサーバーでのカレンダーと通話、AI による手助け。",
+    description: "Raspberry Pi で動くオープンソースの会議室 Croom の今後の予定。実機での確認、自分のサーバーでの通話、署名付きのリリース、AI による手助け。",
   },
 };
 

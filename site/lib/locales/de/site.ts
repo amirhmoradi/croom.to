@@ -126,7 +126,7 @@ export const SITE_DE: SiteCopy = {
     ],
     worksTitle: "Was heute funktioniert und was nicht",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "Meetings",
@@ -135,6 +135,7 @@ export const SITE_DE: SiteCopy = {
             { name: "Zoom, von einem anderen Konto gehostet", note: "Deine Meeting-SDK-App muss Zooms Prüfung bestehen. Noch nicht an einem echten Meeting geprüft." },
             { name: "Google Meet", note: "Der Raum meldet sich mit seinem eigenen Google-Konto an. Nur mit Google-Workspace-Konten ausprobiert." },
             { name: "Jitsi Meet, auf einem Server, den du angibst", note: "An einem selbst gehosteten Server in Containern ausprobiert. Noch nicht in einem echten Raum." },
+            { name: "BigBlueButton, auf Servern, die du angibst", note: "Nur an einer Simulation getestet. Noch nicht an einem echten Server oder in einem echten Raum." },
             { name: "Microsoft Teams", note: "Über Azure Communication Services, das deine Organisation einrichtet und bezahlt. An einer Simulation getestet, nie in einem echten Meeting." },
             { name: "Webex", note: "Nutze Laptop mode." },
           ],
@@ -144,6 +145,7 @@ export const SITE_DE: SiteCopy = {
           rows: [
             { name: "Google Kalender", note: "Zeigt Buchungen an, tritt ihnen bei und bucht. Braucht Google Workspace." },
             { name: "Microsoft 365", note: "Zeigt Buchungen an und tritt ihnen bei. Bucht an den Bildschirmen des Raums, wenn der Raum in das Raumpostfach schreiben darf." },
+            { name: "Dein eigener Kalenderserver (CalDAV)", note: "Zeigt Buchungen an, tritt ihnen bei und bucht. An Radicale und Nextcloud in Containern ausprobiert. Noch nicht in einem echten Raum." },
             { name: "Ohne Kalender", note: "Beitritt über einen Link oder eine Meeting-ID." },
           ],
         },
@@ -164,6 +166,14 @@ export const SITE_DE: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "Deine eigenen Systeme",
+          rows: [
+            { name: "Gebäudetechnik, per MQTT", note: "An Mosquitto und Home Assistant in Containern ausprobiert. Nie mit der echten Technik eines Gebäudes." },
+            { name: "Prometheus, Grafana und Warnungen", note: "Vom Dashboard. In Containern mit einem simulierten Raum ausprobiert, nie mit vielen echten Räumen." },
+            { name: "Updates von deinem eigenen Mirror", note: "An Forgejo in einem Container ausprobiert. Nie mit dem echten Mirror einer Organisation." },
           ],
         },
       ],
@@ -321,7 +331,7 @@ export const SITE_DE: SiteCopy = {
   },
   privacy: {
     title: "Datenschutz und Sicherheit",
-    updated: "Aktualisiert am 30. November 2026",
+    updated: "Aktualisiert am 8. Dezember 2026",
     lead: "Diese Website speichert nichts über dich. Hinter einem Croom-Raum steht keine Cloud. Hier steht, was beide tun.",
     /** The first section is shown in a highlighted box. */
     sections: [

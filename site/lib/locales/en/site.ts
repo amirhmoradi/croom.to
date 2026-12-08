@@ -127,7 +127,7 @@ export const SITE_EN = {
     ],
     worksTitle: "What works today, and what does not",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "Meetings",
@@ -136,6 +136,7 @@ export const SITE_EN = {
             { name: "Zoom, hosted by another account", note: "Your Meeting SDK app must pass Zoom's review. Not yet verified on a live meeting." },
             { name: "Google Meet", note: "The room signs in to its own Google account. Tried with Google Workspace accounts only." },
             { name: "Jitsi Meet, on a server you name", note: "Tried against a self-hosted server in containers. Not yet in a real room." },
+            { name: "BigBlueButton, on servers you name", note: "Tested against a stand-in only. Not yet against a real server or in a real room." },
             { name: "Microsoft Teams", note: "Through Azure Communication Services, which your organization sets up and pays for. Tested against a stand-in, never in a real meeting." },
             { name: "Webex", note: "Use Laptop mode." },
           ],
@@ -145,6 +146,7 @@ export const SITE_EN = {
           rows: [
             { name: "Google Calendar", note: "Shows, joins and books. Needs Google Workspace." },
             { name: "Microsoft 365", note: "Shows and joins bookings. Books from the room's screens when the room is allowed to write to the room mailbox." },
+            { name: "Your own calendar server (CalDAV)", note: "Shows, joins and books. Tried against Radicale and Nextcloud in containers. Not yet in a real room." },
             { name: "No calendar", note: "Join with a link or a meeting ID." },
           ],
         },
@@ -165,6 +167,14 @@ export const SITE_EN = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "Your own systems",
+          rows: [
+            { name: "Building systems, over MQTT", note: "Tried against Mosquitto and Home Assistant in containers. Never with a building's real system." },
+            { name: "Prometheus, Grafana and alerts", note: "From the dashboard. Tried in containers with a scripted room, never with a fleet of real rooms." },
+            { name: "Updates from a mirror of your own", note: "Tried against Forgejo in a container. Never with a real organization's mirror." },
           ],
         },
       ],
@@ -322,7 +332,7 @@ export const SITE_EN = {
   },
   privacy: {
     title: "Privacy and security",
-    updated: "Updated November 30, 2026",
+    updated: "Updated December 8, 2026",
     lead: "This website keeps nothing about you. A Croom room has no cloud behind it. Here is what each of them does.",
     /** The first section is shown in a highlighted box. */
     sections: [

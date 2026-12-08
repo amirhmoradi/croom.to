@@ -124,7 +124,7 @@ export const SITE_AR: SiteCopy = {
     ],
     worksTitle: "ما يعمل اليوم، وما لا يعمل",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "الاجتماعات",
@@ -133,6 +133,7 @@ export const SITE_AR: SiteCopy = {
             { name: "Zoom، باستضافة حساب آخر", note: "يجب أن يجتاز تطبيق Meeting SDK الخاص بك مراجعة Zoom. لم يُتحقق منه بعد في اجتماع حقيقي." },
             { name: "Google Meet", note: "تسجّل الغرفة الدخول بحساب Google الخاص بها. جُرّب بحسابات Google Workspace فقط." },
             { name: "Jitsi Meet، على خادم تحدّده", note: "جُرّب على خادم مستضاف ذاتيًا في حاويات. لم يُجرَّب بعد في غرفة حقيقية." },
+            { name: "BigBlueButton، على خوادم تحدّدها", note: "اختُبر على بديل يحاكيه فقط. لم يُجرَّب بعد على خادم حقيقي ولا في غرفة حقيقية." },
             { name: "Microsoft Teams", note: "عبر Azure Communication Services، التي تُعدّها مؤسستك وتدفع ثمنها. اختُبر على بديل يحاكيها، ولم يُجرَّب قط في اجتماع حقيقي." },
             { name: "Webex", note: "استخدم Laptop mode." },
           ],
@@ -142,6 +143,7 @@ export const SITE_AR: SiteCopy = {
           rows: [
             { name: "Google Calendar", note: "تعرض الغرفة الحجوزات وتنضم إليها وتحجز. ويحتاج ذلك إلى Google Workspace." },
             { name: "Microsoft 365", note: "تعرض الغرفة الحجوزات وتنضم إليها. وتحجز من شاشات الغرفة حين يُسمح للغرفة بالكتابة في صندوق بريد الغرفة." },
+            { name: "خادم التقويم الخاص بك (CalDAV)", note: "تعرض الغرفة الحجوزات وتنضم إليها وتحجز فيه. جُرّب مع Radicale وNextcloud في حاويات. لم يُجرَّب بعد في غرفة حقيقية." },
             { name: "بلا تقويم", note: "انضم برابط أو برقم اجتماع." },
           ],
         },
@@ -162,6 +164,14 @@ export const SITE_AR: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "أنظمتك أنت",
+          rows: [
+            { name: "أنظمة المبنى، عبر MQTT", note: "جُرّب مع Mosquitto وHome Assistant في حاويات. لم يُجرَّب قط مع النظام الحقيقي لمبنى." },
+            { name: "Prometheus وGrafana والتنبيهات", note: "من لوحة التحكم. جُرّب في حاويات مع غرفة محاكاة، ولم يُجرَّب قط مع مجموعة من الغرف الحقيقية." },
+            { name: "التحديثات من نسخة مطابقة لك", note: "جُرّب مع Forgejo في حاوية. لم يُجرَّب قط مع النسخة المطابقة الحقيقية لمؤسسة." },
           ],
         },
       ],
@@ -319,7 +329,7 @@ export const SITE_AR: SiteCopy = {
   },
   privacy: {
     title: "الخصوصية والأمان",
-    updated: "آخر تحديث: 30 نوفمبر 2026",
+    updated: "آخر تحديث: 8 ديسمبر 2026",
     lead: "هذا الموقع لا يحتفظ بأي شيء عنك. وغرفة Croom ليس خلفها أي سحابة. إليك ما يفعله كل منهما.",
     /** The first section is shown in a highlighted box. */
     sections: [

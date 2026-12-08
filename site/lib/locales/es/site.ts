@@ -124,7 +124,7 @@ export const SITE_ES: SiteCopy = {
     ],
     worksTitle: "Qué funciona hoy y qué no",
     works: {
-      /** Four groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
+      /** Five groups, in the order of WORKS (lib/works.ts), each with as many rows. A row with nothing to add has no note. */
       groups: [
         {
           title: "Reuniones",
@@ -133,6 +133,7 @@ export const SITE_ES: SiteCopy = {
             { name: "Zoom, organizadas por otra cuenta", note: "Tu aplicación Meeting SDK debe superar la revisión de Zoom. Aún no se ha verificado en una reunión real." },
             { name: "Google Meet", note: "La sala inicia sesión con su propia cuenta de Google. Solo se ha probado con cuentas de Google Workspace." },
             { name: "Jitsi Meet, en un servidor que tú indiques", note: "Probado con un servidor autoalojado en contenedores. Todavía no en una sala real." },
+            { name: "BigBlueButton, en servidores que tú indiques", note: "Probado solo con una simulación. Todavía no con un servidor real ni en una sala real." },
             { name: "Microsoft Teams", note: "A través de Azure Communication Services, que tu organización configura y paga. Probado con una simulación, nunca en una reunión real." },
             { name: "Webex", note: "Usa Laptop mode." },
           ],
@@ -142,6 +143,7 @@ export const SITE_ES: SiteCopy = {
           rows: [
             { name: "Google Calendar", note: "Muestra las reservas, se une a ellas y reserva. Requiere Google Workspace." },
             { name: "Microsoft 365", note: "Muestra las reservas y se une a ellas. Reserva desde las pantallas de la sala cuando la sala tiene permiso para escribir en el buzón de sala." },
+            { name: "Tu propio servidor de calendario (CalDAV)", note: "Muestra las reservas, se une a ellas y reserva. Probado con Radicale y Nextcloud en contenedores. Todavía no en una sala real." },
             { name: "Sin calendario", note: "Únete con un enlace o con un ID de reunión." },
           ],
         },
@@ -162,6 +164,14 @@ export const SITE_ES: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "Tus propios sistemas",
+          rows: [
+            { name: "Sistemas del edificio, por MQTT", note: "Probado con Mosquitto y Home Assistant en contenedores. Nunca con el sistema real de un edificio." },
+            { name: "Prometheus, Grafana y avisos", note: "Desde el panel de control. Probado en contenedores con una sala simulada, nunca con un conjunto de salas reales." },
+            { name: "Actualizaciones desde tu propio espejo", note: "Probado con Forgejo en un contenedor. Nunca con el espejo real de una organización." },
           ],
         },
       ],
@@ -319,7 +329,7 @@ export const SITE_ES: SiteCopy = {
   },
   privacy: {
     title: "Privacidad y seguridad",
-    updated: "Actualizado el 30 de noviembre de 2026",
+    updated: "Actualizado el 8 de diciembre de 2026",
     lead: "Este sitio web no guarda nada sobre ti. Una sala Croom no tiene ninguna nube detrás. Aquí explicamos qué hace cada uno.",
     /** The first section is shown in a highlighted box. */
     sections: [

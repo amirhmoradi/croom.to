@@ -3,7 +3,7 @@
 // What is said of other vendors' rooms is their own documentation's, read on
 // the date in lib/sovereignty/data.ts. What is said of Croom is the
 // reference's, with its limits: a Zoom or Google Meet call still runs on Zoom's
-// or Google's servers, and only a call on a Jitsi Meet server you host runs on
+// or Google's servers, and only a call on a Jitsi Meet or BigBlueButton server you host runs on
 // your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
@@ -61,7 +61,7 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "Was weiter von anderen abhängt",
-  othersLead: "Ehrlich gesagt: Der Raum gehört dir, ein Meeting nur auf einem eigenen Server mit Jitsi Meet. Das braucht ein Croom-Raum weiterhin von anderen.",
+  othersLead: "Ehrlich gesagt: Der Raum gehört dir, ein Meeting nur auf einem eigenen Server mit Jitsi Meet oder BigBlueButton. Das braucht ein Croom-Raum weiterhin von anderen.",
   others: [
     { title: "Das Meeting selbst", body: "Ein Zoom-Meeting läuft auf den Servern von Zoom, ein Google-Meet-Meeting auf denen von Google. Croom tritt ihnen bei und ersetzt sie nicht. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst: Hostest du diesen Server selbst, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. Ebenso tritt er BigBlueButton auf Servern bei, die du angibst; das ist nur an einer Simulation getestet, nie an einem echten Server." },
     { title: "Der Kalender", body: "Ein Raum liest Google Kalender, Microsoft 365 oder einen Kalender auf einem eigenen Server, der CalDAV spricht, etwa Nextcloud: Dann bleibt auch der Kalender auf deinen Rechnern. Das ist an einer Simulation und an Radicale und Nextcloud in Containern getestet, noch nicht in einem echten Raum. Er läuft auch ohne Kalender: Der Beitritt geht dann über einen Link oder eine Meeting-ID." },
@@ -93,15 +93,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "Was bedeutet digitale Souveränität für einen Besprechungsraum?",
-      a: "Dass der Raum unter deiner Kontrolle steht: Er läuft auf Hardware, die dir gehört, in deinem Netzwerk, mit Software, die du lesen kannst. Und kein Hersteller kann ihn abschalten oder entscheiden, wann er zu alt ist. So ist Croom gebaut. Ein Meeting läuft weiterhin bei dem Meeting-Dienst, dem du beitrittst. Auf einem eigenen Server mit Jitsi Meet gehört auch dieser Dienst dir.",
+      a: "Dass der Raum unter deiner Kontrolle steht: Er läuft auf Hardware, die dir gehört, in deinem Netzwerk, mit Software, die du lesen kannst. Und kein Hersteller kann ihn abschalten oder entscheiden, wann er zu alt ist. So ist Croom gebaut. Ein Meeting läuft weiterhin bei dem Meeting-Dienst, dem du beitrittst. Auf einem eigenen Server mit Jitsi Meet oder BigBlueButton gehört auch dieser Dienst dir.",
     },
     {
       q: "Bleiben meine Meetings mit Croom im eigenen Haus?",
-      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard. Besprechungsnotizen folgen, wenn du sie einschaltest, den Diensten, die du wählst: Mit einem Modell in deinem eigenen Netzwerk bleiben auch sie im eigenen Haus. Eine Kopie der Notizen, die per E-Mail an die Person geht, die eine Buchung organisiert hat, landet dort, wo deren Postfach ist.",
+      a: "Nur wenn das Meeting auf einem Server mit Jitsi Meet oder BigBlueButton läuft, den du selbst hostest. Ein Zoom-Meeting läuft auf den Servern von Zoom und ein Google-Meet-Meeting auf denen von Google, egal, was ihnen beitritt. Ein Raum tritt auch Jitsi Meet auf einem Server bei, den du angibst, und wenn dieser Server deiner ist, läuft das Meeting auf deinen eigenen Rechnern. Dieser Beitritt ist an einer Simulation und an einem selbst gehosteten Server in Containern getestet, noch nicht in einem echten Raum. Dasselbe gilt für BigBlueButton auf einem eigenen Server; dieser Beitritt ist nur an einer Simulation getestet. In jedem Fall bleibt der Raum selbst im eigenen Haus: seine Software, seine Schlüssel, seine Einstellungen und sein Dashboard. Besprechungsnotizen folgen, wenn du sie einschaltest, den Diensten, die du wählst: Mit einem Modell in deinem eigenen Netzwerk bleiben auch sie im eigenen Haus. Eine Kopie der Notizen, die per E-Mail an die Person geht, die eine Buchung organisiert hat, landet dort, wo deren Postfach ist.",
     },
     {
       q: "Funktioniert ein Croom-Raum ohne Internet?",
-      a: "Seine eigenen Seiten ja, in deinem Netzwerk: Tischbildschirm und Türschild lassen sich weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting nicht, weil diese Dienste im Internet sind. Ein Meeting auf einem Server mit Jitsi Meet in deinem eigenen Netzwerk wurde ohne Internet nicht ausprobiert.",
+      a: "Seine eigenen Seiten ja, in deinem Netzwerk: Tischbildschirm und Türschild lassen sich weiterhin öffnen. Ein Zoom- oder Google-Meet-Meeting nicht, weil diese Dienste im Internet sind. Ein Meeting auf einem Server mit Jitsi Meet oder BigBlueButton in deinem eigenen Netzwerk wurde ohne Internet nicht ausprobiert.",
     },
     {
       q: "Sendet Croom Daten an seine Macher?",

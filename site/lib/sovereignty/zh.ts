@@ -3,7 +3,7 @@
 // the date in lib/sovereignty/data.ts: the translation says neither more nor less.
 // What is said of Croom is the reference's, with its limits: a Zoom or Google
 // Meet call still runs on Zoom's or Google's servers, and only a call on a Jitsi
-// Meet server you host runs on your own machines (a join not yet tried in a real room).
+// Meet or BigBlueButton server you host runs on your own machines (a join not yet tried in a real room).
 
 import type { SovereigntyCopy } from "./types";
 
@@ -60,7 +60,7 @@ const COPY: SovereigntyCopy = {
     },
   ],
   othersTitle: "哪些仍然依赖别人",
-  othersLead: "实话实说，会议室是您的，而会议只有在您自己的 Jitsi Meet 服务器上才是您的。下面是 Croom 会议室仍然需要别人提供的东西。",
+  othersLead: "实话实说，会议室是您的，而会议只有在您自己的 Jitsi Meet 或 BigBlueButton 服务器上才是您的。下面是 Croom 会议室仍然需要别人提供的东西。",
   others: [
     { title: "会议本身", body: "Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上。Croom 加入这些会议，并不取代它们。会议室也加入您指定的服务器上的 Jitsi Meet：如果这台服务器由您自己托管，会议就运行在您自己的机器上。加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过。会议室也以同样的方式加入您指定的服务器上的 BigBlueButton；这一点只用模拟程序测试过，从未在真实的服务器上试过。" },
     { title: "日历", body: "会议室读取 Google Calendar、Microsoft 365，或您自己的、支持 CalDAV 的服务器上的日历（例如 Nextcloud）：这样日历也留在您自己的机器上。这一点用模拟程序和运行在容器中的 Radicale 与 Nextcloud 测试过，尚未在真实的会议室里试过。没有日历也能用：用链接或会议 ID 加入。" },
@@ -92,15 +92,15 @@ const COPY: SovereigntyCopy = {
   faq: [
     {
       q: "对会议室来说，数字主权是什么意思？",
-      a: "就是会议室由您掌控：它运行在您自己拥有的硬件上，在您的网络里，用的是您可以阅读的软件，没有哪家厂商能把它关掉，或者决定它什么时候算太旧。Croom 就是这样做的。会议本身仍然运行在您加入的会议服务上。在您自己的 Jitsi Meet 服务器上，这项服务也是您的。",
+      a: "就是会议室由您掌控：它运行在您自己拥有的硬件上，在您的网络里，用的是您可以阅读的软件，没有哪家厂商能把它关掉，或者决定它什么时候算太旧。Croom 就是这样做的。会议本身仍然运行在您加入的会议服务上。在您自己的 Jitsi Meet 或 BigBlueButton 服务器上，这项服务也是您的。",
     },
     {
       q: "Croom 能把我的会议留在内部吗？",
-      a: "只有当会议运行在您自己托管的 Jitsi Meet 服务器上时才能。Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上，不管是用什么加入的。会议室也加入您指定的服务器上的 Jitsi Meet；如果这台服务器是您自己的，会议就运行在您自己的机器上。加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过。无论哪种情况，会议室本身都留在内部：它的软件、密钥、设置和管理面板。如果您打开会议纪要，它们取决于您选择的服务：使用您自己网络上的模型，会议纪要也留在内部。发邮件给预订组织者的纪要副本，会去到其邮箱所在的地方。",
+      a: "只有当会议运行在您自己托管的 Jitsi Meet 或 BigBlueButton 服务器上时才能。Zoom 会议运行在 Zoom 的服务器上，Google Meet 会议运行在 Google 的服务器上，不管是用什么加入的。会议室也加入您指定的服务器上的 Jitsi Meet；如果这台服务器是您自己的，会议就运行在您自己的机器上。加入 Jitsi Meet 这一点，用模拟程序和运行在容器中的自托管服务器测试过，尚未在真实的会议室里试过。您自己服务器上的 BigBlueButton 也是如此，但加入它只用模拟程序测试过。无论哪种情况，会议室本身都留在内部：它的软件、密钥、设置和管理面板。如果您打开会议纪要，它们取决于您选择的服务：使用您自己网络上的模型，会议纪要也留在内部。发邮件给预订组织者的纪要副本，会去到其邮箱所在的地方。",
     },
     {
       q: "没有互联网，Croom 会议室还能用吗？",
-      a: "它自己的页面可以，在您的网络上：桌上屏幕和门牌仍然打得开。Zoom 或 Google Meet 会议不行，因为这些服务都在互联网上。在您自己网络里的 Jitsi Meet 服务器上开会，还没有在断开互联网的情况下试过。",
+      a: "它自己的页面可以，在您的网络上：桌上屏幕和门牌仍然打得开。Zoom 或 Google Meet 会议不行，因为这些服务都在互联网上。在您自己网络里的 Jitsi Meet 或 BigBlueButton 服务器上开会，还没有在断开互联网的情况下试过。",
     },
     {
       q: "Croom 会把数据发给它的开发者吗？",
