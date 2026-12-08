@@ -391,6 +391,12 @@ class CalendarService(Service):
         return self._last_read
 
     @property
+    def problem(self) -> Optional[str]:
+        """The calendar's problem as it was last logged, while it lasts; None when there is none (for Report a problem, spec
+        2026-12-08, which cleans the words before they leave the room)."""
+        return self._last_problem
+
+    @property
     def next_meeting(self) -> Optional[CalendarEvent]:
         """Get the next upcoming meeting."""
         return self._next_meeting

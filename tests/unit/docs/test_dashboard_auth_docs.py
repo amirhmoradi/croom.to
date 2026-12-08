@@ -139,6 +139,6 @@ def test_the_signing_secret_and_the_database_upgrade():
 
 
 def test_the_dashboard_check_is_one_of_the_rooms_checks():
-    assert NAMES[-3:-1] == ("dashboard", "https")                          # (HTTPS came after it: spec 2026-11-29)
+    assert NAMES[-4:-2] == ("dashboard", "https")                          # (HTTPS came after it: spec 2026-11-29; building systems and Report a problem after that)
     assert '{ key: "dashboard", label: "Dashboard", icon: "layout" }' in (REPO / "src/croom/control/static/settings-tools.js").read_text(encoding="utf-8")
-    assert "**Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard**, **HTTPS** and **Building systems**: one button each" in REFERENCE
+    assert "**Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard**, **HTTPS**, **Building systems** and **Report a problem**: one button each" in REFERENCE

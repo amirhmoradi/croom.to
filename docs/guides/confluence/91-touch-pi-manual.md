@@ -99,7 +99,7 @@ A Microsoft 365 room has these buttons once its application may write to the roo
 2. Type a Zoom meeting ID, a Meet code (`abc-defg-hij`, with or without its dashes) or a link. For a bare Zoom ID, or a Zoom link without `pwd=`, a **Passcode** field appears: fill it in.
 3. Tap **Join** (on the screen or on the keyboard). The top bar shows Joining, then In a meeting, and the meeting screen opens. While the TV opens the meeting, the card says the room presses Join by itself; once Meet's button is on the TV it counts down ("The room presses “Join now” by itself in 2 seconds"). Don't press it on the TV.
 
-If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the meeting passcode" with **Join again**.
+If Zoom refuses over the passcode, a "Couldn't join" card says "Zoom needs the meeting passcode" with **Join again**. With Report a problem on, every "Couldn't join" card also has **Report a problem**.
 
 ### The Today list
 
@@ -128,7 +128,7 @@ Only in a Jitsi Meet call on a server named under **Jitsi servers your organizat
 
 ### Options
 
-Six items, no PIN needed except for Settings: **Camera framing**, **Mic level**, **Screensaver**, **Door sign**, **TV**, **Settings**. Below them, **Keyboard**: **Key click on** / **Key click off**.
+Six items, no PIN needed except for Settings: **Camera framing**, **Mic level**, **Screensaver**, **Door sign**, **TV**, **Settings**, and a seventh, **Report a problem**, when it is switched on in Settings. Below them, **Keyboard**: **Key click on** / **Key click off**.
 
 | Item | What it offers |
 | --- | --- |
@@ -138,6 +138,7 @@ Six items, no PIN needed except for Settings: **Camera framing**, **Mic level**,
 | Door sign | **Door sign background**: Austin skyline (default), Capitol, UT Tower, Pennybacker Bridge, Hamilton Pool, Texas star, Hill Country, DKR stadium, Plain. **Football scores**: Texas, Michigan, Texas A&M, Missouri, all off by default. **Your pictures**: the room's own photographs, when it has any (added under **Settings › Door sign pictures**), as small pictures to tap. |
 | TV | The TV remote and touchpad (below). |
 | Settings | Room Settings, behind the PIN (see Configuration and Settings). |
+| Report a problem | Only when Report a problem is on (**Settings › AI & dashboard**). **What is wrong?** (Sound, Camera, TV, Joining or in a call, Bookings, Door sign, Table screen, Laptop mode when the room has it, Something else), then a note if you like (**Skip** / **Next**), then **Send**, under what goes with the report: the room's name, place and address, its software, what it is doing, its table screen and door signs, and the problems it has noted; never a picture, a sound or anything of a meeting but whether a call is on, its platform and its error. The answer: "Sent. Ticket 1234.", "Not sent yet: the room tries again for an hour.", "Reported 4 minutes ago (ticket 1234)." (one report in 10 minutes) or "Not sent: the helpdesk refused it. Tell IT." It goes back after 10 seconds, or at a tap. The same button is under a failed join's error. |
 | Keyboard | Turns the on-screen keyboard's click on or off for every screen of the room. |
 
 ### The meeting screen

@@ -37,7 +37,7 @@ export default async function HardwarePage({ params }: Props) {
         <h2 id="need" className="text-2xl font-bold tracking-tight">
           {h.needTitle}
         </h2>
-        <div className="mt-5">
+        <div className="mt-5 breakout">
           <Needs copy={c} />
         </div>
       </section>
@@ -48,7 +48,7 @@ export default async function HardwarePage({ params }: Props) {
         </h2>
         <p className="mt-3 text-lg leading-relaxed text-pretty">{h.tableLead}</p>
         {/* On a phone, each row becomes a card with two labeled blocks. */}
-        <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-sheet">
+        <div className="mt-5 breakout overflow-hidden rounded-2xl border border-line bg-sheet">
           <table className="w-full border-collapse text-start text-base">
             <thead className="hidden bg-ink/5 text-sm sm:table-header-group">
               <tr>

@@ -52,14 +52,14 @@ export default function QuickStart({ copy, more }: { copy: SiteCopy; more: strin
 
   return (
     <section aria-labelledby="start">
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto max-w-reading text-center">
         <h2 id="start" className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">
           {l.startTitle}
         </h2>
         <p className="mt-2 text-pretty text-ink-2 sm:text-lg">{l.startLead}</p>
       </div>
 
-      <ul aria-label={l.needsLabel} className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <ul aria-label={l.needsLabel} className="mx-auto mt-6 grid max-w-wide grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {l.needs.map((need, i) => {
           const Icon = NEED_ICONS[i] ?? CpuIcon;
           return (

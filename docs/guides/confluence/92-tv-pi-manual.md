@@ -109,7 +109,7 @@ systemd
 ### Network
 
 - **In:** TCP 8080 from the touch Pi, door sign and laptops on the LAN, and TCP 8443 for the same pages over HTTPS; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.
-- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, or your CalDAV server, Zoom, GitHub or your mirror, the dashboard on 3001, ESPN for door sign scores, the Jitsi Meet, BigBlueButton, La Suite Meet and Element Call servers you name (and the LiveKit server each La Suite Meet call names), Azure Communication Services for Teams, the meeting notes services and their mail relay, and the MQTT broker of building systems when they are switched on. The full list is under Reference.
+- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, or your CalDAV server, Zoom, GitHub or your mirror, the dashboard on 3001, ESPN for door sign scores, the Jitsi Meet, BigBlueButton, La Suite Meet and Element Call servers you name (and the LiveKit server each La Suite Meet call names), Azure Communication Services for Teams, the meeting notes services and their mail relay, the MQTT broker of building systems when they are switched on, and the helpdesk of Report a problem when someone at the table presses Send. The full list is under Reference.
 - **Never to the other screens.** The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.
 
 ## Installing a TV Pi
@@ -311,6 +311,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | notes.cut_silence | true | AI & dashboard (live) | Cut the silence out before sending: the room computer finds the speech with a small model that comes with the room (Silero VAD) and sends only that. Off: every second is sent. |
 | notes.mail_enabled, mail_host, mail_port, mail_security, mail_user, mail_from | false, "", 587, starttls, "", "" | AI & dashboard (live) | The notes also mailed to the booking's organizer when the person at the table ticks it: off until switched on. A relay outside the network needs allow_outside, and STARTTLS or TLS. The relay's password is `mail_password` in `/etc/croom/notes-credentials.json`. Verified against a stand-in mail server only. |
 | building.enabled, broker_host, broker_port, security, user, credentials_path, discovery_prefix, send_title | false, "", 8883, tls, "", "", homeassistant, false | AI & dashboard | The room's state for building systems over MQTT: off, no broker unless typed. TLS always, except `none` for a broker on this network. send_title: whether the next booking's title is sent too. credentials_path is /etc/croom/mqtt-credentials.json once a password is saved. Applied at a restart. Verified against a stand-in broker, and once against Mosquitto and Home Assistant in containers. |
+| helpdesk.enabled, kind, url, allow_outside, glpi_urgency, glpi_category, zammad_group, mail_to, mail_host, mail_port, mail_security, mail_user, mail_from, asset_tag, credentials_path | false, glpi, "", false, 3, 0, Users, "", "", 587, starttls, "", "", "", "" | AI & dashboard (live) | Report a problem from the table: off, no helpdesk unless typed. kind: glpi, zammad, mail or webhook. An address outside the network must be https:// and is refused until allow_outside is on; the relay follows the meeting notes' mail rule. credentials_path is /etc/croom/helpdesk-credentials.json once a key is saved. Read at each report. One report in 10 minutes and 12 a day per room. Verified against stand-ins only. |
 | data_dir | "" | — | Overrides `/var/lib/croom`. |
 
 > **AN UNKNOWN KEY THROWS THE WHOLE FILE AWAY**
@@ -328,6 +329,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…", "mail_password": "…"}`, any of them alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
 | /etc/croom/element-call-credentials.json | The room's Matrix account for Element Call, `{"homeserver": "…", "user": "@…:…", "password": "…"}`. | **Settings › Meetings**: Element Call room account, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Room account <user> on <homeserver>" |
 | /etc/croom/mqtt-credentials.json | The password of the room's user on the MQTT broker of building systems, `{"password": "…"}`. | **Settings › AI & dashboard**: Type the password, Upload or From USB stick. No installer option. | **Check › Building systems** |
+| /etc/croom/helpdesk-credentials.json | The helpdesk's key of Report a problem, `{"helpdesk_token": "…", "glpi_app_token": "…", "helpdesk_mail_password": "…"}`, any of them alone: GLPI's remote access key, Zammad's token or the webhook's bearer token; GLPI's App-Token; the mail relay's password. | **Settings › AI & dashboard**: Helpdesk key, Type the keys, Upload or From USB stick. No installer option. | **Check › Report a problem** |
 | /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
 | /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
 | /etc/croom/caldav-credentials.json | The password of the room's account on a CalDAV server (on Nextcloud, an app password), `{"password": "…"}`. | **Settings › Calendar**: Type the password, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
@@ -985,6 +987,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/notes-credentials.json | room user, 600 | The meeting notes services' keys, only for services that ask for one |
 | /etc/croom/element-call-credentials.json | room user, 600 | The room's Matrix account, only for Element Call |
 | /etc/croom/mqtt-credentials.json | room user, 600 | MQTT broker password, only for building systems |
+| /etc/croom/helpdesk-credentials.json | room user, 600 | Helpdesk key, only for Report a problem |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
 | /opt/croom/releases/<commit>/ | root | A release: its venv and `VERSION` |
 | /opt/croom/VERSION | root, 644 | Running release's commit |
@@ -1048,6 +1051,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Out, HTTP or HTTPS | the speech service at notes.speech_address and the language model at notes.text_address | Meeting notes, only when switched on and notes are taken, and when Check the services is pressed (a recording that ships with the room and fixed texts); an address outside your network must be https:// and needs notes.allow_outside |
 | Out, SMTP | the relay notes.mail_host names, on notes.mail_port | The notes by mail to the booking's organizer, only when switched on and ticked at the table |
 | Out, MQTT | <broker>:8883 (TLS) or the port set, at building.broker_host | Building systems, only when switched on |
+| Out, helpdesk | GLPI's or Zammad's address or the webhook, at helpdesk.url (https:// outside this network); or the mail relay at helpdesk.mail_host, port 587 or the port set | Report a problem, only when someone at the table presses Send, or Check |
 
 ### Important routes on port 8080
 
