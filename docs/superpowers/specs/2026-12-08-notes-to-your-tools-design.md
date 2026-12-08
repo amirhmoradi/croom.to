@@ -1,7 +1,7 @@
 # Meeting notes sent to the organization's own tools
 
-**Date:** 2026-12-08. **Status:** proposed, phase 1 of task T-205 (this spec only; nothing is built with it). Roadmap item "Where the
-notes go", approved by the owner as an item on 2026-12-08; building waits for a second go-ahead and for the owner's answers in section 8.
+**Date:** 2026-12-08. **Status:** decided by the owner on 2026-12-08 (section 8: the recommendation in each of the four); phase 2
+built (task T-205). Roadmap item "Where the notes go", approved by the owner as an item on 2026-12-08.
 **Changes a decision:** it adds a fourth place the notes go to decision 2 of `2026-11-30-ai-in-the-room-design.md` (which names (a) the
 room's encrypted copy, (b) the mail to the organizer, never (c) the dashboard, and not (d) the call's chat): an addition to (a), never
 instead of it, as phase 4 built (b). No other decision of that spec is changed.
@@ -270,7 +270,19 @@ room talks to, only when ticked. The roadmap item is the lead's to move.
 | 2 | WebDAV and the webhook: settings, key field, Check, the tick, the sending and its tries, the notes page, the documents of section 5. One PR. | Section 6. |
 | Later | One kind at a time from section 3, point 5, each with its own spec addendum, stand-in and container run. | |
 
-## 8. Open questions for the owner, each with a recommendation
+## 8. Decided by the owner on 2026-12-08
+
+**The recommendation in each of the four.** The questions below are kept as they were put to the owner, so that the reasons stay
+beside the choices.
+
+| | Decided |
+|---|---|
+| 1 | A WebDAV folder (Nextcloud) and a webhook signed by Standard Webhooks are the first two kinds; no chat destination among them. |
+| 2 | The words follow **Keep the words with the notes**, as the mail does. |
+| 3 | The file is named by the room and the time only, never by the booking's title. |
+| 4 | The reference recommends a file drop with a password; an account's folder stays possible. |
+
+### The questions as they were put
 
 1. **The first two kinds.** A WebDAV folder (Nextcloud) and a signed webhook, as proposed; or a chat destination (Matrix or Mattermost)
    among the first, accepting that every member of the channel reads the notes and, for Matrix, that the room posts only into rooms

@@ -74,3 +74,30 @@ def test_settings_is_told_what_the_file_is_and_since_when_never_the_keys(tmp_pat
     told = describe("notes", str(path))
     assert told["summary"] == "Keys for the speech service and the language model" and told["saved_at"] and told["path"] == str(path)
     assert SPEECH not in json.dumps(told) and TEXT not in json.dumps(told)
+
+
+# 2026-12-08: the notes destination's password or secret (spec 2026-12-08 notes to your tools), the fourth field
+SECRET = "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+
+
+def test_the_destinations_secret_is_a_fourth_field_said_and_never_shown(tmp_path):
+    assert keys.problem_with({"send_secret": SECRET}) is None
+    assert keys.summary({"send_secret": SECRET}) == "Password or secret of the notes destination" == summary("notes", {"send_secret": SECRET})
+    assert keys.summary({"mail_password": "pw", "send_secret": SECRET}) == ("Password of the mail relay, and the notes destination's "
+                                                                           "password or secret")
+    assert keys.summary({"speech_key": SPEECH, "send_secret": SECRET}) == ("Key for the speech service, and the notes destination's "
+                                                                          "password or secret")
+    assert what_it_is({"send_secret": SECRET}) == "a meeting notes key file"
+    path = tmp_path / "notes-credentials.json"
+    path.write_text(json.dumps({"speech_key": SPEECH, "send_secret": "a share's password with spaces"}))
+    assert keys.read(str(path)) == {"speech": SPEECH, "send": "a share's password with spaces"}
+    told = describe("notes", str(path))
+    assert "spaces" not in json.dumps(told)
+
+
+def test_a_typed_secret_is_one_line_and_a_blank_one_keeps_the_rooms():
+    assert json.loads(keys.typed("", "", {"speech_key": SPEECH}, None, SECRET)) == {"speech_key": SPEECH, "send_secret": SECRET}
+    assert json.loads(keys.typed("", "", {"send_secret": SECRET}, "pw", "")) == {"mail_password": "pw", "send_secret": SECRET}
+    with pytest.raises(keys.KeyProblem) as refused:
+        keys.typed("", "", None, None, "two\nlines")
+    assert refused.value.field == "send_secret" and "two" not in str(refused.value)

@@ -315,6 +315,12 @@ class NotesConfig:
     # 2026-12-08: the time each request to the language model is given, and Check's hour-long text (croom.notes.check); the speech
     # service keeps 180 seconds a piece. Long enough for a model on a processor with no graphics card to read an hour's words.
     text_timeout_seconds: int = 1200
+    # 2026-12-08: the notes also sent to one destination the organization names, ticked for each meeting at the table
+    # (croom.notes.destination, spec 2026-12-08 notes to your tools). Its password or secret is the key file's send_secret, never here.
+    send_kind: str = "off"          # "off", "webdav" (a WebDAV folder, Nextcloud) or "webhook" (signed by Standard Webhooks)
+    send_address: str = ""          # the folder's or the webhook's http(s):// address
+    send_user: str = ""             # WebDAV only: anonymous for a file drop (the default there), the account's name otherwise
+    send_name: str = ""             # what the table calls it, up to 60 characters
 
     def __post_init__(self):
         limit = self.text_timeout_seconds
@@ -341,6 +347,14 @@ class NotesConfig:
         for name in ("mail_host", "mail_user", "mail_from"):
             value = getattr(self, name)
             setattr(self, name, value.strip() if isinstance(value, str) else "")
+        if self.send_kind not in ("off", "webdav", "webhook"):
+            logger.warning(f"notes.send_kind should be off, webdav or webhook, not {self.send_kind!r}: using off")
+            self.send_kind = "off"
+        for name in ("send_address", "send_user"):
+            value = getattr(self, name)
+            setattr(self, name, value.strip() if isinstance(value, str) else "")
+        name = self.send_name if isinstance(self.send_name, str) else ""
+        self.send_name = " ".join("".join(ch for ch in name if ord(ch) >= 32 and ord(ch) != 127).split())[:60]
 
 
 @dataclass
