@@ -18,6 +18,7 @@ import { createDeviceRouter } from './routes/devices';
 import { authRouter } from './routes/auth';
 import { metricsRouter } from './routes/metrics';
 import { createProvisioningRouter } from './routes/provisioning';
+import { prometheusHandler } from './services/prometheus';
 import { errorHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
 import { DeviceGateway } from './websocket/server';
@@ -43,6 +44,13 @@ export function createApp(env: NodeJS.ProcessEnv = process.env, gateway?: Device
       timestamp: new Date().toISOString(),
     });
   });
+
+  // The rooms for Prometheus, only with METRICS_TOKEN set: the token is its only guard (services/prometheus.ts).
+  // Before the web app, whose catch-all would answer it otherwise; its own counter of the general rate limit.
+  const prometheus = prometheusHandler(env, gateway);
+  if (prometheus) {
+    app.get('/metrics', generalLimiter(), prometheus);
+  }
 
   // API routes, behind the general rate limit; sign-in, change of password and
   // enrolment add a stricter one of their own (middleware/rateLimit.ts).
