@@ -37,6 +37,8 @@ MAX_KEY_FILE = 64 * 1024          # a key file is a few KB
 MAX_TYPED = 200                   # a typed SDK key or secret
 MICROSOFT_SECRET = "client_secret"   # the one value of the Microsoft 365 credentials file (croom.calendar.providers.microsoft reads it)
 CALDAV_PASSWORD = "password"         # the one value of the CalDAV credentials file (croom.calendar.providers.caldav reads it)
+# CalDAV's and the MQTT broker's key files are both {"password": "..."}: the shape alone cannot tell them apart
+PASSWORD_FILE = "a password file (CalDAV or the MQTT broker's)"
 MAX_PASSWORD = 1024                  # a typed CalDAV password
 # The portal shows a secret's Value once, and beside it its Secret ID, which is the easy one to copy by mistake: an ID is all it is
 SECRET_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
@@ -105,7 +107,7 @@ def what_it_is(data: Dict[str, Any]) -> Optional[str]:
     if any(key in data for key in notes_keys.FIELDS):
         return "a meeting notes key file"
     if CALDAV_PASSWORD in data:
-        return "a CalDAV password"
+        return PASSWORD_FILE
     return None
 
 
@@ -125,6 +127,8 @@ def _google_summary(data: Dict[str, Any]) -> str:
 def _zoom_summary(data: Dict[str, Any]) -> str:
     if data.get("type") == "service_account":
         raise CredentialError("This is a Google service-account key, not Zoom credentials")
+    if what_it_is(data) == PASSWORD_FILE:
+        raise CredentialError(f"This is {PASSWORD_FILE}, not Zoom credentials")
     for key in ZOOM_SDK_KEYS:
         if _blank(data, key):
             raise CredentialError(f"These Zoom credentials have no {key} (or it is still {ZOOM_PLACEHOLDER})")
@@ -199,7 +203,7 @@ def _caldav_password(value: Any) -> str:
 
 def _caldav_summary(data: Dict[str, Any]) -> str:
     what = what_it_is(data)
-    if what and what != "a CalDAV password":
+    if what and what != PASSWORD_FILE:
         raise CredentialError(f"This is {what}, not a CalDAV password")
     _caldav_password(data.get(CALDAV_PASSWORD))
     return "Password"
@@ -207,7 +211,7 @@ def _caldav_summary(data: Dict[str, Any]) -> str:
 
 def _mqtt_summary(data: Dict[str, Any]) -> str:
     what = what_it_is(data)
-    if what and what != "a CalDAV password":   # the same {"password": ...} file
+    if what and what != PASSWORD_FILE:
         raise CredentialError(f"This is {what}, not the MQTT broker's password")
     problem = mqtt_keys.problem_with(data)
     if problem:

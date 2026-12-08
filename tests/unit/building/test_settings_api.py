@@ -4,6 +4,7 @@ publisher. The helper is its real jobs on a temporary folder (JobsAdmin)."""
 
 import json
 import logging
+import re
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -13,7 +14,7 @@ import yaml
 from croom.core.config import Config
 from croom.meeting.providers.base import MeetingState
 from croom.settings.checks import NAMES, Checks
-from croom.settings.credentials import KINDS, CredentialError, summary
+from croom.settings.credentials import KINDS, PASSWORD_FILE, CredentialError, summary, what_it_is
 from croom.settings.schema import BY_PATH, GROUPS, SCHEMA, config_errors
 from tests.unit.control.test_service import StubCalendar, StubMeeting, client_factory, event, make_service  # noqa: F401
 from tests.unit.control.test_settings_credentials_api import admin, pins, unlocked  # noqa: F401  (fixtures)
@@ -52,8 +53,12 @@ def test_the_password_file_is_a_kind_of_key_saved_as_mqtt_credentials():
     assert summary("mqtt", {"password": PASSWORD}) == "Password for the MQTT broker"
     with pytest.raises(CredentialError, match="not the MQTT broker's password"):
         summary("mqtt", {"speech_key": "x"})
-    with pytest.raises(CredentialError, match="This is a CalDAV password, not a Google service-account key"):   # the same {"password"} file
+    # CalDAV's password file has the same {"password"} shape: a wrong slot names both kinds, never one the person may not have
+    assert what_it_is({"password": PASSWORD}) == PASSWORD_FILE == "a password file (CalDAV or the MQTT broker's)"
+    with pytest.raises(CredentialError, match=re.escape("This is a password file (CalDAV or the MQTT broker's), not a Google service-account key")):
         summary("google", {"password": PASSWORD})
+    with pytest.raises(CredentialError, match=re.escape("This is a password file (CalDAV or the MQTT broker's), not Zoom credentials")):
+        summary("zoom", {"password": PASSWORD})
 
 
 async def test_the_typed_password_is_saved_by_the_helper_and_never_in_the_config_a_log_or_a_page(  # noqa: F811
