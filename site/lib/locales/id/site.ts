@@ -353,7 +353,7 @@ export const SITE_ID: SiteCopy = {
           "Azure Communication Services milik Microsoft, hanya jika Anda mengaktifkan bergabung ke rapat Teams, dengan kunci milik organisasi Anda sendiri. Pustaka panggilan Microsoft, yang menjalankan rapat di halaman ruangan, mengirim data penggunaannya sendiri ke Microsoft.",
           "Layanan pengenalan suara dan model bahasa yang Anda pilih, hanya selama ruangan membuat catatan, dan saat seseorang menekan Check di Settings. Catatan rapat mati secara bawaan, dan hanya diuji dengan simulasi layanan tersebut.",
           "Relay email yang Anda tentukan, hanya saat seseorang di meja meminta catatan rapat dikirim lewat email ke penyelenggara pemesanan. Pengiriman catatan lewat email mati secara bawaan, dan hanya diuji dengan simulasi server email.",
-          "Dasbor Anda sendiri, jika Anda menjalankannya.",
+          "Dasbor Anda sendiri, jika Anda menjalankannya. Dasbor tidak meneruskan apa pun, kecuali Anda memberinya webhook untuk peringatan: lalu dasbor mengirim ke webhook itu nama ruangan, dan kapan ruangan itu offline atau kembali.",
           "GitHub, atau mirror yang Anda tentukan, untuk mencari versi Croom yang lebih baru.",
           "Feed publik ESPN, hanya jika Anda mengaktifkan skor football di papan pintu. Secara bawaan fitur ini mati.",
         ],

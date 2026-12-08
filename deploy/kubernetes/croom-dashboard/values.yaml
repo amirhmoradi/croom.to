@@ -40,6 +40,18 @@ secrets:
   jwtSecret: ""       # 32 characters or more, e.g. the output of: openssl rand -hex 32
   dbPassword: ""
   adminPassword: ""
+  # Optional, and off when empty (README.md, "Metrics and alerts"). With your
+  # own Secret, put them in it as METRICS_TOKEN, ALERT_WEBHOOK_URL and
+  # ALERT_WEBHOOK_TOKEN instead.
+  metricsToken: ""       # turns on GET /metrics for Prometheus; 32 characters or more
+  alertWebhookUrl: ""    # turns on the messages when a room goes offline and comes back
+  alertWebhookToken: ""  # sent as a bearer token: an ntfy or a Matrix access token
+
+# The messages to alertWebhookUrl: its format (json, ntfy, matrix or
+# slack-compatible) and how many minutes a room is offline before one is sent.
+alerts:
+  webhookFormat: json
+  offlineMinutes: 5
 
 database:
   # An external PostgreSQL. Leave host empty when postgresql.enabled is true.
