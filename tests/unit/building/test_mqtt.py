@@ -177,3 +177,40 @@ async def test_keep_alive_pings_and_a_broker_that_stops_answering_ends_the_conne
     finally:
         await client.close()
         await quiet.close()
+
+
+# --- what the broker sends is never more than an answer (review of PR #88, 4)
+
+
+async def test_a_packet_longer_than_an_answer_is_refused_before_it_is_read():
+    reader = asyncio.StreamReader()
+    reader.feed_data(bytes([mqtt.PUBACK << 4]) + mqtt.remaining_length(268_435_455))     # 256 MB announced, none of it sent
+    with pytest.raises(mqtt.MqttError) as e:
+        await asyncio.wait_for(mqtt.read_packet(reader), 1)
+    assert e.value.code == "protocol"
+    reader = asyncio.StreamReader()
+    reader.feed_data(bytes([mqtt.CONNACK << 4]) + mqtt.remaining_length(mqtt.MAX_ANSWER + 1))
+    with pytest.raises(mqtt.MqttError):
+        await asyncio.wait_for(mqtt.read_packet(reader), 1)
+    reader = asyncio.StreamReader()
+    reader.feed_data(bytes([mqtt.CONNACK << 4, 2, 0, 0]))
+    assert await mqtt.read_packet(reader) == (mqtt.CONNACK, 0, b"\x00\x00")
+
+
+async def test_a_broker_that_announces_a_huge_answer_to_connect_is_not_waited_for():
+    async def huge(reader, writer):
+        await reader.read(1024)
+        writer.write(bytes([mqtt.CONNACK << 4]) + mqtt.remaining_length(100_000_000))
+        await writer.drain()
+        await asyncio.sleep(2)
+        writer.close()
+
+    server = await asyncio.start_server(huge, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    try:
+        with pytest.raises(mqtt.MqttError) as e:
+            await asyncio.wait_for(mqtt.Client("c", answer_s=5).connect("127.0.0.1", port, context=None, server_name="127.0.0.1"), 1.5)
+        assert e.value.code in ("protocol", "no_answer")
+    finally:
+        server.close()
+        await server.wait_closed()

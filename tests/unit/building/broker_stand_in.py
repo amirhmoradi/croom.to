@@ -97,7 +97,7 @@ class Broker:
         clean_end = False
         count = 0
         try:
-            kind, _, body = await mqtt.read_packet(reader)
+            kind, _, body = await mqtt.read_packet(reader, mqtt.MAX_REMAINING)
             assert kind == mqtt.CONNECT
             fields = parse_connect(body)
             self.connects.append(fields)
@@ -112,7 +112,7 @@ class Broker:
             will = fields["will"]
             self.connected.set()
             while True:
-                kind, flags, body = await mqtt.read_packet(reader)
+                kind, flags, body = await mqtt.read_packet(reader, mqtt.MAX_REMAINING)
                 if kind == mqtt.PUBLISH:
                     topic, at = _string(body, 0)
                     qos, retain = (flags >> 1) & 3, bool(flags & 1)

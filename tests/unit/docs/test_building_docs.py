@@ -65,3 +65,19 @@ def test_the_password_file_and_the_readme():
     assert ("With building systems switched on, it sends whether the room is booked and in use, the number of people while they are "
             "counted, and when today's next booking starts (its title only if you allow it) to the MQTT broker you named.") in README
     assert "the meeting notes services' keys, the MQTT broker's password, the TV's pairing key" in README
+
+
+def test_the_tv_pi_manual_names_the_keys_the_password_file_and_the_broker_in_both_its_forms():
+    """Review of PR #88, 2: every config key, key file and outbound host is in the TV Pi manual, Markdown and HTML alike."""
+    defaults = BuildingConfig()
+    keys = ", ".join(f.split(".", 1)[1] for f in BY_PATH if f.startswith("building."))
+    assert keys == "enabled, broker_host, broker_port, security, user, credentials_path, discovery_prefix, send_title"
+    for path in (REPO / "docs" / "guides" / "confluence" / "92-tv-pi-manual.md", REPO / "docs" / "guides" / "croom-tv-pi-manual" / "index.html"):
+        text = path.read_text(encoding="utf-8").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        assert f"building.{keys}" in text, path
+        assert f'false, "", {defaults.broker_port}, {defaults.security}, "", "", {defaults.discovery_prefix}, false' in text, path
+        assert text.count(f"/etc/croom/{KINDS['mqtt'].file_name}") >= 3, path      # config row, keys table, files table
+        assert "MQTT broker password, only for building systems" in text, path
+        assert "Check › Building systems" in text, path
+        assert "<broker>:8883 (TLS) or the port set" in text and "Building systems, only when switched on" in text, path
+        assert "the MQTT broker of building systems when they are switched on" in text, path

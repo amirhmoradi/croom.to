@@ -109,7 +109,7 @@ systemd
 ### Network
 
 - **In:** TCP 8080 from the touch Pi, door sign and laptops on the LAN, and TCP 8443 for the same pages over HTTPS; UDP replies from TVs during Find TVs. A firewall that blocks inbound UDP hides every TV.
-- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, and ESPN for door sign scores. The full list is under Reference.
+- **Out:** the TV (LG 3000/3001, Samsung 8002, Sony 80, Roku 8060, Fire TV 5555, Google TV 6466 and 6467), Google or Microsoft, Zoom, GitHub, the dashboard on 3001, ESPN for door sign scores, and the MQTT broker of building systems when they are switched on. The full list is under Reference.
 - **Never to the other screens.** The touch Pi and door sign poll the TV Pi and check in every 5 seconds; the TV Pi never connects to them.
 
 ## Installing a TV Pi
@@ -301,6 +301,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | ai.* | false in room files | — | From the first prototype. Nothing reads it, and no Settings page shows it. |
 | dashboard.enabled, url, enrollment_token, heartbeat_interval_seconds | true, "", "", 30 | AI & dashboard | URL `http://<dashboard>:3001`. The token works once: the room exchanges it for a device key. The heartbeat (5 to 55 s) is in the file only. With `enabled: false` or no URL the room reports to no dashboard. |
 | notes.enabled, speech_kind, speech_address, speech_model, text_kind, text_address, text_model, language, allow_outside, keep_hours, keep_words, credentials_path, jitsi_servers | false, openai_compatible, "", "", openai_compatible, "", "", any, false, 24, true, "", [] | AI & dashboard | Meeting notes' services: off, no address and no model unless typed, 24 hours, the words kept. An address outside the network must be https:// and is refused until allow_outside is on. Check sends a recording that ships with the room and fixed texts. jitsi_servers: the Jitsi Meet servers your organization runs, whose calls a room may take notes of, each also in meeting.jitsi_domains; empty, no call allows notes. Verified against stand-ins only. |
+| building.enabled, broker_host, broker_port, security, user, credentials_path, discovery_prefix, send_title | false, "", 8883, tls, "", "", homeassistant, false | AI & dashboard | The room's state for building systems over MQTT: off, no broker unless typed. TLS always, except `none` for a broker on this network. send_title: whether the next booking's title is sent too. credentials_path is /etc/croom/mqtt-credentials.json once a password is saved. Applied at a restart. Verified against a stand-in broker, and once against Mosquitto and Home Assistant in containers. |
 | data_dir | "" | — | Overrides `/var/lib/croom`. |
 
 > **AN UNKNOWN KEY THROWS THE WHOLE FILE AWAY**
@@ -315,6 +316,7 @@ If the installer stops with an error, `sudo systemctl start croom` brings the ro
 | /etc/croom/zoom-credentials.json | Zoom SDK pair, plus the server-to-server values and room user. | Installer `--zoom-credentials`, or **Settings › Meetings**: upload, USB or Type the keys. | `croom --check-zoom`; **Check › Zoom keys** |
 | /etc/croom/teams-credentials.json | The Azure Communication Services connection string Teams needs, `{"connection_string": "endpoint=…;accesskey=…"}`. | **Settings › Meetings**: Teams key, Upload or From USB stick. No installer option. | **Settings › Meetings** says "Key for <resource>" |
 | /etc/croom/notes-credentials.json | The meeting notes services' keys, `{"speech_key": "…", "text_key": "…"}`, either alone. | **Settings › AI & dashboard**: Keys of the services, Type the keys, Upload or From USB stick. No installer option. | **Settings › AI & dashboard** says which services have a key; Check the services |
+| /etc/croom/mqtt-credentials.json | The password of the room's user on the MQTT broker of building systems, `{"password": "…"}`. | **Settings › AI & dashboard**: Type the password, Upload or From USB stick. No installer option. | **Check › Building systems** |
 | /var/lib/croom/teams-library/2.0.0/ | Microsoft's calling library for Teams, not part of Croom. | **Settings › Meetings**: Teams calling library, Download from npm (accepts Microsoft's licence terms). | **Settings › Meetings** says whether it is on the room |
 | /etc/croom/microsoft-credentials.json | The Microsoft 365 app's client secret, `{"client_secret": "…"}`. | **Settings › Calendar**: Type the secret, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
 | /etc/croom/caldav-credentials.json | The password of the room's account on a CalDAV server (on Nextcloud, an app password), `{"password": "…"}`. | **Settings › Calendar**: Type the password, Upload or From USB stick. No installer option. | `croom --check-calendar`; **Check › Calendar** |
@@ -964,6 +966,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | /etc/croom/caldav-credentials.json | room user, 600 | CalDAV password, only for a CalDAV calendar |
 | /etc/croom/teams-credentials.json | room user, 600 | Azure Communication Services key, only for a room that joins Teams |
 | /etc/croom/notes-credentials.json | room user, 600 | The meeting notes services' keys, only for services that ask for one |
+| /etc/croom/mqtt-credentials.json | room user, 600 | MQTT broker password, only for building systems |
 | /opt/croom/venv | link | Points at `releases/<commit>/venv`, the running release; two kept |
 | /opt/croom/releases/<commit>/ | root | A release: its venv and `VERSION` |
 | /opt/croom/VERSION | root, 644 | Running release's commit |
@@ -1012,6 +1015,7 @@ Start with three checks. From a laptop on the room's network open `http://<TV Pi
 | Out, HTTPS | api.github.com, github.com | Update check and builds; door sign releases |
 | Out, HTTP | <dashboard>:3001 | Dashboard enrolment, then a WebSocket authenticated with the room's device key |
 | Out, HTTPS | site.api.espn.com | Door sign scores, only while a school is on |
+| Out, MQTT | <broker>:8883 (TLS) or the port set | Building systems, only when switched on |
 
 ### Important routes on port 8080
 

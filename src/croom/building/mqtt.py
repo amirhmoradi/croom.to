@@ -23,6 +23,7 @@ KEEP_ALIVE_S = 60
 ANSWER_S = 15.0                  # how long a CONNACK, a PUBACK or a PINGRESP is waited for
 MAX_REMAINING = 268_435_455      # 2.2.3: four bytes of remaining length at most
 MAX_STRING = 65_535              # 1.5.3: a length-prefixed string
+MAX_ANSWER = 16                  # what a broker sends this client (CONNACK, PUBACK, PINGRESP) is 2 bytes or none: never read more
 
 # CONNACK's return codes (3.2.2.3), in the room's words
 REFUSED: Dict[int, str] = {
@@ -106,8 +107,8 @@ PINGREQ_PACKET = bytes([PINGREQ << 4, 0])
 DISCONNECT_PACKET = bytes([DISCONNECT << 4, 0])
 
 
-async def read_packet(reader: asyncio.StreamReader) -> Tuple[int, int, bytes]:
-    """(type, flags, body) of the next packet."""
+async def read_packet(reader: asyncio.StreamReader, limit: int = MAX_ANSWER) -> Tuple[int, int, bytes]:
+    """(type, flags, body) of the next packet; MqttError, before reading it, for one longer than `limit` bytes."""
     first = (await reader.readexactly(1))[0]
     length, shift = 0, 0
     for _ in range(4):
@@ -118,6 +119,8 @@ async def read_packet(reader: asyncio.StreamReader) -> Tuple[int, int, bytes]:
             break
     else:
         raise MqttError("the broker sent a packet the room cannot read", "protocol")
+    if length > limit:     # the room subscribes to nothing: a longer packet is no answer of the broker's, and is not read
+        raise MqttError("the broker sent the room something it did not ask for", "protocol")
     return first >> 4, first & 0x0F, await reader.readexactly(length) if length else b""
 
 
@@ -173,6 +176,9 @@ class Client:
         except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError):
             await self._abort()
             raise MqttError(f"{server_name} did not answer the room's connection as an MQTT broker", "no_answer") from None
+        except MqttError as e:
+            await self._abort()
+            raise MqttError(f"{server_name} did not answer the room's connection as an MQTT broker", e.code) from None
         if kind != CONNACK or len(body) != 2:
             await self._abort()
             raise MqttError(f"{server_name} did not answer the room's connection as an MQTT broker", "protocol")
