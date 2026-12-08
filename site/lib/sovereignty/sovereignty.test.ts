@@ -92,7 +92,7 @@ describe("sovereignty", () => {
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("BigBlueButton")).length, lang).toBe(6);
     // La Suite Meet, in the same six places, now that it is built (tested against a stand-in), and no longer on the roadmap.
     for (const lang of LANG_CODES) expect(texts(lang).filter((t) => t.includes("La Suite Meet")).length, lang).toBe(6);
-    // Nextcloud Talk, in the same six places (tested against a stand-in, and a real server in containers up to starting the call),
+    // Nextcloud Talk, in the same six places (tested against a stand-in, and in calls on a real server in containers),
     // with the STUN server of Nextcloud GmbH its page uses unless the organization's server names another.
     for (const lang of LANG_CODES) {
       expect(texts(lang).filter((t) => t.includes("Nextcloud Talk")).length, lang).toBe(6);
@@ -100,7 +100,7 @@ describe("sovereignty", () => {
       expect(SOVEREIGNTY_COPY[lang].fitLimits, lang).not.toContain("Nextcloud Talk");
     }
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
-      "that join is tested against a stand-in, and against a real server in containers up to starting the call, never in a call on a real server."
+      "that join is tested against a stand-in, and in calls on a real server in containers with nobody else in them, never in a real room."
     );
     expect(c.others.find((t) => t.title === "The meeting itself")!.body).toContain(
       "It also joins La Suite Meet on servers you name, in the same way; that join is tested against a stand-in only, never in a call on a real server."
