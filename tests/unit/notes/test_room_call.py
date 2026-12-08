@@ -62,7 +62,7 @@ class TestTellingBeforeRecording:
         assert speaker[:7] == ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16"]
         assert room.notes.status() == {"on": True, "paused": False}        # /api/status still says only on and paused
         card = await room.notes.card()
-        assert card["call"] == {"allowed": True, "server": SERVER, "name": NAME}
+        assert card["call"] == {"allowed": True, "server": SERVER, "name": NAME, "way": "recording"}
         assert journal_lines(journal)[0].startswith(f"Meeting notes started in the Jitsi Meet call on {SERVER}, told in the room's name "
                                                     "and in the chat")
 

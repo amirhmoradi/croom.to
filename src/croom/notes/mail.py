@@ -180,9 +180,10 @@ def _lookup(language: str):
 
 
 def compose(*, room: str, sender: str, organizer: str, notes: str, words: List[Dict[str, Any]], silent: List[Dict[str, Any]],
-            delete_at: float, written_at: float, language: str = "en") -> EmailMessage:
+            delete_at: float, written_at: float, language: str = "en", transcribed_by: str = "") -> EmailMessage:
     """The mail: plain text, from `sender` to `organizer` alone. `words` are given only when they are kept (Keep the words with the
-    notes); the notes link is never in it."""
+    notes); the notes link is never in it. `transcribed_by`: the Jitsi server whose own transcription the words came from (spec
+    2026-12-08), said in place of "this room's recording"."""
     to, sender = address(organizer), address(sender)
     if to is None or sender is None:
         raise ValueError("not an address the room may write into a mail")
@@ -191,7 +192,9 @@ def compose(*, room: str, sender: str, organizer: str, notes: str, words: List[D
     day = datetime.fromtimestamp(written_at).astimezone()
     gone = datetime.fromtimestamp(delete_at).astimezone()
     lines = [T("notes.mail.sent_by", "Sent by the room {room}, because a person at its table asked for these notes to be mailed to the meeting's organizer.", room=room), "",
-             T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."), "",
+             (T("notes_page.caution_server", "Written by a language model from the transcription made by {server}. Check it against what you remember.",
+                server=transcribed_by) if transcribed_by
+              else T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember.")), "",
              notes.strip(), ""]
     for s in silent:
         if s.get("where") == "On the call":
@@ -205,7 +208,8 @@ def compose(*, room: str, sender: str, organizer: str, notes: str, words: List[D
         for w in words:
             mark = (T("notes_page.on_the_call", "On the call") if w.get("where") == "On the call"
                     else T("notes_page.in_the_room", "In the room"))
-            lines.append(f"{w.get('at', '')} {mark}: {w.get('text', '')}")
+            who = f", {w['who']}" if w.get("who") else ""     # spec 2026-12-08: the name typed in the call
+            lines.append(f"{w.get('at', '')} {mark}{who}: {w.get('text', '')}")
         lines.append("")
     lines.append(T("notes.mail.deleted", "The room deletes its own copy of these notes on {day} at {time}. This mail is a copy the room cannot delete.",
                    day=gone.strftime("%Y-%m-%d"), time=gone.strftime("%H:%M")))

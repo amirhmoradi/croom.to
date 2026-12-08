@@ -246,16 +246,36 @@ def file_name(room: str, written_at: float, number: int = 1) -> str:
     return f"{day:%Y-%m-%d %H-%M} {_clean_room(room)}{other}.md"
 
 
+_MARKDOWN_SIGNS = "\\`*_[]()<>#!|~"
+
+
+def _plain_markdown(text: str) -> str:
+    """A name typed in a call, as plain text in Markdown: each sign that could make a link, an image, HTML or emphasis is escaped, and
+    line breaks are gone, so that a guest's name cannot become a link or a heading in the reader's renderer."""
+    return "".join("\\" + ch if ch in _MARKDOWN_SIGNS else ch for ch in " ".join(str(text or "").split()))
+
+
+def _caution(T: Any, transcribed_by: str) -> str:
+    """The line under the notes: from this room's recording, or (spec 2026-12-08) from the Jitsi server's own transcription."""
+    if transcribed_by:
+        return T("notes_page.caution_server",
+                 "Written by a language model from the transcription made by {server}. Check it against what you remember.",
+                 server=transcribed_by)
+    return T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember.")
+
+
 def markdown(*, room: str, notes: str, words: List[Dict[str, Any]], silent: List[Dict[str, Any]], delete_at: float, written_at: float,
-             language: str = "en") -> str:
-    """The Markdown file of a meeting's notes. `words` are given only when they are kept; the notes link is never in it."""
+             language: str = "en", transcribed_by: str = "") -> str:
+    """The Markdown file of a meeting's notes. `words` are given only when they are kept; the notes link is never in it.
+    `transcribed_by` (spec 2026-12-08): the Jitsi server whose own transcription the words came from, and each word's `who`, the name
+    typed in the call, is written after its mark."""
     T = _lookup(language)
     room = " ".join(str(room or "").split())[:120]
     day = datetime.fromtimestamp(written_at).astimezone()
     gone = datetime.fromtimestamp(delete_at).astimezone()
     lines = ["# " + T("notes.mail.subject", "Notes of the meeting in {room}, {date}", room=room, date=day.strftime("%Y-%m-%d")), "",
              T("notes.send.sent_by", "Sent by the room {room}, because a person at its table asked for these notes to be sent here.", room=room), "",
-             T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."), "",
+             _caution(T, transcribed_by), "",
              notes.strip(), ""]
     for s in silent:
         if s.get("where") == "On the call":
@@ -269,7 +289,8 @@ def markdown(*, room: str, notes: str, words: List[Dict[str, Any]], silent: List
         for w in words:
             mark = (T("notes_page.on_the_call", "On the call") if w.get("where") == "On the call"
                     else T("notes_page.in_the_room", "In the room"))
-            lines += [f"{w.get('at', '')} {mark}: {w.get('text', '')}", ""]
+            who = f", {_plain_markdown(w['who'])}" if w.get("who") else ""     # spec 2026-12-08: the name typed in the call
+            lines += [f"{w.get('at', '')} {mark}{who}: {w.get('text', '')}", ""]
     lines.append(T("notes.send.deleted", "The room deletes its own copy of these notes on {day} at {time}. This file is a copy the room cannot delete.",
                    day=gone.strftime("%Y-%m-%d"), time=gone.strftime("%H:%M")))
     return "\n".join(lines) + "\n"
@@ -280,17 +301,20 @@ def _iso(epoch: float) -> str:
 
 
 def webhook_body(*, room: str, notes: str, words: List[Dict[str, Any]], silent: List[Dict[str, Any]], delete_at: float,
-                 written_at: float, language: str = "en") -> Dict[str, Any]:
-    """The webhook's JSON body (Standard Webhooks: type, timestamp, data). `words` only when they are kept: absent otherwise."""
+                 written_at: float, language: str = "en", transcribed_by: str = "") -> Dict[str, Any]:
+    """The webhook's JSON body (Standard Webhooks: type, timestamp, data). `words` only when they are kept: absent otherwise.
+    `transcribed_by` (spec 2026-12-08): the Jitsi server whose transcription the words came from, in `data`; a word then has `who`."""
     T = _lookup(language)
     data: Dict[str, Any] = {
         "room": " ".join(str(room or "").split())[:120], "language": language or "en", "written_at": _iso(written_at),
         "room_copy_deleted_at": _iso(delete_at), "notes": notes.strip(),
         "silent": [{k: s[k] for k in ("at", "until", "where")} for s in silent],
-        "caution": T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."),
+        "caution": _caution(T, transcribed_by),
     }
+    if transcribed_by:
+        data["transcribed_by"] = transcribed_by
     if words:
-        data["words"] = [{k: w.get(k, "") for k in ("at", "where", "text")} for w in words]
+        data["words"] = [{k: w.get(k, "") for k in ("at", "where", "who", "text") if k != "who" or w.get("who")} for w in words]
     return {"type": "meeting_notes.written", "timestamp": _utc(written_at), "data": data}
 
 
@@ -321,8 +345,9 @@ class Payload:
 
 
 def payload(kind: str, *, room: str, notes: str, words: List[Dict[str, Any]], silent: List[Dict[str, Any]], delete_at: float,
-            written_at: float, language: str = "en") -> Payload:
-    content = dict(room=room, notes=notes, words=words, silent=silent, delete_at=delete_at, written_at=written_at, language=language)
+            written_at: float, language: str = "en", transcribed_by: str = "") -> Payload:
+    content = dict(room=room, notes=notes, words=words, silent=silent, delete_at=delete_at, written_at=written_at, language=language,
+                   transcribed_by=transcribed_by)
     if kind == "webhook":
         body = json.dumps(webhook_body(**content), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     else:

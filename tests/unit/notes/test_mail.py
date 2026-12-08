@@ -243,6 +243,15 @@ class TestWhatIsMailed:
                        written_at=1_764_504_000.0, language="fr")
         assert "Dans la salle" in body.get_content() and body["Subject"].startswith("Notes de la réunion")
 
+    def test_notes_from_the_jitsi_server_s_transcription_say_so_and_carry_the_names(self):
+        """Spec 2026-12-08: the words came from the Jitsi server's own transcription, not from this room's recording."""
+        words = [{"at": "00:00:10", "where": "On the call", "who": "Anna Schmidt", "text": "I send the notes."}]
+        body = compose(room="Room 1", sender=SENDER, organizer=ORGANIZER, notes=NOTES, words=words, silent=[], delete_at=1_764_590_400.0,
+                       written_at=1_764_504_000.0, transcribed_by="meet.example.org").get_content()
+        assert ("Written by a language model from the transcription made by meet.example.org. Check it against what you remember."
+                in body)
+        assert "this room's recording" not in body and "00:00:10 On the call, Anna Schmidt: I send the notes." in body
+
     @pytest.mark.parametrize("bad", ["anna@example.org\r\nBcc: eve@example.net", "Anna <anna@example.org>", "anna@example",
                                      "anna@example.org, eve@example.net", "", None, "anna @example.org", "a" * 250 + "@example.org"])
     def test_only_one_plain_address_is_ever_written_into_a_mail(self, bad):

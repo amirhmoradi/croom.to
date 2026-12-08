@@ -6,7 +6,8 @@
 // The agent reaches the bridge as window.croomJitsi, and the page tells the agent what happens through window.croomJitsiEvent(state,
 // detail): "joining", "password" (Jitsi asks for the meeting's password: detail "wrong" when one was sent and refused), "problem" (an
 // error Jitsi reported, as JSON {name, message, type, isFatal}: the agent says what it means), "connected", "state" (the meeting as
-// read(), as JSON), "chat" (an incoming message, as JSON), "removed", "left", "error" (the page's own: the script did not load).
+// read(), as JSON), "chat" (an incoming message, as JSON), "line" (a final line of the server's own transcription, as JSON, only while
+// the agent has asked for them: notesLines), "removed", "left", "error" (the page's own: the script did not load).
 (function () {
   "use strict";
 
@@ -35,6 +36,7 @@
   let stateTimer = null;
   let settleTimer = null;
   const known = { id: null, name: "", role: null, tile: null, recording: false, transcribing: false, hands: {} };
+  let linesAsked = false;   // whether the agent takes the lines of the server's own transcription now (Meeting notes)
 
   function report(state, detail) {
     bridge.state = state;
@@ -315,6 +317,26 @@
     return true;
   }
 
+  // ----- Meeting notes from the Jitsi server's own transcription (spec 2026-12-08): the agent asks for the server's lines while
+  // it takes notes of them, and only then does the page forward any. A line goes only when it is final, as {messageID, id,
+  // language, final}: the id is the endpoint whose microphone it came from, which the agent names from the roster.
+  function notesLines(on) {
+    if (on && (!api || bridge.state !== "connected")) throw new Error("Not in a meeting");
+    linesAsked = Boolean(on);
+    return linesAsked;
+  }
+  function takeLine(e) {
+    if (!linesAsked) return;
+    // (jitsi-meet's API.js sends the line as {name, data} and its external_api.js emits all but the name, so the fields are under
+    // `data`; the handbook shows them at the top: either is taken)
+    const chunk = e.data && typeof e.data === "object" ? e.data : e;
+    const text = typeof chunk.final === "string" ? chunk.final.trim() : "";
+    if (!text) return;
+    const who = chunk.participant && typeof chunk.participant === "object" ? chunk.participant : {};
+    window.croomJitsiEvent && window.croomJitsiEvent("line", JSON.stringify({
+      messageID: String(chunk.messageID || ""), id: String(who.id || ""), language: String(chunk.language || ""), final: text }));
+  }
+
   async function control(name, value) {
     if (!api) throw new Error("Not in a meeting");
     if (!Object.prototype.hasOwnProperty.call(controls, name)) throw new Error("Not available in a Jitsi meeting");
@@ -341,6 +363,7 @@
   function close() {
     clearTimeout(stateTimer);
     clearTimeout(settleTimer);
+    linesAsked = false;
     const closing = api;
     api = null;
     if (closing) {
@@ -349,7 +372,7 @@
   }
 
   Object.assign(bridge, { read: read, setMuted: setMuted, setCamera: setCamera, control: control, leave: leave, close: close,
-                          supported: supported, notesTell: notesTell });
+                          supported: supported, notesTell: notesTell, notesLines: notesLines });
 
   // ----- joining
 
@@ -404,6 +427,7 @@
       stateSoon();
     });
     on("transcribingStatusChanged", (e) => { known.transcribing = Boolean(e.on); stateSoon(); });
+    on("transcriptionChunkReceived", takeLine);
     for (const event of ["participantJoined", "participantLeft", "participantMuted", "displayNameChange"]) on(event, stateSoon);
     on("participantLeft", (e) => { delete known.hands[e.id]; });
     // The room's own name as Jitsi has it (Meeting notes change it while they are taken)

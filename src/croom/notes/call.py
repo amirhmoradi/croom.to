@@ -139,6 +139,51 @@ class Call:
         self.joined = list(joined or ())
         self.room = room
         self.words = told(room, language)
+        # the meeting the provider is in, held by identity: "this call" for a take of the server's lines that brought none (spec
+        # 2026-12-08 notes from Jitsi's transcription, decision 7)
+        self.meeting = getattr(provider, "current_meeting", None)
+
+    # Spec 2026-12-08 (notes from Jitsi's transcription): the Jitsi server's own lines, through the provider
+
+    def transcribed(self) -> bool:
+        """Whether Jitsi says this call is transcribed by its server now."""
+        reader = getattr(self._provider, "notes_transcribed", None)
+        if self.platform != "jitsi" or reader is None:
+            return False
+        try:
+            return reader() is True
+        except Exception as e:  # noqa: BLE001 - a call that cannot say is taken as not transcribed
+            logger.debug(f"Whether the Jitsi Meet call is transcribed could not be read: {e}")
+            return False
+
+    def person(self, endpoint: str) -> Optional[tuple]:
+        """Who a line's id is, by the call's roster: (True, name) for the room, (False, name) for another person, None when unknown."""
+        reader = getattr(self._provider, "notes_person", None)
+        try:
+            return reader(endpoint) if reader is not None else None
+        except Exception:  # noqa: BLE001 - an id that cannot be named is "On the call" alone
+            return None
+
+    async def take_lines(self, sink) -> bool:
+        """Have each final line of the server's transcription handed to `sink`; whether the page took the asking."""
+        taker = getattr(self._provider, "notes_lines", None)
+        if taker is None:
+            return False
+        try:
+            return bool(await taker(sink))
+        except Exception as e:  # noqa: BLE001 - a page that cannot be asked gives no lines
+            logger.warning(f"The Jitsi Meet call's transcription could not be taken: {e}")
+            return False
+
+    async def drop_lines(self) -> None:
+        """No more lines. Never raises."""
+        taker = getattr(self._provider, "notes_lines", None)
+        if taker is None:
+            return
+        try:
+            await taker(None)
+        except Exception as e:  # noqa: BLE001 - the call may be over already
+            logger.info(f"The Jitsi Meet call's transcription could not be let go of: {e}")
 
     async def server(self) -> Optional[str]:
         """The server of the call, by the real origin of the meeting's frame, now; None when it cannot be told."""
