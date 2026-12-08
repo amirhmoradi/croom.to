@@ -129,6 +129,7 @@ export const SITE_ZH: SiteCopy = {
             { name: "Zoom，由其他账号主持的会议", note: "您的 Meeting SDK 应用必须通过 Zoom 的审核。尚未在真实会议上验证。" },
             { name: "Google Meet", note: "会议室登录它自己的 Google 账号。目前只用 Google Workspace 账号试过。" },
             { name: "Jitsi Meet，在您指定的服务器上", note: "用运行在容器中的自托管服务器试过。尚未在真实的会议室里试过。" },
+            { name: "BigBlueButton，在您指定的服务器上", note: "仅用模拟程序测试过。尚未连接真实的服务器，也未在真实的会议室里试过。" },
             { name: "Microsoft Teams", note: "通过 Azure Communication Services 加入，由您的组织开通并付费。仅用模拟程序测试过，从未在真实的会议中试过。" },
             { name: "Webex", note: "请使用 Laptop mode。" },
           ],
@@ -138,6 +139,7 @@ export const SITE_ZH: SiteCopy = {
           rows: [
             { name: "Google Calendar", note: "可显示预订、加入会议，也可预订。需要 Google Workspace。" },
             { name: "Microsoft 365", note: "可显示预订并加入会议。会议室获准写入会议室邮箱后，可在会议室的屏幕上预订。" },
+            { name: "您自己的日历服务器（CalDAV）", note: "可显示预订、加入会议和预订。用运行在容器中的 Radicale 和 Nextcloud 试过。尚未在真实的会议室里试过。" },
             { name: "没有日历", note: "用链接或会议 ID 加入。" },
           ],
         },
@@ -158,6 +160,14 @@ export const SITE_ZH: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "您自己的系统",
+          rows: [
+            { name: "楼宇系统，通过 MQTT", note: "用运行在容器中的 Mosquitto 和 Home Assistant 试过。从未连接真实楼宇的系统。" },
+            { name: "Prometheus、Grafana 和告警", note: "来自管理面板。用模拟的会议室在容器中试过，从未用于一批真实的会议室。" },
+            { name: "从您自己的镜像获取更新", note: "用运行在容器中的 Forgejo 试过。从未用于真实组织的镜像。" },
           ],
         },
       ],

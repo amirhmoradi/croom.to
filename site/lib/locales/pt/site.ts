@@ -129,6 +129,7 @@ export const SITE_PT: SiteCopy = {
             { name: "Zoom, organizado por outra conta", note: "O seu app do Meeting SDK precisa passar pela revisão do Zoom. Ainda não verificado em uma reunião real." },
             { name: "Google Meet", note: "A sala faz login em uma conta do Google só dela. Experimentado só com contas do Google Workspace." },
             { name: "Jitsi Meet, em um servidor que você indica", note: "Experimentado com um servidor auto-hospedado em contêineres. Ainda não em uma sala de verdade." },
+            { name: "BigBlueButton, em servidores que você indica", note: "Testado só com um simulador. Ainda não com um servidor real nem em uma sala de verdade." },
             { name: "Microsoft Teams", note: "Pelo Azure Communication Services, que a sua organização configura e paga. Testado com um simulador, nunca em uma reunião real." },
             { name: "Webex", note: "Use o Laptop mode." },
           ],
@@ -138,6 +139,7 @@ export const SITE_PT: SiteCopy = {
           rows: [
             { name: "Google Agenda", note: "Mostra as reservas, entra nelas e reserva. Exige o Google Workspace." },
             { name: "Microsoft 365", note: "Mostra as reservas e entra nelas. Reserva pelas telas da sala quando a sala tem permissão para escrever na caixa de correio de sala." },
+            { name: "Seu próprio servidor de agenda (CalDAV)", note: "Mostra as reservas, entra nelas e reserva. Experimentado com Radicale e Nextcloud em contêineres. Ainda não em uma sala de verdade." },
             { name: "Sem agenda", note: "Entre com um link ou um ID de reunião." },
           ],
         },
@@ -158,6 +160,14 @@ export const SITE_PT: SiteCopy = {
             { name: "Roku TV" },
             { name: "Fire TV" },
             { name: "Google TV" },
+          ],
+        },
+        {
+          title: "Seus próprios sistemas",
+          rows: [
+            { name: "Sistemas do prédio, via MQTT", note: "Experimentado com Mosquitto e Home Assistant em contêineres. Nunca com o sistema real de um prédio." },
+            { name: "Prometheus, Grafana e alertas", note: "A partir do painel de controle. Experimentado em contêineres com uma sala simulada, nunca com um conjunto de salas reais." },
+            { name: "Atualizações de um espelho seu", note: "Experimentado com Forgejo em um contêiner. Nunca com o espelho real de uma organização." },
           ],
         },
       ],

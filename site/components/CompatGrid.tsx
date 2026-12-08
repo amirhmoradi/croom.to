@@ -5,7 +5,7 @@ import { WORKS, WORKS_STATUSES } from "@/lib/works";
 
 /**
  * "What works today, and what does not" as a grid: meetings, calendars, room
- * computers and TVs, each row with its mark. Under it, what the four marks
+ * computers, TVs and your own systems, each row with its mark. Under it, what the four marks
  * mean, the one thing to know about the network, and how far the project
  * itself has verified any of it.
  */
@@ -14,7 +14,7 @@ export default function CompatGrid({ copy }: { copy: SiteCopy }) {
   const m = copy.marks;
   return (
     <>
-      {/* Two columns that fill one after the other: meetings and calendars, then computers and TVs. One column on a phone, in that order. */}
+      {/* Two columns that fill one after the other, in the order of the groups. One column on a phone, in that order. */}
       <div className="md:columns-2 md:gap-6">
         {w.groups.map((group, g) => (
           <section key={group.title} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-line bg-sheet md:mb-6">
