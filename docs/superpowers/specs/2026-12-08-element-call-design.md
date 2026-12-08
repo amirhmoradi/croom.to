@@ -486,9 +486,9 @@ when it turns the guest into a full account).
 3. **`erase`: false.** Recommended and built: the guest holds nothing of a person. Its user name and password are random, its
    display name is the room's **Name in meetings**, and what it sent is its membership of the call's Matrix room and the call's own
    state events (the room sends no message, reaction or hand there). `erase: true` asks the homeserver to forget what the account
-   sent and to show it to people who join later as removed, and Synapse then also clears its display name: the call's Matrix room
-   would lose, for those who come after, who was in the call, which the organization may keep for its records, and no person's data
-   is spared by it. Deactivation alone already parts the account from every room, ends every session of it, and stops it from ever
+   sent and to show it to people who join later as removed: the call's Matrix room would lose, for those who come after, who was in
+   the call, which the organization may keep for its records, and no person's data is spared by it. (With `erase` false, the run in
+   containers showed Synapse keeping the deactivated guest's display name, the room's name, and marking it not erased.) Deactivation alone already parts the account from every room, ends every session of it, and stops it from ever
    signing in again (Synapse never gives its user name to anyone else).
 4. **The order: deactivate, then sign out, then clear the storage.** Deactivation needs the guest's own session (its token, with
    the random password for the authentication), so it comes first, from the same page as the sign-out (the call server's
@@ -522,5 +522,10 @@ when it turns the guest into a full account).
    with `m.login.password`, every session of the account ended): the guest's account deactivated with `erase: false` before the
    sign-out after a meeting, after a join that failed, before the next join and at the start; the room's own account never; a
    homeserver down, a 502 and no answer keep it with its password, and the next start or join deactivates it; a 403 signs out
-   without keeping it; the password in no log line and not on the Check page. **In containers**, once, under `xvfb-run`
-   (`real_join.py`): see section 11's run and the reference's "What was verified of Element Call".
+   without keeping it; the password in no log line and not on the Check page. **In containers** (2026-12-08, the stack of section 8):
+   `real_join.py` under `xvfb-run` with a headed Chromium, 31 checks: a guest joined through Element Call's own page, left, and
+   Synapse's admin API showed its account deactivated and not erased, and its membership of the call's Matrix room `leave`; a second
+   guest left with Synapse stopped, was kept in the room's file with its password (not deactivated meanwhile), and the room's next
+   start, Synapse back, deactivated it and removed the file. `real_checks.py guest`, 12 checks: the guest's account deactivated after
+   a meeting and at the start after a crash. Synapse answers a deactivated account's own password with 403 `M_FORBIDDEN`, as a wrong
+   password, so the checks read the admin API.
