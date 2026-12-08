@@ -2809,6 +2809,7 @@ class ControlService(Service):
         if kind == "notes":
             data.update(notes=content.get("notes", ""), words=content.get("words") or [], minutes=content.get("minutes"),
                         silent=content.get("silent") or [], mail=content.get("mail"),
+                        transcribed_by=content.get("transcribed_by") or "",   # spec 2026-12-08: the Jitsi server the words came from
                         written_at=content.get("written_at"),
                         delete_at=datetime.fromtimestamp(content["delete_at"]).astimezone().isoformat(timespec="seconds"))
         elif kind == "none":

@@ -61,7 +61,13 @@
   }
 
   // Where the words were heard: the room's microphone, or, in a call (phase 3), what the room's speaker played
-  const mark = (w) => (w.where === "On the call" ? T("notes_page.on_the_call", "On the call") : T("notes_page.in_the_room", "In the room"));
+  // (spec 2026-12-08: a line of the Jitsi server's own transcription has the name the person typed in the call, beside the mark)
+  const mark = (w) => (w.where === "On the call" ? T("notes_page.on_the_call", "On the call") : T("notes_page.in_the_room", "In the room"))
+    + (w.who ? ", " + w.who : "");
+  // Where the words came from: this room's recording, or the Jitsi server's own transcription (spec 2026-12-08)
+  const caution = () => (data.transcribed_by
+    ? T("notes_page.caution_server", "Written by a language model from the transcription made by {server}. Check it against what you remember.", { server: data.transcribed_by })
+    : T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."));
 
   function drawWords(words) {
     el("words-section").hidden = !words.length;
@@ -124,7 +130,7 @@
 
   function asText() {
     const lines = [data.room ? data.room + " · " + T("notes_page.title", "Meeting notes") : T("notes_page.title", "Meeting notes"), "",
-      T("notes_page.caution", "Written by a language model from this room's recording. Check it against what you remember."), "",
+      caution(), "",
       data.notes || ""];
     if ((data.silent || []).length) {
       lines.push("");
@@ -147,6 +153,7 @@
     el("none-why").textContent = NO_NOTES[data.reason] || "";
   } else if (data.state === "notes") {
     show("notes");
+    if (data.transcribed_by) document.querySelector("#notes .caution").textContent = caution();
     if (data.written_at) el("when").textContent = fmtDay(new Date(data.written_at));
     if (data.delete_at) {
       const at = new Date(data.delete_at);

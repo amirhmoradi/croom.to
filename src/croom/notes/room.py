@@ -669,7 +669,8 @@ class RoomNotes:
         try:
             message = notes_mail.compose(room=self._room, sender=config.mail_from, organizer=mail_to, notes=content["notes"],
                                          words=content["words"], silent=content["silent"], delete_at=delete_at,
-                                         written_at=self._clock(), language=self._language)
+                                         written_at=self._clock(), language=self._language,
+                                         transcribed_by=content.get("transcribed_by", ""))
         except ValueError:
             message = None
 
