@@ -123,6 +123,37 @@ def test_the_door_sign_key_reaches_only_the_release_job_and_never_gradle():
     assert document[True]["push"] == {"tags": ["door-sign-*"]}
 
 
+def test_the_door_sign_release_job_refuses_unless_the_certificate_is_the_one_the_repository_pins():
+    steps = workflow("door-sign.yml")["jobs"]["release"]["steps"]
+    texts = [json.dumps(step) for step in steps]
+    gate = next(i for i, step in enumerate(texts) if "release.py gate" in step)
+    pin = next(i for i, step in enumerate(texts) if "release.py door-sign-pin" in step)
+    key = next(i for i, step in enumerate(texts) if "secrets." in step)
+    cert = next(i for i, step in enumerate(texts) if "release.py door-sign-cert" in step)
+    keyless = next(i for i, step in enumerate(texts) if "cosign-installer" in step or "sign_release_files.sh" in step)
+    attach = next(i for i, step in enumerate(texts) if "gh release" in step)
+    # The pin is read before the key is decoded, the APK's certificate is compared to it before Sigstore signs or anything is attached.
+    assert gate < pin < key < cert < keyless < attach
+    assert "android/door-sign/release-certificate.sha256" in steps[pin]["run"] and "secrets." not in texts[pin]
+    run = steps[cert]["run"]
+    assert '"${tools}apksigner" verify --print-certs dist/app-release.apk > "$RUNNER_TEMP/apksigner-certs.txt"' in run
+    assert ('python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256 < "$RUNNER_TEMP/apksigner-certs.txt"'
+            in run)
+    assert "secrets." not in texts[cert]
+
+
+def test_the_door_sign_build_tries_the_certificate_check_on_apksigners_real_output_with_a_throwaway_key():
+    build = workflow("door-sign.yml")["jobs"]["build"]
+    step = next(s for s in build["steps"] if "door-sign-cert" in s.get("run", ""))
+    run = step["run"]
+    assert "keytool -genkeypair" in run and "-dname CN=throwaway" in run and "grep 'SHA256:'" in run
+    assert '"${tools}apksigner" sign --ks "$throwaway/key.jks"' in run and '"${tools}apksigner" verify --print-certs' in run
+    assert 'release.py door-sign-cert "$throwaway/pin.sha256"' in run
+    # and the pinned file never takes the throwaway key's APK
+    assert 'if python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256' in run
+    assert "secrets." not in json.dumps(build) and "dist/app-release.apk" not in run
+
+
 def test_the_door_sign_app_lists_its_release_libraries_with_the_cyclonedx_plugin():
     gradle = (REPO / "android" / "door-sign" / "app" / "build.gradle").read_text(encoding="utf-8")
     assert 'id "org.cyclonedx.bom" version "3.6.1"' in gradle

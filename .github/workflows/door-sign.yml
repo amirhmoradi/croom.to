@@ -7,11 +7,16 @@
 #            (door-sign-<versionCode>.cdx.json: the release variant's
 #            libraries, and the people model with its SHA-256); keeps both as
 #            a workflow artifact. On a tag, the tag must be
-#            door-sign-<versionCode> of app/build.gradle.
+#            door-sign-<versionCode> of app/build.gradle. Tries the
+#            certificate check on apksigner's real output, with a throwaway
+#            key made for the run.
 #   release  on a tag door-sign-* only, in the `release` environment, after
-#            the owner approves the run: signs the APK with the door sign's
-#            Android release key (the environment's secrets: no other job
-#            and no Gradle run ever sees it), then signs the APK and the bill
+#            the owner approves the run: refuses while
+#            android/door-sign/release-certificate.sha256 holds no
+#            fingerprint; signs the APK with the door sign's Android release
+#            key (the environment's secrets: no other job and no Gradle run
+#            ever sees it); refuses unless the APK's certificate is the one
+#            that file pins; then signs the APK and the bill
 #            of materials keyless (Sigstore), verifies each signature, and
 #            attaches them to a DRAFT release door-sign-<versionCode>, the APK
 #            as app-release.apk. The TV Pi offers a release only once it is
@@ -108,6 +113,30 @@ jobs:
             "dist/door-sign-$CODE.cdx.json" "$RUNNER_TEMP/door-sign-gradle.cdx.json"
           ls -l dist
 
+      # The release job compares apksigner's output to the certificate the
+      # repository pins. Here the same check reads what the real apksigner
+      # and keytool print, with a throwaway key made for this run and never
+      # released; and the pinned file must refuse that key's APK.
+      - name: The certificate check reads apksigner's output (a throwaway key)
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)/
+          throwaway="$RUNNER_TEMP/throwaway"
+          mkdir -p "$throwaway"
+          keytool -genkeypair -keystore "$throwaway/key.jks" -storepass throwaway -keypass throwaway -alias throwaway \
+            -keyalg RSA -keysize 2048 -validity 1 -dname CN=throwaway -noprompt
+          keytool -list -v -keystore "$throwaway/key.jks" -storepass throwaway -alias throwaway | grep 'SHA256:' > "$throwaway/pin.sha256"
+          cat "$throwaway/pin.sha256"
+          "${tools}apksigner" sign --ks "$throwaway/key.jks" --ks-pass pass:throwaway --ks-key-alias throwaway \
+            --out "$throwaway/app.apk" dist/app-release-unsigned.apk
+          "${tools}apksigner" verify --print-certs "$throwaway/app.apk" > "$throwaway/printed.txt"
+          cat "$throwaway/printed.txt"
+          python3 .github/scripts/release.py door-sign-cert "$throwaway/pin.sha256" < "$throwaway/printed.txt"
+          if python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256 < "$throwaway/printed.txt"; then
+            echo "The pinned certificate took a throwaway key's APK" >&2
+            exit 1
+          fi
+          rm -rf "$throwaway"
+
       - name: Name what failed
         if: failure()
         run: python3 .github/scripts/name_failures.py "android/door-sign/app/build/test-results/*/TEST-*.xml"
@@ -152,6 +181,12 @@ jobs:
       - name: Refuse to sign unless the release environment waits for a reviewer
         run: gh api "repos/$GH_REPO/environments/release" | python3 .github/scripts/release.py gate
 
+      # The key the APK is signed with is the one a reviewed commit pins
+      # (android/door-sign/release-certificate.sha256), never only what the
+      # secrets hold. While that file holds its placeholder, nothing is signed.
+      - name: Refuse unless the repository pins the door sign's release certificate
+        run: python3 .github/scripts/release.py door-sign-pin android/door-sign/release-certificate.sha256
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: door-sign-release
@@ -177,8 +212,16 @@ jobs:
           "${tools}apksigner" sign --ks "$keystore" --ks-pass env:DOOR_SIGN_KEYSTORE_PASSWORD \
             --ks-key-alias "$DOOR_SIGN_KEY_ALIAS" --key-pass env:DOOR_SIGN_KEY_PASSWORD \
             --out dist/app-release.apk dist/app-release-unsigned.apk
-          "${tools}apksigner" verify --print-certs dist/app-release.apk
           rm dist/app-release-unsigned.apk
+
+      # A swapped DOOR_SIGN_* secret signs with another key: refused here,
+      # before Sigstore signs and before anything is attached.
+      - name: Refuse unless the APK is signed by the pinned certificate
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)/
+          "${tools}apksigner" verify --print-certs dist/app-release.apk > "$RUNNER_TEMP/apksigner-certs.txt"
+          cat "$RUNNER_TEMP/apksigner-certs.txt"
+          python3 .github/scripts/release.py door-sign-cert android/door-sign/release-certificate.sha256 < "$RUNNER_TEMP/apksigner-certs.txt"
 
       # The installer's own pinned cosign (it checks the binary's SHA-256).
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
