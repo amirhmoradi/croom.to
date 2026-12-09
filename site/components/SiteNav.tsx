@@ -14,8 +14,11 @@ export type NavKey = "home" | "guides" | "compare" | "cost" | "hardware" | "why"
 
 /**
  * The navigation shared by every page, on one line: the name, the pages to
- * read (guides, comparisons, cost, hardware, why), then GitHub, share and the
- * language. Under 1280 px, the pages to read move into a drop-down menu.
+ * read (guides, comparisons, cost, sovereignty, hardware, why), then GitHub,
+ * share and the language. Under 1280 px, the pages to read move into a
+ * drop-down menu. From 1280 px up it all fits one line in the eleven
+ * languages (Dutch, the longest, leaves 85 px): a seventh page needs a
+ * measure first (e2e/smoke.e2e.ts holds the line).
  *
  * Under the name, what it means in a few words from 1280 px up (below that,
  * the home page shows it above its title; the footer has it too).
