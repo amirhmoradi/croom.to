@@ -1,7 +1,7 @@
-:HL["/_next/static/chunks/3btp7eopt79rw.css","style"]
+:HL["/_next/static/chunks/3olk4n3ci5glm.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"slug","t":"d","k":"croom-vs-logitech-rally-bar","s":[]},"h":131168,"c":"$Q4"}]]
 2:[["children",{"s":"compare","h":262240,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"de","s":[]},"h":393312,"c":"$Q2"}]]
-0:{"b":"be9a0bba9a0d05e6","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"45cde026c73590b7","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

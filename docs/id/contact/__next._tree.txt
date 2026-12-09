@@ -1,6 +1,6 @@
-:HL["/_next/static/chunks/3btp7eopt79rw.css","style"]
+:HL["/_next/static/chunks/3olk4n3ci5glm.css","style"]
 :HC["/",""]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"contact","h":96,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"id","s":[]},"h":131168,"c":"$Q2"}]]
-0:{"b":"be9a0bba9a0d05e6","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"45cde026c73590b7","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
