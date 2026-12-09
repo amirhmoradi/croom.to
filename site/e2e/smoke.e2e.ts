@@ -18,6 +18,7 @@ import { GUIDES } from "../lib/guides";
 import { TV_BRANDS } from "../lib/tv-brands";
 import { WORKS } from "../lib/works";
 import { COST_COPY } from "../lib/cost";
+import { SOVEREIGNTY_COPY } from "../lib/sovereignty";
 import { SITE_COPY } from "../lib/site-copy";
 import { LANG_CODES, SITE_META } from "../lib/site-meta";
 import { OLD_URLS } from "../scripts/redirects";
@@ -165,12 +166,12 @@ describe("changing language", () => {
 
 describe("navigation", () => {
   test(
-    "desktop: the five pages to read are in the bar, with GitHub; the page shown is marked",
+    "desktop: the six pages to read are in the bar, with GitHub; the page shown is marked",
     async () => {
       const page = await open("/en");
       const nav = SITE_COPY.en.nav;
       const site = page.locator("header").getByRole("navigation", { name: nav.menu });
-      expect(await site.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, COST_COPY.en.nav, nav.hardware, nav.why]);
+      expect(await site.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, COST_COPY.en.nav, SOVEREIGNTY_COPY.en.nav, nav.hardware, nav.why]);
       expect(await page.locator("header").getByRole("link", { name: nav.githubLabel }).getAttribute("href")).toContain("github.com");
       await site.getByRole("link", { name: nav.hardware, exact: true }).click();
       await page.waitForURL(`${E2E_ORIGIN}/en/hardware`);
@@ -184,6 +185,38 @@ describe("navigation", () => {
     60_000
   );
 
+  // Six pages, the name and its meaning, GitHub, share and the language: one line from 1280 px up, in every language.
+  // Measured when the sovereignty page joined the bar (Dutch, the longest, left 85 px at 1280 and 1536).
+  test(
+    "desktop at 1280 px: the bar holds on one line in the eleven languages, nothing overlaps, the name's meaning is whole",
+    async () => {
+      const page = await open("/en", { width: 1280, height: 800 });
+      for (const lang of LANG_CODES) {
+        await page.goto(`${E2E_ORIGIN}/${lang}/sovereignty`, { waitUntil: "networkidle" });
+        await page.evaluate(() => document.fonts.ready);
+        const bar = await page.evaluate(() => {
+          const header = document.querySelector("header")!;
+          const shown = (e: Element) => (e as HTMLElement).offsetParent !== null;
+          const links = [...header.querySelectorAll("nav a")].filter(shown);
+          const name = [...header.querySelectorAll("a[href] bdi, a[href] span > span")].filter(shown) as HTMLElement[];
+          const controls = [...header.querySelectorAll("a, button")].filter(shown).map((e) => e.getBoundingClientRect());
+          const overlaps = controls.filter((a, i) => controls.some((b, j) => j > i && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)).length;
+          return {
+            links: links.length,
+            lines: new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size,
+            current: links.find((a) => a.getAttribute("aria-current") === "page")?.getAttribute("href"),
+            clipped: name.filter((s) => s.scrollWidth > s.clientWidth + 1).length,
+            overlaps,
+          };
+        });
+        expect(bar, lang).toEqual({ links: 6, lines: 1, current: `/${lang}/sovereignty`, clipped: 0, overlaps: 0 });
+        expect(await overflow(page), lang).toBe(0);
+      }
+      expect(problems).toEqual([]);
+    },
+    120_000
+  );
+
   test(
     "phone: the pages to read are in the menu, which Escape closes",
     async () => {
@@ -192,7 +225,7 @@ describe("navigation", () => {
       expect(await page.locator("#site-menu").count()).toBe(0);
       await page.getByRole("button", { name: nav.menu, exact: true }).click();
       const menu = page.locator("#site-menu");
-      expect(await menu.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, COST_COPY.en.nav, nav.hardware, nav.why]);
+      expect(await menu.getByRole("link").allInnerTexts()).toEqual([nav.guides, nav.compare, COST_COPY.en.nav, SOVEREIGNTY_COPY.en.nav, nav.hardware, nav.why]);
       await page.keyboard.press("Escape");
       await menu.waitFor({ state: "detached" });
       expect(await overflow(page)).toBe(0);

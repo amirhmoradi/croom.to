@@ -9,6 +9,7 @@ import CompatGrid from "@/components/CompatGrid";
 import OwnIt from "@/components/OwnIt";
 import QuickStart from "@/components/QuickStart";
 import RoomDiagram from "@/components/RoomDiagram";
+import Savings from "@/components/Savings";
 import {
   CalendarCheckIcon,
   CameraIcon,
@@ -36,9 +37,10 @@ const TRUST_ICONS = [CloudOffIcon, UserOffIcon, CodeIcon, KeyIcon];
 const FEATURE_ICONS = [VideoIcon, UserIcon, CalendarCheckIcon, TvIcon, CameraIcon, SlidersIcon, UndoIcon, LaptopIcon, FileIcon];
 
 /**
- * Under the hero: how to start (one room, three steps), what a room is made
- * of (a picture), why nothing sits between the room and its meetings, what
- * the rooms save and what stays the owner's (two cards), what it does, what works today and what does not (a grid of marks), frequent
+ * Under the hero: how to start (one room, three steps), what stays the
+ * owner's (a section of its own, high up), what a room is made of (a picture),
+ * why nothing sits between the room and its meetings, what the rooms save (a
+ * card), what it does, what works today and what does not (a grid of marks), frequent
  * questions, the guides, who builds it. Pictures first, few words:
  * one idea per block.
  */
@@ -57,6 +59,8 @@ export default function Landing({
   return (
     <div className="mx-auto mt-16 flex w-full max-w-page flex-col gap-16 sm:mt-24 sm:gap-24">
       <QuickStart copy={t} more={setup[lang]} />
+
+      <OwnIt lang={lang} />
 
       <section aria-labelledby="parts">
         <h2 id="parts" className={h2}>
@@ -87,7 +91,7 @@ export default function Landing({
         </ul>
       </section>
 
-      <OwnIt lang={lang} />
+      <Savings lang={lang} />
 
       <section aria-labelledby="features">
         <h2 id="features" className={h2}>

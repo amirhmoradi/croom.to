@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLang, type Lang } from "@/lib/i18n";
 import { BRAND, REPO_URL } from "@/lib/brand";
 import { COST_COPY } from "@/lib/cost";
+import { SOVEREIGNTY_COPY } from "@/lib/sovereignty";
 import LangToggle from "@/components/LangToggle";
 import ShareButton from "@/components/ShareButton";
 import { CloseIcon, GithubIcon, Logo, MenuIcon } from "@/components/icons";
@@ -42,6 +43,7 @@ export default function SiteNav({
     { key: "guides", href: `/${lang}/guides`, label: c.guides },
     { key: "compare", href: `/${lang}/compare`, label: c.compare },
     { key: "cost", href: `/${lang}/cost`, label: COST_COPY[lang].nav },
+    { key: "sovereignty", href: `/${lang}/sovereignty`, label: SOVEREIGNTY_COPY[lang].nav },
     { key: "hardware", href: `/${lang}/hardware`, label: c.hardware },
     { key: "why", href: `/${lang}/why`, label: c.why },
   ];

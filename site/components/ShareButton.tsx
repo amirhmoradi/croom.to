@@ -44,17 +44,24 @@ export default function ShareButton() {
       onClick={share}
       aria-label={t.ui.share}
       title={t.ui.share}
-      className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-sheet px-2.5 text-sm text-ink-2 transition-colors hover:border-ink-2 hover:text-ink 2xl:px-3"
+      className="relative flex h-9 items-center gap-1.5 rounded-full border border-line bg-sheet px-2.5 text-sm text-ink-2 transition-colors hover:border-ink-2 hover:text-ink 2xl:px-3"
     >
       {copied ? (
         <CheckIcon className="h-3.5 w-3.5 shrink-0 text-green-700" />
       ) : (
         <ShareIcon className="h-3.5 w-3.5 shrink-0" />
       )}
-      {/* The label is visible on very wide screens, and always while "copied" shows. */}
-      <span className={`whitespace-nowrap ${copied ? "inline" : "hidden 2xl:inline"}`}>
-        {copied ? t.ui.shareCopied : t.ui.share}
-      </span>
+      {/* The label is visible on very wide screens. */}
+      <span className="hidden whitespace-nowrap 2xl:inline">{copied ? t.ui.shareCopied : t.ui.share}</span>
+      {/* Narrower, "copied" shows under the button rather than in it: the bar's one line keeps its room. */}
+      {copied && (
+        <span
+          role="status"
+          className="pointer-events-none absolute end-0 top-full z-20 mt-1.5 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs font-medium text-white 2xl:hidden"
+        >
+          {t.ui.shareCopied}
+        </span>
+      )}
     </button>
   );
 }
