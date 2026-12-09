@@ -3,7 +3,7 @@ import type { RoadmapCopy, RoadmapId, Text } from "./types";
 const ITEMS: Record<RoadmapId, Text> = {
   "real-hardware": {
     title: "在真实硬件上验证",
-    body: "快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历以及在其中预订、系统软件包和 SD 卡镜像，目前只在容器中或用模拟程序测试过。会议室页面的 HTTPS、其他语言的会议室屏幕、加入 Microsoft Teams、Jitsi Meet 和 BigBlueButton、会议纪要、您自己服务器上的日历（CalDAV）、发给楼宇系统的会议室状态（MQTT）、从镜像获取更新，以及管理面板的数据和告警，也是如此。其中一些还用运行在容器中的真实服务器试过：Jitsi Meet，以及会议室如何告知 Jitsi Meet 通话它正在做纪要；用 Radicale 和 Nextcloud 试 CalDAV；用 Mosquitto 和 Home Assistant 试 MQTT；Forgejo 上的镜像；用 Prometheus、Grafana 和 ntfy 试数据和告警；以及在您自己的电脑上运行的会议纪要服务。BigBlueButton 只用模拟程序测试过。SD 卡镜像还从未在 Raspberry Pi 上启动过，还没有哪个会议室进入过真实的 Teams 或 BigBlueButton 会议，也还没有哪个会议室用真实的麦克风做过纪要。下一步是在真实的会议室里逐一确认。",
+    body: "快速上手、用 PC 作会议室主机、电视控制、Microsoft 365 日历以及在其中预订、系统软件包和 SD 卡镜像，目前只在容器中或用模拟程序测试过。会议室页面的 HTTPS、其他语言的会议室屏幕、加入 Microsoft Teams、Jitsi Meet、BigBlueButton、La Suite Meet、Nextcloud Talk 和 Element Call、会议纪要及其发送、您自己服务器上的日历（CalDAV）、发给楼宇系统的会议室状态（MQTT）、报告问题、从镜像获取更新，以及管理面板的数据和告警，也是如此。其中一些还用运行在容器中的真实服务器试过：Jitsi Meet，以及会议室如何告知 Jitsi Meet 通话它正在做纪要；用 Radicale 和 Nextcloud 试 CalDAV；用 Mosquitto 和 Home Assistant 试 MQTT；Forgejo 上的镜像；用 Prometheus、Grafana 和 ntfy 试数据和告警；发送到 GLPI 和 Zammad 的问题报告；发送到 Nextcloud 和 Webhook 接收端的会议纪要；以及在您自己的电脑上运行的会议纪要服务。会议室还用模拟的摄像头和麦克风加入过容器中的真实通话：在 BigBlueButton 4.0.2 和 Greenlight 3.9 上，有一位主持人在第二个浏览器中；在 La Suite Meet 1.39 上，有一位主持人在同一台机器上参与通话；在 Nextcloud Talk 上，通话中没有其他人；在 Element Call 上，分别以自己的账号和访客身份加入，只有它自己。Teams 只用模拟程序测试过。SD 卡镜像还从未在 Raspberry Pi 上启动过，还没有哪个会议室进入过真实的 Teams 会议，或在任何平台上进入过真人能互相听到的通话，也还没有哪个会议室用真实的麦克风做过纪要。下一步是在真实的会议室里逐一确认。",
   },
   "zoom-outside-hosts": {
     title: "由其他账号主持的 Zoom 会议，在真实会议上验证",
