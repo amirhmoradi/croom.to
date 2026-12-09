@@ -15,7 +15,7 @@ const OURS: Record<L, string> = {
 const texts = (lang: L): string[] => {
   const c = SOVEREIGNTY_COPY[lang];
   return [
-    c.nav, c.home.title, ...c.home.points, c.home.link, c.title, c.lead, c.ownTitle, ...c.own.flatMap((t) => [t.title, t.body]),
+    c.nav, c.home.title, c.home.lead, ...c.home.points, c.home.limit, c.home.link, c.title, c.lead, c.ownTitle, ...c.own.flatMap((t) => [t.title, t.body]),
     c.dependTitle, c.dependLead, c.colCroom, c.colLicensed, ...c.depend.flatMap((r) => [r.criterion, r.croom, r.licensed]),
     c.othersTitle, c.othersLead, ...c.others.flatMap((t) => [t.title, t.body]), c.fitTitle, c.fitLead, ...c.fit.flatMap((t) => [t.title, t.body]), c.fitLimits, c.whatIfTitle, ...c.whatIf.flatMap((f) => [f.q, f.a]),
     c.privacyLink, c.costLink, ...c.faq.flatMap((f) => [f.q, f.a]), c.meta.title, c.meta.description,
@@ -28,6 +28,23 @@ describe("sovereignty", () => {
       const c = SOVEREIGNTY_COPY[lang];
       expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.fit.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 6, 4, 6, 6]);
       expect(Object.keys(c).sort(), lang).toEqual(Object.keys(SOVEREIGNTY_COPY.en).sort());
+    }
+  });
+
+  // The home page's section says where Croom fits best and, beside it, what is not the owner's: a call on Zoom, Google
+  // Meet or Teams. In the page's own words (fitLead, othersLead, the answer on regulated sectors), never more.
+  test("the home section: where Croom fits, and the call that is not the owner's, in every language", () => {
+    const c = SOVEREIGNTY_COPY.en;
+    expect(c.home.lead).toBe("Where Croom fits best: public administrations, healthcare, finance, law firms, research labs, and any organization that must keep things confidential.");
+    expect(c.home.limit).toBe("To be honest, the room is yours, and a call is yours only on a server you host. A call on Zoom, Google Meet or Teams still runs on those companies' servers.");
+    for (const lang of LANG_CODES) {
+      const l = SOVEREIGNTY_COPY[lang];
+      expect(l.home.lead, lang).toContain("Croom");
+      // the sentence on the call is the answer's own, word for word
+      const call = l.faq.flatMap((f) => f.a.split(/(?<=[.。])\s*/)).find((t) => t.includes("Teams"))!;
+      expect(call, lang).toContain("Google Meet");
+      expect(l.home.limit, lang).toEndWith(call);
+      if (lang !== "en") expect([l.home.lead, l.home.limit], lang).not.toEqual([c.home.lead, c.home.limit]);
     }
   });
 

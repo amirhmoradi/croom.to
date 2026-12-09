@@ -14,8 +14,11 @@ export type DependRow = { criterion: string; croom: string; licensed: string; so
 
 export type SovereigntyCopy = {
   nav: string;
-  /** The home page's card: a title, three short points, and the link to this page. */
-  home: { title: string; points: string[]; link: string };
+  /**
+   * The home page's section: a title, where Croom fits best (from fitLead), three short points, what is not the owner's
+   * (the call itself, in the words of othersLead and of the answer on regulated sectors), and the link to this page.
+   */
+  home: { title: string; lead: string; points: string[]; limit: string; link: string };
   title: string;
   lead: string;
   ownTitle: string;

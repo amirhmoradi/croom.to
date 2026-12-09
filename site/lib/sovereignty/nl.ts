@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Soevereiniteit",
   home: {
     title: "De ruimte blijft van jou",
+    lead: "Croom past het best bij overheden, de zorg, de financiële sector, advocatenkantoren, onderzoekslabs en elke organisatie die dingen vertrouwelijk moet houden.",
     points: [
       "Geen licentie om te verlengen. Niemand van buitenaf kan een ruimte uitzetten.",
       "Geen cloud van een leverancier. Het dashboard draait op een computer van jezelf.",
       "Geen leverancier waar je aan vastzit. De hardware is een Raspberry Pi of een pc, en elke regel van de code is openbaar.",
     ],
+    limit: "Eerlijk is eerlijk, de ruimte is van jou, en een gesprek is dat alleen op een server die je zelf host. Een gesprek op Zoom, Google Meet of Teams draait nog steeds op de servers van die bedrijven.",
     link: "Wat je in eigen hand houdt, en wat niet",
   },
   title: "Een vergaderruimte die van jou blijft",

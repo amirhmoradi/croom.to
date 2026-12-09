@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Kedaulatan",
   home: {
     title: "Ruangannya tetap milik Anda",
+    lead: "Croom paling cocok untuk administrasi publik, layanan kesehatan, keuangan, firma hukum, laboratorium riset, dan organisasi apa pun yang harus menjaga kerahasiaan.",
     points: [
       "Tanpa lisensi yang perlu diperpanjang. Tidak ada pihak luar yang bisa mematikan ruangan.",
       "Tanpa cloud vendor. Dasbor berjalan di komputer milik Anda sendiri.",
       "Tanpa ikatan pada vendor. Perangkat kerasnya Raspberry Pi atau PC, dan setiap baris kodenya terbuka untuk umum.",
     ],
+    limit: "Terus terang, ruangannya milik Anda, dan panggilan hanya menjadi milik Anda di server yang Anda kelola sendiri. Panggilan di Zoom, Google Meet, atau Teams tetap berjalan di server perusahaan-perusahaan itu.",
     link: "Yang tetap di tangan Anda, dan yang tidak",
   },
   title: "Ruang rapat yang tetap milik Anda",

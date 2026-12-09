@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Soberanía",
   home: {
     title: "La sala sigue siendo tuya",
+    lead: "Croom encaja mejor en las administraciones públicas, la sanidad, las finanzas, los despachos de abogados, los laboratorios de investigación y cualquier organización que deba mantener la confidencialidad.",
     points: [
       "Sin licencia que renovar. Nadie de fuera puede apagar una sala.",
       "Sin la nube de ningún proveedor. El panel de control funciona en un ordenador tuyo.",
       "Sin ataduras. El hardware es una Raspberry Pi o un PC, y cada línea del código es pública.",
     ],
+    limit: "Siendo sinceros, la sala es tuya, y una llamada solo es tuya en un servidor que alojas tú. Una llamada en Zoom, Google Meet o Teams sigue funcionando en los servidores de esas empresas.",
     link: "Lo que queda en tus manos, y lo que no",
   },
   title: "Una sala de reuniones que sigue siendo tuya",
