@@ -17,7 +17,7 @@ import { GUIDES, guideAlternates, guidePath } from "../lib/guides";
 import { COST_COPY } from "../lib/cost";
 import { ROADMAP_COPY } from "../lib/roadmap";
 import { SITE_COPY } from "../lib/site-copy";
-import { SOVEREIGNTY_COPY } from "../lib/sovereignty";
+import { SOVEREIGNTY_COPY, sovereigntyImage } from "../lib/sovereignty";
 import {
   COMPARE_META,
   CONTACT_META,
@@ -65,6 +65,12 @@ const descriptionOf = (html: string) => attr(html.match(/<meta name="description
 /** The content of a <meta property="og:..."> tag (outside the escaped RSC payload). */
 function og(html: string, property: string) {
   const m = html.match(new RegExp(`<meta[^>]*property="${property}"[^>]*content="([^"]*)"`));
+  return m ? attr(m[1]) : undefined;
+}
+
+/** The content of a <meta name="twitter:..."> tag. */
+function twitter(html: string, name: string) {
+  const m = html.match(new RegExp(`<meta[^>]*name="${name}"[^>]*content="([^"]*)"`));
   return m ? attr(m[1]) : undefined;
 }
 
@@ -141,7 +147,9 @@ describe.skipIf(!built)("home pages of the static export", () => {
 });
 
 // Every page that exists at /<lang><suffix>, with the metadata it must carry.
-const PAGES: { suffix: string; meta: (lang: Lang) => PageMeta; types: string[] }[] = [
+// A page shares the language's image (public/og/<lang>.png) unless it names its own.
+type ShareImage = { url: string; alt: string };
+const PAGES: { suffix: string; meta: (lang: Lang) => PageMeta; types: string[]; image?: (lang: Lang) => ShareImage }[] = [
   { suffix: "/guides", meta: (l) => GUIDES_META[l], types: ["CollectionPage", "BreadcrumbList"] },
   { suffix: "/compare", meta: (l) => COMPARE_META[l], types: ["CollectionPage", "BreadcrumbList"] },
   { suffix: "/hardware", meta: (l) => HARDWARE_META[l], types: ["WebPage", "BreadcrumbList"] },
@@ -159,11 +167,12 @@ const PAGES: { suffix: string; meta: (lang: Lang) => PageMeta; types: string[] }
     meta: (l) => ({ title: pageTitle(COST_COPY[l].meta.title), description: COST_COPY[l].meta.description }),
     types: ["WebPage", "BreadcrumbList", "FAQPage"],
   },
-  { suffix: "/sovereignty", meta: (l) => SOVEREIGNTY_COPY[l].meta, types: ["WebPage", "BreadcrumbList", "FAQPage"] },
+  // Posted on its own (LinkedIn, X), the sovereignty page shows a picture of its own words, not the home page's.
+  { suffix: "/sovereignty", meta: (l) => SOVEREIGNTY_COPY[l].meta, types: ["WebPage", "BreadcrumbList", "FAQPage"], image: sovereigntyImage },
 ];
 
 describe.skipIf(!built)("pages under each language", () => {
-  for (const { suffix, meta, types } of PAGES) {
+  for (const { suffix, meta, types, image } of PAGES) {
     describe(suffix, () => {
       for (const lang of LANG_CODES) {
         test(`/${lang}${suffix}: title, description, language, canonical, hreflang, share image, structured data`, () => {
@@ -175,7 +184,17 @@ describe.skipIf(!built)("pages under each language", () => {
           expect(descriptionOf(html)).toBe(m.description);
           expect(og(html, "og:url")).toBe(`${SITE_URL}/${lang}${suffix}`);
           expect(og(html, "og:locale")).toBe(SITE_META[lang].ogLocale);
-          expect(og(html, "og:image")).toBe(`${SITE_URL}/og/${lang}.png`);
+          const img = image?.(lang) ?? { url: `/og/${lang}.png`, alt: SITE_META[lang].ogTitle };
+          expect(og(html, "og:image")).toBe(`${SITE_URL}${img.url}`);
+          expect(og(html, "og:image:alt")).toBe(img.alt);
+          expect(og(html, "og:image:width")).toBe("1200");
+          expect(og(html, "og:image:height")).toBe("630");
+          // X's card: the same picture and alt text (Next.js takes them from the Open Graph tags).
+          expect(twitter(html, "twitter:card")).toBe("summary_large_image");
+          expect(twitter(html, "twitter:image")).toBe(`${SITE_URL}${img.url}`);
+          expect(twitter(html, "twitter:image:alt")).toBe(img.alt);
+          const png = readFileSync(join(OUT_DIR, img.url));
+          expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
           expectLangTag(html, lang);
           expect(canonicalOf(html)).toBe(`${SITE_URL}/${lang}${suffix}`);
           const alternates = pageAlternates(suffix);

@@ -5,14 +5,22 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { ogImage, pageAlternates, SITE_META, SITE_URL, type Lang, type PageMeta } from "@/lib/site-meta";
 
-export function pageMetadata(lang: Lang, suffix: string, m: PageMeta, type: "website" | "article" = "website"): Metadata {
+// The share image is the language's (public/og/<lang>.png) unless the page has its own; X's card takes the same image,
+// with its alt text, from the Open Graph tags.
+export function pageMetadata(
+  lang: Lang,
+  suffix: string,
+  m: PageMeta,
+  type: "website" | "article" = "website",
+  image: ReturnType<typeof ogImage> = ogImage(lang),
+): Metadata {
   const path = `/${lang}${suffix}`;
   return {
     title: m.title,
     description: m.description,
     alternates: { canonical: path, languages: pageAlternates(suffix) },
     openGraph: {
-      images: [ogImage(lang)],
+      images: [image],
       type,
       siteName: BRAND,
       locale: SITE_META[lang].ogLocale,

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { SOVEREIGNTY_COPY, dependRows } from ".";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { SOVEREIGNTY_COPY, dependRows, sovereigntyImage } from ".";
 import { CHECKED, DEPEND_SOURCES, SOURCES } from "./data";
 import { LANG_CODES } from "../site-meta";
 
@@ -18,7 +20,7 @@ const texts = (lang: L): string[] => {
     c.nav, c.home.title, c.home.lead, ...c.home.points, c.home.limit, c.home.link, c.title, c.lead, c.ownTitle, ...c.own.flatMap((t) => [t.title, t.body]),
     c.dependTitle, c.dependLead, c.colCroom, c.colLicensed, ...c.depend.flatMap((r) => [r.criterion, r.croom, r.licensed]),
     c.othersTitle, c.othersLead, ...c.others.flatMap((t) => [t.title, t.body]), c.fitTitle, c.fitLead, ...c.fit.flatMap((t) => [t.title, t.body]), c.fitLimits, c.whatIfTitle, ...c.whatIf.flatMap((f) => [f.q, f.a]),
-    c.privacyLink, c.costLink, ...c.faq.flatMap((f) => [f.q, f.a]), c.meta.title, c.meta.description,
+    c.privacyLink, c.costLink, ...c.faq.flatMap((f) => [f.q, f.a]), c.meta.title, c.meta.description, ...c.sharePoints,
   ];
 };
 
@@ -26,7 +28,7 @@ describe("sovereignty", () => {
   test("the same shape in every language: five things owned, five rows, six dependencies (AI services among them), four strengths for confidential work, six what-ifs, six questions", () => {
     for (const lang of LANG_CODES) {
       const c = SOVEREIGNTY_COPY[lang];
-      expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.fit.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 6, 4, 6, 6]);
+      expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.fit.length, c.whatIf.length, c.faq.length, c.sharePoints.length], lang).toEqual([3, 5, 5, 6, 4, 6, 6, 4]);
       expect(Object.keys(c).sort(), lang).toEqual(Object.keys(SOVEREIGNTY_COPY.en).sort());
     }
   });
@@ -79,6 +81,41 @@ describe("sovereignty", () => {
       expect(SOVEREIGNTY_COPY[lang].lead, lang).not.toBe(SOVEREIGNTY_COPY.en.lead);
       expect(SOVEREIGNTY_COPY[lang].whatIf, lang).not.toEqual(SOVEREIGNTY_COPY.en.whatIf);
     }
+  });
+
+  // The share image (scripts/og.ts): the page's title and four short points, readable when LinkedIn shows the card at
+  // about 550 px; LinkedIn cuts an og:title past about 70 characters.
+  test("the share image: the page's title and four short points, a file of its own per language, an alt text that says them", () => {
+    expect(SOVEREIGNTY_COPY.en.sharePoints).toEqual([
+      "Open source, every line can be audited",
+      "On your own machines, no vendor cloud, no account",
+      "No license anyone can take away",
+      "Calls can stay on a server you host",
+    ]);
+    for (const lang of LANG_CODES) {
+      const c = SOVEREIGNTY_COPY[lang];
+      const cjk = lang === "ja" || lang === "zh";
+      expect(c.sharePoints, lang).toHaveLength(4);
+      // at most eight words in the title, and points of two lines at most (scripts/og.ts checks the lines as it draws)
+      expect(cjk ? [...c.title].length <= 16 : c.title.split(/\s+/).length <= 8, `${lang} ${c.title}`).toBe(true);
+      for (const p of c.sharePoints) expect([...p].length, `${lang} ${p}`).toBeLessThanOrEqual(cjk ? 28 : 64);
+      // A colon would need French spacing, and a period would read as two points.
+      for (const p of c.sharePoints) expect(p, lang).not.toMatch(/[:;.。]/);
+      if (lang !== "en") expect(c.sharePoints, lang).not.toEqual(SOVEREIGNTY_COPY.en.sharePoints);
+      expect(c.meta.title.length, lang).toBeLessThanOrEqual(70);
+
+      const img = sovereigntyImage(lang);
+      expect(img).toMatchObject({ url: `/og/sovereignty-${lang}.png`, width: 1200, height: 630, type: "image/png" });
+      expect(img.alt, lang).toStartWith("Croom");
+      for (const t of [c.title, ...c.sharePoints]) expect(img.alt, lang).toContain(t);
+      expect(img.alt, lang).not.toContain("Raspberry Pi");
+      const png = readFileSync(join(import.meta.dir, "..", "..", "public", img.url));
+      expect(png.subarray(1, 4).toString(), lang).toBe("PNG");
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], lang).toEqual([1200, 630]);
+      expect(png.length, lang).toBeLessThan(200 * 1024);
+    }
+    expect(sovereigntyImage("fr").alt).toStartWith("Croom : Une salle de réunion qui reste à vous. ");
+    expect(sovereigntyImage("ja").alt).toStartWith("Croom：あなたのものであり続ける会議室。");
   });
 
   test("the metadata within limits (title 60 at most, description 50 to 160)", () => {

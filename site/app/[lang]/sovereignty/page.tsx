@@ -6,7 +6,7 @@ import { setupGuidePath } from "@/lib/guides";
 import { longDate, pageMetadata } from "@/lib/page-metadata";
 import { SITE_COPY } from "@/lib/site-copy";
 import { LANG_CODES, type Lang } from "@/lib/site-meta";
-import { SOVEREIGNTY_COPY, dependRows } from "@/lib/sovereignty";
+import { SOVEREIGNTY_COPY, dependRows, sovereigntyImage } from "@/lib/sovereignty";
 import { CHECKED, SOURCES } from "@/lib/sovereignty/data";
 
 export const dynamicParams = false;
@@ -19,7 +19,8 @@ type Props = { params: Promise<{ lang: Lang }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata(lang, "/sovereignty", SOVEREIGNTY_COPY[lang].meta, "article");
+  // A share image of its own: a link to this page, posted on its own, says what the page is about.
+  return pageMetadata(lang, "/sovereignty", SOVEREIGNTY_COPY[lang].meta, "article", sovereigntyImage(lang));
 }
 
 /** The five things that are the owner's, in the order of `own`. */

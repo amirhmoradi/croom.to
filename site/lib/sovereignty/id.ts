@@ -121,6 +121,12 @@ const COPY: SovereigntyCopy = {
     title: "Kedaulatan digital untuk ruang rapat | Croom",
     description: "Ruangan Croom berjalan di perangkat keras Anda, tanpa perpanjangan lisensi, cloud vendor, atau akun. Yang tetap di tangan Anda, dan yang masih perlu pihak lain.",
   },
+  sharePoints: [
+    "Sumber terbuka, setiap baris bisa diaudit",
+    "Di mesin Anda sendiri, tanpa cloud vendor atau akun",
+    "Tanpa lisensi yang bisa dicabut siapa pun",
+    "Panggilan bisa tetap di server Anda sendiri",
+  ],
 };
 
 export default COPY;

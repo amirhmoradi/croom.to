@@ -121,6 +121,12 @@ const COPY: SovereigntyCopy = {
     title: "Digitale soevereiniteit voor vergaderruimtes | Croom",
     description: "Een Croom-ruimte draait op je eigen hardware, zonder licentie om te verlengen, zonder leverancierscloud en zonder account. Wat van jou blijft, en wat niet.",
   },
+  sharePoints: [
+    "Open source, elke regel kan worden gecontroleerd",
+    "Op je eigen machines, zonder leverancierscloud of account",
+    "Geen licentie die iemand je kan afnemen",
+    "Gesprekken kunnen op je eigen server blijven",
+  ],
 };
 
 export default COPY;

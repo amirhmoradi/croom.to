@@ -46,4 +46,10 @@ export type SovereigntyCopy = {
   costLink: string;
   faq: { q: string; a: string }[];
   meta: { title: string; description: string };
+  /**
+   * The page's share image (public/og/sovereignty-<lang>.png, drawn by scripts/og.ts): under `title`, four short points,
+   * large enough to read on a link preview: open source, on your own machines, no license to take away, calls on a server
+   * you host. Each is said at length on the page (fit, home.points, meta.description, home.limit); never more than it.
+   */
+  sharePoints: string[];
 };

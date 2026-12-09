@@ -122,6 +122,12 @@ const COPY: SovereigntyCopy = {
     title: "Digitale Souveränität für Besprechungsräume | Croom",
     description: "Ein Croom-Raum läuft auf Hardware, die dir gehört: ohne Lizenz zum Verlängern, ohne Hersteller-Cloud, ohne Konto. Was in deiner Hand bleibt und was nicht.",
   },
+  sharePoints: [
+    "Open Source, jede Zeile lässt sich prüfen",
+    "Auf deinen eigenen Rechnern, ohne Hersteller-Cloud und Konto",
+    "Keine Lizenz, die dir jemand entziehen kann",
+    "Besprechungen können auf deinem eigenen Server bleiben",
+  ],
 };
 
 export default COPY;
