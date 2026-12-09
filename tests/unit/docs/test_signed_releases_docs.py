@@ -128,5 +128,8 @@ def test_the_documents_give_the_owners_one_command_to_pin_the_door_signs_certifi
     # What is said while the placeholder is there: the owner's pinning commit changes this sentence with the file.
     if "PLACEHOLDER-NO-FINGERPRINT-YET" in pinned.splitlines():
         assert "**The file holds a placeholder until the owner commits the fingerprint**, so no door sign release can be made yet." in text
+    else:
+        assert "placeholder until" not in text
+        assert "**The owner committed the fingerprint on 2026-12-09**, before the first `door-sign-*` tag; no door sign release has been made with it yet." in text
     for manual in (MANUAL_MD, MANUAL_HTML):
         assert "refuses unless the APK's certificate is the one" in flat(manual) and "release-certificate.sha256" in manual

@@ -409,7 +409,7 @@ The owner accepted every recommendation and every proposed choice ("all recommen
     names another certificate (or two, or none it can read). So a swapped `DOOR_SIGN_*` secret cannot change the key the releases are
     signed with without a reviewed commit; the panels would refuse such an APK anyway (Android installs an update only with the same
     key), but the TV Pi would offer it. The fingerprint was not known when this was built: the file holds the placeholder line
-    `PLACEHOLDER-NO-FINGERPRINT-YET` until the owner commits it (step 5 below).
+    `PLACEHOLDER-NO-FINGERPRINT-YET` until the owner commits it (step 5 below), which the owner did on 2026-12-09.
 
 ### What phase 2 built
 
@@ -449,7 +449,8 @@ None of these is made by a workflow or by an agent through GitHub's API.
 3. **The `release` environment's secrets** for the door sign: `DOOR_SIGN_KEYSTORE_BASE64` (the `.jks` file, `base64 -w0`),
    `DOOR_SIGN_KEYSTORE_PASSWORD`, `DOOR_SIGN_KEY_ALIAS`, `DOOR_SIGN_KEY_PASSWORD`.
 4. **General › Releases › Enable release immutability.**
-5. **The door sign's certificate, in a reviewed commit** (decision 12), before the first `door-sign-*` tag. Where the key is, run
+5. **The door sign's certificate, in a reviewed commit** (decision 12), before the first `door-sign-*` tag (done on 2026-12-09,
+   with steps 1 to 4). Where the key is, run
 
    ```bash
    keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'
