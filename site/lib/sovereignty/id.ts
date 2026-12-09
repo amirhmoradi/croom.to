@@ -17,7 +17,7 @@ const COPY: SovereigntyCopy = {
       "Tanpa cloud vendor. Dasbor berjalan di komputer milik Anda sendiri.",
       "Tanpa ikatan pada vendor. Perangkat kerasnya Raspberry Pi atau PC, dan setiap baris kodenya terbuka untuk umum.",
     ],
-    limit: "Terus terang, ruangannya milik Anda, dan panggilan hanya menjadi milik Anda di server yang Anda kelola sendiri. Panggilan di Zoom, Google Meet, atau Teams tetap berjalan di server perusahaan-perusahaan itu.",
+    limit: "Croom membiarkan ruangan tetap di tangan Anda, dan panggilan hanya jika berjalan di server yang Anda kelola sendiri. Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan, jadi tinjaulah seperti perangkat lunak lain yang Anda jalankan sendiri. Panggilan di Zoom, Google Meet, atau Teams tetap berjalan di server perusahaan-perusahaan itu.",
     link: "Yang tetap di tangan Anda, dan yang tidak",
   },
   title: "Ruang rapat yang tetap milik Anda",

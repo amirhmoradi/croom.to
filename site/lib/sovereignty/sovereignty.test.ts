@@ -31,19 +31,27 @@ describe("sovereignty", () => {
     }
   });
 
-  // The home page's section says where Croom fits best and, beside it, what is not the owner's: a call on Zoom, Google
-  // Meet or Teams. In the page's own words (fitLead, othersLead, the answer on regulated sectors), never more.
-  test("the home section: where Croom fits, and the call that is not the owner's, in every language", () => {
+  // The home page's section names regulated sectors, so it says their limits beside them, as the page does: no
+  // certification, no independent audit, not tried on real hardware, and a call on Zoom, Google Meet or Teams is not the
+  // owner's. In the page's own words (fitLead, the answer on regulated sectors, word for word), never more.
+  test("the home section: where Croom fits, with its limits and the call that is not the owner's, in every language", () => {
     const c = SOVEREIGNTY_COPY.en;
     expect(c.home.lead).toBe("Where Croom fits best: public administrations, healthcare, finance, law firms, research labs, and any organization that must keep things confidential.");
-    expect(c.home.limit).toBe("To be honest, the room is yours, and a call is yours only on a server you host. A call on Zoom, Google Meet or Teams still runs on those companies' servers.");
+    expect(c.home.limit).toBe(
+      "Croom keeps the room in your hands, and a call too when it runs on a server you host. It holds no certification, has had no independent security audit and has not been tried on real hardware, so review it as you would any software you run yourself. A call on Zoom, Google Meet or Teams still runs on those companies' servers."
+    );
+    const fitQ = c.faq.findIndex((f) => f.q === "Is Croom suited to regulated sectors and confidential work?");
     for (const lang of LANG_CODES) {
       const l = SOVEREIGNTY_COPY[lang];
       expect(l.home.lead, lang).toContain("Croom");
-      // the sentence on the call is the answer's own, word for word
-      const call = l.faq.flatMap((f) => f.a.split(/(?<=[.。])\s*/)).find((t) => t.includes("Teams"))!;
+      // the answer on regulated sectors: its sentence on the limits, then its sentence on the call, word for word
+      const fit = l.faq[fitQ].a.split(/(?<=[.。])\s*/);
+      const call = fit.find((t) => t.includes("Teams"))!;
+      const limits = fit[fit.indexOf(call) - 1];
       expect(call, lang).toContain("Google Meet");
+      expect(limits, lang).toMatch(/certification|Zertifizierung|certificación|certificação|certificering|sertifikasi|認証|认证|شهادة|گواهی/);
       expect(l.home.limit, lang).toEndWith(call);
+      expect(l.home.limit.indexOf(limits), lang).toBeGreaterThan(0);
       if (lang !== "en") expect([l.home.lead, l.home.limit], lang).not.toEqual([c.home.lead, c.home.limit]);
     }
   });

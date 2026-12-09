@@ -8,8 +8,9 @@ const POINT_ICONS = [ShieldIcon, CloudOffIcon, CodeIcon];
 
 /**
  * On the home page, high up: what stays in the owner's hands. Where Croom fits
- * best, three points, and, said beside them, what is not the owner's (the call
- * on Zoom, Google Meet or Teams). It leads to the sovereignty page.
+ * best, three points, and, said beside them, the limits: no certification, no
+ * audit, not tried on real hardware, and the call on Zoom, Google Meet or Teams
+ * is not the owner's. It leads to the sovereignty page.
  */
 export default function OwnIt({ lang }: { lang: Lang }) {
   const own = SOVEREIGNTY_COPY[lang].home;

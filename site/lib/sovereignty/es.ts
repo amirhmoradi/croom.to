@@ -17,7 +17,7 @@ const COPY: SovereigntyCopy = {
       "Sin la nube de ningún proveedor. El panel de control funciona en un ordenador tuyo.",
       "Sin ataduras. El hardware es una Raspberry Pi o un PC, y cada línea del código es pública.",
     ],
-    limit: "Siendo sinceros, la sala es tuya, y una llamada solo es tuya en un servidor que alojas tú. Una llamada en Zoom, Google Meet o Teams sigue funcionando en los servidores de esas empresas.",
+    limit: "Croom deja la sala en tus manos, y una llamada solo cuando va por un servidor que alojas tú. No tiene ninguna certificación, no ha pasado ninguna auditoría de seguridad independiente y no se ha probado en hardware real, así que revísalo como cualquier software que hagas funcionar tú mismo. Una llamada en Zoom, Google Meet o Teams sigue funcionando en los servidores de esas empresas.",
     link: "Lo que queda en tus manos, y lo que no",
   },
   title: "Una sala de reuniones que sigue siendo tuya",

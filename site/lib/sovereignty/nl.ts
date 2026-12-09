@@ -17,7 +17,7 @@ const COPY: SovereigntyCopy = {
       "Geen cloud van een leverancier. Het dashboard draait op een computer van jezelf.",
       "Geen leverancier waar je aan vastzit. De hardware is een Raspberry Pi of een pc, en elke regel van de code is openbaar.",
     ],
-    limit: "Eerlijk is eerlijk, de ruimte is van jou, en een gesprek is dat alleen op een server die je zelf host. Een gesprek op Zoom, Google Meet of Teams draait nog steeds op de servers van die bedrijven.",
+    limit: "Croom laat de ruimte in je eigen hand, en een gesprek alleen op een server die je zelf host. Croom heeft geen certificering, is niet onafhankelijk op beveiliging gecontroleerd en is niet geprobeerd op echte hardware, dus beoordeel het zoals je alle software beoordeelt die je zelf draait. Een gesprek op Zoom, Google Meet of Teams draait nog steeds op de servers van die bedrijven.",
     link: "Wat je in eigen hand houdt, en wat niet",
   },
   title: "Een vergaderruimte die van jou blijft",

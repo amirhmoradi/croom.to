@@ -18,7 +18,7 @@ const COPY: SovereigntyCopy = {
       "Keine Hersteller-Cloud. Das Dashboard läuft auf einem Computer, der dir gehört.",
       "Keine Bindung an einen Hersteller. Die Hardware ist ein Raspberry Pi oder ein PC, und jede Zeile des Codes ist öffentlich.",
     ],
-    limit: "Ehrlich gesagt gehört dir der Raum, ein Meeting aber nur auf einem Server, den du selbst betreibst. Ein Meeting über Zoom, Google Meet oder Teams läuft weiterhin auf den Servern dieser Unternehmen.",
+    limit: "Croom lässt dir den Raum in der Hand, eine Besprechung aber nur auf einem Server, den du selbst betreibst. Es hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert, also prüfe es wie jede Software, die du selbst betreibst. Ein Meeting über Zoom, Google Meet oder Teams läuft weiterhin auf den Servern dieser Unternehmen.",
     link: "Was in deiner Hand bleibt und was nicht",
   },
   title: "Ein Besprechungsraum, der deiner bleibt",
