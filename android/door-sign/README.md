@@ -204,8 +204,9 @@ missing. The release job has not run yet: the first release made this way is its
 
 The key's certificate is pinned in `release-certificate.sha256`, beside this file: the release job signs nothing while it
 holds no fingerprint, and attaches nothing when the APK's certificate (`apksigner verify --print-certs`) is another one, so
-changing the secrets alone cannot change the key. It holds a placeholder until the owner, once, replaces the line
-`PLACEHOLDER-NO-FINGERPRINT-YET` with the line this prints, through a pull request:
+changing the secrets alone cannot change the key. The owner pinned it on 2026-12-09, replacing the line
+`PLACEHOLDER-NO-FINGERPRINT-YET` the file shipped with by the line this prints; a new key is pinned the same way, through a
+pull request:
 
 ```bash
 keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'

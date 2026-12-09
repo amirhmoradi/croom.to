@@ -484,15 +484,15 @@ the only key the releases use.
 repository, `android/door-sign/release-certificate.sha256`. The door sign's release job signs nothing while that file
 holds no fingerprint, and signs nothing keyless and attaches nothing when the APK's certificate, as
 `apksigner verify --print-certs` prints it, is another one: a change of the `release` environment's secrets alone cannot
-change the key a release is signed with. **The file holds a placeholder until the owner commits the fingerprint**, so no
-door sign release can be made yet. The owner, once, before the first `door-sign-*` tag, where the key is:
+change the key a release is signed with. **The owner committed the fingerprint on 2026-12-09**, before the first
+`door-sign-*` tag; no door sign release has been made with it yet. The owner took it where the key is:
 
 ```bash
 keytool -list -v -keystore door-sign-release.jks -alias door-sign | grep 'SHA256:'
 ```
 
-and puts the line it prints in place of the line `PLACEHOLDER-NO-FINGERPRINT-YET` (colons and capitals may stay), through a
-pull request. A new key is pinned the same way.
+and put the line it prints in place of the line `PLACEHOLDER-NO-FINGERPRINT-YET` the file shipped with (colons and capitals
+may stay), through a pull request. A new key is pinned the same way.
 
 **Check a file** with cosign 3, the version the workflows sign with (whether older versions read these bundles was not
 tried). The package, for example:
