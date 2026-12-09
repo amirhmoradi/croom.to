@@ -30,7 +30,7 @@ install one with `bunx playwright-core install chromium`.
 
 ```sh
 CHROMIUM_EXE=/path/to/chrome bun run test:e2e
-CHROMIUM_EXE=/path/to/chrome bun run og           # the share images, public/og/<lang>.png
+CHROMIUM_EXE=/path/to/chrome bun run og           # the share images, public/og/<lang>.png and sovereignty-<lang>.png
 CHROMIUM_EXE=/path/to/chrome bun run images       # four screenshots and the icons, from the repository's own files
 ../.venv/bin/python scripts/first_run_screens.py  # the two screenshots of a room's first run, from the room's own pages
 CHROMIUM_EXE=/path/to/chrome bun run screenshot /tmp/shots   # full-page pictures of the built site
@@ -100,7 +100,8 @@ English.
 Guides and comparisons are separate. A language shows the English ones until `lib/guides/<lang>.ts` and
 `lib/compare/<lang>.ts` exist and are named in `lib/guides/index.ts` and `lib/compare/index.ts`.
 
-After the home page's title or pills are translated, run `bun run og` again so that the share images match.
+After the home page's title or pills are translated, run `bun run og home` again so that the share images match; after the
+sovereignty page's title or `sharePoints` change, `bun run og sovereignty`.
 
 ## How it is deployed
 

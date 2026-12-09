@@ -121,6 +121,12 @@ const COPY: SovereigntyCopy = {
     title: "Soberania digital para salas de reunião | Croom",
     description: "Uma sala Croom roda em hardware seu, sem licença para renovar, sem nuvem de fornecedor e sem conta. O que fica nas suas mãos e o que ainda depende de outros.",
   },
+  sharePoints: [
+    "Código aberto, cada linha pode ser auditada",
+    "Nas suas próprias máquinas, sem nuvem de fornecedor nem conta",
+    "Sem licença que alguém possa tirar de você",
+    "As chamadas podem ficar em um servidor seu",
+  ],
 };
 
 export default COPY;

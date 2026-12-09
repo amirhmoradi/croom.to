@@ -121,6 +121,12 @@ const COPY: SovereigntyCopy = {
     title: "Digital sovereignty for meeting rooms | Croom",
     description: "A Croom room runs on hardware you own, with no license to renew, no vendor cloud and no account. What stays in your hands, and what still depends on others.",
   },
+  sharePoints: [
+    "Open source, every line can be audited",
+    "On your own machines, no vendor cloud, no account",
+    "No license anyone can take away",
+    "Calls can stay on a server you host",
+  ],
 };
 
 export default COPY;
