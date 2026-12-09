@@ -186,12 +186,14 @@ describe("navigation", () => {
   );
 
   // Six pages, the name and its meaning, GitHub, share and the language: one line from 1280 px up, in every language.
-  // Measured when the sovereignty page joined the bar (Dutch, the longest, left 85 px at 1280 and 1536).
+  // Measured when the sovereignty page joined the bar (Dutch, the longest, left 85 px at 1280 and 84 at 1536, where the
+  // share button shows its label).
   test(
-    "desktop at 1280 px: the bar holds on one line in the eleven languages, nothing overlaps, the name's meaning is whole",
+    "desktop at 1280 and 1536 px: the bar holds on one line in the eleven languages, nothing overlaps, the name's meaning is whole",
     async () => {
       const page = await open("/en", { width: 1280, height: 800 });
-      for (const lang of LANG_CODES) {
+      for (const [width, lang] of [1280, 1536].flatMap((w) => LANG_CODES.map((l) => [w, l] as const))) {
+        await page.setViewportSize({ width, height: 800 });
         await page.goto(`${E2E_ORIGIN}/${lang}/sovereignty`, { waitUntil: "networkidle" });
         await page.evaluate(() => document.fonts.ready);
         const bar = await page.evaluate(() => {
@@ -209,12 +211,12 @@ describe("navigation", () => {
             overlaps,
           };
         });
-        expect(bar, lang).toEqual({ links: 6, lines: 1, current: `/${lang}/sovereignty`, clipped: 0, overlaps: 0 });
-        expect(await overflow(page), lang).toBe(0);
+        expect(bar, `${lang} at ${width}`).toEqual({ links: 6, lines: 1, current: `/${lang}/sovereignty`, clipped: 0, overlaps: 0 });
+        expect(await overflow(page), `${lang} at ${width}`).toBe(0);
       }
       expect(problems).toEqual([]);
     },
-    120_000
+    180_000
   );
 
   test(
