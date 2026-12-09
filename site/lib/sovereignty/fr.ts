@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Souveraineté",
   home: {
     title: "La salle reste à vous",
+    lead: "Croom convient le mieux aux administrations publiques, à la santé, à la finance, aux cabinets d’avocats, aux laboratoires de recherche et à toute organisation qui doit préserver la confidentialité.",
     points: [
       "Pas de licence à renouveler. Personne, de l’extérieur, ne peut éteindre une salle.",
       "Pas de cloud de fournisseur. Le tableau de bord tourne sur un ordinateur à vous.",
       "Pas d’enfermement chez un fournisseur. Le matériel est un Raspberry Pi ou un PC, et chaque ligne du code est publique.",
     ],
+    limit: "Croom laisse la salle entre vos mains, et un appel aussi quand il passe par un serveur que vous hébergez. Il n’a aucune certification, n’a fait l’objet d’aucun audit de sécurité indépendant et n’a pas été essayé sur du vrai matériel: examinez-le donc comme tout logiciel que vous faites tourner vous-même. Un appel sur Zoom, Google Meet ou Teams passe toujours par les serveurs de ces entreprises.",
     link: "Ce qui reste entre vos mains, et ce qui n’y reste pas",
   },
   title: "Une salle de réunion qui reste à vous",

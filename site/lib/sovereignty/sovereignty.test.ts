@@ -15,7 +15,7 @@ const OURS: Record<L, string> = {
 const texts = (lang: L): string[] => {
   const c = SOVEREIGNTY_COPY[lang];
   return [
-    c.nav, c.home.title, ...c.home.points, c.home.link, c.title, c.lead, c.ownTitle, ...c.own.flatMap((t) => [t.title, t.body]),
+    c.nav, c.home.title, c.home.lead, ...c.home.points, c.home.limit, c.home.link, c.title, c.lead, c.ownTitle, ...c.own.flatMap((t) => [t.title, t.body]),
     c.dependTitle, c.dependLead, c.colCroom, c.colLicensed, ...c.depend.flatMap((r) => [r.criterion, r.croom, r.licensed]),
     c.othersTitle, c.othersLead, ...c.others.flatMap((t) => [t.title, t.body]), c.fitTitle, c.fitLead, ...c.fit.flatMap((t) => [t.title, t.body]), c.fitLimits, c.whatIfTitle, ...c.whatIf.flatMap((f) => [f.q, f.a]),
     c.privacyLink, c.costLink, ...c.faq.flatMap((f) => [f.q, f.a]), c.meta.title, c.meta.description,
@@ -28,6 +28,31 @@ describe("sovereignty", () => {
       const c = SOVEREIGNTY_COPY[lang];
       expect([c.home.points.length, c.own.length, c.depend.length, c.others.length, c.fit.length, c.whatIf.length, c.faq.length], lang).toEqual([3, 5, 5, 6, 4, 6, 6]);
       expect(Object.keys(c).sort(), lang).toEqual(Object.keys(SOVEREIGNTY_COPY.en).sort());
+    }
+  });
+
+  // The home page's section names regulated sectors, so it says their limits beside them, as the page does: no
+  // certification, no independent audit, not tried on real hardware, and a call on Zoom, Google Meet or Teams is not the
+  // owner's. In the page's own words (fitLead, the answer on regulated sectors, word for word), never more.
+  test("the home section: where Croom fits, with its limits and the call that is not the owner's, in every language", () => {
+    const c = SOVEREIGNTY_COPY.en;
+    expect(c.home.lead).toBe("Where Croom fits best: public administrations, healthcare, finance, law firms, research labs, and any organization that must keep things confidential.");
+    expect(c.home.limit).toBe(
+      "Croom keeps the room in your hands, and a call too when it runs on a server you host. It holds no certification, has had no independent security audit and has not been tried on real hardware, so review it as you would any software you run yourself. A call on Zoom, Google Meet or Teams still runs on those companies' servers."
+    );
+    const fitQ = c.faq.findIndex((f) => f.q === "Is Croom suited to regulated sectors and confidential work?");
+    for (const lang of LANG_CODES) {
+      const l = SOVEREIGNTY_COPY[lang];
+      expect(l.home.lead, lang).toContain("Croom");
+      // the answer on regulated sectors: its sentence on the limits, then its sentence on the call, word for word
+      const fit = l.faq[fitQ].a.split(/(?<=[.。])\s*/);
+      const call = fit.find((t) => t.includes("Teams"))!;
+      const limits = fit[fit.indexOf(call) - 1];
+      expect(call, lang).toContain("Google Meet");
+      expect(limits, lang).toMatch(/certification|Zertifizierung|certificación|certificação|certificering|sertifikasi|認証|认证|شهادة|گواهی/);
+      expect(l.home.limit, lang).toEndWith(call);
+      expect(l.home.limit.indexOf(limits), lang).toBeGreaterThan(0);
+      if (lang !== "en") expect([l.home.lead, l.home.limit], lang).not.toEqual([c.home.lead, c.home.limit]);
     }
   });
 

@@ -9,7 +9,8 @@ function Node({ picture, title, body, tag }: { picture: ReactNode; title: string
   return (
     <li className="flex items-center gap-4 rounded-2xl border border-line bg-sheet p-4">
       <div className="flex w-24 shrink-0 items-center justify-center sm:w-28">{picture}</div>
-      <div className="min-w-0">
+      {/* A long word ("Tischbildschirm", "Bildschirmschoner") breaks rather than spill out of the card at 1024 px. */}
+      <div className="min-w-0 hyphens-auto wrap-break-word">
         <h3 className="font-semibold">{title}</h3>
         <p className="mt-0.5 text-sm text-ink-2 text-pretty">{body}</p>
         <span className="mt-2 inline-block rounded-full border border-line bg-paper px-2 py-0.5 text-xs font-medium text-ink-2">{tag}</span>

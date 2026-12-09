@@ -12,11 +12,13 @@ const COPY: SovereigntyCopy = {
   nav: "Souveränität",
   home: {
     title: "Der Raum bleibt deiner",
+    lead: "Croom passt am besten zu öffentlichen Verwaltungen, dem Gesundheitswesen, der Finanzbranche, Anwaltskanzleien, Forschungslaboren und jeder Organisation, die Vertrauliches schützen muss.",
     points: [
       "Keine Lizenz, die du verlängern musst. Niemand von außen kann einen Raum abschalten.",
       "Keine Hersteller-Cloud. Das Dashboard läuft auf einem Computer, der dir gehört.",
       "Keine Bindung an einen Hersteller. Die Hardware ist ein Raspberry Pi oder ein PC, und jede Zeile des Codes ist öffentlich.",
     ],
+    limit: "Croom lässt dir den Raum in der Hand, eine Besprechung aber nur auf einem Server, den du selbst betreibst. Es hat keine Zertifizierung, wurde keinem unabhängigen Sicherheitsaudit unterzogen und nicht auf echter Hardware ausprobiert, also prüfe es wie jede Software, die du selbst betreibst. Ein Meeting über Zoom, Google Meet oder Teams läuft weiterhin auf den Servern dieser Unternehmen.",
     link: "Was in deiner Hand bleibt und was nicht",
   },
   title: "Ein Besprechungsraum, der deiner bleibt",

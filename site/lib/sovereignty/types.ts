@@ -14,8 +14,12 @@ export type DependRow = { criterion: string; croom: string; licensed: string; so
 
 export type SovereigntyCopy = {
   nav: string;
-  /** The home page's card: a title, three short points, and the link to this page. */
-  home: { title: string; points: string[]; link: string };
+  /**
+   * The home page's section: a title, where Croom fits best (from fitLead), three short points, the limits said with
+   * them (no certification, no audit, not on real hardware, and the call on Zoom, Google Meet or Teams, in the answer
+   * on regulated sectors' own sentences), and the link to this page.
+   */
+  home: { title: string; lead: string; points: string[]; limit: string; link: string };
   title: string;
   lead: string;
   ownTitle: string;

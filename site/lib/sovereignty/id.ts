@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Kedaulatan",
   home: {
     title: "Ruangannya tetap milik Anda",
+    lead: "Croom paling cocok untuk administrasi publik, layanan kesehatan, keuangan, firma hukum, laboratorium riset, dan organisasi apa pun yang harus menjaga kerahasiaan.",
     points: [
       "Tanpa lisensi yang perlu diperpanjang. Tidak ada pihak luar yang bisa mematikan ruangan.",
       "Tanpa cloud vendor. Dasbor berjalan di komputer milik Anda sendiri.",
       "Tanpa ikatan pada vendor. Perangkat kerasnya Raspberry Pi atau PC, dan setiap baris kodenya terbuka untuk umum.",
     ],
+    limit: "Croom membiarkan ruangan tetap di tangan Anda, dan panggilan hanya jika berjalan di server yang Anda kelola sendiri. Croom tidak memiliki sertifikasi, belum pernah menjalani audit keamanan independen, dan belum dicoba di perangkat keras sungguhan, jadi tinjaulah seperti perangkat lunak lain yang Anda jalankan sendiri. Panggilan di Zoom, Google Meet, atau Teams tetap berjalan di server perusahaan-perusahaan itu.",
     link: "Yang tetap di tangan Anda, dan yang tidak",
   },
   title: "Ruang rapat yang tetap milik Anda",

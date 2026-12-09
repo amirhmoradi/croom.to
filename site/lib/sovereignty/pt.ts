@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Soberania",
   home: {
     title: "A sala continua sendo sua",
+    lead: "O Croom se encaixa melhor em administrações públicas, saúde, finanças, escritórios de advocacia, laboratórios de pesquisa e qualquer organização que precise manter sigilo.",
     points: [
       "Sem licença para renovar. Ninguém de fora pode desligar uma sala.",
       "Sem nuvem de fornecedor. O painel de controle roda em um computador seu.",
       "Sem amarras. O hardware é um Raspberry Pi ou um PC, e cada linha do código é pública.",
     ],
+    limit: "O Croom deixa a sala nas suas mãos, e uma chamada só quando ela roda em um servidor que você hospeda. Ele não tem nenhuma certificação, não passou por nenhuma auditoria de segurança independente e não foi experimentado em hardware real, então revise-o como qualquer software que você mesmo roda. Uma chamada no Zoom, no Google Meet ou no Teams continua rodando nos servidores dessas empresas.",
     link: "O que fica nas suas mãos, e o que não fica",
   },
   title: "Uma sala de reunião que continua sendo sua",

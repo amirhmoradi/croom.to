@@ -11,11 +11,13 @@ const COPY: SovereigntyCopy = {
   nav: "Sovereignty",
   home: {
     title: "The room stays yours",
+    lead: "Where Croom fits best: public administrations, healthcare, finance, law firms, research labs, and any organization that must keep things confidential.",
     points: [
       "No license to renew. Nobody outside can switch a room off.",
       "No vendor cloud. The dashboard runs on a computer of your own.",
       "No lock-in. The hardware is a Raspberry Pi or a PC, and every line of the code is public.",
     ],
+    limit: "Croom keeps the room in your hands, and a call too when it runs on a server you host. It holds no certification, has had no independent security audit and has not been tried on real hardware, so review it as you would any software you run yourself. A call on Zoom, Google Meet or Teams still runs on those companies' servers.",
     link: "What stays in your hands, and what does not",
   },
   title: "A meeting room that stays yours",
